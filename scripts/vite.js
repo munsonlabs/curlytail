@@ -1,4 +1,5 @@
-import { relative, resolve } from 'node:path'
+import { realpathSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -17,8 +18,9 @@ export function treeOf(file) {
 }
 
 /**
- * A Vite server for one tree, with the Vue plugin and Curlytail's package names pointing into that tree: a page's dev
- * server (`server`, its options), or, with `middlewareMode`, one only for loading modules through.
+ * A Vite server for one tree, with the Vue plugin and Tanukit's package names pointing into that tree: a page's dev
+ * server (`server`, its options), or, with `middlewareMode`, one only for loading modules through. `workspace` may be a
+ * link to your own repo beside this one, so Vite may serve the folder it really is too.
  */
 export function viteFor(tree, options = {}) {
   return createServer({
@@ -27,6 +29,6 @@ export function viteFor(tree, options = {}) {
     plugins: [vue()],
     resolve: { alias: tanukitAliases(tree) },
     ...options,
-    server: { fs: { allow: [tutorial] }, ...options.server },
+    server: { fs: { allow: [tutorial, realpathSync(join(tutorial, tree))] }, ...options.server },
   })
 }

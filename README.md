@@ -4,6 +4,7 @@ A hands-on tutorial: you build Tanukit's engine yourself, one idea at a time. Wi
 components, with a live preview beside every step and tests that say when each part is done.
 
 ```sh
+# beside your tanukit repo: git worktree add ../tanukit-tutorial tutorial (from inside tanukit)
 npm install
 npm run dev          # the tutorial, at http://localhost:5300
 npm run check 1      # milestone 1's tests (and every earlier one's) against your code
@@ -14,7 +15,7 @@ npm run app feed     # from milestone 10: the stories feed your Tanukit draws, a
 
 | Folder           | What it is                                                                                   |
 | ---------------- | -------------------------------------------------------------------------------------------- |
-| `workspace/`     | **Your** Tanukit, laid out as Curlytail's repo is: `packages/core` is `@tanukit/core`.     |
+| `workspace/`     | A link to **your** Tanukit, the `tanukit` repo's `main` beside this folder (`../tanukit`). |
 | `tests/`         | Each milestone's finish line, `mNN.spec.js`, run by `npm run check N`.                         |
 | `solutions/`     | A reference solution for each milestone, `mNN/`. The site runs them as its live previews.    |
 | `site/`          | The tutorial site: Vue and Vite, written from scratch. Chapters are in `site/chapters/`.     |
