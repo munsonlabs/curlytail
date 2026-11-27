@@ -1,0 +1,12 @@
+{
+  "name": "studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The studio, with the stories kit: its widgets to edit, its sample stories to draw them with.",
+  "dependencies": {
+    "@tanukit/core": "*",
+    "@tanukit/studio": "*",
+    "stories-kit": "*"
+  }
+}

@@ -1,0 +1,63 @@
+# Build Tanukit from nothing
+
+A hands-on tutorial: you build Tanukit's engine yourself, one idea at a time. Widgets as JSON, drawn by an app's own
+components, with a live preview beside every step and tests that say when each part is done.
+
+```sh
+npm install
+npm run dev          # the tutorial, at http://localhost:5300
+npm run check 1      # milestone 1's tests (and every earlier one's) against your code
+npm run app feed     # from milestone 10: the stories feed your Tanukit draws, at http://localhost:5310
+```
+
+## How it's laid out
+
+| Folder           | What it is                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| `workspace/`     | **Your** Tanukit, laid out as Curlytail's repo is: `packages/core` is `@tanukit/core`.     |
+| `tests/`         | Each milestone's finish line, `mNN.spec.js`, run by `npm run check N`.                         |
+| `solutions/`     | A reference solution for each milestone, `mNN/`. The site runs them as its live previews.    |
+| `site/`          | The tutorial site: Vue and Vite, written from scratch. Chapters are in `site/chapters/`.     |
+| `scripts/`       | `check.js`, which runs a milestone's tests; `app.js`, which runs an app; `run.js`, a module. |
+
+## The loop
+
+1. Read a chapter: the problem, then the answer built in small steps, with a live version to poke.
+2. Build it in `workspace/`, in the same packages, folders and files as Curlytail, with the same names and JSON.
+3. `npm run check N` until it's green. Earlier milestones' tests run too, so nothing you built breaks.
+4. Compare with Curlytail's real file. With the Curlytail repo beside this one (`../curlytail`), the site shows it
+   inline; otherwise it links to GitHub.
+
+## Running the apps
+
+From milestone 10 your Tanukit draws real apps, laid out as Curlytail's repo lays them out: the stories example's kit
+(`examples/stories/packages/kit`, the package `stories-kit`) and its feed (`examples/stories/apps/feed`), then, from
+milestone 12, the studio (`apps/studio`). Each runs with Vite on http://localhost:5310, its imports of
+`@tanukit/core`, `@tanukit/studio` and `stories-kit` pointing into the tree it's run from:
+
+```sh
+npm run app feed                      # your feed, in workspace/
+npm run app feed -- --solution        # the newest solution's feed
+npm run app studio -- --solution 12   # milestone 12's studio
+```
+
+The feed draws what's published: `npm run app feed` first runs its `publish.js`, which writes the kit's widgets into the
+feed's `public/published/` (each widget's file, then `index.json`), and the feed loads them a widget at a time. A kit
+holds `.vue` blocks, which Node can't import on its own, so a script that uses one runs through Vite:
+
+```sh
+node scripts/run.js workspace/examples/stories/apps/feed/publish.js
+```
+
+## Keeping the tutorial right
+
+`npm run test:solutions` runs every milestone's solution against its own tests, and every earlier milestone's. A
+chapter's code and its solution must agree: when you change one, change the other, and run it.
+
+## Adding a chapter
+
+1. Write its solution, `solutions/mNN/`: the previous milestone's files, plus what this chapter adds.
+2. Write its finish line, `tests/mNN.spec.js`, importing Tanukit only by its package names (`@tanukit/core`,
+   `@tanukit/core/editing`, `@tanukit/studio`), and `npm run test:solutions`.
+3. Write its page, `site/chapters/CNNName.vue`, from the parts in `site/components/` (Step, CodeBlock, Callout, TryIt,
+   YourTurn, FinishLine, SolutionPeek, CompareReal, CheckYourself), and give it its `page` in `site/chapters/index.js`.
