@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/public/brand/marks/tanukit.svg" width="176" height="176" alt="Tanukit">
+<img src="docs/public/brand/marks/tanukit-face.svg" width="176" height="116" alt="Tanukit">
 
 # Build Tanukit from nothing
 

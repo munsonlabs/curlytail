@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="116" viewBox="0 10 100 66" role="img" aria-label="Tanukit">
+  <!-- The face alone, for any background: ink on light, paper on dark. The eyes are real holes, so the background shows through. -->
+  <style>
+    .face { fill: #17161b; }
+    @media (prefers-color-scheme: dark) { .face { fill: #f5f2eb; } }
+  </style>
+  <defs>
+    <mask id="eyes" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff"/>
+      <circle cx="33" cy="54" r="6" fill="#000"/>
+      <circle cx="67" cy="54" r="6" fill="#000"/>
+    </mask>
+  </defs>
+  <g class="face">
+    <path d="M17 37C15 25 24 16 34 19C40 21 42 27 40 31C32 30 23 31 17 37Z"/>
+    <path d="M83 37C85 25 76 16 66 19C60 21 58 27 60 31C68 30 77 31 83 37Z"/>
+    <g mask="url(#eyes)">
+      <path d="M45 45C46 56 40 68 29 70C20 71 15 64 18 55C21 47 34 41 45 45Z"/>
+      <path d="M55 45C54 56 60 68 71 70C80 71 85 64 82 55C79 47 66 41 55 45Z"/>
+    </g>
+    <path d="M43.5 63Q50 59.5 56.5 63Q53.5 70.5 50 70.5Q46.5 70.5 43.5 63Z"/>
+    <circle cx="34.2" cy="55.2" r="3"/>
+    <circle cx="65.8" cy="55.2" r="3"/>
+  </g>
+</svg>
