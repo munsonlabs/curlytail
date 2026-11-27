@@ -11,6 +11,8 @@ npm run check 1      # milestone 1's tests (and every earlier one's) against you
 npm run app feed     # from milestone 10: the stories feed your Tanukit draws, at http://localhost:5310
 ```
 
+[GUIDE.md](GUIDE.md) says how to follow it, chapter by chapter, with the tickets for each.
+
 ## How it's laid out
 
 | Folder           | What it is                                                                                   |

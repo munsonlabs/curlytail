@@ -1,0 +1,67 @@
+# Following the tutorial
+
+What to open and what to run for each chapter. Your code always lives in this repo, on `main`. The tutorial only
+teaches and tests it.
+
+## Once
+
+```sh
+# from inside tanukit/
+git worktree add ../tanukit-tutorial tutorial
+cd ../tanukit-tutorial && npm install
+npm run dev            # the tutorial site, http://localhost:5300
+```
+
+The tutorial's `workspace` folder is a link to this repo (`../tanukit`), so its tests check your real code.
+
+## Each chapter
+
+1. Drag the chapter's ticket to **In progress** on the board.
+2. In `tanukit/`, make a branch named for the ticket: `git checkout -b 11-widget-json`.
+3. Read the chapter on the site. Write its code in `tanukit/`, in the folders and files the chapter names.
+4. In `tanukit-tutorial/`, run `npm run check N` until it's green. It runs every earlier chapter's tests too.
+5. Open the ticket's **Reference** links and compare them with yours.
+6. Run `gh pr create`, answer the ticket's "Understand it" questions in the PR, then merge.
+7. Repeat for the chapter's other ticket, if it has one.
+
+Stuck? Run `npm run check N -- --solution` to watch the reference solution pass, or look at `solutions/mNN/`.
+
+## The chapters
+
+| Ch. | Chapter            | Tickets  | Check            | Try it                     |
+| --- | ------------------ | -------- | ---------------- | -------------------------- |
+| 0   | Setup              | #1       | `npm run check 0`  |                            |
+| 1   | A widget is JSON   | #11, #12 | `npm run check 1`  |                            |
+| 2   | Reading values     | #13      | `npm run check 2`  |                            |
+| 3   | Kits and sources   | #14, #15 | `npm run check 3`  |                            |
+| 4   | Actions            | #16      | `npm run check 4`  |                            |
+| 5   | Conditions         | #17, #18 | `npm run check 5`  |                            |
+| 6   | Variants           | #19      | `npm run check 6`  |                            |
+| 7   | Repeat and slots   | #20, #21 | `npm run check 7`  |                            |
+| 8   | Validation         | #22, #23 | `npm run check 8`  |                            |
+| 9   | Tokens and themes  | #24, #25 | `npm run check 9`  |                            |
+| 10  | Publishing         | #26–#28  | `npm run check 10` | `npm run app feed`         |
+| 11  | Versions           | #29      | `npm run check 11` | `npm run app feed`         |
+| 12  | A tiny editor      | #30, #31 | `npm run check 12` | `npm run app studio`       |
+
+The apps run on http://localhost:5310.
+
+## Phase 0, around chapter 0
+
+- **#1 Workspaces:** do it yourself. It's chapter 0.
+- **#2 Vite and Vitest, #3 lint and hooks, #4 CI:** have the AI do each on its own branch and PR. Read the PR, answer
+  its "Understand it" questions, then break it on purpose (a failing test, a lint error) and watch it catch the
+  mistake.
+- **#10 Conventions:** you decide the rules. The AI can help word them.
+- **#5–#9 The checks:** later, once there's code to check. Do #5 and #6 after a few chapters, #8 after chapter 12, #7
+  when modules arrive, and #9 any time.
+
+## After chapter 12
+
+The tutorial is done, and so is phase 1. From phase 2 on, each ticket's **Reference** and **Understand it** sections
+are your guide:
+
+1. Read the reference files.
+2. Ask the AI to explain what's unclear.
+3. Build it yourself, asking for hints rather than code.
+4. Get the tests green, open a PR, and answer the questions.
