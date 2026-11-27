@@ -1,7 +1,15 @@
+<div align="center">
+
+<img src="docs/public/brand/marks/tanukit.svg" width="176" height="176" alt="Tanukit">
+
 # Build Tanukit from nothing
 
-A hands-on tutorial: you build Tanukit's engine yourself, one idea at a time. Widgets as JSON, drawn by an app's own
-components, with a live preview beside every step and tests that say when each part is done.
+A hands-on tutorial: you build Tanukit's engine yourself, one idea at a time.
+
+</div>
+
+Widgets as JSON, drawn by an app's own components, with a live preview beside every step and tests that say when each
+part is done.
 
 ```sh
 # beside your tanukit repo: git worktree add ../tanukit-tutorial tutorial (from inside tanukit)

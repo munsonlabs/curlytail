@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Tanukit">
+  <!-- The favicon: the face without pupils (Bare), larger on its tile, so it stays clear at 16px. -->
+  <rect width="100" height="100" rx="22" fill="#d98a4e"/>
+  <g transform="translate(50 50) scale(0.96) translate(-50 -45)">
+    <g fill="#17161b">
+      <path d="M17 37C15 25 24 16 34 19C40 21 42 27 40 31C32 30 23 31 17 37Z"/>
+      <path d="M83 37C85 25 76 16 66 19C60 21 58 27 60 31C68 30 77 31 83 37Z"/>
+      <path d="M45 45C46 56 40 68 29 70C20 71 15 64 18 55C21 47 34 41 45 45Z"/>
+      <path d="M55 45C54 56 60 68 71 70C80 71 85 64 82 55C79 47 66 41 55 45Z"/>
+      <path d="M43.5 63Q50 59.5 56.5 63Q53.5 70.5 50 70.5Q46.5 70.5 43.5 63Z"/>
+    </g>
+    <g fill="#d98a4e"><circle cx="33" cy="55" r="6.5"/><circle cx="67" cy="55" r="6.5"/></g>
+  </g>
+</svg>
