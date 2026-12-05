@@ -1,6 +1,6 @@
 import { reactive, watch } from 'vue'
 
-const KEY = 'tanukit-tutorial:progress'
+const KEY = 'curlytail-tutorial:progress'
 
 /** What's kept in this browser: the chapters marked done, and each "your turn" task ticked, by id. */
 function read() {

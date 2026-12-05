@@ -3,13 +3,13 @@ import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { tanukitAliases } from '../aliases.js'
+import { curlytailAliases } from '../aliases.js'
 
 /** The tutorial's own folder. */
 export const tutorial = fileURLToPath(new URL('..', import.meta.url))
 
 /**
- * The tree a file is in, as `tanukitAliases` takes it: a milestone's solution (`solutions/m10`), or `workspace`,
+ * The tree a file is in, as `curlytailAliases` takes it: a milestone's solution (`solutions/m10`), or `workspace`,
  * yours. Undefined for a file in neither.
  */
 export function treeOf(file) {
@@ -27,7 +27,7 @@ export function viteFor(tree, options = {}) {
     configFile: false,
     logLevel: 'warn',
     plugins: [vue()],
-    resolve: { alias: tanukitAliases(tree) },
+    resolve: { alias: curlytailAliases(tree) },
     ...options,
     server: { fs: { allow: [tutorial, realpathSync(join(tutorial, tree))] }, ...options.server },
   })

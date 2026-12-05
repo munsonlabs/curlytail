@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
-import { tanukitAliases } from './aliases.js'
+import { curlytailAliases } from './aliases.js'
 
 /**
  * The milestones' tests, run against your repo (`workspace`) or a milestone's solution (`solutions/m02`), as
@@ -10,6 +10,6 @@ const target = process.env.TUTORIAL_TARGET ?? 'workspace'
 
 export default defineConfig({
   plugins: [vue()],
-  resolve: { alias: tanukitAliases(target) },
+  resolve: { alias: curlytailAliases(target) },
   test: { environment: 'happy-dom', include: ['tests/**/*.spec.js'] },
 })

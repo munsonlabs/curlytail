@@ -59,7 +59,7 @@ export function readPath(value, keys) {
 const renderer = `import { inject, provide } from 'vue'
 import { parsePath, readPath } from '../definitions/paths.js'
 
-const RENDERER = Symbol('tanukit-renderer')
+const RENDERER = Symbol('curlytail-renderer')
 
 /**
  * What every node of one widget shares: reading a value path. \`values()\` is what paths read, by source
@@ -90,7 +90,7 @@ const widget = `<script setup>
 import WidgetNode from './WidgetNode.vue'
 import { createRenderer, provideRenderer } from './renderer.js'
 
-defineOptions({ name: 'TanukitWidget' })
+defineOptions({ name: 'CurlytailWidget' })
 
 const props = defineProps({
   definition: { type: Object, required: true },

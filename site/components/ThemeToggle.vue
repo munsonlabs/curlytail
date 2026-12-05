@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 
-const KEY = 'tanukit-tutorial:theme'
+const KEY = 'curlytail-tutorial:theme'
 
 /** Light, dark, or the system's: the choice kept in this browser, and set on the page as `data-theme`. */
 const read = () => {

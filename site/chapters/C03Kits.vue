@@ -71,7 +71,7 @@ import { composableSource } from './composableSource.js'
 
 export function checkedSource(source, what) {
   const problem = sourceProblem(source)
-  if (problem) throw new Error(\`[tanukit] \${what}\${source?.id ? \` "\${source.id}"\` : ''}: \${problem}\`)
+  if (problem) throw new Error(\`[curlytail] \${what}\${source?.id ? \` "\${source.id}"\` : ''}: \${problem}\`)
   return source.use ? composableSource(source) : source
 }
 
@@ -89,8 +89,8 @@ function sourcesFrom(givenSources = []) {
   const sources = emptyLookup()
   for (const given of givenSources) {
     const source = checkedSource(given, 'source')
-    if (Object.hasOwn(RESERVED_SOURCES, source.id)) throw new Error(\`[tanukit] "\${source.id}" \${RESERVED_SOURCES[source.id]}\`)
-    if (sources[source.id]) throw new Error(\`[tanukit] two sources share the id "\${source.id}"\`)
+    if (Object.hasOwn(RESERVED_SOURCES, source.id)) throw new Error(\`[curlytail] "\${source.id}" \${RESERVED_SOURCES[source.id]}\`)
+    if (sources[source.id]) throw new Error(\`[curlytail] two sources share the id "\${source.id}"\`)
     sources[source.id] = source
   }
   return sources
@@ -141,7 +141,7 @@ const injectedKit = injectKit()
 const injectedContext = injectContext()
 const kit = computed(() => {
   const found = props.kit ?? injectedKit
-  if (!found) throw new Error('[tanukit] <Widget> needs a kit: pass \`kit\` or call provideKit()')
+  if (!found) throw new Error('[curlytail] <Widget> needs a kit: pass \`kit\` or call provideKit()')
   return found
 })
 

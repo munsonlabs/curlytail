@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { readdirSync } from 'node:fs'
-import { tanukitAliases } from './aliases.js'
+import { curlytailAliases } from './aliases.js'
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 const newest = readdirSync(here('./solutions')).filter((name) => /^m\d+$/.test(name)).sort().at(-1)
@@ -14,6 +14,6 @@ const newest = readdirSync(here('./solutions')).filter((name) => /^m\d+$/.test(n
 export default defineConfig({
   plugins: [vue()],
   // A solution that imports Curlytail by name (the studio imports @curlytail/core) gets the newest milestone's.
-  resolve: { alias: [{ find: '@solutions', replacement: here('./solutions') }, ...tanukitAliases(`solutions/${newest}`)] },
+  resolve: { alias: [{ find: '@solutions', replacement: here('./solutions') }, ...curlytailAliases(`solutions/${newest}`)] },
   server: { fs: { allow: [here('.'), here('../curlytail-prototype')] } },
 })

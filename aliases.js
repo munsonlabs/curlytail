@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
  * `@curlytail/studio` its studio, and the stories example's kit, `stories-kit` (from milestone 10). The longer names
  * first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
-export function tanukitAliases(tree) {
+export function curlytailAliases(tree) {
   const at = (path) => fileURLToPath(new URL(`./${tree}/${path}`, import.meta.url))
   return [
     { find: /^@curlytail\/core\/editing$/, replacement: at('packages/core/src/editing.js') },

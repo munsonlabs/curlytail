@@ -9,8 +9,8 @@ function sourcesFrom(givenSources = []) {
   const sources = emptyLookup()
   for (const given of givenSources) {
     const source = checkedSource(given, 'source')
-    if (Object.hasOwn(RESERVED_SOURCES, source.id)) throw new Error(`[tanukit] "${source.id}" ${RESERVED_SOURCES[source.id]}`)
-    if (sources[source.id]) throw new Error(`[tanukit] two sources share the id "${source.id}"`)
+    if (Object.hasOwn(RESERVED_SOURCES, source.id)) throw new Error(`[curlytail] "${source.id}" ${RESERVED_SOURCES[source.id]}`)
+    if (sources[source.id]) throw new Error(`[curlytail] two sources share the id "${source.id}"`)
     sources[source.id] = source
   }
   return sources
@@ -19,9 +19,9 @@ function sourcesFrom(givenSources = []) {
 function blocksFrom(givenBlocks = []) {
   const blocks = Object.assign(emptyLookup(), builtinBlocks)
   for (const block of givenBlocks) {
-    if (!block?.type) throw new Error('[tanukit] a block needs a type')
-    if (Object.hasOwn(builtinBlocks, block.type)) throw new Error(`[tanukit] "${block.type}" is a built-in block`)
-    if (!block.component) throw new Error(`[tanukit] block "${block.type}" needs a component`)
+    if (!block?.type) throw new Error('[curlytail] a block needs a type')
+    if (Object.hasOwn(builtinBlocks, block.type)) throw new Error(`[curlytail] "${block.type}" is a built-in block`)
+    if (!block.component) throw new Error(`[curlytail] block "${block.type}" needs a component`)
     blocks[block.type] = block
   }
   return blocks

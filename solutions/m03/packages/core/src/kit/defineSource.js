@@ -18,7 +18,7 @@ function sourceProblem(source) {
 /** `source` as a kit keeps it (a composable's `use` made its `setup`), or a sentence thrown for what's wrong, naming `what`. */
 export function checkedSource(source, what) {
   const problem = sourceProblem(source)
-  if (problem) throw new Error(`[tanukit] ${what}${source?.id ? ` "${source.id}"` : ''}: ${problem}`)
+  if (problem) throw new Error(`[curlytail] ${what}${source?.id ? ` "${source.id}"` : ''}: ${problem}`)
   return source.use ? composableSource(source) : source
 }
 

@@ -7,7 +7,7 @@ import IssuesList from './json/IssuesList.vue'
 import PropsPanel from './props/PropsPanel.vue'
 import { createStudio, provideStudio } from './state/createStudio.js'
 
-defineOptions({ name: 'TanukitStudio' })
+defineOptions({ name: 'CurlytailStudio' })
 
 /**
  * A studio for a kit's widgets: pick one, see it drawn with a sample, click a block to edit its props, or edit its

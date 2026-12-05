@@ -1,7 +1,7 @@
 import { computed, inject, provide, reactive, ref, shallowRef } from 'vue'
 import { clone, findNode, validateDefinition } from '@curlytail/core/editing'
 
-const STUDIO = Symbol('tanukit-studio')
+const STUDIO = Symbol('curlytail-studio')
 
 /**
  * A studio's state, for a `kit` and its `widgets`: the widget open (`selected`, by `selectedId`), the node picked in it

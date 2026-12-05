@@ -73,7 +73,7 @@ describe('milestone 3: defineSource', () => {
   })
 
   it('says what a source is missing, in a sentence', () => {
-    expect(() => defineSource({ fields: {}, setup: () => ({}) })).toThrow('[tanukit] defineSource: needs an id')
+    expect(() => defineSource({ fields: {}, setup: () => ({}) })).toThrow('[curlytail] defineSource: needs an id')
     expect(() => defineSource({ id: 'story' })).toThrow('defineSource "story": needs setup')
     expect(() => defineSource({ id: 'story', setup: () => ({}), use: () => ({}) })).toThrow('takes setup or use, not both')
     expect(() => defineSource({ id: 'story', setup: () => ({}), fields: { title: { type: 'text' } } })).toThrow('field "title" needs a type')
@@ -90,7 +90,7 @@ describe('milestone 3: createKit', () => {
   })
 
   it('checks a plain source as defineSource does', () => {
-    expect(() => createKit({ sources: [{ id: 'story' }] })).toThrow('[tanukit] source "story": needs setup')
+    expect(() => createKit({ sources: [{ id: 'story' }] })).toThrow('[curlytail] source "story": needs setup')
   })
 
   it('keeps sources in a lookup with no prototype, so "toString" is no source', () => {

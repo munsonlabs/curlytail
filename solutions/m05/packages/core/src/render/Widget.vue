@@ -5,7 +5,7 @@ import { createRenderer, provideRenderer } from './renderer.js'
 import { injectContext, injectKit } from '../kit/provide.js'
 import { matchDefinition } from '../definitions/match.js'
 
-defineOptions({ name: 'TanukitWidget' })
+defineOptions({ name: 'CurlytailWidget' })
 
 /**
  * A widget: its definition's tree drawn from the root, with the kit's blocks, its bindings reading the kit's sources
@@ -25,7 +25,7 @@ const injectedKit = injectKit()
 const injectedContext = injectContext()
 const kit = computed(() => {
   const found = props.kit ?? injectedKit
-  if (!found) throw new Error('[tanukit] <Widget> needs a kit: pass `kit` or call provideKit()')
+  if (!found) throw new Error('[curlytail] <Widget> needs a kit: pass `kit` or call provideKit()')
   return found
 })
 

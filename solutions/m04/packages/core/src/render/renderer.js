@@ -2,7 +2,7 @@ import { effectScope, inject, onScopeDispose, provide } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths.js'
 import { sourcesIn } from '../kit/sources.js'
 
-const RENDERER = Symbol('tanukit-renderer')
+const RENDERER = Symbol('curlytail-renderer')
 
 /**
  * What every node of one widget shares: its kit, reading a value path through the kit's sources (each set up the first

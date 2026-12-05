@@ -10,8 +10,8 @@ function sourcesFrom(givenSources = []) {
   const sources = emptyLookup()
   for (const given of givenSources) {
     const source = checkedSource(given, 'source')
-    if (Object.hasOwn(RESERVED_SOURCES, source.id)) throw new Error(`[tanukit] "${source.id}" ${RESERVED_SOURCES[source.id]}`)
-    if (sources[source.id]) throw new Error(`[tanukit] two sources share the id "${source.id}"`)
+    if (Object.hasOwn(RESERVED_SOURCES, source.id)) throw new Error(`[curlytail] "${source.id}" ${RESERVED_SOURCES[source.id]}`)
+    if (sources[source.id]) throw new Error(`[curlytail] two sources share the id "${source.id}"`)
     sources[source.id] = source
   }
   return sources
@@ -20,9 +20,9 @@ function sourcesFrom(givenSources = []) {
 function blocksFrom(givenBlocks = []) {
   const blocks = Object.assign(emptyLookup(), builtinBlocks)
   for (const block of givenBlocks) {
-    if (!block?.type) throw new Error('[tanukit] a block needs a type')
-    if (Object.hasOwn(builtinBlocks, block.type)) throw new Error(`[tanukit] "${block.type}" is a built-in block`)
-    if (!block.component) throw new Error(`[tanukit] block "${block.type}" needs a component`)
+    if (!block?.type) throw new Error('[curlytail] a block needs a type')
+    if (Object.hasOwn(builtinBlocks, block.type)) throw new Error(`[curlytail] "${block.type}" is a built-in block`)
+    if (!block.component) throw new Error(`[curlytail] block "${block.type}" needs a component`)
     blocks[block.type] = block
   }
   return blocks
@@ -35,10 +35,10 @@ function tokensFrom(givenTokens = []) {
   const builtinNames = new Set(builtinTokens.map((token) => token.name))
   const tokens = []
   for (const token of givenTokens) {
-    if (!TOKEN_NAME.test(token?.name ?? '')) throw new Error(`[tanukit] a token's name is lowercase letters, digits and dashes: "${token?.name}"`)
-    if (builtinNames.has(token.name)) throw new Error(`[tanukit] "${token.name}" is a built-in token: set it in a theme`)
-    if (tokens.some((kept) => kept.name === token.name)) throw new Error(`[tanukit] two tokens share the name "${token.name}"`)
-    if (typeof token.default !== 'string') throw new Error(`[tanukit] token "${token.name}" needs a default`)
+    if (!TOKEN_NAME.test(token?.name ?? '')) throw new Error(`[curlytail] a token's name is lowercase letters, digits and dashes: "${token?.name}"`)
+    if (builtinNames.has(token.name)) throw new Error(`[curlytail] "${token.name}" is a built-in token: set it in a theme`)
+    if (tokens.some((kept) => kept.name === token.name)) throw new Error(`[curlytail] two tokens share the name "${token.name}"`)
+    if (typeof token.default !== 'string') throw new Error(`[curlytail] token "${token.name}" needs a default`)
     tokens.push({ name: token.name, default: token.default, ...(token.description && { description: token.description }) })
   }
   return tokens

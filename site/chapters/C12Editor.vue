@@ -89,7 +89,7 @@ const jsonText = lines('packages/studio/src/json/jsonText.js')
 const jsonPanel = lines('packages/studio/src/json/JsonPanel.vue', 1, 37)
 const issueRow = lines('packages/studio/src/json/IssueRow.vue', 1, 13)
 const issuesList = lines('packages/studio/src/json/IssuesList.vue', 1, 17)
-const studio = lines('packages/studio/src/TanukitStudio.vue', 1, 55)
+const studio = lines('packages/studio/src/CurlytailStudio.vue', 1, 55)
 const studioIndex = lines('packages/studio/src/index.js')
 const appVue = lines('apps/studio/src/App.vue')
 const appMain = lines('apps/studio/src/main.js')
@@ -121,7 +121,7 @@ const files = [
   { path: 'packages/studio/src/json/JsonPanel.vue', change: 'new' },
   { path: 'packages/studio/src/json/IssueRow.vue', change: 'new' },
   { path: 'packages/studio/src/json/IssuesList.vue', change: 'new' },
-  { path: 'packages/studio/src/TanukitStudio.vue', change: 'new' },
+  { path: 'packages/studio/src/CurlytailStudio.vue', change: 'new' },
   { path: 'apps/studio/package.json', change: 'new', note: 'studio' },
   { path: 'apps/studio/index.html', change: 'new' },
   { path: 'apps/studio/src/main.js', change: 'new' },
@@ -146,7 +146,7 @@ const tasks = [
     text: 'Write <code>json/jsonText.js</code>, <code>JsonPanel.vue</code>, <code>IssueRow.vue</code> and <code>IssuesList.vue</code>.',
     hint: 'When the widget changes, leave the text alone if it already says the same widget: otherwise the box rewrites itself under the reader’s cursor as they type.',
   },
-  { id: 'editor-studio', text: 'Write <code>TanukitStudio.vue</code> and <code>index.js</code>, and run <code>npm run check 12</code>.' },
+  { id: 'editor-studio', text: 'Write <code>CurlytailStudio.vue</code> and <code>index.js</code>, and run <code>npm run check 12</code>.' },
   { id: 'editor-app', text: 'Write <code>apps/studio</code>: <code>index.html</code>, <code>src/main.js</code> and <code>src/App.vue</code>.' },
   { id: 'editor-run', text: 'Run it: <code>npm run app studio</code>. Click the headline, make it a caption, undo it.' },
 ]
@@ -170,7 +170,7 @@ const compareStudio = [
     ],
   },
   {
-    path: 'TanukitStudio.vue',
+    path: 'CurlytailStudio.vue',
     adds: [
       'Takes the library’s look (<code>vars</code>) and icons, the app’s <code>context</code>, plugins, and which block to select as it opens.',
       'Modules add pages, panels and parts at the workspace’s places, so the studio here is only what every studio shares.',
@@ -255,7 +255,7 @@ const questions = [
     <Callout kind="tip" title="Where this is in Curlytail">
       <p>
         The same two places. Curlytail’s <code>packages/studio</code> is <code>@curlytail/studio</code>, with
-        <code>TanukitStudio.vue</code> and folders named as yours are (<code>state/</code>, <code>canvas/</code>,
+        <code>CurlytailStudio.vue</code> and folders named as yours are (<code>state/</code>, <code>canvas/</code>,
         <code>props/</code>, <code>json/</code>) among many more. Its <code>apps/studio</code> is the studio that’s deployed:
         it lists the modules it has, and runs them with <code>createStudioApp</code> from <code>@curlytail/workspace</code>.
       </p>
@@ -384,12 +384,12 @@ const questions = [
     <CodeBlock :code="issuesList" lang="vue" file="packages/studio/src/json/IssuesList.vue (script and template)" />
   </Step>
 
-  <Step :n="9" title="Put it together: TanukitStudio">
+  <Step :n="9" title="Put it together: CurlytailStudio">
     <p>
-      <code>&lt;TanukitStudio&gt;</code> makes the state, provides it, and lays the parts out: a bar to pick a widget and
+      <code>&lt;CurlytailStudio&gt;</code> makes the state, provides it, and lays the parts out: a bar to pick a widget and
       undo, the canvas, and the panels beside it.
     </p>
-    <CodeBlock :code="studio" lang="vue" file="packages/studio/src/TanukitStudio.vue (script and template)" />
+    <CodeBlock :code="studio" lang="vue" file="packages/studio/src/CurlytailStudio.vue (script and template)" />
     <p>
       The app keeps the widgets, not the studio: each edit emits <code>update:widgets</code> with the new list, so an app
       can save it, publish it, or bind it with <code>v-model:widgets</code>. The entry exports the component and the state,
@@ -428,7 +428,7 @@ const questions = [
       'packages/studio/src/json/JsonPanel.vue',
       'packages/studio/src/json/IssueRow.vue',
       'packages/studio/src/json/IssuesList.vue',
-      'packages/studio/src/TanukitStudio.vue',
+      'packages/studio/src/CurlytailStudio.vue',
       'packages/studio/src/index.js',
       'apps/studio/src/main.js',
       'apps/studio/src/App.vue',

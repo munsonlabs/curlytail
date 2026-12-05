@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createKit } from '@curlytail/core'
 import { clone, parentOf, pathTo } from '@curlytail/core/editing'
-import { createStudio, TanukitStudio } from '@curlytail/studio'
+import { createStudio, CurlytailStudio } from '@curlytail/studio'
 
 const open = vi.fn()
 const kit = createKit({
@@ -82,8 +82,8 @@ describe("milestone 12: the studio's state", () => {
   })
 })
 
-describe('milestone 12: <TanukitStudio>', () => {
-  const mountStudio = () => mount(TanukitStudio, { props: { kit, widgets: [card, quote], samples }, attachTo: document.body })
+describe('milestone 12: <CurlytailStudio>', () => {
+  const mountStudio = () => mount(CurlytailStudio, { props: { kit, widgets: [card, quote], samples }, attachTo: document.body })
 
   it('draws the open widget with the first sample its match takes', () => {
     const wrapper = mountStudio()

@@ -1,7 +1,7 @@
 <script setup>
 import WidgetNode from './WidgetNode.vue'
 
-defineOptions({ name: 'TanukitWidget' })
+defineOptions({ name: 'CurlytailWidget' })
 
 /** A widget: its definition's tree, drawn from the root. */
 defineProps({ definition: { type: Object, required: true } })

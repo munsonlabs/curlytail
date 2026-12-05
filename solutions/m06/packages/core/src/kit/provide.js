@@ -1,7 +1,7 @@
 import { inject, provide } from 'vue'
 
-const KIT = Symbol('tanukit-kit')
-const CONTEXT = Symbol('tanukit-context')
+const KIT = Symbol('curlytail-kit')
+const CONTEXT = Symbol('curlytail-context')
 
 /** Makes a kit, and the context its sources get, the default for every `<Widget>` below. */
 export function provideKit(kit, context) {

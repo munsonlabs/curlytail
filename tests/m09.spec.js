@@ -52,7 +52,7 @@ describe('milestone 9: themes', () => {
 describe('milestone 9: a kit’s own tokens', () => {
   it('takes new names, each with a default, and refuses one of Curlytail’s', () => {
     expect(createKit({ tokens: [{ name: 'banner-bg', default: '#172a3a' }] }).tokens).toEqual([{ name: 'banner-bg', default: '#172a3a' }])
-    expect(() => createKit({ tokens: [{ name: 'accent', default: 'red' }] })).toThrow('[tanukit] "accent" is a built-in token: set it in a theme')
+    expect(() => createKit({ tokens: [{ name: 'accent', default: 'red' }] })).toThrow('[curlytail] "accent" is a built-in token: set it in a theme')
     expect(() => createKit({ tokens: [{ name: 'Banner', default: 'red' }] })).toThrow("a token's name is lowercase letters, digits and dashes")
     expect(() => createKit({ tokens: [{ name: 'banner' }] })).toThrow('token "banner" needs a default')
   })

@@ -202,10 +202,10 @@ function tokensFrom(givenTokens = []) {
   const builtinNames = new Set(builtinTokens.map((token) => token.name))
   const tokens = []
   for (const token of givenTokens) {
-    if (!TOKEN_NAME.test(token?.name ?? '')) throw new Error(\`[tanukit] a token's name is lowercase letters, digits and dashes: "\${token?.name}"\`)
-    if (builtinNames.has(token.name)) throw new Error(\`[tanukit] "\${token.name}" is a built-in token: set it in a theme\`)
-    if (tokens.some((kept) => kept.name === token.name)) throw new Error(\`[tanukit] two tokens share the name "\${token.name}"\`)
-    if (typeof token.default !== 'string') throw new Error(\`[tanukit] token "\${token.name}" needs a default\`)
+    if (!TOKEN_NAME.test(token?.name ?? '')) throw new Error(\`[curlytail] a token's name is lowercase letters, digits and dashes: "\${token?.name}"\`)
+    if (builtinNames.has(token.name)) throw new Error(\`[curlytail] "\${token.name}" is a built-in token: set it in a theme\`)
+    if (tokens.some((kept) => kept.name === token.name)) throw new Error(\`[curlytail] two tokens share the name "\${token.name}"\`)
+    if (typeof token.default !== 'string') throw new Error(\`[curlytail] token "\${token.name}" needs a default\`)
     tokens.push({ name: token.name, default: token.default, ...(token.description && { description: token.description }) })
   }
   return tokens

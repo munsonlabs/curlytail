@@ -1,10 +1,10 @@
 <script setup>
 import { ref, shallowRef } from 'vue'
-import { TanukitStudio } from '@solutions/m12/packages/studio/src/index.js'
+import { CurlytailStudio } from '@solutions/m12/packages/studio/src/index.js'
 import { studioKit, studioSamples, studioWidgets } from '../../demo/c12Studio.js'
 
 /**
- * Chapter 12's live demo: milestone 12's own `<TanukitStudio>`, mounted in the page with a small kit, two widgets
+ * Chapter 12's live demo: milestone 12's own `<CurlytailStudio>`, mounted in the page with a small kit, two widgets
  * and stories to draw them with. The page keeps the widgets, as an app does, and counts each new list it's handed.
  */
 const widgets = shallowRef(studioWidgets)
@@ -32,7 +32,7 @@ function reset() {
       <button type="button" class="c12-button" @click="reset">Reset</button>
     </header>
     <div class="c12-frame">
-      <TanukitStudio :key="mounted" :widgets="widgets" :kit="studioKit" :samples="studioSamples" @update:widgets="take" />
+      <CurlytailStudio :key="mounted" :widgets="widgets" :kit="studioKit" :samples="studioSamples" @update:widgets="take" />
     </div>
   </section>
 </template>
