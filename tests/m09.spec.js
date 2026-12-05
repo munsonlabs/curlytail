@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createKit, darkTheme, defineTheme, lightTheme, tokens, Widget } from '@tanukit/core'
-import { resolveScheme, themeForScheme, tokenVars, withVars } from '@tanukit/core/editing'
+import { createKit, darkTheme, defineTheme, lightTheme, tokens, Widget } from '@curlytail/core'
+import { resolveScheme, themeForScheme, tokenVars, withVars } from '@curlytail/core/editing'
 
 const hello = { id: 'hello', root: { id: 't', type: 'Text', props: { text: 'Hello' } } }
 

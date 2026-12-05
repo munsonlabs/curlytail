@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
-import { createKit, createLibraryLoader, LibraryError } from '@tanukit/core'
-import { createLibrary, createPublication, loadLibrary } from '@tanukit/core/editing'
+import { createKit, createLibraryLoader, LibraryError } from '@curlytail/core'
+import { createLibrary, createPublication, loadLibrary } from '@curlytail/core/editing'
 
 const kit = createKit({
   id: 'stories',

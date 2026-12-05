@@ -1,4 +1,4 @@
-// What an editor uses beside what an app does (`@tanukit/core/editing`).
+// What an editor uses beside what an app does (`@curlytail/core/editing`).
 export { clone, findNode, idsIn, parentOf, pathTo } from './definitions/tree.js'
 export { validateDefinition, hasErrors } from './definitions/validate.js'
 export { parseAction, parsePath, readPath, valuesInScope } from './definitions/paths.js'

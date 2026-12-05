@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createKit, defineSource, provideKit, Widget } from '@tanukit/core'
+import { createKit, defineSource, provideKit, Widget } from '@curlytail/core'
 
 const story = { id: 's1', title: 'Rail strike called off', author: { name: 'Ada' } }
 const card = { id: 'card', root: { id: 'title', type: 'Text', bind: { text: 'story.title' } } }

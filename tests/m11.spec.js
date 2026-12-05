@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createKit, createLibraryLoader, Widget } from '@tanukit/core'
-import { createPublication, FORMATS, loadLibrary, readDefinition, validateDefinition } from '@tanukit/core/editing'
+import { createKit, createLibraryLoader, Widget } from '@curlytail/core'
+import { createPublication, FORMATS, loadLibrary, readDefinition, validateDefinition } from '@curlytail/core/editing'
 
 // A kit's own block whose prop was `text` and is now `label`: widgets written before still say `text`.
 const Badge = defineComponent({ props: { label: { type: String, default: '' } }, setup: (props) => () => h('span', { class: 'badge' }, props.label) })

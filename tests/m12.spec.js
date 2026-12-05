@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createKit } from '@tanukit/core'
-import { clone, parentOf, pathTo } from '@tanukit/core/editing'
-import { createStudio, TanukitStudio } from '@tanukit/studio'
+import { createKit } from '@curlytail/core'
+import { clone, parentOf, pathTo } from '@curlytail/core/editing'
+import { createStudio, TanukitStudio } from '@curlytail/studio'
 
 const open = vi.fn()
 const kit = createKit({

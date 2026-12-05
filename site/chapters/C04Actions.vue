@@ -63,7 +63,7 @@ export function parseAction(binding) {
   return typeof binding === 'string' ? { action: binding } : binding
 }`
 
-const editing = `// What an editor uses beside what an app does (\`@tanukit/core/editing\`).
+const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
 export { parseAction, parsePath, readPath } from './definitions/paths.js'`
 
 const kit = `/**

@@ -378,7 +378,7 @@ export function validateDefinition(kit, definition) {
 /** Whether any of \`issues\` is an error, not a warning: one that stops a widget being published or loaded. */
 export const hasErrors = (issues) => issues.some((i) => i.severity !== 'warning')`
 
-const editing = `// What an editor uses beside what an app does (\`@tanukit/core/editing\`).
+const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
 export { findNode, idsIn } from './definitions/tree.js'
 export { validateDefinition, hasErrors } from './definitions/validate.js'
 export { parseAction, parsePath, readPath, valuesInScope } from './definitions/paths.js'

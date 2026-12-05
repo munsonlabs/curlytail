@@ -1,5 +1,5 @@
 {
-  "name": "@tanukit/studio",
+  "name": "@curlytail/studio",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     ".": "./src/index.js"
   },
   "dependencies": {
-    "@tanukit/core": "*"
+    "@curlytail/core": "*"
   },
   "peerDependencies": {
     "vue": ">=3"

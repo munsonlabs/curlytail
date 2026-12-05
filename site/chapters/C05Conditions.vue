@@ -116,7 +116,7 @@ export function matchDefinition(data, definitions) {
   return definitions.find((d) => definitionMatches(d, data))
 }`
 
-const editing = `// What an editor uses beside what an app does (\`@tanukit/core/editing\`).
+const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
 export { parseAction, parsePath, readPath } from './definitions/paths.js'
 export { CONDITION_OPS, hasTest, matchDefinition, takesList } from './definitions/match.js'`
 

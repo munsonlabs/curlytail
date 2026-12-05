@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { createKit, Widget } from '@tanukit/core'
-import { parseAction } from '@tanukit/core/editing'
+import { createKit, Widget } from '@curlytail/core'
+import { parseAction } from '@curlytail/core/editing'
 
 const story = { id: 's1', title: 'Rail strike called off' }
 

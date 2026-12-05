@@ -8,6 +8,6 @@
     ".": "./src/index.js"
   },
   "dependencies": {
-    "@tanukit/core": "*"
+    "@curlytail/core": "*"
   }
 }

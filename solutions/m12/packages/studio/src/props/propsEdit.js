@@ -1,4 +1,4 @@
-import { findNode } from '@tanukit/core/editing'
+import { findNode } from '@curlytail/core/editing'
 
 /**
  * Edits to a node's `props`, as the props panel makes them. A prop left empty is left out, so the JSON says only what's

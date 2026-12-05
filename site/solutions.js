@@ -1,5 +1,5 @@
 /**
- * Each milestone's solution of `@tanukit/core`, loaded, for the site's live previews: `coreAt(5)` is the newest
+ * Each milestone's solution of `@curlytail/core`, loaded, for the site's live previews: `coreAt(5)` is the newest
  * solution at or before milestone 5, so a chapter can preview with the code it has just built.
  */
 const cores = import.meta.glob('../solutions/*/packages/core/src/index.js', { eager: true })

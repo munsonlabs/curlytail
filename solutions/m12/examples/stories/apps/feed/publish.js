@@ -6,7 +6,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createPublication, hasErrors, validateDefinition } from '@tanukit/core/editing'
+import { createPublication, hasErrors, validateDefinition } from '@curlytail/core/editing'
 import { storiesKit, widgets } from 'stories-kit'
 
 // A widget that doesn't draw with the kit would be skipped by every reader: say why, and publish nothing.

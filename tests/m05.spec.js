@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { computed, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createKit, Widget } from '@tanukit/core'
-import { CONDITION_OPS, matchDefinition } from '@tanukit/core/editing'
+import { createKit, Widget } from '@curlytail/core'
+import { CONDITION_OPS, matchDefinition } from '@curlytail/core/editing'
 
 const article = { type: 'article', title: 'Rail strike called off', tags: ['transport', 'strike'], image: 'rail.jpg' }
 

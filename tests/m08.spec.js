@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { computed } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createKit, Widget } from '@tanukit/core'
-import { hasErrors, validateDefinition, valuesInScope } from '@tanukit/core/editing'
+import { createKit, Widget } from '@curlytail/core'
+import { hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
 
 const kit = createKit({
   sources: [

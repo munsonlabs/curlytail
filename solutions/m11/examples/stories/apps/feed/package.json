@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A news feed that draws its stories with a published Curlytail library, loading a widget only when a story needs it.",
   "dependencies": {
-    "@tanukit/core": "*",
+    "@curlytail/core": "*",
     "stories-kit": "*"
   }
 }

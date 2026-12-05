@@ -14,7 +14,7 @@ const tutorial = `tanukit (the tutorial branch)/
 const grows = `workspace/                       Curlytail's repo, lighter
   package.json                   its workspaces, as the real root's
   packages/
-    core/                        @tanukit/core: the engine (chapters 1 to 11)
+    core/                        @curlytail/core: the engine (chapters 1 to 11)
       src/
         index.js                 what an app uses
         editing.js               what an editor uses
@@ -25,7 +25,7 @@ const grows = `workspace/                       Curlytail's repo, lighter
         theme/                   tokens and themes
         library/                 publishing and loading a library
         formats/                 versions
-    studio/                      @tanukit/studio: the editor (chapter 12)
+    studio/                      @curlytail/studio: the editor (chapter 12)
   apps/
     studio/                      the studio you run (chapter 12)
   examples/
@@ -37,7 +37,7 @@ const install = `npm install
 npm run dev        # this site, at http://localhost:5300`
 
 const corePackage = `{
-  "name": "@tanukit/core",
+  "name": "@curlytail/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -45,15 +45,15 @@ const corePackage = `{
   "peerDependencies": { "vue": ">=3" }
 }`
 
-const index = `// @tanukit/core: what an app uses. Chapter 1 starts here.
+const index = `// @curlytail/core: what an app uses. Chapter 1 starts here.
 export {}`
 
-const editing = `// @tanukit/core/editing: what an editor uses beside it.
+const editing = `// @curlytail/core/editing: what an editor uses beside it.
 export {}`
 
 const files = [
   { path: 'workspace/package.json', change: 'same', note: 'there already' },
-  { path: 'workspace/packages/core/package.json', change: 'same', note: '@tanukit/core' },
+  { path: 'workspace/packages/core/package.json', change: 'same', note: '@curlytail/core' },
   { path: 'workspace/packages/core/src/index.js', change: 'same', note: 'for apps' },
   { path: 'workspace/packages/core/src/editing.js', change: 'same', note: 'for editors' },
 ]
@@ -109,9 +109,9 @@ const files = [
     <p>You’re reading it, so that part’s done. Keep the terminal open: you’ll run each milestone’s check in it.</p>
   </Step>
 
-  <Step :n="4" title="Meet @tanukit/core">
+  <Step :n="4" title="Meet @curlytail/core">
     <p>
-      Your repo starts with one package, <code>@tanukit/core</code>, and two entries: <code>index.js</code> for what an
+      Your repo starts with one package, <code>@curlytail/core</code>, and two entries: <code>index.js</code> for what an
       app uses, and <code>editing.js</code> for what only an editor uses. Curlytail keeps the two apart so an app’s readers
       never download the editor’s code.
     </p>
@@ -119,7 +119,7 @@ const files = [
     <CodeBlock :code="index" file="workspace/packages/core/src/index.js" />
     <CodeBlock :code="editing" file="workspace/packages/core/src/editing.js" />
     <p>
-      The tests import your code by those names, <code>@tanukit/core</code> and <code>@tanukit/core/editing</code>,
+      The tests import your code by those names, <code>@curlytail/core</code> and <code>@curlytail/core/editing</code>,
       exactly as an app does. Vue is the only library you’ll use, as Curlytail does: what you need, you write.
     </p>
   </Step>

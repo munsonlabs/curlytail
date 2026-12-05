@@ -213,7 +213,7 @@ const resolved = computed(() => definition.value && applyVariant(definition.valu
   <slot v-else name="fallback" :data="data" />
 </template>`
 
-const editing = `// What an editor uses beside what an app does (\`@tanukit/core/editing\`).
+const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
 export { parseAction, parsePath, readPath } from './definitions/paths.js'
 export { CONDITION_OPS, hasTest, matchDefinition, takesList } from './definitions/match.js'
 export { SIZES, widthToSize } from './definitions/variants.js'`

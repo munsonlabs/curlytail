@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { createLibraryLoader, Widget } from '@tanukit/core'
+import { createLibraryLoader, Widget } from '@curlytail/core'
 import { samples, storiesKit } from 'stories-kit'
 
 // The library `publish.js` wrote into public/published/: its index now, each widget when a story needs it.

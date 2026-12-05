@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Widget } from '@tanukit/core'
+import { Widget } from '@curlytail/core'
 import { useStudio } from '../state/createStudio.js'
 
 /** The open widget, drawn with `data`: a click on it picks the node clicked, rather than running its action. */

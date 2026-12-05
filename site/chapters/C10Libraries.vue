@@ -47,7 +47,7 @@ const entry = lines('packages/core/src/index.js')
 const editing = lines('packages/core/src/editing.js')
 
 const folders = `workspace/
-  packages/core/                  @tanukit/core, as before
+  packages/core/                  @curlytail/core, as before
   examples/
     stories/                      the stories example: package.json
       packages/
@@ -72,7 +72,7 @@ const kitPackage = `{
     ".": "./src/index.js"
   },
   "dependencies": {
-    "@tanukit/core": "*"
+    "@curlytail/core": "*"
   }
 }`
 
@@ -83,7 +83,7 @@ const feedPackage = `{
   "type": "module",
   "description": "A news feed that draws its stories with a published Curlytail library, loading a widget only when a story needs it.",
   "dependencies": {
-    "@tanukit/core": "*",
+    "@curlytail/core": "*",
     "stories-kit": "*"
   }
 }`
@@ -402,7 +402,7 @@ const questions = [
     <CodeBlock :code="kitPackage" lang="json" file="examples/stories/packages/kit/package.json" />
     <CodeBlock :code="feedPackage" lang="json" file="examples/stories/apps/feed/package.json" />
     <p>
-      The names are what the code imports: <code>stories-kit</code>, like <code>@tanukit/core</code>, points into your
+      The names are what the code imports: <code>stories-kit</code>, like <code>@curlytail/core</code>, points into your
       tree when <code>npm run app</code> runs, so the feed imports the kit by its package name, as a real app would.
     </p>
     <Callout kind="tip" title="Where this is in Curlytail">
@@ -447,7 +447,7 @@ const questions = [
       <p>
         A kit holds <code>.vue</code> blocks, and Node can’t import a <code>.vue</code> file on its own. So
         <code>publish.js</code> runs through Vite, which compiles them as it would for a browser:
-        <code>node scripts/run.js &lt;file&gt;</code> does that, with <code>@tanukit/core</code> and
+        <code>node scripts/run.js &lt;file&gt;</code> does that, with <code>@curlytail/core</code> and
         <code>stories-kit</code> pointing into the tree the file is in. <code>public/published/</code> is made, not written,
         so the feed’s <code>.gitignore</code> leaves it out.
       </p>

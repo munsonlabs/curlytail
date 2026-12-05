@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import { mount } from '@vue/test-utils'
-import { builtinBlocks, createKit, Widget } from '@tanukit/core'
-import { slotAccepts, slotNames } from '@tanukit/core/editing'
+import { builtinBlocks, createKit, Widget } from '@curlytail/core'
+import { slotAccepts, slotNames } from '@curlytail/core/editing'
 
 const briefing = {
   title: 'Your morning briefing',

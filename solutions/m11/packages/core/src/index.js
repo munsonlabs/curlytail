@@ -2,7 +2,7 @@ import './theme/styles.css'
 
 /**
  * What an app needs: make a kit, theme it, load a library and draw its widgets. What an editor needs on top is
- * `@tanukit/core/editing`.
+ * `@curlytail/core/editing`.
  */
 export { default as Widget } from './render/Widget.vue'
 export { builtinBlocks } from './blocks/builtin/index.js'

@@ -22,8 +22,8 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, at) => fro
 
 const folders = `workspace/
   packages/
-    core/                         @tanukit/core, as before
-    studio/                       @tanukit/studio: package.json, src/
+    core/                         @curlytail/core, as before
+    studio/                       @curlytail/studio: package.json, src/
       src/
         state/                    createStudio: what every part shares
         canvas/                   the widget, drawn, to click on
@@ -34,7 +34,7 @@ const folders = `workspace/
   examples/stories/               as before`
 
 const studioPackage = `{
-  "name": "@tanukit/studio",
+  "name": "@curlytail/studio",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -43,7 +43,7 @@ const studioPackage = `{
     ".": "./src/index.js"
   },
   "dependencies": {
-    "@tanukit/core": "*"
+    "@curlytail/core": "*"
   },
   "peerDependencies": {
     "vue": ">=3"
@@ -57,8 +57,8 @@ const appPackage = `{
   "type": "module",
   "description": "The studio, with the stories kit: its widgets to edit, its sample stories to draw them with.",
   "dependencies": {
-    "@tanukit/core": "*",
-    "@tanukit/studio": "*",
+    "@curlytail/core": "*",
+    "@curlytail/studio": "*",
     "stories-kit": "*"
   }
 }`
@@ -109,7 +109,7 @@ const mapping = `your workspace/              Curlytail
 const files = [
   { path: 'packages/core/src/definitions/tree.js', change: 'edit', note: 'pathTo, parentOf, clone' },
   { path: 'packages/core/src/editing.js', change: 'edit', note: 'export them' },
-  { path: 'packages/studio/package.json', change: 'new', note: '@tanukit/studio' },
+  { path: 'packages/studio/package.json', change: 'new', note: '@curlytail/studio' },
   { path: 'packages/studio/src/index.js', change: 'new' },
   { path: 'packages/studio/src/state/createStudio.js', change: 'new', note: 'createStudio, provideStudio, useStudio' },
   { path: 'packages/studio/src/canvas/sampleFor.js', change: 'new' },
@@ -131,7 +131,7 @@ const files = [
 const tasks = [
   {
     id: 'editor-folders',
-    text: 'Make the folders: <code>packages/studio/src/</code> with <code>state/</code>, <code>canvas/</code>, <code>props/</code> and <code>json/</code>, and <code>apps/studio/src/</code>. Give <code>@tanukit/studio</code> and <code>studio</code> their <code>package.json</code>.',
+    text: 'Make the folders: <code>packages/studio/src/</code> with <code>state/</code>, <code>canvas/</code>, <code>props/</code> and <code>json/</code>, and <code>apps/studio/src/</code>. Give <code>@curlytail/studio</code> and <code>studio</code> their <code>package.json</code>.',
   },
   { id: 'editor-tree', text: 'Add <code>pathTo</code>, <code>parentOf</code> and <code>clone</code> to core’s <code>definitions/tree.js</code>, and export them from <code>editing.js</code>.' },
   {
@@ -244,7 +244,7 @@ const questions = [
 
   <Step :n="1" title="A studio package, and an app to run it">
     <p>
-      The editor is a package of its own, <code>@tanukit/studio</code>, beside core, so an app that only draws widgets
+      The editor is a package of its own, <code>@curlytail/studio</code>, beside core, so an app that only draws widgets
       never installs it. The studio you run is an app in <code>apps/studio</code> that mounts it. Make these folders:
     </p>
     <CodeBlock :code="folders" lang="sh" file="workspace" :numbers="false" />
@@ -254,10 +254,10 @@ const questions = [
     <CodeBlock :code="appMain" file="apps/studio/src/main.js" />
     <Callout kind="tip" title="Where this is in Curlytail">
       <p>
-        The same two places. Curlytail’s <code>packages/studio</code> is <code>@tanukit/studio</code>, with
+        The same two places. Curlytail’s <code>packages/studio</code> is <code>@curlytail/studio</code>, with
         <code>TanukitStudio.vue</code> and folders named as yours are (<code>state/</code>, <code>canvas/</code>,
         <code>props/</code>, <code>json/</code>) among many more. Its <code>apps/studio</code> is the studio that’s deployed:
-        it lists the modules it has, and runs them with <code>createStudioApp</code> from <code>@tanukit/workspace</code>.
+        it lists the modules it has, and runs them with <code>createStudioApp</code> from <code>@curlytail/workspace</code>.
       </p>
     </Callout>
   </Step>

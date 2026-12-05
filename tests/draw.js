@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import * as entry from '@tanukit/core'
+import * as entry from '@curlytail/core'
 
 /**
  * Mounts a widget as each milestone draws one, so an earlier milestone's tests still run on later code: on its own

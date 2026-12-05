@@ -1,5 +1,5 @@
 import { computed, inject, provide, reactive, ref, shallowRef } from 'vue'
-import { clone, findNode, validateDefinition } from '@tanukit/core/editing'
+import { clone, findNode, validateDefinition } from '@curlytail/core/editing'
 
 const STUDIO = Symbol('tanukit-studio')
 

@@ -1,4 +1,4 @@
-import { createKit, darkTheme, lightTheme } from '@tanukit/core'
+import { createKit, darkTheme, lightTheme } from '@curlytail/core'
 import { actionsSource, storySource } from './sources.js'
 
 /** A kit for a news feed: its data is a story, `{ id, type, title, … }`; widgets bind to `story` and `actions`. */

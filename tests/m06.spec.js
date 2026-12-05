@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createKit, Widget } from '@tanukit/core'
-import { SIZES, widthToSize } from '@tanukit/core/editing'
+import { createKit, Widget } from '@curlytail/core'
+import { SIZES, widthToSize } from '@curlytail/core/editing'
 
 const storySource = {
   id: 'story',

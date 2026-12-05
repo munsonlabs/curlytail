@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { parsePath, readPath } from '@tanukit/core/editing'
+import { parsePath, readPath } from '@curlytail/core/editing'
 import { draw } from './draw.js'
 
 describe('milestone 2: reading values', () => {

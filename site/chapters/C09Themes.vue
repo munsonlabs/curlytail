@@ -124,7 +124,7 @@ const styles = `/*
 
 const indexCss = `import './theme/styles.css'
 
-/** What an app needs: make a kit, theme it, and draw widgets. What an editor needs on top is \`@tanukit/core/editing\`. */
+/** What an app needs: make a kit, theme it, and draw widgets. What an editor needs on top is \`@curlytail/core/editing\`. */
 export { default as Widget } from './render/Widget.vue'`
 
 const cardStyle = `.w-card {
@@ -476,7 +476,7 @@ const questions = [
         <code>!important</code>.
       </p>
     </Callout>
-    <p><code>@tanukit/core</code> brings its styles with it, so an app that draws a widget has them:</p>
+    <p><code>@curlytail/core</code> brings its styles with it, so an app that draws a widget has them:</p>
     <CodeBlock :code="indexCss" file="packages/core/src/index.js" :added="[1, 3]" />
     <Callout kind="warn">
       <p>
