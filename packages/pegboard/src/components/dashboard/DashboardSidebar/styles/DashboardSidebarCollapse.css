@@ -1,0 +1,8 @@
+:where(.dashboard-sidebar-collapse) {
+  --base-button-icon-alone-size: 1.75rem;
+  --base-button-icon-alone-padding: 0;
+  --base-button-icon-alone-radius: 0.4375rem;
+  --base-button-icon-alone-icon-size: 0.875rem;
+  --base-button-icon-alone-color: var(--editor-text-dimmed);
+  --base-button-icon-alone-hover-color: var(--editor-text);
+}

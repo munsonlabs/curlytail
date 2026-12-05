@@ -1,0 +1,37 @@
+:where(.box-sides) {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 1px dashed var(--editor-border);
+  border-radius: var(--editor-radius-control);
+}
+:where(.box-sides-label) {
+  grid-area: 1 / 1;
+  align-self: flex-start;
+  color: var(--editor-text-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+:where(.box-sides-inner) {
+  display: grid;
+  grid-area: 2 / 2;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+  grid-template-rows: auto minmax(1.5rem, 1fr) auto;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: var(--editor-radius-base);
+  background: color-mix(in oklab, var(--editor-field) 70%, transparent);
+}
+:where(.box-sides-content) {
+  grid-area: 2 / 2;
+  height: 100%;
+  min-height: 1rem;
+  border-radius: 0.1875rem;
+  background: var(--editor-surface);
+  box-shadow: 0 0 0 1px var(--editor-border);
+}

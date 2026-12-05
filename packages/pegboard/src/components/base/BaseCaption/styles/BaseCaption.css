@@ -1,0 +1,37 @@
+:where(.base-caption) {
+  --base-caption-step-font-size: var(--editor-size-sm-font-size);
+  --base-caption-step-line-height: var(--editor-size-sm-line-height);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--base-caption-gap, 0.375rem);
+  color: var(--base-caption-color, var(--editor-text-muted));
+  font-size: var(--base-caption-font-size, var(--base-caption-step-font-size));
+  line-height: var(--base-caption-line-height, var(--base-caption-step-line-height));
+}
+:where(.base-caption-icon) {
+  flex: none;
+  width: 1em;
+  height: var(--base-caption-line-height, var(--base-caption-step-line-height));
+  color: var(--editor-text-dimmed);
+}
+:where(.base-caption-text) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.base-caption[data-size='xs']) {
+  --base-caption-step-font-size: var(--editor-size-xs-font-size);
+  --base-caption-step-line-height: var(--editor-size-xs-line-height);
+}
+:where(.base-caption[data-size='md']) {
+  --base-caption-step-font-size: var(--editor-size-md-font-size);
+  --base-caption-step-line-height: var(--editor-size-md-line-height);
+}
+:where(.base-caption[data-size='lg']) {
+  --base-caption-step-font-size: var(--editor-size-lg-font-size);
+  --base-caption-step-line-height: var(--editor-size-lg-line-height);
+}
+:where(.base-caption[data-size='xl']) {
+  --base-caption-step-font-size: var(--editor-size-xl-font-size);
+  --base-caption-step-line-height: var(--editor-size-xl-line-height);
+}

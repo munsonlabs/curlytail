@@ -1,0 +1,51 @@
+/* How the base parts come and go: menus, popovers, tooltips and selects scale in and out (`--editor-duration-fast`), a
+   modal as its overlay fades (`--editor-duration-slow`). Each leaves by a keyframe of its own, as Reka UI keeps a part until the one it
+   leaves by has ended. */
+@keyframes editor-scale-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+@keyframes editor-scale-out {
+  to {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+@keyframes editor-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes editor-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* A page change (`transitionPages`): what's named the same on both pages (`glideName`) glides into place, stretched to
+   its new size rather than scaled, while the rest crossfades, quicker. */
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: var(--editor-ease);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--editor-duration-slow);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+}
+/* Anyone who'd rather nothing moved, nothing does: every animation
+   and transition here and in pegboard's components (a sheet sliding up, the docks' sheet turning to another
+   panel, the drop zones' highlight, a lift, the selection gliding) is over at once. */
+@media (prefers-reduced-motion: reduce) {
+  .editor-app *,
+  .editor-app ::before,
+  .editor-app ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,83 @@
+:where(.card-grid-skeleton) {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+:where(.card-grid-skeleton-heading) {
+  height: 1.5rem;
+  width: 6.5rem;
+  border-radius: 9999px;
+}
+:where(.card-grid-skeleton-cards) {
+  display: grid;
+  gap: 1.5rem;
+}
+:where(.card-grid-skeleton-card) {
+  display: flex;
+  height: 15rem;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background-color: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+}
+:where(.card-grid-skeleton-stage) {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  background-color: var(--editor-field);
+}
+:where(.card-grid-skeleton-preview) {
+  display: flex;
+  width: 60%;
+  height: 55%;
+  flex-direction: column;
+  justify-content: end;
+  gap: 0.375rem;
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+}
+:where(.card-grid-skeleton-preview-line) {
+  height: 0.625rem;
+  width: 85%;
+}
+:where(.card-grid-skeleton-preview-line[data-short]) {
+  width: 55%;
+}
+:where(.card-grid-skeleton-foot) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+:where(.card-grid-skeleton-names) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+:where(.card-grid-skeleton-name) {
+  height: 0.875rem;
+  width: 7rem;
+}
+:where(.card-grid-skeleton-id) {
+  height: 0.75rem;
+  width: 5rem;
+}
+:where(.card-grid-skeleton-button) {
+  width: var(--editor-size-sm-height);
+  height: var(--editor-size-sm-height);
+  border-radius: var(--editor-radius-control);
+}
+@media (min-width: 40rem) {
+  :where(.card-grid-skeleton-cards) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  :where(.card-grid-skeleton-cards) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

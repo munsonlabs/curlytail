@@ -1,0 +1,53 @@
+:where(.line-chart) {
+  --chart-frame-height: var(--line-chart-height, 15rem);
+}
+/* Drawn left to right on any page, as its axes are: `text-anchor` would read its labels' ends by the page's direction. */
+:where(.line-chart-svg) {
+  direction: ltr;
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y;
+}
+:where(.line-chart-grid) {
+  stroke: var(--editor-border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+:where(.line-chart-baseline) {
+  stroke: var(--editor-border-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+:where(.line-chart-crosshair) {
+  stroke: var(--editor-text-dimmed);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+:where(.line-chart-tick),
+:where(.line-chart-label) {
+  fill: var(--editor-text-muted);
+}
+:where(.line-chart-line) {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--line-chart-stroke-width, 1.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(.line-chart-area-top) {
+  stop-color: currentcolor;
+  stop-opacity: var(--line-chart-area-opacity, 0.14);
+}
+:where(.line-chart-area-bottom) {
+  stop-color: currentcolor;
+  stop-opacity: 0;
+}
+:where(.line-chart-dot) {
+  fill: currentcolor;
+  stroke: var(--editor-surface);
+  stroke-width: 2;
+}

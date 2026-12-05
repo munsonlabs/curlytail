@@ -1,0 +1,38 @@
+:where(.pagination-list) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pagination-gap, 0.25rem);
+}
+:where(.pagination-page) {
+  min-width: var(--pagination-page-width, var(--editor-size-sm-height));
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+:where(.pagination-ellipsis) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--pagination-page-width, var(--editor-size-sm-height));
+  color: var(--editor-text-dimmed);
+}
+:where(.pagination-status) {
+  padding-inline: 0.5rem;
+  color: var(--editor-text-muted);
+  font-size: var(--editor-size-sm-font-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:where(.pagination[data-size='xs']) :where(.pagination-page, .pagination-ellipsis) {
+  min-width: var(--pagination-page-width, var(--editor-size-xs-height));
+}
+:where(.pagination[data-size='md']) :where(.pagination-page, .pagination-ellipsis) {
+  min-width: var(--pagination-page-width, var(--editor-size-md-height));
+}
+:where(.pagination[data-size='lg']) :where(.pagination-page, .pagination-ellipsis) {
+  min-width: var(--pagination-page-width, var(--editor-size-lg-height));
+}
+:where(.pagination[data-size='xl']) :where(.pagination-page, .pagination-ellipsis) {
+  min-width: var(--pagination-page-width, var(--editor-size-xl-height));
+}

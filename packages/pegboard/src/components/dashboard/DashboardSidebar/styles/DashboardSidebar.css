@@ -1,0 +1,96 @@
+:where(.dashboard-sidebar) {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--dashboard-sidebar-size);
+  min-height: 0;
+  border-inline-end: 1px solid var(--editor-border);
+  background: var(--dashboard-sidebar-background, var(--editor-surface));
+  transition: width var(--editor-duration-slow) var(--editor-ease);
+}
+:where(.dashboard-sidebar[data-side='end']) {
+  border-inline-start: 1px solid var(--editor-border);
+  border-inline-end: 0;
+}
+:where(.dashboard-sidebar-header) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--dashboard-sidebar-header-height, 3rem);
+  padding: 0.5rem;
+}
+:where(.dashboard-sidebar-body) {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+:where(.dashboard-sidebar-footer) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-block-start: 1px solid var(--editor-border);
+}
+
+:where(.dashboard-sidebar[data-variant='floating']) {
+  border: 0;
+  border-radius: var(--editor-radius-surface);
+  box-shadow: var(--editor-shadow);
+}
+:where(.dashboard-sidebar[data-variant='floating'] .dashboard-sidebar-footer) {
+  border-block-start: 0;
+}
+/* On a phone, its rail is a pill floating down the side, as the tabs float along the bottom. */
+:where(.dashboard-sidebar[data-variant='floating'][data-narrow]) {
+  align-self: center;
+  max-height: 100%;
+  box-shadow: var(--editor-shadow-lg);
+}
+:where(.dashboard-sidebar[data-variant='floating'][data-narrow] .dashboard-sidebar-header),
+:where(.dashboard-sidebar[data-variant='floating'][data-narrow] .dashboard-sidebar-footer) {
+  min-height: 0;
+  padding: 0.25rem;
+}
+:where(.dashboard-sidebar[data-variant='floating'][data-narrow] .dashboard-sidebar-body) {
+  flex: 0 1 auto;
+  padding: 0.25rem;
+}
+/* Flush on the stage beside the raised page, from the group's edge: its current place a surface, as the page is. */
+:where(.dashboard-sidebar[data-variant='inset']) {
+  --dashboard-nav-link-current-background: var(--editor-surface);
+  --dashboard-nav-link-hover-background: color-mix(in oklab, var(--editor-surface) 60%, transparent);
+  border: 0;
+  margin-inline-start: calc(var(--dashboard-group-step-gap, 0rem) * -1);
+  background: var(--dashboard-sidebar-background, transparent);
+}
+:where(.dashboard-sidebar[data-variant='inset'][data-side='end']) {
+  margin-inline: 0 calc(var(--dashboard-group-step-gap, 0rem) * -1);
+}
+:where(.dashboard-sidebar[data-variant='inset'] .dashboard-sidebar-footer) {
+  border-block-start: 0;
+}
+
+:where(.dashboard-sidebar[data-dragging]) {
+  transition: none;
+  user-select: none;
+}
+:where(.dashboard-sidebar[data-rail]) {
+  width: var(--dashboard-sidebar-rail-width, 3.5rem);
+}
+:where(.dashboard-sidebar[data-rail] .dashboard-sidebar-header, .dashboard-sidebar[data-rail] .dashboard-sidebar-footer) {
+  flex-direction: column;
+  justify-content: center;
+}
+:where(.dashboard-sidebar[data-rail] .dashboard-sidebar-body) {
+  padding-inline: 0.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.dashboard-sidebar) {
+    transition: none;
+  }
+}

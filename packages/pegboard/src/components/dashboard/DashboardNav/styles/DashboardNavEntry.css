@@ -1,0 +1,8 @@
+:where(.dashboard-nav-item) {
+  padding-block: 1px;
+}
+:where(.dashboard-nav-children) {
+  margin-inline-start: 1rem;
+  padding-inline-start: 0.375rem;
+  border-inline-start: 1px solid var(--editor-border);
+}

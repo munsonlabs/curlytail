@@ -1,0 +1,73 @@
+:where(.shortcuts-sheet-line) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+:where(.shortcuts-sheet-label) {
+  color: var(--editor-text-muted);
+}
+:where(.shortcuts-sheet-actions) {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+}
+:where(.shortcuts-sheet-keys) {
+  display: flex;
+  gap: 0.125rem;
+}
+:where(.shortcuts-sheet-note) {
+  color: var(--editor-text-muted);
+  font-size: 0.75rem;
+}
+:where(.shortcuts-sheet-record) {
+  display: flex;
+  min-height: 1.75rem;
+  align-items: center;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius-base);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+:where(.shortcuts-sheet-prompt) {
+  color: var(--editor-text-muted);
+  font-size: 0.75rem;
+}
+:where(.shortcuts-sheet-clash) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0;
+  color: var(--editor-error);
+  font-size: 0.75rem;
+}
+:where(.shortcuts-sheet-unseen) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(.shortcuts-sheet-record:hover) {
+  border-color: var(--editor-border);
+}
+:where(.shortcuts-sheet-record:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 1px;
+}
+:where(.shortcuts-sheet-record[data-recording]) {
+  border-color: var(--editor-primary);
+  background: var(--editor-field);
+}
+@media (max-width: 40rem) {
+  :where(.shortcuts-sheet-record) {
+    min-height: 2.75rem;
+  }
+}

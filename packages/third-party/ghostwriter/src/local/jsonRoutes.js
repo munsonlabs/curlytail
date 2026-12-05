@@ -1,0 +1,58 @@
+import { getRequestListener } from '@hono/node-server'
+import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import { streamAnswer, wantsProgress } from '../stream.js'
+
+/**
+ * Routes as a Hono app, each a POST from a JSON body to a JSON answer: `{ '/api/ask': (body, signal) => answer }`. Its
+ * answer goes back as JSON, a throw as `{ error }` (500), and a request closed early as 499, its `signal` aborting
+ * whatever the handler started (a `claude` process, say).
+ */
+export function jsonRoutes(handlers, { maxBodyBytes = 1024 * 1024, label = 'ghostwriter' } = {}) {
+  const app = new Hono()
+  app.use('*', bodyLimit({ maxSize: maxBodyBytes, onError: (c) => c.json({ error: 'Request body too large' }, 413) }))
+  app.use('*', async (c, next) => {
+    if (c.req.method === 'POST' && !c.req.header('content-type')?.startsWith('application/json'))
+      return c.json({ error: 'Send JSON: Content-Type must be application/json' }, 415)
+    await next()
+  })
+  for (const [path, handle] of Object.entries(handlers)) {
+    app.post(path, async (c) => {
+      const signal = c.req.raw.signal
+      const body = await c.req.json().catch(() => undefined)
+      if (body === undefined) return c.json({ error: 'The request isn’t JSON' }, 400)
+      const failed = (e) => {
+        const message = e instanceof Error ? e.message : String(e)
+        console.error(`[${label}] ${message}`)
+        return { error: message }
+      }
+      if (wantsProgress(c)) {
+        return streamAnswer(c, (progress) =>
+          Promise.resolve()
+            .then(() => handle(body, signal, (fields) => void progress(fields)))
+            .then(
+              (value) => ({ answer: value }),
+              (e) => (signal.aborted ? undefined : failed(e)),
+            ),
+        )
+      }
+      try {
+        return c.json(await handle(body, signal, () => {}))
+      } catch (e) {
+        if (signal.aborted) return new Response(null, { status: 499 })
+        return c.json(failed(e), 500)
+      }
+    })
+    app.on(['GET', 'PUT', 'DELETE', 'PATCH'], path, (c) => c.body(null, 405))
+  }
+  return app
+}
+
+/**
+ * The same routes as Node middleware, `(req, res, next)`: in Vite's dev server, or any server that
+ * serves other things too. Anything that isn't one of its paths goes to `next`.
+ */
+export function jsonMiddleware(handlers, options) {
+  const listen = getRequestListener(jsonRoutes(handlers, options).fetch)
+  return (req, res, next) => (Object.hasOwn(handlers, new URL(req.url, 'http://localhost').pathname) ? listen(req, res) : next())
+}

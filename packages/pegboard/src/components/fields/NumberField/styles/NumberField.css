@@ -1,0 +1,51 @@
+:where(.number-field) {
+  display: flex;
+  min-width: 0;
+  height: var(--number-field-height, var(--editor-dense-height));
+  align-items: center;
+  border-radius: var(--number-field-radius, var(--editor-dense-radius));
+  background: var(--number-field-background, var(--editor-field));
+  box-shadow: inset 0 0 0 1px transparent;
+  font-size: var(--number-field-font-size, var(--editor-dense-font-size));
+}
+:where(.number-field-label) {
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  padding-inline: 0.375rem 0.25rem;
+  color: var(--editor-text-muted);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  white-space: nowrap;
+}
+:where(.number-field-input) {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding-inline: 0 0.375rem;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  font: inherit;
+  font-family: var(--editor-font-mono);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+:where(.number-field-input)::placeholder {
+  color: var(--editor-placeholder);
+}
+:where(.number-field:not([data-disabled]):hover) {
+  background: var(--number-field-hover-background, var(--editor-field-hover));
+}
+:where(.number-field:focus-within) {
+  box-shadow: inset 0 0 0 1px var(--editor-primary);
+}
+:where(.number-field[data-unreadable]) {
+  box-shadow: inset 0 0 0 1px var(--editor-error);
+}
+:where(.number-field[data-disabled]) {
+  opacity: var(--editor-disabled-opacity);
+}
+:where(.number-field[data-disabled] .number-field-label) {
+  cursor: default;
+}

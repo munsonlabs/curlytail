@@ -1,0 +1,37 @@
+/* Its actions, whatever their colour: quiet 28px icons, 14px icons beside any words. */
+:where(.editor-panel-head) {
+  --base-button-icon-size: 0.875rem;
+  --base-button-icon-alone-size: 1.75rem;
+  --base-button-icon-alone-padding: 0;
+  --base-button-icon-alone-radius: 0.4375rem;
+  --base-button-icon-alone-color: var(--editor-text-dimmed);
+  --base-button-icon-alone-hover-color: var(--editor-text);
+  --editor-icon-button-size: 1.75rem;
+  --editor-icon-button-radius: 0.4375rem;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  height: var(--editor-panel-head-height, 2.5rem);
+  padding-inline: var(--editor-panel-head-padding-inline, 0.75rem 0.375rem);
+  border-block-end: 1px solid var(--editor-border);
+  font-size: var(--editor-panel-head-font-size, 0.75rem);
+  font-weight: 500;
+}
+:where(.editor-panel-head-icon) {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--editor-text-muted);
+}
+:where(.editor-panel-head-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.editor-panel-head-actions) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}

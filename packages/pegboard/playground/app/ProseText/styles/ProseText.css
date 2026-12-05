@@ -1,0 +1,8 @@
+.prose-code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: calc(var(--editor-radius-base) * 0.75);
+  background: var(--editor-field);
+  font-family: var(--editor-font-mono);
+  font-size: 0.875em;
+  color: var(--editor-text);
+}

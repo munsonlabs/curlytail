@@ -1,0 +1,22 @@
+/* Global: SuggestInput draws two roots (its field and its list), so this scope doesn't reach its field, nor the
+   `<input>` given a class through its `ui`. */
+:where(.box-sides-input) {
+  min-width: 0;
+  font-family: var(--editor-font-mono);
+}
+:where(.box-sides-input-top) {
+  grid-area: 1 / 2;
+}
+:where(.box-sides-input-right) {
+  grid-area: 2 / 3;
+}
+:where(.box-sides-input-bottom) {
+  grid-area: 3 / 2;
+}
+:where(.box-sides-input-left) {
+  grid-area: 2 / 1;
+}
+:where(.box-sides-input-base) {
+  padding-inline: 0.125rem;
+  text-align: center;
+}

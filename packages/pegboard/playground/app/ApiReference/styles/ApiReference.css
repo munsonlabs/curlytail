@@ -1,0 +1,29 @@
+.api {
+  display: grid;
+  gap: 1.75rem;
+  padding: 0 1rem 1.5rem;
+}
+/* The chips and the filter stay at the top as the reference scrolls under them. */
+.api-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.625rem;
+  margin-inline: -1rem;
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid var(--editor-border);
+  background: var(--editor-surface);
+}
+.api-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.api-chip {
+  font-family: var(--editor-font-mono);
+}
+.api-none {
+  font-size: 0.8125rem;
+  color: var(--editor-text-muted);
+}

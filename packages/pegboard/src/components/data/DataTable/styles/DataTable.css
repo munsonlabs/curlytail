@@ -1,0 +1,192 @@
+:where(.data-table) {
+  --data-table-step-height: var(--editor-size-md-height);
+  --data-table-step-padding-inline: var(--editor-size-md-padding-inline);
+  --data-table-step-font-size: var(--editor-size-md-font-size);
+  --data-table-step-line-height: var(--editor-size-md-line-height);
+  --data-table-control: var(--data-table-control-width, 2.25rem);
+  position: relative;
+  max-height: var(--data-table-max-height, none);
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--data-table-radius, var(--editor-radius-card));
+  background: var(--card-background, var(--editor-surface));
+  color: var(--editor-text);
+  font-size: var(--data-table-step-font-size);
+  line-height: var(--data-table-step-line-height);
+}
+:where(.data-table-table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+:where(.data-table-caption) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(.data-table-head-cell) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  height: var(--data-table-step-height);
+  padding-inline: var(--data-table-step-padding-inline);
+  border-block-end: 1px solid var(--editor-border);
+  background: var(--data-table-head-background, var(--card-background, var(--editor-surface)));
+  color: var(--editor-text-muted);
+  font-size: var(--editor-size-xs-font-size);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+:where(.data-table-cell) {
+  height: var(--data-table-step-height);
+  padding-inline: var(--data-table-step-padding-inline);
+  border-block-end: 1px solid var(--editor-border);
+  background: var(--data-table-row-background, var(--card-background, var(--editor-surface)));
+  transition: background-color var(--editor-duration);
+}
+:where(.data-table-row:last-child .data-table-cell),
+:where(.data-table-expanded-row:last-child .data-table-expanded-cell) {
+  border-block-end: 0;
+}
+:where(.data-table-control) {
+  box-sizing: border-box;
+  width: var(--data-table-control);
+  min-width: var(--data-table-control);
+  max-width: var(--data-table-control);
+  padding-inline: 0;
+  text-align: center;
+}
+:where(.data-table-control > *) {
+  display: inline-flex;
+  vertical-align: middle;
+}
+:where(.data-table-sort) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline: -0.25rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: var(--editor-radius-base);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--editor-duration);
+}
+:where(.data-table-sort-icon) {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--editor-text-dimmed);
+}
+:where(.data-table-sort[data-sorted]) {
+  color: var(--editor-text);
+}
+:where(.data-table-sort[data-sorted] .data-table-sort-icon) {
+  color: currentColor;
+}
+:where(.data-table-skeleton) {
+  width: 70%;
+  height: 0.625rem;
+}
+:where(.data-table-empty) {
+  padding: 0;
+}
+:where(.data-table-expanded-cell) {
+  padding: 0.75rem var(--data-table-step-padding-inline);
+  border-block-end: 1px solid var(--editor-border);
+  background: var(--editor-field);
+}
+
+:where(.data-table-sort:hover) {
+  color: var(--editor-text);
+}
+:where(.data-table-sort:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 0;
+}
+:where(.data-table[data-clickable] .data-table-row) {
+  cursor: pointer;
+}
+:where(.data-table[data-clickable] .data-table-row:hover) {
+  --data-table-row-background: var(--card-hover-background, var(--editor-field));
+}
+:where(.data-table[data-clickable] .data-table-row:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: -2px;
+}
+:where(.data-table-row[data-selected]) {
+  --data-table-row-background: color-mix(in oklab, var(--editor-primary) 10%, var(--card-background, var(--editor-surface)));
+}
+:where(.data-table-row[data-expanded] .data-table-cell) {
+  border-block-end-color: transparent;
+}
+
+:where([data-align='center']) {
+  text-align: center;
+}
+:where([data-align='end']) {
+  text-align: end;
+}
+:where(.data-table-head-cell[data-align='end'] .data-table-sort) {
+  flex-direction: row-reverse;
+}
+
+:where(.data-table:has([data-sticky]) .data-table-control),
+:where([data-sticky]) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+:where(.data-table:has([data-sticky]) .data-table-head-cell.data-table-control),
+:where(.data-table-head-cell[data-sticky]) {
+  z-index: 2;
+}
+:where(.data-table:has([data-sticky]) [data-after-select]) {
+  inset-inline-start: var(--data-table-control);
+}
+:where(.data-table-cell[data-sticky]),
+:where(.data-table-head-cell[data-sticky]) {
+  inset-inline-start: calc(var(--data-table-controls) * var(--data-table-control));
+}
+:where(.data-table[data-scrolled]) :where(.data-table-cell[data-sticky], .data-table-head-cell[data-sticky]) {
+  box-shadow: inset -1px 0 0 var(--editor-border);
+}
+
+:where(.data-table[data-size='xs']) {
+  --data-table-step-height: var(--editor-size-xs-height);
+  --data-table-step-padding-inline: var(--editor-size-xs-padding-inline);
+  --data-table-step-font-size: var(--editor-size-xs-font-size);
+  --data-table-step-line-height: var(--editor-size-xs-line-height);
+  --data-table-control: var(--data-table-control-width, 1.75rem);
+}
+:where(.data-table[data-size='sm']) {
+  --data-table-step-height: var(--editor-size-sm-height);
+  --data-table-step-padding-inline: var(--editor-size-sm-padding-inline);
+  --data-table-step-font-size: var(--editor-size-sm-font-size);
+  --data-table-step-line-height: var(--editor-size-sm-line-height);
+  --data-table-control: var(--data-table-control-width, 2rem);
+}
+:where(.data-table[data-size='lg']) {
+  --data-table-step-height: var(--editor-size-lg-height);
+  --data-table-step-padding-inline: var(--editor-size-lg-padding-inline);
+  --data-table-step-font-size: var(--editor-size-lg-font-size);
+  --data-table-step-line-height: var(--editor-size-lg-line-height);
+}
+:where(.data-table[data-size='xl']) {
+  --data-table-step-height: var(--editor-size-xl-height);
+  --data-table-step-padding-inline: var(--editor-size-xl-padding-inline);
+  --data-table-step-font-size: var(--editor-size-xl-font-size);
+  --data-table-step-line-height: var(--editor-size-xl-line-height);
+  --data-table-control: var(--data-table-control-width, 2.75rem);
+}
+
+:where(.data-table[data-variant='none']) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}

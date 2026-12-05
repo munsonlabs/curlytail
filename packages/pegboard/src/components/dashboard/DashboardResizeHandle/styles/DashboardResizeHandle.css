@@ -1,0 +1,28 @@
+:where(.dashboard-resize-handle) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(-0.25rem - var(--dashboard-resize-handle-gap, var(--dashboard-group-step-gap, 0rem)) / 2);
+  z-index: var(--editor-z-raised);
+  width: 0.5rem;
+  cursor: col-resize;
+  outline: none;
+  touch-action: none;
+}
+:where(.dashboard-resize-handle[data-edge='start']) {
+  inset-inline: calc(-0.25rem - var(--dashboard-resize-handle-gap, var(--dashboard-group-step-gap, 0rem)) / 2) auto;
+}
+:where(.dashboard-resize-handle)::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 1px);
+  width: 2px;
+  background: transparent;
+  transition: background-color var(--editor-duration);
+}
+:where(.dashboard-resize-handle:is(:hover, [data-dragging], :focus-visible))::before {
+  background: var(--editor-border-strong);
+}
+:where(.dashboard-resize-handle:focus-visible)::before {
+  background: var(--editor-primary);
+}

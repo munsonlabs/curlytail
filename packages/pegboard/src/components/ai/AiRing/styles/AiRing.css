@@ -1,0 +1,9 @@
+:where(.ai-ring) {
+  padding: 1.5px;
+  border-radius: 0.625rem;
+  background: var(--editor-border);
+  transition: background 0.3s;
+}
+:where(.ai-ring:focus-within) {
+  background: var(--editor-ai);
+}

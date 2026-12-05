@@ -1,0 +1,251 @@
+:where(.base-button) {
+  --base-button-tone: var(--editor-primary);
+  --base-button-fill: var(--base-button-tone);
+  --base-button-focus: var(--base-button-tone);
+  --base-button-step-padding-block: var(--editor-size-md-padding-block);
+  --base-button-step-padding-inline: var(--editor-size-md-padding-inline);
+  --base-button-step-gap: var(--editor-size-md-gap);
+  --base-button-step-font-size: var(--editor-size-md-font-size);
+  --base-button-step-line-height: var(--editor-size-md-line-height);
+  --base-button-step-icon-size: var(--editor-size-md-icon-size);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--base-button-gap, var(--base-button-step-gap));
+  height: var(--base-button-height, auto);
+  padding-block: var(--base-button-padding-block, var(--base-button-step-padding-block));
+  padding-inline: var(--base-button-padding-inline, var(--base-button-step-padding-inline));
+  border-radius: var(--base-button-radius, var(--editor-radius-control));
+  font-size: var(--base-button-font-size, var(--base-button-step-font-size));
+  font-weight: 500;
+  line-height: var(--base-button-step-line-height);
+  color: var(--base-button-foreground);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--editor-duration),
+    color var(--editor-duration),
+    box-shadow var(--editor-duration);
+}
+:where(.base-button-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(.base-button-icon) {
+  width: var(--base-button-icon-size, var(--base-button-step-icon-size));
+  height: var(--base-button-icon-size, var(--base-button-step-icon-size));
+}
+:where(.base-button-trailing-icon) {
+  width: var(--base-button-trailing-icon-size, var(--base-button-icon-size, var(--base-button-step-icon-size)));
+  height: var(--base-button-trailing-icon-size, var(--base-button-icon-size, var(--base-button-step-icon-size)));
+}
+:where(.base-button-spinner) {
+  --base-spinner-size: var(--base-button-icon-size, var(--base-button-step-icon-size));
+  --base-spinner-color: currentcolor;
+}
+
+:where(.base-button:focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--base-button-focus) 25%, transparent);
+  outline-offset: 0;
+}
+:where(.base-button[data-disabled]) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+:where(.base-button[data-loading]) {
+  cursor: wait;
+}
+
+:where(.base-button[data-size='xs']) {
+  --base-button-step-padding-block: var(--editor-size-xs-padding-block);
+  --base-button-step-padding-inline: var(--editor-size-xs-padding-inline);
+  --base-button-step-gap: var(--editor-size-xs-gap);
+  --base-button-step-font-size: var(--editor-size-xs-font-size);
+  --base-button-step-line-height: var(--editor-size-xs-line-height);
+  --base-button-step-icon-size: var(--editor-size-xs-icon-size);
+}
+:where(.base-button[data-size='sm']) {
+  --base-button-step-padding-block: var(--editor-size-sm-padding-block);
+  --base-button-step-padding-inline: var(--editor-size-sm-padding-inline);
+  --base-button-step-gap: var(--editor-size-sm-gap);
+  --base-button-step-font-size: var(--editor-size-sm-font-size);
+  --base-button-step-line-height: var(--editor-size-sm-line-height);
+  --base-button-step-icon-size: var(--editor-size-sm-icon-size);
+}
+:where(.base-button[data-size='lg']) {
+  --base-button-step-padding-block: var(--editor-size-lg-padding-block);
+  --base-button-step-padding-inline: var(--editor-size-lg-padding-inline);
+  --base-button-step-gap: var(--editor-size-lg-gap);
+  --base-button-step-font-size: var(--editor-size-lg-font-size);
+  --base-button-step-line-height: var(--editor-size-lg-line-height);
+  --base-button-step-icon-size: var(--editor-size-lg-icon-size);
+}
+:where(.base-button[data-size='xl']) {
+  --base-button-step-padding-block: var(--editor-size-xl-padding-block);
+  --base-button-step-padding-inline: var(--editor-size-xl-padding-inline);
+  --base-button-step-gap: var(--editor-size-xl-gap);
+  --base-button-step-font-size: var(--editor-size-xl-font-size);
+  --base-button-step-line-height: var(--editor-size-xl-line-height);
+  --base-button-step-icon-size: var(--editor-size-xl-icon-size);
+}
+/* Square: its padding all round is the step's padding above and below. */
+:where(.base-button[data-square]) {
+  padding-inline: var(--base-button-padding-inline, var(--base-button-step-padding-block));
+}
+/* Content of its own (a span given to a slot: a count, a mark), as a context may space it: a toolbar's. */
+:where(.base-button:not([data-square]):has(> span:not([data-slot]))) {
+  gap: var(--base-button-content-gap, var(--base-button-gap, var(--base-button-step-gap)));
+  padding-inline: var(--base-button-content-padding-inline, var(--base-button-padding-inline, var(--base-button-step-padding-inline)));
+}
+/* An icon alone (square, with no words and no trailing icon), as a context may size it: a toolbar's, a dense field's. */
+:where(.base-button[data-icon-alone]) {
+  justify-content: center;
+  width: var(--base-button-icon-alone-size, var(--editor-field-button-size, auto));
+  height: var(--base-button-icon-alone-size, var(--editor-field-button-size, var(--base-button-height, auto)));
+  padding: var(
+    --base-button-icon-alone-padding,
+    var(
+      --editor-field-button-padding,
+      var(--base-button-padding-block, var(--base-button-step-padding-block)) var(--base-button-padding-inline, var(--base-button-step-padding-block))
+    )
+  );
+  border-radius: var(--base-button-icon-alone-radius, var(--editor-field-radius, var(--base-button-radius, var(--editor-radius-control))));
+}
+:where(.base-button[data-icon-alone]) {
+  --base-button-icon-alone-icon: var(
+    --base-button-icon-alone-icon-size,
+    var(--editor-field-button-icon-size, var(--base-button-icon-size, var(--base-button-step-icon-size)))
+  );
+}
+:where(.base-button[data-icon-alone] .base-button-icon) {
+  width: var(--base-button-icon-alone-icon);
+  height: var(--base-button-icon-alone-icon);
+}
+:where(.base-button[data-icon-alone] .base-button-spinner) {
+  --base-spinner-size: var(--base-button-icon-alone-icon);
+}
+:where(.base-button[data-block]) {
+  width: 100%;
+  justify-content: center;
+}
+:where(.base-button[data-block] .base-button-trailing-icon) {
+  margin-inline-start: auto;
+}
+
+:where(.base-button[data-color='info']) {
+  --base-button-tone: var(--editor-info);
+}
+:where(.base-button[data-color='success']) {
+  --base-button-tone: var(--editor-success);
+}
+:where(.base-button[data-color='warning']) {
+  --base-button-tone: var(--editor-warning);
+  --base-button-fill: var(--editor-warning-fill);
+}
+:where(.base-button[data-color='error']) {
+  --base-button-tone: var(--editor-error);
+}
+:where(.base-button[data-color='neutral']) {
+  --base-button-tone: var(--editor-text);
+  --base-button-focus: var(--editor-inverted);
+}
+
+:where(.base-button[data-variant='solid']) {
+  background: var(--base-button-tone);
+  --base-button-foreground: var(--editor-text-inverted);
+}
+:where(.base-button[data-variant='solid']:not([data-disabled]):is(:hover, :active)) {
+  background: color-mix(in oklab, var(--base-button-tone) 75%, transparent);
+}
+:where(.base-button[data-variant='solid'][data-color='neutral']) {
+  background: var(--editor-inverted);
+}
+:where(.base-button[data-variant='solid'][data-color='neutral']:not([data-disabled]):is(:hover, :active)) {
+  background: color-mix(in oklab, var(--editor-inverted) 90%, transparent);
+}
+:where(.base-button[data-variant='outline']) {
+  --base-button-foreground: var(--base-button-tone);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--base-button-fill) 50%, transparent);
+}
+:where(.base-button[data-variant='outline'][data-color='neutral']) {
+  background: var(--editor-surface);
+  --base-button-foreground: var(--editor-text);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-button:is([data-variant='soft'], [data-variant='subtle'])) {
+  --base-button-foreground: var(--base-button-tone);
+}
+:where(.base-button[data-variant='soft']) {
+  background: var(--base-button-soft-background, var(--editor-field-soft-background, color-mix(in oklab, var(--base-button-fill) 10%, transparent)));
+}
+:where(.base-button[data-variant='subtle']) {
+  background: color-mix(in oklab, var(--base-button-fill) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--base-button-fill) 25%, transparent);
+}
+:where(.base-button:is([data-variant='soft'], [data-variant='subtle'])[data-color='neutral']) {
+  --base-button-foreground: var(--editor-text);
+}
+:where(.base-button[data-variant='soft'][data-color='neutral']) {
+  background: var(--base-button-soft-background, var(--editor-field-soft-background, var(--editor-field)));
+}
+:where(.base-button[data-variant='subtle'][data-color='neutral']) {
+  background: var(--editor-field);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-button:is([data-variant='outline'], [data-variant='subtle']):focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--base-button-focus);
+}
+:where(.base-button[data-variant='ghost']) {
+  --base-button-foreground: var(--base-button-tone);
+}
+:where(.base-button[data-variant='ghost'][data-color='neutral']) {
+  --base-button-foreground: var(--editor-text);
+}
+:where(.base-button:is([data-variant='outline'], [data-variant='ghost']):not([data-disabled]):is(:hover, :active)) {
+  background: color-mix(in oklab, var(--base-button-fill) 10%, transparent);
+}
+:where(.base-button[data-variant='soft']:not([data-disabled]):is(:hover, :active)) {
+  background: var(
+    --base-button-soft-hover-background,
+    var(--editor-field-soft-hover-background, color-mix(in oklab, var(--base-button-fill) 15%, transparent))
+  );
+}
+:where(.base-button[data-variant='subtle']:not([data-disabled]):is(:hover, :active)) {
+  background: color-mix(in oklab, var(--base-button-fill) 15%, transparent);
+}
+:where(.base-button:is([data-variant='outline'], [data-variant='ghost'])[data-color='neutral']:not([data-disabled]):is(:hover, :active)) {
+  background: var(--editor-field);
+}
+:where(.base-button[data-variant='soft'][data-color='neutral']:not([data-disabled]):is(:hover, :active)) {
+  background: var(
+    --base-button-soft-hover-background,
+    var(--editor-field-soft-hover-background, color-mix(in oklab, var(--editor-field-hover) 75%, transparent))
+  );
+}
+:where(.base-button[data-variant='subtle'][data-color='neutral']:not([data-disabled]):is(:hover, :active)) {
+  background: color-mix(in oklab, var(--editor-field-hover) 75%, transparent);
+}
+:where(.base-button[data-variant='link']) {
+  --base-button-foreground: var(--base-button-tone);
+}
+:where(.base-button[data-variant='link'][data-color='neutral']) {
+  --base-button-foreground: var(--editor-text-muted);
+}
+:where(.base-button[data-variant='link']:not([data-disabled]):is(:hover, :active)) {
+  --base-button-foreground: color-mix(in oklab, var(--base-button-tone) 75%, transparent);
+}
+:where(.base-button[data-variant='link'][data-color='neutral']:not([data-disabled]):is(:hover, :active)) {
+  --base-button-foreground: var(--editor-text);
+}
+/* An icon alone, as quiet as a context asks: of any colour (a panel's head, a dense field) until it's hovered, even
+   pressed or open; or, neutral and not solid, whatever it's doing (a toolbar's). */
+:where(.base-button[data-icon-alone][data-color='neutral']:not([data-variant='solid'])) {
+  --base-button-quiet: var(--base-button-quiet-color);
+}
+:where(.base-button[data-icon-alone]) {
+  color: var(--base-button-icon-alone-color, var(--editor-field-button-color, var(--base-button-quiet, var(--base-button-foreground))));
+}
+:where(.base-button[data-icon-alone]:hover) {
+  color: var(--base-button-icon-alone-hover-color, var(--editor-field-button-hover-color, var(--base-button-quiet, var(--base-button-foreground))));
+}

@@ -1,0 +1,47 @@
+:where(.canvas-hint) {
+  position: absolute;
+  top: 4rem;
+  left: 50%;
+  z-index: var(--editor-z-raised);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem 0.25rem;
+  border-radius: var(--editor-radius-surface);
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+:where(.canvas-hint-label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+:where(.canvas-hint-icon) {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+@media (max-width: 639.98px) {
+  :where(.canvas-hint) {
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
+    white-space: normal;
+  }
+}
+:where(.canvas-hint[data-tone='neutral']) {
+  background-color: color-mix(in oklab, var(--editor-field) 80%, transparent);
+  color: var(--editor-text-muted);
+  box-shadow: 0 0 0 1px var(--editor-border);
+}
+/* What's slotted in, by `:deep()`: Vue doesn't see `:slotted()` in a sheet given by `src`. */
+:where(.canvas-hint[data-tone='neutral']) :deep(strong) {
+  color: var(--editor-text);
+}
+/* Tinted over a surface, not see-through, so its words read whatever's on the canvas under it. */
+:where(.canvas-hint[data-tone='warning']) {
+  background-color: color-mix(in srgb, var(--editor-warning-fill) 15%, var(--editor-surface));
+  color: var(--editor-warning);
+}

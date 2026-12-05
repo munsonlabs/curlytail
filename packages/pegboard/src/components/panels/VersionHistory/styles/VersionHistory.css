@@ -1,0 +1,156 @@
+:where(.version-history) {
+  container-type: inline-size;
+}
+:where(.version-history-body) {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+}
+:where(.version-history-list) {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.version-history-row) {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  background: none;
+  color: var(--editor-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+}
+:where(.version-history-title) {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.375rem;
+}
+:where(.version-history-name) {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--editor-text);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.version-history-byline) {
+  color: var(--editor-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+:where(.version-history-title) :where(.version-history-byline) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.version-history-current) {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding-inline-start: 0.5rem;
+  color: var(--editor-text-muted);
+  font-size: 0.75rem;
+}
+:where(.version-history-picked) {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+:where(.version-history-picked-title) {
+  color: var(--editor-text);
+  font-weight: 600;
+}
+:where(.version-history-picked-body) {
+  min-width: 0;
+  color: var(--editor-text-muted);
+  font-size: 0.8125rem;
+}
+:where(.version-history-picked-body:empty) {
+  display: none;
+}
+:where(.version-history-row:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: -2px;
+}
+
+:where(.version-history[data-variant='card']) :where(.version-history-list) {
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+}
+:where(.version-history[data-variant='card']) :where(.version-history-row) {
+  min-height: 2.75rem;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid var(--editor-border);
+}
+:where(.version-history[data-variant='card']) :where(.version-history-item:last-child) :where(.version-history-row) {
+  border-block-end: 0;
+}
+:where(.version-history[data-variant='card']) :where(.version-history-row[data-picked]) {
+  background: color-mix(in oklab, var(--editor-field) 70%, transparent);
+}
+:where(.version-history[data-variant='card']) :where(.version-history-picked) {
+  justify-items: start;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+}
+@container (min-width: 40rem) {
+  :where(.version-history[data-variant='card']) :where(.version-history-body) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+:where(.version-history[data-variant='plain']) :where(.version-history-list) {
+  gap: 0.25rem;
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-row) {
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--editor-radius-card);
+  font-size: 0.875rem;
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-row[data-labelled]) :where(.version-history-name) {
+  font-weight: 500;
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-row[data-labelled]) :where(.version-history-byline) {
+  font-size: 0.75rem;
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-row[data-picked]) {
+  background: var(--editor-field);
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-picked) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-picked-title) {
+  color: var(--editor-text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+:where(.version-history[data-variant='plain']) :where(.version-history-picked-body) {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+@container (min-width: 30rem) {
+  :where(.version-history[data-variant='plain']) :where(.version-history-body) {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) {
+  :where(.version-history[data-variant='card']) :where(.version-history-row:hover) {
+    background: color-mix(in oklab, var(--editor-field) 50%, transparent);
+  }
+  :where(.version-history[data-variant='plain']) :where(.version-history-row:hover) {
+    background: var(--editor-field);
+  }
+}
