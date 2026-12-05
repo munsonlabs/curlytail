@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/public/brand/marks/tanukit-face.svg" width="176" height="116" alt="Tanukit">
+<img src="docs/public/brand/marks/curlytail.svg" width="176" height="176" alt="Curlytail">
 
 # Build Curlytail from nothing
 
