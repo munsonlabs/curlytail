@@ -1,0 +1,67 @@
+:where(.user-item) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem;
+  border-radius: var(--user-item-radius, var(--editor-radius-card));
+  color: var(--editor-text);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  text-align: start;
+  outline: none;
+}
+:where(.user-item-text) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+:where(.user-item-name, .user-item-description) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.user-item-name) {
+  font-weight: 500;
+}
+:where(.user-item-description) {
+  color: var(--editor-text-muted);
+  font-size: 0.71875rem;
+  line-height: 1rem;
+}
+:where(.user-item-trailing) {
+  display: inline-flex;
+  flex: none;
+  color: var(--editor-text-dimmed);
+  font-size: 0.875rem;
+}
+
+:where(.user-item[data-interactive]) {
+  cursor: pointer;
+  transition: background-color var(--editor-duration);
+}
+:where(.user-item[data-interactive]:hover, .user-item[data-interactive][data-state='open']) {
+  background: var(--editor-field);
+}
+:where(.user-item[data-interactive]:focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--editor-inverted) 25%, transparent);
+}
+
+:where(.user-item[data-size='sm']) {
+  gap: 0.375rem;
+  font-size: 0.75rem;
+}
+:where(.user-item[data-size='lg']) {
+  gap: 0.625rem;
+  font-size: 0.875rem;
+}
+:where(.user-item[data-collapsed]) {
+  justify-content: center;
+  width: auto;
+}
+:where(.user-item[data-in-bar]) {
+  padding: 0.125rem;
+  border-radius: var(--user-item-radius, var(--base-button-radius, var(--editor-radius-control)));
+}

@@ -1,0 +1,199 @@
+/* A canvas's geometry: its rulers, ticks and guides are placed by left and top, whatever way the page reads. */
+:where(.canvas-rulers) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--editor-text-muted);
+  font-size: 0.5625rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+:where(.canvas-rulers-ruler) {
+  position: absolute;
+  overflow: hidden;
+  background-color: var(--editor-surface);
+  outline: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+:where(.canvas-rulers-corner) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--canvas-rulers-size);
+  height: var(--canvas-rulers-size);
+  border-right: 1px solid var(--editor-border);
+  border-bottom: 1px solid var(--editor-border);
+  background-color: var(--editor-surface);
+}
+:where(.canvas-rulers-band) {
+  position: absolute;
+  /* Light enough that the numbers over it still read at 4.5:1. */
+  background-color: color-mix(in oklab, var(--editor-primary) 14%, transparent);
+}
+:where(.canvas-rulers-tick) {
+  position: absolute;
+  background-color: var(--editor-text-dimmed);
+  opacity: 0.5;
+}
+:where(.canvas-rulers-label) {
+  position: absolute;
+  line-height: 1;
+  white-space: nowrap;
+}
+:where(.canvas-rulers-reading) {
+  position: absolute;
+  z-index: 1;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: var(--editor-primary);
+  color: var(--editor-text-inverted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+:where(.canvas-rulers-guide) {
+  position: absolute;
+  outline: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+/* A guide's line is thin; the strip that takes its press is wider, and a finger's wider still. */
+:where(.canvas-rulers-guide)::after {
+  content: '';
+  position: absolute;
+  background-color: var(--editor-error);
+}
+:where(.canvas-rulers-snap) {
+  position: absolute;
+  background-color: var(--editor-error);
+}
+:where(.canvas-rulers-ruler:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--editor-primary);
+}
+:where(.canvas-rulers-guide:focus-visible, .canvas-rulers-guide[data-dragged])::after {
+  box-shadow: 0 0 0 1px var(--editor-error);
+}
+:where(.canvas-rulers-guide[data-dragged]) {
+  pointer-events: none;
+}
+:where(.canvas-rulers-guide[data-leaving]) {
+  opacity: 0.35;
+}
+:where(.canvas-rulers-tick[data-major]) {
+  opacity: 1;
+}
+
+:where(.canvas-rulers-ruler[data-side='top']) {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--canvas-rulers-size);
+  border-bottom: 1px solid var(--editor-border);
+  cursor: ns-resize;
+}
+:where(.canvas-rulers-ruler[data-side='top']) :where(.canvas-rulers-band) {
+  top: 0;
+  bottom: 0;
+}
+:where(.canvas-rulers-ruler[data-side='top']) :where(.canvas-rulers-tick) {
+  bottom: 0;
+  width: 1px;
+  height: 4px;
+}
+:where(.canvas-rulers-ruler[data-side='top']) :where(.canvas-rulers-tick[data-major]) {
+  height: 100%;
+}
+:where(.canvas-rulers-ruler[data-side='top']) :where(.canvas-rulers-label) {
+  top: 2px;
+  left: 3px;
+}
+:where(.canvas-rulers-ruler[data-side='top']) :where(.canvas-rulers-reading) {
+  top: 3px;
+  translate: -50% 0;
+}
+:where(.canvas-rulers-ruler[data-side='left']) {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--canvas-rulers-size);
+  border-right: 1px solid var(--editor-border);
+  cursor: ew-resize;
+}
+:where(.canvas-rulers-ruler[data-side='left']) :where(.canvas-rulers-band) {
+  right: 0;
+  left: 0;
+}
+:where(.canvas-rulers-ruler[data-side='left']) :where(.canvas-rulers-tick) {
+  right: 0;
+  width: 4px;
+  height: 1px;
+}
+:where(.canvas-rulers-ruler[data-side='left']) :where(.canvas-rulers-tick[data-major]) {
+  width: 100%;
+}
+/* Down the left, the numbers read from bottom to top, as a design tool's do. */
+:where(.canvas-rulers-ruler[data-side='left']) :where(.canvas-rulers-label) {
+  top: 3px;
+  left: 2px;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+:where(.canvas-rulers-ruler[data-side='left']) :where(.canvas-rulers-reading) {
+  left: 1px;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  translate: 0 -50%;
+}
+
+:where(.canvas-rulers-guide[data-axis='x']) {
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  margin-left: -4px;
+  cursor: ew-resize;
+}
+:where(.canvas-rulers-guide[data-axis='x'])::after {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+}
+:where(.canvas-rulers-guide[data-axis='y']) {
+  right: 0;
+  left: 0;
+  height: 9px;
+  margin-top: -4px;
+  cursor: ns-resize;
+}
+:where(.canvas-rulers-guide[data-axis='y'])::after {
+  top: 4px;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+:where(.canvas-rulers-snap[data-axis='x']) {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+:where(.canvas-rulers-snap[data-axis='y']) {
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+@media (pointer: coarse) {
+  :where(.canvas-rulers-guide[data-axis='x']) {
+    width: 21px;
+    margin-left: -10px;
+  }
+  :where(.canvas-rulers-guide[data-axis='x'])::after {
+    left: 10px;
+  }
+  :where(.canvas-rulers-guide[data-axis='y']) {
+    height: 21px;
+    margin-top: -10px;
+  }
+  :where(.canvas-rulers-guide[data-axis='y'])::after {
+    top: 10px;
+  }
+}

@@ -1,0 +1,84 @@
+<div align="center">
+
+<img src="docs/public/brand/marks/curlytail.svg" height="120" alt="Curlytail">
+
+# Curlytail
+
+Widgets as JSON, the studio that edits them, and the server that publishes them.
+
+[**Documentation**](docs) · [![Build](https://github.com/munsonlabs/curlytail/actions/workflows/ci.yml/badge.svg)](https://github.com/munsonlabs/curlytail/actions/workflows/ci.yml) [![Status](https://img.shields.io/badge/status-being%20built-d98a4e)](https://github.com/orgs/munsonlabs/projects/1)
+
+</div>
+
+---
+
+Widgets as JSON, drawn by an app's own components; a studio that edits them; a server that publishes them. An app
+gives Curlytail a kit (its data, its actions, its blocks), and from then on its widgets can change without a release of
+the app: they're edited in the studio, published, and loaded by the app as it runs.
+
+## Packages
+
+The foundation every app and studio uses, and the hosts that run a studio.
+
+| Package                                |                                                                                                              | Description                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [`@curlytail/core`](packages/core)     | [![npm](https://img.shields.io/npm/v/@curlytail/core?label=)](https://www.npmjs.com/package/@curlytail/core) | Widgets as data: JSON trees of blocks bound to your composables, drawn by `<Widget>`     |
+| [`@curlytail/sdk`](packages/sdk)       | [![npm](https://img.shields.io/npm/v/@curlytail/sdk?label=)](https://www.npmjs.com/package/@curlytail/sdk)   | Curlytail without a screen: the server's client, checking a kit, the `curlytail` command |
+| [`@curlytail/editor`](packages/editor) | private                                                                                                      | The editor as a component: canvas, JSON, theme, variants, undo, and its plugins          |
+| [`@curlytail/server`](packages/server) | private                                                                                                      | The studio's server, for Node or a Cloudflare Worker, with each module's routes          |
+| [`@curlytail/studio`](packages/studio) | private                                                                                                      | The whole studio as an app: libraries, settings, and the modules it's given              |
+
+## Apps
+
+| App                          | What it is                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio) | `@curlytail/studio` deployed, with its modules and its server beside it               |
+| [`apps/ai`](apps/ai)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login |
+
+[`examples/stories`](examples/stories) is a small app to read and test against: a kit, a feed that draws what's
+published, and a story page.
+
+## Develop
+
+Everything runs through [vite-plus](https://www.npmx.dev/package/vite-plus) and its `vp` command.
+
+```bash
+npm install                                     # Node is the version in .node-version
+npx vp config                                   # the git hooks
+npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
+
+npm run dev:stories                             # the studio (5197), and the stories app beside its feed (5199)
+npx vp run verify                               # every check CI runs, and every package's build
+```
+
+`npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
+
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request, a newer push cancelling the run
+before it: `npm run check` (format, lint, types), `npm test` (every package's tests, the browser specs in Chromium and
+WebKit), and `npm run build` with pegboard's size against its budget. Pegboard's screenshots aren't among them: their
+baselines are drawn on one machine, and are checked there, by `npm run test:shots`.
+
+## Releasing
+
+Changesets drive it: a change to a package comes with a changeset, written by `npx changeset` (which packages, how
+much, and the line for their changelogs) and committed with the change; merge, then merge the **Version Packages** pull
+request to publish. [`.changeset/README.md`](.changeset/README.md) says when one's needed and how a release is made.
+Every green push to `main` previews the public packages on [pkg.pr.new](https://pkg.pr.new).
+
+## Deploying the studio
+
+`npm run deploy:studio` builds the packages, deploys the studio to Cloudflare as a Worker over R2, locked behind
+Cloudflare Access or a password, and checks from outside that it asks for a login. Elsewhere, `serveStudio`
+(`@curlytail/server/node`) runs it on any Node host.
+
+## Layout
+
+| Folder                  | What it is                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)                  |
+| `packages/modules/`     | Each feature a studio can leave out: visual editing, layouts, releases, the AI, …            |
+| `packages/third-party/` | Packages that know nothing of Curlytail: shipkit, pegboard, jsonpad, ghostwriter, sitereader |
+| `apps/`                 | What's deployed: the studio, and the AI's command                                            |
+| `examples/`             | Apps to read and test against                                                                |
+| `buildtools/`           | The checks CI runs, and deploying                                                            |
+| `docs/`                 | The docs site; `docs/public/brand/` has the logo and favicon                                 |

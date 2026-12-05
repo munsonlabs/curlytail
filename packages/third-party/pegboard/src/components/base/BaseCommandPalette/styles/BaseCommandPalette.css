@@ -1,0 +1,187 @@
+:where(.base-palette) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--editor-text);
+}
+:where(.base-palette > * + *) {
+  border-top: 1px solid var(--editor-border);
+}
+:where(.base-palette-input) {
+  --base-input-height: var(--base-palette-input-height, 3rem);
+  display: flex;
+}
+:where(.base-palette-content) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+:where(.base-palette-viewport) {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  scroll-padding-block: 0.25rem;
+}
+:where(.base-palette-viewport:focus) {
+  outline: none;
+}
+:where(.base-palette-group) {
+  padding: 0.25rem;
+  isolation: isolate;
+}
+:where(.base-palette-group + .base-palette-group) {
+  border-top: 1px solid var(--editor-border);
+}
+:where(.base-palette-label) {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  color: var(--editor-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+:where(.base-palette-item) {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.375rem;
+  color: var(--editor-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: none;
+  user-select: none;
+  transition: color var(--editor-duration);
+}
+:where(.base-palette-item)::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: var(--editor-radius-control);
+  transition: background-color var(--editor-duration);
+}
+:where(.base-palette-item[data-highlighted]:not([data-disabled])),
+:where(.base-palette-item[data-active]) {
+  color: var(--editor-text);
+}
+:where(.base-palette-item[data-highlighted]:not([data-disabled]))::before {
+  background: color-mix(in oklab, var(--editor-field) 50%, transparent);
+}
+:where(.base-palette-item[data-active])::before {
+  background: var(--editor-field);
+}
+:where(.base-palette-item[data-disabled]) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+:where(.base-palette-item-icon) {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+:where(.base-palette-item > .base-palette-item-icon) {
+  color: var(--editor-text-dimmed);
+  transition: color var(--editor-duration);
+}
+:where(.base-palette-item:is([data-highlighted]:not([data-disabled]), [data-active]) > .base-palette-item-icon) {
+  color: var(--editor-text);
+}
+:where(.base-palette-chip) {
+  --base-palette-chip-tone: var(--editor-primary);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+:where(.base-palette-chip)::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--base-palette-chip-tone);
+  box-shadow: 0 0 0 1px var(--editor-surface);
+}
+:where(.base-palette-chip[data-color='info']) {
+  --base-palette-chip-tone: var(--editor-info);
+}
+:where(.base-palette-chip[data-color='success']) {
+  --base-palette-chip-tone: var(--editor-success);
+}
+:where(.base-palette-chip[data-color='warning']) {
+  --base-palette-chip-tone: var(--editor-warning);
+}
+:where(.base-palette-chip[data-color='error']) {
+  --base-palette-chip-tone: var(--editor-error);
+}
+:where(.base-palette-chip[data-color='neutral']) {
+  --base-palette-chip-tone: var(--editor-inverted);
+}
+:where(.base-palette-item-wrapper) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+:where(.base-palette-item-label),
+:where(.base-palette-item-description) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.base-palette-item-label) {
+  color: var(--editor-text-dimmed);
+}
+:where(.base-palette-item-label > * + *) {
+  margin-inline-start: 0.25rem;
+}
+:where(.base-palette-item-label-base) {
+  color: var(--editor-text);
+}
+/* Muted, not dimmed: a suffix is words, so it reads at 4.5:1. */
+:where(.base-palette-item-suffix) {
+  color: var(--editor-text-muted);
+}
+:where(.base-palette-item-description) {
+  color: var(--editor-text-muted);
+}
+:where(.base-palette-item mark) {
+  background: color-mix(in oklab, var(--editor-primary) 15%, transparent);
+  color: var(--editor-primary);
+}
+:where(.base-palette-item-trailing) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+}
+/* Keys are for a keyboard, which a narrow screen most likely hasn't got. */
+:where(.base-palette-item-kbds) {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+@media (min-width: 64rem) {
+  :where(.base-palette-item-kbds) {
+    display: inline-flex;
+  }
+}
+:where(.base-palette-empty) {
+  padding-block: 1.5rem;
+  color: var(--editor-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+:where(.base-palette-footer) {
+  padding: 0.25rem;
+}

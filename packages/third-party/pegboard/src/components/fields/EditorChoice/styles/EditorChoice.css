@@ -1,0 +1,4 @@
+/* The value it stands for, in figures that don't shift as it changes. */
+:where(.editor-choice-menu) {
+  font-variant-numeric: tabular-nums;
+}

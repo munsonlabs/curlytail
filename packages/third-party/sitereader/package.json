@@ -1,0 +1,44 @@
+{
+  "name": "@munsonlabs/sitereader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads a public website for a model: its page drawn in a headless browser (pictures and an outline with its styles), what its CSS says of its look, and nothing fetched from a private address.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/blocks.git",
+    "directory": "packages/third-party/sitereader"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./names": "./src/names.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vp test",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "check": "vp check"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "@types/node": "25.9.9"
+  },
+  "peerDependencies": {
+    "playwright": "*"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

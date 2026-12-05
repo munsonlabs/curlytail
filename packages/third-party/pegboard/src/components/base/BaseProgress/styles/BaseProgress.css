@@ -1,0 +1,65 @@
+:where(.base-progress) {
+  --base-progress-tone: var(--editor-primary);
+  --base-progress-step-height: 0.5rem;
+  position: relative;
+  width: 100%;
+  height: var(--base-progress-height, var(--base-progress-step-height));
+  overflow: hidden;
+  border-radius: var(--base-progress-radius, 9999px);
+  background: var(--base-progress-background, var(--editor-field-hover));
+}
+:where(.base-progress-indicator) {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--base-progress-tone);
+  transition: translate var(--editor-duration-slow) var(--editor-ease-out);
+}
+:where(.base-progress-indicator[data-state='indeterminate']) {
+  width: 50%;
+  animation: base-progress-slide 2s linear infinite;
+}
+@keyframes base-progress-slide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.base-progress-indicator[data-state='indeterminate']) {
+    width: 100%;
+    opacity: 0.4;
+    animation: none;
+  }
+}
+
+:where(.base-progress[data-size='xs']) {
+  --base-progress-step-height: 0.125rem;
+}
+:where(.base-progress[data-size='sm']) {
+  --base-progress-step-height: 0.25rem;
+}
+:where(.base-progress[data-size='lg']) {
+  --base-progress-step-height: 0.75rem;
+}
+:where(.base-progress[data-size='xl']) {
+  --base-progress-step-height: 1rem;
+}
+
+:where(.base-progress[data-color='neutral']) {
+  --base-progress-tone: var(--editor-text);
+}
+:where(.base-progress[data-color='info']) {
+  --base-progress-tone: var(--editor-info);
+}
+:where(.base-progress[data-color='success']) {
+  --base-progress-tone: var(--editor-success);
+}
+:where(.base-progress[data-color='warning']) {
+  --base-progress-tone: var(--editor-warning);
+}
+:where(.base-progress[data-color='error']) {
+  --base-progress-tone: var(--editor-error);
+}

@@ -1,0 +1,92 @@
+:where(.base-alert) {
+  --base-alert-tone: var(--editor-primary);
+  --base-alert-fill: var(--base-alert-tone);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--base-alert-gap, 0.625rem);
+  width: 100%;
+  overflow: hidden;
+  padding: var(--base-alert-padding, 1rem);
+  border-radius: var(--base-alert-radius, var(--editor-radius-card));
+}
+:where(.base-alert-icon) {
+  flex: none;
+  width: var(--base-alert-icon-size, 1.25rem);
+  height: var(--base-alert-icon-size, 1.25rem);
+}
+:where(.base-alert-wrapper) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+:where(.base-alert-title) {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+:where(.base-alert-description) {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  opacity: 0.9;
+}
+:where(.base-alert-title + .base-alert-description) {
+  margin-top: 0.25rem;
+}
+:where(.base-alert-actions) {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+}
+
+:where(.base-alert[data-color='info']) {
+  --base-alert-tone: var(--editor-info);
+}
+:where(.base-alert[data-color='success']) {
+  --base-alert-tone: var(--editor-success);
+}
+:where(.base-alert[data-color='warning']) {
+  --base-alert-tone: var(--editor-warning);
+  --base-alert-fill: var(--editor-warning-fill);
+}
+:where(.base-alert[data-color='error']) {
+  --base-alert-tone: var(--editor-error);
+}
+
+:where(.base-alert[data-variant='solid']) {
+  background: var(--base-alert-tone);
+  color: var(--editor-text-inverted);
+}
+:where(.base-alert[data-variant='outline']) {
+  color: var(--base-alert-tone);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--base-alert-fill) 25%, transparent);
+}
+:where(.base-alert:is([data-variant='soft'], [data-variant='subtle'])) {
+  background: color-mix(in oklab, var(--base-alert-fill) 10%, transparent);
+  color: var(--base-alert-tone);
+}
+:where(.base-alert[data-variant='subtle']) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--base-alert-fill) 25%, transparent);
+}
+/* Neutral is ink and greys, not a tone: drawn over each variant. */
+:where(.base-alert[data-color='neutral']) {
+  color: var(--editor-text);
+}
+:where(.base-alert[data-color='neutral'][data-variant='solid']) {
+  background: var(--editor-inverted);
+  color: var(--editor-text-inverted);
+}
+:where(.base-alert[data-color='neutral'][data-variant='outline']) {
+  background: var(--editor-surface);
+  box-shadow: inset 0 0 0 1px var(--editor-border);
+}
+:where(.base-alert[data-color='neutral']:is([data-variant='soft'], [data-variant='subtle'])) {
+  background: color-mix(in oklab, var(--editor-field) 50%, transparent);
+}
+:where(.base-alert[data-color='neutral'][data-variant='subtle']) {
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}

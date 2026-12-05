@@ -1,0 +1,93 @@
+/* Small capitals: how a section of a panel or page is named. Global, as the parts and an app's own pages name theirs. */
+.editor-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--editor-text-muted);
+}
+
+/*
+ * Dense fields (`.editor-fields`, as an inspector has them): the `--editor-field-*` tokens every field and button reads,
+ * set here to the dense ones. 24px fields with 6px corners and 11.5px text, the soft ones filled with the field grey;
+ * their icons alone quiet 22px squares, whatever their colour, until hovered. A class an app puts on what holds them.
+ */
+.editor-fields {
+  --editor-field-height: var(--editor-dense-height);
+  --editor-field-radius: var(--editor-dense-radius);
+  --editor-field-font-size: var(--editor-dense-font-size);
+  --editor-field-soft-background: var(--editor-field);
+  --editor-field-soft-hover-background: var(--editor-field-hover);
+  --editor-field-button-size: var(--editor-dense-button-size);
+  --editor-field-button-padding: 0;
+  --editor-field-button-icon-size: var(--editor-dense-icon-size);
+  --editor-field-button-color: var(--editor-text-dimmed);
+  --editor-field-button-hover-color: var(--editor-text);
+}
+
+/* The stage: the canvas behind everything, dotted on a grid. Its dots scroll with what's on it, so panning moves them too.
+   `EditorSkeleton` draws it, and an app puts it on its own canvas or page (`--editor-stage-grid` set on it to zoom them). */
+.editor-stage {
+  background-color: var(--editor-stage);
+  background-image: radial-gradient(circle, var(--editor-dot) var(--editor-stage-dot-size), transparent calc(var(--editor-stage-dot-size) + 0.5px));
+  background-size: var(--editor-stage-grid) var(--editor-stage-grid);
+  background-position: center;
+  background-attachment: local;
+}
+
+/* A bar or panel floating over the canvas: a surface, a hairline edge, and a shadow that lifts it off. `EditorSurface`,
+   `EditorPill` and `EditorToolbar` draw it, and an app may put it on its own bar. */
+.editor-bar {
+  border-radius: var(--editor-radius-surface);
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+}
+
+/*
+ * A toolbar is a pill: 28px controls in 4px of padding (36px tall), 14px icons, 12.5px labels, whatever size its buttons
+ * were given, so every bar in the studio, the layout editor and the app is one scale. An icon alone is quiet, hovered or
+ * on too; a word, or the ink one, says itself. `EditorPill` and `EditorToolbar` draw it, and an app may put it on its
+ * own bar.
+ */
+@layer components {
+  .editor-pill {
+    --base-button-height: 1.75rem;
+    --base-button-gap: 0.375rem;
+    --base-button-padding-block: 0;
+    --base-button-padding-inline: 0.5rem;
+    --base-button-font-size: 0.78125rem;
+    --base-button-radius: 0.4375rem;
+    --base-button-icon-size: 0.875rem;
+    --base-button-trailing-icon-size: 0.75rem;
+    --base-button-icon-alone-size: 1.75rem;
+    --base-button-icon-alone-padding: 0;
+    --base-button-quiet-color: var(--editor-text-muted);
+    --base-button-content-gap: 0.4375rem;
+    --base-button-content-padding-inline: 0.375rem 0.625rem;
+    --base-separator-length: 1.125rem;
+    --base-separator-margin: 0 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    height: 2.25rem;
+    padding: 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* What floats over the rest (the prompt, popovers): the deeper shadow. */
+.editor-bar.editor-float {
+  box-shadow: var(--editor-shadow-lg);
+}
+
+/* Pegboard's menus, popovers and tooltips (inside its root, where they open) over the floating bars above the canvas:
+   on Reka UI's wrapper, which sets its own `z-index` inline. */
+.editor-app [data-reka-popper-content-wrapper] {
+  z-index: var(--editor-z-popover) !important;
+}
+
+/* An icon that points along the line of text (a next page's chevron, a breadcrumb's separator, a submenu's): mirrored
+   right to left, so it points toward the end there too. A class a part puts on its icon, and an app on its own. */
+.editor-directional:dir(rtl) {
+  scale: -1 1;
+}

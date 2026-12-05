@@ -1,0 +1,96 @@
+/*
+ * A reset, as Tailwind's preflight is, so pegboard's parts draw the same over an app with one or with none. Only inside
+ * `BaseApp`'s root (`.editor-app`), so an app's own elements outside it are left as they are. In the `base` layer, which
+ * Tailwind v4 declares below its `components` and `utilities`, so it joins Tailwind's own and any utility wins over it;
+ * in an app without Tailwind, any unlayered rule of the app's does. The root draws no box of its own, so what's fixed
+ * inside it (a modal, a drawer, toasts) is placed against the window, and it takes no part in an app's layout.
+ */
+@layer base {
+  .editor-app,
+  .editor-app-portals {
+    display: contents;
+  }
+  .editor-app {
+    font: 0.8125rem/1.4 var(--editor-font-sans);
+    color: var(--editor-text);
+    -webkit-font-smoothing: antialiased;
+    tab-size: 4;
+  }
+  .editor-app *,
+  .editor-app ::before,
+  .editor-app ::after,
+  .editor-app ::backdrop,
+  .editor-app ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  .editor-app :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .editor-app :where(ol, ul, menu) {
+    list-style: none;
+  }
+  .editor-app :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  .editor-app :where(b, strong) {
+    font-weight: bolder;
+  }
+  .editor-app :where(code, kbd, samp, pre) {
+    font-family: var(--editor-font-mono);
+    font-size: 1em;
+  }
+  .editor-app :where(table) {
+    border-collapse: collapse;
+  }
+  .editor-app :where(img, svg, video, canvas, audio, iframe, embed, object) {
+    display: block;
+    vertical-align: middle;
+  }
+  .editor-app :where(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
+  .editor-app :where(button, input, select, optgroup, textarea),
+  .editor-app ::file-selector-button {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+    opacity: 1;
+  }
+  .editor-app ::placeholder {
+    opacity: 1;
+    color: var(--editor-placeholder);
+  }
+  .editor-app :where(textarea) {
+    resize: vertical;
+  }
+  .editor-app :where(button, input:where([type='button'], [type='reset'], [type='submit'])),
+  .editor-app ::file-selector-button {
+    appearance: button;
+  }
+  .editor-app :where(button, input, textarea, select):where([data-slot]) {
+    appearance: none;
+  }
+  .editor-app [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}
+
+/* The scheme, for pegboard's parts only: an app's own `.light` and `.dark` elements keep the scheme the app gives them. */
+.light .editor-app,
+.editor-app.light,
+.editor-app .light {
+  color-scheme: light;
+}
+.dark .editor-app,
+.editor-app.dark,
+.editor-app .dark {
+  color-scheme: dark;
+}

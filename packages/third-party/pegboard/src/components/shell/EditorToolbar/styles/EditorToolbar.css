@@ -1,0 +1,5 @@
+:where(.editor-toolbar[data-orientation='vertical']) {
+  flex-direction: column;
+  width: 2.25rem;
+  height: auto;
+}

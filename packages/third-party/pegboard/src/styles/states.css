@@ -1,0 +1,30 @@
+/* A name you drag (the visual editor's number fields) to change its value: dotted under, a sideways cursor, and that
+   cursor everywhere while dragging. `scrub` puts these on any element it's given, and on the page. */
+.editor-drag {
+  cursor: ew-resize;
+  text-decoration: underline dotted var(--editor-text-dimmed);
+  text-underline-offset: 3px;
+}
+.editor-dragging,
+.editor-dragging * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
+/* What a finger has held long enough to drag (`dragSource`, a docked panel's head): lifted off the page a little. On
+   any element it's given. */
+[data-drag-lifted] {
+  scale: 1.02;
+  box-shadow: var(--editor-shadow-lg);
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    scale var(--editor-duration) var(--editor-ease),
+    box-shadow var(--editor-duration) var(--editor-ease);
+}
+
+/* What a guided tour is showing (`useGuidedTour`), whichever element its step names. */
+.editor-app [data-tour-active] {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 3px;
+}

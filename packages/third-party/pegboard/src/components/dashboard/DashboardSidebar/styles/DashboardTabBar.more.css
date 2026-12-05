@@ -1,0 +1,25 @@
+/* Global: More is Reka UI's popover, or a sheet on a phone, given its classes through their `ui`. */
+:where(.dashboard-tab-bar-more) {
+  display: flex;
+  flex-direction: column;
+  width: min(17rem, calc(100vw - 1.5rem));
+  max-height: min(32rem, var(--reka-popover-content-available-height));
+  overflow-y: auto;
+}
+:where(.dashboard-tab-bar-more-header, .dashboard-tab-bar-more-body, .dashboard-tab-bar-more-footer) {
+  padding: 0.375rem;
+}
+:where(.dashboard-tab-bar-more-header) {
+  border-block-end: 1px solid var(--editor-border);
+}
+:where(.dashboard-tab-bar-more-footer) {
+  border-block-start: 1px solid var(--editor-border);
+}
+/* On a phone it's a sheet, its rows as big as a menu's there. */
+:where(.dashboard-tab-bar-more-sheet) {
+  --dashboard-nav-link-height: 2.75rem;
+  --dashboard-nav-link-font-size: 0.9375rem;
+}
+:where(.dashboard-tab-bar-more-sheet) :where(.dashboard-tab-bar-more-header, .dashboard-tab-bar-more-body, .dashboard-tab-bar-more-footer) {
+  padding-inline: 0;
+}

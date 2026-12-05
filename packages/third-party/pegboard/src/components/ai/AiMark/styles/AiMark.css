@@ -1,0 +1,14 @@
+:where(.ai-mark) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--ai-mark-size, 1.125rem);
+  height: var(--ai-mark-size, 1.125rem);
+  border-radius: var(--ai-mark-radius, var(--editor-radius-base));
+  background: var(--editor-ai);
+  color: var(--editor-text-on-ai);
+}
+:where(.ai-mark-icon) {
+  width: var(--ai-mark-icon-size, 0.75rem);
+  height: var(--ai-mark-icon-size, 0.75rem);
+}

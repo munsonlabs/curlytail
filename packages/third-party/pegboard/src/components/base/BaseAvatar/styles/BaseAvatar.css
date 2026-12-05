@@ -1,0 +1,53 @@
+:where(.base-avatar) {
+  --base-avatar-step-size: var(--editor-size-md-height);
+  --base-avatar-step-font-size: 0.75rem;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--base-avatar-size, var(--base-avatar-step-size));
+  height: var(--base-avatar-size, var(--base-avatar-step-size));
+  overflow: hidden;
+  border-radius: var(--base-avatar-radius, 9999px);
+  background: var(--base-avatar-background, var(--editor-field));
+  color: var(--editor-text-muted);
+  font-size: var(--base-avatar-font-size, var(--base-avatar-step-font-size));
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+:where(.base-avatar-image) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:where(.base-avatar-fallback) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+:where(.base-avatar-icon) {
+  width: 55%;
+  height: 55%;
+}
+
+:where(.base-avatar[data-size='xs']) {
+  --base-avatar-step-size: var(--editor-size-xs-height);
+  --base-avatar-step-font-size: 0.5625rem;
+}
+:where(.base-avatar[data-size='sm']) {
+  --base-avatar-step-size: var(--editor-size-sm-height);
+  --base-avatar-step-font-size: 0.625rem;
+}
+:where(.base-avatar[data-size='lg']) {
+  --base-avatar-step-size: var(--editor-size-lg-height);
+  --base-avatar-step-font-size: 0.8125rem;
+}
+:where(.base-avatar[data-size='xl']) {
+  --base-avatar-step-size: var(--editor-size-xl-height);
+  --base-avatar-step-font-size: 0.875rem;
+}

@@ -1,0 +1,306 @@
+/* Global: its list is drawn inside Reka UI's parts, where a scoped style's attribute doesn't reach. */
+:where(.base-combobox, .base-combobox-content) {
+  --base-combobox-step-padding-block: var(--editor-size-md-padding-block);
+  --base-combobox-step-padding-inline: var(--editor-size-md-padding-inline);
+  --base-combobox-step-gap: var(--editor-size-md-gap);
+  --base-combobox-step-font-size: var(--editor-size-md-font-size);
+  --base-combobox-step-font-size-touch: var(--editor-size-md-font-size-touch);
+  --base-combobox-step-line-height: var(--editor-size-md-line-height);
+  --base-combobox-step-icon-size: var(--editor-size-md-icon-size);
+  --base-combobox-step-item-padding: 0.375rem;
+  --base-combobox-step-label-font-size: 0.75rem;
+  --base-combobox-step-label-line-height: 1rem;
+}
+:where(.base-combobox) {
+  --base-combobox-focus: var(--editor-primary);
+  --base-combobox-inline: var(--base-combobox-padding-inline, var(--base-combobox-step-padding-inline));
+  --base-combobox-icon: var(--base-combobox-icon-size, var(--base-combobox-step-icon-size));
+  /* What its value clears for an icon: the icon, and the padding and gap either side of it. */
+  --base-combobox-icon-room: calc(var(--base-combobox-inline) + var(--base-combobox-icon) + var(--base-combobox-gap, var(--base-combobox-step-gap)));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-combobox-gap, var(--base-combobox-step-gap));
+  min-width: 0;
+  height: var(--base-combobox-height, auto);
+  padding-block: var(--base-combobox-padding-block, var(--base-combobox-step-padding-block));
+  padding-inline: var(--base-combobox-inline) var(--base-combobox-icon-room);
+  border-radius: var(--base-combobox-radius, var(--editor-radius-control));
+  color: var(--editor-text);
+  font-size: var(--base-combobox-font-size, var(--base-combobox-step-font-size-touch));
+  line-height: var(--base-combobox-step-line-height);
+  text-align: start;
+  transition:
+    background-color var(--editor-duration),
+    box-shadow var(--editor-duration);
+}
+@media (min-width: 48rem) {
+  :where(.base-combobox) {
+    font-size: var(--base-combobox-font-size, var(--base-combobox-step-font-size));
+  }
+}
+:where(.base-combobox[data-leading]) {
+  padding-inline-start: var(--base-combobox-icon-room);
+}
+:where(.base-combobox-value) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+:where(.base-combobox-placeholder) {
+  color: var(--editor-placeholder);
+}
+:where(.base-combobox-leading),
+:where(.base-combobox-trailing) {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+}
+:where(.base-combobox-leading) {
+  inset-inline-start: 0;
+  padding-inline-start: var(--base-combobox-inline);
+}
+:where(.base-combobox-trailing) {
+  inset-inline-end: 0;
+  padding-inline-end: var(--base-combobox-inline);
+}
+:where(.base-combobox-icon) {
+  flex: none;
+  width: var(--base-combobox-icon);
+  height: var(--base-combobox-icon);
+  color: var(--editor-text-dimmed);
+}
+
+:where(.base-combobox:focus) {
+  outline: none;
+}
+:where(.base-combobox[data-disabled]) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+
+:where(:is(.base-combobox, .base-combobox-content)[data-size='xs']) {
+  --base-combobox-step-padding-block: var(--editor-size-xs-padding-block);
+  --base-combobox-step-padding-inline: var(--editor-size-xs-padding-inline);
+  --base-combobox-step-gap: var(--editor-size-xs-gap);
+  --base-combobox-step-font-size: var(--editor-size-xs-font-size);
+  --base-combobox-step-font-size-touch: var(--editor-size-xs-font-size-touch);
+  --base-combobox-step-line-height: var(--editor-size-xs-line-height);
+  --base-combobox-step-icon-size: var(--editor-size-xs-icon-size);
+  --base-combobox-step-item-padding: 0.25rem;
+  --base-combobox-step-label-font-size: 0.625rem;
+  --base-combobox-step-label-line-height: 0.75rem;
+}
+:where(:is(.base-combobox, .base-combobox-content)[data-size='sm']) {
+  --base-combobox-step-padding-block: var(--editor-size-sm-padding-block);
+  --base-combobox-step-padding-inline: var(--editor-size-sm-padding-inline);
+  --base-combobox-step-gap: var(--editor-size-sm-gap);
+  --base-combobox-step-font-size: var(--editor-size-sm-font-size);
+  --base-combobox-step-font-size-touch: var(--editor-size-sm-font-size-touch);
+  --base-combobox-step-line-height: var(--editor-size-sm-line-height);
+  --base-combobox-step-icon-size: var(--editor-size-sm-icon-size);
+  --base-combobox-step-label-font-size: 0.625rem;
+  --base-combobox-step-label-line-height: 0.75rem;
+}
+:where(:is(.base-combobox, .base-combobox-content)[data-size='lg']) {
+  --base-combobox-step-padding-block: var(--editor-size-lg-padding-block);
+  --base-combobox-step-padding-inline: var(--editor-size-lg-padding-inline);
+  --base-combobox-step-gap: var(--editor-size-lg-gap);
+  --base-combobox-step-font-size: var(--editor-size-lg-font-size);
+  --base-combobox-step-font-size-touch: var(--editor-size-lg-font-size-touch);
+  --base-combobox-step-line-height: var(--editor-size-lg-line-height);
+  --base-combobox-step-icon-size: var(--editor-size-lg-icon-size);
+  --base-combobox-step-item-padding: 0.5rem;
+}
+:where(:is(.base-combobox, .base-combobox-content)[data-size='xl']) {
+  --base-combobox-step-padding-block: var(--editor-size-xl-padding-block);
+  --base-combobox-step-padding-inline: var(--editor-size-xl-padding-inline);
+  --base-combobox-step-gap: var(--editor-size-xl-gap);
+  --base-combobox-step-font-size: var(--editor-size-xl-font-size);
+  --base-combobox-step-font-size-touch: var(--editor-size-xl-font-size-touch);
+  --base-combobox-step-line-height: var(--editor-size-xl-line-height);
+  --base-combobox-step-icon-size: var(--editor-size-xl-icon-size);
+  --base-combobox-step-item-padding: 0.5rem;
+}
+
+:where(.base-combobox[data-color='info']) {
+  --base-combobox-focus: var(--editor-info);
+}
+:where(.base-combobox[data-color='success']) {
+  --base-combobox-focus: var(--editor-success);
+}
+:where(.base-combobox[data-color='warning']) {
+  --base-combobox-focus: var(--editor-warning);
+}
+:where(.base-combobox[data-color='error']) {
+  --base-combobox-focus: var(--editor-error);
+}
+:where(.base-combobox[data-color='neutral']) {
+  --base-combobox-focus: var(--editor-inverted);
+}
+
+:where(.base-combobox[data-variant='outline']) {
+  background: var(--editor-surface);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-combobox[data-variant='outline']:not([data-disabled]):hover) {
+  background: var(--editor-field);
+}
+:where(.base-combobox[data-variant='soft']) {
+  background: var(--base-combobox-soft-background, var(--editor-field-soft-background, color-mix(in oklab, var(--editor-field) 50%, transparent)));
+}
+:where(.base-combobox[data-variant='soft']:focus) {
+  background: var(--base-combobox-soft-background, var(--editor-field-soft-background, var(--editor-field)));
+}
+:where(.base-combobox[data-variant='soft']:not([data-disabled]):hover) {
+  background: var(--base-combobox-soft-hover-background, var(--editor-field-soft-hover-background, var(--editor-field)));
+}
+:where(.base-combobox[data-variant='subtle']) {
+  background: var(--editor-field);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-combobox[data-variant='subtle']:not([data-disabled]):hover) {
+  background: color-mix(in oklab, var(--editor-field-hover) 75%, transparent);
+}
+:where(.base-combobox[data-variant='ghost']:focus),
+:where(.base-combobox[data-variant='ghost']:not([data-disabled]):hover) {
+  background: var(--editor-field);
+}
+:where(.base-combobox:not([data-variant='none']):focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--base-combobox-focus) 25%, transparent);
+}
+:where(.base-combobox:is([data-variant='outline'], [data-variant='subtle']):focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--base-combobox-focus);
+}
+/* Invalid, whatever its variant: last, so it's drawn over the variant's ring. */
+:where(.base-combobox[aria-invalid='true']) {
+  --base-combobox-focus: var(--editor-error);
+  box-shadow: inset 0 0 0 1px var(--editor-error);
+}
+
+:where(.base-combobox-content) {
+  display: flex;
+  flex-direction: column;
+  width: var(--reka-combobox-trigger-width);
+  max-height: min(15rem, var(--reka-combobox-content-available-height, 15rem));
+  overflow: hidden;
+  border-radius: var(--editor-radius-surface);
+  background: var(--editor-surface);
+  color: var(--editor-text);
+  box-shadow: var(--editor-shadow-overlay);
+  z-index: var(--editor-z-popover);
+  transform-origin: var(--reka-combobox-content-transform-origin);
+}
+:where(.base-combobox-content[data-state='open']) {
+  animation: editor-scale-in var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-combobox-content[data-state='closed']) {
+  animation: editor-scale-out var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-combobox-focus-scope) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+:where(.base-combobox-input) {
+  border-bottom: 1px solid var(--editor-border);
+}
+:where(.base-combobox-viewport) {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  scroll-padding-block: 0.25rem;
+}
+:where(.base-combobox-group) {
+  padding: 0.25rem;
+  isolation: isolate;
+}
+:where(.base-combobox-group + .base-combobox-group) {
+  border-top: 1px solid var(--editor-border);
+}
+:where(.base-combobox-empty) {
+  padding: var(--base-combobox-step-padding-inline);
+  color: var(--editor-text-muted);
+  font-size: var(--base-combobox-step-font-size);
+  line-height: var(--base-combobox-step-line-height);
+  text-align: center;
+}
+:where(.base-combobox-label) {
+  padding: var(--base-combobox-step-item-padding);
+  color: var(--editor-text);
+  font-size: var(--base-combobox-step-label-font-size);
+  font-weight: 600;
+  line-height: var(--base-combobox-step-label-line-height);
+}
+:where(.base-combobox-separator) {
+  height: 1px;
+  margin: 0.25rem -0.25rem;
+  background: var(--editor-border);
+}
+:where(.base-combobox-item) {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--base-combobox-step-gap);
+  width: 100%;
+  padding: var(--base-combobox-step-item-padding);
+  color: var(--editor-text);
+  font-size: var(--base-combobox-step-font-size);
+  line-height: var(--base-combobox-step-line-height);
+  outline: none;
+  user-select: none;
+  transition: color var(--editor-duration);
+}
+:where(.base-combobox-item)::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: var(--editor-radius-control);
+  transition: background-color var(--editor-duration);
+}
+:where(.base-combobox-item-wrapper) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+:where(.base-combobox-item-label),
+:where(.base-combobox-item-description) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.base-combobox-item-description) {
+  color: var(--editor-text-muted);
+}
+:where(.base-combobox-item-trailing) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+}
+:where(.base-combobox-item-icon) {
+  flex: none;
+  width: var(--base-combobox-step-icon-size);
+  height: var(--base-combobox-step-icon-size);
+}
+:where(.base-combobox-item-leading-icon) {
+  color: var(--editor-text-dimmed);
+  transition: color var(--editor-duration);
+}
+:where(.base-combobox-item[data-highlighted]:not([data-disabled])) {
+  color: var(--editor-text);
+}
+:where(.base-combobox-item[data-highlighted]:not([data-disabled]))::before {
+  background: color-mix(in oklab, var(--editor-field) 50%, transparent);
+}
+:where(.base-combobox-item[data-highlighted]:not([data-disabled]) .base-combobox-item-leading-icon) {
+  color: var(--editor-text);
+}
+:where(.base-combobox-item[data-disabled]) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}

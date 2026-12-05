@@ -1,0 +1,61 @@
+:where(.base-kbd) {
+  --base-kbd-step-height: 1.25rem;
+  --base-kbd-step-font-size: 0.6875rem;
+  --base-kbd-look-radius: var(--editor-radius-key);
+  --base-kbd-look-background: var(--editor-surface);
+  --base-kbd-look-color: var(--editor-text);
+  --base-kbd-look-ring: inset 0 0 0 1px var(--editor-border-strong);
+  --base-kbd-look-font-family: var(--editor-font-sans);
+  --base-kbd-look-font-weight: 500;
+  --base-kbd-look-line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--base-kbd-min-width, var(--base-kbd-height, var(--base-kbd-step-height)));
+  height: var(--base-kbd-height, var(--base-kbd-step-height));
+  padding: 0 var(--base-kbd-padding-inline, 0.25rem);
+  border-radius: var(--base-kbd-radius, var(--base-kbd-look-radius));
+  box-shadow: var(--base-kbd-ring, var(--base-kbd-look-ring));
+  background: var(--base-kbd-background, var(--base-kbd-look-background));
+  color: var(--base-kbd-color, var(--base-kbd-look-color));
+  font-family: var(--base-kbd-font-family, var(--base-kbd-look-font-family));
+  font-size: var(--base-kbd-font-size, var(--base-kbd-step-font-size));
+  font-weight: var(--base-kbd-font-weight, var(--base-kbd-look-font-weight));
+  line-height: var(--base-kbd-line-height, var(--base-kbd-look-line-height));
+}
+
+:where(.base-kbd[data-size='xs']) {
+  --base-kbd-step-height: 0.875rem;
+  --base-kbd-step-font-size: 0.5625rem;
+}
+:where(.base-kbd[data-size='sm']) {
+  --base-kbd-step-height: 1rem;
+  --base-kbd-step-font-size: 0.625rem;
+}
+:where(.base-kbd[data-size='lg']) {
+  --base-kbd-step-height: 1.5rem;
+  --base-kbd-step-font-size: 0.75rem;
+}
+:where(.base-kbd[data-size='xl']) {
+  --base-kbd-step-height: 1.75rem;
+  --base-kbd-step-font-size: 0.8125rem;
+}
+
+/* Soft and tint keys are one size, whatever their `size`: 18px, in the font of code. */
+:where(.base-kbd:is([data-variant='soft'], [data-variant='tint'])) {
+  --base-kbd-step-height: 1.125rem;
+  --base-kbd-step-font-size: 0.65625rem;
+  --base-kbd-look-radius: 0.25rem;
+  --base-kbd-look-ring: none;
+  --base-kbd-look-font-family: var(--editor-font-mono);
+  --base-kbd-look-font-weight: 400;
+  --base-kbd-look-line-height: normal;
+}
+:where(.base-kbd[data-variant='soft']) {
+  --base-kbd-look-background: var(--editor-field);
+  --base-kbd-look-color: var(--editor-text-muted);
+}
+:where(.base-kbd[data-variant='tint']) {
+  --base-kbd-look-background: rgb(255 255 255 / 0.18);
+  --base-kbd-look-color: currentcolor;
+}

@@ -1,0 +1,3 @@
+:where(.editor-choices-menu) {
+  font-variant-numeric: tabular-nums;
+}

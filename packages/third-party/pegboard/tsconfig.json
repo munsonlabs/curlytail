@@ -1,0 +1,18 @@
+{
+  "extends": "@munsonlabs/shipkit/tsconfig/lib",
+  "compilerOptions": {
+    "customConditions": ["source"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "test/**/*.ts",
+    "test/**/*.vue",
+    "playground/**/*.ts",
+    "playground/**/*.vue",
+    "buildtools/**/*.ts",
+    "*.ts"
+  ],
+  "exclude": ["node_modules", "dist", "playground/dist"]
+}

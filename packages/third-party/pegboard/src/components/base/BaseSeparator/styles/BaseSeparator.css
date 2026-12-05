@@ -1,0 +1,47 @@
+:where(.base-separator) {
+  display: flex;
+  align-items: center;
+  margin: var(--base-separator-margin, 0);
+  text-align: center;
+}
+:where(.base-separator-border) {
+  border: 0 solid var(--base-separator-color, var(--editor-border));
+}
+:where(.base-separator-container) {
+  display: flex;
+  color: var(--editor-text);
+  font-weight: 500;
+}
+:where(.base-separator-label) {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+:where(.base-separator-icon) {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+:where(.base-separator[data-orientation='horizontal']) {
+  width: var(--base-separator-length, 100%);
+  flex-direction: row;
+}
+:where(.base-separator[data-orientation='horizontal'] .base-separator-border) {
+  width: 100%;
+  border-top-width: var(--base-separator-thickness, 1px);
+}
+:where(.base-separator[data-orientation='horizontal'] .base-separator-container) {
+  margin-inline: 0.75rem;
+  white-space: nowrap;
+}
+:where(.base-separator[data-orientation='vertical']) {
+  height: var(--base-separator-length, 100%);
+  flex-direction: column;
+}
+:where(.base-separator[data-orientation='vertical'] .base-separator-border) {
+  height: 100%;
+  border-inline-start-width: var(--base-separator-thickness, 1px);
+}
+:where(.base-separator[data-orientation='vertical'] .base-separator-container) {
+  margin-block: 0.5rem;
+}

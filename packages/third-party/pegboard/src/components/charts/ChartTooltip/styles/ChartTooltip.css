@@ -1,0 +1,55 @@
+:where(.chart-tooltip) {
+  position: absolute;
+  z-index: var(--editor-z-raised);
+  display: grid;
+  gap: 0.25rem;
+  min-width: 6rem;
+  max-width: 14rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--editor-radius-tooltip);
+  background: var(--editor-inverted);
+  color: var(--editor-text-inverted);
+  box-shadow: var(--editor-shadow-tooltip);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  pointer-events: none;
+  transform: translate(0.625rem, -50%);
+}
+:where(.chart-tooltip-title) {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+:where(.chart-tooltip-items) {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.chart-tooltip-item) {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+:where(.chart-tooltip-key) {
+  flex: none;
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 1px;
+}
+:where(.chart-tooltip-value) {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+:where(.chart-tooltip-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.75;
+}
+:where(.chart-tooltip[data-side='start']) {
+  transform: translate(calc(-100% - 0.625rem), -50%);
+}

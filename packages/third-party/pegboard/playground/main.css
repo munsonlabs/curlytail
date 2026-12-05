@@ -1,0 +1,15 @@
+@import '@munsonlabs/pegboard/style.css';
+
+/* Code as Shiki colours it: its light colours, or its dark ones when the page is dark; the background is the page's. */
+.shiki {
+  background-color: transparent !important;
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+/* The menu of every part, from the top-left pill: shorter than the window, scrolling, rather than down to its edge. */
+.playground-jump {
+  max-height: min(32rem, var(--reka-dropdown-menu-content-available-height));
+}

@@ -1,0 +1,7 @@
+.specimen-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 2rem;
+  max-width: 100%;
+}

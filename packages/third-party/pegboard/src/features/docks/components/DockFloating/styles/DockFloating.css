@@ -1,0 +1,6 @@
+:where(.dock-floating) {
+  position: fixed;
+  z-index: var(--editor-z-floating);
+  display: flex;
+  flex-direction: column;
+}

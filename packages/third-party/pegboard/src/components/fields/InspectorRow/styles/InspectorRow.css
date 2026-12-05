@@ -1,0 +1,68 @@
+:where(.inspector-row) {
+  display: grid;
+  grid-template-columns: var(--inspector-row-label-width, 68px) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+:where(.inspector-row-label) {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--editor-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.inspector-row-label[data-code]) {
+  font-family: var(--editor-font-mono);
+  font-size: 0.6875rem;
+}
+:where(.inspector-row-label[data-scrubbable]) {
+  cursor: ew-resize;
+  text-decoration: underline dotted var(--editor-text-dimmed);
+  text-underline-offset: 3px;
+  touch-action: none;
+  user-select: none;
+}
+/* The field (its first child) takes the room its actions and reset leave. */
+:where(.inspector-row-field) {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+:where(.inspector-row-mixed) {
+  height: var(--editor-dense-height);
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: var(--editor-dense-radius);
+  background: var(--editor-field);
+  color: var(--editor-text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-style: italic;
+  text-align: start;
+  cursor: text;
+}
+:where(.inspector-row-mixed:hover) {
+  background: var(--editor-field-hover);
+}
+:where(.inspector-row-mixed:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: -2px;
+}
+@media (max-width: 40rem) {
+  :where(.inspector-row-mixed) {
+    height: var(--editor-size-md-height);
+  }
+}
+:where(.inspector-row[data-top]) {
+  align-items: start;
+}
+:where(.inspector-row[data-top] .inspector-row-label) {
+  padding-block-start: 0.25rem;
+}
+:where(.inspector-row[data-mixed] .inspector-row-label[data-scrubbable]) {
+  cursor: default;
+  text-decoration: none;
+}

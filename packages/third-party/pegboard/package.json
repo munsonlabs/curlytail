@@ -1,0 +1,101 @@
+{
+  "name": "@munsonlabs/pegboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What an editor in Vue is made of, on Reka UI: its base parts (buttons, menus, popovers, dialogs, fields, toasts), its look (tokens light and dark, floating pills and surfaces, panel heads, keys, a segmented control, a field that suggests), dragging and dropping (`/drag`), a tree of layers (`/tree`), and dockable panels (`/docks`).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/packages.git",
+    "directory": "packages/pegboard"
+  },
+  "files": [
+    "dist",
+    "src/styles",
+    "src/types/style.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./drag": {
+      "source": "./src/features/drag/index.ts",
+      "import": "./dist/drag.mjs",
+      "types": "./dist/drag.d.mts"
+    },
+    "./docks": {
+      "source": "./src/features/docks/index.ts",
+      "import": "./dist/docks.mjs",
+      "types": "./dist/docks.d.mts"
+    },
+    "./tour": {
+      "source": "./src/features/tour/index.ts",
+      "import": "./dist/tour.mjs",
+      "types": "./dist/tour.d.mts"
+    },
+    "./devices": {
+      "source": "./src/features/devices/index.ts",
+      "import": "./dist/devices.mjs",
+      "types": "./dist/devices.d.mts"
+    },
+    "./tree": {
+      "source": "./src/features/tree/index.ts",
+      "import": "./dist/tree.mjs",
+      "types": "./dist/tree.d.mts"
+    },
+    "./style.css": {
+      "types": "./src/types/style.d.ts",
+      "default": "./src/styles/index.css"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vp dev --config playground/vite.config.ts",
+    "dev:pack": "vp pack --watch",
+    "build": "vp pack",
+    "size": "node buildtools/check-size.ts",
+    "test": "vp test",
+    "test:shots": "PEGBOARD_SCREENSHOTS=1 vp test --project screenshots",
+    "test:shots:update": "PEGBOARD_SCREENSHOTS=1 vp test --project screenshots --update",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "check": "vp check && vue-tsc --noEmit",
+    "icons": "node buildtools/bundle-icons.ts && vp fmt src/components/base/BaseIcon/scripts/pegboardIcons.ts playground/lib/playgroundIcons.ts"
+  },
+  "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
+    "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "^3.2.1",
+    "fuse.js": "^7.5.0",
+    "vaul-vue": "^0.4.1"
+  },
+  "devDependencies": {
+    "@iconify-icons/lucide": "2.0.36",
+    "@munsonlabs/shipkit": "*",
+    "@munsonlabs/sigil": "0.1.0",
+    "@types/node": "25.9.9",
+    "@vue/test-utils": "2.6.0",
+    "@vueuse/core": "14.4.0",
+    "axe-core": "4.14.0",
+    "marked": "18.2.1",
+    "reka-ui": "2.11.0",
+    "shiki": "4.6.0",
+    "vitest-browser-vue": "2.1.0",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "@munsonlabs/sigil": "^0.1.0",
+    "@vueuse/core": "^14.0.0",
+    "reka-ui": "^2.11.0",
+    "vue": "^3.5.0"
+  }
+}

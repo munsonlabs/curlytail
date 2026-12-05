@@ -1,0 +1,59 @@
+:where(.dock-side) {
+  --dock-side-step: var(--dock-side-gap, 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dock-side-step);
+  pointer-events: none;
+}
+:where(.dock-side-group) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 10rem;
+  pointer-events: auto;
+}
+:where(.dock-side-split) {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-1 * var(--dock-side-step));
+  z-index: 1;
+  height: var(--dock-side-step);
+  outline: none;
+}
+:where(.dock-side-edge) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -4px;
+  z-index: 1;
+  width: 0.5rem;
+  outline: none;
+  pointer-events: auto;
+}
+:where(.dock-side-split-line),
+:where(.dock-side-edge-line) {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--dock-side-accent, var(--editor-primary));
+  opacity: 0;
+  transition: opacity var(--editor-duration);
+}
+:where(.dock-side-split-line) {
+  inset-inline: 0.75rem;
+  top: calc(var(--dock-side-step) / 2 - 1px);
+  height: 2px;
+}
+:where(.dock-side-edge-line) {
+  inset-block: 0.75rem;
+  inset-inline-start: 3px;
+  width: 2px;
+}
+:where(.dock-side-split-line[data-lit]),
+:where(.dock-side-edge-line[data-lit]) {
+  opacity: 1;
+}
+:where(.dock-side-group[data-fit]) {
+  min-height: 0;
+}
+:where(.dock-side[data-dock-side='end'] > .dock-side-edge) {
+  inset-inline: -4px auto;
+}

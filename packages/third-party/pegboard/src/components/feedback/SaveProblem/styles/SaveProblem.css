@@ -1,0 +1,29 @@
+:where(.save-problem) {
+  position: fixed;
+  top: 4rem;
+  left: 50%;
+  z-index: var(--editor-z-alert);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: min(36rem, calc(100vw - 2rem));
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--editor-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--editor-error) 35%, var(--editor-border)),
+    0 8px 24px -12px rgb(0 0 0 / 0.3);
+  translate: -50% 0;
+}
+:where(.save-problem-icon) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--editor-error);
+}
+:where(.save-problem-text) {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--editor-text);
+}

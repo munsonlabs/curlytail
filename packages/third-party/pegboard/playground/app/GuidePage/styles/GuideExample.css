@@ -1,0 +1,30 @@
+.guide-example {
+  overflow: hidden;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--editor-radius-card);
+  background: var(--editor-surface);
+}
+/* What the example draws, on the stage, as an app would have it. */
+.guide-example-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  border-block-end: 1px solid var(--editor-border);
+  color: var(--editor-text);
+  background-color: var(--editor-stage);
+  background-image: radial-gradient(var(--editor-dot) 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+}
+/* One that's a whole screen (an editor, a dashboard) fills a tall frame, its height its page's. */
+.guide-example[data-tall] .guide-example-result {
+  display: block;
+  position: relative;
+  height: 36rem;
+  padding: 0;
+  overflow: hidden;
+}
+.guide-example-code {
+  max-height: 32rem;
+  overflow-y: auto;
+}

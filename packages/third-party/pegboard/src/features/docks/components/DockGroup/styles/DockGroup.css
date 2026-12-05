@@ -1,0 +1,23 @@
+:where(.dock-group) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+:where(.dock-group-head) {
+  cursor: grab;
+}
+:where(.dock-group-head:active) {
+  cursor: grabbing;
+}
+:where(.dock-group-title) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.dock-group-actions),
+:where(.dock-group-tabs) {
+  display: flex;
+  align-items: center;
+}

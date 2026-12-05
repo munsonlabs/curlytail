@@ -1,0 +1,49 @@
+:where(.bar-chart) {
+  --chart-frame-height: var(--bar-chart-height, 15rem);
+}
+/* Drawn left to right on any page, as its axes are: `text-anchor` would read its labels' ends by the page's direction. */
+:where(.bar-chart-svg) {
+  direction: ltr;
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y;
+}
+:where(.bar-chart-grid) {
+  stroke: var(--editor-border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+:where(.bar-chart-baseline) {
+  stroke: var(--editor-border-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+:where(.bar-chart-tick),
+:where(.bar-chart-label) {
+  fill: var(--editor-text-muted);
+}
+:where(.bar-chart-highlight) {
+  fill: var(--editor-field);
+}
+:where(.bar-chart-hit) {
+  fill: transparent;
+}
+:where(.bar-chart-fill) {
+  fill: currentcolor;
+  transition: fill var(--editor-duration);
+}
+:where(.bar-chart-bar[data-tone='soft'] .bar-chart-fill) {
+  fill: color-mix(in oklab, currentcolor var(--bar-chart-soft-tint, 22%), transparent);
+}
+:where(.bar-chart-cap) {
+  fill: currentcolor;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.bar-chart-fill) {
+    transition: none;
+  }
+}

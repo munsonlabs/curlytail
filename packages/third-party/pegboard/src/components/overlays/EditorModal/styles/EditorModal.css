@@ -1,0 +1,10 @@
+:where(.editor-modal-form) {
+  display: grid;
+  gap: 1rem;
+}
+:where(.editor-modal-actions) {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}

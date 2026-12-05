@@ -1,0 +1,11 @@
+:where(.editor-icon-button) {
+  --base-button-icon-alone-size: var(--editor-icon-button-size, var(--editor-dense-button-size));
+  --base-button-icon-alone-padding: 0;
+  --base-button-icon-alone-radius: var(--editor-icon-button-radius, var(--editor-dense-radius));
+  --base-button-icon-alone-icon-size: var(--editor-dense-icon-size);
+  --base-button-icon-alone-color: var(--editor-text-dimmed);
+  --base-button-icon-alone-hover-color: var(--editor-text);
+}
+:where(.editor-icon-button[aria-pressed='true']) {
+  --base-button-icon-alone-color: var(--editor-text);
+}

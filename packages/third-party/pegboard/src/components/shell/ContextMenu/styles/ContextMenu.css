@@ -1,0 +1,63 @@
+:where(.context-menu) {
+  display: flex;
+  flex-direction: column;
+  width: 15rem;
+  padding: 0.25rem;
+  font-size: 0.8125rem;
+}
+:where(.context-menu-separator) {
+  margin-block: 0.25rem;
+  border-block-start: 1px solid var(--editor-border);
+}
+:where(.context-menu-item) {
+  --context-menu-item-hover: var(--editor-field);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--editor-radius-control);
+  text-align: start;
+  outline: none;
+  transition: background-color var(--editor-duration) var(--editor-ease-in-out);
+}
+:where(.context-menu-item-icon) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--editor-text-muted);
+}
+:where(.context-menu-item-label) {
+  flex: 1;
+}
+/* Its keys, as a menu's are. */
+:where(.context-menu-item-kbds) {
+  --base-kbd-height: 1.125rem;
+  --base-kbd-radius: 0.25rem;
+  --base-kbd-background: var(--editor-field);
+  --base-kbd-color: var(--editor-text-muted);
+  --base-kbd-ring: none;
+  --base-kbd-font-family: var(--editor-font-mono);
+  --base-kbd-font-size: 0.65625rem;
+  --base-kbd-font-weight: 400;
+  --base-kbd-line-height: normal;
+  display: flex;
+  gap: 0.125rem;
+}
+:where(.context-menu-item:disabled) {
+  opacity: 0.4;
+}
+:where(.context-menu-item:not(:disabled):focus-visible) {
+  background-color: var(--context-menu-item-hover);
+}
+@media (hover: hover) {
+  :where(.context-menu-item:not(:disabled):hover) {
+    background-color: var(--context-menu-item-hover);
+  }
+}
+:where(.context-menu-item[data-color='error']) {
+  --context-menu-item-hover: color-mix(in oklab, var(--editor-error) 10%, transparent);
+  color: var(--editor-error);
+}
+:where(.context-menu-item[data-color='error']) :where(.context-menu-item-icon) {
+  color: inherit;
+}
