@@ -97,7 +97,7 @@ const appMain = lines('apps/studio/src/main.js')
 const run = `npm run app studio                    # your studio, at http://localhost:5310
 npm run app studio -- --solution 12   # milestone 12's`
 
-const mapping = `your workspace/              Curlytail
+const mapping = `your workspace/              curlytail-prototype
   packages/core              packages/core              the same folders, with more in each
   packages/studio            packages/studio            the editor every studio shares; modules add the rest
   apps/studio                apps/studio                which modules a studio has, its server, its deploy
@@ -193,7 +193,7 @@ const compareStudio = [
   {
     path: 'props/PropsPanel.vue',
     adds: [
-      'In Curlytail this edits a <em>component’s</em> own props (its type, default and example). A block’s fields live in the inspector module, each fixed or bound to data.',
+      'In the prototype this edits a <em>component’s</em> own props (its type, default and example). A block’s fields live in the inspector module, each fixed or bound to data.',
     ],
   },
   {
@@ -252,9 +252,9 @@ const questions = [
     <CodeBlock :code="appPackage" lang="json" file="apps/studio/package.json" />
     <CodeBlock :code="appHtml" lang="vue" file="apps/studio/index.html" />
     <CodeBlock :code="appMain" file="apps/studio/src/main.js" />
-    <Callout kind="tip" title="Where this is in Curlytail">
+    <Callout kind="tip" title="Where this is in the prototype">
       <p>
-        The same two places. Curlytail’s <code>packages/studio</code> is <code>@curlytail/studio</code>, with
+        The same two places. The prototype’s <code>packages/studio</code> is <code>@curlytail/studio</code>, with
         <code>CurlytailStudio.vue</code> and folders named as yours are (<code>state/</code>, <code>canvas/</code>,
         <code>props/</code>, <code>json/</code>) among many more. Its <code>apps/studio</code> is the studio that’s deployed:
         it lists the modules it has, and runs them with <code>createStudioApp</code> from <code>@curlytail/workspace</code>.
@@ -442,13 +442,13 @@ const questions = [
   <p>
     That’s the whole road: widgets as JSON, drawn with an app’s own kit, interactive, checked, themed, published a widget at
     a time, read for years, and edited by clicking. Your <code>workspace</code> is a smaller Curlytail, and it’s laid out as
-    the real one is:
+    the prototype is:
   </p>
-  <CodeBlock :code="mapping" lang="sh" file="your repo, and Curlytail’s" :numbers="false" />
+  <CodeBlock :code="mapping" lang="sh" file="your repo, and the prototype’s" :numbers="false" />
   <p>So every next step is adding a feature to a file or a folder you already have. The ones worth doing next, roughly in order:</p>
   <ul>
     <li>
-      <strong>Modules.</strong> Curlytail’s studio is the part you just built plus modules, each a feature a studio can
+      <strong>Modules.</strong> The prototype’s studio is the part you just built plus modules, each a feature a studio can
       leave out: the inspector (layers, dragging blocks, a design panel), layouts, releases, app builds, the AI. Each
       imports the foundation and never another module.
     </li>
@@ -466,7 +466,7 @@ const questions = [
     </li>
   </ul>
   <p>
-    Open Curlytail beside your repo, pick one, and grow your version toward it: the same files, the same names, a feature
+    Open the prototype beside your repo, pick one, and grow your version toward it: the same files, the same names, a feature
     at a time.
   </p>
 </template>

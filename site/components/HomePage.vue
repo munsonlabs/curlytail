@@ -25,7 +25,7 @@ const firstUnread = computed(() => WRITTEN.find((chapter) => !isDone(chapter.slu
       <div class="hero-copy">
         <span class="hero-kicker">A hands-on tutorial</span>
         <h1 class="hero-title">
-          Build <span class="gradient-text">Tanukit</span><br />
+          Build <span class="gradient-text">Curlytail</span><br />
           from nothing.
         </h1>
         <p class="hero-lead">
@@ -94,7 +94,7 @@ const firstUnread = computed(() => WRITTEN.find((chapter) => !isDone(chapter.slu
       <article class="how-card">
         <span class="how-icon">4</span>
         <h3>Meet the real thing</h3>
-        <p>Then compare with Curlytail’s own file, and see what it adds to survive real apps.</p>
+        <p>Then compare with the prototype’s own file (<code>curlytail-prototype</code>), and see what it adds to survive real apps.</p>
       </article>
     </section>
 

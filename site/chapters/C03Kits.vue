@@ -278,7 +278,7 @@ const questions = [
     <p>
       The renderer now reads paths through the kit’s sources. A source is set up the first time a binding reaches it, once
       per widget, inside the widget’s own <strong>effect scope</strong>. That rule gets a file of its own,
-      <code>kit/sources.js</code>, as in Curlytail, where a layout uses it too:
+      <code>kit/sources.js</code>, as in the prototype, where a layout uses it too:
     </p>
     <CodeBlock :code="sources" file="packages/core/src/kit/sources.js" />
     <p>The renderer reads paths through it:</p>

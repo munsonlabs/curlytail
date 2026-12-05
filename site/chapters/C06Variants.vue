@@ -417,7 +417,7 @@ const questions = [
 
   <Callout kind="tip" title="Lighter than the real thing">
     <p>
-      Your variants pick <strong>one</strong> at a time, so in the preview breaking news wins over every width. Curlytail
+      Your variants pick <strong>one</strong> at a time, so in the preview breaking news wins over every width. The prototype
       puts variants in <strong>groups</strong>: the first match in each group applies, and groups combine, so a breaking
       look and a wide look can apply together. Its overrides also reach a node’s actions, styles and <code>if</code>, and a
       rule can test the light or dark scheme. The idea is the same; the real one has more of it.

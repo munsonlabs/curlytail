@@ -394,7 +394,7 @@ const questions = [
 
   <Step :n="8" title="Make the stories example">
     <p>
-      Your first app goes in <code>examples/stories</code>, as it does in Curlytail: a <strong>kit package</strong> and the
+      Your first app goes in <code>examples/stories</code>, as it does in the prototype: a <strong>kit package</strong> and the
       <strong>app</strong> that uses it, side by side, each its own package. Make these folders:
     </p>
     <CodeBlock :code="folders" lang="sh" file="workspace" :numbers="false" />
@@ -405,9 +405,9 @@ const questions = [
       The names are what the code imports: <code>stories-kit</code>, like <code>@curlytail/core</code>, points into your
       tree when <code>npm run app</code> runs, so the feed imports the kit by its package name, as a real app would.
     </p>
-    <Callout kind="tip" title="Where this is in Curlytail">
+    <Callout kind="tip" title="Where this is in the prototype">
       <p>
-        Curlytail’s <code>examples/stories</code> has the same <code>packages/kit</code> (<code>stories-kit</code>) and
+        The prototype’s <code>examples/stories</code> has the same <code>packages/kit</code> (<code>stories-kit</code>) and
         <code>apps/feed</code> (<code>stories-feed</code>). The real kit adds a block of its own (<code>SectionTag</code>),
         layouts and a studio entry (<code>stories-kit/studio</code>). The real feed doesn’t publish its own widgets: it reads
         what a studio published, live, and its <code>vite.config.js</code> installs the kit beside the page for the studio to
@@ -477,7 +477,7 @@ const questions = [
     </p>
     <Callout kind="tip" title="Lighter than the real one">
       <p>
-        Curlytail’s library also carries components (widgets other widgets use), an icon set, layouts and extensions (blocks
+        The prototype’s library also carries components (widgets other widgets use), an icon set, layouts and extensions (blocks
         a library adds to the kit). Its index can carry a stamp of the kit it was checked with, so an app with that kit skips
         checking. Its loader can draw from the last visit’s index at once and refresh to a newer one. The idea, an index and a
         hashed file a widget loaded only when needed, is the same.

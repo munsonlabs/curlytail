@@ -283,7 +283,7 @@ const questions = [
 
   <Callout kind="tip" title="What the real system adds">
     <p>
-      Curlytail goes further in four ways. A change an older reader would quietly draw wrong is a <strong>feature</strong>:
+      The prototype goes further in four ways. A change an older reader would quietly draw wrong is a <strong>feature</strong>:
       a widget says the features it <code>requires</code>, and a reader that doesn’t know one refuses it. The version a
       studio <strong>writes lags</strong> the one it reads until the apps it serves catch up. Each app’s installed build
       says what it reads, and a release is <strong>checked against those builds</strong> before it goes out. And while an

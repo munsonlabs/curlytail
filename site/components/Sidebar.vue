@@ -17,7 +17,7 @@ const isCurrent = (slug) => slug === props.current
     <a class="sidebar-brand" href="#/">
       <span class="sidebar-mark" aria-hidden="true">{ }</span>
       <span>
-        <strong>Build Tanukit</strong>
+        <strong>Build Curlytail</strong>
         <small>from nothing</small>
       </span>
     </a>

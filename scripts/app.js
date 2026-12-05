@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Runs one of the apps your Tanukit draws, with Vite, on http://localhost:5310:
+ * Runs one of the apps your Curlytail draws, with Vite, on http://localhost:5310:
  *
  *   npm run app feed                     your feed, in workspace/ (milestone 10 on)
  *   npm run app feed -- --solution       the newest solution's

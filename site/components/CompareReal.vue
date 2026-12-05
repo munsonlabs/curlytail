@@ -4,8 +4,8 @@ import { hasRealRepo, realFile, REPO } from '../files.js'
 import CodeBlock from './CodeBlock.vue'
 
 /**
- * Your version beside Curlytail's: each real file this chapter grows into, with what the real one adds and why. With
- * Curlytail's repo beside this one, the real file opens right here; without, it's a link.
+ * Your version beside the prototype's: each real file this chapter grows into, with what the real one adds and why. With
+ * the prototype's repo beside this one, the real file opens right here; without, it's a link.
  * `files` is `[{ path, adds: ['what it adds, and why', …] }]`, `path` under `root` (`packages/core/src`, or another
  * package's, `packages/studio/src`).
  */
@@ -25,7 +25,7 @@ const langOf = (path) => (path.endsWith('.vue') ? 'vue' : path.endsWith('.json')
     <header class="compare-head">
       <h3>Compare with the real thing</h3>
       <p>
-        You built the idea. Here’s where it lives in Curlytail, and what the real file adds once the idea has to survive
+        You built the idea. Here’s where it lives in the prototype, and what the real file adds once the idea has to survive
         real apps.
       </p>
     </header>

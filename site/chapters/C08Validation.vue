@@ -614,7 +614,7 @@ const questions = [
 
   <Callout kind="tip" title="Lighter than the real thing">
     <p>
-      Curlytail’s validation checks more. It reads a widget as an app would first, bringing an older version up rather than
+      The prototype’s validation checks more. It reads a widget as an app would first, bringing an older version up rather than
       refusing it (chapter 11), and checks components, a widget’s <code>state</code> and <code>fetch</code>, bound styles
       and a slot’s <code>max</code>. It also warns about tokens nobody declares, colours pinned against dark mode,
       accessibility, misspelt open paths and retired blocks. The shape is the same: issues returned, never thrown.

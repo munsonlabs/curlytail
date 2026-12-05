@@ -1,5 +1,5 @@
 /**
- * The code the site shows: each milestone's solution, as text, and Curlytail's real files when its repo is beside this
+ * The code the site shows: each milestone's solution, as text, and the prototype's real files when its repo is beside this
  * one (`../curlytail-prototype`). Without it, a real file is a link to GitHub instead.
  */
 const solutions = import.meta.glob('../solutions/**/*.{js,vue,css,json,html}', { query: '?raw', import: 'default', eager: true })
@@ -17,7 +17,7 @@ export function solutionFile(milestone, path) {
   return text
 }
 
-/** Whether Curlytail's repo is beside this one, so its real files can be shown here. */
+/** Whether the prototype's repo is beside this one, so its real files can be shown here. */
 export const hasRealRepo = Object.keys(real).length > 0
 
 /**

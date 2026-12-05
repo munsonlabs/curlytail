@@ -5,13 +5,13 @@ import FileTree from '../components/FileTree.vue'
 import FinishLine from '../components/FinishLine.vue'
 import Step from '../components/Step.vue'
 
-const tutorial = `tanukit (the tutorial branch)/
-  workspace/       ← your Tanukit, laid out as the real repo is: you write everything here
+const tutorial = `curlytail (the tutorial branch)/
+  workspace/       ← your Curlytail, laid out as the prototype is: you write everything here
   tests/           ← each milestone's finish line (m01.spec.js, …)
   solutions/       ← a whole repo for each milestone (m01/, m02/, …), to peek at when stuck
   site/            ← this site`
 
-const grows = `workspace/                       Curlytail's repo, lighter
+const grows = `workspace/                       the prototype's repo, lighter
   package.json                   its workspaces, as the real root's
   packages/
     core/                        @curlytail/core: the engine (chapters 1 to 11)
@@ -61,7 +61,7 @@ const files = [
 
 <template>
   <p>
-    Tanukit, a rebuild of Curlytail, draws an app’s widgets from <strong>JSON</strong>. A widget (a story card, a live score, a sign-up box) is a
+    Curlytail, rebuilt from its prototype (<code>curlytail-prototype</code>), draws an app’s widgets from <strong>JSON</strong>. A widget (a story card, a live score, a sign-up box) is a
     tree of blocks written as data. The app plugs in what those blocks read, its own data and actions, and
     <code>&lt;Widget&gt;</code> draws it. Because a widget is only data, an editor can change it, a server can publish it,
     and an app can show the new version without a release of its own.
@@ -69,7 +69,7 @@ const files = [
   <p>
     You’re going to build it yourself, from an empty repo. Not a toy that only looks like it: the same packages and package
     names, the same folders and files, the same JSON and function names, only lighter. When you’re done, your repo is a
-    small Tanukit laid out as Curlytail, the full product it’s rebuilt from, so growing it is adding features to files
+    small Curlytail laid out as the prototype, the full product it’s rebuilt from, so growing it is adding features to files
     you already have.
   </p>
 
@@ -78,7 +78,7 @@ const files = [
       Every chapter is a <strong>milestone</strong>. It starts with a problem, builds the answer in small steps (each
       showing only the new lines), and lets you poke a live version of it. Then it’s <strong>your turn</strong>: it lists
       the files to make or change, you build them in your repo, and the milestone’s tests tell you when you’re done. Last,
-      you meet the real file in Curlytail and see what it adds.
+      you meet the real file in the prototype and see what it adds.
     </p>
   </Callout>
 
@@ -91,14 +91,14 @@ const files = [
 
   <Step :n="2" title="See where your repo is going">
     <p>
-      <code>workspace</code> is laid out as Curlytail’s own repo is: packages under <code>packages/</code>, the apps you run
+      <code>workspace</code> is laid out as the prototype’s repo is: packages under <code>packages/</code>, the apps you run
       under <code>apps/</code>, and an example app under <code>examples/</code>. By the last chapter it looks like this,
-      every folder named as Curlytail names it:
+      every folder named as the prototype names it:
     </p>
     <CodeBlock :code="grows" lang="sh" file="workspace, by chapter 12" :numbers="false" />
     <Callout kind="tip">
       <p>
-        Open Curlytail’s repo beside this one at any point: <code>packages/core/src</code> there has the same folders as
+        Open the prototype’s repo beside this one at any point: <code>packages/core/src</code> there has the same folders as
         yours, with more in each. That’s the point: you can always find the real version of what you just built.
       </p>
     </Callout>

@@ -2,7 +2,7 @@
   "name": "my-curlytail",
   "private": true,
   "type": "module",
-  "description": "Tanukit, built from nothing: the same packages, names and folders as the real repo, lighter.",
+  "description": "Curlytail, built from nothing: the same packages, names and folders as its prototype, lighter.",
   "workspaces": [
     "packages/*",
     "apps/*",

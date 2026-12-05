@@ -18,7 +18,7 @@ export function treeOf(file) {
 }
 
 /**
- * A Vite server for one tree, with the Vue plugin and Tanukit's package names pointing into that tree: a page's dev
+ * A Vite server for one tree, with the Vue plugin and Curlytail's package names pointing into that tree: a page's dev
  * server (`server`, its options), or, with `middlewareMode`, one only for loading modules through. `workspace` may be a
  * link to your own repo beside this one, so Vite may serve the folder it really is too.
  */

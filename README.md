@@ -2,9 +2,9 @@
 
 <img src="docs/public/brand/marks/tanukit-face.svg" width="176" height="116" alt="Tanukit">
 
-# Build Tanukit from nothing
+# Build Curlytail from nothing
 
-A hands-on tutorial: you build Tanukit's engine yourself, one idea at a time.
+A hands-on tutorial: you build Curlytail's engine yourself, one idea at a time.
 
 </div>
 
@@ -16,7 +16,7 @@ part is done.
 npm install
 npm run dev          # the tutorial, at http://localhost:5300
 npm run check 1      # milestone 1's tests (and every earlier one's) against your code
-npm run app feed     # from milestone 10: the stories feed your Tanukit draws, at http://localhost:5310
+npm run app feed     # from milestone 10: the stories feed your Curlytail draws, at http://localhost:5310
 ```
 
 [GUIDE.md](GUIDE.md) says how to follow it, chapter by chapter, with the tickets for each.
@@ -25,7 +25,7 @@ npm run app feed     # from milestone 10: the stories feed your Tanukit draws, a
 
 | Folder           | What it is                                                                                   |
 | ---------------- | -------------------------------------------------------------------------------------------- |
-| `workspace/`     | A link to **your** Tanukit, the `curlytail` repo's `main` beside this folder (`../curlytail`). |
+| `workspace/`     | A link to **your** Curlytail, the `curlytail` repo's `main` beside this folder (`../curlytail`). |
 | `tests/`         | Each milestone's finish line, `mNN.spec.js`, run by `npm run check N`.                         |
 | `solutions/`     | A reference solution for each milestone, `mNN/`. The site runs them as its live previews.    |
 | `site/`          | The tutorial site: Vue and Vite, written from scratch. Chapters are in `site/chapters/`.     |
@@ -34,14 +34,15 @@ npm run app feed     # from milestone 10: the stories feed your Tanukit draws, a
 ## The loop
 
 1. Read a chapter: the problem, then the answer built in small steps, with a live version to poke.
-2. Build it in `workspace/`, in the same packages, folders and files as Curlytail, with the same names and JSON.
+2. Build it in `workspace/`, in the same packages, folders and files as the prototype (`curlytail-prototype`), with
+   the same names and JSON.
 3. `npm run check N` until it's green. Earlier milestones' tests run too, so nothing you built breaks.
-4. Compare with Curlytail's real file. With the Curlytail repo beside this one (`../curlytail-prototype`), the site shows it
+4. Compare with the prototype's real file. With its repo beside this one (`../curlytail-prototype`), the site shows it
    inline; otherwise it links to GitHub.
 
 ## Running the apps
 
-From milestone 10 your Tanukit draws real apps, laid out as Curlytail's repo lays them out: the stories example's kit
+From milestone 10 your Curlytail draws real apps, laid out as the prototype lays them out: the stories example's kit
 (`examples/stories/packages/kit`, the package `stories-kit`) and its feed (`examples/stories/apps/feed`), then, from
 milestone 12, the studio (`apps/studio`). Each runs with Vite on http://localhost:5310, its imports of
 `@curlytail/core`, `@curlytail/studio` and `stories-kit` pointing into the tree it's run from:
@@ -68,7 +69,7 @@ chapter's code and its solution must agree: when you change one, change the othe
 ## Adding a chapter
 
 1. Write its solution, `solutions/mNN/`: the previous milestone's files, plus what this chapter adds.
-2. Write its finish line, `tests/mNN.spec.js`, importing Tanukit only by its package names (`@curlytail/core`,
+2. Write its finish line, `tests/mNN.spec.js`, importing Curlytail only by its package names (`@curlytail/core`,
    `@curlytail/core/editing`, `@curlytail/studio`), and `npm run test:solutions`.
 3. Write its page, `site/chapters/CNNName.vue`, from the parts in `site/components/` (Step, CodeBlock, Callout, TryIt,
    YourTurn, FinishLine, SolutionPeek, CompareReal, CheckYourself), and give it its `page` in `site/chapters/index.js`.
