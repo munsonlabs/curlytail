@@ -1,0 +1,12 @@
+export { autoScroll, combine, draggables, dragSource, dropZone, vDrag, watchDrags } from './scripts/dnd'
+export { pointerDrag } from './scripts/pointerDrag'
+export { HOLD_FOR, lift, whenHeld } from './scripts/longPress'
+export { scrub } from './scripts/scrub'
+export { indicatorFor } from './scripts/landing'
+export { useAutoScroll, useDraggables, useDragging, useDropTarget } from './scripts/useDrag'
+export { default as DragHandle } from './components/DragHandle/DragHandle.vue'
+export { default as DropIndicator } from './components/DropIndicator/DropIndicator.vue'
+
+export type * from '../../types/drag'
+export type * from './components/DragHandle/scripts/DragHandle.types'
+export type * from './components/DropIndicator/scripts/DropIndicator.types'

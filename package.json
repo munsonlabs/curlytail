@@ -1,0 +1,39 @@
+{
+  "name": "curlytail",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Curlytail: widgets as JSON, the studio that edits them, and the server that publishes them",
+  "workspaces": [
+    "packages/*",
+    "packages/third-party/*",
+    "packages/modules/*",
+    "apps/*",
+    "examples/*/packages/*",
+    "examples/*/apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "vp run -r build",
+    "test": "vp run -r test",
+    "check": "vp run -r check"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@dbd4b5c",
+    "@types/node": "25.9.9",
+    "@vitejs/devtools": "0.7.3",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vite-plus": "0.3.2"
+  },
+  "overrides": {
+    "@munsonlabs/shipkit": "$@munsonlabs/shipkit",
+    "playwright": "1.62.1",
+    "vite": "npm:@voidzero-dev/vite-plus-core@0.3.2",
+    "vitest": "4.1.11",
+    "vue": "3.5.42"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "npm@11.11.1"
+}

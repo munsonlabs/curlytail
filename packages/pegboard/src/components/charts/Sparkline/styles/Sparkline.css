@@ -1,0 +1,33 @@
+:where(.sparkline) {
+  position: relative;
+  display: block;
+  width: var(--sparkline-width, 100%);
+  height: var(--sparkline-height, 2rem);
+  min-width: 0;
+}
+:where(.sparkline-svg) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+:where(.sparkline-line) {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--sparkline-stroke-width, 1.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(.sparkline-area-top) {
+  stop-color: currentcolor;
+  stop-opacity: var(--sparkline-area-opacity, 0.16);
+}
+:where(.sparkline-area-bottom) {
+  stop-color: currentcolor;
+  stop-opacity: 0;
+}
+:where(.sparkline-dot) {
+  fill: currentcolor;
+  stroke: var(--sparkline-ring, var(--editor-surface));
+  stroke-width: 1.5;
+}

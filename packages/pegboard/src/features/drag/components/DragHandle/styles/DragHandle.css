@@ -1,0 +1,9 @@
+:where(.drag-handle) {
+  touch-action: none;
+}
+:where(.drag-handle[data-axis='x']) {
+  cursor: ew-resize;
+}
+:where(.drag-handle[data-axis='y']) {
+  cursor: ns-resize;
+}

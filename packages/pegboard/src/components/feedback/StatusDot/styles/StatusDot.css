@@ -1,0 +1,47 @@
+:where(.status-dot) {
+  --status-dot-tone: var(--editor-border-strong);
+  --status-dot-fill: var(--status-dot-tone);
+  display: inline-block;
+  flex: none;
+  width: var(--status-dot-size, 0.375rem);
+  height: var(--status-dot-size, 0.375rem);
+  border-radius: 9999px;
+  background: var(--status-dot-tone);
+}
+
+:where(.status-dot[data-color='primary']) {
+  --status-dot-tone: var(--editor-primary);
+}
+:where(.status-dot[data-color='info']) {
+  --status-dot-tone: var(--editor-info);
+}
+:where(.status-dot[data-color='success']) {
+  --status-dot-tone: var(--editor-success);
+}
+:where(.status-dot[data-color='warning']) {
+  --status-dot-tone: var(--editor-warning);
+  --status-dot-fill: var(--editor-warning-fill);
+}
+:where(.status-dot[data-color='error']) {
+  --status-dot-tone: var(--editor-error);
+}
+
+:where(.status-dot[data-halo]) {
+  box-shadow: 0 0 0 var(--status-dot-halo, 3px) color-mix(in oklab, var(--status-dot-fill) 20%, transparent);
+}
+:where(.status-dot[data-pulse]) {
+  animation: status-dot-pulse 1.8s var(--editor-ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.status-dot[data-pulse]) {
+    animation: none;
+  }
+}
+@keyframes status-dot-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--status-dot-tone);
+  }
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}

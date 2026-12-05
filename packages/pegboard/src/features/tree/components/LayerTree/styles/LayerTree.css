@@ -1,0 +1,19 @@
+:where(.layer-tree) {
+  --layer-tree-step-row-height: 1.625rem;
+  --layer-tree-step-indent: 0.875rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+/* On a phone, rows a finger can hit. */
+@media (max-width: 639.98px) {
+  :where(.layer-tree) {
+    --layer-tree-step-row-height: 2.5rem;
+    --layer-tree-step-indent: 1rem;
+    font-size: 0.875rem;
+  }
+}

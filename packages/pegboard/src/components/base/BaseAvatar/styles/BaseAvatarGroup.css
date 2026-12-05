@@ -1,0 +1,15 @@
+:where(.base-avatar-group) {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: var(--base-avatar-group-overlap, 0.375rem);
+}
+:where(.base-avatar-group-item) {
+  margin-inline-start: calc(var(--base-avatar-group-overlap, 0.375rem) * -1);
+  box-shadow: 0 0 0 2px var(--base-avatar-group-ring, var(--editor-surface));
+}
+:where(.base-avatar-group-more) {
+  color: var(--editor-text);
+}
+:where(.base-avatar-group[data-size='xs'], .base-avatar-group[data-size='sm']) {
+  --base-avatar-group-overlap: 0.25rem;
+}

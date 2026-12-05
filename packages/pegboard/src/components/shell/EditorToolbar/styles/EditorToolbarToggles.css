@@ -1,0 +1,6 @@
+:where(.editor-toolbar-toggles) {
+  display: flex;
+  flex-direction: inherit;
+  align-items: center;
+  gap: inherit;
+}

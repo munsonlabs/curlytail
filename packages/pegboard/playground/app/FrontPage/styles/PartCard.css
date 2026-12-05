@@ -1,0 +1,81 @@
+.part-card {
+  --part-card-scale: 0.5;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--editor-radius-surface);
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+  color: var(--editor-text);
+  text-decoration: none;
+  transition:
+    box-shadow var(--editor-duration) var(--editor-ease),
+    translate var(--editor-duration) var(--editor-ease);
+}
+.part-card:hover {
+  box-shadow: var(--editor-shadow-lg);
+  translate: 0 -2px;
+}
+.part-card:focus-visible {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 2px;
+}
+.part-card-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  overflow: hidden;
+  border-block-end: 1px solid var(--editor-border);
+  background-color: var(--editor-stage);
+  background-image: radial-gradient(var(--editor-dot) 1px, transparent 1px);
+  background-size: 1rem 1rem;
+}
+/* The demo laid out in a room as much bigger as it's drawn smaller, so it fits the card as it would the frame. */
+.part-card-preview {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: calc(100% / var(--part-card-scale));
+  height: calc(100% / var(--part-card-scale));
+  padding: 1rem;
+  transform: scale(var(--part-card-scale));
+  transform-origin: top left;
+  pointer-events: none;
+  animation: part-card-in var(--editor-duration-slow) var(--editor-ease);
+}
+.part-card-preview:dir(rtl) {
+  transform-origin: top right;
+}
+.part-card-icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--editor-text-dimmed);
+}
+.part-card-name {
+  padding: 0.75rem 0.875rem 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.part-card-text {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0.875rem 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--editor-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+@keyframes part-card-in {
+  from {
+    opacity: 0;
+  }
+}

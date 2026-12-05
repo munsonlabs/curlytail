@@ -1,0 +1,7 @@
+:where(.name-id-modal-name),
+:where(.name-id-modal-id) {
+  width: 100%;
+}
+:where(.name-id-modal-id) {
+  font-family: var(--editor-font-mono);
+}

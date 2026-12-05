@@ -1,0 +1,5 @@
+/* Global: the flyout beside the rail is Reka UI's popover, given its class through `BasePopover`'s `ui`. */
+:where(.dashboard-nav-flyout) {
+  min-width: 12rem;
+  padding: 0.25rem;
+}

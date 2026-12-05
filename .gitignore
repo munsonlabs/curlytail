@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-dev/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+.idea/
+.wrangler/
+test-results/
+.vitest-attachments/
+playwright-report/
+.claude/worktrees/

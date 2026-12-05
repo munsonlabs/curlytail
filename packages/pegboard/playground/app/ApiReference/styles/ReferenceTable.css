@@ -1,0 +1,103 @@
+.reference-table {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+.reference-table tbody {
+  display: block;
+}
+/* Its column heads are for a screen reader: each row says what it is by how it's laid out. */
+.reference-table-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.reference-table-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name default'
+    'type type'
+    'text text';
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  padding-block: 0.625rem;
+  border-block-start: 1px solid var(--editor-border);
+  text-align: start;
+}
+.reference-table-row:first-child {
+  border-block-start: 0;
+}
+.reference-table-name {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  font-weight: inherit;
+}
+.reference-table-name code {
+  font-family: var(--editor-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--editor-text);
+  overflow-wrap: anywhere;
+}
+.reference-table-required {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--editor-warning);
+}
+.reference-table-default {
+  grid-area: default;
+  justify-self: end;
+}
+.reference-table-badge {
+  font-family: var(--editor-font-mono);
+}
+.reference-table-type {
+  grid-area: type;
+  min-width: 0;
+  font-family: var(--editor-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--editor-text-dimmed);
+  overflow-wrap: anywhere;
+}
+.reference-table-type:empty {
+  display: none;
+}
+.reference-table-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.reference-table-option {
+  padding: 0 0.3125rem;
+  border-radius: var(--editor-radius-base);
+  background: var(--editor-field);
+  color: var(--editor-text-muted);
+}
+.reference-table-text {
+  grid-area: text;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--editor-text-muted);
+}
+.reference-table-text:empty {
+  display: none;
+}
+
+/* Wide enough, its type beside its name. */
+@container (min-width: 34rem) {
+  .reference-table-row {
+    grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.6fr) auto;
+    grid-template-areas:
+      'name type default'
+      'name text text';
+  }
+}

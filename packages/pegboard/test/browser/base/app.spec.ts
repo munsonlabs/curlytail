@@ -1,0 +1,147 @@
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { page } from 'vite-plus/test/browser'
+import { render } from 'vitest-browser-vue'
+import { defineComponent, h } from 'vue'
+import BaseApp from '@/components/base/BaseApp/BaseApp.vue'
+import BaseDropdownMenu from '@/components/base/BaseDropdownMenu/BaseDropdownMenu.vue'
+import BasePopover from '@/components/base/BasePopover/BasePopover.vue'
+import BaseSpinner from '@/components/base/BaseSpinner/BaseSpinner.vue'
+import BaseSplitPanes from '@/components/base/BaseSplitPanes/BaseSplitPanes.vue'
+import { useLabels } from '@/composables/useLabels'
+import { useToaster } from '@/composables/useToaster'
+import { mountInApp } from '../mount'
+
+const appsOwnList = document.createElement('ul')
+appsOwnList.textContent = 'The app’s own list'
+const appsOwnMenu = document.createElement('div')
+appsOwnMenu.innerHTML = `
+  <div data-reka-popper-content-wrapper><div role="menu" data-slot="content"><div data-slot="item">The app’s own item</div></div></div>
+  <section class="dark" data-tour-active>The app’s own dark section</section>`
+
+const tailwindsLayers = document.createElement('style')
+tailwindsLayers.textContent = '@layer theme, base, components, utilities; @layer utilities { .p-3px { padding: 3px } }'
+
+afterEach(() => {
+  appsOwnList.remove()
+  appsOwnMenu.remove()
+  tailwindsLayers.remove()
+})
+
+describe('BaseApp', () => {
+  it('resets its own parts and leaves the app’s elements outside it as they are', async () => {
+    document.body.append(appsOwnList)
+    mountInApp(() => h('ul', 'Pegboard’s list'))
+    await expect.element(page.getByText('Pegboard’s list')).toBeInTheDocument()
+
+    const inside = getComputedStyle(page.getByText('Pegboard’s list').element())
+    expect(inside.listStyleType).toBe('none')
+    expect(inside.paddingInlineStart).toBe('0px')
+    const outside = getComputedStyle(appsOwnList)
+    expect(outside.listStyleType).toBe('disc')
+    expect(outside.paddingInlineStart).toBe('40px')
+  })
+
+  it('resets in Tailwind’s base layer, below the utilities of a Tailwind app that declared its layers first', async () => {
+    document.head.prepend(tailwindsLayers)
+    mountInApp(() => h('button', { class: 'p-3px' }, 'Padded'))
+    await expect.element(page.getByRole('button', { name: 'Padded' })).toBeInTheDocument()
+    expect(getComputedStyle(page.getByRole('button', { name: 'Padded' }).element()).paddingTop).toBe('3px')
+  })
+
+  it('leaves an app’s own menus, popovers, schemes and rings outside it as they are', async () => {
+    document.body.append(appsOwnMenu)
+    mountInApp(() => h(BaseDropdownMenu, { open: true, items: [{ label: 'Duplicate' }] }, () => h('button', 'Actions')))
+    await expect.element(page.getByRole('menuitem', { name: 'Duplicate' })).toBeVisible()
+
+    const ours = getComputedStyle(page.getByRole('menu', { name: 'Actions' }).element())
+    expect(ours.paddingTop).toBe('4px')
+    const appsMenu = getComputedStyle(appsOwnMenu.querySelector('[role="menu"]')!)
+    expect(appsMenu.paddingTop).toBe('0px')
+    expect(appsMenu.minWidth).not.toBe('200px')
+    expect(getComputedStyle(appsOwnMenu.querySelector('[data-slot="item"]')!).height).not.toBe('28px')
+    expect(getComputedStyle(appsOwnMenu.querySelector('[data-reka-popper-content-wrapper]')!).zIndex).toBe('auto')
+    const appsSection = getComputedStyle(appsOwnMenu.querySelector('section')!)
+    expect(appsSection.colorScheme).toBe('normal')
+    expect(appsSection.outlineStyle).toBe('none')
+  })
+
+  it('opens a popover, a menu and the toasts inside its root', async () => {
+    mountInApp(() => [
+      h(BasePopover, { open: true }, { content: () => h('p', 'The picker') }),
+      h(BaseDropdownMenu, { open: true, items: [{ label: 'Duplicate' }] }, () => h('button', 'Actions')),
+    ])
+    await expect.element(page.getByText('The picker')).toBeVisible()
+    await expect.element(page.getByRole('menuitem', { name: 'Duplicate' })).toBeVisible()
+
+    const root = document.querySelector('.editor-app')!
+    expect(root.contains(page.getByText('The picker').element())).toBe(true)
+    expect(root.contains(page.getByRole('menu').element())).toBe(true)
+    expect(root.contains(document.querySelector('.base-toaster'))).toBe(true)
+  })
+
+  it('gives the page the element they open in, for another kit’s overlays', async () => {
+    let given: HTMLElement | undefined
+    render({ render: () => h(BaseApp, null, { default: ({ portal }: { portal?: HTMLElement }) => ((given = portal), h('p', 'The page')) }) })
+    await expect.element(page.getByText('The page')).toBeVisible()
+    await expect.poll(() => given).toBe(document.querySelector('.editor-app-portals'))
+  })
+
+  it('takes a class for its root and for where its parts open', async () => {
+    render({ render: () => h(BaseApp, { ui: { root: 'page-root', portals: 'page-portals' } }, () => h('p', 'The page')) })
+    await expect.element(page.getByText('The page')).toBeVisible()
+    expect(page.getByText('The page').element().closest('.page-root')).not.toBeNull()
+    expect(document.querySelector('.page-portals')?.matches('.editor-app-portals')).toBe(true)
+  })
+
+  it('leaves them to open at the end of the page without one', async () => {
+    render({ render: () => h(BasePopover, { open: true }, { content: () => h('p', 'On its own') }) })
+    await expect.element(page.getByText('On its own')).toBeVisible()
+    expect(page.getByText('On its own').element().closest('.editor-app')).toBeNull()
+  })
+
+  it('keeps its toasts apart from another BaseApp’s', async () => {
+    const Adds = defineComponent({
+      props: { title: { type: String, required: true } },
+      setup: (props) => {
+        useToaster().add({ title: props.title })
+        return () => h('p', `Adds ${props.title}`)
+      },
+    })
+    render({ render: () => [h(BaseApp, null, () => h(Adds, { title: 'First' })), h(BaseApp, null, () => h(Adds, { title: 'Second' }))] })
+    await expect.element(page.getByText('First', { exact: true })).toBeVisible()
+    await expect.element(page.getByText('Second', { exact: true })).toBeVisible()
+    const [first, second] = document.querySelectorAll('.editor-app')
+    expect(first.querySelector('.base-toaster')!.textContent).toContain('First')
+    expect(first.querySelector('.base-toaster')!.textContent).not.toContain('Second')
+    expect(second.querySelector('.base-toaster')!.textContent).toContain('Second')
+  })
+
+  it('gives its parts its words, English for any it leaves out', async () => {
+    const Says = defineComponent(() => {
+      const labels = useLabels()
+      return () => h('p', `Says ${labels.value.close}`)
+    })
+    render({ render: () => [h(BaseApp, { labels: { close: 'Fermer' } }, () => h(Says)), h(Says)] })
+    await expect.element(page.getByText('Says Fermer')).toBeVisible()
+    await expect.element(page.getByText('Says Close')).toBeVisible()
+  })
+
+  it('has its parts say its words, filled in, and a part’s own prop say its own', async () => {
+    const labels = { splitPanesResize: 'Redimensionner {pane}', loading: 'Chargement' }
+    const panes = [
+      { id: 'layers', label: 'Calques', size: 50 },
+      { id: 'canvas', size: 50 },
+    ]
+    render({
+      render: () =>
+        h(BaseApp, { labels }, () => [
+          h('div', { style: 'height: 10rem' }, h(BaseSplitPanes, { panes })),
+          h(BaseSpinner),
+          h(BaseSpinner, { label: 'Envoi' }),
+        ]),
+    })
+    await expect.element(page.getByRole('separator', { name: 'Redimensionner Calques' })).toBeInTheDocument()
+    await expect.element(page.getByRole('status').getByText('Chargement')).toBeInTheDocument()
+    await expect.element(page.getByRole('status').getByText('Envoi')).toBeInTheDocument()
+  })
+})

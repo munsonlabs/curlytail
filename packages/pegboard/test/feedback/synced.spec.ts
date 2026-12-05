@@ -1,0 +1,70 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { effectScope, nextTick, reactive } from 'vue'
+import { pageHeld } from '@/utils/pageHold'
+import { useSynced } from '@/composables/useSynced'
+import type { SyncedOptions } from '@/types/feedback'
+
+interface Page {
+  widgets: { id: string; props: { title: string } }[]
+}
+
+const settle = async () => {
+  await vi.runAllTimersAsync()
+  await nextTick()
+}
+const synced = <Value>(options: SyncedOptions<Value>) => effectScope().run(() => useSynced({ delay: 100, ...options }))!
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => vi.useRealTimers())
+
+describe('useSynced', () => {
+  it('loads the value, and saves a moment after it changes, holding the page until then', async () => {
+    const save = vi.fn().mockResolvedValue(undefined)
+    const state = synced<string[]>({ load: async () => ['home'], save })
+    await settle()
+    expect([state.loaded.value, state.value.value, save.mock.calls.length]).toEqual([true, ['home'], 0])
+
+    state.value.value = ['home', 'news']
+    await nextTick()
+    expect(pageHeld.value).toBe(true)
+    await settle()
+    expect(save).toHaveBeenCalledWith(['home', 'news'])
+    expect(pageHeld.value).toBe(false)
+  })
+
+  it('starts one the server hasn’t got from a copy of the seed, saved at once', async () => {
+    const seed = ['start']
+    const save = vi.fn().mockResolvedValue(undefined)
+    const state = synced<string[] | null>({ load: async () => null, save, seed, fresh: (got) => got === null })
+    await settle()
+    expect(state.value.value).toEqual(['start'])
+    expect(state.value.value).not.toBe(seed)
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('copies a seed Vue has made reactive, inside and out', async () => {
+    const seed = reactive({ widgets: [{ id: 'card', props: reactive({ title: 'Hello' }) }] })
+    const state = synced<Page | null>({ load: async () => null, save: vi.fn().mockResolvedValue(undefined), seed, fresh: (got) => got === null })
+    await settle()
+    expect(state.value.value).toEqual({ widgets: [{ id: 'card', props: { title: 'Hello' } }] })
+    expect(state.value.value!.widgets).not.toBe(seed.widgets)
+  })
+
+  it('says what failed to save, and stops saving once someone else has saved since', async () => {
+    const save = vi.fn().mockRejectedValueOnce(Object.assign(new Error('Changed elsewhere'), { status: 409 }))
+    const state = synced<string[]>({ load: async () => [], save })
+    await settle()
+    state.value.value = ['mine']
+    await settle()
+    expect([state.saveError.value, state.conflict.value]).toEqual(['Changed elsewhere', true])
+    state.value.value = ['mine', 'more']
+    await settle()
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('says when it couldn’t load, and when there was nothing to load', async () => {
+    const state = synced<string[]>({ load: async () => Promise.reject(Object.assign(new Error('Not found'), { status: 404 })), save: vi.fn() })
+    await settle()
+    expect([state.error.value, state.missing.value, state.loaded.value]).toEqual(['Not found', true, false])
+  })
+})

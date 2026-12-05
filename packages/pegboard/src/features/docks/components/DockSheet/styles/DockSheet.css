@@ -1,0 +1,22 @@
+/* As tall as the sheet's body, so a panel that scrolls itself still can. */
+:where(.dock-sheet-panel) {
+  height: 100%;
+}
+:where(.dock-sheet-panel[data-slide-from]) {
+  animation: dock-sheet-slide var(--editor-duration-slow) var(--editor-ease);
+}
+:where(.dock-sheet-panel[data-slide-from='end']) {
+  --dock-sheet-from: 1.5rem;
+}
+:where(.dock-sheet-panel[data-slide-from='start']) {
+  --dock-sheet-from: -1.5rem;
+}
+:where(.dock-sheet-panel[data-slide-from]:dir(rtl)) {
+  --dock-sheet-from-sign: -1;
+}
+@keyframes dock-sheet-slide {
+  from {
+    opacity: 0;
+    translate: calc(var(--dock-sheet-from) * var(--dock-sheet-from-sign, 1)) 0;
+  }
+}

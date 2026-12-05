@@ -1,0 +1,34 @@
+:where(.chart-frame) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  height: var(--chart-frame-height, 15rem);
+}
+:where(.chart-frame-plot) {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--editor-radius-control);
+}
+:where(.chart-frame-skeleton) {
+  position: absolute;
+  inset: 0;
+}
+:where(.chart-frame-empty) {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  border: 1px dashed var(--editor-border-strong);
+  border-radius: var(--editor-radius-card);
+  font-size: 0.8125rem;
+  color: var(--editor-text-muted);
+}
+:where(.chart-frame-plot:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 2px;
+}
+:where(.chart-frame-legend) {
+  flex: none;
+}

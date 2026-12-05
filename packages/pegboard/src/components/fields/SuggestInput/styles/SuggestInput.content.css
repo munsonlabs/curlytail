@@ -1,0 +1,5 @@
+/* Global: the popover draws its content in a portal, out of this template's reach. */
+:where(.suggest-input-content) {
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow-lg);
+}

@@ -1,0 +1,43 @@
+:where(.base-menubar) {
+  display: flex;
+  align-items: center;
+  gap: var(--base-menubar-gap, 0.125rem);
+  max-width: 100%;
+}
+:where(.base-menubar-trigger) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--base-menubar-trigger-height, 1.75rem);
+  padding-inline: var(--base-menubar-trigger-padding-inline, 0.5rem);
+  border-radius: var(--base-menubar-trigger-radius, var(--editor-radius-control));
+  color: var(--editor-text);
+  font-size: var(--base-menubar-trigger-font-size, 0.8125rem);
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+:where(.base-menubar-trigger:is([data-highlighted], [data-state='open'])) {
+  background: var(--editor-field);
+  color: var(--editor-text);
+}
+:where(.base-menubar-trigger:focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--editor-inverted) 25%, transparent);
+}
+:where(.base-menubar-trigger[data-disabled]) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 639.98px) {
+  :where(.base-menubar) {
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (hover: hover) {
+  :where(.base-menubar-trigger:not([data-disabled]):hover) {
+    background: var(--editor-field);
+  }
+}

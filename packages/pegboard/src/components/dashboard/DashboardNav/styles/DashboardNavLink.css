@@ -1,0 +1,107 @@
+:where(.dashboard-nav-link) {
+  --dashboard-nav-link-tone: var(--editor-text-muted);
+  --dashboard-nav-link-icon-tone: var(--editor-text-dimmed);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: var(--dashboard-nav-link-height, 2rem);
+  padding-inline: 0.5rem;
+  border-radius: var(--dashboard-nav-link-radius, var(--editor-radius-control));
+  color: var(--dashboard-nav-link-tone);
+  font-size: var(--dashboard-nav-link-font-size, 0.8125rem);
+  line-height: 1.25rem;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+  transition:
+    background-color var(--editor-duration),
+    color var(--editor-duration);
+}
+:where(.dashboard-nav-link-icon) {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--dashboard-nav-link-icon-size, 1rem);
+  height: var(--dashboard-nav-link-icon-size, 1rem);
+  color: var(--dashboard-nav-link-icon-tone);
+  font-size: var(--dashboard-nav-link-icon-size, 1rem);
+  transition: color var(--editor-duration);
+}
+:where(.dashboard-nav-link-dot) {
+  position: absolute;
+  inset-block-start: -0.125rem;
+  inset-inline-end: -0.1875rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 9999px;
+  background: var(--editor-primary);
+  box-shadow: 0 0 0 2px var(--editor-surface);
+}
+:where(.dashboard-nav-link-label) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(.dashboard-nav-link-badge) {
+  flex: none;
+}
+:where(.dashboard-nav-link-chevron) {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--editor-text-dimmed);
+  transition: transform var(--editor-duration) var(--editor-ease);
+}
+:where(.dashboard-nav-link-chevron[data-open]) {
+  transform: rotate(90deg);
+}
+
+:where(.dashboard-nav-link:not([data-disabled]):hover) {
+  --dashboard-nav-link-tone: var(--editor-text);
+  --dashboard-nav-link-icon-tone: var(--editor-text-muted);
+  background: var(--dashboard-nav-link-hover-background, var(--editor-field));
+}
+:where(.dashboard-nav-link:is([data-active], [data-holds-current])) {
+  --dashboard-nav-link-tone: var(--editor-text);
+  --dashboard-nav-link-icon-tone: var(--editor-text);
+  background: var(--dashboard-nav-link-current-background, var(--editor-field));
+  font-weight: 500;
+}
+:where(.dashboard-nav-link:focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--editor-inverted) 25%, transparent);
+}
+:where(.dashboard-nav-link[data-disabled]) {
+  opacity: var(--editor-disabled-opacity);
+  cursor: not-allowed;
+}
+
+:where(.dashboard-nav-link[data-variant='rail']) {
+  justify-content: center;
+  height: var(--dashboard-nav-link-height, 2.25rem);
+  padding: 0;
+}
+:where(.dashboard-nav-link[data-variant='tab']) {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  width: var(--dashboard-nav-link-tab-width, 3.75rem);
+  height: var(--dashboard-nav-link-height, 2.75rem);
+  padding: 0;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+}
+:where(.dashboard-nav-link[data-variant='tab'] .dashboard-nav-link-label) {
+  flex: none;
+  max-width: 100%;
+  text-align: center;
+}
+:where(.dashboard-nav-link[data-variant='tab']:is([data-active], [data-holds-current])) {
+  --dashboard-nav-link-tone: var(--editor-primary);
+  --dashboard-nav-link-icon-tone: var(--editor-primary);
+  background: color-mix(in oklab, var(--editor-primary) 10%, transparent);
+}

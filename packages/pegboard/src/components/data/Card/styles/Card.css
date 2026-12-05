@@ -1,0 +1,157 @@
+:where(.card) {
+  --card-step-padding: var(--card-padding, 1rem);
+  --card-step-gap: var(--card-step-padding);
+  --card-step-description-font-size: 0.75rem;
+  --card-step-description-line-height: 1rem;
+  --card-background: var(--editor-surface);
+  --card-hover-background: var(--editor-field);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--card-radius, var(--editor-radius-surface));
+  background: var(--card-background);
+  color: var(--editor-text);
+  transition:
+    border-color var(--editor-duration) var(--editor-ease-in-out),
+    background-color var(--editor-duration) var(--editor-ease-in-out);
+}
+:where(.card-header) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: var(--card-step-padding) var(--card-step-padding) 0;
+}
+:where(.card-header:last-child) {
+  padding-block-end: var(--card-step-padding);
+}
+:where(.card-icon) {
+  --card-icon-tone: var(--editor-text-muted);
+  --card-icon-fill: var(--card-icon-tone);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--card-icon-size, 2rem);
+  height: var(--card-icon-size, 2rem);
+  border-radius: var(--card-icon-radius, var(--editor-radius-card));
+  background: color-mix(in oklab, var(--card-icon-fill) 10%, transparent);
+  color: var(--card-icon-tone);
+}
+:where(.card-leading-icon) {
+  width: var(--card-leading-icon-size, 1rem);
+  height: var(--card-leading-icon-size, 1rem);
+}
+:where(.card-wrapper) {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  min-width: 0;
+}
+:where(.card-title) {
+  color: var(--editor-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+:where(.card-description) {
+  margin-block-start: 0.125rem;
+  color: var(--editor-text-muted);
+  font-size: var(--card-step-description-font-size);
+  line-height: var(--card-step-description-line-height);
+}
+:where(.card-actions) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block: -0.25rem;
+}
+:where(.card-body) {
+  flex: 1;
+  min-width: 0;
+  padding: var(--card-step-padding);
+  font-size: var(--editor-size-sm-font-size);
+}
+:where(.card-header + .card-body) {
+  padding-block-start: var(--card-step-gap);
+}
+:where(.card-footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem var(--card-step-padding);
+  border-block-start: 1px solid var(--editor-border);
+  color: var(--editor-text-muted);
+  font-size: var(--editor-size-sm-font-size);
+}
+
+:where(.card-icon[data-color='neutral']) {
+  background: var(--editor-field);
+}
+:where(.card-icon[data-color='primary']) {
+  --card-icon-tone: var(--editor-primary);
+}
+:where(.card-icon[data-color='info']) {
+  --card-icon-tone: var(--editor-info);
+}
+:where(.card-icon[data-color='success']) {
+  --card-icon-tone: var(--editor-success);
+}
+:where(.card-icon[data-color='warning']) {
+  --card-icon-tone: var(--editor-warning);
+  --card-icon-fill: var(--editor-warning-fill);
+}
+:where(.card-icon[data-color='error']) {
+  --card-icon-tone: var(--editor-error);
+}
+:where(.card-icon[data-color='ai']) {
+  --card-icon-tone: var(--editor-ai);
+}
+
+:where(.card[data-variant='subtle']) {
+  --card-background: var(--editor-field);
+  --card-hover-background: var(--editor-field-hover);
+  border-color: transparent;
+}
+:where(.card[data-variant='subtle'] .card-footer) {
+  border-block-start: 0;
+}
+/* What's filled with the field grey inside (an avatar, a soft badge) would vanish into the card: it's the surface there,
+   and a table's rules the stronger hairline. */
+:where(.card[data-variant='subtle'] :is(.card-header, .card-body, .card-footer)) {
+  --editor-field: var(--editor-surface);
+  --editor-border: var(--editor-border-strong);
+}
+:where(.card[data-variant='raised']) {
+  --card-step-padding: var(--card-padding, 1.25rem);
+  --card-step-gap: 1rem;
+  --card-step-description-font-size: 0.875rem;
+  --card-step-description-line-height: 1.25rem;
+  border: 0;
+  box-shadow: var(--editor-shadow);
+}
+:where(.card[data-variant='plain']) {
+  --card-step-padding: var(--card-padding, 0);
+  --card-background: inherit;
+  --card-hover-background: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+:where(.card[data-variant='plain'] .card-footer) {
+  padding-block-end: 0;
+}
+:where(.card[data-variant='plain'] .card-body) {
+  padding-block: 0.75rem;
+}
+:where(.card[data-selected]) {
+  --card-background: color-mix(in oklab, var(--editor-primary) 5%, var(--editor-surface));
+  border-color: var(--editor-primary);
+}
+:where(.card[data-variant='raised'][data-selected]) {
+  box-shadow:
+    0 0 0 1px var(--editor-primary),
+    var(--editor-lift);
+}

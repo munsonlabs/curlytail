@@ -1,0 +1,38 @@
+:where(.align-grid) {
+  display: grid;
+  width: var(--align-grid-size, 4.5rem);
+  height: var(--align-grid-size, 4.5rem);
+  flex-shrink: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: var(--editor-radius-control);
+  background: var(--align-grid-background, color-mix(in oklab, var(--editor-field) 70%, transparent));
+}
+:where(.align-grid-cell) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--editor-radius-base);
+}
+:where(.align-grid-dot) {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--editor-text-dimmed);
+  transition: background-color var(--editor-duration) var(--editor-ease-in-out);
+}
+:where(.align-grid-cell[aria-checked='true'] .align-grid-dot) {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem;
+  background: var(--editor-primary);
+}
+@media (hover: hover) {
+  :where(.align-grid-cell:hover) {
+    background: var(--editor-surface);
+  }
+  :where(.align-grid-cell[aria-checked='false']:hover .align-grid-dot) {
+    background: var(--editor-text-muted);
+  }
+}

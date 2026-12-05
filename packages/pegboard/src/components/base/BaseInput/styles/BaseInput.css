@@ -1,0 +1,152 @@
+:where(.base-input) {
+  --base-input-focus: var(--editor-primary);
+  --base-input-step-padding-block: var(--editor-size-md-padding-block);
+  --base-input-step-padding-inline: var(--editor-size-md-padding-inline);
+  --base-input-step-gap: var(--editor-size-md-gap);
+  --base-input-step-font-size: var(--editor-size-md-font-size);
+  --base-input-step-font-size-touch: var(--editor-size-md-font-size-touch);
+  --base-input-step-line-height: var(--editor-size-md-line-height);
+  --base-input-step-icon-size: var(--editor-size-md-icon-size);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+:where(.base-input-field) {
+  width: 100%;
+  height: var(--base-input-height, var(--editor-field-height, auto));
+  padding: var(--base-input-step-padding-block) var(--base-input-step-padding-inline);
+  border-radius: var(--base-input-radius, var(--editor-field-radius, var(--editor-radius-control)));
+  color: var(--editor-text);
+  font-size: var(--base-input-font-size, var(--editor-field-font-size, var(--base-input-step-font-size-touch)));
+  line-height: var(--base-input-step-line-height);
+  transition:
+    background-color var(--editor-duration),
+    box-shadow var(--editor-duration);
+}
+@media (min-width: 48rem) {
+  :where(.base-input-field) {
+    font-size: var(--base-input-font-size, var(--editor-field-font-size, var(--base-input-step-font-size)));
+  }
+}
+:where(.base-input-field)::placeholder {
+  color: var(--editor-placeholder);
+}
+:where(.base-input-leading),
+:where(.base-input-trailing) {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  color: var(--editor-text-dimmed);
+}
+:where(.base-input-leading) {
+  inset-inline-start: 0;
+  padding-inline-start: var(--base-input-step-padding-inline);
+}
+:where(.base-input-trailing) {
+  inset-inline-end: 0;
+  padding-inline-end: var(--base-input-step-padding-inline);
+}
+:where(.base-input-icon) {
+  width: var(--base-input-step-icon-size);
+  height: var(--base-input-step-icon-size);
+}
+
+:where(.base-input-field:focus) {
+  outline: none;
+}
+:where(.base-input-field:disabled) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+/* Its text clears an icon at either end: the icon, and the padding and gap either side of it. */
+:where(.base-input[data-leading] .base-input-field) {
+  padding-inline-start: calc(var(--base-input-step-padding-inline) + var(--base-input-step-icon-size) + var(--base-input-step-gap));
+}
+:where(.base-input[data-trailing] .base-input-field) {
+  padding-inline-end: calc(var(--base-input-step-padding-inline) + var(--base-input-step-icon-size) + var(--base-input-step-gap));
+}
+
+:where(.base-input[data-size='xs']) {
+  --base-input-step-padding-block: var(--editor-size-xs-padding-block);
+  --base-input-step-padding-inline: var(--editor-size-xs-padding-inline);
+  --base-input-step-gap: var(--editor-size-xs-gap);
+  --base-input-step-font-size: var(--editor-size-xs-font-size);
+  --base-input-step-font-size-touch: var(--editor-size-xs-font-size-touch);
+  --base-input-step-line-height: var(--editor-size-xs-line-height);
+  --base-input-step-icon-size: var(--editor-size-xs-icon-size);
+}
+:where(.base-input[data-size='sm']) {
+  --base-input-step-padding-block: var(--editor-size-sm-padding-block);
+  --base-input-step-padding-inline: var(--editor-size-sm-padding-inline);
+  --base-input-step-gap: var(--editor-size-sm-gap);
+  --base-input-step-font-size: var(--editor-size-sm-font-size);
+  --base-input-step-font-size-touch: var(--editor-size-sm-font-size-touch);
+  --base-input-step-line-height: var(--editor-size-sm-line-height);
+  --base-input-step-icon-size: var(--editor-size-sm-icon-size);
+}
+:where(.base-input[data-size='lg']) {
+  --base-input-step-padding-block: var(--editor-size-lg-padding-block);
+  --base-input-step-padding-inline: var(--editor-size-lg-padding-inline);
+  --base-input-step-gap: var(--editor-size-lg-gap);
+  --base-input-step-font-size: var(--editor-size-lg-font-size);
+  --base-input-step-font-size-touch: var(--editor-size-lg-font-size-touch);
+  --base-input-step-line-height: var(--editor-size-lg-line-height);
+  --base-input-step-icon-size: var(--editor-size-lg-icon-size);
+}
+:where(.base-input[data-size='xl']) {
+  --base-input-step-padding-block: var(--editor-size-xl-padding-block);
+  --base-input-step-padding-inline: var(--editor-size-xl-padding-inline);
+  --base-input-step-gap: var(--editor-size-xl-gap);
+  --base-input-step-font-size: var(--editor-size-xl-font-size);
+  --base-input-step-font-size-touch: var(--editor-size-xl-font-size-touch);
+  --base-input-step-line-height: var(--editor-size-xl-line-height);
+  --base-input-step-icon-size: var(--editor-size-xl-icon-size);
+}
+
+:where(.base-input[data-color='info']) {
+  --base-input-focus: var(--editor-info);
+}
+:where(.base-input[data-color='success']) {
+  --base-input-focus: var(--editor-success);
+}
+:where(.base-input[data-color='warning']) {
+  --base-input-focus: var(--editor-warning);
+}
+:where(.base-input:is([data-color='error'], :has([aria-invalid='true']))) {
+  --base-input-focus: var(--editor-error);
+}
+:where(.base-input[data-color='neutral']) {
+  --base-input-focus: var(--editor-inverted);
+}
+
+:where(.base-input[data-variant='outline'] .base-input-field) {
+  background: var(--editor-surface);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-input[data-variant='soft'] .base-input-field) {
+  background: var(--base-input-soft-background, var(--editor-field-soft-background, color-mix(in oklab, var(--editor-field) 50%, transparent)));
+}
+:where(.base-input[data-variant='soft'] .base-input-field:focus) {
+  background: var(--base-input-soft-background, var(--editor-field-soft-background, var(--editor-field)));
+}
+:where(.base-input[data-variant='soft'] .base-input-field:hover) {
+  background: var(--base-input-soft-hover-background, var(--editor-field-soft-hover-background, var(--editor-field)));
+}
+:where(.base-input[data-variant='subtle'] .base-input-field) {
+  background: var(--editor-field);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-input[data-variant='ghost'] .base-input-field:is(:hover, :focus)) {
+  background: var(--editor-field);
+}
+:where(.base-input:not([data-variant='none']) .base-input-field:focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--base-input-focus) 25%, transparent);
+}
+:where(.base-input:is([data-variant='outline'], [data-variant='subtle']) .base-input-field:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--base-input-focus);
+}
+/* Invalid, whatever its variant: last, so it's drawn over the variant's ring. */
+:where(.base-input-field[aria-invalid='true']) {
+  box-shadow: inset 0 0 0 1px var(--editor-error);
+}

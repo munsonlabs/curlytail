@@ -1,0 +1,91 @@
+/*
+ * The colours: a stage, the surface on it (bars, panels, menus, cards), a field a step off the surface (and a hovered
+ * row, a soft button), a hairline border, three steps of text, ink, and blue for what's selected; and how far a surface
+ * is lifted off the stage (`--editor-lift` under a bar, `-lg` under what floats). Each scheme declares them all again,
+ * so a part marked `.dark` inside a light page is dark.
+ */
+:root,
+.light {
+  --editor-stage: #ebebeb;
+  --editor-dot: #cdcdcd;
+  --editor-surface: #ffffff;
+  --editor-field: #f3f3f3;
+  --editor-field-hover: #ececec;
+  --editor-inverted: #141414;
+  --editor-border: rgb(0 0 0 / 0.07);
+  --editor-border-strong: rgb(0 0 0 / 0.12);
+  /* The edge of a control that's empty until it's on (a checkbox, a radio): 3:1 on the surfaces and fields. */
+  --editor-border-control: #8c8c8c;
+  --editor-text: #171717;
+  /*
+   * Muted text and a placeholder read at 4.5:1 or more on the surfaces and fields, and each colour does on them and
+   * on its own 10% and 15% tints over them; dimmed is for icons and lines, not words.
+   */
+  --editor-text-muted: #666666;
+  --editor-text-dimmed: #a3a3a3;
+  --editor-placeholder: #696969;
+  --editor-text-inverted: #ffffff;
+  --editor-primary: #244aee;
+  --editor-primary-soft: rgb(36 74 238 / 0.1);
+  --editor-info: #1753db;
+  --editor-success: #0c6f30;
+  --editor-warning: #944800;
+  /* What a warning's tints are mixed from: an amber too light for words, which stay in --editor-warning on them. */
+  --editor-warning-fill: #ffb300;
+  --editor-error: #bb0410;
+  /*
+   * A chart's series, in this order and never cycled: each reads at 3:1 on the surfaces and fields, and each two
+   * side by side stay apart for a reader who can't tell red from green.
+   */
+  --editor-chart-1: #2f6be8;
+  --editor-chart-2: #d35a12;
+  --editor-chart-3: #0b8a70;
+  --editor-chart-4: #a87400;
+  --editor-chart-5: #d2427f;
+  --editor-chart-6: #6e4fe0;
+  --editor-lift: 0 1px 0.125rem rgb(0 0 0 / 0.04), 0 0.625rem 1.875rem -0.875rem rgb(0 0 0 / 0.22);
+  --editor-lift-lg: 0 0.125rem 0.25rem rgb(0 0 0 / 0.04), 0 1.5rem 3.75rem -1.25rem rgb(0 0 0 / 0.3);
+}
+/*
+ * Dark: near-black, its greys neutral and few. A black stage, surfaces at #111, fields, rows and buttons a step up at
+ * #1f1f1f, solid #222 hairlines, and text white, grey or quiet grey.
+ */
+.dark {
+  --editor-stage: #000000;
+  --editor-dot: #1c1c1c;
+  --editor-surface: #111111;
+  --editor-field: #1f1f1f;
+  --editor-field-hover: #242424;
+  --editor-inverted: #ffffff;
+  --editor-border: #222222;
+  --editor-border-strong: #2e2e2e;
+  --editor-border-control: #6e6e6e;
+  --editor-text: #ffffff;
+  --editor-text-muted: #9d9d9d;
+  --editor-text-dimmed: #6e6e6e;
+  --editor-placeholder: #8b8b8b;
+  --editor-text-inverted: #111111;
+  --editor-primary: #7ea5ff;
+  --editor-primary-soft: rgb(126 165 255 / 0.16);
+  --editor-info: #65aaff;
+  --editor-success: #3ebd62;
+  --editor-warning: #f0a640;
+  --editor-warning-fill: #ffb300;
+  --editor-error: #ff7f7f;
+  --editor-chart-1: #4c8dff;
+  --editor-chart-2: #e8732e;
+  --editor-chart-3: #14a889;
+  --editor-chart-4: #c08c0c;
+  --editor-chart-5: #e45d97;
+  --editor-chart-6: #9883f2;
+  --editor-lift: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 0.75rem 2rem -0.875rem rgb(0 0 0 / 0.7);
+  --editor-lift-lg: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1.75rem 4.375rem -1.25rem rgb(0 0 0 / 0.8);
+}
+/* A hairline round a lift: made of a scheme's colours, so declared where each scheme is, once for all of them. */
+:root,
+.light,
+.dark {
+  --editor-shadow: 0 0 0 1px var(--editor-border), var(--editor-lift);
+  --editor-shadow-lg: 0 0 0 1px var(--editor-border), var(--editor-lift-lg);
+  --editor-shadow-overlay: 0 0 0 1px var(--editor-border), var(--editor-shadow-drop);
+}

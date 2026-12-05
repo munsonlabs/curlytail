@@ -1,0 +1,169 @@
+:where(.base-input-number) {
+  --base-input-number-focus: var(--editor-primary);
+  --base-input-number-step-padding-block: var(--editor-size-md-padding-block);
+  --base-input-number-step-padding-inline: var(--editor-size-md-padding-inline);
+  --base-input-number-step-font-size: var(--editor-size-md-font-size);
+  --base-input-number-step-font-size-touch: var(--editor-size-md-font-size-touch);
+  --base-input-number-step-line-height: var(--editor-size-md-line-height);
+  --base-input-number-step-icon-size: var(--editor-size-md-icon-size);
+  /* What its text clears for a button: the button (its icon and its padding) and the 0.25rem beside it. */
+  --base-input-number-button-room: calc(var(--base-input-number-step-icon-size) + 2 * var(--base-input-number-step-padding-block) + 0.25rem);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+:where(.base-input-number-field) {
+  width: 100%;
+  height: var(--base-input-number-height, var(--editor-field-height, auto));
+  padding: var(--base-input-number-step-padding-block) var(--base-input-number-step-padding-inline);
+  border-radius: var(--base-input-number-radius, var(--editor-field-radius, var(--editor-radius-control)));
+  color: var(--editor-text);
+  font-size: var(--base-input-number-font-size, var(--editor-field-font-size, var(--base-input-number-step-font-size-touch)));
+  line-height: var(--base-input-number-step-line-height);
+  transition:
+    background-color var(--editor-duration),
+    box-shadow var(--editor-duration);
+}
+@media (min-width: 48rem) {
+  :where(.base-input-number-field) {
+    font-size: var(--base-input-number-font-size, var(--editor-field-font-size, var(--base-input-number-step-font-size)));
+  }
+}
+:where(.base-input-number-field)::placeholder {
+  color: var(--editor-placeholder);
+}
+:where(.base-input-number[data-orientation='horizontal'] .base-input-number-field) {
+  text-align: center;
+}
+:where(.base-input-number[data-orientation='horizontal']:not([data-decrement]) .base-input-number-field) {
+  text-align: start;
+}
+:where(.base-input-number[data-orientation='horizontal'][data-decrement] .base-input-number-field) {
+  padding-inline-start: var(--base-input-number-button-room);
+}
+:where(.base-input-number[data-increment] .base-input-number-field) {
+  padding-inline-end: var(--base-input-number-button-room);
+}
+:where(.base-input-number-increment),
+:where(.base-input-number-decrement) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+:where(.base-input-number[data-orientation='horizontal'] .base-input-number-increment) {
+  inset-block: 0;
+  inset-inline-end: 0;
+  padding-inline-end: 0.25rem;
+}
+:where(.base-input-number[data-orientation='horizontal'] .base-input-number-decrement) {
+  inset-block: 0;
+  inset-inline-start: 0;
+  padding-inline-start: 0.25rem;
+}
+:where(.base-input-number[data-orientation='vertical'] :is(.base-input-number-increment, .base-input-number-decrement)) {
+  --base-button-padding-block: 0;
+  inset-inline-end: 0;
+  padding-inline-end: 0.25rem;
+  scale: 0.8;
+}
+:where(.base-input-number[data-orientation='vertical'] .base-input-number-increment) {
+  top: 0;
+}
+:where(.base-input-number[data-orientation='vertical'] .base-input-number-decrement) {
+  bottom: 0;
+}
+
+:where(.base-input-number-field:focus) {
+  outline: none;
+}
+:where(.base-input-number-field:disabled) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+:where(.base-input-number[data-disabled] :is(.base-input-number-increment, .base-input-number-decrement)) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+
+:where(.base-input-number[data-size='xs']) {
+  --base-input-number-step-padding-block: var(--editor-size-xs-padding-block);
+  --base-input-number-step-padding-inline: var(--editor-size-xs-padding-inline);
+  --base-input-number-step-font-size: var(--editor-size-xs-font-size);
+  --base-input-number-step-font-size-touch: var(--editor-size-xs-font-size-touch);
+  --base-input-number-step-line-height: var(--editor-size-xs-line-height);
+  --base-input-number-step-icon-size: var(--editor-size-xs-icon-size);
+}
+:where(.base-input-number[data-size='sm']) {
+  --base-input-number-step-padding-block: var(--editor-size-sm-padding-block);
+  --base-input-number-step-padding-inline: var(--editor-size-sm-padding-inline);
+  --base-input-number-step-font-size: var(--editor-size-sm-font-size);
+  --base-input-number-step-font-size-touch: var(--editor-size-sm-font-size-touch);
+  --base-input-number-step-line-height: var(--editor-size-sm-line-height);
+  --base-input-number-step-icon-size: var(--editor-size-sm-icon-size);
+}
+:where(.base-input-number[data-size='lg']) {
+  --base-input-number-step-padding-block: var(--editor-size-lg-padding-block);
+  --base-input-number-step-padding-inline: var(--editor-size-lg-padding-inline);
+  --base-input-number-step-font-size: var(--editor-size-lg-font-size);
+  --base-input-number-step-font-size-touch: var(--editor-size-lg-font-size-touch);
+  --base-input-number-step-line-height: var(--editor-size-lg-line-height);
+  --base-input-number-step-icon-size: var(--editor-size-lg-icon-size);
+}
+:where(.base-input-number[data-size='xl']) {
+  --base-input-number-step-padding-block: var(--editor-size-xl-padding-block);
+  --base-input-number-step-padding-inline: var(--editor-size-xl-padding-inline);
+  --base-input-number-step-font-size: var(--editor-size-xl-font-size);
+  --base-input-number-step-font-size-touch: var(--editor-size-xl-font-size-touch);
+  --base-input-number-step-line-height: var(--editor-size-xl-line-height);
+  --base-input-number-step-icon-size: var(--editor-size-xl-icon-size);
+}
+
+:where(.base-input-number[data-color='info']) {
+  --base-input-number-focus: var(--editor-info);
+}
+:where(.base-input-number[data-color='success']) {
+  --base-input-number-focus: var(--editor-success);
+}
+:where(.base-input-number[data-color='warning']) {
+  --base-input-number-focus: var(--editor-warning);
+}
+:where(.base-input-number:is([data-color='error'], :has([aria-invalid='true']))) {
+  --base-input-number-focus: var(--editor-error);
+}
+:where(.base-input-number[data-color='neutral']) {
+  --base-input-number-focus: var(--editor-inverted);
+}
+
+:where(.base-input-number[data-variant='outline'] .base-input-number-field) {
+  background: var(--editor-surface);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-input-number[data-variant='soft'] .base-input-number-field) {
+  background: var(
+    --base-input-number-soft-background,
+    var(--editor-field-soft-background, color-mix(in oklab, var(--editor-field) 50%, transparent))
+  );
+}
+:where(.base-input-number[data-variant='soft'] .base-input-number-field:focus) {
+  background: var(--base-input-number-soft-background, var(--editor-field-soft-background, var(--editor-field)));
+}
+:where(.base-input-number[data-variant='soft'] .base-input-number-field:hover) {
+  background: var(--base-input-number-soft-hover-background, var(--editor-field-soft-hover-background, var(--editor-field)));
+}
+:where(.base-input-number[data-variant='subtle'] .base-input-number-field) {
+  background: var(--editor-field);
+  box-shadow: inset 0 0 0 1px var(--editor-border-strong);
+}
+:where(.base-input-number[data-variant='ghost'] .base-input-number-field:is(:hover, :focus)) {
+  background: var(--editor-field);
+}
+:where(.base-input-number:not([data-variant='none']) .base-input-number-field:focus-visible) {
+  outline: 3px solid color-mix(in oklab, var(--base-input-number-focus) 25%, transparent);
+}
+:where(.base-input-number:is([data-variant='outline'], [data-variant='subtle']) .base-input-number-field:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--base-input-number-focus);
+}
+/* Invalid, whatever its variant: last, so it's drawn over the variant's ring. */
+:where(.base-input-number-field[aria-invalid='true']) {
+  box-shadow: inset 0 0 0 1px var(--editor-error);
+}

@@ -1,0 +1,171 @@
+:where(.material-app-chrome) {
+  --material-app-chrome-surface-container: color-mix(in srgb, var(--editor-text) 5%, var(--editor-surface));
+  --material-app-chrome-secondary-container: color-mix(in srgb, var(--editor-text) 14%, transparent);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+:where(.material-app-chrome-main) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+:where(.material-app-chrome-top-bar) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 16px;
+}
+:where(.material-app-chrome-title) {
+  width: 132px;
+  height: 20px;
+  border-radius: 6px;
+}
+:where(.material-app-chrome-actions) {
+  display: flex;
+  gap: 24px;
+  margin-inline-start: auto;
+}
+:where(.material-app-chrome-icon) {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+:where(.material-app-chrome-tabs) {
+  display: flex;
+  flex: none;
+  height: 48px;
+  overflow: hidden;
+  border-block-end: 1px solid var(--editor-border);
+}
+:where(.material-app-chrome-tab) {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 16px;
+}
+:where(.material-app-chrome-tab-label) {
+  height: 12px;
+  border-radius: 4px;
+}
+:where(.material-app-chrome-tab[data-on])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 16px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--editor-text) 55%, transparent);
+}
+:where(.material-app-chrome-bar) {
+  display: flex;
+  flex: none;
+  height: 84px;
+  margin-block-start: auto;
+  padding-bottom: 20px;
+  background: var(--material-app-chrome-surface-container);
+}
+:where(.material-app-chrome[data-navigation='bar'] .material-app-chrome-destination) {
+  flex: 1;
+  padding-top: 6px;
+}
+:where(.material-app-chrome[data-navigation='bar-start'] .material-app-chrome-bar) {
+  justify-content: space-around;
+  align-items: center;
+  padding-inline: 10%;
+}
+:where(.material-app-chrome-destination) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+:where(.material-app-chrome-pill) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 56px;
+  height: 32px;
+  border-radius: 9999px;
+}
+:where(.material-app-chrome[data-navigation='bar-start'] .material-app-chrome-pill) {
+  width: auto;
+  height: 40px;
+  padding: 0 16px;
+}
+:where(.material-app-chrome-pill[data-on]) {
+  background: var(--material-app-chrome-secondary-container);
+}
+:where(.material-app-chrome-label) {
+  width: 34px;
+  height: 8px;
+  border-radius: 4px;
+}
+:where(.material-app-chrome-rail) {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  padding-top: 44px;
+}
+:where(.material-app-chrome-rail-menu) {
+  margin-bottom: 36px;
+}
+:where(.material-app-chrome-rail .material-app-chrome-destination) {
+  justify-content: center;
+  min-height: 64px;
+}
+:where(.material-app-chrome-shape) {
+  display: block;
+  background: color-mix(in srgb, var(--editor-text) 12%, transparent);
+}
+:where(.material-app-chrome-shape[data-on]) {
+  background: color-mix(in srgb, var(--editor-text) 30%, transparent);
+}
+/*
+ * Hovered, as Material's state layers have it: 8% of the text over the item, and its icon springing a little larger;
+ * an icon button's square morphing to a circle, as Expressive's shapes do. Only for the look of it: nothing happens.
+ */
+:where(.material-app-chrome-pill),
+:where(.material-app-chrome-tab),
+:where(.material-app-chrome-icon) {
+  transition:
+    background-color var(--editor-duration-slow),
+    box-shadow var(--editor-duration-slow),
+    border-radius 0.35s var(--editor-bounce),
+    transform 0.35s var(--editor-bounce);
+}
+:where(.material-app-chrome-destination:hover .material-app-chrome-pill) {
+  background: color-mix(in srgb, var(--editor-text) 8%, transparent);
+}
+:where(.material-app-chrome-destination:hover .material-app-chrome-pill[data-on]) {
+  background: color-mix(in srgb, var(--editor-text) 20%, transparent);
+}
+:where(.material-app-chrome-tab:hover) {
+  background: color-mix(in srgb, var(--editor-text) 8%, transparent);
+}
+:where(.material-app-chrome-top-bar .material-app-chrome-icon:hover),
+:where(.material-app-chrome-rail-menu:hover) {
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--editor-text) 8%, transparent);
+}
+:where(.material-app-chrome[data-navigation='rail']) {
+  flex-direction: row;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.material-app-chrome-destination:hover .material-app-chrome-pill .material-app-chrome-icon) {
+    transform: scale(1.12);
+  }
+  :where(.material-app-chrome-destination:active .material-app-chrome-pill) {
+    transform: scale(0.92);
+  }
+}

@@ -1,0 +1,128 @@
+/* Global: the viewport is portalled, and the toasts it places are drawn by BaseToast. */
+:where(.base-toaster) {
+  position: fixed;
+  z-index: var(--editor-z-toast);
+  width: calc(100% - 2rem);
+  max-width: var(--base-toaster-width, 22.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+  pointer-events: none;
+}
+:where(.base-toaster[data-position^='bottom']) {
+  --base-toaster-toward: -1;
+  bottom: 1rem;
+}
+:where(.base-toaster[data-position^='top']) {
+  --base-toaster-toward: 1;
+  top: 1rem;
+}
+:where(.base-toaster[data-position$='end']) {
+  inset-inline-end: 1rem;
+}
+:where(.base-toaster[data-position$='start']) {
+  inset-inline-start: 1rem;
+}
+:where(.base-toaster[data-position$='center']) {
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Each toast is placed by Reka UI's measure of the newer ones in front of it, so the stack moves as one comes or goes. */
+:where(.base-toaster > .base-toast) {
+  --base-toaster-shift: calc(
+    (var(--reka-toast-offset-y, 0px) + var(--reka-toast-index, 0) * var(--base-toaster-gap, 1rem)) * var(--base-toaster-toward)
+  );
+  position: absolute;
+  inset-inline: 0;
+  z-index: calc(var(--reka-toast-index, 0) * -1);
+  transform: translateY(var(--base-toaster-shift));
+  transition:
+    transform var(--editor-duration-slow) var(--editor-ease-out),
+    translate var(--editor-duration-slow) var(--editor-ease-out);
+}
+:where(.base-toaster[data-position^='bottom'] > .base-toast) {
+  bottom: 0;
+}
+:where(.base-toaster[data-position^='top'] > .base-toast) {
+  top: 0;
+}
+:where(.base-toaster[data-position^='bottom'] > .base-toast[data-state='open']) {
+  animation: base-toaster-in-from-bottom var(--editor-duration-slow) var(--editor-ease-out);
+}
+:where(.base-toaster[data-position^='top'] > .base-toast[data-state='open']) {
+  animation: base-toaster-in-from-top var(--editor-duration-slow) var(--editor-ease-out);
+}
+:where(.base-toaster[data-position^='bottom'] > .base-toast[data-state='closed']) {
+  animation: base-toaster-out-to-bottom var(--editor-duration-slow) var(--editor-ease-out) forwards;
+}
+:where(.base-toaster[data-position^='top'] > .base-toast[data-state='closed']) {
+  animation: base-toaster-out-to-top var(--editor-duration-slow) var(--editor-ease-out) forwards;
+}
+:where(.base-toaster > .base-toast[data-swipe='move']) {
+  translate: var(--reka-toast-swipe-move-x) var(--reka-toast-swipe-move-y);
+  transition: none;
+}
+:where(.base-toaster > .base-toast[data-swipe='cancel']) {
+  translate: 0 0;
+}
+:where(.base-toaster > .base-toast[data-swipe='end']) {
+  translate: var(--reka-toast-swipe-end-x) var(--reka-toast-swipe-end-y);
+}
+:where(.base-toaster > .base-toast[data-swipe='end'][data-swipe-direction='right']) {
+  animation: base-toaster-swipe-right var(--editor-duration-slow) var(--editor-ease-out) forwards;
+}
+:where(.base-toaster > .base-toast[data-swipe='end'][data-swipe-direction='left']) {
+  animation: base-toaster-swipe-left var(--editor-duration-slow) var(--editor-ease-out) forwards;
+}
+:where(.base-toaster > .base-toast[data-swipe='end'][data-swipe-direction='up']) {
+  animation: base-toaster-swipe-up var(--editor-duration-slow) var(--editor-ease-out) forwards;
+}
+:where(.base-toaster > .base-toast[data-swipe='end'][data-swipe-direction='down']) {
+  animation: base-toaster-swipe-down var(--editor-duration-slow) var(--editor-ease-out) forwards;
+}
+@keyframes base-toaster-in-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes base-toaster-in-from-top {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes base-toaster-out-to-bottom {
+  to {
+    transform: translateY(calc(100% + 1rem));
+  }
+}
+@keyframes base-toaster-out-to-top {
+  to {
+    transform: translateY(calc(-100% - 1rem));
+  }
+}
+@keyframes base-toaster-swipe-right {
+  to {
+    transform: translateY(var(--base-toaster-shift)) translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes base-toaster-swipe-left {
+  to {
+    transform: translateY(var(--base-toaster-shift)) translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes base-toaster-swipe-up {
+  to {
+    transform: translateY(calc(var(--base-toaster-shift) - 100%));
+    opacity: 0;
+  }
+}
+@keyframes base-toaster-swipe-down {
+  to {
+    transform: translateY(calc(var(--base-toaster-shift) + 100%));
+    opacity: 0;
+  }
+}

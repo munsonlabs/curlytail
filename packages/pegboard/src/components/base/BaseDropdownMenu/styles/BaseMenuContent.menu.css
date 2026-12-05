@@ -1,0 +1,126 @@
+/* Global: the menu is drawn inside Reka UI's parts, where a scoped style's attribute doesn't reach. */
+:where(.base-menu) {
+  display: flex;
+  flex-direction: column;
+  min-width: var(--base-menu-min-width, 12.5rem);
+  max-height: var(--reka-dropdown-menu-content-available-height, var(--reka-menubar-content-available-height));
+  overflow: hidden;
+  padding: var(--base-menu-padding, 0.25rem);
+  border-radius: var(--base-menu-radius, var(--editor-radius-surface));
+  background: var(--editor-surface);
+  color: var(--editor-text);
+  box-shadow: var(--editor-shadow-lg);
+  font-size: var(--base-menu-font-size, 0.78125rem);
+  z-index: var(--editor-z-popover);
+  transform-origin: var(--reka-dropdown-menu-content-transform-origin, var(--reka-menubar-content-transform-origin));
+}
+:where(.base-menu-viewport) {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  scroll-padding-block: 0.25rem;
+}
+:where(.base-menu-group) {
+  padding: 0.25rem;
+  isolation: isolate;
+}
+:where(.base-menu-group + .base-menu-group) {
+  border-top: 1px solid var(--editor-border);
+}
+:where(.base-menu-separator) {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: var(--editor-border);
+}
+:where(.base-menu-label) {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.375rem 0.5rem 0.125rem;
+  color: var(--editor-text-muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+:where(.base-menu-item) {
+  --base-menu-item-tone: var(--editor-text);
+  --base-menu-item-fill: var(--base-menu-item-tone);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: var(--base-menu-item-height, 1.75rem);
+  padding: 0 var(--base-menu-item-padding-inline, 0.5rem);
+  border-radius: 0.375rem;
+  color: var(--editor-text);
+  font-size: var(--base-menu-font-size, 0.78125rem);
+  line-height: 1.25rem;
+  text-decoration: none;
+  outline: none;
+  user-select: none;
+  transition: color var(--editor-duration);
+}
+/* An item with a line under its label grows to hold both. */
+:where(.base-menu-item:has(.base-menu-item-description)) {
+  height: auto;
+  min-height: var(--base-menu-item-height, 1.75rem);
+  padding-block: 0.25rem;
+}
+:where(.base-menu-item)::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: var(--base-menu-item-radius, var(--editor-radius-control));
+  transition: background-color var(--editor-duration);
+}
+
+:where(.base-menu[data-state='open']) {
+  animation: editor-scale-in var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-menu[data-state='closed']) {
+  animation: editor-scale-out var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-menu-item:is([data-highlighted], [data-state='open'])) {
+  color: var(--editor-text);
+}
+:where(.base-menu-item:is([data-highlighted], [data-state='open']))::before {
+  background: color-mix(in oklab, var(--editor-field) 50%, transparent);
+}
+:where(.base-menu-item[data-active]) {
+  color: var(--editor-text);
+}
+:where(.base-menu-item[data-active])::before {
+  background: var(--editor-field);
+}
+:where(.base-menu-item[data-disabled]) {
+  cursor: not-allowed;
+  opacity: var(--editor-disabled-opacity);
+}
+
+:where(.base-menu-item[data-color='primary']) {
+  --base-menu-item-tone: var(--editor-primary);
+}
+:where(.base-menu-item[data-color='info']) {
+  --base-menu-item-tone: var(--editor-info);
+}
+:where(.base-menu-item[data-color='success']) {
+  --base-menu-item-tone: var(--editor-success);
+}
+:where(.base-menu-item[data-color='warning']) {
+  --base-menu-item-tone: var(--editor-warning);
+  --base-menu-item-fill: var(--editor-warning-fill);
+}
+:where(.base-menu-item[data-color='error']) {
+  --base-menu-item-tone: var(--editor-error);
+}
+:where(.base-menu-item[data-color]:not([data-color='neutral'])) {
+  color: var(--base-menu-item-tone);
+}
+:where(.base-menu-item[data-color]:not([data-color='neutral']):is([data-highlighted], [data-state='open'], [data-active]))::before {
+  background: color-mix(in oklab, var(--base-menu-item-fill) 10%, transparent);
+}

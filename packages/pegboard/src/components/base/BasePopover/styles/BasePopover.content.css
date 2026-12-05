@@ -1,0 +1,19 @@
+/* Global: Reka UI places the popover in a wrapper of its own, which takes this template's scoped attribute instead. */
+:where(.base-popover) {
+  min-width: var(--base-popover-min-width, 2rem);
+  border-radius: var(--base-popover-radius, var(--editor-radius-surface));
+  background: var(--editor-surface);
+  color: var(--editor-text);
+  box-shadow: var(--editor-shadow-overlay);
+  z-index: var(--editor-z-popover);
+  transform-origin: var(--reka-popover-content-transform-origin);
+}
+:where(.base-popover:focus) {
+  outline: none;
+}
+:where(.base-popover[data-state='open']) {
+  animation: editor-scale-in var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-popover[data-state='closed']) {
+  animation: editor-scale-out var(--editor-duration-fast) var(--editor-ease-out);
+}

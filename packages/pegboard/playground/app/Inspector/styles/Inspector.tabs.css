@@ -1,0 +1,18 @@
+/* Global: these are BaseTabs' own inner elements, given these classes through its `ui`. */
+.inspector {
+  flex: 1;
+  align-items: stretch;
+  gap: 0;
+  min-height: 0;
+}
+.inspector-tabs {
+  flex: none;
+  margin-bottom: 0;
+  padding: 0.375rem 0.5rem 0;
+}
+.inspector-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 0;
+}

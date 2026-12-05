@@ -1,0 +1,80 @@
+import { nextTick, ref, watch } from 'vue'
+import type { ApplyOptions, EditableDocument, JsonDocument, UseEditableDocumentOptions } from '../types'
+import { useHistory } from './useHistory'
+
+/**
+ * One JSON document being edited two ways, with undo across both: by the editor's own controls
+ * (`apply(next)`), and by typing its JSON (`edit(text)`, which applies whenever the text parses and
+ * passes `check`), as a `JsonEditor` beside the controls does: a studio editing the open widget, say, or a layout
+ * editor a layout.
+ *
+ * `text` follows the document, except while it's being typed, so the cursor stays where it is.
+ */
+export function useEditableDocument<Document = JsonDocument>({
+  current,
+  write,
+  check = () => undefined,
+}: UseEditableDocumentOptions<Document>): EditableDocument<Document> {
+  const history = useHistory<Document>()
+  const text = ref('')
+  const parseError = ref('')
+  let typing = false
+
+  watch(
+    current,
+    (value) => {
+      if (typing) return
+      text.value = value ? JSON.stringify(value, null, 2) : ''
+      parseError.value = ''
+    },
+    { immediate: true },
+  )
+
+  /** A change from the editor's controls: one undo step, unless `record: false` (a drag's later moves). */
+  function apply(next: Document, { record = true }: ApplyOptions = {}) {
+    if (record && current()) history.record(current())
+    write(next)
+  }
+  function undo() {
+    const previous = history.undo(current())
+    if (previous) apply(previous, { record: false })
+  }
+  function redo() {
+    const following = history.redo(current())
+    if (following) apply(following, { record: false })
+  }
+
+  /** The JSON as typed: taken when it parses and passes `check`; a burst of typing is one undo step. */
+  function edit(typed: string) {
+    text.value = typed
+    const parsed = parse(typed)
+    if (!parsed.ok) {
+      parseError.value = parsed.error
+      return
+    }
+    // Taken as a document once it parses: `check` is where an app makes sure it's one of its own.
+    const next = parsed.value as Document
+    const problem = check(next)
+    if (problem) {
+      parseError.value = problem
+      return
+    }
+    parseError.value = ''
+    typing = true
+    history.record(current(), { burst: true })
+    write(next)
+    void nextTick(() => (typing = false))
+  }
+
+  return { history, text, parseError, apply, undo, redo, edit }
+}
+
+type Parsed = { ok: true; value: unknown } | { ok: false; error: string }
+
+function parse(typed: string): Parsed {
+  try {
+    return { ok: true, value: JSON.parse(typed) }
+  } catch (error) {
+    return { ok: false, error: (error as SyntaxError).message }
+  }
+}

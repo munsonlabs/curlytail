@@ -1,0 +1,41 @@
+:where(.font-picker) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: var(--font-picker-height, var(--editor-dense-height));
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 0.5rem 0.375rem;
+  border-radius: var(--font-picker-radius, var(--editor-dense-radius));
+  background: var(--font-picker-background, var(--editor-field));
+  color: var(--editor-text);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+:where(.font-picker-name) {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.font-picker-trailing-icon) {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  color: var(--editor-text-dimmed);
+}
+:where(.font-picker-content) {
+  width: var(--font-picker-content-width, 15rem);
+}
+:where(.font-picker:hover) {
+  background: var(--font-picker-hover-background, var(--editor-field-hover));
+}
+:where(.font-picker:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 1px;
+}
+:where(.font-picker[data-empty]) :where(.font-picker-name) {
+  color: var(--editor-text-dimmed);
+}
