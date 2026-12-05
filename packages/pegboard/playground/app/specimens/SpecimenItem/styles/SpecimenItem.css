@@ -1,0 +1,13 @@
+.specimen-item {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.specimen-item-part {
+  display: flex;
+  align-items: center;
+}
+.specimen-item-name {
+  font-size: 0.75rem;
+  color: var(--editor-text-muted);
+}

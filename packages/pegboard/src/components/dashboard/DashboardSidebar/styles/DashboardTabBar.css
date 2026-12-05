@@ -1,0 +1,17 @@
+:where(.dashboard-tab-bar) {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.75rem;
+  z-index: var(--editor-z-floating);
+  display: flex;
+  justify-content: center;
+  padding-inline: 0.75rem;
+  pointer-events: none;
+}
+:where(.dashboard-tab-bar-nav) {
+  padding: 0.25rem;
+  pointer-events: auto;
+}
+:where(.dashboard-tab-bar-item) {
+  display: inline-flex;
+}

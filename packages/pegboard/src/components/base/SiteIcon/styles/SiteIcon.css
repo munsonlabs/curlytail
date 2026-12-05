@@ -1,0 +1,6 @@
+:where(.site-icon) {
+  flex: none;
+  width: var(--site-icon-size, 1em);
+  height: var(--site-icon-size, 1em);
+  object-fit: contain;
+}

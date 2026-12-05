@@ -1,0 +1,109 @@
+/* Global: vaul-vue draws the sheet, outside this template's scoped attribute's reach. */
+:where(.base-drawer-overlay) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--editor-z-overlay);
+  background: color-mix(in oklab, var(--editor-field) 75%, transparent);
+}
+:where(.base-drawer) {
+  --base-drawer-corner: var(--base-drawer-radius, var(--editor-radius-card));
+  position: fixed;
+  z-index: var(--editor-z-overlay);
+  display: flex;
+  background: var(--editor-surface);
+  color: var(--editor-text);
+  box-shadow: 0 0 0 1px var(--editor-border);
+  outline: none;
+}
+/* Important, as vaul-vue sizes and colours its handle by an attribute of its own. */
+:where(.base-drawer-handle) {
+  flex: none;
+  background: var(--editor-field-hover) !important;
+}
+:where(.base-drawer-container) {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+  overflow-y: auto;
+}
+:where(.base-drawer-header) {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+:where(.base-drawer-actions) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+:where(.base-drawer-body) {
+  flex: 1;
+}
+:where(.base-drawer-footer) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+:where(.base-drawer[data-side='bottom']),
+:where(.base-drawer[data-side='top']) {
+  inset-inline: 0;
+  flex-direction: column;
+  max-height: 96%;
+}
+:where(.base-drawer[data-side='bottom']) {
+  bottom: 0;
+  margin-top: 6rem;
+  border-radius: var(--base-drawer-corner) var(--base-drawer-corner) 0 0;
+}
+:where(.base-drawer[data-side='bottom'][data-snaps]) {
+  height: 100%;
+  max-height: 97%;
+}
+:where(.base-drawer[data-side='top']) {
+  top: 0;
+  margin-bottom: 6rem;
+  flex-direction: column-reverse;
+  border-radius: 0 0 var(--base-drawer-corner) var(--base-drawer-corner);
+}
+:where(.base-drawer[data-side='left']),
+:where(.base-drawer[data-side='right']) {
+  inset-block: 0;
+  width: auto;
+  max-width: calc(100% - 2rem);
+}
+:where(.base-drawer[data-side='left']) {
+  left: 0;
+  flex-direction: row-reverse;
+  border-radius: 0 var(--base-drawer-corner) var(--base-drawer-corner) 0;
+}
+:where(.base-drawer[data-side='right']) {
+  right: 0;
+  border-radius: var(--base-drawer-corner) 0 0 var(--base-drawer-corner);
+}
+:where(.base-drawer:is([data-side='bottom'], [data-side='top']) .base-drawer-handle) {
+  width: 3rem !important;
+  height: 0.375rem !important;
+  margin: 1rem auto 0;
+}
+:where(.base-drawer[data-side='top'] .base-drawer-handle) {
+  margin: 0 auto 1rem;
+}
+:where(.base-drawer:is([data-side='left'], [data-side='right']) .base-drawer-handle) {
+  width: 0.375rem !important;
+  height: 3rem !important;
+  margin: auto 1rem auto 0;
+}
+:where(.base-drawer[data-side='left'] .base-drawer-handle) {
+  margin: auto 0 auto 1rem;
+}
+
+:where(.base-drawer-overlay[data-transition][data-state='open']) {
+  animation: editor-fade-in var(--editor-duration-slow) var(--editor-ease-out);
+}
+:where(.base-drawer-overlay[data-transition][data-state='closed']) {
+  animation: editor-fade-out var(--editor-duration-slow) var(--editor-ease-out);
+}

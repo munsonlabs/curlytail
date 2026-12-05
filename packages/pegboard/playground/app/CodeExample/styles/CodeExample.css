@@ -1,0 +1,52 @@
+.code-example {
+  border: 1px solid var(--editor-border);
+  border-radius: var(--editor-radius-card);
+  background: var(--editor-surface);
+  overflow: hidden;
+}
+.code-example--flat {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.code-example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.375rem;
+  padding-inline: 1rem 0.5rem;
+  border-bottom: 1px solid var(--editor-border);
+}
+/* Code reads left to right, on a page right to left too. */
+.code-example-code :deep(pre) {
+  direction: ltr;
+  margin: 0;
+  padding: 1rem 1.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  tab-size: 2;
+  /* Wrapped at the panel's edge, never cut off, what's wrapped indented under its line. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code-example-code :deep(.line) {
+  display: inline-block;
+  width: 100%;
+  padding-inline-start: 4ch;
+  text-indent: -4ch;
+}
+.code-example--inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--editor-radius-base);
+}
+.code-example--inline .code-example-code {
+  min-width: 0;
+}
+.code-example--inline .code-example-code :deep(pre) {
+  padding: 0.5rem 0.75rem;
+}
+.code-example-copy {
+  margin-inline-end: 0.25rem;
+}

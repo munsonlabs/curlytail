@@ -1,0 +1,54 @@
+:where(.dashboard-panel) {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dashboard-panel-background, var(--editor-surface));
+}
+:where(.dashboard-panel[data-sized]) {
+  flex: none;
+  width: var(--dashboard-panel-size);
+  border-inline-end: 1px solid var(--editor-border);
+}
+:where(.dashboard-panel-header, .dashboard-panel-footer) {
+  flex: none;
+}
+:where(.dashboard-panel-body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--dashboard-panel-gap, 1rem);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--dashboard-panel-padding, 1rem);
+  padding-block-end: calc(var(--dashboard-panel-padding, 1rem) + var(--dashboard-group-tabs-room, 0rem));
+}
+:where(.dashboard-panel-footer) {
+  border-block-start: 1px solid var(--editor-border);
+}
+:where(.dashboard-panel:not([data-variant='flush'])) {
+  border-radius: var(--editor-radius-surface);
+  box-shadow: var(--editor-shadow);
+}
+:where(.dashboard-panel[data-sized]:not([data-variant='flush'])) {
+  border-inline-end: 0;
+}
+:where(.dashboard-panel:not([data-variant='flush']) .dashboard-panel-body) {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  /* With no line under its head, what scrolls up fades out before it, in the padding where nothing rests. */
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--dashboard-panel-padding, 1rem));
+}
+/* Inset, the panels side by side are one raised page, a hairline between them. */
+:where(.dashboard-panel + .dashboard-panel[data-variant='inset']) {
+  margin-inline-start: calc(var(--dashboard-group-step-gap, 0rem) * -1);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+:where(.dashboard-panel[data-variant='inset']:has(+ .dashboard-panel)) {
+  --dashboard-resize-handle-gap: 0rem;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}

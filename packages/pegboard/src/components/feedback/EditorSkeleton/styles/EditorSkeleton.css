@@ -1,0 +1,152 @@
+:where(.editor-skeleton) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* What's drawn waits a moment: a load quicker than that never shows it. */
+:where(.editor-skeleton-bar, .editor-skeleton-frame) {
+  animation: editor-skeleton-in 300ms ease 200ms backwards;
+}
+:where(.editor-skeleton-bar) {
+  position: absolute;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+}
+:where(.editor-skeleton-mark) {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  color: var(--editor-text-muted);
+}
+/* What's slotted in, by `:deep()`: Vue doesn't see `:slotted()` in a sheet given by `src`. */
+:where(.editor-skeleton-mark) > :deep(*) {
+  width: 100%;
+  height: 100%;
+}
+:where(.editor-skeleton-name) {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--editor-text-muted);
+}
+:where(.editor-skeleton-frame) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: min(22.5rem, 100% - 2rem);
+}
+:where(.editor-skeleton-card) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--editor-surface);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.18);
+}
+:where(.editor-skeleton-bone) {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(
+      90deg,
+      var(--editor-field-hover) 25%,
+      color-mix(in oklab, var(--editor-field-hover) 40%, var(--editor-surface)) 50%,
+      var(--editor-field-hover) 75%
+    )
+    0 0 / 200% 100%;
+  animation: editor-skeleton-shimmer 1.4s linear infinite;
+}
+:where(.editor-skeleton[data-following]) :where(.editor-skeleton-bar, .editor-skeleton-frame) {
+  animation: none;
+}
+:where(.editor-skeleton-bar[data-place='start']) {
+  top: 0.75rem;
+  inset-inline-start: 0.75rem;
+}
+:where(.editor-skeleton-bar[data-place='end']) {
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+}
+:where(.editor-skeleton-bar[data-place='tools']) {
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+}
+:where(.editor-skeleton-frame[data-layout='grid']) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  align-self: stretch;
+  justify-self: stretch;
+  gap: 0.75rem;
+  width: auto;
+  padding: 6.5rem 1.5rem 0;
+  overflow: hidden;
+}
+:where(.editor-skeleton-frame[data-layout='grid'] > .editor-skeleton-card:first-child) {
+  grid-column: span 2;
+}
+:where(.editor-skeleton-bone[data-shape='title']) {
+  width: 5.5rem;
+  height: 0.625rem;
+}
+:where(.editor-skeleton-bone[data-shape='icon']) {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.3125rem;
+}
+:where(.editor-skeleton-bone[data-shape='button']) {
+  width: 4.5rem;
+  height: var(--editor-size-sm-height);
+  border-radius: 0.5rem;
+}
+:where(.editor-skeleton-bone[data-shape='label']) {
+  width: 6rem;
+  height: 0.625rem;
+}
+:where(.editor-skeleton-bone[data-shape='picture']) {
+  height: 11rem;
+  border-radius: 0.5rem;
+}
+:where(.editor-skeleton-bone[data-shape='line'], .editor-skeleton-bone[data-shape='short-line']) {
+  height: 0.75rem;
+}
+:where(.editor-skeleton-bone[data-shape='short-line']) {
+  width: 60%;
+}
+@media (max-width: 40rem) {
+  :where(.editor-skeleton-bar[data-place='end'] .editor-skeleton-bone[data-shape='icon']) {
+    display: none;
+  }
+  :where(.editor-skeleton-name) {
+    max-width: 6rem;
+  }
+  :where(.editor-skeleton-bar[data-place='tools']) {
+    max-width: calc(100% - 1.5rem);
+    overflow: hidden;
+  }
+  :where(.editor-skeleton-frame[data-layout='grid']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.editor-skeleton-frame[data-layout='grid'] > .editor-skeleton-card:first-child) {
+    grid-column: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.editor-skeleton-bone) {
+    animation: none;
+  }
+}
+@keyframes editor-skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes editor-skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

@@ -1,0 +1,5 @@
+/* Global: a glyph its slot draws may be an SVG written as HTML, which no scoped rule reaches. */
+:where(.icon-tile-glyph svg) {
+  width: 1em;
+  height: 1em;
+}

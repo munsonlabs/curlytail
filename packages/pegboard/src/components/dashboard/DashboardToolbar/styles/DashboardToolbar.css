@@ -1,0 +1,40 @@
+:where(.dashboard-toolbar) {
+  --base-button-height: 1.75rem;
+  --base-button-padding-block: 0;
+  --base-button-padding-inline: 0.5rem;
+  --base-button-font-size: 0.78125rem;
+  --base-button-radius: 0.4375rem;
+  --base-button-icon-size: 0.875rem;
+  --base-button-icon-alone-size: 1.75rem;
+  --base-button-icon-alone-padding: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--dashboard-toolbar-height, 2.75rem);
+  padding-inline: var(--dashboard-toolbar-padding-inline, 0.75rem);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--editor-border);
+  scrollbar-width: none;
+}
+:where(.dashboard-toolbar-left, .dashboard-toolbar-right) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+:where(.dashboard-toolbar-right) {
+  margin-inline-start: auto;
+}
+:where(.dashboard-toolbar:not([data-variant='flush'])) {
+  padding-block: 0.25rem;
+  border-block-end: 0;
+}
+:where(.dashboard-toolbar[data-placement='panel']:not([data-variant='flush'])) {
+  padding-inline: var(--dashboard-toolbar-padding-inline, var(--dashboard-panel-padding, 1rem));
+}
+:where(.dashboard-toolbar[data-placement='stage']:not([data-variant='flush']) :is(.dashboard-toolbar-left, .dashboard-toolbar-right)) {
+  --base-tabs-list-background: transparent;
+  --base-tabs-list-padding: 0;
+  gap: 0.125rem;
+}

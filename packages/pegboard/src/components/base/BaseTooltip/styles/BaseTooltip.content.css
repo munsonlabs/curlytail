@@ -1,0 +1,47 @@
+/* Global: Reka UI places the tooltip in a wrapper of its own, which takes this template's scoped attribute instead. */
+:where(.base-tooltip) {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--base-tooltip-height, 1.5rem);
+  padding: 0.25rem var(--base-tooltip-padding-inline, 0.625rem);
+  border-radius: var(--base-tooltip-radius, var(--editor-radius-tooltip));
+  background: var(--editor-inverted);
+  color: var(--editor-text-inverted);
+  box-shadow: var(--editor-shadow-tooltip);
+  font-size: var(--base-tooltip-font-size, 0.75rem);
+  line-height: 1rem;
+  user-select: none;
+  z-index: var(--editor-z-popover);
+  transform-origin: var(--reka-tooltip-content-transform-origin);
+}
+:where(.base-tooltip[data-state='delayed-open']) {
+  animation: editor-scale-in var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-tooltip[data-state='closed']) {
+  animation: editor-scale-out var(--editor-duration-fast) var(--editor-ease-out);
+}
+:where(.base-tooltip-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Keys are for a keyboard, which a narrow screen most likely hasn't got. */
+:where(.base-tooltip-kbds) {
+  --base-kbd-background: color-mix(in oklab, var(--editor-text-inverted) 18%, transparent);
+  --base-kbd-color: currentcolor;
+  --base-kbd-ring: none;
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+@media (min-width: 64rem) {
+  :where(.base-tooltip-kbds) {
+    display: inline-flex;
+  }
+}
+:where(.base-tooltip-kbds:not(:first-child))::before {
+  content: '·';
+  margin-inline-end: 0.125rem;
+}

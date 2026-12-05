@@ -1,0 +1,23 @@
+:where(.width-handle) {
+  width: 0.375rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+  cursor: ew-resize;
+  touch-action: none;
+  transition:
+    height var(--editor-duration-slow) var(--editor-spring),
+    background var(--editor-duration-slow);
+}
+/* More to grab than it looks. */
+:where(.width-handle)::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.625rem;
+}
+:where(.width-handle:hover, .width-handle:focus-visible, .width-handle[data-held]) {
+  height: 5rem;
+  background: var(--editor-text-muted);
+  outline: none;
+}

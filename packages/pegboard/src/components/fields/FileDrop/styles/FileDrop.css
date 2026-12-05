@@ -1,0 +1,46 @@
+:where(.file-drop) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px dashed var(--editor-border-strong);
+  border-radius: var(--editor-radius-control);
+  color: var(--editor-text-muted);
+  font-size: 0.8125rem;
+  transition:
+    background-color var(--editor-duration),
+    border-color var(--editor-duration);
+}
+:where(.file-drop-icon) {
+  width: 1rem;
+  height: 1rem;
+}
+:where(.file-drop-busy) {
+  --base-spinner-color: currentcolor;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--editor-text);
+}
+:where(.file-drop-description) {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--editor-text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+:where(.file-drop-input) {
+  display: none;
+}
+:where(.file-drop[data-over]) {
+  border-color: var(--editor-primary);
+  background-color: color-mix(in oklab, var(--editor-primary) 8%, transparent);
+}
+:where(.file-drop[data-disabled]) {
+  opacity: 0.5;
+}
+:where(.file-drop[data-busy]) {
+  cursor: progress;
+}

@@ -1,0 +1,111 @@
+import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+import { isTyping } from '../utils/isTyping'
+import { pointerDrag } from '../features/drag/scripts/pointerDrag'
+import type { FitOptions, Size } from '../types/canvas'
+
+/**
+ * The view of a canvas an editor draws on, as design tools have it: zoomed by a pinch, panned with
+ * Space held, fitted to what's on it, and dotted at a spacing that suits the zoom.
+ */
+
+const MIN_ZOOM = 0.25
+const MAX_ZOOM = 3
+
+/** The dots' spacing at `scale`, doubled or halved to stay between 12px and 24px apart. */
+export function gridSpacing(scale: number): number {
+  let size = 18 * scale
+  while (size < 12) size *= 2
+  while (size > 24) size /= 2
+  return size
+}
+
+/**
+ * The biggest the content (`box`, as drawn at `scale`) can be and still show whole in `view`, with
+ * `padding` left round it (for the bars), up to `max`, in steps of 5%, never under a quarter.
+ */
+export function fitScale(box: Size, view: Size, { scale, max = 1.5, padding = { x: 160, y: 200 } }: FitOptions & { scale: number }): number {
+  const fit = Math.min((view.width - padding.x) / (box.width / scale), (view.height - padding.y) / (box.height / scale), max)
+  return Math.max(MIN_ZOOM, Math.floor(fit * 20) / 20)
+}
+
+/** The zoom a wheel (or a pinch, which browsers send as one with ⌘/Ctrl) of `deltaY` makes of `scale`, to the percent. */
+export const zoomByWheel = (scale: number, deltaY: number): number =>
+  Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(scale * Math.exp(-deltaY * 0.01) * 100) / 100))
+
+interface CanvasViewOptions extends FitOptions {
+  scale: () => number
+  zoom: (value: number) => void
+  fit: (value: number) => void
+}
+
+/**
+ * Wires a canvas (the scrolling element) and its content to the view: `scale()` is the zoom it's drawn at,
+ * `zoom(value)` is told of a pinch, `fit(value)` of the scale that fits as either resizes. Returns the dots' `grid`
+ * spacing, and whether Space is held (`space`) and a pan is under way (`panning`), for the cursor.
+ */
+export function useCanvasView(
+  canvas: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  content: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  { scale, zoom, fit, ...fitOptions }: CanvasViewOptions,
+) {
+  useResizeObserver([() => toValue(canvas), () => toValue(content)], () => {
+    const view = toValue(canvas)
+    const box = toValue(content)?.getBoundingClientRect()
+    if (!view || !box?.width || !box.height) return
+    fit(fitScale(box, { width: view.clientWidth, height: view.clientHeight }, { scale: scale(), ...fitOptions }))
+  })
+
+  useEventListener(
+    canvas,
+    'wheel',
+    (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return
+      event.preventDefault()
+      zoom(zoomByWheel(scale(), event.deltaY))
+    },
+    { passive: false },
+  )
+
+  const space = ref(false)
+  const panning = ref(false)
+  useEventListener(window, 'keydown', (event) => {
+    if (event.code !== 'Space' || isTyping(event)) return
+    event.preventDefault()
+    space.value = true
+  })
+  useEventListener(window, 'keyup', (event) => {
+    if (event.code === 'Space') space.value = false
+  })
+  useEventListener(
+    canvas,
+    'pointerdown',
+    (event: PointerEvent) => {
+      if (!space.value) return
+      event.preventDefault()
+      event.stopPropagation()
+      const element = toValue(canvas)
+      if (!element) return
+      const { scrollLeft: left, scrollTop: top } = element
+      panning.value = true
+      pointerDrag(event, {
+        move: (_: PointerEvent, { dx, dy }: { dx: number; dy: number }) => {
+          element.scrollLeft = left - dx
+          element.scrollTop = top - dy
+        },
+        end: () => {
+          panning.value = false
+          const swallow = (e: Event) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+          window.addEventListener('click', swallow, { capture: true, once: true })
+          setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
+        },
+      })
+    },
+    { capture: true },
+  )
+
+  return { grid: computed(() => gridSpacing(scale())), space, panning }
+}

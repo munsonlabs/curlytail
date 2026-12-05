@@ -1,0 +1,43 @@
+/* Global: these classes go on the drawer's parts, drawn in its template, where this one's scoped styles don't reach. */
+/* A sheet is never taller than most of the screen, its body scrolling, its footer's buttons side by side at the end. */
+:where(.editor-sheet) {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: 85dvh;
+}
+/* The drawer slides a sheet in only when it settles at one height: one that expands slides in from below by itself.
+   On `translate`, as the drawer moves it by `transform`, so the two add up. */
+:where(.editor-sheet[data-expands][data-state='open']) {
+  animation: editor-sheet-in 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes editor-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+/* Dragging it by its handle or head selects nothing: the drawer won't move while any text is selected. */
+:where(.editor-sheet-handle),
+:where(.editor-sheet-header) {
+  user-select: none;
+}
+/* Only the body scrolls, so the head and the footer's buttons stay where they are. */
+:where(.editor-sheet-container) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+:where(.editor-sheet-body) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+:where(.editor-sheet-footer) {
+  display: flex;
+  justify-content: flex-end;
+}

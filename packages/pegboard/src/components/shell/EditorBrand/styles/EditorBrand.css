@@ -1,0 +1,41 @@
+:where(.editor-brand) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--editor-brand-gap, 0.625rem);
+  height: var(--editor-brand-mark-size, 1.75rem);
+  border-radius: var(--editor-brand-mark-radius, 0.4375rem);
+  color: var(--editor-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+:where(.editor-brand-mark) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--editor-brand-mark-size, 1.75rem);
+  height: var(--editor-brand-mark-size, 1.75rem);
+  border-radius: var(--editor-brand-mark-radius, 0.4375rem);
+  background: var(--editor-brand-mark-background, var(--editor-inverted));
+  color: var(--editor-brand-mark-color, var(--editor-text-inverted));
+}
+:where(.editor-brand-mark) :deep(:is(svg, img, .base-icon)) {
+  width: var(--editor-brand-glyph-size, 1rem);
+  height: var(--editor-brand-glyph-size, 1rem);
+}
+:where(.editor-brand-name) {
+  padding-inline-end: 0.375rem;
+  font-size: var(--editor-brand-font-size, 0.78125rem);
+  font-weight: 600;
+}
+
+:where(a.editor-brand) {
+  transition: background-color var(--editor-duration) var(--editor-ease);
+}
+:where(a.editor-brand:hover) {
+  background: var(--editor-field);
+}
+:where(a.editor-brand:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 2px;
+}

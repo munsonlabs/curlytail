@@ -1,0 +1,4 @@
+/* Global: the dialog it opens is portalled, out of this component's scope. */
+:where(.shortcuts-sheet-content) {
+  --base-modal-width: var(--shortcuts-sheet-width, 48rem);
+}

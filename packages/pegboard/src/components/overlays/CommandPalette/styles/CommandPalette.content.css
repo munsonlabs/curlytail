@@ -1,0 +1,4 @@
+/* Global: the dialog it opens is portalled, out of this component's scope. */
+:where(.command-palette-content) {
+  --base-modal-width: var(--command-palette-width, 36rem);
+}

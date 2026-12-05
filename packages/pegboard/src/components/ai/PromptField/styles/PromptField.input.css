@@ -1,0 +1,18 @@
+/* Global: the classes it gives its field's own element through the field's `ui`, which this component's scope doesn't reach. */
+:where(.prompt-field-input-base, .prompt-field-textarea-base) {
+  padding: 0;
+  font-size: var(--prompt-field-font-size, var(--prompt-field-font-size-step));
+  line-height: var(--prompt-field-line-height);
+}
+:where(.prompt-field-textarea-base) {
+  field-sizing: content;
+  resize: none;
+}
+:where(.prompt-field[data-variant='card'] .prompt-field-textarea-base) {
+  min-height: 3lh;
+  max-height: 15rem;
+}
+:where(.prompt-field[data-variant='inline'] .prompt-field-textarea-base) {
+  min-height: 2lh;
+  max-height: 12rem;
+}

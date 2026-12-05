@@ -1,0 +1,14 @@
+:where(.editor-toolbar-separator) {
+  flex: none;
+  width: 1px;
+  height: 1.125rem;
+  margin-inline: 0.25rem;
+  background: var(--editor-border-strong);
+}
+/* Reka UI gives a separator its toolbar's orientation: a row's says `horizontal` and is drawn upright, a column's lies flat. */
+:where(.editor-toolbar-separator[data-orientation='vertical']) {
+  width: 1.125rem;
+  height: 1px;
+  margin-inline: 0;
+  margin-block: 0.25rem;
+}

@@ -1,0 +1,63 @@
+:where(.editor-section) {
+  padding-block: var(--editor-section-padding-block, 0.625rem);
+  padding-inline: var(--editor-section-padding-inline, 0.75rem);
+  border-block-end: 1px solid var(--editor-border);
+}
+:where(.editor-section:last-child) {
+  border-block-end-width: 0;
+}
+:where(.editor-section-head) {
+  display: flex;
+  height: 1.25rem;
+  align-items: center;
+  gap: 0.25rem;
+}
+:where(.editor-section-toggle) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: start;
+}
+:where(.editor-section-dot) {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--editor-warning);
+}
+:where(.editor-section-chevron) {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--editor-text-dimmed);
+  transition: opacity var(--editor-duration) var(--editor-ease-in-out);
+}
+:where(.editor-section-body) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-block-start: 0.375rem;
+}
+/* Open, its chevron shows only while the head is hovered or focused. */
+:where(.editor-section[data-open] .editor-section-chevron) {
+  opacity: 0;
+}
+:where(.editor-section[data-open] .editor-section-toggle:focus-visible .editor-section-chevron) {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :where(.editor-section[data-open] .editor-section-toggle:hover .editor-section-chevron) {
+    opacity: 1;
+  }
+}
+:where(.editor-section[data-flush]) {
+  padding-block: 0.375rem 0.5rem;
+  padding-inline: 0;
+}
+:where(.editor-section[data-flush] .editor-section-head) {
+  padding-inline: 0.5rem;
+}
+:where(.editor-section[data-flush] .editor-section-body) {
+  gap: 0.0625rem;
+  margin-block-start: 0.25rem;
+}

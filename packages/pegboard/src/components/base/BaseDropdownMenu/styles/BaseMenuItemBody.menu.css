@@ -1,0 +1,49 @@
+/* Global: an item's body is a piece with no one root, which a scoped sheet's attribute doesn't reach. */
+:where(.base-menu-icon) {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+:where(.base-menu-leading-icon) {
+  align-self: center;
+  width: var(--base-menu-leading-icon-size, 0.875rem);
+  height: var(--base-menu-leading-icon-size, 0.875rem);
+  color: var(--base-menu-leading-icon-color, var(--editor-text-muted));
+}
+:where(.base-menu-leading-avatar) {
+  flex: none;
+}
+:where(.base-menu-item-wrapper) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+:where(.base-menu-item-label),
+:where(.base-menu-item-description) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.base-menu-item-description) {
+  color: var(--editor-text-muted);
+}
+:where(.base-menu-item-trailing) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+}
+/* Keys are for a keyboard, which a narrow screen most likely hasn't got. */
+:where(.base-menu-kbds) {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+@media (min-width: 64rem) {
+  :where(.base-menu-kbds) {
+    display: inline-flex;
+  }
+}

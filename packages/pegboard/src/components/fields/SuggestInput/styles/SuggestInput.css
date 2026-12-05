@@ -1,0 +1,45 @@
+:where(.suggest-input-list) {
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+:where(.suggest-input-item) {
+  display: flex;
+  height: 1.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--editor-dense-radius);
+  color: var(--editor-text);
+  font-family: var(--editor-font-mono);
+  font-size: var(--editor-dense-font-size);
+  white-space: nowrap;
+  cursor: default;
+}
+:where(.suggest-input-item-swatch) {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px var(--editor-border);
+}
+:where(.suggest-input-item-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.suggest-input-item-check) {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--editor-primary);
+}
+:where(.suggest-input-item[data-highlighted]) {
+  background: var(--editor-field);
+}
+@media (hover: hover) {
+  :where(.suggest-input-item:hover) {
+    background: var(--editor-field);
+  }
+}

@@ -1,0 +1,133 @@
+:where(.base-empty) {
+  --base-empty-screen-padding: 1rem;
+  --base-empty-step-avatar-size: 2.5rem;
+  --base-empty-step-icon-size: 1.25rem;
+  --base-empty-step-title-font-size: 1rem;
+  --base-empty-step-title-line-height: 1.5rem;
+  --base-empty-step-description-font-size: 0.875rem;
+  --base-empty-step-description-line-height: 1.25rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--base-empty-gap, 1rem);
+  min-width: 0;
+  padding: var(--base-empty-padding, var(--base-empty-screen-padding));
+  border-radius: var(--base-empty-radius, var(--editor-radius-card));
+}
+@media (min-width: 40rem) {
+  :where(.base-empty) {
+    --base-empty-screen-padding: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  :where(.base-empty) {
+    --base-empty-screen-padding: 2rem;
+  }
+}
+:where(.base-empty-header),
+:where(.base-empty-footer) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 24rem;
+  text-align: center;
+}
+:where(.base-empty-avatar) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--base-empty-avatar-size, var(--base-empty-step-avatar-size));
+  height: var(--base-empty-avatar-size, var(--base-empty-step-avatar-size));
+  margin-bottom: 0.5rem;
+  border-radius: 9999px;
+  background: var(--editor-field);
+  color: var(--editor-text-muted);
+}
+:where(.base-empty-icon) {
+  width: var(--base-empty-icon-size, var(--base-empty-step-icon-size));
+  height: var(--base-empty-icon-size, var(--base-empty-step-icon-size));
+}
+:where(.base-empty-title) {
+  color: var(--editor-text);
+  font-size: var(--base-empty-step-title-font-size);
+  font-weight: 500;
+  line-height: var(--base-empty-step-title-line-height);
+  text-wrap: pretty;
+}
+:where(.base-empty-description) {
+  color: var(--editor-text-muted);
+  font-size: var(--base-empty-step-description-font-size);
+  line-height: var(--base-empty-step-description-line-height);
+  text-align: center;
+  text-wrap: balance;
+}
+:where(.base-empty-body) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 24rem;
+}
+:where(.base-empty-actions) {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+:where(.base-empty[data-size='xs']) {
+  --base-empty-step-avatar-size: 2rem;
+  --base-empty-step-icon-size: 1rem;
+  --base-empty-step-title-font-size: 0.875rem;
+  --base-empty-step-title-line-height: 1.25rem;
+  --base-empty-step-description-font-size: 0.75rem;
+  --base-empty-step-description-line-height: 1rem;
+}
+:where(.base-empty[data-size='sm']) {
+  --base-empty-step-avatar-size: 2.25rem;
+  --base-empty-step-icon-size: 1.125rem;
+  --base-empty-step-title-font-size: 0.875rem;
+  --base-empty-step-title-line-height: 1.25rem;
+  --base-empty-step-description-font-size: 0.75rem;
+  --base-empty-step-description-line-height: 1rem;
+}
+:where(.base-empty[data-size='lg']) {
+  --base-empty-step-avatar-size: 2.75rem;
+  --base-empty-step-icon-size: 1.375rem;
+}
+:where(.base-empty[data-size='xl']) {
+  --base-empty-step-avatar-size: 3rem;
+  --base-empty-step-icon-size: 1.5rem;
+  --base-empty-step-title-font-size: 1.125rem;
+  --base-empty-step-title-line-height: 1.75rem;
+  --base-empty-step-description-font-size: 1rem;
+  --base-empty-step-description-line-height: 1.5rem;
+}
+
+:where(.base-empty[data-variant='solid']) {
+  background: var(--editor-inverted);
+}
+:where(.base-empty[data-variant='outline']) {
+  background: var(--editor-surface);
+  box-shadow: 0 0 0 1px var(--editor-border);
+}
+:where(.base-empty:is([data-variant='soft'], [data-variant='subtle'])) {
+  background: color-mix(in oklab, var(--editor-field) 50%, transparent);
+}
+:where(.base-empty[data-variant='subtle']) {
+  box-shadow: 0 0 0 1px var(--editor-border);
+}
+:where(.base-empty[data-variant='solid'] .base-empty-title) {
+  color: var(--editor-text-inverted);
+}
+:where(.base-empty[data-variant='solid'] .base-empty-description) {
+  color: var(--editor-text-dimmed);
+}
+:where(.base-empty:is([data-variant='soft'], [data-variant='subtle']) .base-empty-description) {
+  color: var(--editor-text);
+}

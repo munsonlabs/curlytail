@@ -1,0 +1,74 @@
+:where(.base-split-pane) {
+  min-width: 0;
+  min-height: 0;
+}
+:where(.base-split-handle) {
+  --base-split-panes-line: var(--base-split-panes-line-color, var(--editor-border));
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1px;
+  outline: none;
+}
+:where(.base-split-handle[data-orientation='vertical']) {
+  width: auto;
+  height: 1px;
+}
+:where(.base-split-handle)::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--base-split-panes-line);
+  transition: background-color var(--editor-duration);
+}
+:where(.base-split-handle[data-orientation='vertical'])::before {
+  inset-block: auto;
+  inset-inline: 0;
+  top: calc(50% - 0.5px);
+  left: 0;
+  width: auto;
+  height: 1px;
+}
+:where(.base-split-handle)::after {
+  content: '';
+  position: relative;
+  flex: none;
+  width: 0.25rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--editor-text-dimmed);
+  opacity: 0;
+  transition: opacity var(--editor-duration);
+}
+:where(.base-split-handle[data-orientation='vertical'])::after {
+  width: 1.5rem;
+  height: 0.25rem;
+}
+:where(.base-split-handle:is([data-state='hover'], [data-state='drag'], :focus-visible)) {
+  --base-split-panes-line: var(--base-split-panes-line-active-color, var(--editor-border-strong));
+}
+:where(.base-split-handle:is([data-state='hover'], [data-state='drag'], :focus-visible))::after {
+  opacity: 1;
+}
+:where(.base-split-handle:focus-visible)::after {
+  outline: 3px solid color-mix(in oklab, var(--editor-inverted) 25%, transparent);
+}
+:where(.base-split-handle[data-disabled])::after {
+  display: none;
+}
+@media (pointer: coarse) {
+  :where(.base-split-handle) {
+    width: 1rem;
+  }
+  :where(.base-split-handle[data-orientation='vertical']) {
+    width: auto;
+    height: 1rem;
+  }
+  :where(.base-split-handle)::after {
+    opacity: 1;
+  }
+}

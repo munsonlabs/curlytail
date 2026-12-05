@@ -1,0 +1,28 @@
+:where(.dashboard-group) {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: var(--dashboard-group-height, 100%);
+  min-height: 0;
+  overflow: hidden;
+  background: var(--editor-surface);
+  color: var(--editor-text);
+}
+:where(.dashboard-group:is([data-variant='floating'], [data-variant='inset'])) {
+  --dashboard-group-step-gap: var(--dashboard-group-gap, 0.75rem);
+  gap: var(--dashboard-group-step-gap);
+  padding: var(--dashboard-group-step-gap);
+  background: var(--editor-stage);
+}
+:where(.dashboard-group[data-narrow]:is([data-variant='floating'], [data-variant='inset'])) {
+  --dashboard-group-step-gap: var(--dashboard-group-gap, 0.5rem);
+}
+:where(.dashboard-group[data-tabs]) {
+  --dashboard-group-tabs-room: 4.5rem;
+}
+:where(.dashboard-group[data-top-bar]) {
+  padding-block-start: calc(var(--dashboard-group-step-gap, 0rem) * 2 + var(--dashboard-navbar-pill-height, 2.25rem));
+}
+:where(.dashboard-group[data-top-bar]:not([data-variant='floating'])) {
+  padding-block-start: calc(var(--dashboard-group-step-gap, 0rem) + var(--dashboard-navbar-height, 3rem));
+}

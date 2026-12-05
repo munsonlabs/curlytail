@@ -1,0 +1,39 @@
+:where(.description-list) {
+  display: grid;
+  margin: 0;
+  font-size: var(--editor-size-sm-font-size);
+  line-height: var(--editor-size-sm-line-height);
+}
+:where(.description-list-item) {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--editor-border);
+}
+:where(.description-list-item:last-child) {
+  border-block-end: 0;
+}
+:where(.description-list-label) {
+  color: var(--editor-text-muted);
+}
+:where(.description-list-value) {
+  min-width: 0;
+  margin: 0;
+  color: var(--editor-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+:where(.description-list[data-orientation='horizontal'] .description-list-item) {
+  grid-template-columns: minmax(6rem, var(--description-list-label-width, 33%)) 1fr;
+  align-items: baseline;
+  gap: 1rem;
+}
+:where(.description-list[data-orientation='vertical']) {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--description-list-min, 9rem), 100%), 1fr));
+  gap: 1rem;
+}
+:where(.description-list[data-orientation='vertical'] .description-list-item) {
+  padding-block: 0;
+  border: 0;
+}
