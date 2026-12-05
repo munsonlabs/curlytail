@@ -6,20 +6,20 @@ teaches and tests it.
 ## Once
 
 ```sh
-# from inside tanukit/
-git worktree add ../tanukit-tutorial tutorial
-cd ../tanukit-tutorial && npm install
+# from inside curlytail/
+git worktree add ../curlytail-tutorial tutorial
+cd ../curlytail-tutorial && npm install
 npm run dev            # the tutorial site, http://localhost:5300
 ```
 
-The tutorial's `workspace` folder is a link to this repo (`../tanukit`), so its tests check your real code.
+The tutorial's `workspace` folder is a link to this repo (`../curlytail`), so its tests check your real code.
 
 ## Each chapter
 
 1. Drag the chapter's ticket to **In progress** on the board.
-2. In `tanukit/`, make a branch named for the ticket: `git checkout -b 11-widget-json`.
-3. Read the chapter on the site. Write its code in `tanukit/`, in the folders and files the chapter names.
-4. In `tanukit-tutorial/`, run `npm run check N` until it's green. It runs every earlier chapter's tests too.
+2. In `curlytail/`, make a branch named for the ticket: `git checkout -b 11-widget-json`.
+3. Read the chapter on the site. Write its code in `curlytail/`, in the folders and files the chapter names.
+4. In `curlytail-tutorial/`, run `npm run check N` until it's green. It runs every earlier chapter's tests too.
 5. Open the ticket's **Reference** links and compare them with yours.
 6. Run `gh pr create`, answer the ticket's "Understand it" questions in the PR, then merge.
 7. Repeat for the chapter's other ticket, if it has one.

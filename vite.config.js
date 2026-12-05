@@ -9,11 +9,11 @@ const newest = readdirSync(here('./solutions')).filter((name) => /^m\d+$/.test(n
 
 /**
  * The tutorial site. It shows the solutions' files as text and runs them as its live previews, and, when Curlytail's
- * repo is beside this one (`../curlytail`), shows its real files too.
+ * repo is beside this one (`../curlytail-prototype`), shows its real files too.
  */
 export default defineConfig({
   plugins: [vue()],
   // A solution that imports Curlytail by name (the studio imports @tanukit/core) gets the newest milestone's.
   resolve: { alias: [{ find: '@solutions', replacement: here('./solutions') }, ...tanukitAliases(`solutions/${newest}`)] },
-  server: { fs: { allow: [here('.'), here('../curlytail')] } },
+  server: { fs: { allow: [here('.'), here('../curlytail-prototype')] } },
 })

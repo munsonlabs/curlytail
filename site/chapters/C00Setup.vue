@@ -86,7 +86,7 @@ const files = [
 
   <Step :n="1" title="Know your way around">
     <p>This tutorial’s repo has four parts. Everything you write goes in <code>workspace</code>:</p>
-    <CodeBlock :code="tutorial" lang="sh" file="tanukit-tutorial" :numbers="false" />
+    <CodeBlock :code="tutorial" lang="sh" file="curlytail-tutorial" :numbers="false" />
   </Step>
 
   <Step :n="2" title="See where your repo is going">

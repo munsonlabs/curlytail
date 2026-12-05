@@ -12,7 +12,7 @@ Widgets as JSON, drawn by an app's own components, with a live preview beside ev
 part is done.
 
 ```sh
-# beside your tanukit repo: git worktree add ../tanukit-tutorial tutorial (from inside tanukit)
+# beside your curlytail repo: git worktree add ../curlytail-tutorial tutorial (from inside curlytail)
 npm install
 npm run dev          # the tutorial, at http://localhost:5300
 npm run check 1      # milestone 1's tests (and every earlier one's) against your code
@@ -25,7 +25,7 @@ npm run app feed     # from milestone 10: the stories feed your Tanukit draws, a
 
 | Folder           | What it is                                                                                   |
 | ---------------- | -------------------------------------------------------------------------------------------- |
-| `workspace/`     | A link to **your** Tanukit, the `tanukit` repo's `main` beside this folder (`../tanukit`). |
+| `workspace/`     | A link to **your** Tanukit, the `curlytail` repo's `main` beside this folder (`../curlytail`). |
 | `tests/`         | Each milestone's finish line, `mNN.spec.js`, run by `npm run check N`.                         |
 | `solutions/`     | A reference solution for each milestone, `mNN/`. The site runs them as its live previews.    |
 | `site/`          | The tutorial site: Vue and Vite, written from scratch. Chapters are in `site/chapters/`.     |
@@ -36,7 +36,7 @@ npm run app feed     # from milestone 10: the stories feed your Tanukit draws, a
 1. Read a chapter: the problem, then the answer built in small steps, with a live version to poke.
 2. Build it in `workspace/`, in the same packages, folders and files as Curlytail, with the same names and JSON.
 3. `npm run check N` until it's green. Earlier milestones' tests run too, so nothing you built breaks.
-4. Compare with Curlytail's real file. With the Curlytail repo beside this one (`../curlytail`), the site shows it
+4. Compare with Curlytail's real file. With the Curlytail repo beside this one (`../curlytail-prototype`), the site shows it
    inline; otherwise it links to GitHub.
 
 ## Running the apps
