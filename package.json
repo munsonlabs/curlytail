@@ -31,6 +31,7 @@
   },
   "overrides": {
     "@munsonlabs/shipkit": "$@munsonlabs/shipkit",
+    "cross-spawn": "7.1.2",
     "playwright": "1.62.1",
     "vite": "npm:@voidzero-dev/vite-plus-core@0.3.2",
     "vitest": "4.1.11",
