@@ -1,0 +1,26 @@
+name: Setup
+description: Install the toolchain and the repo's dependencies, as every job needs them, and the browsers a job asks for.
+
+inputs:
+  playwright:
+    description: Playwright browser(s) to download for the browser tests (e.g. `chromium`, `webkit`), or `false`.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: voidzero-dev/setup-vp@v1.19.0
+      with:
+        node-version-file: .node-version
+        cache: true
+
+    # setup-vp caches npm downloads, not vp's task cache; without this every job rebuilds every package.
+    - uses: actions/cache@v6
+      with:
+        path: node_modules/.vite/task-cache
+        key: vp-task-${{ runner.os }}-${{ github.sha }}
+        restore-keys: vp-task-${{ runner.os }}-
+
+    - if: inputs.playwright != 'false'
+      run: vp exec playwright install --with-deps ${{ inputs.playwright }}
+      shell: bash

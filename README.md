@@ -59,10 +59,18 @@ with its entries, each built to `dist/` as `.mjs` with Vue left out. Its tests r
 through the `curlytail-source` entries in their `exports` (`packages/vite.source.js`), so nothing is built first.
 `test/**/*.spec.js` run in happy-dom, and `test/browser/*.spec.js` in real Chromium and WebKit.
 
-CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request, a newer push cancelling the run
-before it: `npm run check` (format, lint, types), `npm test` (every package's tests, the browser specs in Chromium and
-WebKit), and `npm run build` with pegboard's size against its budget. Pegboard's screenshots aren't among them: their
-baselines are drawn on one machine, and are checked there, by `npm run test:shots`.
+CI (`.github/workflows/ci.yml`) runs on every push and pull request, a newer push cancelling the run before it, and
+`npx vp run verify` runs the same steps locally, each cached on what it reads:
+
+- `vp check`: format, lint and types.
+- Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
+- `npm run build`, with core's and pegboard's sizes against their budgets; every package's `dist` kept as one artifact.
+- `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
+  `docs/modules.md`), `npm run typecheck`, and `node buildtools/check-audit.mjs` (no high or critical advisory but those
+  written down in it).
+
+Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and are checked there, by
+`npm run test:shots`.
 
 ## Releasing
 
