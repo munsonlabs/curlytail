@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createKit } from '@curlytail/core'
 import { clone, parentOf, pathTo } from '@curlytail/core/editing'
-import { createStudio, CurlytailStudio } from '@curlytail/studio'
+import { createStudio, CurlytailStudio } from '@curlytail/editor'
 
 const open = vi.fn()
 const kit = createKit({

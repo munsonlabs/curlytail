@@ -1,9 +1,9 @@
 <script setup>
 import { shallowRef } from 'vue'
-import { CurlytailStudio } from '@curlytail/studio'
+import { CurlytailStudio } from '@curlytail/editor'
 import { samples, storiesKit, widgets as published } from 'stories-kit'
 
-// Kept here, as an app keeps its widgets: the studio hands back a new list with each edit.
+// Kept here, as an app keeps its widgets: the editor hands back a new list with each edit.
 const widgets = shallowRef(published)
 </script>
 

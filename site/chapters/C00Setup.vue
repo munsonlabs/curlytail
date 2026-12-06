@@ -25,7 +25,7 @@ const grows = `workspace/                       the prototype's repo, lighter
         theme/                   tokens and themes
         library/                 publishing and loading a library
         formats/                 versions
-    studio/                      @curlytail/studio: the editor (chapter 12)
+    editor/                      @curlytail/editor: the editor (chapter 12)
   apps/
     studio/                      the studio you run (chapter 12)
   examples/

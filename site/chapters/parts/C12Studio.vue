@@ -1,6 +1,6 @@
 <script setup>
 import { ref, shallowRef } from 'vue'
-import { CurlytailStudio } from '@solutions/m12/packages/studio/src/index.js'
+import { CurlytailStudio } from '@solutions/m12/packages/editor/src/index.js'
 import { studioKit, studioSamples, studioWidgets } from '../../demo/c12Studio.js'
 
 /**

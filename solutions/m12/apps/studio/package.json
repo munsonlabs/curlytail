@@ -6,7 +6,7 @@
   "description": "The studio, with the stories kit: its widgets to edit, its sample stories to draw them with.",
   "dependencies": {
     "@curlytail/core": "*",
-    "@curlytail/studio": "*",
+    "@curlytail/editor": "*",
     "stories-kit": "*"
   }
 }

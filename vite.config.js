@@ -13,7 +13,7 @@ const newest = readdirSync(here('./solutions')).filter((name) => /^m\d+$/.test(n
  */
 export default defineConfig({
   plugins: [vue()],
-  // A solution that imports Curlytail by name (the studio imports @curlytail/core) gets the newest milestone's.
+  // A solution that imports Curlytail by name (the editor imports @curlytail/core) gets the newest milestone's.
   resolve: { alias: [{ find: '@solutions', replacement: here('./solutions') }, ...curlytailAliases(`solutions/${newest}`)] },
   server: { fs: { allow: [here('.'), here('../curlytail-prototype')] } },
 })

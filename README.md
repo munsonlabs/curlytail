@@ -44,8 +44,9 @@ npm run app feed     # from milestone 10: the stories feed your Curlytail draws,
 
 From milestone 10 your Curlytail draws real apps, laid out as the prototype lays them out: the stories example's kit
 (`examples/stories/packages/kit`, the package `stories-kit`) and its feed (`examples/stories/apps/feed`), then, from
-milestone 12, the studio (`apps/studio`). Each runs with Vite on http://localhost:5310, its imports of
-`@curlytail/core`, `@curlytail/studio` and `stories-kit` pointing into the tree it's run from:
+milestone 12, the studio (`apps/studio`), which mounts the editor (`packages/editor`). Each runs with Vite on
+http://localhost:5310, its imports of `@curlytail/core`, `@curlytail/editor` and `stories-kit` pointing into the tree it's
+run from:
 
 ```sh
 npm run app feed                      # your feed, in workspace/
@@ -70,6 +71,6 @@ chapter's code and its solution must agree: when you change one, change the othe
 
 1. Write its solution, `solutions/mNN/`: the previous milestone's files, plus what this chapter adds.
 2. Write its finish line, `tests/mNN.spec.js`, importing Curlytail only by its package names (`@curlytail/core`,
-   `@curlytail/core/editing`, `@curlytail/studio`), and `npm run test:solutions`.
+   `@curlytail/core/editing`, `@curlytail/editor`), and `npm run test:solutions`.
 3. Write its page, `site/chapters/CNNName.vue`, from the parts in `site/components/` (Step, CodeBlock, Callout, TryIt,
    YourTurn, FinishLine, SolutionPeek, CompareReal, CheckYourself), and give it its `page` in `site/chapters/index.js`.
