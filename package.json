@@ -17,7 +17,7 @@
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp run -r check",
-    "checks": "node buildtools/check-packages.mjs",
+    "checks": "node buildtools/check-packages.mjs && node buildtools/check-agnostic.mjs",
     "typecheck": "tsc -p buildtools/typecheck.json",
     "prepare": "vp config"
   },
