@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": ["node"],
+    "customConditions": ["curlytail-source", "source"]
+  },
+  "include": [
+    "../packages/*/src/**/*.js",
+    "../packages/*/bin/*.js",
+    "../packages/modules/*/src/**/*.js",
+    "../apps/*/src/**/*.js",
+    "./*.mjs",
+    "./vue-files.d.ts"
+  ],
+  "exclude": ["../**/node_modules", "../**/dist"]
+}

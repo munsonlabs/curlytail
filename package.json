@@ -17,7 +17,9 @@
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp run -r check",
-    "checks": "vp run -r checks"
+    "checks": "vp run -r checks",
+    "typecheck": "tsc -p buildtools/typecheck.json",
+    "prepare": "vp config"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@dbd4b5c",
