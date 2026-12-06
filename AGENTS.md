@@ -18,6 +18,21 @@ Curlytail follows its layout, names and conventions (`@curlytail/core`), but for
   build ahead of it.
 - **Before merging,** the ticket's "Understand it" questions are answered in the pull request, in the builder's words.
 
+## Where things are
+
+| Folder                  | What it is                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)          |
+| `packages/modules/`     | Each feature a studio can leave out, a package each                                  |
+| `packages/third-party/` | Packages that know nothing of Curlytail: pegboard, jsonpad, ghostwriter, sitereader  |
+| `apps/`                 | What's deployed                                                                      |
+| `examples/`             | Apps to read and test against                                                        |
+| `buildtools/`           | The repo's checks (`check-*.mjs`, sharing `script.mjs`) and the type check's project |
+| `docs/`                 | The docs site; `docs/modules.md` is the map `check-modules` writes                   |
+
+Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
+README starts with its purpose in a line and has a table of its entries.
+
 ## Layers
 
 Imports only point down:
@@ -26,6 +41,19 @@ Imports only point down:
 - **A host** (`server`, `studio`) runs the modules it's given and names none.
 - **A module** imports the foundation, never another module; it reaches another through a service.
 - **Third-party** (`packages/third-party/`) knows nothing of Curlytail.
+
+## Running and checking
+
+```bash
+npm install && npx vp config  # the workspaces, and the hook that runs vp check --fix on what's staged
+npx vp test                   # in a package: test/**/*.spec.js in happy-dom, test/browser/ in Chromium and WebKit
+npx vp check                  # format, lint and types, the whole repo
+npm run typecheck             # every package's JavaScript against its JSDoc
+npm run checks                # what packages ship, that they name no app, how they link up
+npx vp run verify             # everything CI runs, each step cached on what it reads
+```
+
+A package's tests read every other package from source (`packages/vite.source.js`), so nothing is built first.
 
 ## Rules
 
@@ -42,4 +70,8 @@ Imports only point down:
 - Names say what they hold. Comments only where code can't say it (a reason, a constraint).
 - Plain JavaScript with JSDoc types, but for pegboard, which is TypeScript (its README). A programmer's mistake throws
   a sentence (`[curlytail] …`); anything a user or a file can get wrong is returned as problems, never thrown.
-- Tests check behaviour through a package's entry, written as sentences.
+- Tests check behaviour through a package's entry, written as sentences. What needs a real browser is a spec in the
+  package's `test/browser/`, mounted with `vitest-browser-vue`.
+- A package's entry exports what something outside it imports, and nothing more.
+- Styles are a component's own `<style scoped>`, on classes named for its parts (`library-card-foot`), not utility
+  classes in the template.
