@@ -4,5 +4,27 @@
   "private": true,
   "description": "Curlytail without a screen: the server's client, checking a kit, the curlytail command.",
   "license": "MIT",
-  "type": "module"
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.js",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@curlytail/core": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*"
+  }
 }
