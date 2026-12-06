@@ -13,9 +13,11 @@
   ],
   "type": "module",
   "scripts": {
+    "dev": "vp run -r dev",
     "build": "vp run -r build",
     "test": "vp run -r test",
-    "check": "vp run -r check"
+    "check": "vp run -r check",
+    "checks": "vp run -r checks"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@dbd4b5c",
