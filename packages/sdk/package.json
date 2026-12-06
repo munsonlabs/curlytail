@@ -1,0 +1,8 @@
+{
+  "name": "@curlytail/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Curlytail without a screen: the server's client, checking a kit, the curlytail command.",
+  "license": "MIT",
+  "type": "module"
+}

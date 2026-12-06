@@ -1,0 +1,15 @@
+{
+  "name": "@curlytail/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Widgets as data: JSON trees of blocks bound to your composables, drawn by <Widget>.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./editing": "./src/editing.js"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}
