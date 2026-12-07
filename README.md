@@ -47,7 +47,7 @@ npm install                                     # Node is the version in .node-v
 npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
-npm run dev:stories                             # the studio (5197), and the stories app beside its feed (5199)
+npm run dev                                     # every package's dev task: pegboard's playground, the rest rebuilt as you save
 npx vp run verify                               # every check CI runs, and every package's build
 ```
 
