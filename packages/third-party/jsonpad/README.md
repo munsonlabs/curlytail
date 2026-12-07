@@ -59,8 +59,6 @@ const { text, parseError, apply, edit, undo, redo } = useEditableDocument<Widget
 })
 ```
 
-`locateInJson(text, id)` (in `src/editor/`, beside the component) is where `"id": …` is in the text, as `JSON.stringify(value, null, 2)` writes it: `{ start, end, line }`.
-
 It fills its parent (`flex: 1`). Its colours are [Nuxt UI](https://ui.nuxt.com)'s CSS variables (`--ui-primary`, `--ui-text`…), so it follows the app's theme and light or dark mode, with fallbacks for a page without them.
 
 ## TypeScript
@@ -76,7 +74,7 @@ import type { EditableDocument, History, JsonEditorExposed, JsonEditorProps, Jso
   `JsonIssue` and `JsonIssueSeverity`.
 - The composables': `UseEditableDocumentOptions`, `EditableDocument`, `ApplyOptions`, `UseHistoryOptions`,
   `History`, `RecordOptions`; each takes the document's type (`useEditableDocument<Widget>(…)`), `JsonDocument`
-  (`unknown`) when it isn't given. `JsonLocation` is what `locateInJson` gives back.
+  (`unknown`) when it isn't given.
 
 They're all in `src/types.ts`. In `src/`, everything, types too, is imported by a relative path, since an app may read
 jsonpad's source (its `source` export condition). `npm run check` checks the types too: `vp check` the scripts,
