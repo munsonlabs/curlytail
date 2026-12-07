@@ -14,10 +14,12 @@
   ],
   "type": "module",
   "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "source": "./src/index.js",
-      "import": "./dist/index.mjs"
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
     }
   },
   "publishConfig": {
@@ -29,7 +31,7 @@
     "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check"
+    "check": "vp check && vue-tsc --noEmit"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.1",
