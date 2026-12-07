@@ -5,5 +5,9 @@ const basePack = Array.isArray(base.pack) ? {} : (base.pack ?? {})
 
 export default {
   ...base,
-  pack: { ...basePack, dts: false, entry: { index: 'src/index.js' }, deps: { neverBundle: ['vue', /^@codemirror\//, /^@lezer\//] } },
+  pack: {
+    ...basePack,
+    entry: { index: 'src/index.ts' },
+    deps: { ...basePack.deps, neverBundle: ['vue', /^@codemirror\//, /^@lezer\//] },
+  },
 }

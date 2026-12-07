@@ -1,10 +1,15 @@
 import { nextTick, shallowRef } from 'vue'
 import { describe, expect, it } from 'vite-plus/test'
-import { useEditableDocument } from '../src/useEditableDocument.js'
+import { useEditableDocument } from '../src/index'
+
+interface Card {
+  id: string
+  title?: string
+}
 
 /** A document kept in a ref, as an app keeps one behind v-model. */
-function setup(check) {
-  const doc = shallowRef({ id: 'card', title: 'One' })
+function setup(check?: (next: Card) => string | undefined) {
+  const doc = shallowRef<Card>({ id: 'card', title: 'One' })
   const editable = useEditableDocument({ current: () => doc.value, write: (next) => (doc.value = next), check })
   return { doc, ...editable }
 }
