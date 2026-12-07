@@ -48,7 +48,7 @@ Imports only point down:
 npm install && npx vp config  # the workspaces, and the hook that runs vp check --fix on what's staged
 npx vp test                   # in a package: test/**/*.spec.js in happy-dom, test/browser/ in Chromium and WebKit
 npx vp check                  # format, lint and types, the whole repo
-npm run typecheck             # every package's JavaScript against its JSDoc
+npx vp run -r typecheck       # every package's types: Curlytail's JSDoc, the third-party packages' own
 npm run checks                # what packages ship, that they name no app, how they link up
 npx vp run verify             # everything CI runs, each step cached on what it reads
 ```

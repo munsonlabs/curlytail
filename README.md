@@ -51,8 +51,8 @@ npm run dev:stories                             # the studio (5197), and the sto
 npx vp run verify                               # every check CI runs, and every package's build
 ```
 
-`npx vp check` is format, lint and types in one; `npm run typecheck` checks every package's JavaScript against its
-JSDoc. `npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
+`npx vp check` is format, lint and types in one; `npx vp run -r typecheck` checks every package's types: Curlytail's
+JavaScript against its JSDoc, and each third-party package's own (`vue-tsc` for its templates). `npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
 
 Every package builds and tests the same way: its `vite.config.js` is a call to `curlytailLibrary` (`packages/vite.lib.js`)
 with its entries, each built to `dist/` as `.mjs` with Vue left out. Its tests read every other package from source,
@@ -66,7 +66,7 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request, a newer pus
 - Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
 - `npm run build`, with core's and pegboard's sizes against their budgets; every package's `dist` kept as one artifact.
 - `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
-  `docs/modules.md`), `npm run typecheck`, and `node buildtools/check-audit.mjs` (no high or critical advisory but those
+  `docs/modules.md`), every package's type check, and `node buildtools/check-audit.mjs` (no high or critical advisory but those
   written down in it).
 
 Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and are checked there, by

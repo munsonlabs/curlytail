@@ -28,7 +28,7 @@ export default defineConfig({
           'node buildtools/check-packages.mjs',
           'node buildtools/check-agnostic.mjs',
           'node buildtools/check-modules.mjs',
-          'tsc -p buildtools/typecheck.json',
+          'vp run -r --cache typecheck',
         ],
       },
     },

@@ -89,7 +89,8 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup
       - run: vp run --cache checks
-      - run: vp run --cache typecheck
+      # Every package's types: Curlytail's JSDoc (buildtools/typecheck.json), and each third-party package's own.
+      - run: vp run -r --cache typecheck
       # No high or critical advisory against a dependency, but those the script lists with why they can wait.
       - run: node buildtools/check-audit.mjs
       - if: success()
