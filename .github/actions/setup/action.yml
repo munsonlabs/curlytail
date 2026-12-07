@@ -1,25 +1,37 @@
 name: Setup
-description: Install the toolchain and the repo's dependencies, as every job needs them, and the browsers a job asks for.
+description: Install the toolchain and the repo's dependencies, as every job needs them, restore the job's task cache, and install the browsers a job asks for.
 
 inputs:
   playwright:
     description: Playwright browser(s) to download for the browser tests (e.g. `chromium`, `webkit`), or `false`.
     default: 'false'
+  task-cache:
+    description: Whether to restore vp's task cache for this job (`vp run --cache` steps replay what nothing has changed since).
+    default: 'true'
+
+outputs:
+  task-cache-key:
+    description: The key to save the task cache under once the job succeeds (`actions/cache/save`), or empty.
+    value: ${{ steps.task-cache.outputs.cache-primary-key }}
 
 runs:
   using: composite
   steps:
+    # Installs the project's dependencies too, and caches npm's downloads.
     - uses: voidzero-dev/setup-vp@v1.19.0
       with:
         node-version-file: .node-version
         cache: true
 
-    # setup-vp caches npm downloads, not vp's task cache; without this every job rebuilds every package.
-    - uses: actions/cache@v6
+    # After the install, which can rewrite node_modules. Each job keeps its own cache, and each run saves a new entry
+    # (GitHub's are immutable), restoring the newest for this job, system and architecture.
+    - if: inputs.task-cache == 'true'
+      id: task-cache
+      uses: actions/cache/restore@v6
       with:
         path: node_modules/.vite/task-cache
-        key: vp-task-${{ runner.os }}-${{ github.sha }}
-        restore-keys: vp-task-${{ runner.os }}-
+        key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
 
     - if: inputs.playwright != 'false'
       run: vp exec playwright install --with-deps ${{ inputs.playwright }}

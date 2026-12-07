@@ -24,7 +24,7 @@ export default defineConfig({
           'vp run -r --cache test',
           'vp run -r --cache build',
           'node buildtools/check-size.mjs',
-          'npm run size --workspace @munsonlabs/pegboard',
+          'vp run --cache @munsonlabs/pegboard#size',
           'node buildtools/check-packages.mjs',
           'node buildtools/check-agnostic.mjs',
           'node buildtools/check-modules.mjs',

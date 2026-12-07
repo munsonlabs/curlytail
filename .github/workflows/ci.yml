@@ -12,12 +12,15 @@ concurrency:
 permissions:
   contents: read
 
+# Each job runs its steps through `vp run --cache`, restores its own task cache in Setup, and saves it once it succeeds.
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          task-cache: 'false'
       - run: vp check
 
   # Every package's tests, a package's test/browser/ specs in real Chromium. Pegboard's screenshots aren't among them
@@ -26,10 +29,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - id: setup
+        uses: ./.github/actions/setup
         with:
           playwright: chromium
-      - run: vp run -r test -- --browser.name=chromium
+      - run: vp run -r --cache test -- --browser.name=chromium
+      - if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
 
   # The browser specs in the Safari engine too: main only.
   test-webkit:
@@ -37,20 +46,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - id: setup
+        uses: ./.github/actions/setup
         with:
           playwright: webkit
-      - run: vp run -r test -- --browser.name=webkit
+      - run: vp run -r --cache test -- --browser.name=webkit
+      - if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
 
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: npm run build
+      - id: setup
+        uses: ./.github/actions/setup
+      - run: vp run -r --cache build
       # What readers download, against its budget: it needs the build.
       - run: node buildtools/check-size.mjs
-      - run: npm run size --workspace @munsonlabs/pegboard
+      - run: vp run --cache @munsonlabs/pegboard#size
       # Every package's dist, each kept where it is from the repo's root, for a later job to publish.
       - uses: actions/upload-artifact@v7
         with:
@@ -60,13 +76,24 @@ jobs:
             packages/modules/*/dist
             packages/third-party/*/dist
           retention-days: 1
+      - if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
 
   packages:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: npm run checks
-      - run: npm run typecheck
+      - id: setup
+        uses: ./.github/actions/setup
+      - run: vp run --cache checks
+      - run: vp run --cache typecheck
       # No high or critical advisory against a dependency, but those the script lists with why they can wait.
       - run: node buildtools/check-audit.mjs
+      - if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
