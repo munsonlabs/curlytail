@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/munsonlabs/blocks.git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
     "directory": "packages/third-party/ghostwriter"
   },
   "files": [

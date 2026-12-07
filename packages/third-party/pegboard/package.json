@@ -6,8 +6,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/munsonlabs/packages.git",
-    "directory": "packages/pegboard"
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/third-party/pegboard"
   },
   "files": [
     "dist",
