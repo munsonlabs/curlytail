@@ -1,36 +1,39 @@
+import type { FontEnding, FontFaceFile } from './types'
+
 /**
  * The fonts a site's CSS brings with it: each `@font-face` as `{ family, weight, style, url, ending }`, the file a
- * browser would pick for it. Plain functions; fetching a file is `publicBytes` (`fetch.js`).
+ * browser would pick for it. Plain functions; fetching a file is `publicBytes` (`fetch.ts`).
  */
 
 /** The font files worth taking, best first, each with how a `format()` names it. */
-const KINDS = [
+const KINDS: { ending: FontEnding; format: string }[] = [
   { ending: 'woff2', format: 'woff2' },
   { ending: 'woff', format: 'woff' },
   { ending: 'ttf', format: 'truetype' },
   { ending: 'otf', format: 'opentype' },
 ]
 
-const unquoted = (value) => value.trim().replace(/^["']|["']$/g, '')
+const unquoted = (value: string) => value.trim().replace(/^["']|["']$/g, '')
 
-function descriptor(block, name) {
+function descriptor(block: string, name: string): string | undefined {
   return block.match(new RegExp(`(?:^|[;{\\s])${name}\\s*:\\s*([^;}]+)`, 'i'))?.[1].trim()
 }
 
 /** `bold` as 700, `normal` (or nothing) as 400, a variable font's two weights kept as they are. */
-function weightOf(value = '') {
-  const named = { normal: '400', bold: '700' }
+function weightOf(value = ''): string {
+  const named: Record<string, string> = { normal: '400', bold: '700' }
   const weights = value.split(/\s+/).map((each) => named[each.toLowerCase()] ?? each)
   return weights.every((each) => /^\d{1,3}$/.test(each)) && weights.length <= 2 && value ? weights.join(' ') : '400'
 }
 
 /** `oblique 10deg` as `oblique`; anything else that isn't italic is normal. */
-function styleOf(value = '') {
-  return /^(italic|oblique)\b/i.exec(value)?.[1].toLowerCase() ?? 'normal'
+function styleOf(value = ''): FontFaceFile['style'] {
+  const named = /^(italic|oblique)\b/i.exec(value)?.[1].toLowerCase()
+  return named === 'italic' || named === 'oblique' ? named : 'normal'
 }
 
 /** One `url()` of a `src`, as `{ url, ending }`: its kind from its `format()`, else from how its address ends. */
-function sourceOf(part, base) {
+function sourceOf(part: string, base: string | URL): Pick<FontFaceFile, 'url' | 'ending'> | undefined {
   const href = part.match(/url\(\s*(["']?)([^"')]+)\1\s*\)/i)?.[2]
   if (!href || href.startsWith('data:')) return undefined
   const format = part.match(/format\(\s*["']?([\w-]+)/i)?.[1].toLowerCase()
@@ -43,13 +46,13 @@ function sourceOf(part, base) {
 }
 
 /** The best of a `src`'s files: woff2 before woff, before the rest. Nothing, when it has none a library keeps. */
-function bestSource(src, base) {
+function bestSource(src: string, base: string | URL) {
   const sources = src.split(/,(?![^(]*\))/).map((part) => sourceOf(part, base))
   return KINDS.map((kind) => sources.find((source) => source?.ending === kind.ending)).find(Boolean)
 }
 
 /** Whether a `unicode-range` has the Latin alphabet in it: none at all has everything. */
-export function hasLatin(range) {
+export function hasLatin(range: string | undefined): boolean {
   if (!range) return true
   return range.split(',').some((part) => {
     const [from, to = from] = part.trim().replace(/^u\+/i, '').split('-')
@@ -63,8 +66,8 @@ export function hasLatin(range) {
  * The `@font-face`s of some CSS, each with the file to take for it, its address made whole against `base` (where the
  * CSS came from). A face cut into alphabets (`unicode-range`) is here once, as its Latin part.
  */
-export function fontFaces(css, base) {
-  const faces = new Map()
+export function fontFaces(css: string, base: string | URL): FontFaceFile[] {
+  const faces = new Map<string, FontFaceFile>()
   for (const [, block] of css.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
     const family = descriptor(block, 'font-family')
     const source = bestSource(descriptor(block, 'src') ?? '', base)
@@ -82,4 +85,4 @@ export function fontFaces(css, base) {
 }
 
 /** The first family a `font-family` stack names, without its quotes: `"Inter", sans-serif` is `Inter`. */
-export const firstFamily = (stack = '') => unquoted(String(stack).split(',')[0])
+export const firstFamily = (stack: string = ''): string => unquoted(String(stack).split(',')[0])

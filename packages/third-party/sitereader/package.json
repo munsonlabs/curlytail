@@ -10,21 +10,32 @@
     "directory": "packages/third-party/sitereader"
   },
   "files": [
-    "src"
+    "dist"
   ],
   "type": "module",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./src/index.js",
-    "./names": "./src/names.js"
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./names": {
+      "source": "./src/names.ts",
+      "import": "./dist/names.mjs",
+      "types": "./dist/names.d.mts"
+    }
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
+    "build": "vp pack",
     "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check"
+    "check": "vp check && tsc --noEmit"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

@@ -1,6 +1,7 @@
-import { loadInBrowser, lookAtSite } from './browser.js'
-import { publicText } from './fetch.js'
-import { fontFaces } from './fonts.js'
+import { loadInBrowser, lookAtSite } from './browser'
+import { publicText } from './fetch'
+import { fontFaces } from './fonts'
+import type { CssSummary, FetchedText, OnStep, PageAndSheets, PageWithCss, SiteRead, Tally } from './types'
 
 /**
  * Reading a public website: its page, its CSS, and an outline of its markup, for a model to read. It only fetches
@@ -12,8 +13,8 @@ const MAX_STYLESHEETS = 6
 const MAX_BYTES = 600_000
 const MAX_PAGE_BYTES = 4_000_000
 
-function tally(css, pattern, limit) {
-  const counts = new Map()
+function tally(css: string, pattern: RegExp, limit: number): Tally {
+  const counts = new Map<string, number>()
   for (const [, value] of css.matchAll(pattern)) {
     const key = value.trim().replace(/\s+/g, ' ')
     counts.set(key, (counts.get(key) ?? 0) + 1)
@@ -22,7 +23,7 @@ function tally(css, pattern, limit) {
 }
 
 /** What a site's CSS says of its look: its most used colours, fonts, radii and custom properties, each with how often. */
-export function summariseCss(html, css) {
+export function summariseCss(html: string, css: string): CssSummary {
   const themeColor = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']+)/i)?.[1]
   return {
     ...(themeColor && { themeColor }),
@@ -35,27 +36,27 @@ export function summariseCss(html, css) {
 }
 
 /** Where a page's stylesheets are, as it links them: `rel="stylesheet"`, or with another word beside it (`preload stylesheet`). */
-export function stylesheetHrefs(html) {
+export function stylesheetHrefs(html: string): string[] {
   return [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
     .filter((tag) => /rel=["']?[^"'>]*\bstylesheet/i.test(tag))
     .map((tag) => tag.match(/href=["']?([^"'\s>]+)/i)?.[1])
-    .filter(Boolean)
+    .filter((href) => href !== undefined)
 }
 
 /** A public page fetched, and the first few stylesheets it links (one that fails is skipped). */
-async function fetchPage(url, signal) {
+async function fetchPage(url: string, signal: AbortSignal | undefined): Promise<PageAndSheets> {
   const page = await publicText(url, signal, MAX_PAGE_BYTES)
   const hrefs = stylesheetHrefs(page.text).slice(0, MAX_STYLESHEETS)
   const linked = await Promise.all(hrefs.map((href) => publicText(new URL(href, page.url).href, signal, MAX_BYTES).catch(() => undefined)))
-  return { page, sheets: linked.filter(Boolean) }
+  return { page, sheets: linked.filter((sheet) => sheet !== undefined) }
 }
 
 /**
  * A public page and its linked stylesheets: fetched, or, when the site turns a plain request away (a 403 to anything
- * that isn't a browser), as a browser loads them (`browser.js`, where Playwright is installed).
+ * that isn't a browser), as a browser loads them (`browser.ts`, where Playwright is installed).
  */
-async function pageAndSheets(url, signal) {
+async function pageAndSheets(url: string, signal: AbortSignal | undefined): Promise<PageAndSheets> {
   try {
     return await fetchPage(url, signal)
   } catch (error) {
@@ -67,11 +68,11 @@ async function pageAndSheets(url, signal) {
 
 /**
  * A public page and all its CSS: its `<style>`s, and the first few stylesheets it links. `fonts` are the font files
- * that CSS brings (`fonts.js`), each address made whole against the sheet it's written in.
+ * that CSS brings (`fonts.ts`), each address made whole against the sheet it's written in.
  */
-export async function pageCss(url, signal) {
+export async function pageCss(url: string, signal?: AbortSignal): Promise<PageWithCss> {
   const { page, sheets: linked } = await pageAndSheets(url, signal)
-  const inline = [...page.text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(([, css]) => ({ url: page.url, text: css }))
+  const inline: FetchedText[] = [...page.text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(([, css]) => ({ url: page.url, text: css }))
   const sheets = [...inline, ...linked]
   const css = sheets.map((sheet) => sheet.text).join('\n')
   if (!css.trim()) throw new Error(`Found no CSS on ${page.url.href}.`)
@@ -90,11 +91,11 @@ const COMMENTS = /<!--[\s\S]*?-->/g
 /** An image's alternatives: the same picture again, for other screens. */
 const SOURCES = /<source\b[^>]*>/gi
 
-const shorten = (text, most) => (text.length > most ? `${text.slice(0, most)}…` : text)
+const shorten = (text: string, most: number) => (text.length > most ? `${text.slice(0, most)}…` : text)
 
 /** The page's own content: its `<main>` when it has one, else its `<body>`, else all of it. One cut short has no end, so runs to the page's. */
-function contentOf(html) {
-  const from = (tag) => {
+function contentOf(html: string): string {
+  const from = (tag: string) => {
     const open = html.search(new RegExp(`<${tag}\\b`, 'i'))
     const close = html.toLowerCase().lastIndexOf(`</${tag}>`)
     return open < 0 ? undefined : html.slice(open, close > open ? close : undefined)
@@ -102,7 +103,7 @@ function contentOf(html) {
   return from('main') ?? from('body') ?? html
 }
 
-function bareTag(_, name, attributes) {
+function bareTag(_tag: string, name: string, attributes: string): string {
   const classes = attributes
     .match(/\bclass\s*=\s*["']([^"']*)["']/i)?.[1]
     .trim()
@@ -114,10 +115,10 @@ function bareTag(_, name, attributes) {
  * An outline of a page's markup, for a model that can't see it drawn: its tags and their classes, its text cut short,
  * without scripts, styles, navigation or attributes, and no longer than `MAX_OUTLINE`.
  */
-export function outlinePage(html) {
+export function outlinePage(html: string): string {
   return contentOf(html.replace(COMMENTS, '').replace(NOT_STRUCTURE, '').replace(SOURCES, ''))
     .replace(/<([a-z][a-z0-9-]*)\b([^>]*)>/gi, bareTag)
-    .replace(/>([^<]+)</g, (_, text) => `>${shorten(text.replace(/\s+/g, ' ').trim(), MAX_TEXT)}<`)
+    .replace(/>([^<]+)</g, (_match, text: string) => `>${shorten(text.replace(/\s+/g, ' ').trim(), MAX_TEXT)}<`)
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX_OUTLINE)
@@ -125,24 +126,26 @@ export function outlinePage(html) {
 
 /**
  * A public site, read for a model: where it ended up, an outline of its page, what its CSS says of its look, and
- * pictures of it. Looked at in a browser where there's one (`browser.js`), the outline has the styles as they're drawn
+ * pictures of it. Looked at in a browser where there's one (`browser.ts`), the outline has the styles as they're drawn
  * and there are pictures; otherwise it's the page's markup alone, and no pictures. A site that turns away a plain
  * request (a 403 to anything that isn't a browser) is read as the browser drew it, with no CSS summed up (`look` null);
  * it fails only when the browser couldn't see it either.
  */
-export async function readSite(url, signal, onStep = (_step) => {}) {
+export async function readSite(url: string, signal?: AbortSignal, onStep: OnStep = () => {}): Promise<SiteRead> {
   onStep('Reading its styles')
   const [fetched, seen] = await Promise.all([
     pageCss(url, signal).then(
       (read) => ({ read, error: undefined }),
-      (error) => ({ read: undefined, error }),
+      (error: unknown) => ({ read: undefined, error }),
     ),
     lookAtSite(url, signal, onStep),
   ])
   const { read } = fetched
-  if (!read && !seen) throw fetched.error
+  const endedUp = read?.page.url.href ?? seen?.url
+  // Neither a plain request nor the browser could read it.
+  if (endedUp === undefined) throw fetched.error
   return {
-    url: read?.page.url.href ?? seen?.url,
+    url: endedUp,
     outline: seen?.outline || (read ? outlinePage(read.page.text) : ''),
     drawn: Boolean(seen?.outline),
     look: read ? summariseCss(read.page.text, read.css) : null,
