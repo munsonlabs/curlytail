@@ -20,8 +20,6 @@ packages they do not use.
 Not everything needs one. Changes to the docs, the playground, tests or build config ship with whatever release comes
 next, because nothing an app uses has changed.
 
-`@munsonlabs/shipkit` is a copy, released from `munsonlabs/packages`, never here, so it's ignored (`config.json`).
-
 ## Releasing
 
 The changesets wait here until a release, which runs `npx changeset version` (in the **Version Packages** pull request,

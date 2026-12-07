@@ -73,12 +73,12 @@ Cloudflare Access or a password, and checks from outside that it asks for a logi
 
 ## Layout
 
-| Folder                  | What it is                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------- |
-| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)                  |
-| `packages/modules/`     | Each feature a studio can leave out: visual editing, layouts, releases, the AI, …            |
-| `packages/third-party/` | Packages that know nothing of Curlytail: shipkit, pegboard, jsonpad, ghostwriter, sitereader |
-| `apps/`                 | What's deployed: the studio, and the AI's command                                            |
-| `examples/`             | Apps to read and test against                                                                |
-| `buildtools/`           | The checks CI runs, and deploying                                                            |
-| `docs/`                 | The docs site; `docs/public/brand/` has the logo and favicon                                 |
+| Folder                  | What it is                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)         |
+| `packages/modules/`     | Each feature a studio can leave out: visual editing, layouts, releases, the AI, …   |
+| `packages/third-party/` | Packages that know nothing of Curlytail: pegboard, jsonpad, ghostwriter, sitereader |
+| `apps/`                 | What's deployed: the studio, and the AI's command                                   |
+| `examples/`             | Apps to read and test against                                                       |
+| `buildtools/`           | The checks CI runs, and deploying                                                   |
+| `docs/`                 | The docs site; `docs/public/brand/` has the logo and favicon                        |
