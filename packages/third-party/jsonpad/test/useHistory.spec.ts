@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { useHistory } from '../src/useHistory.js'
+import { useHistory } from '../src/index'
 
 afterEach(() => vi.useRealTimers())
 
