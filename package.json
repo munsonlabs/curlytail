@@ -19,7 +19,7 @@
     "check": "vp run -r check",
     "checks": "node buildtools/check-packages.mjs && node buildtools/check-agnostic.mjs && node buildtools/check-modules.mjs",
     "typecheck": "tsc -p buildtools/typecheck.json",
-    "prepare": "vp config"
+    "prepare": "vp config --no-agent"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@dbd4b5c",

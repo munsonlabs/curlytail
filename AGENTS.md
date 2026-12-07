@@ -45,7 +45,7 @@ Imports only point down:
 ## Running and checking
 
 ```bash
-npm install && npx vp config  # the workspaces, and the hook that runs vp check --fix on what's staged
+npm install && npx vp config --no-agent  # the workspaces, and the hook that runs vp check --fix on what's staged (and leaves this file alone)
 npx vp test                   # in a package: test/**/*.spec.js in happy-dom, test/browser/ in Chromium and WebKit
 npx vp check                  # format, lint and types, the whole repo
 npx vp run -r typecheck       # every package's types: Curlytail's JSDoc, the third-party packages' own

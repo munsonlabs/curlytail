@@ -44,7 +44,7 @@ Everything runs through [vite-plus](https://www.npmx.dev/package/vite-plus) and 
 
 ```bash
 npm install                                     # Node is the version in .node-version
-npx vp config                                   # the git hooks: vp check --fix on what you stage
+npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
 npm run dev:stories                             # the studio (5197), and the stories app beside its feed (5199)
