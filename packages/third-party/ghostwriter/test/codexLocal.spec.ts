@@ -3,10 +3,10 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
-import { askCodex } from '../src/index.js'
-import { parseReply, promptFor } from '../src/codex/askCodex.js'
-import { codexFailure, createCodexProgress } from '../src/codex/codexStream.js'
-import { strictSchema, withoutNulls } from '../src/codex/strictSchema.js'
+import { type AskProgress, askCodex, type ImageBlock, type JsonSchema } from '../src/index'
+import { parseReply, promptFor } from '../src/codex/askCodex'
+import { codexFailure, createCodexProgress } from '../src/codex/codexStream'
+import { strictSchema, withoutNulls } from '../src/codex/strictSchema'
 
 describe('strictSchema', () => {
   it('closes every object, requiring each property and letting an optional one be null', () => {
@@ -37,7 +37,7 @@ describe('strictSchema', () => {
   })
 
   it('has nothing for what strict mode can’t say: a map, an open object, a oneOf, an answer that isn’t an object', () => {
-    const answer = (inner) => ({ type: 'object', properties: { inner }, required: ['inner'] })
+    const answer = (inner: JsonSchema) => ({ type: 'object', properties: { inner }, required: ['inner'] })
     expect(strictSchema(answer({ type: 'object', additionalProperties: { type: 'string' } }))).toBeUndefined()
     expect(strictSchema(answer({ type: 'object' }))).toBeUndefined()
     expect(strictSchema(answer({ oneOf: [{ type: 'string' }] }))).toBeUndefined()
@@ -56,7 +56,7 @@ describe('strictSchema', () => {
 
 describe('reading Codex', () => {
   it('hears thinking, then writing, then the whole answer, as Claude is heard', () => {
-    const heard = []
+    const heard: AskProgress[] = []
     const hear = createCodexProgress((p) => heard.push(p))
     hear({ type: 'turn.started' })
     hear({ type: 'item.started', item: { type: 'reasoning' } })
@@ -86,7 +86,7 @@ describe('reading Codex', () => {
 
 describe('askCodex', () => {
   const path = process.env.PATH
-  let folder
+  let folder: string
   beforeAll(() => {
     folder = mkdtempSync(join(tmpdir(), 'codex-bin-'))
     const script = join(folder, 'codex')
@@ -133,13 +133,13 @@ process.stdin.on('data', (c) => (input += c)).on('end', () => {
   })
 
   it('asks for a schema it can’t hold in words, reads the JSON it writes, and passes pictures as files', async () => {
-    const picture = { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'aGk=' } }
+    const picture: ImageBlock = { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'aGk=' } }
     const answer = await askCodex({ system: 'Be brief.', content: [picture, { type: 'text', text: 'Hello' }], schema: { type: 'array' } })
     expect(answer).toMatchObject({ model: null, effort: null, schema: 'in words', told: true, pictures: 1, left: null })
   })
 
   it('tells what was heard as it went, and rejects with what Codex said went wrong', async () => {
-    const heard = []
+    const heard: string[] = []
     await askCodex({ system: '', content: 'Hi', schema: STRICT, onProgress: (p) => heard.push(p.stage) })
     expect(heard).toEqual(['thinking', 'writing', 'writing'])
     await expect(askCodex({ system: '', content: 'fail', schema: STRICT })).rejects.toThrow('Usage limit reached')
