@@ -1,13 +1,9 @@
 name: CI
 
 on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Branch (every branch but main), Pull request and Release (main) run this, then their own jobs: its build job
+  # uploads every package's dist for them to publish.
+  workflow_call:
 
 permissions:
   contents: read

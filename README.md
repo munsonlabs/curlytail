@@ -59,8 +59,9 @@ with its entries, each built to `dist/` as `.mjs` with Vue left out. Its tests r
 through the `curlytail-source` entries in their `exports` (`packages/vite.source.js`), so nothing is built first.
 `test/**/*.spec.js` run in happy-dom, and `test/browser/*.spec.js` in real Chromium and WebKit.
 
-CI (`.github/workflows/ci.yml`) runs on every push and pull request, a newer push cancelling the run before it, and
-`npx vp run verify` runs the same steps locally, each cached on what it reads:
+CI (`.github/workflows/ci.yml`) runs on every push and pull request, through Branch, Pull request and Release (`main`),
+a newer push to a branch cancelling the run before it, and `npx vp run verify` runs the same steps locally, each cached
+on what it reads:
 
 - `vp check`: format, lint and types.
 - Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
@@ -76,8 +77,10 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 
 Changesets drive it: a change to a package comes with a changeset, written by `npx changeset` (which packages, how
 much, and the line for their changelogs) and committed with the change; merge, then merge the **Version Packages** pull
-request to publish. [`.changeset/README.md`](.changeset/README.md) says when one's needed and how a release is made.
-Every green push to `main` previews the public packages on [pkg.pr.new](https://pkg.pr.new).
+request to publish the public packages to npm. Every green push to a branch previews them on
+[pkg.pr.new](https://pkg.pr.new) first. Every package is private for now, so neither publishes anything yet.
+[`.changeset/README.md`](.changeset/README.md) says when a changeset's needed, how a release is made, and what a package
+needs before it's published.
 
 ## Deploying the studio
 

@@ -1,0 +1,23 @@
+name: Pull request
+
+on:
+  pull_request:
+
+concurrency:
+  group: pull-request-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  # Pushes publish through Branch, but nothing does when a pull request opens, so pkg.pr.new would only comment after
+  # the next push. Publishing on open puts the comment up straight away. The Version Packages pull request has nothing
+  # to preview.
+  packages-preview:
+    needs: verify
+    if: (github.event.action == 'opened' || github.event.action == 'reopened') && !startsWith(github.head_ref, 'changeset-release/')
+    uses: ./.github/workflows/packages-preview.yml
