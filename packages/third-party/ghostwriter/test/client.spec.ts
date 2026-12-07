@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { ACCEPT_PROGRESS, isProgressStream, NDJSON, readAnswer } from '../src/client.js'
-import { jsonRoutes } from '../src/local/jsonRoutes.js'
+import { describe, expect, it } from 'vite-plus/test'
+import { ACCEPT_PROGRESS, isProgressStream, NDJSON, readAnswer } from '../src/client'
+import { jsonRoutes } from '../src/local/jsonRoutes'
 
 /** A response whose body arrives in `chunks`, cut wherever they're cut. */
-const streamed = (chunks, type = NDJSON) =>
+const streamed = (chunks: string[], type = NDJSON) =>
   new Response(
     new ReadableStream({
       start(controller) {
@@ -16,7 +16,7 @@ const streamed = (chunks, type = NDJSON) =>
 
 describe('readAnswer', () => {
   it('hears each step as it comes, then gives the answer, however the lines are cut', async () => {
-    const heard = []
+    const heard: unknown[] = []
     const response = streamed(['{"progress":{"step":"Read', 'ing"}}\n\n{"progress":{"step":"Writing"}}\n{"ans', 'wer":{"done":true}}\n'])
     expect(await readAnswer(response, (progress) => heard.push(progress.step))).toEqual({ done: true })
     expect(heard).toEqual(['Reading', 'Writing'])
@@ -46,7 +46,7 @@ describe('readAnswer', () => {
       headers: { 'content-type': 'application/json', accept: ACCEPT_PROGRESS },
     })
     expect(isProgressStream(response)).toBe(true)
-    const heard = []
+    const heard: unknown[] = []
     expect(await readAnswer(response, (progress) => heard.push(progress.step))).toEqual({ done: true })
     expect(heard).toEqual(['Reading'])
   })

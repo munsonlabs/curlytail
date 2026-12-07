@@ -3,12 +3,13 @@ import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { bearerAuth } from 'hono/bearer-auth'
 import { cors } from 'hono/cors'
+import type { LocalServer, ServeLocalOptions } from '../types'
 
 /** Whether a token given matches, in the same time however much of it does, so it can't be guessed a character at a time. */
-export const sameToken = (given, token) => {
-  const a = Buffer.from(given)
-  const b = Buffer.from(token)
-  return a.length === b.length && timingSafeEqual(a, b)
+export const sameToken = (given: string, token: string) => {
+  const givenBytes = Buffer.from(given)
+  const tokenBytes = Buffer.from(token)
+  return givenBytes.length === tokenBytes.length && timingSafeEqual(givenBytes, tokenBytes)
 }
 
 /**
@@ -17,8 +18,14 @@ export const sameToken = (given, token) => {
  * given `origins`, only answers those sites. A public site calling localhost is allowed through Chrome's local network
  * check; the preflight is answered before the token is asked for.
  */
-export function serveLocal({ app, port = 4317, token = randomBytes(18).toString('base64url'), origins = [], ping = {} }) {
-  const allowed = (origin) => !origins.length || origins.includes(origin)
+export function serveLocal({
+  app,
+  port = 4317,
+  token = randomBytes(18).toString('base64url'),
+  origins = [],
+  ping = {},
+}: ServeLocalOptions): Promise<LocalServer> {
+  const allowed = (origin: string | undefined) => !origins.length || (origin !== undefined && origins.includes(origin))
   const local = new Hono()
 
   local.use('*', async (c, next) => {

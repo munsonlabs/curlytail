@@ -8,12 +8,17 @@
 
 Claude Code, or OpenAI's Codex, on your own login, for a web page to use: no API key, the `claude` or `codex` you're already signed in to.
 
-```js
-import { askClaude, jsonRoutes, serveLocal } from '@munsonlabs/ghostwriter'
+```ts
+import { askClaude, jsonRoutes, serveLocal, type JsonSchema } from '@munsonlabs/ghostwriter'
+
+const SUMMARY_SCHEMA: JsonSchema = { type: 'object', properties: { summary: { type: 'string' } }, required: ['summary'] }
 
 const routes = jsonRoutes({
-  '/api/summary': ({ text }, signal) =>
-    askClaude({ system: 'Summarise.', content: text, schema: SUMMARY_SCHEMA, model: 'claude-sonnet-5-5', effort: 'low' }, signal),
+  '/api/summary': ({ text }: { text: string }, signal) =>
+    askClaude<{ summary: string }>(
+      { system: 'Summarise.', content: text, schema: SUMMARY_SCHEMA, model: 'claude-sonnet-5-5', effort: 'low' },
+      signal,
+    ),
 })
 
 const { url, token } = await serveLocal({ app: routes, origins: ['https://my-tool.example.com'] })
@@ -37,4 +42,40 @@ Two entries need no Node, so a page or a Worker takes them as they are:
 | `@munsonlabs/ghostwriter/client` | For the page that calls a route. `readAnswer(response, onProgress, stopped)` reads a progress stream: `onProgress(fields)` for each `{ progress }` line, then the answer; an `{ error }` line throws, and a stream that ends with neither throws `stopped`. `ACCEPT_PROGRESS` is the `Accept` that asks for one, `isProgressStream(response)` whether one came back, and `NDJSON` its type. |
 | `@munsonlabs/ghostwriter/stream` | For a Hono route of your own that answers the same way. `wantsProgress(c)` is whether the request asked; `streamAnswer(c, run)` answers it, `run(progress)` writing each `progress(fields)` as a line and resolving the last, `{ answer }` or `{ error }`. `jsonRoutes` is made with it.                                                                                                    |
 
-Plain JavaScript for Node 20 and up, published as it's written: no build.
+On a page, with progress:
+
+```ts
+import { ACCEPT_PROGRESS, readAnswer } from '@munsonlabs/ghostwriter/client'
+
+const response = await fetch(`${url}/api/summary`, {
+  method: 'POST',
+  headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: ACCEPT_PROGRESS },
+  body: JSON.stringify({ text }),
+})
+const { summary } = await readAnswer<{ summary: string }>(response, (fields) => console.log(fields.stage))
+```
+
+## TypeScript
+
+Ghostwriter is written in TypeScript for Node 20 and up, and each entry ships its declarations beside it
+(`dist/<entry>.d.mts`, in its `exports`' `types`):
+
+```ts
+import type { AskClaudeOptions, AskProgress, Content, JsonHandlers, ServeLocalOptions, Tunnel } from '@munsonlabs/ghostwriter'
+import type { ProgressFields, StreamLine } from '@munsonlabs/ghostwriter/client'
+```
+
+| Type                                                    | What it holds                                                                                                                           |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `AskOptions`, `AskClaudeOptions`, `AskCodexOptions`     | What `askClaude` and `askCodex` take (`askClaude` always wants `model` and `effort`). Both take the answer's type: `askClaude<Answer>`. |
+| `AskProgress`                                           | What `onProgress` hears: `{ stage: 'thinking' \| 'writing', written? }`.                                                                |
+| `Content`, `TextBlock`, `ImageBlock`                    | What's asked: a string, or message content blocks.                                                                                      |
+| `JsonSchema`                                            | A JSON Schema, as an object.                                                                                                            |
+| `JsonHandler`, `JsonHandlers`, `JsonRoutesOptions`      | What `jsonRoutes` and `jsonMiddleware` take. A handler's body is `any`: it says what it expects.                                        |
+| `ServeLocalOptions`, `LocalServer`                      | What `serveLocal` takes and resolves.                                                                                                   |
+| `OpenTunnelOptions`, `Tunnel`                           | What `openTunnel` takes and resolves.                                                                                                   |
+| `ProgressFields`, `StreamLine`, `LastLine` (`./client`) | A progress stream's lines; `./stream` exports them too. `readAnswer<Answer>` takes the answer's type.                                   |
+
+The types of the main entry are in `src/types.ts`; the client's are in `src/client.ts`, so a page's types need nothing
+of Node's. In `src/`, everything is imported by a relative path with no extension, since an app may read the source (its
+`source` export condition). `npm run check` checks the types too: `vp check`, then `tsc`.

@@ -10,22 +10,37 @@
     "directory": "packages/third-party/ghostwriter"
   },
   "files": [
-    "src"
+    "dist"
   ],
   "type": "module",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./src/index.js",
-    "./client": "./src/client.js",
-    "./stream": "./src/stream.js"
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./client": {
+      "source": "./src/client.ts",
+      "import": "./dist/client.mjs",
+      "types": "./dist/client.d.mts"
+    },
+    "./stream": {
+      "source": "./src/stream.ts",
+      "import": "./dist/stream.mjs",
+      "types": "./dist/stream.d.mts"
+    }
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
+    "build": "vp pack",
     "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check"
+    "check": "vp check && tsc --noEmit"
   },
   "dependencies": {
     "@hono/node-server": "2.1.6",

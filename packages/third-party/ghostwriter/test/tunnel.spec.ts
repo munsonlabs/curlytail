@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test'
-import { openTunnel, tunnelAddress } from '../src/index.js'
+import { openTunnel, type Tunnel, tunnelAddress } from '../src/index'
 
 describe('tunnelAddress', () => {
   it('finds the quick tunnel’s address among what cloudflared says, and nothing else', () => {
@@ -18,8 +18,8 @@ INF See https://www.cloudflare.com/website-terms/`
 
 describe('openTunnel', () => {
   const path = process.env.PATH
-  let folder
-  let opened
+  let folder: string
+  let opened: Tunnel | undefined
   // The stand-in says its address on stderr as cloudflared does, unless the address it's asked for says otherwise.
   beforeAll(() => {
     folder = mkdtempSync(join(tmpdir(), 'cloudflared-bin-'))

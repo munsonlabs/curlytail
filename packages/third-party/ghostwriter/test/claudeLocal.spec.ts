@@ -1,14 +1,23 @@
 // @vitest-environment node
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
-import { askClaude, jsonMiddleware, jsonRoutes, sameToken, serveLocal } from '../src/index.js'
-import { createProgress, lineReader } from '../src/claude/claudeStream.js'
+import { type AskProgress, askClaude, type JsonHandlers, jsonMiddleware, jsonRoutes, type LocalServer, sameToken, serveLocal } from '../src/index'
+import { type ClaudeEvent, createProgress } from '../src/claude/claudeStream'
+import { lineReader } from '../src/lines'
 
 const SITE = 'https://tool.example'
-const handlers = {
+
+/** A request to the local server: its token and its site, left out by giving `''`. */
+interface CallOptions extends RequestInit {
+  token?: string
+  origin?: string
+  headers?: Record<string, string>
+}
+const handlers: JsonHandlers = {
   '/api/echo': (body) => ({ echoed: body }),
   '/api/broken': () => {
     throw new Error('It broke')
@@ -22,7 +31,8 @@ const handlers = {
 
 describe('jsonRoutes', () => {
   const app = jsonRoutes(handlers, { maxBodyBytes: 100, label: 'test' })
-  const post = (path, body, type = 'application/json') => app.request(path, { method: 'POST', body, headers: { 'content-type': type } })
+  const post = (path: string, body: string, type = 'application/json') =>
+    app.request(path, { method: 'POST', body, headers: { 'content-type': type } })
 
   it('answers a JSON POST with its handler’s JSON', async () => {
     expect(await (await post('/api/echo', '{"a":1}')).json()).toEqual({ echoed: { a: 1 } })
@@ -44,7 +54,7 @@ describe('jsonRoutes', () => {
   })
 
   it('sends progress a line at a time, then the answer, to a request that accepts NDJSON', async () => {
-    const lines = async (path) => {
+    const lines = async (path: string) => {
       const response = await app.request(path, {
         method: 'POST',
         body: '{}',
@@ -67,7 +77,7 @@ describe('jsonRoutes', () => {
 
 describe('reading the stream', () => {
   it('splits chunks into whole lines', () => {
-    const lines = []
+    const lines: string[] = []
     const reader = lineReader((line) => lines.push(line))
     reader.push('{"a":')
     reader.push('1}\n{"b"')
@@ -77,12 +87,13 @@ describe('reading the stream', () => {
   })
 
   it('hears thinking, then the answer being written', () => {
-    const heard = []
+    const heard: AskProgress[] = []
     const progress = createProgress((fields) => heard.push(fields))
-    const event = (e) => progress({ type: 'stream_event', event: e })
+    const event = (e: ClaudeEvent['event']) => progress({ type: 'stream_event', event: e })
+    const answerTool = { type: 'tool_use', name: 'StructuredOutput' }
     event({ type: 'content_block_start', content_block: { type: 'thinking' } })
     event({ type: 'content_block_delta', delta: { type: 'thinking_delta' } })
-    event({ type: 'content_block_start', content_block: { type: 'tool_use', name: 'StructuredOutput' } })
+    event({ type: 'content_block_start', content_block: answerTool })
     event({ type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: '{"wid' } })
     event({ type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: 'gets":[' } })
     event({ type: 'content_block_start', content_block: { type: 'thinking' } })
@@ -100,8 +111,8 @@ describe('jsonMiddleware', () => {
   it('answers its own paths and passes the rest on', async () => {
     const middleware = jsonMiddleware(handlers)
     const server = createServer((req, res) => middleware(req, res, () => res.end('next')))
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-    const at = `http://127.0.0.1:${server.address().port}`
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const at = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
     expect(await (await fetch(`${at}/elsewhere`)).text()).toBe('next')
     const echoed = await fetch(`${at}/api/echo`, { method: 'POST', body: '[1]', headers: { 'content-type': 'application/json' } })
     expect(await echoed.json()).toEqual({ echoed: [1] })
@@ -110,12 +121,12 @@ describe('jsonMiddleware', () => {
 })
 
 describe('serveLocal', () => {
-  let served
+  let served: LocalServer
   beforeAll(
     async () => (served = await serveLocal({ app: jsonRoutes(handlers), port: 0, token: 'secret', origins: [SITE], ping: () => ({ name: 'test' }) })),
   )
   afterAll(() => served.server.close())
-  const call = (path, { token = 'secret', origin = SITE, ...init } = {}) =>
+  const call = (path: string, { token = 'secret', origin = SITE, ...init }: CallOptions = {}) =>
     fetch(`${served.url}${path}`, {
       ...init,
       headers: { ...(origin && { origin }), ...(token && { authorization: `Bearer ${token}` }), ...init.headers },
@@ -151,7 +162,7 @@ describe('serveLocal', () => {
 
 describe('askClaude', () => {
   // A stand-in `claude` on the PATH: it writes the arguments and what it was sent, then answers as `claude -p` does.
-  let folder
+  let folder: string
   const path = process.env.PATH
   beforeAll(() => {
     folder = mkdtempSync(join(tmpdir(), 'fake-claude-'))
@@ -189,7 +200,7 @@ process.stdin.on('data', (c) => (input += c)).on('end', () => {
   })
 
   it('asks for the answer as it is written only when someone listens', async () => {
-    const heard = []
+    const heard: AskProgress[] = []
     await askClaude({ system: '', content: 'Hi', schema: {}, model: 'm', effort: 'low', onProgress: (p) => heard.push(p) })
     expect(heard).toEqual([{ stage: 'writing' }])
   })

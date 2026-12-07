@@ -3,12 +3,12 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
-import { askClaude } from '../src/claude/askClaude.js'
-import { askCodex } from '../src/codex/askCodex.js'
+import { askClaude } from '../src/claude/askClaude'
+import { askCodex } from '../src/codex/askCodex'
 
 // A `claude` and a `codex` that leave at once, reading nothing: as one stopped mid-request, or one that fails to start.
-let folder
-let path
+let folder: string
+let path: string | undefined
 beforeAll(() => {
   folder = mkdtempSync(join(tmpdir(), 'ghostwriter-'))
   for (const name of ['claude', 'codex']) {
@@ -28,7 +28,7 @@ const content = 'x'.repeat(4 * 1024 * 1024)
 
 describe('a model that leaves before it reads what it was asked', () => {
   it("is a failed answer for askClaude, never a crash of what's serving it", async () => {
-    await expect(askClaude({ system: 's', content, schema: { type: 'object' } })).rejects.toThrow(/gone|exited/)
+    await expect(askClaude({ system: 's', content, schema: { type: 'object' }, model: 'm', effort: 'low' })).rejects.toThrow(/gone|exited/)
   })
 
   it('is a failed answer for askCodex too', async () => {
