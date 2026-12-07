@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { pageCss, readSite } from '../src/index'
-import { loadInBrowser, lookAtSite } from '../src/browser'
+import { loadInBrowser, lookAtSite } from '../src/browser/headless'
 
 // The browser and the address check are the machine's: here the browser sees what each test says, and every
 // address is public.
-vi.mock('../src/browser', () => ({ lookAtSite: vi.fn(), loadInBrowser: vi.fn() }))
-vi.mock('../src/address', () => ({ assertPublic: async () => {} }))
+vi.mock('../src/browser/headless', () => ({ lookAtSite: vi.fn(), loadInBrowser: vi.fn() }))
+vi.mock('../src/public/address', () => ({ assertPublic: async () => {} }))
 
 const SITE = 'https://news.test/'
 const seenInBrowser = {

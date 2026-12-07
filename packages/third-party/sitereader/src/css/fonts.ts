@@ -1,8 +1,8 @@
-import type { FontEnding, FontFaceFile } from './types'
+import type { FontEnding, FontFaceFile } from '../types'
 
 /**
  * The fonts a site's CSS brings with it: each `@font-face` as `{ family, weight, style, url, ending }`, the file a
- * browser would pick for it. Plain functions; fetching a file is `publicBytes` (`fetch.ts`).
+ * browser would pick for it. Plain functions; fetching a file is `publicBytes` (`public/fetch.ts`).
  */
 
 /** The font files worth taking, best first, each with how a `format()` names it. */

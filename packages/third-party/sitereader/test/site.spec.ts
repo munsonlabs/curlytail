@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { outlinePage, stylesheetHrefs, summariseCss } from '../src/site'
+import { outlinePage, summariseCss } from '../src/index'
+import { stylesheetHrefs } from '../src/markup/stylesheets'
 
 describe('outlinePage', () => {
   const page = `<html><head><title>News</title><style>.a{color:red}</style></head><body>

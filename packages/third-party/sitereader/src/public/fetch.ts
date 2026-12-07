@@ -1,5 +1,5 @@
 import { assertPublic } from './address'
-import type { FetchedBytes, FetchedText } from './types'
+import type { FetchedBytes, FetchedText } from '../types'
 
 /** Fetching from a public address only: each redirect is checked to be public too, and only a few are followed. */
 
