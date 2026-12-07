@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { assertPublic, isPrivateAddress } from '../src/address.js'
+import { assertPublic, isPrivateAddress } from '../src/index'
 
 describe('which addresses the server will fetch', () => {
   it('takes addresses on the public internet', () => {

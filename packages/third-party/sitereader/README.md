@@ -10,10 +10,10 @@ Reads a public website for a model to look at: its page drawn in a headless brow
 phone, an outline of its markup with the styles as drawn, and what its CSS says of its look. It never fetches a private
 address (localhost, a home network, a cloud's metadata), redirects and the browser's own requests included.
 
-```js
-import { readSite } from '@munsonlabs/sitereader'
+```ts
+import { readSite, type SiteRead } from '@munsonlabs/sitereader'
 
-const site = await readSite('https://example.com', signal)
+const site: SiteRead = await readSite('https://example.com', signal)
 // { url, outline, drawn, look: { colours, fonts, radii, customProperties, darkMode, themeColor }, shots: [{ mediaType, data }] }
 ```
 
@@ -41,5 +41,30 @@ const site = await readSite('https://example.com', signal)
 | `sameSite(a, b)`      | Whether two addresses are one site's: its website and its app's feed, say.                                |
 
 Pictures, and a site that turns away a plain request, need Playwright's Chromium (`npx playwright install chromium`); without
-it a site is read from its markup.
-Plain JavaScript for Node 20 and up, published as it's written: no build.
+it a site is read from its markup. For Node 20 and up.
+
+## TypeScript
+
+Sitereader is written in TypeScript, and each entry ships its declarations beside it (`dist/index.d.mts`,
+`dist/names.d.mts`, in its `exports`' `types`), with the types its functions take and give:
+
+```ts
+import { pageCss, type CssSummary, type FontFaceFile, type PageWithCss } from '@munsonlabs/sitereader'
+
+const { css, fonts }: PageWithCss = await pageCss('https://example.com')
+```
+
+| Type                         | Holds                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `SiteRead`                   | What `readSite` answers: `{ url, outline, drawn, look, shots }`.                                  |
+| `SiteSeen`                   | What `lookAtSite` answers: `{ url, outline, shots }`.                                             |
+| `Shot`                       | A picture of a page: `{ mediaType: 'image/jpeg', data }`, its bytes in base64.                    |
+| `CssSummary`, `Tally`        | What `summariseCss` answers; each of its lists is `[value, times]` pairs, the most used first.    |
+| `PageWithCss`, `FetchedText` | What `pageCss` answers: `{ page, css, fonts }`, its `page` a `{ url, text }`.                     |
+| `FontFaceFile`, `FontEnding` | A face `fontFaces` reads, `{ family, weight, style, url, ending }`; `ending` is `woff2` to `otf`. |
+| `FetchedBytes`               | What `publicBytes` answers: `{ url, bytes }`.                                                     |
+| `OnStep`                     | `readSite`'s and `lookAtSite`'s `onStep`, `(step: string) => void`.                               |
+
+In `src/`, everything, types too, is imported by a relative path, since an app may read the source (its `source` export
+condition). `src/` is grouped by what each part reads: `public/` (addresses and fetching), `browser/`, `css/` and
+`markup/`, each with a README; `site.ts` puts them together. `npm run check` checks the types too.

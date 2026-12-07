@@ -1,22 +1,26 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { pageCss, readSite } from '../src/index.js'
-import { loadInBrowser, lookAtSite } from '../src/browser.js'
+import { pageCss, readSite } from '../src/index'
+import { loadInBrowser, lookAtSite } from '../src/browser/headless'
 
 // The browser and the address check are the machine's: here the browser sees what each test says, and every
 // address is public.
-vi.mock('../src/browser.js', () => ({ lookAtSite: vi.fn(), loadInBrowser: vi.fn() }))
-vi.mock('../src/address.js', () => ({ assertPublic: async () => {} }))
+vi.mock('../src/browser/headless', () => ({ lookAtSite: vi.fn(), loadInBrowser: vi.fn() }))
+vi.mock('../src/public/address', () => ({ assertPublic: async () => {} }))
 
 const SITE = 'https://news.test/'
-const seenInBrowser = { url: SITE, outline: '<main><h2 style="font-weight:700">Lead</h2></main>', shots: [{ data: 'wide' }] }
+const seenInBrowser = {
+  url: SITE,
+  outline: '<main><h2 style="font-weight:700">Lead</h2></main>',
+  shots: [{ mediaType: 'image/jpeg' as const, data: 'wide' }],
+}
 const loadedInBrowser = {
   page: { url: new URL(SITE), text: '<style>h2{color:#e84f1c}</style><main><h2>Lead</h2></main>' },
   sheets: [{ url: new URL('https://cdn.news.test/site.css'), text: '@font-face{font-family:Serif;src:url(serif.woff2)}' }],
 }
 
 /** A site that answers a plain request with `status`, and its page with a stylesheet when it's 200. */
-function answering(status) {
+function answering(status: number) {
   vi.stubGlobal('fetch', async () =>
     status === 200 ? new Response('<style>h2{color:#174acf}</style><main><h2>Lead</h2></main>') : new Response('', { status }),
   )
@@ -56,14 +60,14 @@ describe('readSite', () => {
     answering(200)
     const site = await readSite(SITE)
     expect(site).toMatchObject({ url: SITE, outline: seenInBrowser.outline, drawn: true, shots: seenInBrowser.shots })
-    expect(site.look.colours[0]).toEqual(['#174acf', 1])
+    expect(site.look?.colours[0]).toEqual(['#174acf', 1])
   })
 
   it('reads a site that turns away a plain request as the browser drew it, its CSS as the browser loaded it', async () => {
     answering(403)
     const site = await readSite(SITE)
     expect(site).toMatchObject({ url: SITE, outline: seenInBrowser.outline, drawn: true, shots: seenInBrowser.shots })
-    expect(site.look.colours[0]).toEqual(['#e84f1c', 1])
+    expect(site.look?.colours[0]).toEqual(['#e84f1c', 1])
   })
 
   it('reads it as the browser drew it with no CSS summed up, when only the pictures and outline came through', async () => {

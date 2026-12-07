@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
-import { firstFamily, fontFaces, hasLatin } from '../src/fonts.js'
+import { describe, expect, it } from 'vite-plus/test'
+import { firstFamily, fontFaces } from '../src/index'
+import { hasLatin } from '../src/css/fonts'
 
 const BASE = 'https://example.com/assets/site.css'
 
