@@ -77,7 +77,7 @@ Cloudflare Access or a password, and checks from outside that it asks for a logi
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
 | `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit |
 | `packages/modules/`     | Each feature a studio can leave out: visual editing, layouts, releases, the AI, …                    |
-| `packages/third-party/` | Packages that know nothing of Curlytail: shipkit, jsonpad, ghostwriter, sitereader                   |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader                            |
 | `apps/`                 | What's deployed: the studio, and the AI's command                                                    |
 | `examples/`             | Apps to read and test against                                                                        |
 | `buildtools/`           | The checks CI runs, and deploying                                                                    |
