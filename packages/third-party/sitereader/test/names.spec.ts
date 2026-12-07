@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { sameSite, siteDomain, siteIn, siteName, typedSite } from '../src/names.js'
+import { sameSite, siteDomain, siteIn, siteName, typedSite } from '../src/names'
 
 describe('siteIn', () => {
   it('finds a full address, without what the sentence puts after it', () => {
