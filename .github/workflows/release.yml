@@ -35,7 +35,7 @@ jobs:
         with:
           name: dist
           path: packages
-      - uses: changesets/action@v1
+      - uses: changesets/action@v2
         with:
           title: 'chore(release): version packages'
           commit: 'chore(release): version packages'
