@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { firstFamily, fontFaces } from '../src/index'
 import { hasLatin } from '../src/css/fonts'
 

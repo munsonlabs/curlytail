@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { outlinePage, summariseCss } from '../src/index'
 import { stylesheetHrefs } from '../src/markup/stylesheets'
 
