@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import type { AskClaudeOptions } from '../types'
-import { type ClaudeEvent, createProgress, lineReader, parseLine } from './claudeStream'
+import { lineReader, parseLine } from '../lines'
+import { type ClaudeEvent, createProgress } from './claudeStream'
 
 /**
  * Asks `claude -p` on the local login for `schema`'s structured output, without the local setup

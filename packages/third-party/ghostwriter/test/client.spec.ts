@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { ACCEPT_PROGRESS, isProgressStream, NDJSON, readAnswer } from '../src/client'
 import { jsonRoutes } from '../src/local/jsonRoutes'
 

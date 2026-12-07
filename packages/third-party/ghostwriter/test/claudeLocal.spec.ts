@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
 import { type AskProgress, askClaude, type JsonHandlers, jsonMiddleware, jsonRoutes, type LocalServer, sameToken, serveLocal } from '../src/index'
-import { type ClaudeEvent, createProgress, lineReader } from '../src/claude/claudeStream'
+import { type ClaudeEvent, createProgress } from '../src/claude/claudeStream'
+import { lineReader } from '../src/lines'
 
 const SITE = 'https://tool.example'
 
