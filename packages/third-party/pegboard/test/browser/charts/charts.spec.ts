@@ -27,6 +27,8 @@ function inBox(chart: () => ReturnType<typeof h>, width = ref(480)) {
 }
 
 const tooltip = () => document.querySelector('.chart-tooltip')
+/** Focus on the chart itself: Tab would start from wherever the spec before left focus, and WebKit skips what isn't a field. */
+const focusPlot = () => document.querySelector<HTMLElement>('.chart-frame-plot')!.focus()
 const announced = () => document.querySelector('[aria-live="polite"]')?.textContent?.trim()
 
 describe('BarChart', () => {
@@ -64,7 +66,7 @@ describe('BarChart', () => {
   it('moves through its categories with the arrows once focused, saying each aloud', async () => {
     inBox(() => h(BarChart, { label: 'Visits by day', items: DAYS }))
     await expect.poll(() => document.querySelectorAll('.bar-chart-bar').length).toBe(4)
-    await userEvent.keyboard('{Tab}')
+    focusPlot()
     await userEvent.keyboard('{Home}')
     await expect.poll(() => tooltip()?.textContent).toContain('Mon')
     await userEvent.keyboard('{ArrowRight}')
@@ -172,7 +174,7 @@ describe('LineChart', () => {
       .element(page.getByRole('img', { name: 'Devices: a line chart of 4 points, from 3 to 9. Series: Phone, Desktop.' }))
       .toBeInTheDocument()
     await expect.element(page.getByRole('list', { name: 'Legend' })).toBeInTheDocument()
-    await userEvent.keyboard('{Tab}')
+    focusPlot()
     await userEvent.keyboard('{ArrowRight}{ArrowRight}')
     await expect.poll(() => tooltip()?.textContent).toContain('Mar')
     expect(announced()).toBe('Mar: Phone 6, Desktop 5')
