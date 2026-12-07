@@ -2,9 +2,12 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { lineReader, parseLine } from '../claude/claudeStream.js'
-import { codexFailure, createCodexProgress } from './codexStream.js'
-import { strictSchema, withoutNulls } from './strictSchema.js'
+import { lineReader, parseLine } from '../claude/claudeStream'
+import type { AskCodexOptions, Content, ImageBlock, JsonSchema } from '../types'
+import { type CodexEvent, codexFailure, createCodexProgress } from './codexStream'
+import { strictSchema, withoutNulls } from './strictSchema'
+
+type Base64Image = Extract<ImageBlock['source'], { type: 'base64' }>
 
 /**
  * `askClaude`'s twin on OpenAI's Codex: asks `codex exec` on the local ChatGPT login for an answer held to `schema`,
@@ -13,7 +16,10 @@ import { strictSchema, withoutNulls } from './strictSchema.js'
  * can say goes as `--output-schema`; one it can't (an open map) is given in the prompt, and the reply parsed as JSON:
  * what asked should check it, as it would any answer.
  */
-export function askCodex({ system, content, schema, model, effort, onProgress }, signal) {
+export function askCodex<Answer = unknown>(
+  { system, content, schema, model, effort, onProgress }: AskCodexOptions,
+  signal?: AbortSignal,
+): Promise<Answer> {
   const folder = mkdtempSync(join(tmpdir(), 'ghostwriter-codex-'))
   const strict = strictSchema(schema)
   const { text, images } = splitContent(content)
@@ -43,10 +49,10 @@ export function askCodex({ system, content, schema, model, effort, onProgress },
   return new Promise((resolve, reject) => {
     const child = spawn('codex', args, { cwd: folder, signal })
     const heard = onProgress && createCodexProgress(onProgress)
-    let failure
+    let failure: string | undefined
     let stderr = ''
     const lines = lineReader((line) => {
-      const event = parseLine(line)
+      const event = parseLine(line) as CodexEvent | undefined
       failure ??= codexFailure(event)
       // What hears the progress can't break the answer: a throw there is dropped.
       try {
@@ -55,21 +61,21 @@ export function askCodex({ system, content, schema, model, effort, onProgress },
     })
     child.stdout.setEncoding('utf8').on('data', lines.push)
     child.stderr.on('data', (chunk) => (stderr += chunk))
-    const done = (settle) => {
+    const done = (settle: () => void) => {
       rmSync(folder, { recursive: true, force: true })
       settle()
     }
-    child.on('error', (e) => done(() => reject(new Error(`Couldn't run \`codex\`: ${e.message}`))))
+    child.on('error', (error) => done(() => reject(new Error(`Couldn't run \`codex\`: ${error.message}`))))
     child.on('close', (code) => {
       lines.end()
-      let reply
+      let reply: string | undefined
       try {
         reply = readFileSync(answerFile, 'utf8')
       } catch {}
       if (failure || !reply) return done(() => reject(new Error(failure ?? (stderr.trim() || `\`codex\` exited with ${code}`))))
       try {
         const answer = parseReply(reply)
-        done(() => resolve(strict ? withoutNulls(answer) : answer))
+        done(() => resolve((strict ? withoutNulls(answer) : answer) as Answer))
       } catch {
         done(() => reject(new Error('Codex answered with something that isn’t JSON.')))
       }
@@ -81,8 +87,16 @@ export function askCodex({ system, content, schema, model, effort, onProgress },
   })
 }
 
+/** What `promptFor` puts together. */
+interface PromptParts {
+  system: string
+  text: string
+  schema: JsonSchema
+  strict: JsonSchema | undefined
+}
+
 /** What Codex reads: the instructions, the request, and the schema in words when `--output-schema` can't hold it. */
-export function promptFor({ system, text, schema, strict }) {
+export function promptFor({ system, text, schema, strict }: PromptParts) {
   const parts = [`<instructions>\n${system}\n</instructions>`, text]
   if (!strict)
     parts.push(
@@ -93,14 +107,14 @@ export function promptFor({ system, text, schema, strict }) {
 }
 
 /** The reply as JSON: the value it holds, from its first `{` or `[` to its last `}` or `]`, so a fence round it is no matter. */
-export function parseReply(reply) {
+export function parseReply(reply: string): unknown {
   const start = reply.search(/[[{]/)
   const end = Math.max(reply.lastIndexOf('}'), reply.lastIndexOf(']'))
   return JSON.parse(reply.slice(start, end + 1))
 }
 
 /** `content` (a string, or message content blocks) as its text and its pictures. */
-function splitContent(content) {
+function splitContent(content: Content): { text: string; images: Base64Image[] } {
   if (typeof content === 'string') return { text: content, images: [] }
   const blocks = content ?? []
   return {
@@ -108,16 +122,16 @@ function splitContent(content) {
       .filter((block) => block.type === 'text')
       .map((block) => block.text)
       .join('\n\n'),
-    images: blocks.filter((block) => block.type === 'image' && block.source?.type === 'base64').map((block) => block.source),
+    images: blocks.filter((block) => block.type === 'image').flatMap((block) => (block.source?.type === 'base64' ? [block.source] : [])),
   }
 }
 
 /** How hard Codex thinks, from Claude's words for it: Codex's goes no higher than `xhigh`. */
-const codexEffort = (effort) => (effort === 'max' ? 'xhigh' : effort)
+const codexEffort = (effort: string) => (effort === 'max' ? 'xhigh' : effort)
 
 const extensionOf = (mediaType = '') => mediaType.split('/')[1]?.replace('jpeg', 'jpg') || 'png'
 
-function writeIn(folder, name, data) {
+function writeIn(folder: string, name: string, data: string | Buffer) {
   const file = join(folder, name)
   writeFileSync(file, data)
   return file
