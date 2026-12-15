@@ -16,7 +16,12 @@ export interface Story {
 
 const storySource = defineSource<Story>({
   id: 'story',
-  fields: { title: { type: 'string' }, by: { type: 'string' }, isBreaking: { type: 'boolean' }, related: { type: 'list' } },
+  fields: {
+    title: { type: 'string' },
+    by: { type: 'string' },
+    isBreaking: { type: 'boolean' },
+    related: { type: 'list', item: { type: 'object', fields: { title: { type: 'string' }, href: { type: 'string' } } } },
+  },
   setup: ({ data }) => ({
     title: computed(() => data.value.title),
     by: computed(() => data.value.by),

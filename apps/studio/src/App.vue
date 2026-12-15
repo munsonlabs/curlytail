@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { matchDefinition } from '@curlytail/core/editing'
+import { hasErrors, matchDefinition, validateDefinition } from '@curlytail/core/editing'
 import { computed, onMounted, ref, watch } from 'vue'
 import { asJson, readJson } from './json'
 import { studioKit } from './kit'
 import type { Story } from './kit'
+import { problemPlace } from './problemPlace'
 import { quoteSample, sample, sampleStory } from './sample'
 import { healthSentence, publishSample, serverHealth } from './server'
 
@@ -14,12 +15,21 @@ const published = ref('')
 
 const definitionText = ref(asJson(sample))
 const dataText = ref(asJson(sampleStory))
-const definitionRead = computed(() => readJson<Definition>(definitionText.value))
+const definitionRead = computed(() => readJson<unknown>(definitionText.value))
 const dataRead = computed(() => readJson<Story>(dataText.value))
+
+const definitionChecked = computed(() => {
+  const read = definitionRead.value
+  return read.problem === undefined ? { given: read.value, problems: validateDefinition(studioKit, read.value) } : undefined
+})
+const definitionProblems = computed(() => definitionChecked.value?.problems ?? [])
 
 const definition = ref(sample)
 const data = ref(sampleStory)
-watch(definitionRead, (read) => read.value && (definition.value = read.value))
+// Only a definition without errors reaches the preview: a warning still draws as written.
+watch(definitionChecked, (checked) => {
+  if (checked && !hasErrors(checked.problems)) definition.value = checked.given as Definition
+})
 watch(dataRead, (read) => read.value && (data.value = read.value))
 
 const library = computed(() => [quoteSample, definition.value])
@@ -63,6 +73,20 @@ async function publish() {
         <label class="studio-json-label" for="definition-json">Definition</label>
         <textarea id="definition-json" v-model="definitionText" class="studio-json-text studio-json-definition" spellcheck="false" />
         <p v-if="definitionRead.problem" class="studio-json-problem">{{ definitionRead.problem }}</p>
+        <section v-else class="studio-problems" aria-label="Problems">
+          <ul v-if="definitionProblems.length" class="studio-problems-list">
+            <li
+              v-for="(problem, at) in definitionProblems"
+              :key="at"
+              class="studio-problem"
+              :class="problem.severity === 'warning' ? 'studio-problem-warning' : 'studio-problem-error'"
+            >
+              <span class="studio-problem-place">{{ problemPlace(problem) }}:</span> {{ problem.message }}
+            </li>
+          </ul>
+          <p v-else class="studio-problems-none">No problems: it draws as written.</p>
+          <p v-if="hasErrors(definitionProblems)" class="studio-problems-kept">The preview keeps the last definition without errors.</p>
+        </section>
         <label class="studio-json-label" for="data-json"
           >Data: the story the kit's sources read, a link drawn for each of its related; a "quote" draws the quote widget</label
         >
@@ -127,6 +151,36 @@ async function publish() {
   margin: 0;
   color: #dc2626;
   font-size: 0.8rem;
+}
+
+.studio-problems {
+  font-size: 0.8rem;
+}
+
+.studio-problems-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-problem-error .studio-problem-place {
+  color: #dc2626;
+}
+
+.studio-problem-warning .studio-problem-place {
+  color: #b45309;
+}
+
+.studio-problem-place {
+  font-weight: 600;
+}
+
+.studio-problems-none,
+.studio-problems-kept {
+  margin: 0.25rem 0 0;
+  color: GrayText;
 }
 
 .studio-preview {

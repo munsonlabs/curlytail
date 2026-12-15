@@ -85,7 +85,7 @@ describe('the studio’s JSON', () => {
   it('redraws the preview as its definition is edited', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
-    const edited = { ...sample, root: { id: 'only', type: 'Text', props: { text: 'Edited by hand' } } }
+    const edited = { ...sample, variants: [], root: { id: 'only', type: 'Text', props: { text: 'Edited by hand' } } }
     await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
     expect(page.get('.studio-preview [data-widget]').text()).toBe('Edited by hand')
   })
@@ -113,6 +113,50 @@ describe('the studio’s JSON', () => {
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
     expect(JSON.parse(asked.find((request) => request.method === 'PUT')!.body!)).toEqual(edited)
+  })
+})
+
+describe('the studio’s problems', () => {
+  const edit = async (page: ReturnType<typeof mount>, root: unknown) =>
+    page.get('.studio-json-definition').setValue(JSON.stringify({ ...sample, variants: [], root }))
+  const listed = (page: ReturnType<typeof mount>) => page.findAll('.studio-problem').map((problem) => problem.text())
+
+  it('says the sample has none', () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    expect(page.get('.studio-problems-none').text()).toBe('No problems: it draws as written.')
+  })
+
+  it('lists an unknown block and an id used twice as errors at their nodes, and keeps drawing the last definition without errors', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await edit(page, {
+      id: 'card',
+      type: 'Stack',
+      children: [
+        { id: 'card', type: 'Text' },
+        { id: 'odd', type: 'Hologram' },
+      ],
+    })
+    expect(listed(page)).toEqual(['Error at “card”: Duplicate node id "card"', 'Error at “odd”: Unknown block "Hologram"'])
+    expect(page.find('.studio-problems-kept').exists()).toBe(true)
+    expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
+  })
+
+  it('lists a warning, and draws what has only warnings', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await edit(page, { id: 'only', type: 'Text', props: { text: 'Still drawn', colour: 'red' } })
+    expect(listed(page)).toEqual(['Warning at “only”: Text has no prop "colour"'])
+    expect(page.get('.studio-preview [data-widget]').text()).toBe('Still drawn')
+  })
+
+  it('names the variant a problem is in', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    const edited = { ...sample, variants: [{ id: 'narrow', overrides: { title: { bind: { text: 'story.headline' } } } }] }
+    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    expect(listed(page)).toEqual(['Error at “title” in the “narrow” variant: "story.headline" isn\'t in scope'])
   })
 })
 
