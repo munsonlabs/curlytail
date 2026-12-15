@@ -13,6 +13,7 @@
   ],
   "type": "module",
   "scripts": {
+    "dev": "vp run -r dev",
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp run -r check"
