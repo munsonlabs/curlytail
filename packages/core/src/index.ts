@@ -8,6 +8,7 @@ export { provideKit } from './kit/provide'
 export { tokens } from './theme/tokens'
 export { darkTheme, defineTheme, lightTheme } from './theme/themes'
 export { lightDark } from './theme/lightDark'
+export { LibraryError } from './library/format'
 export type {
   ActionBinding,
   ActionEvent,
@@ -20,12 +21,18 @@ export type {
   FieldSpec,
   Guard,
   GuardedAction,
+  IndexEntry,
   Kit,
   KitAdditions,
   KitOptions,
+  Library,
+  LibraryIndex,
+  LibraryOptions,
+  LoadedLibrary,
   NodeOverride,
   Problem,
   PropSpec,
+  Publication,
   Size,
   SizeRange,
   SlotRule,
@@ -34,6 +41,7 @@ export type {
   SourceSpec,
   Scheme,
   SchemePreference,
+  SkippedWidget,
   Test,
   Theme,
   Token,

@@ -11,3 +11,4 @@ a widget, with its own README.
 | `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids, and what's wrong with it       |
 | `blocks/`      | The blocks widgets are built from                                                                                                |
 | `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                             |
+| `library/`     | Publishing and loading: a library of widgets, and an index and a hashed file per widget                                          |
