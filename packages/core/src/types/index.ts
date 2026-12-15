@@ -125,6 +125,19 @@ export type FieldType = 'string' | 'number' | 'boolean' | 'list' | 'object' | 'a
 export interface FieldSpec {
   type: FieldType
   description?: string
+  item?: FieldSpec
+  fields?: Record<string, FieldSpec>
+  open?: boolean
+}
+
+export type ValueType = FieldType | 'any'
+
+export interface ValueInScope {
+  path: string
+  type: FieldType
+  group: string
+  description?: string
+  open?: boolean
 }
 
 export interface SourceSetup<Data = unknown> {

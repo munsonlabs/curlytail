@@ -1,7 +1,7 @@
 # core/src/definitions/validate
 
 The checks `validateDefinition` (`../validate.ts`) runs, each a file. None throws: each answers problems, sentences at
-the node (and variant) they're about.
+the node (and variant) they're about. What a node reads is checked against its scope (`../valuesInScope.ts`).
 
 | File            | What it checks                                                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------- |

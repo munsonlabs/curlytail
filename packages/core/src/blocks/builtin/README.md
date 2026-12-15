@@ -16,7 +16,9 @@
 A Card's spec names its `slots`: a child saying `"slot": "footer"` draws in its footer, one saying none in its body,
 and a place no child goes in isn't drawn. A Repeat's spec says `repeats`: it hands its slot each item it draws, with its `index` and the `count` drawn, and the
 renderer draws its children for each. Its `items` `accepts` only a list, so it takes a binding, never words in the
-widget; anything but a list draws nothing.
+widget; anything but a list draws nothing. A prop takes a binding only when its spec says what it `accepts`: a Text's
+and a Link's `text` and a Button's `label` a string or a number, an Image's `src` and `alt`, a Link's `href` and a
+Button's `activeLabel` a string, a Button's `active` a boolean.
 
 `index.ts` gathers them as `builtinBlocks`, each spec with its `component`. `shared.ts` holds `blockProps` and what the
 blocks read their props through: `toText`, `isBlank`, `toFlexAlign`, and `safeAddress`, which keeps a widget's JSON from

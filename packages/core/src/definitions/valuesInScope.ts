@@ -1,0 +1,71 @@
+import type { Definition, FieldSpec, Kit, TreeNode, ValueInScope, ValueType } from '../types'
+import { parsePath, withoutNot } from './paths'
+
+// What `repeatPosition` gives each item, typed for an editor.
+const REPEAT_FIELDS: Record<string, FieldSpec> = {
+  index: { type: 'number', description: 'Where the item sits, from 0' },
+  number: { type: 'number', description: 'Where the item sits, from 1' },
+  first: { type: 'boolean', description: 'Whether it’s the first item' },
+  last: { type: 'boolean', description: 'Whether it’s the last item' },
+  count: { type: 'number', description: 'How many items are drawn' },
+}
+
+// A list that says nothing of its items could hold anything, so anything under `item` reads.
+const ANY_ITEM: FieldSpec = { type: 'object', open: true }
+
+const fieldOf = (fields: Record<string, FieldSpec> | undefined, name: string): FieldSpec | undefined =>
+  fields && Object.hasOwn(fields, name) ? fields[name] : undefined
+
+const valuesOf = (prefix: string, group: string, fields: Record<string, FieldSpec> = {}): ValueInScope[] =>
+  Object.entries(fields).map(([name, field]) => ({
+    path: `${prefix}.${name}`,
+    type: field.type,
+    group,
+    description: field.description,
+    open: field.open,
+  }))
+
+// Null when no repeating block is above the node, undefined when the node isn't in the tree.
+function innermostRepeat(kit: Kit, node: TreeNode, id: string, above: TreeNode | null = null): TreeNode | null | undefined {
+  if (node.id === id) return above
+  const repeat = kit.blocks[node.type]?.repeats ? node : above
+  for (const child of node.children ?? []) {
+    const found = innermostRepeat(kit, child, id, repeat)
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
+function listItem(kit: Kit, repeat: TreeNode): FieldSpec {
+  const { source, keys } = parsePath(repeat.bind?.items ?? '')
+  const list = keys.length === 1 ? fieldOf(kit.sources[source]?.fields, keys[0]!) : undefined
+  return list?.type === 'list' && list.item ? list.item : ANY_ITEM
+}
+
+function itemValues(item: FieldSpec): ValueInScope[] {
+  const own: ValueInScope = { path: 'item', type: item.type, group: 'item', description: item.description, open: item.open }
+  return [own, ...valuesOf('item', 'item', item.fields)]
+}
+
+// In the order an editor lists them: the innermost Repeat's item, the kit's sources, then where the item sits.
+export function valuesInScope(kit: Kit, definition: Definition, nodeId: string): ValueInScope[] {
+  const sources = Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields))
+  const repeat = innermostRepeat(kit, definition.root, nodeId)
+  if (!repeat) return sources
+  return [...itemValues(listItem(kit, repeat)), ...sources, ...valuesOf('repeat', 'repeat', REPEAT_FIELDS)]
+}
+
+const isUnder = (path: string, value: ValueInScope): boolean => !!value.open && path.startsWith(`${value.path}.`)
+
+export type TypeOf = (path: string) => ValueType | undefined
+
+// Asked of every path a node reads, so its values are found once, the first time.
+export function scopeOf(kit: Kit, definition: Definition, nodeId: string): TypeOf {
+  let values: ValueInScope[] | undefined
+  return (path) => {
+    values ??= valuesInScope(kit, definition, nodeId)
+    const bare = withoutNot(path)
+    const type = values.find((value) => value.path === bare)?.type ?? (values.some((value) => isUnder(bare, value)) ? 'any' : undefined)
+    return type && bare !== path ? 'boolean' : type
+  }
+}

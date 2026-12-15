@@ -1,6 +1,7 @@
 import type { Definition, Kit, Problem } from '../../types'
 import { hasTest } from '../match'
 import { walk } from '../tree'
+import { scopeOf } from '../valuesInScope'
 import { childSlotProblems } from './childSlots'
 import { ifProblems } from './conditions'
 import { eventProblems } from './events'
@@ -19,10 +20,11 @@ export function validateTree(kit: Kit, definition: Definition): Problem[] {
       at(`Unknown block "${node.type}"`)
       return
     }
+    const typeOf = scopeOf(kit, definition, node.id)
     problems.push(...propProblems(node, block))
-    bindProblems(node, block).forEach(at)
-    eventProblems(node, block).forEach(at)
-    if (hasTest(node.if)) ifProblems(node.if, 'condition').forEach(at)
+    bindProblems(node, block, typeOf).forEach(at)
+    eventProblems(node, block, typeOf).forEach(at)
+    if (hasTest(node.if)) ifProblems(node.if, 'condition', typeOf).forEach(at)
     if (node.children?.length && !block.container) at(`${node.type} can't have children`)
     problems.push(...childSlotProblems(node, block))
   })
