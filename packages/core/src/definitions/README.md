@@ -12,7 +12,7 @@ the reader it's given: a node's `if` reads through the widget's sources, `condit
 `allHold` holds when every test in a list does, or there are none; `hasTest` says whether there's a test at all. An
 op it doesn't know, or a test with no path, never holds. A definition's `match` is a list of tests on the raw data,
 every one of which must hold (none takes anything): it's read before a widget is drawn, so before its sources exist.
-`matchDefinition(data, definitions)` answers the first whose `match` holds, or nothing; order is the only tie-break,
+`definitionMatches` says whether one's `match` holds for some data (an index entry's too), and `matchDefinition(data, definitions)` answers the first whose `match` holds, or nothing; order is the only tie-break,
 so the narrowest goes first. `shadowed.ts`: `shadowedWidgets` names each definition never picked, because an earlier
 one's tests are all among its own, with that earlier one. `testProblems.ts`: what's wrong with a test, in words every check shares: `testShapeProblem` (a list alone, an `any`
 and `all` together, an empty group, something that isn't a test), `singleTests` (each path or condition inside any and

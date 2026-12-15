@@ -8,6 +8,7 @@ export { provideKit } from './kit/provide'
 export { tokens } from './theme/tokens'
 export { darkTheme, defineTheme, lightTheme } from './theme/themes'
 export { lightDark } from './theme/lightDark'
+export { createLibraryLoader } from './library/loader'
 export { LibraryError } from './library/format'
 export type {
   ActionBinding,
@@ -18,6 +19,8 @@ export type {
   Condition,
   ConditionOp,
   Definition,
+  FetchedFile,
+  FetchFile,
   FieldSpec,
   Guard,
   GuardedAction,
@@ -27,6 +30,8 @@ export type {
   KitOptions,
   Library,
   LibraryIndex,
+  LibraryLoader,
+  LibraryLoaderOptions,
   LibraryOptions,
   LoadedLibrary,
   NodeOverride,
