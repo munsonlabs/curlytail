@@ -1,4 +1,5 @@
-import type { Definition, Values } from '@curlytail/core'
+import type { Definition } from '@curlytail/core'
+import type { Story } from './kit'
 
 export const sample: Definition = {
   id: 'sample',
@@ -24,6 +25,4 @@ export const sample: Definition = {
   },
 }
 
-export const sampleValues: Values = {
-  story: { title: 'Hello from the studio' },
-}
+export const sampleStory: Story = { title: 'Hello from the studio' }

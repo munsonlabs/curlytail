@@ -1,3 +1,14 @@
-import { createKit } from '@curlytail/core'
+import { createKit, defineSource } from '@curlytail/core'
+import { computed } from 'vue'
 
-export const studioKit = createKit()
+export interface Story {
+  title?: string
+}
+
+const storySource = defineSource<Story>({
+  id: 'story',
+  fields: { title: { type: 'string' } },
+  setup: ({ data }) => ({ title: computed(() => data.value.title) }),
+})
+
+export const studioKit = createKit({ sources: [storySource] })

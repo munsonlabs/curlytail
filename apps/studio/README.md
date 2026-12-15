@@ -11,11 +11,11 @@ whole studio, `@curlytail/studio` with its modules, and the whole server.
 This app is the page and the glue: the server is the package's, and the page only ever asks its API, so the page moves
 to any static host as it is, and the server to any host the package runs on.
 
-| File                    | What it is                                                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `index.html`, `src/`    | The studio's page, in Vue (`App.vue`): whether its server and storage answer, and **Publish a sample** (`sample.json`); what it asks the server is `src/server.js` |
-| `functions/[[path]].ts` | Where Pages looks for the server: `cloudflarePages()` from `@curlytail/server/cloudflare`                                                                          |
-| `public/_routes.json`   | Which paths Pages sends the server: `/api/*` and `/published/*`; every other is a static file                                                                      |
+| File                    | What it is                                                                                                                                                                                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`, `src/`    | The studio's page, in Vue (`App.vue`): whether its server and storage answer, the sample drawn with the studio's kit (`src/kit.ts`, a `story` source reading the data) beside its definition and data as JSON, and **Publish a sample** (`sample.json`); what it asks the server is `src/server.ts` |
+| `functions/[[path]].ts` | Where Pages looks for the server: `cloudflarePages()` from `@curlytail/server/cloudflare`                                                                                                                                                                                                           |
+| `public/_routes.json`   | Which paths Pages sends the server: `/api/*` and `/published/*`; every other is a static file                                                                                                                                                                                                       |
 
 ## Running it
 
