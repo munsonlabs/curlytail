@@ -33,7 +33,7 @@ const example = `{
   ]
 }`
 
-const find = `import { hasTest, ifHolds } from './match.js'
+const find = `import { hasTest, ifHolds } from './match'
 
 /** What a widget draws when no variant applies: its definition as it's written. */
 export const BASE_VARIANT = 'base'
@@ -168,11 +168,11 @@ export function useWidth(element, initial) {
 
 const widgetTop = `import { computed, ref, toRef, watch } from 'vue'
 import WidgetNode from './WidgetNode.vue'
-import { createRenderer, provideRenderer } from './renderer.js'
-import { useWidth } from './useWidth.js'
-import { injectContext, injectKit } from '../kit/provide.js'
-import { matchDefinition } from '../definitions/match.js'
-import { applyVariant, BASE_VARIANT, findVariant, matchVariant } from '../definitions/variants.js'
+import { createRenderer, provideRenderer } from './renderer'
+import { useWidth } from './useWidth'
+import { injectContext, injectKit } from '../kit/provide'
+import { matchDefinition } from '../definitions/match'
+import { applyVariant, BASE_VARIANT, findVariant, matchVariant } from '../definitions/variants'
 
 const props = defineProps({
   // … kit, definition, definitions, data, index and context, as before
@@ -214,9 +214,9 @@ const resolved = computed(() => definition.value && applyVariant(definition.valu
 </template>`
 
 const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
-export { parseAction, parsePath, readPath } from './definitions/paths.js'
-export { CONDITION_OPS, hasTest, matchDefinition, takesList } from './definitions/match.js'
-export { SIZES, widthToSize } from './definitions/variants.js'`
+export { parseAction, parsePath, readPath } from './definitions/paths'
+export { CONDITION_OPS, hasTest, matchDefinition, takesList } from './definitions/match'
+export { SIZES, widthToSize } from './definitions/variants'`
 
 const pinning = `<!-- A sidebar that always wants the compact look, whatever its width. -->
 <Widget :kit="kit" :definition="storyCard" :data="story" variant="narrow" />
@@ -225,22 +225,22 @@ const pinning = `<!-- A sidebar that always wants the compact look, whatever its
 <Widget :kit="kit" :definition="storyCard" :data="story" @variant="(id) => (drawn = id)" />`
 
 const files = [
-  { path: 'packages/core/src/definitions/variants.js', change: 'new' },
-  { path: 'packages/core/src/render/useWidth.js', change: 'new' },
+  { path: 'packages/core/src/definitions/variants.ts', change: 'new' },
+  { path: 'packages/core/src/render/useWidth.ts', change: 'new' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'variant, active, resolved' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'export SIZES, widthToSize' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'export SIZES, widthToSize' },
 ]
 
 const tasks = [
-  { id: 'variants-find', text: 'Write <code>definitions/variants.js</code>: <code>BASE_VARIANT</code> and <code>findVariant</code>.' },
+  { id: 'variants-find', text: 'Write <code>definitions/variants.ts</code>: <code>BASE_VARIANT</code> and <code>findVariant</code>.' },
   {
     id: 'variants-apply',
     text: 'Write <code>mergeNullable</code>, <code>sortChildren</code>, <code>applyOverride</code> and <code>applyVariant</code>: overrides by node id, on a copy, never the base.',
     hint: 'Copy each node you visit (<code>{ ...node }</code>), and give the copy a new <code>children</code> array. Sorting <code>node.children</code> in place would reorder the base.',
   },
-  { id: 'variants-sizes', text: 'Write <code>WIDGET_SIZES</code>, <code>SIZES</code> and <code>widthToSize</code>, and export the last two from <code>editing.js</code>.' },
+  { id: 'variants-sizes', text: 'Write <code>WIDGET_SIZES</code>, <code>SIZES</code> and <code>widthToSize</code>, and export the last two from <code>editing.ts</code>.' },
   { id: 'variants-rules', text: 'Write <code>ruleMatches</code> and <code>matchVariant</code>: every check a rule makes, at least one, and the first variant whose rule holds.' },
-  { id: 'variants-width', text: 'Write <code>render/useWidth.js</code>: a <code>ResizeObserver</code> on an element that may not be there yet.' },
+  { id: 'variants-width', text: 'Write <code>render/useWidth.ts</code>: a <code>ResizeObserver</code> on an element that may not be there yet.' },
   { id: 'variants-widget', text: 'Give <code>Widget</code> its <code>variant</code> prop and event, and draw the resolved definition. Run <code>npm run check 6</code>.' },
 ]
 
@@ -317,7 +317,7 @@ const questions = [
       <code>base</code> is the name for it, so an app can ask for it. <code>findVariant</code> finds a variant by id, and
       finds nothing for <code>base</code> or an id the widget hasn’t got:
     </p>
-    <CodeBlock :code="find" file="packages/core/src/definitions/variants.js" />
+    <CodeBlock :code="find" file="packages/core/src/definitions/variants.ts" />
   </Step>
 
   <Step :n="2" title="Two small helpers">
@@ -326,7 +326,7 @@ const questions = [
       <code>"bind": { "label": null }</code> stops reading a path, so the node’s own <code>label</code> shows.
       <code>order</code> lists children’s ids, first to last; any it doesn’t name keep their places after:
     </p>
-    <CodeBlock :code="helpers" file="packages/core/src/definitions/variants.js (next)" />
+    <CodeBlock :code="helpers" file="packages/core/src/definitions/variants.ts (next)" />
   </Step>
 
   <Step :n="3" title="Apply a variant, on a copy">
@@ -335,7 +335,7 @@ const questions = [
       its children sorted, and every node it returns is a new object. The root is never hidden; showing nothing is the
       app’s call, not a variant’s. A variant’s <code>vars</code> go over the definition’s too (chapter 9’s tokens):
     </p>
-    <CodeBlock :code="apply" file="packages/core/src/definitions/variants.js (next)" />
+    <CodeBlock :code="apply" file="packages/core/src/definitions/variants.ts (next)" />
     <Callout kind="why">
       <p>
         <strong>The base is never changed.</strong> A feed of a hundred cards shares one definition object. If the first
@@ -361,7 +361,7 @@ const questions = [
       <code>widthToSize</code> takes the first a width reaches. <code>SIZES</code> is the same, read the other way, with
       each size’s range, for an editor to show:
     </p>
-    <CodeBlock :code="sizes" file="packages/core/src/definitions/variants.js (next)" />
+    <CodeBlock :code="sizes" file="packages/core/src/definitions/variants.ts (next)" />
     <CodeBlock :code="sizesOut" file="SIZES" :numbers="false" />
     <Callout kind="why">
       <p>
@@ -378,7 +378,7 @@ const questions = [
       kit), a list of <code>size</code>s, a <code>minWidth</code> and a <code>maxWidth</code>. It holds when every check it
       makes holds, and it must make at least one. Until the width is measured, no width check holds.
     </p>
-    <CodeBlock :code="rules" file="packages/core/src/definitions/variants.js (the end)" />
+    <CodeBlock :code="rules" file="packages/core/src/definitions/variants.ts (the end)" />
     <p>
       The first variant whose rule holds wins, as the first matching widget did in chapter 5: order is the tie-break. A
       variant with no <code>when</code> never matches, so it’s drawn only when something pins it.
@@ -392,7 +392,7 @@ const questions = [
       observer to whatever the ref holds now. With no <code>ResizeObserver</code> (a server, a test) the width stays
       <code>undefined</code>, and the base is drawn:
     </p>
-    <CodeBlock :code="width" file="packages/core/src/render/useWidth.js" />
+    <CodeBlock :code="width" file="packages/core/src/render/useWidth.ts" />
   </Step>
 
   <Step :n="7" title="The widget draws the variant">
@@ -410,7 +410,7 @@ const questions = [
     <CodeBlock :code="widgetBottom" lang="vue" file="packages/core/src/render/Widget.vue (the rest)" :added="[1, 8, 10, 11, 13, 14, 15, 16, 17, 18, 19, 21, 25, 26]" />
     <CodeBlock :code="pinning" lang="vue" file="in an app" />
     <p>And an editor shows the sizes, so they’re exported for it:</p>
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[4]" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[4]" />
   </Step>
 
   <C06WidthPreview />
@@ -429,7 +429,7 @@ const questions = [
   <FinishLine :milestone="6" />
   <SolutionPeek
     :milestone="6"
-    :files="['packages/core/src/definitions/variants.js', 'packages/core/src/render/useWidth.js', 'packages/core/src/render/Widget.vue', 'packages/core/src/editing.js']"
+    :files="['packages/core/src/definitions/variants.ts', 'packages/core/src/render/useWidth.ts', 'packages/core/src/render/Widget.vue', 'packages/core/src/editing.ts']"
   />
   <CompareReal :files="compare" />
   <CheckYourself :questions="questions" />

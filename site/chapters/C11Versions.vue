@@ -22,7 +22,7 @@ const lines = (path, from = 1, to = undefined) =>
 const lastSpring = `{ "id": "new", "type": "Badge", "props": { "text": "New" } }`
 const today = `{ type: 'Badge', props: { label: { type: 'string', default: '', accepts: ['string'] } }, component: Badge }`
 
-const steps = lines('packages/core/src/formats/steps.js')
+const steps = lines('packages/core/src/formats/steps.ts')
 const aStep = `// Not in your repo: what a step would look like, if Stack's gap became a number of pixels.
 const DEFINITION_STEPS = [
   {
@@ -31,8 +31,8 @@ const DEFINITION_STEPS = [
     changes: [{ describe: "Stack's gap is a number", upgrade: (definition) => withGapsAsNumbers(definition) }],
   },
 ]`
-const definitions = lines('packages/core/src/formats/definitions.js')
-const formatsIndex = lines('packages/core/src/formats/index.js')
+const definitions = lines('packages/core/src/formats/definitions.ts')
+const formatsIndex = lines('packages/core/src/formats/index.ts')
 const renamedKit = `const kit = createKit({
   blocks: [
     {
@@ -42,42 +42,42 @@ const renamedKit = `const kit = createKit({
     },
   ],
 })`
-const renamesParts = lines('packages/core/src/definitions/renames.js', 1, 42)
-const renamesWhole = lines('packages/core/src/definitions/renames.js', 44, 81)
-const read = lines('packages/core/src/definitions/read.js')
-const validate = lines('packages/core/src/definitions/validate.js')
+const renamesParts = lines('packages/core/src/definitions/renames.ts', 1, 42)
+const renamesWhole = lines('packages/core/src/definitions/renames.ts', 44, 81)
+const read = lines('packages/core/src/definitions/read.ts')
+const validate = lines('packages/core/src/definitions/validate.ts')
 const widget = lines('packages/core/src/render/Widget.vue', 46, 51)
-const loader = lines('packages/core/src/library/loader.js', 65, 75)
-const library = lines('packages/core/src/library/library.js', 51, 62)
-const editing = lines('packages/core/src/editing.js')
+const loader = lines('packages/core/src/library/loader.ts', 65, 75)
+const library = lines('packages/core/src/library/library.ts', 51, 62)
+const editing = lines('packages/core/src/editing.ts')
 
 const files = [
-  { path: 'packages/core/src/formats/steps.js', change: 'new', note: 'upgradeThrough, versionIssue' },
-  { path: 'packages/core/src/formats/definitions.js', change: 'new', note: 'DEFINITION_VERSION, upgradeDefinition' },
-  { path: 'packages/core/src/formats/index.js', change: 'new', note: 'FORMATS' },
-  { path: 'packages/core/src/definitions/renames.js', change: 'new', note: 'renamedProps' },
-  { path: 'packages/core/src/definitions/read.js', change: 'new', note: 'readDefinition' },
-  { path: 'packages/core/src/definitions/validate.js', change: 'edit', note: 'checks it as it’s read' },
+  { path: 'packages/core/src/formats/steps.ts', change: 'new', note: 'upgradeThrough, versionIssue' },
+  { path: 'packages/core/src/formats/definitions.ts', change: 'new', note: 'DEFINITION_VERSION, upgradeDefinition' },
+  { path: 'packages/core/src/formats/index.ts', change: 'new', note: 'FORMATS' },
+  { path: 'packages/core/src/definitions/renames.ts', change: 'new', note: 'renamedProps' },
+  { path: 'packages/core/src/definitions/read.ts', change: 'new', note: 'readDefinition' },
+  { path: 'packages/core/src/definitions/validate.ts', change: 'edit', note: 'checks it as it’s read' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'draws it as it’s read' },
-  { path: 'packages/core/src/library/library.js', change: 'edit', note: 'loadLibrary reads through it' },
-  { path: 'packages/core/src/library/loader.js', change: 'edit', note: 'so does the loader' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'FORMATS, readDefinition' },
+  { path: 'packages/core/src/library/library.ts', change: 'edit', note: 'loadLibrary reads through it' },
+  { path: 'packages/core/src/library/loader.ts', change: 'edit', note: 'so does the loader' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'FORMATS, readDefinition' },
 ]
 
 const tasks = [
   { id: 'versions-folders', text: 'Make <code>packages/core/src/formats/</code>.' },
   {
     id: 'versions-steps',
-    text: 'Write <code>formats/steps.js</code>: <code>versionAfter</code>, <code>upgradeThrough</code> and <code>versionIssue</code>.',
+    text: 'Write <code>formats/steps.ts</code>: <code>versionAfter</code>, <code>upgradeThrough</code> and <code>versionIssue</code>.',
     hint: 'Answer the very value you were given whenever there’s nothing to do: callers compare by identity to know whether anything changed.',
   },
-  { id: 'versions-definitions', text: 'Write <code>formats/definitions.js</code> (no steps yet, from version 2) and <code>formats/index.js</code>’s <code>FORMATS</code>.' },
+  { id: 'versions-definitions', text: 'Write <code>formats/definitions.ts</code> (no steps yet, from version 2) and <code>formats/index.ts</code>’s <code>FORMATS</code>.' },
   {
     id: 'versions-renames',
-    text: 'Write <code>definitions/renames.js</code>: <code>renamedProps</code>, for props, bindings and variants’ overrides.',
+    text: 'Write <code>definitions/renames.ts</code>: <code>renamedProps</code>, for props, bindings and variants’ overrides.',
     hint: 'Remember each node’s spec by its id as you walk the tree: a variant’s override names a node by id, not by type.',
   },
-  { id: 'versions-read', text: 'Write <code>definitions/read.js</code>: <code>readDefinition</code>, the format’s steps, then the kit’s renames.' },
+  { id: 'versions-read', text: 'Write <code>definitions/read.ts</code>: <code>readDefinition</code>, the format’s steps, then the kit’s renames.' },
   {
     id: 'versions-readers',
     text: 'Read through it everywhere: <code>validateDefinition</code>, <code>&lt;Widget&gt;</code>, <code>loadLibrary</code> and the loader. Export <code>FORMATS</code> and <code>readDefinition</code>, and run <code>npm run check 11</code>.',
@@ -175,9 +175,9 @@ const questions = [
     <p>
       A <strong>step</strong> is <code>{ from, to, changes }</code>, and each change is code: an <code>upgrade(value)</code>
       that answers a new value without touching the one it’s given, and a <code>describe</code> sentence saying what it
-      did. <code>formats/steps.js</code> knows nothing about widgets; it runs any format’s steps:
+      did. <code>formats/steps.ts</code> knows nothing about widgets; it runs any format’s steps:
     </p>
-    <CodeBlock :code="steps" file="packages/core/src/formats/steps.js" />
+    <CodeBlock :code="steps" file="packages/core/src/formats/steps.ts" />
     <ul>
       <li><code>versionAfter</code> is the newest version a list of steps reaches: the last one’s <code>to</code>.</li>
       <li><code>runSteps</code> makes each change in order, keeping the sentence of each that changed something.</li>
@@ -194,11 +194,11 @@ const questions = [
 
   <Step :n="2" title="A widget’s format">
     <p>
-      <code>formats/definitions.js</code> is the widget format’s history: its steps (none), the version it began at (2, the
+      <code>formats/definitions.ts</code> is the widget format’s history: its steps (none), the version it began at (2, the
       version your widgets already say), and the version this code reads, worked out from them. Adding a step raises
       <code>DEFINITION_VERSION</code> by itself.
     </p>
-    <CodeBlock :code="definitions" file="packages/core/src/formats/definitions.js" />
+    <CodeBlock :code="definitions" file="packages/core/src/formats/definitions.ts" />
     <Callout kind="why">
       <p>
         <code>WRITE_DEFINITION_VERSION</code> is the version an editor writes, and it lags. A step ships in a Curlytail
@@ -207,7 +207,7 @@ const questions = [
       </p>
     </Callout>
     <p>And one place that says it all, for an editor or a build to ask:</p>
-    <CodeBlock :code="formatsIndex" file="packages/core/src/formats/index.js" />
+    <CodeBlock :code="formatsIndex" file="packages/core/src/formats/index.ts" />
   </Step>
 
   <Step :n="3" title="A kit renames a prop">
@@ -217,17 +217,17 @@ const questions = [
     </p>
     <CodeBlock :code="renamedKit" file="a kit" :numbers="false" />
     <p>
-      <code>definitions/renames.js</code> reads a widget under the new names. First, the parts: which prop of a block a
+      <code>definitions/renames.ts</code> reads a widget under the new names. First, the parts: which prop of a block a
       name means, and one node’s (or one override’s) <code>props</code> and <code>bind</code> renamed:
     </p>
-    <CodeBlock :code="renamesParts" file="packages/core/src/definitions/renames.js" />
+    <CodeBlock :code="renamesParts" file="packages/core/src/definitions/renames.ts" />
     <p>
       <code>currentProp</code> answers the name itself if the block still has it, else the prop renamed from it.
       <code>renameValues</code> writes each old name under its new one, unless the new one is already set, which wins.
       <code>renamePart</code> makes a new node only when something was renamed, and a sentence for each rename.
     </p>
     <p>Then the whole widget, its tree and its variants’ overrides:</p>
-    <CodeBlock :code="renamesWhole" file="packages/core/src/definitions/renames.js" />
+    <CodeBlock :code="renamesWhole" file="packages/core/src/definitions/renames.ts" />
     <p>
       <code>visit</code> walks the tree, making a new node only where it or a child changed, and remembers each node’s spec
       by id: a variant’s override names a node by its id, so that’s how it finds the block an override is for. When nothing
@@ -237,7 +237,7 @@ const questions = [
 
   <Step :n="4" title="One reader: readDefinition">
     <p>Both together: Curlytail’s steps first, then the kit’s renames.</p>
-    <CodeBlock :code="read" file="packages/core/src/definitions/read.js" />
+    <CodeBlock :code="read" file="packages/core/src/definitions/read.ts" />
     <p>
       It answers <code>{ definition, changes, problem? }</code>. A widget with a <code>problem</code> (from a newer Curlytail)
       is left as it is, for validation to refuse. Without a kit, or without a root, there’s nothing to rename. The
@@ -255,17 +255,17 @@ const questions = [
   <Step :n="5" title="Every reader reads through it">
     <p>
       Validation reads the widget first, as an app will, and its version check now refuses one from a newer Curlytail in
-      words that say so. <code>DEFINITION_VERSION</code> moves out of this file into <code>formats/definitions.js</code>:
+      words that say so. <code>DEFINITION_VERSION</code> moves out of this file into <code>formats/definitions.ts</code>:
     </p>
-    <CodeBlock :code="validate" file="packages/core/src/definitions/validate.js" :added="[2, 5, 6, 10, 11, 12, 14, 15, 17]" />
+    <CodeBlock :code="validate" file="packages/core/src/definitions/validate.ts" :added="[2, 5, 6, 10, 11, 12, 14, 15, 17]" />
     <p><code>&lt;Widget&gt;</code> draws the widget as it’s read, whichever way it found it:</p>
     <CodeBlock :code="widget" file="packages/core/src/render/Widget.vue (script)" :added="[1, 2, 3, 4, 5, 6]" />
     <p>
       And both of chapter 10’s loaders bring each widget up before they check it. Each imports <code>readDefinition</code>
-      from <code>../definitions/read.js</code>:
+      from <code>../definitions/read.ts</code>:
     </p>
-    <CodeBlock :code="library" file="packages/core/src/library/library.js, loadLibrary" :added="[6, 7, 8]" />
-    <CodeBlock :code="loader" file="packages/core/src/library/loader.js, inside createLibraryLoader" :added="[4, 5]" />
+    <CodeBlock :code="library" file="packages/core/src/library/library.ts, loadLibrary" :added="[6, 7, 8]" />
+    <CodeBlock :code="loader" file="packages/core/src/library/loader.ts, inside createLibraryLoader" :added="[4, 5]" />
     <Callout kind="tip">
       <p>
         Notice what didn’t change: <code>createPublication</code>. Publishing writes the widget as it is. Bringing it up is
@@ -276,7 +276,7 @@ const questions = [
 
   <Step :n="6" title="Export them">
     <p>An editor wants both: <code>FORMATS</code> to know what to write, and <code>readDefinition</code> to open old drafts.</p>
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[11, 12]" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[11, 12]" />
   </Step>
 
   <C11ReadOld />
@@ -297,16 +297,16 @@ const questions = [
   <SolutionPeek
     :milestone="11"
     :files="[
-      'packages/core/src/formats/steps.js',
-      'packages/core/src/formats/definitions.js',
-      'packages/core/src/formats/index.js',
-      'packages/core/src/definitions/renames.js',
-      'packages/core/src/definitions/read.js',
-      'packages/core/src/definitions/validate.js',
+      'packages/core/src/formats/steps.ts',
+      'packages/core/src/formats/definitions.ts',
+      'packages/core/src/formats/index.ts',
+      'packages/core/src/definitions/renames.ts',
+      'packages/core/src/definitions/read.ts',
+      'packages/core/src/definitions/validate.ts',
       'packages/core/src/render/Widget.vue',
-      'packages/core/src/library/library.js',
-      'packages/core/src/library/loader.js',
-      'packages/core/src/editing.js',
+      'packages/core/src/library/library.ts',
+      'packages/core/src/library/loader.ts',
+      'packages/core/src/editing.ts',
     ]"
   />
   <CompareReal :files="compare" />

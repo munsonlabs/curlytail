@@ -40,7 +40,7 @@ const editorPackage = `{
   "type": "module",
   "description": "A tiny editor for Curlytail widgets, as a component: the canvas, a block's props, the widget as JSON, what's wrong with it, and undo.",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.ts"
   },
   "dependencies": {
     "@curlytail/core": "*"
@@ -72,27 +72,27 @@ const appHtml = `<!doctype html>
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"><\/script>
+    <script type="module" src="/src/main.ts"><\/script>
   </body>
 </html>`
 
-const tree = lines('packages/core/src/definitions/tree.js')
-const editing = lines('packages/core/src/editing.js', 1, 2)
-const stateTop = lines('packages/editor/src/state/createStudio.js', 1, 38)
-const stateEdits = lines('packages/editor/src/state/createStudio.js', 40, 96)
-const sampleFor = lines('packages/editor/src/canvas/sampleFor.js')
+const tree = lines('packages/core/src/definitions/tree.ts')
+const editing = lines('packages/core/src/editing.ts', 1, 2)
+const stateTop = lines('packages/editor/src/state/createStudio.ts', 1, 38)
+const stateEdits = lines('packages/editor/src/state/createStudio.ts', 40, 96)
+const sampleFor = lines('packages/editor/src/canvas/sampleFor.ts')
 const canvas = lines('packages/editor/src/canvas/StudioCanvas.vue', 1, 31)
-const propsEdit = lines('packages/editor/src/props/propsEdit.js')
+const propsEdit = lines('packages/editor/src/props/propsEdit.ts')
 const propField = lines('packages/editor/src/props/PropValueField.vue', 1, 32)
 const propsPanel = lines('packages/editor/src/props/PropsPanel.vue', 1, 32)
-const jsonText = lines('packages/editor/src/json/jsonText.js')
+const jsonText = lines('packages/editor/src/json/jsonText.ts')
 const jsonPanel = lines('packages/editor/src/json/JsonPanel.vue', 1, 37)
 const issueRow = lines('packages/editor/src/json/IssueRow.vue', 1, 13)
 const issuesList = lines('packages/editor/src/json/IssuesList.vue', 1, 17)
 const studio = lines('packages/editor/src/CurlytailStudio.vue', 1, 55)
-const studioIndex = lines('packages/editor/src/index.js')
+const studioIndex = lines('packages/editor/src/index.ts')
 const appVue = lines('apps/studio/src/App.vue')
-const appMain = lines('apps/studio/src/main.js')
+const appMain = lines('apps/studio/src/main.ts')
 
 const run = `npm run app studio                    # your studio, at http://localhost:5310
 npm run app studio -- --solution 12   # milestone 12's`
@@ -107,24 +107,24 @@ const mapping = `your workspace/              curlytail-prototype
                              packages/modules/*         inspector, layouts, releases, app-builds, ai…`
 
 const files = [
-  { path: 'packages/core/src/definitions/tree.js', change: 'edit', note: 'pathTo, parentOf, clone' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'export them' },
+  { path: 'packages/core/src/definitions/tree.ts', change: 'edit', note: 'pathTo, parentOf, clone' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'export them' },
   { path: 'packages/editor/package.json', change: 'new', note: '@curlytail/editor' },
-  { path: 'packages/editor/src/index.js', change: 'new' },
-  { path: 'packages/editor/src/state/createStudio.js', change: 'new', note: 'createStudio, provideStudio, useStudio' },
-  { path: 'packages/editor/src/canvas/sampleFor.js', change: 'new' },
+  { path: 'packages/editor/src/index.ts', change: 'new' },
+  { path: 'packages/editor/src/state/createStudio.ts', change: 'new', note: 'createStudio, provideStudio, useStudio' },
+  { path: 'packages/editor/src/canvas/sampleFor.ts', change: 'new' },
   { path: 'packages/editor/src/canvas/StudioCanvas.vue', change: 'new' },
-  { path: 'packages/editor/src/props/propsEdit.js', change: 'new', note: 'fieldValue, setProp' },
+  { path: 'packages/editor/src/props/propsEdit.ts', change: 'new', note: 'fieldValue, setProp' },
   { path: 'packages/editor/src/props/PropValueField.vue', change: 'new' },
   { path: 'packages/editor/src/props/PropsPanel.vue', change: 'new' },
-  { path: 'packages/editor/src/json/jsonText.js', change: 'new', note: 'jsonOf, definitionFrom' },
+  { path: 'packages/editor/src/json/jsonText.ts', change: 'new', note: 'jsonOf, definitionFrom' },
   { path: 'packages/editor/src/json/JsonPanel.vue', change: 'new' },
   { path: 'packages/editor/src/json/IssueRow.vue', change: 'new' },
   { path: 'packages/editor/src/json/IssuesList.vue', change: 'new' },
   { path: 'packages/editor/src/CurlytailStudio.vue', change: 'new' },
   { path: 'apps/studio/package.json', change: 'new', note: 'studio' },
   { path: 'apps/studio/index.html', change: 'new' },
-  { path: 'apps/studio/src/main.js', change: 'new' },
+  { path: 'apps/studio/src/main.ts', change: 'new' },
   { path: 'apps/studio/src/App.vue', change: 'new' },
 ]
 
@@ -133,21 +133,21 @@ const tasks = [
     id: 'editor-folders',
     text: 'Make the folders: <code>packages/editor/src/</code> with <code>state/</code>, <code>canvas/</code>, <code>props/</code> and <code>json/</code>, and <code>apps/studio/src/</code>. Give <code>@curlytail/editor</code> and <code>studio</code> their <code>package.json</code>.',
   },
-  { id: 'editor-tree', text: 'Add <code>pathTo</code>, <code>parentOf</code> and <code>clone</code> to core’s <code>definitions/tree.js</code>, and export them from <code>editing.js</code>.' },
+  { id: 'editor-tree', text: 'Add <code>pathTo</code>, <code>parentOf</code> and <code>clone</code> to core’s <code>definitions/tree.ts</code>, and export them from <code>editing.ts</code>.' },
   {
     id: 'editor-state',
-    text: 'Write <code>state/createStudio.js</code>: the open widget and node, <code>apply</code> on a copy, <code>undo</code> and <code>redo</code>, the issues, and <code>provideStudio</code> and <code>useStudio</code>.',
+    text: 'Write <code>state/createStudio.ts</code>: the open widget and node, <code>apply</code> on a copy, <code>undo</code> and <code>redo</code>, the issues, and <code>provideStudio</code> and <code>useStudio</code>.',
     hint: 'Keep <code>widgets</code>, <code>past</code> and <code>future</code> in <code>shallowRef</code>s and replace them, never push into them: the definitions stay plain, and every edit is a new list.',
   },
-  { id: 'editor-canvas', text: 'Write <code>canvas/sampleFor.js</code> and <code>StudioCanvas.vue</code>: a click picks the nearest <code>[data-node-id]</code> and runs no action.' },
-  { id: 'editor-props', text: 'Write <code>props/propsEdit.js</code>, <code>PropValueField.vue</code> and <code>PropsPanel.vue</code>: a field for each prop of the picked block’s spec.' },
+  { id: 'editor-canvas', text: 'Write <code>canvas/sampleFor.ts</code> and <code>StudioCanvas.vue</code>: a click picks the nearest <code>[data-node-id]</code> and runs no action.' },
+  { id: 'editor-props', text: 'Write <code>props/propsEdit.ts</code>, <code>PropValueField.vue</code> and <code>PropsPanel.vue</code>: a field for each prop of the picked block’s spec.' },
   {
     id: 'editor-json',
-    text: 'Write <code>json/jsonText.js</code>, <code>JsonPanel.vue</code>, <code>IssueRow.vue</code> and <code>IssuesList.vue</code>.',
+    text: 'Write <code>json/jsonText.ts</code>, <code>JsonPanel.vue</code>, <code>IssueRow.vue</code> and <code>IssuesList.vue</code>.',
     hint: 'When the widget changes, leave the text alone if it already says the same widget: otherwise the box rewrites itself under the reader’s cursor as they type.',
   },
-  { id: 'editor-studio', text: 'Write <code>CurlytailStudio.vue</code> and <code>index.js</code>, and run <code>npm run check 12</code>.' },
-  { id: 'editor-app', text: 'Write <code>apps/studio</code>: <code>index.html</code>, <code>src/main.js</code> and <code>src/App.vue</code>.' },
+  { id: 'editor-studio', text: 'Write <code>CurlytailStudio.vue</code> and <code>index.ts</code>, and run <code>npm run check 12</code>.' },
+  { id: 'editor-app', text: 'Write <code>apps/studio</code>: <code>index.html</code>, <code>src/main.ts</code> and <code>src/App.vue</code>.' },
   { id: 'editor-run', text: 'Run it: <code>npm run app studio</code>. Click the headline, make it a caption, undo it.' },
 ]
 
@@ -251,7 +251,7 @@ const questions = [
     <CodeBlock :code="editorPackage" lang="json" file="packages/editor/package.json" />
     <CodeBlock :code="appPackage" lang="json" file="apps/studio/package.json" />
     <CodeBlock :code="appHtml" lang="vue" file="apps/studio/index.html" />
-    <CodeBlock :code="appMain" file="apps/studio/src/main.js" />
+    <CodeBlock :code="appMain" file="apps/studio/src/main.ts" />
     <Callout kind="tip" title="Where this is in the prototype">
       <p>
         The same two places, by older names. The prototype’s <code>packages/studio</code>, <code>@curlytail/studio</code>, is
@@ -264,12 +264,12 @@ const questions = [
 
   <Step :n="2" title="What an editor needs from a tree">
     <p>
-      Core’s <code>definitions/tree.js</code> gets three helpers an editor uses: <code>pathTo</code>, the ids from the root
+      Core’s <code>definitions/tree.ts</code> gets three helpers an editor uses: <code>pathTo</code>, the ids from the root
       down to a node (for a breadcrumb, or opening a tree of layers to it); <code>parentOf</code>, the node holding another
       (for moving one among its siblings); and <code>clone</code>, a deep copy to edit.
     </p>
-    <CodeBlock :code="tree" file="packages/core/src/definitions/tree.js" :added="range(25, 49)" />
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[2]" />
+    <CodeBlock :code="tree" file="packages/core/src/definitions/tree.ts" :added="range(25, 49)" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[2]" />
     <p>
       <code>clone</code> goes through JSON on purpose: a definition is plain JSON, and inside Vue it often arrives wrapped
       in a reactive proxy, which <code>structuredClone</code> refuses. Your tiny editor uses only <code>clone</code>; the
@@ -282,7 +282,7 @@ const questions = [
       <code>createStudio({ kit, widgets, selectedId })</code> holds what every part shares: the widgets, which one is open,
       which node in it is picked, and what’s wrong with it.
     </p>
-    <CodeBlock :code="stateTop" file="packages/editor/src/state/createStudio.js" />
+    <CodeBlock :code="stateTop" file="packages/editor/src/state/createStudio.ts" />
     <ul>
       <li>
         <code>selected</code> is the open widget, found by id; <code>selectedNode</code> the picked node in it, by id,
@@ -298,7 +298,7 @@ const questions = [
   </Step>
 
   <Step :n="4" title="One way to change it, and undo">
-    <CodeBlock :code="stateEdits" file="packages/editor/src/state/createStudio.js" />
+    <CodeBlock :code="stateEdits" file="packages/editor/src/state/createStudio.ts" />
     <p>
       <code>apply</code> takes the next widget, or a function given a <code>clone</code> of the current one to change. Either
       way, the widget it replaces goes on <code>past</code>, <code>future</code> is cleared, and the new one is written.
@@ -327,7 +327,7 @@ const questions = [
       The canvas draws the open widget with real data: the first sample whose <code>match</code> takes it, using chapter 5’s
       <code>matchDefinition</code>.
     </p>
-    <CodeBlock :code="sampleFor" file="packages/editor/src/canvas/sampleFor.js" />
+    <CodeBlock :code="sampleFor" file="packages/editor/src/canvas/sampleFor.ts" />
     <CodeBlock :code="canvas" lang="vue" file="packages/editor/src/canvas/StudioCanvas.vue (script and template)" />
     <p>
       <code>@click.capture</code> hears a click on its way <em>down</em>, before any block does. <code>pick</code> finds
@@ -350,7 +350,7 @@ const questions = [
       It draws one field for each prop, by type. Two plain functions first, in a <code>.js</code> where a test can reach
       them:
     </p>
-    <CodeBlock :code="propsEdit" file="packages/editor/src/props/propsEdit.js" />
+    <CodeBlock :code="propsEdit" file="packages/editor/src/props/propsEdit.ts" />
     <p>
       <code>fieldValue</code> turns what a field gives (always text) into the prop’s type. <code>setProp</code> changes one
       prop on a copy, and takes it out when it’s emptied, so the JSON says only what was chosen and the block’s default does
@@ -366,7 +366,7 @@ const questions = [
 
   <Step :n="7" title="The JSON panel">
     <p>The same widget as text, to read or type into. Turning text into a widget is a plain function, which says why it can’t:</p>
-    <CodeBlock :code="jsonText" file="packages/editor/src/json/jsonText.js" />
+    <CodeBlock :code="jsonText" file="packages/editor/src/json/jsonText.ts" />
     <CodeBlock :code="jsonPanel" lang="vue" file="packages/editor/src/json/JsonPanel.vue (script and template)" />
     <p>
       Each keystroke that makes a widget is applied, so the canvas follows as you type. One that doesn’t says why, and the
@@ -395,7 +395,7 @@ const questions = [
       can save it, publish it, or bind it with <code>v-model:widgets</code>. The entry exports the component and the state,
       for an app that wants parts of its own:
     </p>
-    <CodeBlock :code="studioIndex" file="packages/editor/src/index.js" />
+    <CodeBlock :code="studioIndex" file="packages/editor/src/index.ts" />
   </Step>
 
   <Step :n="10" title="Run your studio">
@@ -416,21 +416,21 @@ const questions = [
   <SolutionPeek
     :milestone="12"
     :files="[
-      'packages/core/src/definitions/tree.js',
-      'packages/core/src/editing.js',
-      'packages/editor/src/state/createStudio.js',
-      'packages/editor/src/canvas/sampleFor.js',
+      'packages/core/src/definitions/tree.ts',
+      'packages/core/src/editing.ts',
+      'packages/editor/src/state/createStudio.ts',
+      'packages/editor/src/canvas/sampleFor.ts',
       'packages/editor/src/canvas/StudioCanvas.vue',
-      'packages/editor/src/props/propsEdit.js',
+      'packages/editor/src/props/propsEdit.ts',
       'packages/editor/src/props/PropValueField.vue',
       'packages/editor/src/props/PropsPanel.vue',
-      'packages/editor/src/json/jsonText.js',
+      'packages/editor/src/json/jsonText.ts',
       'packages/editor/src/json/JsonPanel.vue',
       'packages/editor/src/json/IssueRow.vue',
       'packages/editor/src/json/IssuesList.vue',
       'packages/editor/src/CurlytailStudio.vue',
-      'packages/editor/src/index.js',
-      'apps/studio/src/main.js',
+      'packages/editor/src/index.ts',
+      'apps/studio/src/main.ts',
       'apps/studio/src/App.vue',
     ]"
   />
@@ -457,7 +457,7 @@ const questions = [
       lost on reload, and serves what’s published.
     </li>
     <li>
-      <strong>Publishing for real.</strong> Your <code>publish.js</code> becomes a release that never changes, and a channel
+      <strong>Publishing for real.</strong> Your <code>publish.ts</code> becomes a release that never changes, and a channel
       (Live, Preview) that points at one, checked against the app it’s for before it goes out (chapter 11’s builds).
     </li>
     <li>

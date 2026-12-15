@@ -19,8 +19,8 @@ const lines = (path, from = 1, to = undefined) =>
     .slice(from - 1, to)
     .join('\n')
 
-const format = lines('packages/core/src/library/format.js')
-const library = lines('packages/core/src/library/library.js', 1, 21)
+const format = lines('packages/core/src/library/format.ts')
+const library = lines('packages/core/src/library/library.ts', 1, 21)
 const libraryJson = `{
   "format": "blocks-library",
   "version": 1,
@@ -28,8 +28,8 @@ const libraryJson = `{
   "publishedAt": "2026-11-27T09:00:00.000Z",
   "widgets": [{ "id": "article-card", … }, { "id": "pull-quote", … }, { "id": "briefing", … }]
 }`
-const load = lines('packages/core/src/library/library.js', 43, 93)
-const publish = lines('packages/core/src/library/library.js', 23, 41)
+const load = lines('packages/core/src/library/library.ts', 43, 93)
+const publish = lines('packages/core/src/library/library.ts', 23, 41)
 const indexJson = `{
   "format": "blocks-index",
   "version": 1,
@@ -41,10 +41,10 @@ const indexJson = `{
     { "id": "briefing", "name": "Briefing", "match": [{ "path": "type", "op": "equals", "value": "briefing" }], "file": "widgets/briefing.jz8ae8.json" }
   ]
 }`
-const loaderIndex = lines('packages/core/src/library/loader.js', 1, 51)
-const loaderWidgets = lines('packages/core/src/library/loader.js', 53, 91)
-const entry = lines('packages/core/src/index.js')
-const editing = lines('packages/core/src/editing.js')
+const loaderIndex = lines('packages/core/src/library/loader.ts', 1, 51)
+const loaderWidgets = lines('packages/core/src/library/loader.ts', 53, 91)
+const entry = lines('packages/core/src/index.ts')
+const editing = lines('packages/core/src/editing.ts')
 
 const folders = `workspace/
   packages/core/                  @curlytail/core, as before
@@ -53,7 +53,7 @@ const folders = `workspace/
       packages/
         kit/                      stories-kit: package.json, src/
       apps/
-        feed/                     stories-feed: package.json, index.html, publish.js, src/`
+        feed/                     stories-feed: package.json, index.html, publish.ts, src/`
 
 const storiesPackage = `{
   "name": "stories",
@@ -69,7 +69,7 @@ const kitPackage = `{
   "type": "module",
   "description": "A small Curlytail kit for news stories: two sources (the story, and what a reader can do with it), three widgets, and sample stories.",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.ts"
   },
   "dependencies": {
     "@curlytail/core": "*"
@@ -88,9 +88,9 @@ const feedPackage = `{
   }
 }`
 
-const sources = lines('examples/stories/packages/kit/src/sources.js')
-const kitIndex = lines('examples/stories/packages/kit/src/index.js')
-const widgetsIndex = lines('examples/stories/packages/kit/src/widgets/index.js')
+const sources = lines('examples/stories/packages/kit/src/sources.ts')
+const kitIndex = lines('examples/stories/packages/kit/src/index.ts')
+const widgetsIndex = lines('examples/stories/packages/kit/src/widgets/index.ts')
 const articleCard = `{
   "version": 2,
   "id": "article-card",
@@ -119,9 +119,9 @@ const articleCard = `{
   "variants": [{ "id": "narrow", "when": { "size": ["narrow"] }, "overrides": { "summary": { "hidden": true } } }]
 }`
 
-const publishScript = lines('examples/stories/apps/feed/publish.js')
+const publishScript = lines('examples/stories/apps/feed/publish.ts')
 const feedApp = lines('examples/stories/apps/feed/src/App.vue', 1, 45)
-const feedMain = lines('examples/stories/apps/feed/src/main.js')
+const feedMain = lines('examples/stories/apps/feed/src/main.ts')
 const feedHtml = `<!doctype html>
 <html lang="en">
   <head>
@@ -131,33 +131,33 @@ const feedHtml = `<!doctype html>
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"><\/script>
+    <script type="module" src="/src/main.ts"><\/script>
   </body>
 </html>`
 
 const run = `npm run app feed                                         # publishes, then serves the feed at http://localhost:5310
-node scripts/run.js workspace/examples/stories/apps/feed/publish.js   # only the publishing`
+node scripts/run.js workspace/examples/stories/apps/feed/publish.ts   # only the publishing`
 
 const files = [
-  { path: 'packages/core/src/library/format.js', change: 'new', note: 'hashText, LibraryError' },
-  { path: 'packages/core/src/library/library.js', change: 'new', note: 'createLibrary, loadLibrary, createPublication' },
-  { path: 'packages/core/src/library/loader.js', change: 'new', note: 'createLibraryLoader' },
-  { path: 'packages/core/src/index.js', change: 'edit', note: 'createLibraryLoader, LibraryError' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'createLibrary, createPublication, loadLibrary' },
+  { path: 'packages/core/src/library/format.ts', change: 'new', note: 'hashText, LibraryError' },
+  { path: 'packages/core/src/library/library.ts', change: 'new', note: 'createLibrary, loadLibrary, createPublication' },
+  { path: 'packages/core/src/library/loader.ts', change: 'new', note: 'createLibraryLoader' },
+  { path: 'packages/core/src/index.ts', change: 'edit', note: 'createLibraryLoader, LibraryError' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'createLibrary, createPublication, loadLibrary' },
   { path: 'examples/stories/package.json', change: 'new' },
   { path: 'examples/stories/packages/kit/package.json', change: 'new', note: 'stories-kit' },
-  { path: 'examples/stories/packages/kit/src/index.js', change: 'new', note: 'storiesKit' },
-  { path: 'examples/stories/packages/kit/src/sources.js', change: 'new' },
-  { path: 'examples/stories/packages/kit/src/samples.js', change: 'new' },
-  { path: 'examples/stories/packages/kit/src/widgets/index.js', change: 'new' },
+  { path: 'examples/stories/packages/kit/src/index.ts', change: 'new', note: 'storiesKit' },
+  { path: 'examples/stories/packages/kit/src/sources.ts', change: 'new' },
+  { path: 'examples/stories/packages/kit/src/samples.ts', change: 'new' },
+  { path: 'examples/stories/packages/kit/src/widgets/index.ts', change: 'new' },
   { path: 'examples/stories/packages/kit/src/widgets/article-card.json', change: 'new' },
   { path: 'examples/stories/packages/kit/src/widgets/pull-quote.json', change: 'new' },
   { path: 'examples/stories/packages/kit/src/widgets/briefing.json', change: 'new' },
   { path: 'examples/stories/apps/feed/package.json', change: 'new', note: 'stories-feed' },
   { path: 'examples/stories/apps/feed/.gitignore', change: 'new', note: 'public/published/' },
   { path: 'examples/stories/apps/feed/index.html', change: 'new' },
-  { path: 'examples/stories/apps/feed/publish.js', change: 'new' },
-  { path: 'examples/stories/apps/feed/src/main.js', change: 'new' },
+  { path: 'examples/stories/apps/feed/publish.ts', change: 'new' },
+  { path: 'examples/stories/apps/feed/src/main.ts', change: 'new' },
   { path: 'examples/stories/apps/feed/src/App.vue', change: 'new' },
 ]
 
@@ -166,10 +166,10 @@ const tasks = [
     id: 'libraries-folders',
     text: 'Make the folders: <code>packages/core/src/library/</code>, and <code>examples/stories/</code> with <code>packages/kit/src/widgets/</code> and <code>apps/feed/src/</code>. Give <code>stories</code>, <code>stories-kit</code> and <code>stories-feed</code> their <code>package.json</code>.',
   },
-  { id: 'libraries-format', text: 'Write <code>library/format.js</code>: the index’s format and version, <code>LibraryError</code>, <code>hashText</code> and <code>hasVars</code>.' },
+  { id: 'libraries-format', text: 'Write <code>library/format.ts</code>: the index’s format and version, <code>LibraryError</code>, <code>hashText</code> and <code>hasVars</code>.' },
   {
     id: 'libraries-library',
-    text: 'Write <code>createLibrary</code> and <code>loadLibrary</code> in <code>library/library.js</code>: keep what validates, skip the rest with its issues, and throw a <code>LibraryError</code> only for what is no library at all.',
+    text: 'Write <code>createLibrary</code> and <code>loadLibrary</code> in <code>library/library.ts</code>: keep what validates, skip the rest with its issues, and throw a <code>LibraryError</code> only for what is no library at all.',
     hint: 'Check ids as you go with a <code>Set</code>: the second widget with an id is skipped, not the first.',
   },
   {
@@ -178,12 +178,12 @@ const tasks = [
   },
   {
     id: 'libraries-loader',
-    text: 'Write <code>library/loader.js</code>: <code>createLibraryLoader</code>, reading the index, then each widget once, when it’s asked for.',
+    text: 'Write <code>library/loader.ts</code>: <code>createLibraryLoader</code>, reading the index, then each widget once, when it’s asked for.',
     hint: 'Keep the request in <code>pending</code> before it answers, so two asks at once share it. Replace <code>loaded</code> with a new <code>Map</code>, rather than changing it, so the <code>shallowRef</code> sees it change.',
   },
-  { id: 'libraries-exports', text: 'Export <code>createLibraryLoader</code> and <code>LibraryError</code> from <code>index.js</code>, and the rest from <code>editing.js</code>. Run <code>npm run check 10</code>.' },
-  { id: 'libraries-kit', text: 'Write the stories kit: <code>sources.js</code>, <code>index.js</code>, <code>samples.js</code>, and the three widgets with <code>widgets/index.js</code>.' },
-  { id: 'libraries-feed', text: 'Write the feed: <code>publish.js</code>, <code>index.html</code>, <code>src/main.js</code> and <code>src/App.vue</code>.' },
+  { id: 'libraries-exports', text: 'Export <code>createLibraryLoader</code> and <code>LibraryError</code> from <code>index.ts</code>, and the rest from <code>editing.ts</code>. Run <code>npm run check 10</code>.' },
+  { id: 'libraries-kit', text: 'Write the stories kit: <code>sources.ts</code>, <code>index.ts</code>, <code>samples.ts</code>, and the three widgets with <code>widgets/index.ts</code>.' },
+  { id: 'libraries-feed', text: 'Write the feed: <code>publish.ts</code>, <code>index.html</code>, <code>src/main.ts</code> and <code>src/App.vue</code>.' },
   { id: 'libraries-run', text: 'Run it: <code>npm run app feed</code>, and watch the network tab load a widget at a time.' },
 ]
 
@@ -270,7 +270,7 @@ const questions = [
       what’s thrown when something isn’t a library at all. <code>hasVars</code> says whether a library has a look of its
       own (chapter 9’s token values).
     </p>
-    <CodeBlock :code="format" file="packages/core/src/library/format.js" />
+    <CodeBlock :code="format" file="packages/core/src/library/format.ts" />
     <p>
       <code>hashText</code> is FNV-1a: a few lines, fast, and the same text always gives the same short name. It isn’t for
       security, only for telling one version of a file from another. <code>Math.imul</code> multiplies as 32-bit integers
@@ -283,7 +283,7 @@ const questions = [
       <code>createLibrary</code> puts a kit’s widgets in one object, saying its format and version, which kit it’s for,
       when it was published, and its own look:
     </p>
-    <CodeBlock :code="library" file="packages/core/src/library/library.js" />
+    <CodeBlock :code="library" file="packages/core/src/library/library.ts" />
     <CodeBlock :code="libraryJson" lang="json" file="a library" :numbers="false" />
     <p>
       Each optional key is spread in only when it has a value, so the JSON says only what’s there. A
@@ -296,7 +296,7 @@ const questions = [
       <code>loadLibrary</code> reads a library back for a kit. It takes the JSON, its text, or a plain list of definitions,
       and gives <code>{ widgets, skipped, vars, publishedAt? }</code>:
     </p>
-    <CodeBlock :code="load" file="packages/core/src/library/library.js" />
+    <CodeBlock :code="load" file="packages/core/src/library/library.ts" />
     <p>
       <code>libraryFrom</code> throws a <code>LibraryError</code> only for input that isn’t a library at all: not JSON, no
       list of widgets, another format, or a newer version than this code reads. Everything else is per widget:
@@ -318,7 +318,7 @@ const questions = [
       One library file works, but every reader would download every widget, and any edit would change the whole file.
       <code>createPublication</code> writes the files to publish instead, by name:
     </p>
-    <CodeBlock :code="publish" file="packages/core/src/library/library.js" />
+    <CodeBlock :code="publish" file="packages/core/src/library/library.ts" />
     <p>
       Each widget’s JSON goes in <code>widgets/&lt;id&gt;.&lt;hash&gt;.json</code>. The index keeps what the library says
       about itself (<code>about</code>: its kit, when, its look, everything but its format, version and widgets), and for
@@ -341,10 +341,10 @@ const questions = [
 
   <Step :n="5" title="The loader reads the index first">
     <p>
-      Now the app’s half, in <code>library/loader.js</code>. <code>createLibraryLoader(kit, indexUrl, options)</code> starts
+      Now the app’s half, in <code>library/loader.ts</code>. <code>createLibraryLoader(kit, indexUrl, options)</code> starts
       reading the index at once, and gives back refs a template can use:
     </p>
-    <CodeBlock :code="loaderIndex" file="packages/core/src/library/loader.js" />
+    <CodeBlock :code="loaderIndex" file="packages/core/src/library/loader.ts" />
     <p>
       <code>asIndex</code> refuses what isn’t an index, or one newer than this code reads, with a
       <code>LibraryError</code>. <code>base</code> is the index’s address made whole (against the page’s, in a browser), so
@@ -360,7 +360,7 @@ const questions = [
 
   <Step :n="6" title="Then a widget only when it’s needed">
     <p>The rest of the loader: loading a widget, once, and checking it as <code>loadLibrary</code> does.</p>
-    <CodeBlock :code="loaderWidgets" file="packages/core/src/library/loader.js, inside createLibraryLoader" />
+    <CodeBlock :code="loaderWidgets" file="packages/core/src/library/loader.ts, inside createLibraryLoader" />
     <ul>
       <li>
         <code>take</code> validates a loaded widget against the kit. One that draws goes into <code>loaded</code> by its
@@ -387,8 +387,8 @@ const questions = [
 
   <Step :n="7" title="Export them">
     <p>An app loads a library; only an editor or a publisher makes one. So the two entries split them:</p>
-    <CodeBlock :code="entry" file="packages/core/src/index.js" :added="[3, 4, 5, 6, 13, 14]" />
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[10]" />
+    <CodeBlock :code="entry" file="packages/core/src/index.ts" :added="[3, 4, 5, 6, 13, 14]" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[10]" />
     <p>Now <code>npm run check 10</code> passes. The rest of the chapter is an app that uses it.</p>
   </Step>
 
@@ -410,7 +410,7 @@ const questions = [
         The prototype’s <code>examples/stories</code> has the same <code>packages/kit</code> (<code>stories-kit</code>) and
         <code>apps/feed</code> (<code>stories-feed</code>). The real kit adds a block of its own (<code>SectionTag</code>),
         layouts and a studio entry (<code>stories-kit/studio</code>). The real feed doesn’t publish its own widgets: it reads
-        what a studio published, live, and its <code>vite.config.js</code> installs the kit beside the page for the studio to
+        what a studio published, live, and its <code>vite.config.ts</code> installs the kit beside the page for the studio to
         edit with. There’s also <code>apps/story-page</code>, a webview, and <code>extensions/</code>.
       </p>
     </Callout>
@@ -421,32 +421,32 @@ const questions = [
       The kit is what you built in chapter 3, now in a package of its own. Two sources: <code>story</code> (what a story
       shows) and <code>actions</code> (what a reader can do with it, through the app’s <code>context</code>):
     </p>
-    <CodeBlock :code="sources" file="examples/stories/packages/kit/src/sources.js" />
+    <CodeBlock :code="sources" file="examples/stories/packages/kit/src/sources.ts" />
     <p>
       Its entry makes the kit with both sources and both themes, and passes on its samples and widgets. Its id,
       <code>stories</code>, is what a library says it’s for:
     </p>
-    <CodeBlock :code="kitIndex" file="examples/stories/packages/kit/src/index.js" />
+    <CodeBlock :code="kitIndex" file="examples/stories/packages/kit/src/index.ts" />
     <p>
-      The widgets are JSON files, listed in order. Copy <code>samples.js</code> (five stories, one a video that no widget
+      The widgets are JSON files, listed in order. Copy <code>samples.ts</code> (five stories, one a video that no widget
       matches, on purpose), <code>pull-quote.json</code> and <code>briefing.json</code> from the solution. Here’s the article
       card, which uses most of what you’ve built:
     </p>
-    <CodeBlock :code="widgetsIndex" file="examples/stories/packages/kit/src/widgets/index.js" />
+    <CodeBlock :code="widgetsIndex" file="examples/stories/packages/kit/src/widgets/index.ts" />
     <CodeBlock :code="articleCard" lang="json" file="examples/stories/packages/kit/src/widgets/article-card.json" />
   </Step>
 
   <Step :n="10" title="Publish, through Vite">
     <p>
-      <code>publish.js</code> is the publisher: it checks every widget against the kit, refuses to publish if one has an
+      <code>publish.ts</code> is the publisher: it checks every widget against the kit, refuses to publish if one has an
       error, then writes <code>createPublication</code>’s files into the feed’s <code>public/published/</code>, in order,
       the index last:
     </p>
-    <CodeBlock :code="publishScript" file="examples/stories/apps/feed/publish.js" />
+    <CodeBlock :code="publishScript" file="examples/stories/apps/feed/publish.ts" />
     <Callout kind="why">
       <p>
         A kit holds <code>.vue</code> blocks, and Node can’t import a <code>.vue</code> file on its own. So
-        <code>publish.js</code> runs through Vite, which compiles them as it would for a browser:
+        <code>publish.ts</code> runs through Vite, which compiles them as it would for a browser:
         <code>node scripts/run.js &lt;file&gt;</code> does that, with <code>@curlytail/core</code> and
         <code>stories-kit</code> pointing into the tree the file is in. <code>public/published/</code> is made, not written,
         so the feed’s <code>.gitignore</code> leaves it out.
@@ -457,7 +457,7 @@ const questions = [
   <Step :n="11" title="The feed">
     <p>The feed is a plain Vite app: a page, an entry, and one component.</p>
     <CodeBlock :code="feedHtml" lang="vue" file="examples/stories/apps/feed/index.html" />
-    <CodeBlock :code="feedMain" file="examples/stories/apps/feed/src/main.js" />
+    <CodeBlock :code="feedMain" file="examples/stories/apps/feed/src/main.ts" />
     <CodeBlock :code="feedApp" lang="vue" file="examples/stories/apps/feed/src/App.vue (script and template)" />
     <p>
       It makes a loader for <code>published/index.json</code>, and as it mounts asks it to <code>loadFor</code> each story.
@@ -471,7 +471,7 @@ const questions = [
   <Step :n="12" title="Run it">
     <CodeBlock :code="run" lang="sh" file="terminal" :numbers="false" />
     <p>
-      <code>npm run app feed</code> runs <code>publish.js</code>, then serves the feed. Open the browser’s network tab and
+      <code>npm run app feed</code> runs <code>publish.ts</code>, then serves the feed. Open the browser’s network tab and
       reload: <code>index.json</code>, then one file for each kind of story on the page. Edit a widget’s JSON, run it again,
       and only that widget’s file has a new name.
     </p>
@@ -493,17 +493,17 @@ const questions = [
   <SolutionPeek
     :milestone="10"
     :files="[
-      'packages/core/src/library/format.js',
-      'packages/core/src/library/library.js',
-      'packages/core/src/library/loader.js',
-      'packages/core/src/index.js',
-      'packages/core/src/editing.js',
-      'examples/stories/packages/kit/src/index.js',
-      'examples/stories/packages/kit/src/sources.js',
-      'examples/stories/packages/kit/src/samples.js',
-      'examples/stories/packages/kit/src/widgets/index.js',
-      'examples/stories/apps/feed/publish.js',
-      'examples/stories/apps/feed/src/main.js',
+      'packages/core/src/library/format.ts',
+      'packages/core/src/library/library.ts',
+      'packages/core/src/library/loader.ts',
+      'packages/core/src/index.ts',
+      'packages/core/src/editing.ts',
+      'examples/stories/packages/kit/src/index.ts',
+      'examples/stories/packages/kit/src/sources.ts',
+      'examples/stories/packages/kit/src/samples.ts',
+      'examples/stories/packages/kit/src/widgets/index.ts',
+      'examples/stories/apps/feed/publish.ts',
+      'examples/stories/apps/feed/src/main.ts',
       'examples/stories/apps/feed/src/App.vue',
     ]"
   />

@@ -74,7 +74,7 @@ export function tokenVars(values) {
 }`
 
 const styles = `/*
- * The default of every design token (see tokens.js), and the widget's root. The defaults are declared at zero
+ * The default of every design token (see tokens.ts), and the widget's root. The defaults are declared at zero
  * specificity, so a kit's theme, a definition's vars and a variant's vars, all set inline on the widget's root, override
  * them without a fight. Each block draws the rest in its SFC's \`<style>\`, reading the same tokens.
  */
@@ -188,10 +188,10 @@ export const darkTheme = defineTheme({
   },
 })`
 
-const kitThemes = `import { builtinBlocks } from '../blocks/builtin/index.js'
-import { RESERVED_SOURCES } from '../scope.js'
-import { lightTheme, tokens as builtinTokens } from '../theme/tokens.js'
-import { checkedSource } from './defineSource.js'
+const kitThemes = `import { builtinBlocks } from '../blocks/builtin/index'
+import { RESERVED_SOURCES } from '../scope'
+import { lightTheme, tokens as builtinTokens } from '../theme/tokens'
+import { checkedSource } from './defineSource'
 
 // …emptyLookup, sourcesFrom and blocksFrom, as before
 
@@ -243,7 +243,7 @@ const kit = createKit({
 })`
 
 const device = `import { onScopeDispose, ref } from 'vue'
-import { kitTokenDefaults, tokenVars } from './tokens.js'
+import { kitTokenDefaults, tokenVars } from './tokens'
 
 const QUERY = '(prefers-color-scheme: dark)'
 
@@ -296,8 +296,8 @@ export const themeVars = (kit, themeId, scheme) => ({
   ...tokenVars(themeForScheme(kit, themeId, scheme).values),
 })`
 
-const widgetScript = `import { resolveScheme, themeForScheme, themeVars, usePreferredScheme } from '../theme/scheme.js'
-import { tokenVars } from '../theme/tokens.js'
+const widgetScript = `import { resolveScheme, themeForScheme, themeVars, usePreferredScheme } from '../theme/scheme'
+import { tokenVars } from '../theme/tokens'
 
 const props = defineProps({
   // …kit, definition, definitions, data, index, context and variant, as before
@@ -350,34 +350,34 @@ export function withVars(kit, vars) {
   return { ...kit, themes: kit.themes.map((theme) => ({ ...theme, values: { ...tokenVars(theme.values), ...over } })) }
 }`
 
-const exports = `// packages/core/src/index.js
-export { defineTheme, lightTheme, darkTheme, tokens } from './theme/tokens.js'
+const exports = `// packages/core/src/index.ts
+export { defineTheme, lightTheme, darkTheme, tokens } from './theme/tokens'
 
-// packages/core/src/editing.js
-export { kitTokens, tokenVars, withVars } from './theme/tokens.js'
-export { resolveScheme, themeForScheme } from './theme/scheme.js'`
+// packages/core/src/editing.ts
+export { kitTokens, tokenVars, withVars } from './theme/tokens'
+export { resolveScheme, themeForScheme } from './theme/scheme'`
 
 const files = [
-  { path: 'packages/core/src/theme/tokens.js', change: 'new', note: 'tokens, themes, tokenVars, withVars' },
+  { path: 'packages/core/src/theme/tokens.ts', change: 'new', note: 'tokens, themes, tokenVars, withVars' },
   { path: 'packages/core/src/theme/styles.css', change: 'new', note: 'the defaults, at zero specificity' },
-  { path: 'packages/core/src/theme/scheme.js', change: 'new', note: 'schemes and partners, themeVars' },
+  { path: 'packages/core/src/theme/scheme.ts', change: 'new', note: 'schemes and partners, themeVars' },
   { path: 'packages/core/src/blocks/builtin/Button.vue', change: 'edit', note: 'tokens' },
   { path: 'packages/core/src/blocks/builtin/Card.vue', change: 'edit', note: 'tokens' },
   { path: 'packages/core/src/blocks/builtin/Repeat.vue', change: 'edit', note: 'gap' },
   { path: 'packages/core/src/blocks/builtin/Stack.vue', change: 'edit', note: 'gap' },
   { path: 'packages/core/src/blocks/builtin/Text.vue', change: 'edit', note: 'tokens' },
-  { path: 'packages/core/src/kit/createKit.js', change: 'edit', note: 'themes, tokens' },
+  { path: 'packages/core/src/kit/createKit.ts', change: 'edit', note: 'themes, tokens' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'theme, scheme, the root’s style' },
-  { path: 'packages/core/src/index.js', change: 'edit' },
-  { path: 'packages/core/src/editing.js', change: 'edit' },
+  { path: 'packages/core/src/index.ts', change: 'edit' },
+  { path: 'packages/core/src/editing.ts', change: 'edit' },
 ]
 
 const tasks = [
-  { id: 'themes-tokens', text: 'Make <code>packages/core/src/theme/</code>, and write <code>theme/tokens.js</code>: <code>tokens</code>, <code>tokenVars</code>, <code>kitTokenDefaults</code>, <code>kitTokens</code>.' },
-  { id: 'themes-styles', text: 'Write <code>theme/styles.css</code>, the same defaults under <code>:where(.w-root)</code>, and import it from <code>index.js</code>.', hint: 'A test of your own that reads both and compares them keeps the two from drifting apart.' },
+  { id: 'themes-tokens', text: 'Make <code>packages/core/src/theme/</code>, and write <code>theme/tokens.ts</code>: <code>tokens</code>, <code>tokenVars</code>, <code>kitTokenDefaults</code>, <code>kitTokens</code>.' },
+  { id: 'themes-styles', text: 'Write <code>theme/styles.css</code>, the same defaults under <code>:where(.w-root)</code>, and import it from <code>index.ts</code>.', hint: 'A test of your own that reads both and compares them keeps the two from drifting apart.' },
   { id: 'themes-blocks', text: 'Make every built-in block read <code>var(--w-…)</code> only: no colour, size or radius of its own.' },
-  { id: 'themes-kit', text: 'Add <code>defineTheme</code>, <code>lightTheme</code>, <code>darkTheme</code> and <code>withVars</code> to <code>tokens.js</code>, and give <code>createKit</code> its <code>themes</code> and checked <code>tokens</code>.' },
-  { id: 'themes-scheme', text: 'Write <code>theme/scheme.js</code>: <code>usePreferredScheme</code>, <code>resolveScheme</code>, <code>themeScheme</code>, <code>themeForScheme</code> and <code>themeVars</code>.' },
+  { id: 'themes-kit', text: 'Add <code>defineTheme</code>, <code>lightTheme</code>, <code>darkTheme</code> and <code>withVars</code> to <code>tokens.ts</code>, and give <code>createKit</code> its <code>themes</code> and checked <code>tokens</code>.' },
+  { id: 'themes-scheme', text: 'Write <code>theme/scheme.ts</code>: <code>usePreferredScheme</code>, <code>resolveScheme</code>, <code>themeScheme</code>, <code>themeForScheme</code> and <code>themeVars</code>.' },
   { id: 'themes-widget', text: 'Give <code>Widget</code> its <code>theme</code> and <code>scheme</code>, set the layers on its root, export what’s new, and run <code>npm run check 9</code>.' },
 ]
 
@@ -448,7 +448,7 @@ const questions = [
       <code>text-xl</code>). <strong>Role</strong> tokens say what a value is for (<code>card-padding</code>), and point
       at a step:
     </p>
-    <CodeBlock :code="tokens" file="packages/core/src/theme/tokens.js" />
+    <CodeBlock :code="tokens" file="packages/core/src/theme/tokens.ts" />
     <Callout kind="why">
       <p>
         Roles pointing at scales give a theme two levers. Changing <code>space-3</code> moves every padding built on it;
@@ -461,7 +461,7 @@ const questions = [
       (<code>--w-accent</code>). <code>tokenVars</code> turns one into the other. A kit can add tokens of its own, so
       the same file answers their defaults and every token a widget can read:
     </p>
-    <CodeBlock :code="tokenHelpers" file="packages/core/src/theme/tokens.js" />
+    <CodeBlock :code="tokenHelpers" file="packages/core/src/theme/tokens.ts" />
   </Step>
 
   <Step :n="2" title="The defaults, in CSS">
@@ -477,10 +477,10 @@ const questions = [
       </p>
     </Callout>
     <p><code>@curlytail/core</code> brings its styles with it, so an app that draws a widget has them:</p>
-    <CodeBlock :code="indexCss" file="packages/core/src/index.js" :added="[1, 3]" />
+    <CodeBlock :code="indexCss" file="packages/core/src/index.ts" :added="[1, 3]" />
     <Callout kind="warn">
       <p>
-        The list in <code>tokens.js</code> and the list in <code>styles.css</code> say the same thing twice. JavaScript
+        The list in <code>tokens.ts</code> and the list in <code>styles.css</code> say the same thing twice. JavaScript
         needs it (an editor lists tokens, a kit’s are checked against it), and CSS needs it (no script runs for a style).
         Keep them in step.
       </p>
@@ -504,12 +504,12 @@ const questions = [
       nothing (the defaults are light). Dark sets the colours. <code>defineTheme</code> gives the theme back as it is:
       it’s there so a kit’s file reads clearly, and so a theme has one place to be typed.
     </p>
-    <CodeBlock :code="themes" file="packages/core/src/theme/tokens.js" />
+    <CodeBlock :code="themes" file="packages/core/src/theme/tokens.ts" />
     <p>
       A kit takes its <code>themes</code> (the first is its default) and <code>tokens</code> of its own, for its own
       blocks. A kit’s token is checked as a source is, by throwing a sentence: it’s a programmer’s mistake.
     </p>
-    <CodeBlock :code="kitThemes" file="packages/core/src/kit/createKit.js" :added="[3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27, 28, 30, 34, 35]" />
+    <CodeBlock :code="kitThemes" file="packages/core/src/kit/createKit.ts" :added="[3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27, 28, 30, 34, 35]" />
     <p>A kit with a brand’s pair of themes, and a token of its own for its own block, then reads like this:</p>
     <CodeBlock :code="brand" file="in an app’s kit" />
     <Callout kind="why">
@@ -526,13 +526,13 @@ const questions = [
       A widget is drawn in a <strong>scheme</strong>, light or dark. By default it follows the device. Every widget
       shares one media query, listened to while any widget is drawn:
     </p>
-    <CodeBlock :code="device" file="packages/core/src/theme/scheme.js" />
+    <CodeBlock :code="device" file="packages/core/src/theme/scheme.ts" />
     <p>
       A light theme names its dark <strong>partner</strong> (<code>dark: 'harbour-night'</code>). So a theme’s scheme is
       dark when it says so, or when another theme names it as its partner. <code>themeForScheme</code> answers the theme
       to draw: the one asked for when its scheme fits, otherwise its partner:
     </p>
-    <CodeBlock :code="partners" file="packages/core/src/theme/scheme.js" />
+    <CodeBlock :code="partners" file="packages/core/src/theme/scheme.ts" />
     <Callout kind="why">
       <p>
         An app asks for a scheme (“follow the device”, “dark”), never a theme’s name. With partners, the brand’s light
@@ -552,7 +552,7 @@ const questions = [
       <li>the variant’s <code>vars</code>, which <code>applyVariant</code> already put over the definition’s (chapter 6).</li>
     </ol>
     <p><code>themeVars</code> makes the first two, with <code>color-scheme</code> so the browser’s own controls match:</p>
-    <CodeBlock :code="themeVars" file="packages/core/src/theme/scheme.js" />
+    <CodeBlock :code="themeVars" file="packages/core/src/theme/scheme.ts" />
     <p><code>Widget</code> takes a <code>theme</code> and a <code>scheme</code>, and adds the widget’s vars last:</p>
     <CodeBlock :code="widgetScript" file="packages/core/src/render/Widget.vue (script)" :added="[1, 2, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19]" />
     <CodeBlock :code="widgetTemplate" lang="vue" file="packages/core/src/render/Widget.vue (template)" :added="[8, 9, 10]" />
@@ -563,9 +563,9 @@ const questions = [
       library can have a look of its own too, over every theme of the kit: <code>withVars</code> lays its vars over each
       one, and gives the kit back unchanged when there are none:
     </p>
-    <CodeBlock :code="withVars" file="packages/core/src/theme/tokens.js" />
+    <CodeBlock :code="withVars" file="packages/core/src/theme/tokens.ts" />
     <p>Themes are what an app needs; the rest is what an editor needs:</p>
-    <CodeBlock :code="exports" file="packages/core/src/index.js and editing.js" :added="[2, 5, 6]" />
+    <CodeBlock :code="exports" file="packages/core/src/index.ts and editing.ts" :added="[2, 5, 6]" />
   </Step>
 
   <C09ThemeSwitch :kit="c09Kit" :definition="c09Card" :data="c09Story" />
@@ -576,17 +576,17 @@ const questions = [
   <SolutionPeek
     :milestone="9"
     :files="[
-      'packages/core/src/theme/tokens.js',
-      'packages/core/src/theme/scheme.js',
+      'packages/core/src/theme/tokens.ts',
+      'packages/core/src/theme/scheme.ts',
       'packages/core/src/blocks/builtin/Button.vue',
       'packages/core/src/blocks/builtin/Card.vue',
       'packages/core/src/blocks/builtin/Repeat.vue',
       'packages/core/src/blocks/builtin/Stack.vue',
       'packages/core/src/blocks/builtin/Text.vue',
-      'packages/core/src/kit/createKit.js',
+      'packages/core/src/kit/createKit.ts',
       'packages/core/src/render/Widget.vue',
-      'packages/core/src/index.js',
-      'packages/core/src/editing.js',
+      'packages/core/src/index.ts',
+      'packages/core/src/editing.ts',
     ]"
   />
   <CompareReal :files="compare" />

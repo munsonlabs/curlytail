@@ -51,14 +51,14 @@ export const positionFields = {
 /** The \`repeat.*\` values for the item at \`index\` of \`count\`. */
 export const repeatPosition = (index, count) => ({ index, number: index + 1, first: index === 0, last: index === count - 1, count })`
 
-const createKitHead = `import { builtinBlocks } from '../blocks/builtin/index.js'
-import { RESERVED_SOURCES } from '../scope.js'
-import { checkedSource } from './defineSource.js'
+const createKitHead = `import { builtinBlocks } from '../blocks/builtin/index'
+import { RESERVED_SOURCES } from '../scope'
+import { checkedSource } from './defineSource'
 
 /** A lookup with no prototype, so \`sources[id]\` finds only what's here, never \`toString\` and friends. */
 const emptyLookup = () => Object.create(null)`
 
-const repeatBlock = `<script>
+const repeatBlock = `<script lang="ts">
 /**
  * What a Repeat is to the renderer: its children drawn once per item of the list \`items\` is bound to, each reading
  * \`item\`, and \`repeat\` for where it is in the list. A \`limit\` over 0 draws that many at most.
@@ -76,7 +76,7 @@ export const spec = {
 }
 <\/script>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -131,8 +131,8 @@ const runLocals = `  function run(node, binding, locals) {
     }
   }`
 
-const nodeScript = `import { repeatPosition } from '../scope.js'
-import { useRenderer } from './renderer.js'
+const nodeScript = `import { repeatPosition } from '../scope'
+import { useRenderer } from './renderer'
 
 const props = defineProps({
   node: { type: Object, required: true },
@@ -203,7 +203,7 @@ export function slotAccepts(spec, slot, type) {
   return !accepts || accepts.includes(type)
 }`
 
-const card = `<script>
+const card = `<script lang="ts">
 /** What a Card is to the renderer: a raised box with a body, and a header, a picture's place and a footer by name. */
 export const spec = {
   type: 'Card',
@@ -216,7 +216,7 @@ export const spec = {
 }
 <\/script>
 
-<script setup>
+<script setup lang="ts">
 defineProps({ gap: { type: String, required: true } })
 <\/script>
 
@@ -244,7 +244,7 @@ export const builtinBlocks = {
   Text: { ...textSpec, component: Text },
 }`
 
-const slotted = `import { slotOf } from '../definitions/slots.js'
+const slotted = `import { slotOf } from '../definitions/slots'
 
 /** A container's children by the slot each goes in: \`{ default: [...], header: [...] }\`. */
 const slotted = computed(() => {
@@ -261,27 +261,27 @@ const slottedTemplate = `    <template v-if="repeats && node.children?.length" #
       <WidgetNode v-for="child in children" :key="child.id" :node="child" :locals="locals" />
     </template>`
 
-const editing = `export { slotAccepts, slotNames } from './definitions/slots.js'`
+const editing = `export { slotAccepts, slotNames } from './definitions/slots'`
 
 const files = [
-  { path: 'packages/core/src/scope.js', change: 'new', note: 'reserved names, repeatPosition' },
+  { path: 'packages/core/src/scope.ts', change: 'new', note: 'reserved names, repeatPosition' },
   { path: 'packages/core/src/blocks/builtin/Repeat.vue', change: 'new' },
   { path: 'packages/core/src/blocks/builtin/Card.vue', change: 'new' },
-  { path: 'packages/core/src/blocks/builtin/index.js', change: 'edit', note: 'Card, Repeat' },
-  { path: 'packages/core/src/definitions/slots.js', change: 'new' },
-  { path: 'packages/core/src/kit/createKit.js', change: 'edit', note: 'RESERVED_SOURCES from scope.js' },
-  { path: 'packages/core/src/render/renderer.js', change: 'edit', note: 'locals' },
+  { path: 'packages/core/src/blocks/builtin/index.ts', change: 'edit', note: 'Card, Repeat' },
+  { path: 'packages/core/src/definitions/slots.ts', change: 'new' },
+  { path: 'packages/core/src/kit/createKit.ts', change: 'edit', note: 'RESERVED_SOURCES from scope.ts' },
+  { path: 'packages/core/src/render/renderer.ts', change: 'edit', note: 'locals' },
   { path: 'packages/core/src/render/WidgetNode.vue', change: 'edit', note: 'repeats, slots' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'NO_LOCALS' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'slotAccepts, slotNames' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'slotAccepts, slotNames' },
 ]
 
 const tasks = [
-  { id: 'repeat-scope', text: 'Write <code>packages/core/src/scope.js</code>: the reserved names, <code>positionFields</code> and <code>repeatPosition</code>. Have <code>createKit</code> import <code>RESERVED_SOURCES</code> from it.' },
+  { id: 'repeat-scope', text: 'Write <code>packages/core/src/scope.ts</code>: the reserved names, <code>positionFields</code> and <code>repeatPosition</code>. Have <code>createKit</code> import <code>RESERVED_SOURCES</code> from it.' },
   { id: 'repeat-block', text: 'Write <code>blocks/builtin/Repeat.vue</code>, with <code>repeats: true</code> and a <code>limit</code>, and add it to the built-in blocks.' },
   { id: 'repeat-locals', text: 'Give the renderer’s <code>readValue</code>, <code>run</code> and <code>clickHandler</code> a <code>locals</code> argument, read first.', hint: '<code>Object.hasOwn(locals, id)</code>, not <code>locals[id]</code>: an item can be <code>0</code>, <code>""</code> or <code>null</code> and still be the item.' },
   { id: 'repeat-node', text: 'Give <code>WidgetNode</code> its <code>locals</code> prop, and draw a repeating block’s children once per item with <code>{ ...locals, item, repeat }</code>. <code>Widget</code> passes <code>NO_LOCALS</code> to the root.' },
-  { id: 'repeat-slots', text: 'Write <code>definitions/slots.js</code> and <code>blocks/builtin/Card.vue</code>, put each child in its slot in <code>WidgetNode</code>, export <code>slotAccepts</code> and <code>slotNames</code> from <code>editing.js</code>, and run <code>npm run check 7</code>.' },
+  { id: 'repeat-slots', text: 'Write <code>definitions/slots.ts</code> and <code>blocks/builtin/Card.vue</code>, put each child in its slot in <code>WidgetNode</code>, export <code>slotAccepts</code> and <code>slotNames</code> from <code>editing.ts</code>, and run <code>npm run check 7</code>.' },
 ]
 
 const compare = [
@@ -362,11 +362,11 @@ const questions = [
     <p>
       <code>item</code> and <code>repeat</code> aren’t sources: the renderer gives them. The validator will need the same
       names next chapter, and <code>createKit</code> needs them now, so they live in one file with no Vue in it,
-      <code>scope.js</code>. <code>repeatPosition</code> works out the <code>repeat.*</code> values for one item:
+      <code>scope.ts</code>. <code>repeatPosition</code> works out the <code>repeat.*</code> values for one item:
     </p>
-    <CodeBlock :code="scope" file="packages/core/src/scope.js" />
+    <CodeBlock :code="scope" file="packages/core/src/scope.ts" />
     <p><code>createKit</code> kept its own list of reserved names until now. It takes this one instead, so <code>repeat</code> is refused too:</p>
-    <CodeBlock :code="createKitHead" file="packages/core/src/kit/createKit.js" :added="[2]" />
+    <CodeBlock :code="createKitHead" file="packages/core/src/kit/createKit.ts" :added="[2]" />
   </Step>
 
   <Step :n="2" title="A block that repeats">
@@ -387,9 +387,9 @@ const questions = [
       <strong>Locals</strong> are values a node reads before the kit’s sources. A path whose source is a local reads
       from it; any other reads the kit’s source, as before:
     </p>
-    <CodeBlock :code="readValue" file="packages/core/src/render/renderer.js (readValue)" :added="[1, 2, 4]" />
+    <CodeBlock :code="readValue" file="packages/core/src/render/renderer.ts (readValue)" :added="[1, 2, 4]" />
     <p>An action inside a Repeat needs its own item too (“open <em>this</em> story”), so <code>run</code> and <code>clickHandler</code> take the locals and read through them:</p>
-    <CodeBlock :code="runLocals" file="packages/core/src/render/renderer.js (run, clickHandler)" :added="[1, 3, 4, 9, 15]" />
+    <CodeBlock :code="runLocals" file="packages/core/src/render/renderer.ts (run, clickHandler)" :added="[1, 3, 4, 9, 15]" />
     <Callout kind="tip">
       <p>
         <code>Object.hasOwn(locals, id)</code>, not <code>locals[id] !== undefined</code>: an item can be
@@ -430,16 +430,16 @@ const questions = [
   <Step :n="5" title="Slots: places for children">
     <p>
       A container says what places it has in its spec, <code>slots</code>, each with what it takes. A child names its
-      slot, or goes in the default one. <code>definitions/slots.js</code> answers the questions about that, with no Vue:
+      slot, or goes in the default one. <code>definitions/slots.ts</code> answers the questions about that, with no Vue:
     </p>
-    <CodeBlock :code="slots" file="packages/core/src/definitions/slots.js" />
+    <CodeBlock :code="slots" file="packages/core/src/definitions/slots.ts" />
     <p>
       <code>slotOf</code> is where a child goes; <code>slotNames</code> are the names a child may give (an editor offers
       them); <code>slotAccepts</code> says whether a slot takes a block type (an editor and validation both ask). The
       Card is the first block with named slots:
     </p>
     <CodeBlock :code="card" lang="vue" file="packages/core/src/blocks/builtin/Card.vue (without its style)" />
-    <CodeBlock :code="builtinIndex" file="packages/core/src/blocks/builtin/index.js" :added="[2, 3, 10, 11]" />
+    <CodeBlock :code="builtinIndex" file="packages/core/src/blocks/builtin/index.ts" :added="[2, 3, 10, 11]" />
     <p>
       <code>WidgetNode</code> groups a container’s children by slot, and draws each group into its slot with a dynamic
       slot name. A repeating block gets none: its children are its item’s, drawn above.
@@ -447,7 +447,7 @@ const questions = [
     <CodeBlock :code="slotted" file="packages/core/src/render/WidgetNode.vue (script)" :added="[1, 3, 4, 5, 6, 7, 8, 9]" />
     <CodeBlock :code="slottedTemplate" lang="vue" file="packages/core/src/render/WidgetNode.vue (template)" :added="[4, 5, 6]" />
     <p>An editor offers slots and checks what goes in them, so the two questions it asks are exported for it:</p>
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[1]" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[1]" />
     <Callout kind="why">
       <p>
         A child names its slot (<code>"slot": "footer"</code>), rather than the Card holding <code>header</code> and
@@ -472,16 +472,16 @@ const questions = [
   <SolutionPeek
     :milestone="7"
     :files="[
-      'packages/core/src/scope.js',
+      'packages/core/src/scope.ts',
       'packages/core/src/blocks/builtin/Repeat.vue',
       'packages/core/src/blocks/builtin/Card.vue',
-      'packages/core/src/blocks/builtin/index.js',
-      'packages/core/src/definitions/slots.js',
-      'packages/core/src/kit/createKit.js',
-      'packages/core/src/render/renderer.js',
+      'packages/core/src/blocks/builtin/index.ts',
+      'packages/core/src/definitions/slots.ts',
+      'packages/core/src/kit/createKit.ts',
+      'packages/core/src/render/renderer.ts',
       'packages/core/src/render/WidgetNode.vue',
       'packages/core/src/render/Widget.vue',
-      'packages/core/src/editing.js',
+      'packages/core/src/editing.ts',
     ]"
   />
   <CompareReal :files="compare" />

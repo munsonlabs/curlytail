@@ -16,8 +16,8 @@ const grows = `workspace/                       the prototype's repo, lighter
   packages/
     core/                        @curlytail/core: the engine (chapters 1 to 11)
       src/
-        index.js                 what an app uses
-        editing.js               what an editor uses
+        index.ts                 what an app uses
+        editing.ts               what an editor uses
         blocks/builtin/          Stack, Text, Button, Repeat, Card…
         definitions/             paths, matching, variants, validation, reading old JSON
         kit/                     createKit, defineSource, provideKit
@@ -41,7 +41,7 @@ const corePackage = `{
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.js", "./editing": "./src/editing.js" },
+  "exports": { ".": "./src/index.ts", "./editing": "./src/editing.ts" },
   "peerDependencies": { "vue": ">=3" }
 }`
 
@@ -54,8 +54,8 @@ export {}`
 const files = [
   { path: 'workspace/package.json', change: 'same', note: 'there already' },
   { path: 'workspace/packages/core/package.json', change: 'same', note: '@curlytail/core' },
-  { path: 'workspace/packages/core/src/index.js', change: 'same', note: 'for apps' },
-  { path: 'workspace/packages/core/src/editing.js', change: 'same', note: 'for editors' },
+  { path: 'workspace/packages/core/src/index.ts', change: 'same', note: 'for apps' },
+  { path: 'workspace/packages/core/src/editing.ts', change: 'same', note: 'for editors' },
 ]
 </script>
 
@@ -111,16 +111,21 @@ const files = [
 
   <Step :n="4" title="Meet @curlytail/core">
     <p>
-      Your repo starts with one package, <code>@curlytail/core</code>, and two entries: <code>index.js</code> for what an
-      app uses, and <code>editing.js</code> for what only an editor uses. Curlytail keeps the two apart so an app’s readers
+      Your repo starts with one package, <code>@curlytail/core</code>, and two entries: <code>index.ts</code> for what an
+      app uses, and <code>editing.ts</code> for what only an editor uses. Curlytail keeps the two apart so an app’s readers
       never download the editor’s code.
     </p>
     <CodeBlock :code="corePackage" lang="json" file="workspace/packages/core/package.json" />
-    <CodeBlock :code="index" file="workspace/packages/core/src/index.js" />
-    <CodeBlock :code="editing" file="workspace/packages/core/src/editing.js" />
+    <CodeBlock :code="index" file="workspace/packages/core/src/index.ts" />
+    <CodeBlock :code="editing" file="workspace/packages/core/src/editing.ts" />
     <p>
       The tests import your code by those names, <code>@curlytail/core</code> and <code>@curlytail/core/editing</code>,
       exactly as an app does. Vue is the only library you’ll use, as Curlytail does: what you need, you write.
+    </p>
+    <p>
+      Curlytail is TypeScript. Each chapter’s code is the prototype’s JavaScript, ported: write it as <code>.ts</code> (a
+      component as <code>&lt;script setup lang="ts"&gt;</code>), type what it takes and gives as you go, and keep a shape
+      more than one file shares in <code>src/types/</code>. Imports inside a package have no extension.
     </p>
   </Step>
 

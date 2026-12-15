@@ -57,7 +57,7 @@ export function readPath(value, keys) {
 }`
 
 const renderer = `import { inject, provide } from 'vue'
-import { parsePath, readPath } from '../definitions/paths.js'
+import { parsePath, readPath } from '../definitions/paths'
 
 const RENDERER = Symbol('curlytail-renderer')
 
@@ -86,9 +86,9 @@ const values = computed(() => {
   return values
 })`
 
-const widget = `<script setup>
+const widget = `<script setup lang="ts">
 import WidgetNode from './WidgetNode.vue'
-import { createRenderer, provideRenderer } from './renderer.js'
+import { createRenderer, provideRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidget' })
 
@@ -122,19 +122,19 @@ const tryData = {
 }
 
 const files = [
-  { path: 'packages/core/src/definitions/paths.js', change: 'new', note: 'parsePath, readPath' },
-  { path: 'packages/core/src/render/renderer.js', change: 'new' },
+  { path: 'packages/core/src/definitions/paths.ts', change: 'new', note: 'parsePath, readPath' },
+  { path: 'packages/core/src/render/renderer.ts', change: 'new' },
   { path: 'packages/core/src/render/WidgetNode.vue', change: 'edit', note: 'bind' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'values' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'export parsePath, readPath' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'export parsePath, readPath' },
 ]
 
 const tasks = [
-  { id: 'values-parse', text: 'Make <code>packages/core/src/definitions/</code>, and write <code>parsePath</code> in <code>definitions/paths.js</code>.' },
+  { id: 'values-parse', text: 'Make <code>packages/core/src/definitions/</code>, and write <code>parsePath</code> in <code>definitions/paths.ts</code>.' },
   { id: 'values-read', text: 'Write <code>readPath</code>: refs, missing values, and the keys it never reads.', hint: '<code>unref</code> gives a ref’s value, and anything else as it is, so it’s safe on every step.' },
-  { id: 'values-renderer', text: 'Write <code>render/renderer.js</code>: <code>createRenderer</code>, provided by <code>Widget</code> and used by <code>WidgetNode</code>.' },
+  { id: 'values-renderer', text: 'Write <code>render/renderer.ts</code>: <code>createRenderer</code>, provided by <code>Widget</code> and used by <code>WidgetNode</code>.' },
   { id: 'values-bind', text: 'Read <code>bind</code> in <code>WidgetNode</code>, falling back to the node’s own value, then <code>null</code>.' },
-  { id: 'values-export', text: 'Export <code>parsePath</code> and <code>readPath</code> from <code>editing.js</code> (an editor reads paths; an app never needs to), and run <code>npm run check 2</code>.' },
+  { id: 'values-export', text: 'Export <code>parsePath</code> and <code>readPath</code> from <code>editing.ts</code> (an editor reads paths; an app never needs to), and run <code>npm run check 2</code>.' },
 ]
 
 const compare = [
@@ -192,12 +192,12 @@ const questions = [
       A path’s first part names a <strong>source</strong> (<code>story</code>), the rest are <strong>keys</strong> into
       it. A leading <code>!</code> negates the value, for conditions later: <code>"!story.isSaved"</code>.
     </p>
-    <CodeBlock :code="parse" file="packages/core/src/definitions/paths.js" />
+    <CodeBlock :code="parse" file="packages/core/src/definitions/paths.ts" />
   </Step>
 
   <Step :n="2" title="Walk the keys">
     <p>Each key steps one level in. The moment a value is missing, the answer is <code>undefined</code>, never an error:</p>
-    <CodeBlock :code="readStep1" file="packages/core/src/definitions/paths.js" />
+    <CodeBlock :code="readStep1" file="packages/core/src/definitions/paths.ts" />
   </Step>
 
   <Step :n="3" title="Read through refs">
@@ -205,7 +205,7 @@ const questions = [
       An app’s data is often reactive: refs and computeds, sometimes refs inside objects. <code>unref</code> gives a ref’s
       value, and anything else as it is, so every step can use it:
     </p>
-    <CodeBlock :code="readStep2" file="packages/core/src/definitions/paths.js" :added="[1, 3, 5, 8]" />
+    <CodeBlock :code="readStep2" file="packages/core/src/definitions/paths.ts" :added="[1, 3, 5, 8]" />
   </Step>
 
   <Step :n="4" title="Never walk out of the data">
@@ -213,7 +213,7 @@ const questions = [
       A widget is JSON from outside the app’s code: an editor, a server, an AI. A path must only ever read data, never what
       JavaScript makes every object from:
     </p>
-    <CodeBlock :code="readStep3" file="packages/core/src/definitions/paths.js" :added="[3, 4, 10]" />
+    <CodeBlock :code="readStep3" file="packages/core/src/definitions/paths.ts" :added="[3, 4, 10]" />
     <Callout kind="why">
       <p>
         <code>"story.title.constructor.constructor"</code> reaches JavaScript’s <code>Function</code>. Nothing here calls it
@@ -228,7 +228,7 @@ const questions = [
       Every node of a widget reads paths the same way, from the same data. So <code>Widget</code> makes one
       <strong>renderer</strong> and provides it, and every <code>WidgetNode</code> below injects it:
     </p>
-    <CodeBlock :code="renderer" file="packages/core/src/render/renderer.js" />
+    <CodeBlock :code="renderer" file="packages/core/src/render/renderer.ts" />
   </Step>
 
   <Step :n="6" title="Bind a node’s props">
@@ -251,7 +251,7 @@ const questions = [
   <FileTree :files="files" />
   <YourTurn :tasks="tasks" />
   <FinishLine :milestone="2" />
-  <SolutionPeek :milestone="2" :files="['packages/core/src/definitions/paths.js', 'packages/core/src/render/renderer.js', 'packages/core/src/render/WidgetNode.vue', 'packages/core/src/render/Widget.vue', 'packages/core/src/editing.js']" />
+  <SolutionPeek :milestone="2" :files="['packages/core/src/definitions/paths.ts', 'packages/core/src/render/renderer.ts', 'packages/core/src/render/WidgetNode.vue', 'packages/core/src/render/Widget.vue', 'packages/core/src/editing.ts']" />
   <CompareReal :files="compare" />
   <CheckYourself :questions="questions" />
 </template>

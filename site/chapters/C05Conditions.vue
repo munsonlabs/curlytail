@@ -47,7 +47,7 @@ export function parsePath(path) {
 /** Reads raw data by a dotted path (\`author.name\`), as a widget's \`match\` does. */
 export const readDataPath = (data, path) => readPath(data, path.split('.'))`
 
-const ops = `import { readDataPath, withoutNot } from './paths.js'
+const ops = `import { readDataPath, withoutNot } from './paths'
 
 /** What a condition can test. \`!\` before its path negates it. */
 export const CONDITION_OPS = ['equals', 'in', 'includes', 'includesAny', 'exists']
@@ -117,12 +117,12 @@ export function matchDefinition(data, definitions) {
 }`
 
 const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
-export { parseAction, parsePath, readPath } from './definitions/paths.js'
-export { CONDITION_OPS, hasTest, matchDefinition, takesList } from './definitions/match.js'`
+export { parseAction, parsePath, readPath } from './definitions/paths'
+export { CONDITION_OPS, hasTest, matchDefinition, takesList } from './definitions/match'`
 
 const node = `import { computed } from 'vue'
-import { ifHolds } from '../definitions/match.js'
-import { useRenderer } from './renderer.js'
+import { ifHolds } from '../definitions/match'
+import { useRenderer } from './renderer'
 
 // … the props, and what the renderer gives
 
@@ -138,7 +138,7 @@ const shown = computed(() => !!spec.value && (!props.node.if || ifHolds(props.no
   </component>
 </template>`
 
-const widget = `import { matchDefinition } from '../definitions/match.js'
+const widget = `import { matchDefinition } from '../definitions/match'
 
 const props = defineProps({
   kit: { type: Object, default: undefined },
@@ -172,22 +172,22 @@ provideRenderer(
 </template>`
 
 const files = [
-  { path: 'packages/core/src/definitions/match.js', change: 'new' },
-  { path: 'packages/core/src/definitions/paths.js', change: 'edit', note: 'withoutNot, readDataPath' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'export the tests' },
+  { path: 'packages/core/src/definitions/match.ts', change: 'new' },
+  { path: 'packages/core/src/definitions/paths.ts', change: 'edit', note: 'withoutNot, readDataPath' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'export the tests' },
   { path: 'packages/core/src/render/WidgetNode.vue', change: 'edit', note: 'if' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'definitions, fallback' },
 ]
 
 const tasks = [
-  { id: 'conditions-paths', text: 'In <code>definitions/paths.js</code>, write <code>withoutNot</code> (and use it in <code>parsePath</code>) and <code>readDataPath</code>.' },
+  { id: 'conditions-paths', text: 'In <code>definitions/paths.ts</code>, write <code>withoutNot</code> (and use it in <code>parsePath</code>) and <code>readDataPath</code>.' },
   {
     id: 'conditions-ops',
-    text: 'Write <code>definitions/match.js</code>: <code>CONDITION_OPS</code>, <code>takesList</code> and <code>testValue</code>.',
+    text: 'Write <code>definitions/match.ts</code>: <code>CONDITION_OPS</code>, <code>takesList</code> and <code>testValue</code>.',
     hint: '<code>includes</code> works on a list and on text alike: both have <code>.includes</code>. Check which it is first, so a number never reaches it.',
   },
   { id: 'conditions-holds', text: 'Write <code>ifPath</code>, <code>hasTest</code> and <code>ifHolds</code>: a path, a condition, <code>{ any }</code> and <code>{ all }</code>, and a <code>!</code> that negates the whole test.' },
-  { id: 'conditions-match', text: 'Write <code>allHold</code>, <code>dataReader</code>, <code>conditionHolds</code>, <code>definitionMatches</code> and <code>matchDefinition</code>, and export the four an editor needs from <code>editing.js</code>.' },
+  { id: 'conditions-match', text: 'Write <code>allHold</code>, <code>dataReader</code>, <code>conditionHolds</code>, <code>definitionMatches</code> and <code>matchDefinition</code>, and export the four an editor needs from <code>editing.ts</code>.' },
   { id: 'conditions-if', text: 'Draw a node only while its <code>if</code> holds, in <code>WidgetNode</code>.' },
   { id: 'conditions-widget', text: 'Give <code>Widget</code> its <code>definitions</code> and <code>fallback</code> slot, and run <code>npm run check 5</code>.' },
 ]
@@ -262,7 +262,7 @@ const questions = [
       <code>withoutNot</code>, and <code>parsePath</code> uses it. <code>readDataPath</code> reads an item’s own data by a
       dotted path, <code>"author.name"</code>, with no source in front: the way <code>match</code> reads.
     </p>
-    <CodeBlock :code="paths" file="packages/core/src/definitions/paths.js" :added="[3, 4, 8, 9, 10, 15, 16]" />
+    <CodeBlock :code="paths" file="packages/core/src/definitions/paths.ts" :added="[3, 4, 8, 9, 10, 15, 16]" />
   </Step>
 
   <Step :n="2" title="Five tests">
@@ -272,7 +272,7 @@ const questions = [
       value; <code>includesAny</code>, it has any of several; and <code>exists</code>, it isn’t <code>null</code> or
       missing. <code>takesList</code> says which two take a list, for an editor’s input and chapter 8’s checks.
     </p>
-    <CodeBlock :code="ops" file="packages/core/src/definitions/match.js" />
+    <CodeBlock :code="ops" file="packages/core/src/definitions/match.ts" />
     <p>
       Every op checks the shapes it’s given before it uses them: <code>includes</code> on a number answers
       <code>false</code>, never throws. A test is something an editor wrote, about data that might not look as expected.
@@ -291,7 +291,7 @@ const questions = [
       condition’s path negates the whole test: <code>{ "path": "!image", "op": "exists" }</code> holds when there’s no
       image.
     </p>
-    <CodeBlock :code="holds" file="packages/core/src/definitions/match.js (next)" />
+    <CodeBlock :code="holds" file="packages/core/src/definitions/match.ts (next)" />
     <Callout kind="why">
       <p>
         Not a list alone. <code>"if": ["story.image", "story.isLive"]</code> could mean both or either, and half the
@@ -307,12 +307,12 @@ const questions = [
       <code>match</code> at all holds for anything, so a catch-all card goes last. <code>matchDefinition</code> picks the
       first definition that matches:
     </p>
-    <CodeBlock :code="matching" file="packages/core/src/definitions/match.js (the end)" />
+    <CodeBlock :code="matching" file="packages/core/src/definitions/match.ts (the end)" />
     <p>
       <code>conditionHolds</code> is one test on raw data, and <code>definitionMatches</code> one definition; chapter 10’s
       library uses it to pick a widget before it has loaded the widget’s file. An editor needs the ops and the pick:
     </p>
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[3]" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[3]" />
     <Callout kind="why">
       <p>
         <code>match</code> reads the item as it came, through <code>dataReader</code>, not through the kit. Matching
@@ -363,9 +363,9 @@ const questions = [
   <SolutionPeek
     :milestone="5"
     :files="[
-      'packages/core/src/definitions/paths.js',
-      'packages/core/src/definitions/match.js',
-      'packages/core/src/editing.js',
+      'packages/core/src/definitions/paths.ts',
+      'packages/core/src/definitions/match.ts',
+      'packages/core/src/editing.ts',
       'packages/core/src/render/WidgetNode.vue',
       'packages/core/src/render/Widget.vue',
     ]"

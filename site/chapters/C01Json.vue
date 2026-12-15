@@ -23,7 +23,7 @@ const definition = `{
   }
 }`
 
-const textBlock = `<script>
+const textBlock = `<script lang="ts">
 /** What a Text is to the renderer: a line of words, drawn as a title, a body or a caption. */
 export const spec = {
   type: 'Text',
@@ -34,7 +34,7 @@ export const spec = {
 }
 <\/script>
 
-<script setup>
+<script setup lang="ts">
 defineProps({ text: { type: [String, Number], default: '' }, variant: { type: String, required: true } })
 <\/script>
 
@@ -42,7 +42,7 @@ defineProps({ text: { type: [String, Number], default: '' }, variant: { type: St
   <p v-if="text !== '' && text != null" class="w-text" :class="\`w-text--\${variant}\`">{{ text }}</p>
 </template>`
 
-const stackBlock = `<script>
+const stackBlock = `<script lang="ts">
 export const spec = {
   type: 'Stack',
   container: true,
@@ -53,7 +53,7 @@ export const spec = {
 }
 <\/script>
 
-<script setup>
+<script setup lang="ts">
 defineProps({ direction: { type: String, required: true }, gap: { type: String, required: true } })
 <\/script>
 
@@ -70,9 +70,9 @@ export const builtinBlocks = {
   Text: { ...textSpec, component: Text },
 }`
 
-const nodeStep1 = `<script setup>
+const nodeStep1 = `<script setup lang="ts">
 import { computed } from 'vue'
-import { builtinBlocks } from '../blocks/builtin/index.js'
+import { builtinBlocks } from '../blocks/builtin/index'
 
 defineOptions({ name: 'WidgetNode' })
 
@@ -85,9 +85,9 @@ const spec = computed(() => builtinBlocks[props.node.type])
   <component :is="spec.component" v-if="spec" :data-node-id="node.id" />
 </template>`
 
-const nodeStep2 = `<script setup>
+const nodeStep2 = `<script setup lang="ts">
 import { computed } from 'vue'
-import { builtinBlocks } from '../blocks/builtin/index.js'
+import { builtinBlocks } from '../blocks/builtin/index'
 
 defineOptions({ name: 'WidgetNode' })
 
@@ -109,7 +109,7 @@ const values = computed(() => {
   </component>
 </template>`
 
-const widget = `<script setup>
+const widget = `<script setup lang="ts">
 import WidgetNode from './WidgetNode.vue'
 
 defineOptions({ name: 'CurlytailWidget' })
@@ -125,7 +125,7 @@ defineProps({ definition: { type: Object, required: true } })
 </template>`
 
 const entry = `export { default as Widget } from './render/Widget.vue'
-export { builtinBlocks } from './blocks/builtin/index.js'`
+export { builtinBlocks } from './blocks/builtin/index'`
 
 const tryDefinition = {
   id: 'headline',
@@ -144,17 +144,17 @@ const tryDefinition = {
 const files = [
   { path: 'packages/core/src/blocks/builtin/Text.vue', change: 'new' },
   { path: 'packages/core/src/blocks/builtin/Stack.vue', change: 'new' },
-  { path: 'packages/core/src/blocks/builtin/index.js', change: 'new', note: 'builtinBlocks' },
+  { path: 'packages/core/src/blocks/builtin/index.ts', change: 'new', note: 'builtinBlocks' },
   { path: 'packages/core/src/render/WidgetNode.vue', change: 'new' },
   { path: 'packages/core/src/render/Widget.vue', change: 'new' },
-  { path: 'packages/core/src/index.js', change: 'edit', note: 'export Widget' },
+  { path: 'packages/core/src/index.ts', change: 'edit', note: 'export Widget' },
 ]
 
 const tasks = [
   { id: 'json-blocks', text: 'Make the folders <code>blocks/builtin/</code> and <code>render/</code> in <code>packages/core/src</code>, then write <code>blocks/builtin/Text.vue</code> and <code>blocks/builtin/Stack.vue</code>, each exporting its <code>spec</code>.', hint: 'A Vue file can have a plain <code>&lt;script&gt;</code> beside <code>&lt;script setup&gt;</code>: what it exports is importable as <code>{ spec }</code>.' },
-  { id: 'json-index', text: 'Write <code>blocks/builtin/index.js</code>: <code>builtinBlocks</code>, by type.' },
+  { id: 'json-index', text: 'Write <code>blocks/builtin/index.ts</code>: <code>builtinBlocks</code>, by type.' },
   { id: 'json-node', text: 'Write <code>render/WidgetNode.vue</code>: the block, its values (own or default), its children.', hint: 'Name the component (<code>defineOptions({ name: \'WidgetNode\' })</code>) so it can use itself for its children.' },
-  { id: 'json-widget', text: 'Write <code>render/Widget.vue</code>, and export <code>Widget</code> from <code>packages/core/src/index.js</code>.' },
+  { id: 'json-widget', text: 'Write <code>render/Widget.vue</code>, and export <code>Widget</code> from <code>packages/core/src/index.ts</code>.' },
   { id: 'json-check', text: 'Run <code>npm run check 1</code> until it’s green.' },
 ]
 
@@ -242,7 +242,7 @@ const questions = [
 
   <Step :n="3" title="Blocks by type">
     <p>The renderer finds a block by a node’s <code>type</code>, so the blocks go in a lookup, each spec with its component:</p>
-    <CodeBlock :code="blocksIndex" file="packages/core/src/blocks/builtin/index.js" />
+    <CodeBlock :code="blocksIndex" file="packages/core/src/blocks/builtin/index.ts" />
   </Step>
 
   <Step :n="4" title="Draw one node">
@@ -271,7 +271,7 @@ const questions = [
     <p><code>Widget</code> is what an app uses: it takes the whole definition and draws its root.</p>
     <CodeBlock :code="widget" lang="vue" file="packages/core/src/render/Widget.vue" />
     <p>And your entry exports it:</p>
-    <CodeBlock :code="entry" file="packages/core/src/index.js" />
+    <CodeBlock :code="entry" file="packages/core/src/index.ts" />
   </Step>
 
   <TryIt
@@ -283,7 +283,7 @@ const questions = [
   <FileTree :files="files" />
   <YourTurn :tasks="tasks" />
   <FinishLine :milestone="1" />
-  <SolutionPeek :milestone="1" :files="['packages/core/src/blocks/builtin/Text.vue', 'packages/core/src/blocks/builtin/Stack.vue', 'packages/core/src/blocks/builtin/index.js', 'packages/core/src/render/WidgetNode.vue', 'packages/core/src/render/Widget.vue', 'packages/core/src/index.js']" />
+  <SolutionPeek :milestone="1" :files="['packages/core/src/blocks/builtin/Text.vue', 'packages/core/src/blocks/builtin/Stack.vue', 'packages/core/src/blocks/builtin/index.ts', 'packages/core/src/render/WidgetNode.vue', 'packages/core/src/render/Widget.vue', 'packages/core/src/index.ts']" />
   <CompareReal :files="compare" />
   <CheckYourself :questions="questions" />
 </template>

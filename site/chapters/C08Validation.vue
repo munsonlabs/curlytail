@@ -60,7 +60,7 @@ export function idsIn(node, ids = new Set()) {
 }`
 
 const scope = `import { unref } from 'vue'
-import { ITEM_SOURCE, positionFields, REPEAT_SOURCE } from '../scope.js'
+import { ITEM_SOURCE, positionFields, REPEAT_SOURCE } from '../scope'
 
 // …withoutNot, parsePath, readPath, readDataPath and parseAction, as before
 
@@ -181,9 +181,9 @@ export function validateMatch(definition) {
   return issues
 }`
 
-const validateTree = `import { parseAction, scopeOf, withoutNot } from '../paths.js'
-import { ifPath, singleTests, testIssue, testShapeIssue } from '../match.js'
-import { slotAccepts, slotNames, slotOf } from '../slots.js'
+const validateTree = `import { parseAction, scopeOf, withoutNot } from '../paths'
+import { ifPath, singleTests, testIssue, testShapeIssue } from '../match'
+import { slotAccepts, slotNames, slotOf } from '../slots'
 
 /** What's wrong in a widget's tree, node by node: its blocks, props, bindings, actions, conditions and slots. */
 
@@ -314,11 +314,11 @@ function childSlotIssues({ node, spec }) {
   return issues
 }`
 
-const variants = `import { findNode } from '../tree.js'
-import { applyVariant, BASE_VARIANT, SIZES } from '../variants.js'
-import { hasTest } from '../match.js'
-import { scopeOf } from '../paths.js'
-import { ifIssues, validateTree } from './tree.js'
+const variants = `import { findNode } from '../tree'
+import { applyVariant, BASE_VARIANT, SIZES } from '../variants'
+import { hasTest } from '../match'
+import { scopeOf } from '../paths'
+import { ifIssues, validateTree } from './tree'
 
 /** What's wrong with each variant: its id, its rule, its overrides, and the tree it draws (only what's new to it). */
 export function validateVariants(kit, definition, baseIssues) {
@@ -353,9 +353,9 @@ export function validateVariants(kit, definition, baseIssues) {
   return issues
 }`
 
-const validateFull = `import { validateMatch } from './match.js'
-import { validateTree } from './validate/tree.js'
-import { validateVariants } from './validate/variants.js'
+const validateFull = `import { validateMatch } from './match'
+import { validateTree } from './validate/tree'
+import { validateVariants } from './validate/variants'
 
 /** The version of a widget definition this Curlytail reads. */
 export const DEFINITION_VERSION = 2
@@ -379,31 +379,31 @@ export function validateDefinition(kit, definition) {
 export const hasErrors = (issues) => issues.some((i) => i.severity !== 'warning')`
 
 const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
-export { findNode, idsIn } from './definitions/tree.js'
-export { validateDefinition, hasErrors } from './definitions/validate.js'
-export { parseAction, parsePath, readPath, valuesInScope } from './definitions/paths.js'
-export { CONDITION_OPS, hasTest, matchDefinition, singleTests, takesList } from './definitions/match.js'
-export { SIZES, widthToSize } from './definitions/variants.js'
-export { slotAccepts, slotNames } from './definitions/slots.js'`
+export { findNode, idsIn } from './definitions/tree'
+export { validateDefinition, hasErrors } from './definitions/validate'
+export { parseAction, parsePath, readPath, valuesInScope } from './definitions/paths'
+export { CONDITION_OPS, hasTest, matchDefinition, singleTests, takesList } from './definitions/match'
+export { SIZES, widthToSize } from './definitions/variants'
+export { slotAccepts, slotNames } from './definitions/slots'`
 
 const files = [
-  { path: 'packages/core/src/definitions/validate.js', change: 'new', note: 'validateDefinition, hasErrors' },
-  { path: 'packages/core/src/definitions/tree.js', change: 'new', note: 'walk, findNode, idsIn' },
-  { path: 'packages/core/src/definitions/paths.js', change: 'edit', note: 'valuesInScope, scopeOf' },
-  { path: 'packages/core/src/definitions/match.js', change: 'edit', note: 'testIssue, singleTests, validateMatch' },
-  { path: 'packages/core/src/definitions/validate/tree.js', change: 'new', note: 'validateTree' },
-  { path: 'packages/core/src/definitions/validate/variants.js', change: 'new', note: 'validateVariants' },
+  { path: 'packages/core/src/definitions/validate.ts', change: 'new', note: 'validateDefinition, hasErrors' },
+  { path: 'packages/core/src/definitions/tree.ts', change: 'new', note: 'walk, findNode, idsIn' },
+  { path: 'packages/core/src/definitions/paths.ts', change: 'edit', note: 'valuesInScope, scopeOf' },
+  { path: 'packages/core/src/definitions/match.ts', change: 'edit', note: 'testIssue, singleTests, validateMatch' },
+  { path: 'packages/core/src/definitions/validate/tree.ts', change: 'new', note: 'validateTree' },
+  { path: 'packages/core/src/definitions/validate/variants.ts', change: 'new', note: 'validateVariants' },
   { path: 'packages/core/src/blocks/builtin/Text.vue', change: 'edit', note: 'text accepts a binding' },
-  { path: 'packages/core/src/editing.js', change: 'edit' },
+  { path: 'packages/core/src/editing.ts', change: 'edit' },
 ]
 
 const tasks = [
-  { id: 'validation-start', text: 'Write <code>definitions/validate.js</code> with the version check and <code>hasErrors</code>, and <code>definitions/tree.js</code>: <code>walk</code>, <code>findNode</code>, <code>idsIn</code>.' },
-  { id: 'validation-scope', text: 'Add <code>valuesInScope</code> and <code>scopeOf</code> to <code>definitions/paths.js</code>: the kit’s fields, and inside a Repeat its <code>item.*</code> and <code>repeat.*</code>.', hint: 'Walk down from the root carrying the innermost repeating block you’ve passed; when you reach the node, that’s the one whose item it reads.' },
-  { id: 'validation-match', text: 'Add <code>testIssue</code>, <code>singleTests</code>, <code>testShapeIssue</code> and <code>validateMatch</code> to <code>definitions/match.js</code>.' },
-  { id: 'validation-tree', text: 'Make <code>definitions/validate/</code>, and write <code>validate/tree.js</code>: ids, blocks, props (a missing one a warning), bindings, clicks, <code>if</code>s, children and slots. Give Text’s <code>text</code> its <code>accepts</code>.' },
-  { id: 'validation-variants', text: 'Write <code>validate/variants.js</code>, reporting only what’s new to each variant.' },
-  { id: 'validation-finish', text: 'Call all three from <code>validateDefinition</code>, export what an editor needs from <code>editing.js</code>, and run <code>npm run check 8</code>.' },
+  { id: 'validation-start', text: 'Write <code>definitions/validate.ts</code> with the version check and <code>hasErrors</code>, and <code>definitions/tree.ts</code>: <code>walk</code>, <code>findNode</code>, <code>idsIn</code>.' },
+  { id: 'validation-scope', text: 'Add <code>valuesInScope</code> and <code>scopeOf</code> to <code>definitions/paths.ts</code>: the kit’s fields, and inside a Repeat its <code>item.*</code> and <code>repeat.*</code>.', hint: 'Walk down from the root carrying the innermost repeating block you’ve passed; when you reach the node, that’s the one whose item it reads.' },
+  { id: 'validation-match', text: 'Add <code>testIssue</code>, <code>singleTests</code>, <code>testShapeIssue</code> and <code>validateMatch</code> to <code>definitions/match.ts</code>.' },
+  { id: 'validation-tree', text: 'Make <code>definitions/validate/</code>, and write <code>validate/tree.ts</code>: ids, blocks, props (a missing one a warning), bindings, clicks, <code>if</code>s, children and slots. Give Text’s <code>text</code> its <code>accepts</code>.' },
+  { id: 'validation-variants', text: 'Write <code>validate/variants.ts</code>, reporting only what’s new to each variant.' },
+  { id: 'validation-finish', text: 'Call all three from <code>validateDefinition</code>, export what an editor needs from <code>editing.ts</code>, and run <code>npm run check 8</code>.' },
 ]
 
 const compare = [
@@ -484,7 +484,7 @@ const questions = [
       for each issue. Start with the one check on the whole widget, its version, and <code>hasErrors</code>, which says
       whether any issue is an error:
     </p>
-    <CodeBlock :code="validateStart" file="packages/core/src/definitions/validate.js" />
+    <CodeBlock :code="validateStart" file="packages/core/src/definitions/validate.ts" />
     <Callout kind="why">
       <p>
         In chapter 3 a kit with a mistake throws. That’s right for a kit: a programmer made it, and should hear at once, in
@@ -501,7 +501,7 @@ const questions = [
       <code>walk</code> visits every node, <code>findNode</code> finds one by id, and <code>idsIn</code> collects every
       id under a node:
     </p>
-    <CodeBlock :code="tree" file="packages/core/src/definitions/tree.js" />
+    <CodeBlock :code="tree" file="packages/core/src/definitions/tree.ts" />
   </Step>
 
   <Step :n="3" title="What a node can read">
@@ -511,12 +511,12 @@ const questions = [
       item’s fields come from the list’s own field, <code>{ type: 'list', item: { fields } }</code>, when the source
       declares them; otherwise <code>item</code> is <strong>open</strong>, and anything under it reads:
     </p>
-    <CodeBlock :code="scope" file="packages/core/src/definitions/paths.js (an import, and added at the end)" :added="[2]" />
+    <CodeBlock :code="scope" file="packages/core/src/definitions/paths.ts (an import, and added at the end)" :added="[2]" />
     <p>
       <code>valuesInScope</code> lists them, typed, in the order an editor offers them. <code>scopeOf</code> turns that
       into one question a check can ask, <code>typeOf(path)</code>:
     </p>
-    <CodeBlock :code="scopeOf" file="packages/core/src/definitions/paths.js (added at the end)" />
+    <CodeBlock :code="scopeOf" file="packages/core/src/definitions/paths.ts (added at the end)" />
     <p>
       <code>innermostRepeat</code> answers <code>null</code> for a node with no Repeat above it and
       <code>undefined</code> for one that isn’t in the tree, so the search can tell “found, with none” from “not here”.
@@ -526,15 +526,15 @@ const questions = [
   <Step :n="4" title="Checking a test’s shape">
     <p>
       An <code>if</code>, a variant’s rule and a widget’s <code>match</code> are all tests (chapter 5). Their checks live
-      beside <code>ifHolds</code> in <code>match.js</code>: whether a test has a known <code>op</code> and the value it
+      beside <code>ifHolds</code> in <code>match.ts</code>: whether a test has a known <code>op</code> and the value it
       needs, whether a group is shaped right, and each single test inside any <code>any</code> and <code>all</code>:
     </p>
-    <CodeBlock :code="match" file="packages/core/src/definitions/match.js (added at the end)" />
+    <CodeBlock :code="match" file="packages/core/src/definitions/match.ts (added at the end)" />
     <p>
       A widget’s <code>match</code> reads the item’s raw data, not the kit’s sources, so its paths can’t be checked
       against a scope. Its shape can:
     </p>
-    <CodeBlock :code="validateMatch" file="packages/core/src/definitions/match.js (added at the end)" />
+    <CodeBlock :code="validateMatch" file="packages/core/src/definitions/match.ts (added at the end)" />
   </Step>
 
   <Step :n="5" title="Every node, in the order you’d fix it">
@@ -542,9 +542,9 @@ const questions = [
       <code>validateTree</code> visits each node once. An id seen twice is the one check across the tree; the rest look
       at one node. An unknown block stops there: with no spec, nothing else about the node can be checked.
     </p>
-    <CodeBlock :code="validateTree" file="packages/core/src/definitions/validate/tree.js" />
+    <CodeBlock :code="validateTree" file="packages/core/src/definitions/validate/tree.ts" />
     <p>A node’s <code>props</code> are checked against its block’s spec:</p>
-    <CodeBlock :code="propChecks" file="packages/core/src/definitions/validate/tree.js" />
+    <CodeBlock :code="propChecks" file="packages/core/src/definitions/validate/tree.ts" />
     <Callout kind="why">
       <p>
         A prop the block hasn’t got is a <strong>warning</strong>: it’s never passed on, so the widget draws exactly as if
@@ -560,7 +560,7 @@ const questions = [
       Each binding must name a prop the block has, one that says what it <code>accepts</code>, and a path in scope of a
       type it accepts. A click must be on a block that can be tapped, and name an action:
     </p>
-    <CodeBlock :code="boundChecks" file="packages/core/src/definitions/validate/tree.js" />
+    <CodeBlock :code="boundChecks" file="packages/core/src/definitions/validate/tree.ts" />
     <p>
       A prop with no <code>accepts</code> can’t be bound at all: <code>Text.variant</code> is a design choice, not data.
       Text’s <code>text</code> has always been bound, so it now says so:
@@ -570,7 +570,7 @@ const questions = [
       An <code>if</code> is checked for its shape first, then each test in it, in the node’s scope.
       <code>ifIssues</code> is exported, because a variant’s rule is checked the same way:
     </p>
-    <CodeBlock :code="ifChecks" file="packages/core/src/definitions/validate/tree.js" />
+    <CodeBlock :code="ifChecks" file="packages/core/src/definitions/validate/tree.ts" />
   </Step>
 
   <Step :n="7" title="Children in their slots">
@@ -578,7 +578,7 @@ const questions = [
       A child naming a slot its container hasn’t got, or a slot that doesn’t take its type, is the
       <em>child’s</em> issue, so an editor marks the node that has to move:
     </p>
-    <CodeBlock :code="slotChecks" file="packages/core/src/definitions/validate/tree.js" />
+    <CodeBlock :code="slotChecks" file="packages/core/src/definitions/validate/tree.ts" />
   </Step>
 
   <Step :n="8" title="Each variant">
@@ -586,7 +586,7 @@ const questions = [
       A variant has its own id, rule and overrides to check. And since overrides can rebind anything, the tree it
       draws, <code>applyVariant</code>’s, is checked too:
     </p>
-    <CodeBlock :code="variants" file="packages/core/src/definitions/validate/variants.js" />
+    <CodeBlock :code="variants" file="packages/core/src/definitions/validate/variants.ts" />
     <Callout kind="why">
       <p>
         Only issues new to a variant are reported. Without <code>known</code>, every mistake in the base would come back
@@ -597,9 +597,9 @@ const questions = [
 
   <Step :n="9" title="All together">
     <p><code>validateDefinition</code> runs the three, the variants last, given the base’s issues so they can leave those out:</p>
-    <CodeBlock :code="validateFull" file="packages/core/src/definitions/validate.js" :added="[1, 2, 3, 17, 18, 19]" />
-    <p>An editor checks widgets and lists what each node can read; an app never needs to, so these go in <code>editing.js</code>:</p>
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[2, 3, 4, 5]" />
+    <CodeBlock :code="validateFull" file="packages/core/src/definitions/validate.ts" :added="[1, 2, 3, 17, 18, 19]" />
+    <p>An editor checks widgets and lists what each node can read; an app never needs to, so these go in <code>editing.ts</code>:</p>
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[2, 3, 4, 5]" />
     <Callout kind="why">
       <p>
         <code>&lt;Widget&gt;</code> doesn’t validate. Checking belongs at the gates: the editor, before it publishes, and
@@ -627,14 +627,14 @@ const questions = [
   <SolutionPeek
     :milestone="8"
     :files="[
-      'packages/core/src/definitions/validate.js',
-      'packages/core/src/definitions/tree.js',
-      'packages/core/src/definitions/paths.js',
-      'packages/core/src/definitions/match.js',
-      'packages/core/src/definitions/validate/tree.js',
-      'packages/core/src/definitions/validate/variants.js',
+      'packages/core/src/definitions/validate.ts',
+      'packages/core/src/definitions/tree.ts',
+      'packages/core/src/definitions/paths.ts',
+      'packages/core/src/definitions/match.ts',
+      'packages/core/src/definitions/validate/tree.ts',
+      'packages/core/src/definitions/validate/variants.ts',
       'packages/core/src/blocks/builtin/Text.vue',
-      'packages/core/src/editing.js',
+      'packages/core/src/editing.ts',
     ]"
   />
   <CompareReal :files="compare" />

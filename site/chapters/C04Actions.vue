@@ -27,7 +27,7 @@ const actionsSource = defineSource({
   }),
 })`
 
-const button = `<script>
+const button = `<script lang="ts">
 /** What a Button is to the renderer: words to tap, pressed while \`active\` (saved, followed). */
 export const spec = {
   type: 'Button',
@@ -39,7 +39,7 @@ export const spec = {
 }
 <\/script>
 
-<script setup>
+<script setup lang="ts">
 defineProps({ label: { type: [String, Number], default: '' }, active: { type: Boolean, default: false } })
 <\/script>
 
@@ -64,7 +64,7 @@ export function parseAction(binding) {
 }`
 
 const editing = `// What an editor uses beside what an app does (\`@curlytail/core/editing\`).
-export { parseAction, parsePath, readPath } from './definitions/paths.js'`
+export { parseAction, parsePath, readPath } from './definitions/paths'`
 
 const kit = `/**
  * Everything an app lets its widgets use: its \`sources\` (what bindings read), its own \`blocks\` beside the built-in
@@ -87,8 +87,8 @@ const appKit = `const kit = createKit({
 })`
 
 const runStep1 = `import { effectScope, inject, onScopeDispose, provide } from 'vue'
-import { parseAction, parsePath, readPath } from '../definitions/paths.js'
-import { sourcesIn } from '../kit/sources.js'
+import { parseAction, parsePath, readPath } from '../definitions/paths'
+import { sourcesIn } from '../kit/sources'
 
 export function createRenderer({ kit, data, index, context, widget }) {
   // … the scope, the sources and readValue, as in chapter 3
@@ -162,22 +162,22 @@ const widget = `provideRenderer(
 
 const files = [
   { path: 'packages/core/src/blocks/builtin/Button.vue', change: 'new' },
-  { path: 'packages/core/src/blocks/builtin/index.js', change: 'edit', note: 'Button' },
-  { path: 'packages/core/src/definitions/paths.js', change: 'edit', note: 'parseAction' },
-  { path: 'packages/core/src/editing.js', change: 'edit', note: 'export parseAction' },
-  { path: 'packages/core/src/kit/createKit.js', change: 'edit', note: 'guard, track' },
-  { path: 'packages/core/src/render/renderer.js', change: 'edit', note: 'run, clickHandler' },
+  { path: 'packages/core/src/blocks/builtin/index.ts', change: 'edit', note: 'Button' },
+  { path: 'packages/core/src/definitions/paths.ts', change: 'edit', note: 'parseAction' },
+  { path: 'packages/core/src/editing.ts', change: 'edit', note: 'export parseAction' },
+  { path: 'packages/core/src/kit/createKit.ts', change: 'edit', note: 'guard, track' },
+  { path: 'packages/core/src/render/renderer.ts', change: 'edit', note: 'run, clickHandler' },
   { path: 'packages/core/src/render/WidgetNode.vue', change: 'edit', note: 'onClick' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'the widget’s id' },
 ]
 
 const tasks = [
   { id: 'actions-button', text: 'Write <code>blocks/builtin/Button.vue</code>, its <code>spec</code> <code>clickable</code>, and add it to <code>builtinBlocks</code>.' },
-  { id: 'actions-parse', text: 'Write <code>parseAction</code> in <code>definitions/paths.js</code>, and export it from <code>editing.js</code>.' },
+  { id: 'actions-parse', text: 'Write <code>parseAction</code> in <code>definitions/paths.ts</code>, and export it from <code>editing.ts</code>.' },
   { id: 'actions-kit', text: 'Give <code>createKit</code> its <code>guard</code> and <code>track</code>, kept on the kit as they’re given.' },
   {
     id: 'actions-run',
-    text: 'Write <code>run</code> in <code>render/renderer.js</code>: the action and its argument read as paths, then the guard, then the track, then the action.',
+    text: 'Write <code>run</code> in <code>render/renderer.ts</code>: the action and its argument read as paths, then the guard, then the track, then the action.',
     hint: 'Settle both answers in one function, <code>settle(ok)</code>, and call it at once or when the promise comes back. A guard that answers nothing (<code>undefined</code>) lets the action through: only <code>false</code> stops it.',
   },
   { id: 'actions-click', text: 'Write <code>clickHandler</code>, use it in <code>WidgetNode</code> as <code>:onClick</code>, give the renderer the widget’s id, and run <code>npm run check 4</code>.' },
@@ -266,7 +266,7 @@ const questions = [
       validation uses it to say a block that isn’t can’t take an <code>on.click</code>. Each prop’s
       <code>accepts</code> lists the types of value it can be bound to, for the same checks. Nothing reads either yet.
     </p>
-    <CodeBlock :code="blocksIndex" file="packages/core/src/blocks/builtin/index.js" :added="[1, 7]" />
+    <CodeBlock :code="blocksIndex" file="packages/core/src/blocks/builtin/index.ts" :added="[1, 7]" />
   </Step>
 
   <Step :n="2" title="Read an on binding">
@@ -275,9 +275,9 @@ const questions = [
       <code>arg</code> is a path too, read when the tap happens. <code>parseAction</code> makes both one shape, so nothing
       after it asks which it was given:
     </p>
-    <CodeBlock :code="parse" file="packages/core/src/definitions/paths.js (at the end)" />
+    <CodeBlock :code="parse" file="packages/core/src/definitions/paths.ts (at the end)" />
     <p>An editor lists a node’s actions, so it’s exported for editors:</p>
-    <CodeBlock :code="editing" file="packages/core/src/editing.js" :added="[2]" />
+    <CodeBlock :code="editing" file="packages/core/src/editing.ts" :added="[2]" />
     <Callout kind="why">
       <p>
         Not <code>"actions.save(story.id)"</code>, a call written as a string: that needs a parser, and a typo in it is a
@@ -293,7 +293,7 @@ const questions = [
       promise of <code>false</code>, stops it. The <code>track</code> is told of every action, run or stopped. Both are
       the app’s, so they go on its kit:
     </p>
-    <CodeBlock :code="kit" file="packages/core/src/kit/createKit.js (at the end)" :added="[2, 3, 4, 6, 10, 11]" />
+    <CodeBlock :code="kit" file="packages/core/src/kit/createKit.ts (at the end)" :added="[2, 3, 4, 6, 10, 11]" />
     <CodeBlock :code="appKit" file="in an app" />
   </Step>
 
@@ -303,7 +303,7 @@ const questions = [
       reads the argument’s path, if there is one. The renderer takes the widget’s id now too, <code>widget</code>, for the
       track in the next step:
     </p>
-    <CodeBlock :code="runStep1" file="packages/core/src/render/renderer.js" :added="[2, 5, 8, 9, 10, 11, 12, 13, 14, 15]" />
+    <CodeBlock :code="runStep1" file="packages/core/src/render/renderer.ts" :added="[2, 5, 8, 9, 10, 11, 12, 13, 14, 15]" />
     <p>
       Look at <code>callAction</code>. With an <code>arg</code>, the action gets its value. Without one it gets
       <strong>nothing at all</strong>: <code>fn()</code>, never <code>fn(undefined)</code>, and never the click event. And
@@ -324,7 +324,7 @@ const questions = [
       action’s path, the argument’s value, the node, and the widget’s data, index and context. Then one function,
       <code>settle</code>, tells the track and runs the action if it may:
     </p>
-    <CodeBlock :code="runStep2" file="packages/core/src/render/renderer.js (run)" :added="[1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19]" />
+    <CodeBlock :code="runStep2" file="packages/core/src/render/renderer.ts (run)" :added="[1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19]" />
     <p>
       The guard can answer at once (<code>true</code>, <code>false</code>, or nothing at all, which lets it through), or
       with a promise, when it has to ask a server or open a sheet. Both answers end in the same <code>settle</code>, so a
@@ -351,7 +351,7 @@ const questions = [
       <code>clickHandler</code> gives a node its handler, or <code>undefined</code> when it has no <code>on.click</code>.
       The handler stops the click going further before it runs the action:
     </p>
-    <CodeBlock :code="click" file="packages/core/src/render/renderer.js (the end)" />
+    <CodeBlock :code="click" file="packages/core/src/render/renderer.ts (the end)" />
     <p>
       A card can be tappable and hold a Save button. Without <code>stopPropagation</code>, a tap on Save would bubble up to
       the card, and save the story and then open it. The node that handled the click keeps it.
@@ -382,11 +382,11 @@ const questions = [
     :milestone="4"
     :files="[
       'packages/core/src/blocks/builtin/Button.vue',
-      'packages/core/src/blocks/builtin/index.js',
-      'packages/core/src/definitions/paths.js',
-      'packages/core/src/editing.js',
-      'packages/core/src/kit/createKit.js',
-      'packages/core/src/render/renderer.js',
+      'packages/core/src/blocks/builtin/index.ts',
+      'packages/core/src/definitions/paths.ts',
+      'packages/core/src/editing.ts',
+      'packages/core/src/kit/createKit.ts',
+      'packages/core/src/render/renderer.ts',
       'packages/core/src/render/WidgetNode.vue',
       'packages/core/src/render/Widget.vue',
     ]"

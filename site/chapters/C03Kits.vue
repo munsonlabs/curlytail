@@ -66,8 +66,8 @@ export function composableSource({ use, as = 'item', ...source }) {
   return { ...source, setup }
 }
 
-// kit/defineSource.js
-import { composableSource } from './composableSource.js'
+// kit/defineSource.ts
+import { composableSource } from './composableSource'
 
 export function checkedSource(source, what) {
   const problem = sourceProblem(source)
@@ -77,8 +77,8 @@ export function checkedSource(source, what) {
 
 export const defineSource = (source) => checkedSource(source, 'defineSource')`
 
-const kit = `import { builtinBlocks } from '../blocks/builtin/index.js'
-import { checkedSource } from './defineSource.js'
+const kit = `import { builtinBlocks } from '../blocks/builtin/index'
+import { checkedSource } from './defineSource'
 
 const RESERVED_SOURCES = { item: 'is the current item of a Repeat', state: "is the widget's own state" }
 
@@ -160,22 +160,22 @@ const usage = `const kit = createKit({ sources: [storySource], blocks: [imageBlo
 <Widget v-for="story in stories" :key="story.id" :kit="kit" :definition="storyCard" :data="story" />`
 
 const files = [
-  { path: 'packages/core/src/kit/defineSource.js', change: 'new' },
-  { path: 'packages/core/src/kit/composableSource.js', change: 'new' },
-  { path: 'packages/core/src/kit/createKit.js', change: 'new' },
-  { path: 'packages/core/src/kit/sources.js', change: 'new', note: 'sourcesIn' },
-  { path: 'packages/core/src/kit/provide.js', change: 'new' },
-  { path: 'packages/core/src/render/renderer.js', change: 'edit', note: 'sources, lazily' },
+  { path: 'packages/core/src/kit/defineSource.ts', change: 'new' },
+  { path: 'packages/core/src/kit/composableSource.ts', change: 'new' },
+  { path: 'packages/core/src/kit/createKit.ts', change: 'new' },
+  { path: 'packages/core/src/kit/sources.ts', change: 'new', note: 'sourcesIn' },
+  { path: 'packages/core/src/kit/provide.ts', change: 'new' },
+  { path: 'packages/core/src/render/renderer.ts', change: 'edit', note: 'sources, lazily' },
   { path: 'packages/core/src/render/WidgetNode.vue', change: 'edit', note: 'blocks from the kit' },
   { path: 'packages/core/src/render/Widget.vue', change: 'edit', note: 'kit, data, index, context' },
-  { path: 'packages/core/src/index.js', change: 'edit', note: 'createKit, defineSource, provideKit' },
+  { path: 'packages/core/src/index.ts', change: 'edit', note: 'createKit, defineSource, provideKit' },
 ]
 
 const tasks = [
-  { id: 'kits-define', text: 'Make <code>packages/core/src/kit/</code>. Write <code>kit/composableSource.js</code>, then <code>kit/defineSource.js</code>: <code>sourceProblem</code>, <code>checkedSource</code> and <code>defineSource</code>.', hint: 'Getters on the props object are what keep a composable live: <code>props.story</code> reads <code>data.value</code> each time it’s asked.' },
-  { id: 'kits-create', text: 'Write <code>kit/createKit.js</code>: sources and blocks in lookups with no prototype, refusing duplicates and reserved names.' },
-  { id: 'kits-provide', text: 'Write <code>kit/provide.js</code>: <code>provideKit</code>, <code>injectKit</code> and <code>injectContext</code>.' },
-  { id: 'kits-renderer', text: 'Write <code>kit/sources.js</code>, <code>sourcesIn</code>: set up lazily, once each, in a scope. The renderer uses it; <code>WidgetNode</code> takes blocks from the kit.' },
+  { id: 'kits-define', text: 'Make <code>packages/core/src/kit/</code>. Write <code>kit/composableSource.ts</code>, then <code>kit/defineSource.ts</code>: <code>sourceProblem</code>, <code>checkedSource</code> and <code>defineSource</code>.', hint: 'Getters on the props object are what keep a composable live: <code>props.story</code> reads <code>data.value</code> each time it’s asked.' },
+  { id: 'kits-create', text: 'Write <code>kit/createKit.ts</code>: sources and blocks in lookups with no prototype, refusing duplicates and reserved names.' },
+  { id: 'kits-provide', text: 'Write <code>kit/provide.ts</code>: <code>provideKit</code>, <code>injectKit</code> and <code>injectContext</code>.' },
+  { id: 'kits-renderer', text: 'Write <code>kit/sources.ts</code>, <code>sourcesIn</code>: set up lazily, once each, in a scope. The renderer uses it; <code>WidgetNode</code> takes blocks from the kit.' },
   { id: 'kits-widget', text: 'Give <code>Widget</code> its <code>kit</code>, <code>data</code>, <code>index</code> and <code>context</code>, and run <code>npm run check 3</code>.' },
 ]
 
@@ -248,7 +248,7 @@ const questions = [
       A kit is made by a programmer, so a mistake in it throws, at once, with a sentence that says what’s wrong. (A widget
       is made by an editor, so a mistake in <em>it</em> will be returned and shown, never thrown: that’s chapter 8.)
     </p>
-    <CodeBlock :code="check" file="packages/core/src/kit/defineSource.js" />
+    <CodeBlock :code="check" file="packages/core/src/kit/defineSource.ts" />
   </Step>
 
   <Step :n="3" title="Plug in a composable as it is">
@@ -257,7 +257,7 @@ const questions = [
       <code>use</code>, and the item’s name it expects, <code>as</code>. It’s called as a component would call it, with
       props whose getters read the widget’s refs, so its computeds follow the item as it changes:
     </p>
-    <CodeBlock :code="composable" file="packages/core/src/kit/composableSource.js, then defineSource.js" :added="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]" />
+    <CodeBlock :code="composable" file="packages/core/src/kit/composableSource.ts, then defineSource.ts" :added="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]" />
   </Step>
 
   <Step :n="4" title="A kit is a value">
@@ -265,7 +265,7 @@ const questions = [
       <code>createKit</code> checks every source, and keeps sources and blocks in lookups with no prototype. A source can’t
       take a name a widget reads itself, like <code>item</code> in a Repeat:
     </p>
-    <CodeBlock :code="kit" file="packages/core/src/kit/createKit.js" />
+    <CodeBlock :code="kit" file="packages/core/src/kit/createKit.ts" />
     <Callout kind="why">
       <p>
         A kit is a plain value, never a global registry. Two kits can share a page (an app and a webview, a feed and a
@@ -278,11 +278,11 @@ const questions = [
     <p>
       The renderer now reads paths through the kit’s sources. A source is set up the first time a binding reaches it, once
       per widget, inside the widget’s own <strong>effect scope</strong>. That rule gets a file of its own,
-      <code>kit/sources.js</code>, as in the prototype, where a layout uses it too:
+      <code>kit/sources.ts</code>, as in the prototype, where a layout uses it too:
     </p>
-    <CodeBlock :code="sources" file="packages/core/src/kit/sources.js" />
+    <CodeBlock :code="sources" file="packages/core/src/kit/sources.ts" />
     <p>The renderer reads paths through it:</p>
-    <CodeBlock :code="renderer" file="packages/core/src/render/renderer.js" :added="[1, 2, 3, 4, 5, 6, 7, 8, 12]" />
+    <CodeBlock :code="renderer" file="packages/core/src/render/renderer.ts" :added="[1, 2, 3, 4, 5, 6, 7, 8, 12]" />
     <Callout kind="why">
       <p>
         Lazy, because a kit may have twenty sources and a widget read two: a feed of a hundred cards sets up only what each
@@ -314,7 +314,7 @@ const questions = [
   <FileTree :files="files" />
   <YourTurn :tasks="tasks" />
   <FinishLine :milestone="3" />
-  <SolutionPeek :milestone="3" :files="['packages/core/src/kit/composableSource.js', 'packages/core/src/kit/defineSource.js', 'packages/core/src/kit/sources.js', 'packages/core/src/kit/createKit.js', 'packages/core/src/kit/provide.js', 'packages/core/src/render/renderer.js', 'packages/core/src/render/Widget.vue', 'packages/core/src/render/WidgetNode.vue', 'packages/core/src/index.js']" />
+  <SolutionPeek :milestone="3" :files="['packages/core/src/kit/composableSource.ts', 'packages/core/src/kit/defineSource.ts', 'packages/core/src/kit/sources.ts', 'packages/core/src/kit/createKit.ts', 'packages/core/src/kit/provide.ts', 'packages/core/src/render/renderer.ts', 'packages/core/src/render/Widget.vue', 'packages/core/src/render/WidgetNode.vue', 'packages/core/src/index.ts']" />
   <CompareReal :files="compare" />
   <CheckYourself :questions="questions" />
 </template>
