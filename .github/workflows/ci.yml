@@ -1,14 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Branch (every branch but main), Pull request and Release (main) run this. Branch and Release then publish the
+  # packages' dist its build job uploads.
+  workflow_call:
 
 permissions:
   contents: read
@@ -68,6 +63,15 @@ jobs:
       # What readers download, against its budget: it needs the build.
       - run: node buildtools/checks/size.ts
       - run: vp run --cache @curlytail/pegboard#size
+      # Every package's dist, each kept where it is from the repo's root, for a later job to publish.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: |
+            packages/*/dist
+            packages/modules/*/dist
+            packages/third-party/*/dist
+          retention-days: 1
       - if: success()
         uses: actions/cache/save@v6
         with:

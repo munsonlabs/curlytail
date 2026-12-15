@@ -24,7 +24,22 @@ next, because nothing an app uses has changed.
 
 ## Releasing
 
-The changesets wait here until a release, which runs `npx changeset version` (in the **Version Packages** pull request,
-once the release workflow is in): it turns them into version bumps and each package's `CHANGELOG.md`, and deletes
-them; `npm install --package-lock-only` then updates the lockfile. Every package is `private` for now, so nothing is
-published.
+Each push to `main` runs Release (`.github/workflows/release.yml`): CI, then, once the repository variable
+`PUBLISH_PACKAGES` is `true`, the changesets waiting here open (or refresh) a **Version Packages** pull request. It runs `npm run version-packages`, which turns them into version bumps
+and each package's `CHANGELOG.md`, deletes them, and updates the lockfile. Merging that pull request publishes, to npm,
+every public package whose version moved, from the build CI made. A `private` package is versioned and gets its
+changelog, but is never published; every package is private for now.
+
+Before a package is published:
+
+- The repository variable `PUBLISH_PACKAGES` is `true` (Settings → Secrets and variables → Actions → Variables).
+- It drops `"private": true` and says `"publishConfig": { "access": "public" }`.
+- The repository has an `NPM_TOKEN` secret that may publish it. A `CHANGESETS_TOKEN` (a token that may open pull
+  requests) lets the Version Packages pull request run CI; with only the workflow's own token it won't.
+- Settings → Actions → General allows GitHub Actions to create pull requests.
+
+Previews come before a release, and need no changeset: each green push to a branch (and each pull request as it
+opens) publishes every public
+package to [pkg.pr.new](https://pkg.pr.new), at an address for that commit an app can install from. The
+[pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new) must be installed on the repository. `main` is
+previewed too, at `@main`, only while `PUBLISH_PACKAGES` isn't `true`: from then on npm has main's packages.

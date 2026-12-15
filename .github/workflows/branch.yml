@@ -1,0 +1,23 @@
+name: Branch
+
+on:
+  # main goes through Release, the Version Packages branch only through its pull request, and idea/ branches not at all.
+  push:
+    branches-ignore: [main, changeset-release/**, idea/**]
+  workflow_dispatch:
+
+concurrency:
+  group: branch-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  # A preview waits for CI, so a pkg.pr.new build always comes from a commit that passed.
+  packages-preview:
+    needs: verify
+    uses: ./.github/workflows/packages-preview.yml

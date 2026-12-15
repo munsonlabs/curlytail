@@ -1,0 +1,23 @@
+name: Pull request
+
+on:
+  pull_request:
+
+# By event too, so a push, whose run is mostly skipped, never cancels the run a pull request opened with.
+concurrency:
+  group: pull-request-${{ github.ref }}-${{ github.event.action }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Branch already runs CI and previews each push to this repository's branches, so here it runs as a pull request
+  # opens, adding WebKit, and on each push only for the branches Branch leaves out: a fork's, the Version Packages one,
+  # an idea/ one. pkg.pr.new comments on a pull request as its next push is previewed.
+  verify:
+    if: >-
+      github.event.action == 'opened' || github.event.action == 'reopened' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      startsWith(github.head_ref, 'changeset-release/') || startsWith(github.head_ref, 'idea/')
+    uses: ./.github/workflows/ci.yml
