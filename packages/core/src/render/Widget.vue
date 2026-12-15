@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, ref, toRef } from 'vue'
 import { injectContext, injectKit } from '../kit/provide'
 import type { Definition, Kit } from '../types'
-import { createRenderer, provideRenderer } from './renderer'
+import { createRenderer, insideWidget, provideRenderer } from './renderer'
+import { trackViews } from './trackViews'
 import WidgetNode from './WidgetNode.vue'
 
 defineOptions({ name: 'CurlytailWidget' })
@@ -21,18 +22,26 @@ const kit = computed(() => {
   return found
 })
 
-provideRenderer(
-  createRenderer({
+const data = toRef(() => props.data)
+const index = toRef(() => props.index)
+const context = () => props.context ?? providedContext
+const widget = () => props.definition.id
+
+// A widget drawn inside another is part of the outer one's view, so only the outermost is tracked.
+const outermost = !insideWidget()
+provideRenderer(createRenderer({ kit: () => kit.value, data, index, context, widget }))
+
+const element = ref<HTMLElement>()
+if (outermost)
+  trackViews({
+    element,
     kit: () => kit.value,
-    data: toRef(() => props.data),
-    index: toRef(() => props.index),
-    context: () => props.context ?? providedContext,
-  }),
-)
+    view: () => ({ type: 'view', widget: widget(), data: data.value, index: index.value, context: context() }),
+  })
 </script>
 
 <template>
-  <div class="w-root" :data-widget="definition.id">
+  <div ref="element" class="w-root" :data-widget="definition.id">
     <WidgetNode :node="definition.root" />
   </div>
 </template>

@@ -5,7 +5,15 @@ export interface TreeNode {
   type: string
   props?: Record<string, unknown>
   bind?: Record<string, string>
+  on?: { click?: ActionBinding }
   children?: TreeNode[]
+}
+
+export type ActionBinding = string | ParsedAction
+
+export interface ParsedAction {
+  action: string
+  arg?: string
 }
 
 export interface Definition {
@@ -66,16 +74,50 @@ export interface ComposableSource extends SourceBase {
 
 export type SourceSpec<Data = unknown> = SetupSource<Data> | ComposableSource
 
+export interface GuardedAction {
+  action: string
+  arg: unknown
+  node: string
+  data: unknown
+  index: number
+  context: unknown
+}
+
+export interface ActionEvent extends GuardedAction {
+  type: 'action'
+  widget: string
+  blocked: boolean
+}
+
+export interface ViewEvent {
+  type: 'view'
+  widget: string
+  data: unknown
+  index: number
+  context: unknown
+}
+
+export type TrackEvent = ActionEvent | ViewEvent
+
+export type Guard = (action: GuardedAction) => boolean | void | Promise<boolean | void>
+
+export type Track = (event: TrackEvent) => void
+
 export interface KitAdditions {
   sources?: SourceSpec[]
   blocks?: Block[]
 }
 
-export interface KitOptions extends KitAdditions {
+export interface KitHooks {
+  guard?: Guard
+  track?: Track
+}
+
+export interface KitOptions extends KitAdditions, KitHooks {
   id?: string
 }
 
-export interface Kit {
+export interface Kit extends KitHooks {
   id?: string
   sources: Record<string, SetupSource>
   blocks: Record<string, Block>

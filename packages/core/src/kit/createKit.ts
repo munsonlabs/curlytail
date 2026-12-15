@@ -30,7 +30,13 @@ function blocksFrom(given: Block[] = [], kept: Record<string, Block> = builtinBl
   return blocks
 }
 
-export const createKit = ({ id, sources, blocks }: KitOptions = {}): Kit => ({ id, sources: sourcesFrom(sources), blocks: blocksFrom(blocks) })
+export const createKit = ({ id, sources, blocks, guard, track }: KitOptions = {}): Kit => ({
+  id,
+  sources: sourcesFrom(sources),
+  blocks: blocksFrom(blocks),
+  guard,
+  track,
+})
 
 export const extendKit = (kit: Kit, { sources, blocks }: KitAdditions = {}): Kit => ({
   ...kit,
