@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import App from '../src/App.vue'
+import { sample } from '../src/sample'
 
 /** The server, answering `path` with `answers[path]` (a status and a body), or not at all when it has none. */
 function server(answers) {
@@ -42,7 +43,7 @@ describe('the studio’s page', () => {
     await flushPromises()
     const published = asked.find((request) => request.method === 'PUT')!
     expect(published.path).toBe('/api/published/sample.json')
-    expect(JSON.parse(published.body!).title).toBe('Hello from the studio')
+    expect(JSON.parse(published.body!)).toEqual(sample)
     expect(page.get('.studio-published').text()).toContain('/published/sample.json')
   })
 
@@ -52,5 +53,16 @@ describe('the studio’s page', () => {
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
     expect(page.get('.studio-published').text()).toBe('Not published: the server answered 503.')
+  })
+})
+
+describe('the studio’s preview', () => {
+  it('draws the sample widget with @curlytail/core, every node of it', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await flushPromises()
+    expect(page.find('.studio-preview [data-widget="sample"]').exists()).toBe(true)
+    expect(page.findAll('.studio-preview [data-node-id]')).toHaveLength(8)
+    expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
   })
 })
