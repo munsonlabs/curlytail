@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
 import { lockStudio, unlockStudio } from '../../../buildtools/deploy/cloudflare/access.ts'
 import { addressOf, previewsOf } from '../../../buildtools/deploy/cloudflare/pages.ts'
-import { lockedHost, projectSettings, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
+import { lockedHost, projectSettings, studioBuildEnv, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
 import { SITES, buildSite, siteProblems } from '../../../buildtools/deploy/sites.ts'
 
 const CLI = fileURLToPath(new URL('../../../buildtools/deploy/cli.ts', import.meta.url))
@@ -168,6 +168,10 @@ describe('the static sites’ deploy', () => {
     expect(Object.keys(SITES)).toContain('pegboard')
     const clash = { a: { ...SITES.pegboard }, b: { ...SITES.pegboard }, c: { ...SITES.pegboard, folder: 'packages/nowhere', project: 'c' } }
     expect(siteProblems(clash)).toEqual(['c: no folder packages/nowhere', 'two sites share the project curlytail-pegboard'])
+  })
+
+  it('builds the studio to open the stories app’s install first', () => {
+    expect(studioBuildEnv()).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
   })
 
   it('lists the stories app, reading its widgets from the studio’s /published/stories/ and checked for its install', () => {

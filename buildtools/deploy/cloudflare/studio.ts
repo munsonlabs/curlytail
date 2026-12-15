@@ -5,7 +5,7 @@ import { lockStudio, serviceTokenId, zeroTrustTeam } from './access.ts'
 import { type Login, cloudflareApi, ensureBucket } from './api.ts'
 import { type ServiceToken, checkLocked, checkPublishing, checkServiceToken, untilItsUp } from './checks.ts'
 import { addressOf, configureProject, deletePreviews, deployToPages, ensureProject } from './pages.ts'
-import { STUDIO_FOLDER_ON_DISK, lockedHost, projectSettings, whichStudio } from './which.ts'
+import { STUDIO_FOLDER_ON_DISK, lockedHost, projectSettings, studioBuildEnv, whichStudio } from './which.ts'
 
 function readLogin(): Login {
   return {
@@ -54,7 +54,7 @@ export async function deployStudio(which: { branch?: string }): Promise<void> {
     step(`Building, and deploying as ${studio.isLive ? 'the live studio' : `${studio.branch}'s preview`}`)
     // The Function bundles @curlytail/server from its build, so that's built first.
     execFileSync('vp', ['run', '@curlytail/server#build'], { cwd: STUDIO_FOLDER_ON_DISK, stdio: 'inherit' })
-    execFileSync('vp', ['build'], { cwd: STUDIO_FOLDER_ON_DISK, stdio: 'inherit' })
+    execFileSync('vp', ['build'], { cwd: STUDIO_FOLDER_ON_DISK, stdio: 'inherit', env: { ...process.env, ...studioBuildEnv() } })
     deployToPages(login, { folder: STUDIO_FOLDER_ON_DISK, output: studio.output, project: studio.project, branch: studio.branch })
     address = await addressOf(call, studio.project, studio.branch, liveAddress)
     if (!address) stop(`Pages has no address for ${studio.branch}'s preview yet: open the project in the dashboard.`)
