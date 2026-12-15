@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
+import { matchDefinition } from '@curlytail/core/editing'
 import { computed, onMounted, ref, watch } from 'vue'
 import { asJson, readJson } from './json'
 import { studioKit } from './kit'
 import type { Story } from './kit'
-import { sample, sampleStory } from './sample'
+import { quoteSample, sample, sampleStory } from './sample'
 import { healthSentence, publishSample, serverHealth } from './server'
 
 const status = ref('Asking the server…')
@@ -20,6 +21,9 @@ const definition = ref(sample)
 const data = ref(sampleStory)
 watch(definitionRead, (read) => read.value && (definition.value = read.value))
 watch(dataRead, (read) => read.value && (data.value = read.value))
+
+const library = computed(() => [quoteSample, definition.value])
+const picked = computed(() => matchDefinition(data.value, library.value))
 
 onMounted(async () => {
   status.value = healthSentence(await serverHealth())
@@ -36,13 +40,14 @@ async function publish() {
     <p class="studio-status">{{ status }}</p>
     <div class="studio-workbench">
       <section class="studio-preview" aria-label="Preview">
-        <Widget :kit="studioKit" :definition="definition" :data="data" />
+        <p class="studio-preview-picked">{{ picked ? `Drawn by “${picked.id}”` : 'No widget’s match holds for this data' }}</p>
+        <Widget :kit="studioKit" :definitions="library" :data="data" />
       </section>
       <section class="studio-json" aria-label="JSON">
         <label class="studio-json-label" for="definition-json">Definition</label>
         <textarea id="definition-json" v-model="definitionText" class="studio-json-text studio-json-definition" spellcheck="false" />
         <p v-if="definitionRead.problem" class="studio-json-problem">{{ definitionRead.problem }}</p>
-        <label class="studio-json-label" for="data-json">Data: the story the kit's sources read</label>
+        <label class="studio-json-label" for="data-json">Data: the story the kit's sources read; a "quote" draws the quote widget</label>
         <textarea id="data-json" v-model="dataText" class="studio-json-text studio-json-data" spellcheck="false" />
         <p v-if="dataRead.problem" class="studio-json-problem">{{ dataRead.problem }}</p>
       </section>
@@ -111,6 +116,12 @@ async function publish() {
   padding: 1rem;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
+}
+
+.studio-preview-picked {
+  margin: 0 0 0.75rem;
+  color: GrayText;
+  font-size: 0.8rem;
 }
 
 .studio-publish {

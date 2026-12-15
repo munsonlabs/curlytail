@@ -2,13 +2,20 @@ import { createKit, defineSource } from '@curlytail/core'
 import { computed, ref } from 'vue'
 
 export interface Story {
+  type?: string
   title?: string
+  by?: string
+  breaking?: boolean
 }
 
 const storySource = defineSource<Story>({
   id: 'story',
-  fields: { title: { type: 'string' } },
-  setup: ({ data }) => ({ title: computed(() => data.value.title) }),
+  fields: { title: { type: 'string' }, by: { type: 'string' }, isBreaking: { type: 'boolean' } },
+  setup: ({ data }) => ({
+    title: computed(() => data.value.title),
+    by: computed(() => data.value.by),
+    isBreaking: computed(() => data.value.breaking === true),
+  }),
 })
 
 const topicSource = defineSource({
