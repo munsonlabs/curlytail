@@ -10,15 +10,15 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder                  | What it is                                                                        |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)       |
-| `packages/modules/`     | Each feature a studio can leave out, a package each                               |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader         |
-| `apps/`                 | What's deployed                                                                   |
-| `examples/`             | Apps to read and test against                                                     |
-| `buildtools/`           | The repo's own scripts: its checks, in a folder with a README                     |
-| `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes |
+| Folder                  | What it is                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)          |
+| `packages/modules/`     | Each feature a studio can leave out, a package each                                  |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader            |
+| `apps/`                 | What's deployed                                                                      |
+| `examples/`             | Apps to read and test against                                                        |
+| `buildtools/`           | The repo's own scripts: its checks and publishing, a folder each, each with a README |
+| `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes    |
 
 Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
 README starts with its purpose in a line and has a table of its entries.

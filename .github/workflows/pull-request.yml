@@ -1,0 +1,31 @@
+name: Pull request
+
+on:
+  pull_request:
+
+concurrency:
+  group: pull-request-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Branch already runs CI on each push to this repository's branches, so here it runs as a pull request opens, for its
+  # preview, and on each push only for the branches Branch leaves out: a fork's, the Version Packages one, an idea/ one.
+  verify:
+    if: >-
+      github.event.action == 'opened' || github.event.action == 'reopened' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      startsWith(github.head_ref, 'changeset-release/') || startsWith(github.head_ref, 'idea/')
+    uses: ./.github/workflows/ci.yml
+
+  # Pushes publish through Branch, but nothing does when a pull request opens, so pkg.pr.new would only comment after
+  # the next push. Publishing on open puts the comment up straight away. Not a fork's, whose code isn't the
+  # repository's to publish, nor the Version Packages pull request, which has nothing to preview.
+  packages-preview:
+    needs: verify
+    if: >-
+      (github.event.action == 'opened' || github.event.action == 'reopened') &&
+      github.event.pull_request.head.repo.full_name == github.repository && !startsWith(github.head_ref, 'changeset-release/')
+    uses: ./.github/workflows/packages-preview.yml

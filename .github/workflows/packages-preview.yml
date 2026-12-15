@@ -1,0 +1,25 @@
+name: Packages preview
+
+on:
+  # Branch and Pull request call this once CI has passed and uploaded every package's dist.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # Publishes the dist CI built and tested rather than building again: every public package, each to an address of its
+  # own on pkg.pr.new for this commit. Nothing while every package is private.
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          task-cache: 'false'
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: packages
+      - run: node buildtools/publish/previews.ts

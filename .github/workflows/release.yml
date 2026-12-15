@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  # By hand too, from the Actions tab: for a push made while the workflow was off.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Two runs racing on main could both try to publish.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  # Changesets: pending changesets open or refresh the Version Packages pull request; merging it publishes every public
+  # package whose version moved. Off until the repository variable PUBLISH_PACKAGES is `true`: nothing is versioned or
+  # published before then. Like the deploys below, only from main, even when run by hand from another branch.
+  release:
+    needs: verify
+    if: vars.PUBLISH_PACKAGES == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # npm's registry, signed in to with NODE_AUTH_TOKEN, which only the Changesets step is given.
+      - uses: ./.github/actions/setup
+        with:
+          task-cache: 'false'
+          registry-url: https://registry.npmjs.org
+      # .npmrc sets ignore-scripts, so publishing uses the build CI made and tested.
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: packages
+      - uses: changesets/action@v1
+        with:
+          title: 'chore(release): version packages'
+          commit: 'chore(release): version packages'
+          # Run without a shell, so the lockfile refresh lives in the npm script; without it the pull request fails
+          # its install.
+          version: npm run version-packages
+          publish: vp exec changeset publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # main's public packages on pkg.pr.new too, as every branch's are, at `@main`: the one address for the latest merged
+  # code while nothing is on npm. Once PUBLISH_PACKAGES is `true`, npm is where main's packages are, so this stops on its
+  # own, as munsonlabs/packages previews only branches and pull requests.
+  packages-preview:
+    needs: verify
+    if: vars.PUBLISH_PACKAGES != 'true'
+    uses: ./.github/workflows/packages-preview.yml
