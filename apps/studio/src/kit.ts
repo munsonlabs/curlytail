@@ -1,4 +1,4 @@
-import { createKit, defineSource } from '@curlytail/core'
+import { createKit, defineSource, defineTheme } from '@curlytail/core'
 import { computed, ref } from 'vue'
 
 export interface RelatedStory {
@@ -39,4 +39,25 @@ const topicSource = defineSource({
   },
 })
 
-export const studioKit = createKit({ sources: [storySource, topicSource] })
+export const studioTheme = defineTheme({
+  id: 'studio',
+  label: 'Studio',
+  dark: 'studio-night',
+  values: { accent: '#0f766e', surface: '#eef6f5', 'card-radius': 'var(--w-radius-sm)' },
+})
+
+export const studioNightTheme = defineTheme({
+  id: 'studio-night',
+  label: 'Studio night',
+  values: {
+    bg: '#0b1620',
+    surface: '#132532',
+    text: '#e6f1f0',
+    muted: '#8fa3ad',
+    accent: '#2dd4bf',
+    'accent-contrast': '#042f2e',
+    border: '#24394a',
+  },
+})
+
+export const studioKit = createKit({ sources: [storySource, topicSource], themes: [studioTheme, studioNightTheme] })

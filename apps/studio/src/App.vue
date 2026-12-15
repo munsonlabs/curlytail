@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
-import type { Definition } from '@curlytail/core'
+import type { Definition, Scheme } from '@curlytail/core'
 import { hasErrors, matchDefinition, validateDefinition } from '@curlytail/core/editing'
 import { computed, onMounted, ref, watch } from 'vue'
 import { asJson, readJson } from './json'
@@ -36,6 +36,7 @@ const library = computed(() => [quoteSample, definition.value])
 const picked = computed(() => matchDefinition(data.value, library.value))
 
 const narrowPreview = ref(false)
+const previewScheme = ref<Scheme>('light')
 const drawnVariant = ref('base')
 const caption = computed(() => {
   if (!picked.value) return 'No widget’s match holds for this data'
@@ -64,9 +65,27 @@ async function publish() {
             Narrow
           </button>
         </div>
+        <div class="studio-preview-schemes" role="group" aria-label="Preview scheme">
+          <button
+            type="button"
+            class="studio-preview-scheme studio-preview-light"
+            :aria-pressed="previewScheme === 'light'"
+            @click="previewScheme = 'light'"
+          >
+            Light
+          </button>
+          <button
+            type="button"
+            class="studio-preview-scheme studio-preview-dark"
+            :aria-pressed="previewScheme === 'dark'"
+            @click="previewScheme = 'dark'"
+          >
+            Dark
+          </button>
+        </div>
         <p class="studio-preview-picked">{{ caption }}</p>
         <div class="studio-preview-frame" :class="{ 'studio-preview-frame-narrow': narrowPreview }">
-          <Widget :kit="studioKit" :definitions="library" :data="data" @variant="drawnVariant = $event" />
+          <Widget :kit="studioKit" :definitions="library" :data="data" :scheme="previewScheme" @variant="drawnVariant = $event" />
         </div>
       </section>
       <section class="studio-json" aria-label="JSON">
@@ -190,19 +209,22 @@ async function publish() {
   border-radius: 12px;
 }
 
-.studio-preview-widths {
+.studio-preview-widths,
+.studio-preview-schemes {
   display: flex;
   gap: 0.4rem;
   margin: 0 0 0.75rem;
 }
 
-.studio-preview-width {
+.studio-preview-width,
+.studio-preview-scheme {
   font: inherit;
   font-size: 0.8rem;
   padding: 0.2rem 0.6rem;
 }
 
-.studio-preview-width[aria-pressed='true'] {
+.studio-preview-width[aria-pressed='true'],
+.studio-preview-scheme[aria-pressed='true'] {
   font-weight: 600;
 }
 

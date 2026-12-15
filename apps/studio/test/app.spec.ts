@@ -260,3 +260,25 @@ describe('the studio’s variants', () => {
     expect(shown('photo')).toBe(true)
   })
 })
+
+describe('the studio’s themes', () => {
+  const root = (page: ReturnType<typeof mount>) => page.get('.studio-preview .w-root')
+  const accent = (page: ReturnType<typeof mount>) => (root(page).element as HTMLElement).style.getPropertyValue('--w-accent')
+
+  it('draws the preview light in the studio’s theme, its accent the studio’s own', () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    expect([root(page).attributes('data-scheme'), root(page).attributes('data-theme'), accent(page)]).toEqual(['light', 'studio', '#0f766e'])
+    expect(page.get('.studio-preview-light').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('draws it dark in the studio theme’s partner while Dark is pressed, and light again after Light', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await page.get('.studio-preview-dark').trigger('click')
+    expect([root(page).attributes('data-scheme'), root(page).attributes('data-theme'), accent(page)]).toEqual(['dark', 'studio-night', '#2dd4bf'])
+    expect((root(page).element as HTMLElement).style.getPropertyValue('color-scheme')).toBe('dark')
+    await page.get('.studio-preview-light').trigger('click')
+    expect(root(page).attributes('data-theme')).toBe('studio')
+  })
+})
