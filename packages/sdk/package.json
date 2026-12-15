@@ -1,9 +1,13 @@
 {
   "name": "@curlytail/sdk",
   "version": "0.0.0",
-  "private": true,
   "description": "Curlytail without a screen: the server's client, checking a kit, the curlytail command.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/sdk"
+  },
   "files": [
     "src",
     "dist"
@@ -16,6 +20,9 @@
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "dev": "vp pack --watch",
