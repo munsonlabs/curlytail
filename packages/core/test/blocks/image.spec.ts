@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
-import { Widget } from '@curlytail/core'
+import { Widget, createKit } from '@curlytail/core'
 
-const image = (props: Record<string, unknown>) => mount(Widget, { props: { definition: { id: 'pic', root: { id: 'image', type: 'Image', props } } } })
+const image = (props: Record<string, unknown>) =>
+  mount(Widget, { props: { kit: createKit(), definition: { id: 'pic', root: { id: 'image', type: 'Image', props } } } })
 
 describe('the Image block', () => {
   it('loads lazily, at its ratio, filling its box', () => {

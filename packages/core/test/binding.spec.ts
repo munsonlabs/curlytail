@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { nextTick, ref } from 'vue'
-import { Widget } from '@curlytail/core'
+import { Widget, createKit } from '@curlytail/core'
 import type { TreeNode, Values } from '@curlytail/core'
 
-const draw = (root: TreeNode, values: Values) => mount(Widget, { props: { definition: { id: 'story-card', root }, values } })
+const draw = (root: TreeNode, values: Values) => mount(Widget, { props: { kit: createKit(), definition: { id: 'story-card', root }, values } })
 
 const title: TreeNode = { id: 'title', type: 'Text', props: { text: 'Loading' }, bind: { text: 'story.title' } }
 

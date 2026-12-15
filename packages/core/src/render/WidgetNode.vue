@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { builtinBlocks } from '../blocks/builtin'
 import type { TreeNode } from '../types'
 import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 const props = defineProps<{ node: TreeNode }>()
-const { readValue } = useRenderer()
+const { kit, readValue } = useRenderer()
 
-const block = computed(() => builtinBlocks[props.node.type])
+const block = computed(() => kit().blocks[props.node.type])
 
 // `null`, not `undefined`, when neither has a value: Vue would fill `undefined` with the block's own default.
 const boundValue = (name: string, path: string): unknown => readValue(path) ?? props.node.props?.[name] ?? null
 
+// A kit's own block may not give its component the defaults its spec says, so they're given here.
+const specDefaults = computed(() => Object.fromEntries(Object.entries(block.value?.props ?? {}).map(([name, prop]) => [name, prop.default])))
+
 const drawnProps = computed(() => {
-  const drawn: Record<string, unknown> = { ...props.node.props }
+  const drawn: Record<string, unknown> = { ...specDefaults.value, ...props.node.props }
   for (const [name, path] of Object.entries(props.node.bind ?? {})) drawn[name] = boundValue(name, path)
   return drawn
 })

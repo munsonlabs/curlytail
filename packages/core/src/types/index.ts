@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import type { Component, Ref } from 'vue'
 
 export interface TreeNode {
   id: string
@@ -36,4 +36,41 @@ export interface BlockSpec {
 
 export interface Block extends BlockSpec {
   component: Component
+}
+
+export type FieldType = 'string' | 'number' | 'boolean' | 'list' | 'object' | 'action'
+
+export interface FieldSpec {
+  type: FieldType
+  description?: string
+}
+
+export interface SourceSetup<Data = unknown> {
+  data: Readonly<Ref<Data>>
+  index: Readonly<Ref<number>>
+  context: unknown
+}
+
+export interface SetupSource<Data = unknown> {
+  id: string
+  label?: string
+  fields?: Record<string, FieldSpec>
+  setup(setup: SourceSetup<Data>): unknown
+}
+
+export type SourceSpec<Data = unknown> = SetupSource<Data>
+
+export interface KitAdditions {
+  sources?: SourceSpec[]
+  blocks?: Block[]
+}
+
+export interface KitOptions extends KitAdditions {
+  id?: string
+}
+
+export interface Kit {
+  id?: string
+  sources: Record<string, SetupSource>
+  blocks: Record<string, Block>
 }
