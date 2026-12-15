@@ -1,5 +1,5 @@
 import { createKit, defineSource } from '@curlytail/core'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 export interface Story {
   title?: string
@@ -11,4 +11,13 @@ const storySource = defineSource<Story>({
   setup: ({ data }) => ({ title: computed(() => data.value.title) }),
 })
 
-export const studioKit = createKit({ sources: [storySource] })
+const topicSource = defineSource({
+  id: 'topic',
+  fields: { followed: { type: 'boolean' }, toggleFollow: { type: 'action' } },
+  setup: () => {
+    const followed = ref(false)
+    return { followed, toggleFollow: () => (followed.value = !followed.value) }
+  },
+})
+
+export const studioKit = createKit({ sources: [storySource, topicSource] })

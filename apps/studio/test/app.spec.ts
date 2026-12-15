@@ -67,6 +67,19 @@ describe('the studio’s preview', () => {
   })
 })
 
+describe('the studio’s Follow button', () => {
+  it('runs the studio kit’s topic action when tapped, following the topic, and unfollowing it tapped again', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    const follow = () => page.get('.studio-preview [data-node-id="follow"]')
+    expect([follow().text(), follow().attributes('aria-pressed')]).toEqual(['Follow', 'false'])
+    await follow().trigger('click')
+    expect([follow().text(), follow().attributes('aria-pressed')]).toEqual(['Following', 'true'])
+    await follow().trigger('click')
+    expect(follow().text()).toBe('Follow')
+  })
+})
+
 describe('the studio’s JSON', () => {
   it('redraws the preview as its definition is edited', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
