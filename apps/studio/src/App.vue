@@ -1,24 +1,25 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
-import type { Definition, Values } from '@curlytail/core'
+import type { Definition } from '@curlytail/core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { asJson, readJson } from './json'
 import { studioKit } from './kit'
-import { sample, sampleValues } from './sample'
+import type { Story } from './kit'
+import { sample, sampleStory } from './sample'
 import { healthSentence, publishSample, serverHealth } from './server'
 
 const status = ref('Asking the server…')
 const published = ref('')
 
 const definitionText = ref(asJson(sample))
-const valuesText = ref(asJson(sampleValues))
+const dataText = ref(asJson(sampleStory))
 const definitionRead = computed(() => readJson<Definition>(definitionText.value))
-const valuesRead = computed(() => readJson<Values>(valuesText.value))
+const dataRead = computed(() => readJson<Story>(dataText.value))
 
 const definition = ref(sample)
-const values = ref(sampleValues)
+const data = ref(sampleStory)
 watch(definitionRead, (read) => read.value && (definition.value = read.value))
-watch(valuesRead, (read) => read.value && (values.value = read.value))
+watch(dataRead, (read) => read.value && (data.value = read.value))
 
 onMounted(async () => {
   status.value = healthSentence(await serverHealth())
@@ -35,15 +36,15 @@ async function publish() {
     <p class="studio-status">{{ status }}</p>
     <div class="studio-workbench">
       <section class="studio-preview" aria-label="Preview">
-        <Widget :kit="studioKit" :definition="definition" :values="values" />
+        <Widget :kit="studioKit" :definition="definition" :data="data" />
       </section>
       <section class="studio-json" aria-label="JSON">
         <label class="studio-json-label" for="definition-json">Definition</label>
         <textarea id="definition-json" v-model="definitionText" class="studio-json-text studio-json-definition" spellcheck="false" />
         <p v-if="definitionRead.problem" class="studio-json-problem">{{ definitionRead.problem }}</p>
-        <label class="studio-json-label" for="values-json">Values</label>
-        <textarea id="values-json" v-model="valuesText" class="studio-json-text studio-json-values" spellcheck="false" />
-        <p v-if="valuesRead.problem" class="studio-json-problem">{{ valuesRead.problem }}</p>
+        <label class="studio-json-label" for="data-json">Data: the story the kit's sources read</label>
+        <textarea id="data-json" v-model="dataText" class="studio-json-text studio-json-data" spellcheck="false" />
+        <p v-if="dataRead.problem" class="studio-json-problem">{{ dataRead.problem }}</p>
       </section>
     </div>
     <button class="studio-publish" type="button" @click="publish">Publish a sample</button>
@@ -95,7 +96,7 @@ async function publish() {
   min-height: 22rem;
 }
 
-.studio-json-values {
+.studio-json-data {
   min-height: 6rem;
 }
 
