@@ -172,7 +172,9 @@ describe('milestone 13: the studio loading an app', () => {
     return asked
   }
 
+  /** Types the app's address: into its box, opening the popover it's in first when your studio keeps it in one. */
   async function typeAddress(page) {
+    if (!page.find('.studio-app-address').exists()) await page.get('.studio-app-open').trigger('click')
     await page.get('.studio-app-address').setValue(ADDRESS)
     await page.get('.studio-app').trigger('submit')
     await flushPromises()
