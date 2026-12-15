@@ -188,12 +188,12 @@ describe('milestone 13: the studio loading an app', () => {
     return { page, asked }
   }
 
-  /** The widgets in the studio's menu: a native `<select>`'s options, or the items of a UI kit's select component. */
+  /** The widgets in the studio's menu: a native `<select>`'s options, or the items of the UI kit's menu its button opens. */
   const widgetsListed = (page) => {
     const menu = page.get('.studio-widgets')
     if (menu.element.tagName === 'SELECT') return menu.findAll('option').map((option) => option.text())
-    const select = page.findAllComponents({ name: 'BaseSelect' }).find((found) => found.vm.$attrs.class === 'studio-widgets')
-    return select.props('items').map((item) => item.label)
+    const opener = page.findAllComponents({ name: 'BaseDropdownMenu' }).find((found) => found.find('.studio-widgets').exists())
+    return opener.props('items').map((item) => item.label)
   }
 
   it('reads the app’s app.json fresh, then imports its studio entry, and edits its widgets with its kit', async () => {
