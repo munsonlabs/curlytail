@@ -2,7 +2,8 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget, createKit, darkTheme, defineTheme, lightTheme } from '@curlytail/core'
 import type { Definition, Kit, Theme, Token } from '@curlytail/core'
-import { kitTokens, validateDefinition, withVars } from '@curlytail/core/editing'
+import { validateDefinition, withVars } from '@curlytail/core/editing'
+import { kitTokens } from '../../src/theme/tokens'
 
 const hello: Definition = { version: 2, id: 'hello', root: { id: 'greeting', type: 'Text', props: { text: 'Hello' } } }
 

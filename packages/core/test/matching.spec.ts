@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick, ref } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, Test } from '@curlytail/core'
-import { matchDefinition, shadowedWidgets, validateMatch } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/editing'
+import { validateMatch } from '../src/definitions/matchProblems'
+import { shadowedWidgets } from '../src/definitions/shadowed'
 
 const widget = (id: string, match?: Test[]): Definition => ({ version: 2, id, match, root: { id: 'name', type: 'Text', props: { text: id } } })
 const isArticle: Test = { path: 'type', op: 'equals', value: 'article' }
