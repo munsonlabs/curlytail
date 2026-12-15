@@ -9,6 +9,7 @@ export const sample: Definition = {
     props: { gap: '12px' },
     children: [
       { id: 'photo', type: 'Image', props: { src: '/sample.svg', alt: 'A green circle' } },
+      { id: 'breaking', type: 'Text', if: 'story.isBreaking', props: { text: 'Breaking', variant: 'caption' } },
       { id: 'title', type: 'Text', props: { text: 'Loading…', variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', props: { text: 'This widget is JSON, drawn by @curlytail/core and published as it is.', lines: 2 } },
       { id: 'divider', type: 'Divider' },
@@ -31,4 +32,18 @@ export const sample: Definition = {
   },
 }
 
-export const sampleStory: Story = { title: 'Hello from the studio' }
+export const quoteSample: Definition = {
+  id: 'quote',
+  match: [{ path: 'type', op: 'equals', value: 'quote' }],
+  root: {
+    id: 'quote-card',
+    type: 'Box',
+    props: { gap: '8px' },
+    children: [
+      { id: 'quote', type: 'Text', props: { variant: 'subtitle' }, bind: { text: 'story.title' } },
+      { id: 'by', type: 'Text', if: 'story.by', props: { variant: 'caption' }, bind: { text: 'story.by' } },
+    ],
+  },
+}
+
+export const sampleStory: Story = { type: 'article', title: 'Hello from the studio', breaking: false }

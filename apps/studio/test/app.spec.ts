@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import App from '../src/App.vue'
-import { sample } from '../src/sample'
+import { sample, sampleStory } from '../src/sample'
 
 /** The server, answering `path` with `answers[path]` (a status and a body), or not at all when it has none. */
 function server(answers) {
@@ -86,7 +86,7 @@ describe('the studio’s JSON', () => {
     const page = mount(App)
     const edited = { ...sample, root: { id: 'only', type: 'Text', props: { text: 'Edited by hand' } } }
     await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
-    expect(page.get('.studio-preview').text()).toBe('Edited by hand')
+    expect(page.get('.studio-preview [data-widget]').text()).toBe('Edited by hand')
   })
 
   it('redraws a bound prop as the data its kit’s sources read is edited', async () => {
@@ -112,5 +112,37 @@ describe('the studio’s JSON', () => {
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
     expect(JSON.parse(asked.find((request) => request.method === 'PUT')!.body!)).toEqual(edited)
+  })
+})
+
+describe('the studio’s conditions', () => {
+  it('draws the Breaking label only while the data says the story is breaking', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    const label = () => page.find('.studio-preview [data-node-id="breaking"]')
+    expect(label().exists()).toBe(false)
+    await page.get('.studio-json-data').setValue(JSON.stringify({ ...sampleStory, breaking: true }))
+    expect(label().text()).toBe('Breaking')
+  })
+
+  it('draws the quote widget for a quote, says which widget drew the data, and the sample again for anything else', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    const drawnBy = () => page.get('.studio-preview [data-widget]').attributes('data-widget')
+    expect([drawnBy(), page.get('.studio-preview-picked').text()]).toEqual(['sample', 'Drawn by “sample”'])
+    await page.get('.studio-json-data').setValue(JSON.stringify({ type: 'quote', title: 'Trains are back', by: 'A made-up reader' }))
+    expect([drawnBy(), page.get('.studio-preview-picked').text()]).toEqual(['quote', 'Drawn by “quote”'])
+    expect(page.get('.studio-preview [data-widget]').text()).toBe('Trains are backA made-up reader')
+    await page.get('.studio-json-data').setValue(JSON.stringify(sampleStory))
+    expect(drawnBy()).toBe('sample')
+  })
+
+  it('draws no widget, and says so, when the edited definition’s match doesn’t hold either', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    const edited = { ...sample, match: [{ path: 'type', op: 'equals', value: 'video' }] }
+    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    expect(page.find('.studio-preview [data-widget]').exists()).toBe(false)
+    expect(page.get('.studio-preview-picked').text()).toBe('No widget’s match holds for this data')
   })
 })
