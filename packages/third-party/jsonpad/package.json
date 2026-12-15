@@ -31,7 +31,8 @@
     "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check && vue-tsc --noEmit"
+    "check": "vp check && vp run typecheck",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.1",

@@ -41,14 +41,15 @@ Everything runs through [vite-plus](https://www.npmx.dev/package/vite-plus) and 
 
 ```bash
 npm install                                     # Node is the version in .node-version
-npx vp config                                   # the git hooks
+npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
 npm run dev                                     # every package's dev task: pegboard's playground, the rest rebuilt as you save
 npx vp run verify                               # every check CI runs, and every package's build
 ```
 
-`npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
+`npx vp check` is format, lint and types in one; `npx vp run -r typecheck` checks every package's types, each by its
+own `tsconfig` (`vue-tsc` where there are templates). `npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
 
 Every package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
 with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue left out. Its tests read every other package from source,
