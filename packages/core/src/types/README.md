@@ -1,7 +1,7 @@
 # core/src/types
 
 The shapes every part of core shares. A **definition** is a widget as JSON: an `id`, its `match` (the tests its data must pass for it to be picked) and a `root` **node**, each node a
-`type`, its `props`, its `bind` (a prop to the value path it reads) and, for a container, its `children`, and its `on`: `click`, the action a tap runs, a path (`"actions.open"`) or `{ action, arg }`; and its `if`, the **test** that says when it's drawn: a path, a **condition** (`{ path, op, value? }`), or `{ any }` or `{ all }` of tests. A **block**
+`type`, its `props`, its `bind` (a prop to the value path it reads) and, for a container, its `children`, and its `on`: `click`, the action a tap runs, a path (`"actions.open"`) or `{ action, arg }`; and its `if`, the **test** that says when it's drawn: a path, a **condition** (`{ path, op, value? }`), or `{ any }` or `{ all }` of tests. A definition's **variants** are its other looks: each an `id`, a **rule** (`when`: an `if`, a list of `size`s, a `minWidth`, a `maxWidth`) and its **overrides** by node id (`hidden`, `order` of its children's ids, `props` and `bind` over the node's own, `null` taking one away). A **size** is `narrow`, `medium` or `wide`, each a range of widths. A **block**
 is what draws a node of its type: its spec (whether it holds children, its props with their defaults) and its
 `component`. A **kit** is an app's sources and blocks, and two hooks: `guard`, asked before every action with what's about to run, and `track`, told of each action (`blocked` or not) and of each widget coming into view. A **source** is what bindings read under its `id`
 (`story.title`), its `fields` typed, its values from `setup({ data, index, context })` or from `use`, a composable.

@@ -39,6 +39,35 @@ export interface Definition {
   id: string
   match?: Test[]
   root: TreeNode
+  variants?: Variant[]
+}
+
+export type Size = 'narrow' | 'medium' | 'wide'
+
+export interface SizeRange {
+  size: Size
+  min: number
+  max: number | null
+}
+
+export interface VariantRule {
+  if?: Test
+  size?: Size[]
+  minWidth?: number
+  maxWidth?: number
+}
+
+export interface NodeOverride {
+  hidden?: boolean
+  order?: string[]
+  props?: Record<string, unknown>
+  bind?: Record<string, string | null>
+}
+
+export interface Variant {
+  id: string
+  when?: VariantRule
+  overrides?: Record<string, NodeOverride>
 }
 
 export interface Problem {

@@ -1,15 +1,26 @@
 <script setup lang="ts">
-import { computed, ref, toRef } from 'vue'
+import { computed, ref, toRef, watch } from 'vue'
 import { matchDefinition } from '../definitions/match'
+import { matchVariant } from '../definitions/variantRules'
+import { applyVariant, BASE_VARIANT, findVariant } from '../definitions/variants'
 import { injectContext, injectKit } from '../kit/provide'
 import type { Definition, Kit } from '../types'
 import { createRenderer, insideWidget, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
+import { useWidth } from './useWidth'
 import WidgetNode from './WidgetNode.vue'
 
 defineOptions({ name: 'CurlytailWidget' })
 const props = withDefaults(
-  defineProps<{ kit?: Kit; definition?: Definition; definitions?: readonly Definition[]; data?: unknown; index?: number; context?: unknown }>(),
+  defineProps<{
+    kit?: Kit
+    definition?: Definition
+    definitions?: readonly Definition[]
+    data?: unknown
+    index?: number
+    context?: unknown
+    variant?: string
+  }>(),
   {
     kit: undefined,
     definition: undefined,
@@ -17,8 +28,10 @@ const props = withDefaults(
     data: undefined,
     index: 0,
     context: undefined,
+    variant: undefined,
   },
 )
+const emit = defineEmits<{ variant: [id: string] }>()
 defineSlots<{ fallback?(props: { data: unknown }): unknown }>()
 
 const providedKit = injectKit()
@@ -43,9 +56,24 @@ const widget = () => definition.value?.id ?? ''
 
 // A widget drawn inside another is part of the outer one's view, so only the outermost is tracked.
 const outermost = !insideWidget()
-provideRenderer(createRenderer({ kit: () => kit.value, data, index, context, widget }))
+const renderer = createRenderer({ kit: () => kit.value, data, index, context, widget })
+provideRenderer(renderer)
 
 const element = ref<HTMLElement>()
+const width = useWidth(element)
+
+// A pin the widget hasn't got falls back to the rules, so an app can pin one name across widgets that may lack it.
+const active = computed(() => {
+  const drawn = definition.value
+  if (!drawn || props.variant === BASE_VARIANT) return BASE_VARIANT
+  const pinned = findVariant(drawn, props.variant)
+  if (pinned) return pinned.id
+  return matchVariant(drawn, { width: width.value, readValue: renderer.readValue }) ?? BASE_VARIANT
+})
+watch(active, (id) => emit('variant', id), { immediate: true })
+
+const resolved = computed(() => definition.value && applyVariant(definition.value, active.value))
+
 if (outermost)
   trackViews({
     element,
@@ -55,8 +83,8 @@ if (outermost)
 </script>
 
 <template>
-  <div v-if="definition" ref="element" class="w-root" :data-widget="definition.id">
-    <WidgetNode :node="definition.root" />
+  <div v-if="resolved" ref="element" class="w-root" :data-widget="resolved.id" :data-variant="active">
+    <WidgetNode :node="resolved.root" />
   </div>
   <slot v-else name="fallback" :data="data" />
 </template>
