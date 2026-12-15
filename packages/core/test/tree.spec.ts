@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { findNode, walk } from '@curlytail/core/editing'
+import { findNode } from '@curlytail/core/editing'
+import { walk } from '../src/definitions/tree'
 import { productCard } from './fixtures'
 
 describe('walking a definition’s tree', () => {

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { computed } from 'vue'
 import { Widget, createKit, defineSource } from '@curlytail/core'
 import type { Test, TreeNode } from '@curlytail/core'
-import { CONDITION_OPS, conditionHolds, hasTest, takesList } from '@curlytail/core/editing'
+import { CONDITION_OPS } from '@curlytail/core/editing'
+import { conditionHolds, hasTest, takesList } from '../src/definitions/match'
 
 const story = { type: 'article', title: 'Rail strike called off', tags: ['transport', 'strike'], image: 'rail.jpg', score: 0 }
 const holds = (test: Test) => conditionHolds(test, story)
