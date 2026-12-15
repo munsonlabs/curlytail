@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { readDefinition } from '../definitions/read'
 import { hasErrors, validateDefinition } from '../definitions/validate'
 import type { Definition, IndexEntry, Kit, SkippedWidget } from '../types'
 import { errorsOnly } from './library'
@@ -18,7 +19,8 @@ export function entryLoader({ kit, base, readJson }: EntryLoaderOptions) {
   const definitionOf = async (entry: IndexEntry): Promise<unknown> =>
     typeof entry.definition === 'object' && entry.definition !== null ? entry.definition : readJson(new URL(entry.file, base))
 
-  function take(entry: IndexEntry, definition: unknown): Definition | undefined {
+  function take(entry: IndexEntry, given: unknown): Definition | undefined {
+    const definition = readDefinition(kit, given as Definition).definition
     const issues = validateDefinition(kit, definition)
     if (hasErrors(issues)) {
       skipped.value = [...skipped.value, { id: entry.id, ...(entry.name ? { name: entry.name } : {}), issues: errorsOnly(issues) }]

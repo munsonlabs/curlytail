@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
 import { matchDefinition } from '../definitions/match'
+import { readDefinition } from '../definitions/read'
 import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT, findVariant } from '../definitions/variants'
 import { injectContext, injectKit } from '../kit/provide'
@@ -49,10 +50,16 @@ const kit = computed(() => {
   return found
 })
 
-const definition = computed(() => {
+function foundDefinition(): Definition | undefined {
   if (props.definition) return props.definition
   if (!props.definitions) throw new Error('[curlytail] <Widget> needs a `definition` to draw, or `definitions` to pick one from by its data.')
   return matchDefinition(props.data, props.definitions)
+}
+
+// Drawn as this Curlytail and its kit read it: what's published is never rewritten, only brought up as it's read.
+const definition = computed(() => {
+  const found = foundDefinition()
+  return found && readDefinition(kit.value, found).definition
 })
 
 const data = toRef(() => props.data)

@@ -1,22 +1,24 @@
+import { DEFINITION_VERSION } from '../formats/definitions'
+import { versionIssue } from '../formats/steps'
 import type { Definition, Kit, Problem } from '../types'
 import { validateMatch } from './matchProblems'
+import { readDefinition } from './read'
 import { schemeWarnings } from './schemeColours'
 import { shapeProblems } from './validate/shape'
 import { validateTree } from './validate/tree'
 import { validateVariants } from './validate/variants'
 
-export const DEFINITION_VERSION = 2
-
 function versionProblems({ version }: Definition): Problem[] {
   if (version === DEFINITION_VERSION) return []
-  return [{ message: `Unsupported widget version ${String(version)}, expected ${DEFINITION_VERSION}` }]
+  return [{ message: versionIssue('widget', version, DEFINITION_VERSION) }]
 }
 
-// The shape first: every other check reads the tree as nodes, so until it is one they'd say nothing true.
+// Checked as it's read, as an app will read it to draw it. The shape first: every other check reads the tree as nodes,
+// so until it is one they'd say nothing true.
 export function validateDefinition(kit: Kit, given: unknown): Problem[] {
-  const shape = shapeProblems(given)
+  const { definition } = readDefinition(kit, given as Definition)
+  const shape = shapeProblems(definition)
   if (shape.length) return shape
-  const definition = given as Definition
   const problems = [
     ...versionProblems(definition),
     ...validateMatch(definition),

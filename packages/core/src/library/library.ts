@@ -1,3 +1,4 @@
+import { readDefinition } from '../definitions/read'
 import { hasErrors, validateDefinition } from '../definitions/validate'
 import type { Definition, Kit, Library, LibraryIndex, LibraryOptions, LoadedLibrary, Problem, Publication, SkippedWidget } from '../types'
 import { hashText, hasVars, INDEX_FORMAT, INDEX_VERSION, LibraryError } from './format'
@@ -83,9 +84,10 @@ export function loadLibrary(kit: Kit, input: unknown): LoadedLibrary {
   const skipped: SkippedWidget[] = []
   const seen = new Set<string>()
   library.widgets.forEach((entry, place) => {
-    const issues = entryIssues(kit, entry, seen)
-    if (hasErrors(issues)) skipped.push(skippedWidget(entry, place, errorsOnly(issues)))
-    else widgets.push(entry as Definition)
+    const read = isDefinition(entry) ? readDefinition(kit, entry).definition : entry
+    const issues = entryIssues(kit, read, seen)
+    if (hasErrors(issues)) skipped.push(skippedWidget(read, place, errorsOnly(issues)))
+    else widgets.push(read as Definition)
   })
   return {
     widgets,

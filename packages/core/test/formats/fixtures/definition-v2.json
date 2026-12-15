@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "id": "product-card",
+  "name": "Product card",
+  "match": [{ "path": "kind", "op": "equals", "value": "product" }],
+  "root": {
+    "id": "card",
+    "type": "Stack",
+    "children": [
+      { "id": "title", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "product.title" } },
+      { "id": "price", "type": "Text", "bind": { "text": "product.price" } }
+    ]
+  }
+}
