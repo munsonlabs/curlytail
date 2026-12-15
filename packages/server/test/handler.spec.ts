@@ -36,4 +36,22 @@ describe('the studio’s server, on any host', () => {
     expect(await (await ask('/published/sample/widgets/card.k3x9a.json')).json()).toEqual({ id: 'card' })
     expect((await put('/api/published/card.k3.x9.json')).status).toBe(400)
   })
+
+  it('answers the index never cached and a file named by its hash cached for good, both readable from any address', async () => {
+    const storage = memoryStorage()
+    const handle = createHandler({ auth: byHeader })
+    const ask = (path, init = {}) => handle(new Request(`https://studio.example.com${path}`, init), { storage, page: () => new Response('') })
+    const put = (path) => ask(path, { headers: { 'x-editor': 'yes' }, method: 'PUT', body: '{}' })
+    await put('/api/published/stories/index.json')
+    await put('/api/published/stories/widgets/card.k3x9a.json')
+    await put('/api/published/stories/notes.json')
+    const headers = async (path) => {
+      const answer = await ask(path)
+      return [answer.headers.get('Cache-Control'), answer.headers.get('Access-Control-Allow-Origin')]
+    }
+
+    expect(await headers('/published/stories/index.json')).toEqual(['no-cache', '*'])
+    expect(await headers('/published/stories/widgets/card.k3x9a.json')).toEqual(['public, max-age=31536000, immutable', '*'])
+    expect(await headers('/published/stories/notes.json')).toEqual(['no-cache', '*'])
+  })
 })

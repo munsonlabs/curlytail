@@ -5,6 +5,11 @@ const PUBLISHED_NAME = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.[a-z0-9]+)?\.json$/
 // Apps read from other sites than the studio's.
 const OPEN_TO_APPS = { 'Access-Control-Allow-Origin': '*' }
 
+// A file named by its content's hash never changes, so it's kept for good; any other (the index) can, so it's asked for fresh.
+const HASHED_NAME = /\.[a-z0-9]+\.json$/
+
+const cacheFor = (name: string) => (HASHED_NAME.test(name) ? 'public, max-age=31536000, immutable' : 'no-cache')
+
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers })
 
 export function nameProblem(name: string): string | undefined {
@@ -17,7 +22,7 @@ export async function readPublished(name: string, storage: Storage): Promise<Res
   if (problem) return json({ error: problem }, 404, OPEN_TO_APPS)
   const file = await storage.read(`published/${name}`)
   if (file === null) return json({ error: `Nothing is published as ${name}.` }, 404, OPEN_TO_APPS)
-  return new Response(file, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', ...OPEN_TO_APPS } })
+  return new Response(file, { headers: { 'Content-Type': 'application/json', 'Cache-Control': cacheFor(name), ...OPEN_TO_APPS } })
 }
 
 export async function writePublished(name: string, request: Request, storage: Storage): Promise<Response> {

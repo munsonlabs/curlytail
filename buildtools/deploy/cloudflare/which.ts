@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { SITES } from '../sites.ts'
 
 export const STUDIO_FOLDER_ON_DISK = fileURLToPath(new URL('../../../apps/studio', import.meta.url))
 
@@ -32,3 +33,5 @@ export function projectSettings(studio: { bucket: string; isLive: boolean }, { t
     env_vars: { ACCESS_TEAM_DOMAIN: plain(teamDomain), ACCESS_AUD: plain(audience), STUDIO_PREVIEW: studio.isLive ? null : plain('true') },
   }
 }
+
+export const studioBuildEnv = () => ({ VITE_APP_ADDRESS: `https://${SITES.app.project}.pages.dev/curlytail` })

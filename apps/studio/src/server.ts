@@ -15,12 +15,10 @@ export function healthSentence(health: Health | undefined): string {
   return health.storage ? 'The studio’s server and its storage answer.' : 'The studio’s server answers; its storage doesn’t.'
 }
 
-export const PUBLISHED_LIBRARY = '/published/sample/'
-
 // One file at a time, in the publication's order, so the index goes last and never names a file not there yet.
-export async function publishLibrary({ files }: Publication, now = new Date()): Promise<string> {
+export async function publishLibrary({ files }: Publication, folder: string, now = new Date()): Promise<string> {
   for (const [name, text] of Object.entries(files)) {
-    const answer = await fetch(`/api${PUBLISHED_LIBRARY}${name}`, {
+    const answer = await fetch(`/api${folder}${name}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: text,
@@ -28,5 +26,5 @@ export async function publishLibrary({ files }: Publication, now = new Date()): 
     if (!answer) return 'Not published: the server doesn’t answer.'
     if (!answer.ok) return `Not published: the server answered ${answer.status}.`
   }
-  return `Published at ${now.toISOString()}: the feed reads ${PUBLISHED_LIBRARY}index.json`
+  return `Published at ${now.toISOString()}: the app reads ${folder}index.json`
 }

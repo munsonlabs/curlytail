@@ -21,7 +21,8 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
-    "@curlytail/pegboard": "*"
+    "@curlytail/pegboard": "*",
+    "@munsonlabs/jsonpad": "*"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
