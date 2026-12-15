@@ -1,0 +1,9 @@
+# Build tools
+
+The scripts the repo runs on itself, all from its root, in TypeScript that Node runs as it is (`node buildtools/…ts`,
+no build), checked by `buildtools/tsconfig.json`. None ships in a package.
+
+| Folder                   | What's in it                                                             |
+| ------------------------ | ------------------------------------------------------------------------ |
+| [`checks/`](checks)      | What a change must pass.                                                 |
+| [`script.ts`](script.ts) | What the scripts share: `stop`, `report`, the workspaces, a file walker. |

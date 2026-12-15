@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "skipLibCheck": true,
+    "lib": ["esnext", "dom"],
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts", "../packages/vite.lib.ts", "../packages/vite.source.ts"]
+}

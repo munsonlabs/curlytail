@@ -8,6 +8,21 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 - **One ticket at a time.** Work from the ticket in hand: its goal and its "Done when" list. Don't
   build ahead of it.
 
+## Where things are
+
+| Folder                  | What it is                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)       |
+| `packages/modules/`     | Each feature a studio can leave out, a package each                               |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader         |
+| `apps/`                 | What's deployed                                                                   |
+| `examples/`             | Apps to read and test against                                                     |
+| `buildtools/`           | The repo's own scripts: its checks, in a folder with a README                     |
+| `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes |
+
+Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
+README starts with its purpose in a line and has a table of its entries.
+
 ## Layers
 
 Imports only point down:
@@ -32,11 +47,14 @@ Imports only point down:
 - Names say what they hold. Comments only where code can't say it (a reason, a constraint): no comment that restates
   a name, no file header longer than a line; what a part does belongs in its README.
 - TypeScript throughout. A package's shared types
-  are in its `src/types/`; imports within a package have no extension (`./handler`).
+  are in its `src/types/`; imports within a package have no extension (`./handler`), but `buildtools/`, which Node runs
+  as it is, writes `.ts`.
 - A programmer's mistake throws a sentence (`[curlytail] …`); anything a user or a file can get wrong is returned as
   problems, never thrown.
 - Tests check behaviour through a package's entry, written as sentences. What needs a real browser is a spec in the
   package's `test/browser/`, mounted with `vitest-browser-vue`.
+- Code, tests and docs name no real app, publisher or person: `example.com`, and names made up for the test. An
+  address a package needs is an option; `buildtools/checks/agnostic.ts` catches one written in.
 - A package's entry exports what something outside it imports, and nothing more.
 - Styles are a component's own `<style scoped>`, on classes named for its parts (`library-card-foot`), not utility
   classes in the template.
