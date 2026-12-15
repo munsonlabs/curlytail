@@ -1,4 +1,4 @@
-import type { AllTest, AnyTest, ConditionOp, Test } from '../types'
+import type { AllTest, AnyTest, ConditionOp, Definition, Test } from '../types'
 import { readDataPath, withoutNot } from './paths'
 
 export type ValueReader = (path: string) => unknown
@@ -50,3 +50,8 @@ const dataReader =
     readDataPath(data, path)
 
 export const conditionHolds = (test: Test, data: unknown): boolean => ifHolds(test, dataReader(data))
+
+const definitionMatches = (definition: Definition, data: unknown): boolean => allHold(definition.match, dataReader(data))
+
+export const matchDefinition = (data: unknown, definitions: readonly Definition[]): Definition | undefined =>
+  definitions.find((definition) => definitionMatches(definition, data))

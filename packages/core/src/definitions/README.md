@@ -10,8 +10,14 @@ the `!` off, and `readDataPath` reads raw data by a dotted path (`author.name`),
 and `{ all: [tests] }`, nested. A `!` before a path negates the whole test. `ifHolds` runs one, reading each path with
 the reader it's given: a node's `if` reads through the widget's sources, `conditionHolds` reads raw data as it came.
 `allHold` holds when every test in a list does, or there are none; `hasTest` says whether there's a test at all. An
-op it doesn't know, or a test with no path, never holds. `scope.ts`: the
+op it doesn't know, or a test with no path, never holds. A definition's `match` is a list of tests on the raw data,
+every one of which must hold (none takes anything): it's read before a widget is drawn, so before its sources exist.
+`matchDefinition(data, definitions)` answers the first whose `match` holds, or nothing; order is the only tie-break,
+so the narrowest goes first. `shadowed.ts`: `shadowedWidgets` names each definition never picked, because an earlier
+one's tests are all among its own, with that earlier one. `matchProblems.ts`: `validateMatch` says what's wrong with a
+`match` as problems, each a sentence, never thrown: a list alone, an empty or doubled `any` or `all`, a test with no
+path, an op it doesn't know, a value missing or not a list where the op needs one. `scope.ts`: the
 one rule for a name a path reads under (`NAME_PATTERN`, and `NAME_RULE` in words), and the names a widget reads itself,
 which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why. `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `slug` and `freeId`.
+`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `slug` and `freeId`.
