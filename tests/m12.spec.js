@@ -89,6 +89,13 @@ describe('milestone 12: <CurlytailStudio>', () => {
     const native = holder.find('select')
     await (native.exists() ? native : holder.getComponent({ name: 'BaseSelect' })).setValue(value)
   }
+  /** The widget as JSON: a native `<textarea>`, or a JSON editor component (jsonpad's), once it's loaded; its text, and typing into it. */
+  const jsonBox = async (wrapper) => {
+    const native = wrapper.find('textarea.json-panel-text')
+    if (native.exists()) return { text: () => native.element.value, type: (text) => native.setValue(text) }
+    const editor = await vi.waitFor(() => wrapper.getComponent({ name: 'JsonEditor' }))
+    return { text: () => editor.props('modelValue'), type: (text) => editor.setValue(text) }
+  }
 
   it('draws the open widget with the first sample its match takes', () => {
     const wrapper = mountStudio()
@@ -116,11 +123,11 @@ describe('milestone 12: <CurlytailStudio>', () => {
 
   it('shows the widget as JSON, applies JSON typed into it, and says when what is typed is not a widget', async () => {
     const wrapper = mountStudio()
-    const json = wrapper.get('.json-panel-text')
-    expect(JSON.parse(json.element.value)).toEqual(card)
-    await json.setValue('{ "id": "card"')
+    const json = await jsonBox(wrapper)
+    expect(JSON.parse(json.text())).toEqual(card)
+    await json.type('{ "id": "card"')
     expect(wrapper.get('.json-panel-error').text()).toContain('Not JSON yet')
-    await json.setValue(JSON.stringify({ ...card, root: { id: 'card', type: 'Text', props: { text: 'Typed' } } }))
+    await json.type(JSON.stringify({ ...card, root: { id: 'card', type: 'Text', props: { text: 'Typed' } } }))
     expect(wrapper.get('.studio-canvas').text()).toBe('Typed')
     expect(wrapper.find('.json-panel-error').exists()).toBe(false)
     wrapper.unmount()
@@ -129,7 +136,7 @@ describe('milestone 12: <CurlytailStudio>', () => {
   it('lists the issues, and picks the node one is at', async () => {
     const wrapper = mountStudio()
     expect(wrapper.get('.issues-list').text()).toContain('None')
-    await wrapper.get('.json-panel-text').setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
+    await (await jsonBox(wrapper)).type(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
     expect(wrapper.get('.issue-row').text()).toContain('Unknown block "Hologram"')
     await wrapper.get('.issue-row-node').trigger('click')
     expect(wrapper.get('.props-panel-title').text()).toBe('Hologram · odd')
