@@ -35,7 +35,8 @@
     "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check && tsc --noEmit"
+    "check": "vp check && vp run typecheck",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

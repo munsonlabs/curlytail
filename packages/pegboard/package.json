@@ -68,7 +68,8 @@
     "test:shots:update": "PEGBOARD_SCREENSHOTS=1 vp test --project screenshots --update",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check && vue-tsc --noEmit",
+    "check": "vp check && vp run typecheck",
+    "typecheck": "vue-tsc --noEmit",
     "icons": "node buildtools/bundle-icons.ts && vp fmt src/components/base/BaseIcon/scripts/pegboardIcons.ts playground/lib/playgroundIcons.ts"
   },
   "dependencies": {
