@@ -1,6 +1,8 @@
 # core/src/definitions
 
-A definition as data. `tree.ts`: `walk` visits a tree root first, `findNode` finds a node by id. `paths.ts`: `parsePath`
+A definition as data. `tree.ts`: `walk` visits a tree root first, `findNode` finds a node by id, `parentOf` the node
+holding it, `pathTo` the ids from the root down to it, and `clone` copies a definition to edit, through JSON, as a
+Vue proxy is refused by `structuredClone`. `paths.ts`: `parsePath`
 splits a value path (`"!story.isRead"`) into its `!`, its source and its keys, and `readPath` walks the keys through
 any refs, answering `undefined` past a missing value or at `__proto__`, `constructor` or `prototype`; `withoutNot` takes
 the `!` off, and `readDataPath` reads raw data by a dotted path (`author.name`), no source in front; `parseAction` reads an `on` binding as `{ action, arg }`, a path alone being an action with no argument.
@@ -53,6 +55,6 @@ that reads a widget reads it through it: `<Widget>`, `validateDefinition`, `load
 written: checked as it's read, its shape, its `version` (one from a newer Curlytail refused in words that say so), its
 `match`, its tree and each variant, through `validate/` (its own README).
 `hasErrors` says whether any is an error; a warning never blocks. `slug.ts`:
-`slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `findNode`, `parsePath`, `readPath`, `parseAction`, `CONDITION_OPS`,
+`slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`, `parseAction`, `CONDITION_OPS`,
 `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`,
 `slotNames` and `slotAccepts`; the rest is core's own.

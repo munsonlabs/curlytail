@@ -2,7 +2,38 @@
   "name": "@curlytail/editor",
   "version": "0.0.0",
   "private": true,
-  "description": "The editor as a component: canvas, JSON, theme, variants, undo, and its plugins.",
+  "description": "A tiny editor for Curlytail widgets, as a component: the canvas, a block's props, the widget as JSON, what's wrong with it, and undo.",
   "license": "MIT",
-  "type": "module"
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/pegboard": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
 }
