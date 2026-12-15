@@ -63,7 +63,7 @@ describe('the studio’s preview', () => {
     const page = mount(App)
     await flushPromises()
     expect(page.find('.studio-preview [data-widget="sample"]').exists()).toBe(true)
-    expect(page.findAll('.studio-preview [data-node-id]')).toHaveLength(8)
+    expect(page.findAll('.studio-preview [data-node-id]')).toHaveLength(9)
     expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
   })
 })
@@ -148,6 +148,28 @@ describe('the studio’s conditions', () => {
   })
 })
 
+describe('the studio’s related stories', () => {
+  const related = (page: ReturnType<typeof mount>) => page.findAll('.studio-preview [data-node-id="related-story"]').map((link) => link.text())
+
+  it('draws a link for each related story in the data, and redraws them as the data is edited', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    expect(related(page)).toEqual(['How a widget is drawn', 'What a kit gives a widget'])
+    expect(page.get('.studio-preview [data-node-id="related-story"]').attributes('href')).toBe('/stories/drawn')
+    await page.get('.studio-json-data').setValue(JSON.stringify({ ...sampleStory, related: [{ title: 'Only this one', href: '/stories/one' }] }))
+    expect(related(page)).toEqual(['Only this one'])
+    await page.get('.studio-json-data').setValue(JSON.stringify({ ...sampleStory, related: [] }))
+    expect(page.find('.studio-preview [data-node-id="related"]').exists()).toBe(false)
+  })
+
+  it('draws the photo in the card’s media place and the Follow button in its footer', () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    expect(page.find('.studio-preview .w-card-media [data-node-id="photo"]').exists()).toBe(true)
+    expect(page.find('.studio-preview .w-card-footer [data-node-id="follow"]').exists()).toBe(true)
+  })
+})
+
 /** A ResizeObserver that measures a widget as its preview frame is wide (260px narrow, else 640px), again on `resize()`. */
 function measureByFrame() {
   const observers = new Set<{ measure(): void }>()
@@ -174,7 +196,7 @@ function measureByFrame() {
 }
 
 describe('the studio’s variants', () => {
-  it('draws the sample’s narrow variant, without its photo and summary, while the preview is narrow, and says so', async () => {
+  it('draws the sample’s narrow variant, without its photo and summary and with one related story, while the preview is narrow, and says so', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const resize = measureByFrame()
     const page = mount(App)
@@ -185,6 +207,7 @@ describe('the studio’s variants', () => {
     resize()
     await nextTick()
     expect([shown('photo'), shown('summary'), shown('title')]).toEqual([false, false, true])
+    expect(page.findAll('.studio-preview [data-node-id="related-story"]')).toHaveLength(1)
     expect(page.get('.studio-preview [data-node-id="more"]').text()).toBe('Read it')
     expect(page.get('.studio-preview-picked').text()).toBe('Drawn by “sample”, as its “narrow” variant')
     await page.get('.studio-preview-width').trigger('click')

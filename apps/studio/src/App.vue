@@ -63,7 +63,9 @@ async function publish() {
         <label class="studio-json-label" for="definition-json">Definition</label>
         <textarea id="definition-json" v-model="definitionText" class="studio-json-text studio-json-definition" spellcheck="false" />
         <p v-if="definitionRead.problem" class="studio-json-problem">{{ definitionRead.problem }}</p>
-        <label class="studio-json-label" for="data-json">Data: the story the kit's sources read; a "quote" draws the quote widget</label>
+        <label class="studio-json-label" for="data-json"
+          >Data: the story the kit's sources read, a link drawn for each of its related; a "quote" draws the quote widget</label
+        >
         <textarea id="data-json" v-model="dataText" class="studio-json-text studio-json-data" spellcheck="false" />
         <p v-if="dataRead.problem" class="studio-json-problem">{{ dataRead.problem }}</p>
       </section>
