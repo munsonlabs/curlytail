@@ -41,10 +41,34 @@ const repeat = (items: string, children: TreeNode[], props: Record<string, unkno
 })
 
 const draw = (root: TreeNode, { data = briefing, using = kit }: { data?: Briefing; using?: Kit } = {}) =>
-  mount(Widget, { props: { kit: using, definition: { id: 'briefing', root }, data } })
+  mount(Widget, { props: { kit: using, definition: { version: 2, id: 'briefing', root }, data } })
 const texts = (wrapper: VueWrapper) => wrapper.findAll('p').map((p) => p.text())
 
 describe('a Repeat', () => {
+  it('keeps each item’s drawing as one is put in at the top, keyed by its id, and by place where ids repeat', async () => {
+    const data = reactive<Briefing>({ ...briefing, stories: [...briefing.stories!] })
+    const wrapper = draw(repeat('briefing.stories', [text('title', 'item.title')]), { data })
+    const harbour = wrapper.findAll('p')[1]!.element
+    data.stories!.unshift({ id: 'c', title: 'Tram line opens', tags: [] }, { id: 'c', title: 'Tram line opens', tags: [] })
+    await nextTick()
+    expect(texts(wrapper)).toEqual(['Tram line opens', 'Tram line opens', 'Rail strike off', 'Harbour scheme approved'])
+    expect(wrapper.findAll('p')[3]!.element).toBe(harbour)
+  })
+
+  it('keys an id given as a number apart from the same id given as a string', async () => {
+    const stories = [
+      { id: 1, title: 'Rail strike off' },
+      { id: '1', title: 'Harbour scheme approved' },
+    ]
+    const data = reactive({ ...briefing, stories }) as Briefing
+    const wrapper = draw(repeat('briefing.stories', [text('title', 'item.title')]), { data })
+    const rail = wrapper.findAll('p')[0]!.element
+    data.stories!.reverse()
+    await nextTick()
+    expect(texts(wrapper)).toEqual(['Harbour scheme approved', 'Rail strike off'])
+    expect(wrapper.findAll('p')[1]!.element).toBe(rail)
+  })
+
   it('draws its children once for each item of the list it’s bound to, each reading its own as item', () => {
     expect(texts(draw(repeat('briefing.tags', [text('tag', 'item')])))).toEqual(['transport', 'city', 'weather'])
   })

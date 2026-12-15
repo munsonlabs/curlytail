@@ -6,7 +6,7 @@ import { slotAccepts, slotHasRoom, slotNames } from '@curlytail/core/editing'
 
 const kit = createKit({ sources: [{ id: 'story', setup: ({ data }) => data.value }] })
 const text = (id: string, words: string, slot?: string): TreeNode => ({ id, type: 'Text', slot, props: { text: words } })
-const draw = (root: TreeNode, data: unknown = {}) => mount(Widget, { props: { kit, definition: { id: 'story', root }, data } })
+const draw = (root: TreeNode, data: unknown = {}) => mount(Widget, { props: { kit, definition: { version: 2, id: 'story', root }, data } })
 
 const rail: { slots: Record<string, SlotRule> } = { slots: { default: { max: 2 }, actions: { accepts: ['Button'], max: 3 } } }
 

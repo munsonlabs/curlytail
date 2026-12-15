@@ -24,6 +24,7 @@ const kit = createKit({ sources: [storySource] })
 const story: Story = { title: 'Rail strike called off', summary: 'Unions accepted a late offer.' }
 
 const card = (...variants: Variant[]): Definition => ({
+  version: 2,
   id: 'card',
   root: {
     id: 'card',

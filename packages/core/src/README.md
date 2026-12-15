@@ -8,5 +8,5 @@ a widget, with its own README.
 | `types/`       | A definition, its nodes, a block, a kit, its sources and hooks: the shapes every part shares                                     |
 | `render/`      | `<Widget>` and `<WidgetNode>`: a definition drawn as its tree, node by node, a Repeat's children once per item, and its taps run |
 | `kit/`         | What an app plugs in: a kit of sources, blocks, a guard and a track, and `provideKit`                                            |
-| `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids                                 |
+| `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids, and what's wrong with it       |
 | `blocks/`      | The blocks widgets are built from                                                                                                |

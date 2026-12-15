@@ -94,7 +94,7 @@ const storySource = defineSource<Partial<typeof story>>({
   setup: ({ data }) => ({ image: computed(() => data.value.image), isBreaking: computed(() => data.value.type === 'breaking') }),
 })
 const kit = createKit({ sources: [storySource] })
-const draw = (root: TreeNode, data: unknown) => mount(Widget, { props: { kit, definition: { id: 'card', root }, data } })
+const draw = (root: TreeNode, data: unknown) => mount(Widget, { props: { kit, definition: { version: 2, id: 'card', root }, data } })
 
 describe('a node’s if', () => {
   const card: TreeNode = {

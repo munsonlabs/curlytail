@@ -22,6 +22,7 @@ describe('<Widget>', () => {
 
   it('draws nothing for a block it doesn’t know, and keeps drawing the rest', () => {
     const wrapper = draw({
+      version: 2,
       id: 'odd',
       root: {
         id: 'card',
@@ -37,7 +38,11 @@ describe('<Widget>', () => {
   })
 
   it('never draws children inside a block that doesn’t hold them', () => {
-    const wrapper = draw({ id: 'leaf', root: { id: 'name', type: 'Text', props: { text: 'Hi' }, children: [{ id: 'inner', type: 'Text' }] } })
+    const wrapper = draw({
+      version: 2,
+      id: 'leaf',
+      root: { id: 'name', type: 'Text', props: { text: 'Hi' }, children: [{ id: 'inner', type: 'Text' }] },
+    })
     expect(wrapper.find('[data-node-id="inner"]').exists()).toBe(false)
   })
 

@@ -1,0 +1,47 @@
+import type { Definition, Kit, NodeOverride, Problem, Variant, VariantRule } from '../../types'
+import { hasTest } from '../match'
+import { SIZES } from '../sizes'
+import { findNode } from '../tree'
+import { applyVariant, BASE_VARIANT } from '../variants'
+import { ifProblems } from './conditions'
+import { validateTree } from './tree'
+
+const isSize = (size: unknown): boolean => SIZES.some((range) => range.size === size)
+
+function ruleProblems(rule: VariantRule | undefined): string[] {
+  const problems = hasTest(rule?.if) ? ifProblems(rule.if, 'rule') : []
+  if (rule?.size !== undefined && !Array.isArray(rule.size)) problems.push('"when.size" is a list of sizes')
+  else for (const size of rule?.size ?? []) if (!isSize(size)) problems.push(`Unknown size "${size}"`)
+  return problems
+}
+
+function overrideProblems(definition: Definition, nodeId: string, override: NodeOverride): string[] {
+  const node = findNode(definition.root, nodeId)
+  if (!node) return ["Overrides a node that doesn't exist"]
+  const children = new Set(node.children?.map((child) => child.id))
+  return (override.order ?? []).filter((id) => !children.has(id)).map((id) => `Orders "${id}", which isn't a child`)
+}
+
+function ownProblems(definition: Definition, variant: Variant, taken: Set<string>): Problem[] {
+  const problems: Problem[] = []
+  const at = (message: string, nodeId?: string) => problems.push(nodeId ? { variant: variant.id, nodeId, message } : { variant: variant.id, message })
+  if (variant.id === BASE_VARIANT) at(`"${BASE_VARIANT}" is the widget without a variant, so no variant can take it`)
+  else if (taken.has(variant.id)) at(`Two variants share the id "${variant.id}"`)
+  taken.add(variant.id)
+  ruleProblems(variant.when).forEach((message) => at(message))
+  for (const [nodeId, override] of Object.entries(variant.overrides ?? {}))
+    overrideProblems(definition, nodeId, override).forEach((message) => at(message, nodeId))
+  return problems
+}
+
+const problemKey = (problem: Problem): string => `${problem.nodeId ?? ''}|${problem.message}`
+
+// Overrides can change any prop or binding, so the tree each variant draws is checked too, saying only what's new to it.
+export function variantProblems(kit: Kit, definition: Definition, baseProblems: readonly Problem[]): Problem[] {
+  const known = new Set(baseProblems.map(problemKey))
+  const taken = new Set<string>()
+  return (definition.variants ?? []).flatMap((variant) => {
+    const drawn = validateTree(kit, applyVariant(definition, variant.id)).filter((problem) => !known.has(problemKey(problem)))
+    return [...ownProblems(definition, variant, taken), ...drawn.map((problem) => ({ ...problem, variant: variant.id }))]
+  })
+}

@@ -2,6 +2,7 @@ import type { Definition } from '@curlytail/core'
 import type { Story } from './kit'
 
 export const sample: Definition = {
+  version: 2,
   id: 'sample',
   root: {
     id: 'card',
@@ -45,6 +46,7 @@ export const sample: Definition = {
 }
 
 export const quoteSample: Definition = {
+  version: 2,
   id: 'quote',
   match: [{ path: 'type', op: 'equals', value: 'quote' }],
   root: {

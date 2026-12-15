@@ -1,0 +1,66 @@
+import type { Problem } from '../../types'
+
+type Json = Record<string, unknown>
+
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isName = (value: unknown): value is string => typeof value === 'string' && value !== ''
+
+const isListOf = (value: unknown, each: (one: unknown) => boolean): boolean => Array.isArray(value) && value.every(each)
+
+const isAction = (value: unknown): boolean =>
+  isName(value) || (isRecord(value) && isName(value.action) && (value.arg === undefined || isName(value.arg)))
+
+function nodeFieldProblems(node: Json): string[] {
+  const problems: string[] = []
+  if (!isName(node.type)) problems.push('A node needs a type: the block that draws it')
+  if (node.props !== undefined && !isRecord(node.props)) problems.push('"props" is an object of values, by prop')
+  if (node.bind !== undefined && !(isRecord(node.bind) && Object.values(node.bind).every(isName)))
+    problems.push('"bind" is an object of value paths, by prop')
+  if (node.on !== undefined && !(isRecord(node.on) && Object.values(node.on).every(isAction)))
+    problems.push('"on" is an object of actions, by event: a path, or { "action", "arg" }')
+  if (node.slot !== undefined && typeof node.slot !== 'string') problems.push('"slot" is the name of a place in its parent')
+  if (node.children !== undefined && !Array.isArray(node.children)) problems.push('"children" is a list of nodes')
+  return problems
+}
+
+function nodeShapeProblems(node: unknown): Problem[] {
+  if (!isRecord(node) || !isName(node.id)) return [{ message: 'Each node is an object with an id and a type' }]
+  const nodeId = node.id
+  const own = nodeFieldProblems(node).map((message) => ({ nodeId, message }))
+  const children = Array.isArray(node.children) ? node.children.flatMap(nodeShapeProblems) : []
+  return [...own, ...children]
+}
+
+function overridesProblem(overrides: unknown): string | undefined {
+  if (overrides === undefined) return undefined
+  if (!isRecord(overrides) || !Object.values(overrides).every(isRecord)) return '"overrides" is an object of changes, by node id'
+  for (const override of Object.values(overrides) as Json[]) {
+    if (override.props !== undefined && !isRecord(override.props)) return 'An override\'s "props" is an object of values, by prop'
+    if (override.bind !== undefined && !isRecord(override.bind)) return 'An override\'s "bind" is an object of value paths, by prop'
+    if (override.order !== undefined && !isListOf(override.order, isName)) return 'An override\'s "order" is a list of its children\'s ids'
+  }
+  return undefined
+}
+
+function variantShapeProblems(variant: unknown): Problem[] {
+  if (!isRecord(variant) || !isName(variant.id)) return [{ message: 'Each variant is an object with an id' }]
+  const variantId = variant.id
+  const problems: string[] = []
+  if (variant.when !== undefined && !isRecord(variant.when)) problems.push('"when" is a rule: an "if", a "size", a "minWidth" or a "maxWidth"')
+  const overrides = overridesProblem(variant.overrides)
+  if (overrides) problems.push(overrides)
+  return problems.map((message) => ({ variant: variantId, message }))
+}
+
+export function shapeProblems(definition: unknown): Problem[] {
+  if (!isRecord(definition)) return [{ message: 'A widget is an object: { "version", "id", "root" }' }]
+  const problems: Problem[] = []
+  if (!isName(definition.id)) problems.push({ message: 'A widget needs an id' })
+  if (definition.root === undefined) problems.push({ message: 'A widget needs a root: the node its tree starts from' })
+  else problems.push(...nodeShapeProblems(definition.root))
+  const { variants } = definition
+  if (Array.isArray(variants)) problems.push(...variants.flatMap(variantShapeProblems))
+  else if (variants !== undefined) problems.push({ message: '"variants" is a list of variants' })
+  return problems
+}

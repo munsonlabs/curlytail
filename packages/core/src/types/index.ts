@@ -37,6 +37,7 @@ export interface ParsedAction {
 }
 
 export interface Definition {
+  version: number
   id: string
   match?: Test[]
   root: TreeNode
@@ -73,6 +74,9 @@ export interface Variant {
 
 export interface Problem {
   message: string
+  severity?: 'warning'
+  nodeId?: string
+  variant?: string
 }
 
 export interface ParsedPath {
