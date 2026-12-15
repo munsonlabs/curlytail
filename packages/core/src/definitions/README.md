@@ -29,6 +29,10 @@ an override can't add a node or move one to another parent. `variantRules.ts`: `
 rule (`when`) makes holds, and it makes at least one: an `if` read through the widget's sources, `size`, `minWidth`,
 `maxWidth` on the widget's own width (none holds before it's measured); `matchVariant` answers the first variant whose
 rule holds. `sizes.ts`: `widthToSize` names a width `narrow` under 300, `medium` under 500, `wide` from there, and
-`SIZES` lists each with its range. `slug.ts`:
+`SIZES` lists each with its range. `slots.ts`: what a block's places take. A block's spec names its `slots`, each with what it `accepts` (block types; any
+when it doesn't say) and its `max`, and `default` for where a child naming no `slot` goes, when that has rules too.
+`slotNames` lists a block's named slots, never `default`; `slotAccepts` says whether a slot takes a block type;
+`slotHasRoom` whether it has room for one more; `childrenBySlot` groups a container's children by the slot each goes in.
+`slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `SIZES`, `widthToSize`, `slug` and `freeId`.
+`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.

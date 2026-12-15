@@ -7,6 +7,7 @@ export interface TreeNode {
   bind?: Record<string, string>
   on?: { click?: ActionBinding }
   if?: Test
+  slot?: string
   children?: TreeNode[]
 }
 
@@ -92,7 +93,13 @@ export interface BlockSpec {
   container: boolean
   clickable?: boolean
   repeats?: boolean
+  slots?: Record<string, SlotRule>
   props: Record<string, PropSpec>
+}
+
+export interface SlotRule {
+  accepts?: readonly string[]
+  max?: number
 }
 
 export type Locals = Readonly<Record<string, unknown>>

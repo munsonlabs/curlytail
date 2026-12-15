@@ -5,3 +5,4 @@ export { CONDITION_OPS, conditionHolds, hasTest, matchDefinition, takesList } fr
 export { validateMatch } from './definitions/matchProblems'
 export { shadowedWidgets } from './definitions/shadowed'
 export { SIZES, widthToSize } from './definitions/sizes'
+export { slotAccepts, slotHasRoom, slotNames } from './definitions/slots'
