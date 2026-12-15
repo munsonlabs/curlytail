@@ -1,5 +1,5 @@
 import { unref } from 'vue'
-import type { ParsedPath } from '../types'
+import type { ActionBinding, ParsedAction, ParsedPath } from '../types'
 
 export function parsePath(path: string): ParsedPath {
   const negate = path.startsWith('!')
@@ -18,3 +18,5 @@ export function readPath(value: unknown, keys: readonly string[]): unknown {
   }
   return current
 }
+
+export const parseAction = (binding: ActionBinding): ParsedAction => (typeof binding === 'string' ? { action: binding } : binding)
