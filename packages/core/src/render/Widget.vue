@@ -4,6 +4,8 @@ import { matchDefinition } from '../definitions/match'
 import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT, findVariant } from '../definitions/variants'
 import { injectContext, injectKit } from '../kit/provide'
+import { findTheme, themeVars } from '../theme/themeVars'
+import { tokenVars } from '../theme/tokens'
 import type { Definition, Kit } from '../types'
 import { createRenderer, insideWidget, NO_LOCALS, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
@@ -20,6 +22,7 @@ const props = withDefaults(
     index?: number
     context?: unknown
     variant?: string
+    theme?: string
   }>(),
   {
     kit: undefined,
@@ -29,6 +32,7 @@ const props = withDefaults(
     index: 0,
     context: undefined,
     variant: undefined,
+    theme: undefined,
   },
 )
 const emit = defineEmits<{ variant: [id: string] }>()
@@ -74,6 +78,10 @@ watch(active, (id) => emit('variant', id), { immediate: true })
 
 const resolved = computed(() => definition.value && applyVariant(definition.value, active.value))
 
+const theme = computed(() => findTheme(kit.value, props.theme).id)
+// Last wins: the kit's own tokens' defaults and its theme, then the widget's vars.
+const look = computed(() => ({ ...themeVars(kit.value, props.theme), ...tokenVars(resolved.value?.vars) }))
+
 if (outermost)
   trackViews({
     element,
@@ -83,7 +91,7 @@ if (outermost)
 </script>
 
 <template>
-  <div v-if="resolved" ref="element" class="w-root" :data-widget="resolved.id" :data-variant="active">
+  <div v-if="resolved" ref="element" class="w-root" :data-widget="resolved.id" :data-variant="active" :data-theme="theme" :style="look">
     <WidgetNode :node="resolved.root" :locals="NO_LOCALS" />
   </div>
   <slot v-else name="fallback" :data="data" />

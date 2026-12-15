@@ -7,7 +7,7 @@ export const spec = {
   clickable: true,
   props: {
     direction: { type: 'enum', options: ['column', 'row'], default: 'column' },
-    gap: { type: 'string', default: 'var(--w-gap, 8px)' },
+    gap: { type: 'string', default: 'var(--w-gap)' },
     align: { type: 'enum', options: ['stretch', 'start', 'center', 'end'], default: 'stretch' },
     justify: { type: 'enum', options: ['start', 'center', 'end', 'space-between'], default: 'start' },
     wrap: { type: 'boolean', default: false },

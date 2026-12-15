@@ -5,7 +5,7 @@ export const spec = {
   type: 'Spacer',
   container: false,
   props: {
-    size: { type: 'string', default: 'var(--w-space-2, 8px)' },
+    size: { type: 'string', default: 'var(--w-space-2)' },
     grow: { type: 'boolean', default: false },
   },
 } satisfies BlockSpec

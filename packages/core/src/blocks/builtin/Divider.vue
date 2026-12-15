@@ -21,6 +21,6 @@ defineOptions({ name: 'CurlytailDivider' })
   width: 100%;
   margin: 0;
   border: 0;
-  border-top: 1px solid var(--w-border, #e5e7eb);
+  border-top: 1px solid var(--w-border);
 }
 </style>
