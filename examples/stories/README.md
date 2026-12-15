@@ -1,0 +1,10 @@
+# examples/stories
+
+Your first app: a small kit for news stories, and a feed that draws what's published with it.
+
+| Folder         | What it is                                                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/kit` | `stories-kit`: the kit (its sources, its guard and themes), its widgets as JSON, and sample stories                                             |
+| `apps/feed`    | `stories-feed`: publishes the kit's widgets as a library to its own `public/published/`, then draws each story with the widget its data matches |
+
+`cd apps/feed && npm run dev` publishes, then serves the feed.

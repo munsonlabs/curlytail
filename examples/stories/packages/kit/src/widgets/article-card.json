@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "id": "article-card",
+  "name": "Article card",
+  "match": [{ "path": "type", "op": "equals", "value": "article" }],
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "on": { "click": "actions.open" },
+    "children": [
+      { "id": "section", "type": "Text", "slot": "header", "props": { "variant": "caption" }, "bind": { "text": "story.section" } },
+      { "id": "breaking", "type": "Text", "slot": "header", "if": "story.isBreaking", "props": { "text": "Breaking", "variant": "caption" } },
+      { "id": "premium", "type": "Text", "slot": "header", "if": "story.isPremium", "props": { "text": "Subscribers", "variant": "caption" } },
+      { "id": "title", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "story.title" } },
+      { "id": "summary", "type": "Text", "bind": { "text": "story.summary" } },
+      { "id": "time", "type": "Text", "slot": "footer", "props": { "variant": "caption" }, "bind": { "text": "story.ago" } },
+      {
+        "id": "save",
+        "type": "Button",
+        "slot": "footer",
+        "props": { "label": "Save" },
+        "bind": { "active": "story.isSaved" },
+        "on": { "click": "actions.toggleSave" }
+      }
+    ]
+  },
+  "variants": [{ "id": "narrow", "when": { "size": ["narrow"] }, "overrides": { "summary": { "hidden": true } } }]
+}
