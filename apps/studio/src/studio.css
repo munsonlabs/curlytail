@@ -1,4 +1,28 @@
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--editor-stage);
+}
+
+/* jsonpad's editor reads Nuxt UI's variables: the page gives it pegboard's. */
+.editor-app {
+  --ui-primary: var(--editor-primary);
+  --ui-success: var(--editor-success);
+  --ui-warning: var(--editor-warning);
+  --ui-text: var(--editor-text);
+  --ui-text-highlighted: var(--editor-text);
+  --ui-text-muted: var(--editor-text-muted);
+  --ui-text-dimmed: var(--editor-text-dimmed);
+  --ui-bg: var(--editor-surface);
+  --ui-bg-elevated: var(--editor-field);
+  --ui-border: var(--editor-border);
+  --font-mono: var(--editor-font-mono);
+  --font-sans: var(--editor-font-sans);
 }

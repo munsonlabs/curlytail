@@ -9,7 +9,7 @@ export const sample: Definition = {
     type: 'Card',
     props: { gap: '12px' },
     children: [
-      { id: 'photo', type: 'Image', slot: 'media', props: { src: '/sample.svg', alt: 'A green circle' } },
+      { id: 'photo', type: 'Image', slot: 'media', props: { src: 'https://example.com/photo.svg', alt: 'A green circle' } },
       { id: 'breaking', type: 'Text', if: 'story.isBreaking', props: { text: 'Breaking', variant: 'caption' } },
       { id: 'title', type: 'Text', props: { text: 'Loading…', variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', props: { text: 'This widget is JSON, drawn by @curlytail/core and published as it is.', lines: 2 } },
@@ -69,3 +69,5 @@ export const sampleStory: Story = {
     { title: 'What a kit gives a widget', href: '/stories/kits' },
   ],
 }
+
+export const quoteStory: Story = { type: 'quote', title: 'Trains are back', by: 'A made-up reader' }

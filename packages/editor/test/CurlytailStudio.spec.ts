@@ -1,16 +1,19 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
 import { BaseDropdownMenu, BaseSelect } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
+import { JsonEditor } from '@munsonlabs/jsonpad'
 import { card, kit, opened, quote, samples } from './fixtures'
 
 const mountStudio = () => mount(CurlytailStudio, { props: { kit, widgets: [card, quote], samples }, attachTo: document.body })
 const lastWidgets = (wrapper: ReturnType<typeof mountStudio>) => wrapper.emitted<[Definition[]]>('update:widgets')!.at(-1)![0]
 const choose = (wrapper: ReturnType<typeof mountStudio>, holder: string, value: string) =>
   wrapper.get(holder).getComponent(BaseSelect).setValue(value)
+/** The widget as JSON, in jsonpad's editor once it's loaded: its text, and typing into it as its `v-model` does. */
+const jsonOf = (wrapper: ReturnType<typeof mountStudio>) => vi.waitFor(() => wrapper.getComponent(JsonEditor))
 const openWidget = async (wrapper: ReturnType<typeof mountStudio>, label: string) => {
   const { items } = wrapper.getComponent(BaseDropdownMenu).props() as { items: BaseMenuItem[] }
   items.find((item) => item.label === label)!.onSelect!(new Event('select'))
@@ -28,7 +31,7 @@ describe('<CurlytailStudio>', () => {
     const wrapper = mountStudio()
     expect(wrapper.findAll('[data-dock-side="end"] .dock-group-title').map((title) => title.text())).toEqual(['Props', 'Issues', 'JSON'])
     expect(wrapper.find('.issues-count').exists()).toBe(false)
-    await wrapper.get('.json-panel-text').setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
+    await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
     expect(wrapper.get('.issues-count').text()).toBe('1')
     wrapper.unmount()
   })
@@ -81,8 +84,8 @@ describe('<CurlytailStudio>', () => {
 
   it('shows the widget as JSON, applies a widget typed into it, and says when what’s typed isn’t one', async () => {
     const wrapper = mountStudio()
-    const json = wrapper.get<HTMLTextAreaElement>('.json-panel-text')
-    expect(JSON.parse(json.element.value)).toEqual(card)
+    const json = await jsonOf(wrapper)
+    expect(JSON.parse((json.props() as { modelValue: string }).modelValue)).toEqual(card)
     await json.setValue('{ "id": "card"')
     expect(wrapper.get('.json-panel-error').text()).toContain('Not JSON yet')
     await json.setValue(JSON.stringify({ ...card, root: { id: 'card', type: 'Text', props: { text: 'Typed' } } }))
@@ -94,7 +97,7 @@ describe('<CurlytailStudio>', () => {
   it('lists the issues, and picks the node one is at', async () => {
     const wrapper = mountStudio()
     expect(wrapper.get('.issues-list').text()).toContain('None')
-    await wrapper.get('.json-panel-text').setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
+    await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
     expect(wrapper.get('.issue-row').text()).toContain('Unknown block "Hologram"')
     await wrapper.get('.issue-row-node').trigger('click')
     expect(wrapper.get('.props-panel-title').text()).toBe('Hologram · odd')
