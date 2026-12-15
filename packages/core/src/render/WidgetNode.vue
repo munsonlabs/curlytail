@@ -5,7 +5,7 @@ import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 const props = defineProps<{ node: TreeNode }>()
-const { kit, readValue } = useRenderer()
+const { kit, readValue, clickHandler } = useRenderer()
 
 const block = computed(() => kit().blocks[props.node.type])
 
@@ -20,10 +20,12 @@ const drawnProps = computed(() => {
   for (const [name, path] of Object.entries(props.node.bind ?? {})) drawn[name] = boundValue(name, path)
   return drawn
 })
+
+const onClick = computed(() => clickHandler(props.node))
 </script>
 
 <template>
-  <component :is="block.component" v-if="block" v-bind="drawnProps" :data-node-id="node.id">
+  <component :is="block.component" v-if="block" v-bind="drawnProps" :data-node-id="node.id" :onClick="onClick">
     <template v-if="block.container">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" />
     </template>
