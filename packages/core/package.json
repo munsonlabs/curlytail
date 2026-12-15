@@ -4,10 +4,33 @@
   "private": true,
   "description": "Widgets as data: JSON trees of blocks bound to your composables, drawn by <Widget>.",
   "license": "MIT",
+  "files": [
+    "src",
+    "dist"
+  ],
   "type": "module",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./src/index.ts",
-    "./editing": "./src/editing.ts"
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./editing": {
+      "curlytail-source": "./src/editing.ts",
+      "import": "./dist/editing.mjs",
+      "types": "./dist/editing.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "check": "vp check"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
   },
   "peerDependencies": {
     "vue": ">=3"
