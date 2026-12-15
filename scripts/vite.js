@@ -18,17 +18,17 @@ export function treeOf(file) {
 }
 
 /**
- * A Vite server for one tree, with the Vue plugin and Curlytail's package names pointing into that tree: a page's dev
- * server (`server`, its options), or, with `middlewareMode`, one only for loading modules through. `workspace` may be a
+ * A Vite server for one tree, with the Vue plugin (and any other `plugins`) and Curlytail's package names pointing into
+ * that tree: a page's dev server (`server`, its options), or, with `middlewareMode`, one only for loading modules through. `workspace` may be a
  * link to your own repo beside this one, so Vite may serve the folder it really is too.
  */
 export function viteFor(tree, options = {}) {
   return createServer({
     configFile: false,
     logLevel: 'warn',
-    plugins: [vue()],
     resolve: { alias: curlytailAliases(tree) },
     ...options,
+    plugins: [vue(), ...(options.plugins ?? [])],
     server: { fs: { allow: [tutorial, realpathSync(join(tutorial, tree))] }, ...options.server },
   })
 }

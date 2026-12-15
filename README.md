@@ -52,7 +52,13 @@ run from:
 npm run app feed                      # your feed, in workspace/
 npm run app feed -- --solution        # the newest solution's feed
 npm run app studio -- --solution 12   # milestone 12's studio
+npm run app live                      # from milestone 13: the feed built with its kit installed, on 5311, and the studio
 ```
+
+From milestone 13 the studio has a server (`packages/server`), which `npm run app` runs in the studio's dev server for
+`/api/` and `/published/`, keeping what's published in `.live/`. `npm run app live` builds the feed as it's deployed
+(`node scripts/build.js <tree> <folder>`: its `install/installApp` added to the build, `VITE_PUBLISHED` the studio's
+`/published/stories/`), serves it, and starts the studio built with `VITE_APP_ADDRESS`, the feed's install.
 
 The feed draws what's published: `npm run app feed` first runs its `publish.ts`, which writes the kit's widgets into the
 feed's `public/published/` (each widget's file, then `index.json`), and the feed loads them a widget at a time. A kit
