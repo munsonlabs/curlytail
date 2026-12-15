@@ -1,6 +1,6 @@
 # core/src/render
 
-`Widget.vue` draws a definition: a root element marked with the widget's id, and its root node. Its kit is its `kit`
+`Widget.vue` draws a definition: a root element marked with the widget's id, and its root node. Given `definitions` instead, it draws the first whose `match` holds for its `data`, picking again as the data changes, and its `fallback` slot, given the data, when none does; with neither, a `[curlytail] …` sentence. Its kit is its `kit`
 prop, else what `provideKit` gave (with neither, a `[curlytail] …` sentence); its `data` is the item it draws, its
 `index` where it sits, and its `context` the app's, else what `provideKit` gave. It makes the widget's renderer
 (`renderer.ts`) and provides it to every node below: the kit, and reading a value path through the kit's sources, each

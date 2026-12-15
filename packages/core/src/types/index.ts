@@ -37,7 +37,12 @@ export interface ParsedAction {
 
 export interface Definition {
   id: string
+  match?: Test[]
   root: TreeNode
+}
+
+export interface Problem {
+  message: string
 }
 
 export interface ParsedPath {
