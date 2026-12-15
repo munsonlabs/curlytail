@@ -1,0 +1,49 @@
+name: Deploy studio
+
+on:
+  # Release deploys the live studio after CI passes on main, Branch a branch's preview (DEPLOY_PREVIEWS); dispatch
+  # deploys by hand, a branch's preview when one's named.
+  workflow_call:
+    inputs:
+      branch:
+        description: The branch whose preview this is; empty for the live studio
+        type: string
+        required: false
+        default: ''
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch whose preview to deploy; empty for the live studio
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  # What `vp run deploy studio` does from a shell: locks the address with Cloudflare Access, builds and deploys to Pages,
+  # and checks from outside, a failed check failing the job.
+  deploy:
+    runs-on: ubuntu-latest
+    # An environment, so a deploy can be made to wait for someone's approval (Settings, Environments, studio).
+    environment: studio
+    concurrency:
+      group: deploy-studio-${{ inputs.branch || 'live' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          task-cache: 'false'
+      # A branch's preview answers at its own address on Pages, as Prune previews finds it; no branch is the live studio.
+      - run: vp run deploy studio ${STUDIO_BRANCH:+--branch "$STUDIO_BRANCH"}
+        env:
+          STUDIO_BRANCH: ${{ inputs.branch }}
+          # Who may sign in, comma-separated.
+          ACCESS_EMAIL: ${{ vars.ACCESS_EMAIL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # An Access service token, so the deploy's checks get in and publish: optional.
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}

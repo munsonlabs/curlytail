@@ -13,11 +13,26 @@ export const tick = (stream: NodeJS.WriteStream = process.stdout): string => pai
 
 export const cross = (stream: NodeJS.WriteStream = process.stdout): string => paint('red', '✗', stream)
 
+export function step(message: string): void {
+  console.log(`\n${paint('dim', '→')} ${paint('bold', message)}`)
+}
+
+export function done(message: string): void {
+  console.log(`\n${tick()} ${message}`)
+}
+
 /** Ends the script, its message's first line in red. */
 export function stop(message: string): never {
   const [sentence, ...rest] = message.split('\n')
   console.error(`\n${paint('red', `✗ ${sentence}`, process.stderr)}${rest.map((line) => `\n${line}`).join('')}`)
   process.exit(1)
+}
+
+/** An environment variable that must be set, or the script stops with `hint`. */
+export function required(name: string, hint: string): string {
+  const value = process.env[name]?.trim()
+  if (!value) stop(`${name} isn't set: ${hint}`)
+  return value
 }
 
 /** Ends the script listing the problems, if there are any. */

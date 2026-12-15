@@ -83,9 +83,23 @@ needs before it's published.
 
 ## Deploying the studio
 
-`npm run deploy:studio` builds the packages, deploys the studio to Cloudflare as a Worker over R2, locked behind
-Cloudflare Access or a password, and checks from outside that it asks for a login. Elsewhere, `serveStudio`
-(`@curlytail/server/node`) runs it on any Node host.
+`vp run deploy studio` builds `apps/studio` and deploys it to Cloudflare Pages, as the static sites are, at
+`curlytail.pages.dev`: its page as static files, its server a Function on `/api/*` and `/published/*` over R2, all
+behind Cloudflare Access. Only the emails in `ACCESS_EMAIL` sign in, `/published/` is open to apps, and the server
+checks Access's token itself. Then it
+checks from outside: the API asks for a login, and, with an Access service token, what it publishes reads back from
+`/published/` with none. It reads every setting from the environment, and never asks for one. `--branch feat/x` deploys
+that branch's preview beside the live studio, and `vp run deploy prune --branch feat/x` takes it down; `vp run deploy`
+alone lists every command. From GitHub, **Deploy studio** does the
+same: by hand from the Actions tab (a branch's preview when one's named), or after each green push to `main` once the repository
+variable `DEPLOY_STUDIO` is `true`. With `DEPLOY_PREVIEWS` `true`, each branch gets a preview of its own after CI, and
+**Prune previews** takes it down when the branch is deleted ([`apps/studio/README.md`](apps/studio/README.md) says what
+to set up).
+
+The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, for now),
+deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
+variable `DEPLOY_SITES` is `true`, `main` as each live site and every other branch a preview of its own, deleted with
+the branch by **Prune previews**.
 
 ## Layout
 
@@ -96,5 +110,5 @@ Cloudflare Access or a password, and checks from outside that it asks for a logi
 | `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader                            |
 | `apps/`                 | What's deployed: the studio, and the AI's command                                                    |
 | `examples/`             | Apps to read and test against                                                                        |
-| `buildtools/`           | The checks CI runs, and deploying                                                                    |
+| `buildtools/`           | The repo's own scripts: checks, previews, deploying                                                  |
 | `docs/`                 | The docs site; `docs/public/brand/` has the logo and favicon                                         |
