@@ -4,17 +4,24 @@ import { nextTick } from 'vue'
 import App from '../src/App.vue'
 import { sample, sampleStory } from '../src/sample'
 
-/** The server, answering `path` with `answers[path]` (a status and a body), or not at all when it has none. */
-function server(answers) {
+type Answer = [status: number, body: unknown]
+
+/** The server, answering `path` with `answers[path]`, or one ending in `*` it starts with, or not at all when it has none. */
+function server(answers: Record<string, Answer>) {
   const asked: { path: string; method: string; body?: string }[] = []
+  const answerFor = (path: string) =>
+    answers[path] ?? Object.entries(answers).find(([key]) => key.endsWith('*') && path.startsWith(key.slice(0, -1)))?.[1]
   vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
     asked.push({ path, method: init.method ?? 'GET', body: init.body as string | undefined })
-    if (!answers[path]) throw new TypeError('Failed to fetch')
-    const [status, body] = answers[path]
+    const answer = answerFor(path)
+    if (!answer) throw new TypeError('Failed to fetch')
+    const [status, body] = answer
     return new Response(JSON.stringify(body), { status })
   })
   return asked
 }
+
+const published = (asked: ReturnType<typeof server>) => asked.filter((request) => request.method === 'PUT')
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -37,23 +44,33 @@ describe('the studio’s page', () => {
     expect(withoutServer.get('.studio-status').text()).toContain('doesn’t answer')
   })
 
-  it('publishes the sample as JSON, and says where it can be read', async () => {
-    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/sample.json': [201, {}] })
+  it('publishes the library, a file per widget named by its hash and the index last, and says where the feed reads it', async () => {
+    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/*': [201, {}] })
     const page = mount(App)
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
-    const published = asked.find((request) => request.method === 'PUT')!
-    expect(published.path).toBe('/api/published/sample.json')
-    expect(JSON.parse(published.body!)).toEqual(sample)
-    expect(page.get('.studio-published').text()).toContain('/published/sample.json')
+    const paths = published(asked).map((request) => request.path)
+    expect(paths).toEqual([
+      expect.stringMatching(/^\/api\/published\/sample\/widgets\/quote\.[a-z0-9]+\.json$/),
+      expect.stringMatching(/^\/api\/published\/sample\/widgets\/sample\.[a-z0-9]+\.json$/),
+      '/api/published/sample/index.json',
+    ])
+    const index = JSON.parse(published(asked)[2].body!)
+    expect(index.widgets.map((entry: { id: string; file: string }) => [entry.id, `/api/published/sample/${entry.file}`])).toEqual([
+      ['quote', paths[0]],
+      ['sample', paths[1]],
+    ])
+    expect(JSON.parse(published(asked)[1].body!)).toEqual(sample)
+    expect(page.get('.studio-published').text()).toContain('the feed reads /published/sample/index.json')
   })
 
-  it('says when publishing didn’t work', async () => {
-    server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/sample.json': [503, {}] })
+  it('says when publishing didn’t work, and writes no index', async () => {
+    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/*': [503, {}] })
     const page = mount(App)
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
     expect(page.get('.studio-published').text()).toBe('Not published: the server answered 503.')
+    expect(published(asked)).toHaveLength(1)
   })
 })
 
@@ -106,13 +123,14 @@ describe('the studio’s JSON', () => {
   })
 
   it('publishes the definition as it’s been edited', async () => {
-    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/sample.json': [201, {}] })
+    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/*': [201, {}] })
     const page = mount(App)
     const edited = { ...sample, id: 'edited' }
     await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
-    expect(JSON.parse(asked.find((request) => request.method === 'PUT')!.body!)).toEqual(edited)
+    const widget = published(asked).find((request) => request.path.includes('/widgets/edited.'))!
+    expect(JSON.parse(widget.body!)).toEqual(edited)
   })
 })
 

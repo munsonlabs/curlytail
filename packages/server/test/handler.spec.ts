@@ -25,4 +25,15 @@ describe('the studio’s server, on any host', () => {
     expect(storage.files.get('published/sample.json')).toBe('{"title":"Hello"}')
     expect(await (await ask('/published/sample.json')).json()).toEqual({ title: 'Hello' })
   })
+
+  it('publishes a library’s files: in folders, a widget’s named by its hash, and refuses one with more after its hash', async () => {
+    const storage = memoryStorage()
+    const handle = createHandler({ auth: byHeader })
+    const ask = (path, init = {}) => handle(new Request(`https://studio.example.com${path}`, init), { storage, page: () => new Response('') })
+    const put = (path) => ask(path, { headers: { 'x-editor': 'yes' }, method: 'PUT', body: '{"id":"card"}' })
+
+    expect((await put('/api/published/sample/widgets/card.k3x9a.json')).status).toBe(201)
+    expect(await (await ask('/published/sample/widgets/card.k3x9a.json')).json()).toEqual({ id: 'card' })
+    expect((await put('/api/published/card.k3.x9.json')).status).toBe(400)
+  })
 })
