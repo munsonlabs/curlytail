@@ -7,5 +7,5 @@ a widget, with its own README.
 | -------------- | ---------------------------------------------------------------------------- |
 | `types/`       | A definition, its nodes, a block and its props: the shapes every part shares |
 | `render/`      | `<Widget>` and `<WidgetNode>`: a definition drawn as its tree, node by node  |
-| `definitions/` | Working with a definition as data: walking its tree, ids from names          |
+| `definitions/` | Working with a definition as data: walking its tree, paths, ids from names   |
 | `blocks/`      | The blocks widgets are built from                                            |

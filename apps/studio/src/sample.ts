@@ -1,4 +1,4 @@
-import type { Definition } from '@curlytail/core'
+import type { Definition, Values } from '@curlytail/core'
 
 export const sample: Definition = {
   id: 'sample',
@@ -8,7 +8,7 @@ export const sample: Definition = {
     props: { gap: '12px' },
     children: [
       { id: 'photo', type: 'Image', props: { src: '/sample.svg', alt: 'A green circle' } },
-      { id: 'title', type: 'Text', props: { text: 'Hello from the studio', variant: 'title' } },
+      { id: 'title', type: 'Text', props: { text: 'Loading…', variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', props: { text: 'This widget is JSON, drawn by @curlytail/core and published as it is.', lines: 2 } },
       { id: 'divider', type: 'Divider' },
       {
@@ -22,4 +22,8 @@ export const sample: Definition = {
       },
     ],
   },
+}
+
+export const sampleValues: Values = {
+  story: { title: 'Hello from the studio' },
 }
