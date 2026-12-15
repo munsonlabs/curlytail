@@ -2,15 +2,26 @@
 import { computed } from 'vue'
 import { builtinBlocks } from '../blocks/builtin'
 import type { TreeNode } from '../types'
+import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 const props = defineProps<{ node: TreeNode }>()
+const { readValue } = useRenderer()
 
 const block = computed(() => builtinBlocks[props.node.type])
+
+// `null`, not `undefined`, when neither has a value: Vue would fill `undefined` with the block's own default.
+const boundValue = (name: string, path: string): unknown => readValue(path) ?? props.node.props?.[name] ?? null
+
+const drawnProps = computed(() => {
+  const drawn: Record<string, unknown> = { ...props.node.props }
+  for (const [name, path] of Object.entries(props.node.bind ?? {})) drawn[name] = boundValue(name, path)
+  return drawn
+})
 </script>
 
 <template>
-  <component :is="block.component" v-if="block" v-bind="node.props" :data-node-id="node.id">
+  <component :is="block.component" v-if="block" v-bind="drawnProps" :data-node-id="node.id">
     <template v-if="block.container">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" />
     </template>
