@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick } from 'vue'
 import App from '../src/App.vue'
 import { sample, sampleStory } from '../src/sample'
 
@@ -144,5 +145,51 @@ describe('the studio’s conditions', () => {
     await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
     expect(page.find('.studio-preview [data-widget]').exists()).toBe(false)
     expect(page.get('.studio-preview-picked').text()).toBe('No widget’s match holds for this data')
+  })
+})
+
+/** A ResizeObserver that measures a widget as its preview frame is wide (260px narrow, else 640px), again on `resize()`. */
+function measureByFrame() {
+  const observers = new Set<{ measure(): void }>()
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      target?: Element
+      constructor(private report: (entries: { contentRect: { width: number } }[]) => void) {}
+      measure() {
+        const narrow = this.target?.closest('.studio-preview-frame-narrow')
+        this.report([{ contentRect: { width: narrow ? 260 : 640 } }])
+      }
+      observe(target: Element) {
+        this.target = target
+        observers.add(this)
+        this.measure()
+      }
+      disconnect() {
+        observers.delete(this)
+      }
+    },
+  )
+  return () => observers.forEach((observer) => observer.measure())
+}
+
+describe('the studio’s variants', () => {
+  it('draws the sample’s narrow variant, without its photo and summary, while the preview is narrow, and says so', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const resize = measureByFrame()
+    const page = mount(App)
+    await nextTick()
+    const shown = (id: string) => page.find(`.studio-preview [data-node-id="${id}"]`).exists()
+    expect([shown('photo'), shown('summary'), page.get('.studio-preview-picked').text()]).toEqual([true, true, 'Drawn by “sample”'])
+    await page.get('.studio-preview-narrow').trigger('click')
+    resize()
+    await nextTick()
+    expect([shown('photo'), shown('summary'), shown('title')]).toEqual([false, false, true])
+    expect(page.get('.studio-preview [data-node-id="more"]').text()).toBe('Read it')
+    expect(page.get('.studio-preview-picked').text()).toBe('Drawn by “sample”, as its “narrow” variant')
+    await page.get('.studio-preview-width').trigger('click')
+    resize()
+    await nextTick()
+    expect(shown('photo')).toBe(true)
   })
 })
