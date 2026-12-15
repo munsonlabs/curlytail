@@ -35,9 +35,6 @@ The foundation every app and studio uses, and the hosts that run a studio.
 | [`apps/studio`](apps/studio) | `@curlytail/studio` deployed, with its modules and its server beside it               |
 | [`apps/ai`](apps/ai)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login |
 
-[`examples/stories`](examples/stories) is a small app to read and test against: a kit, a feed that draws what's
-published, and a story page.
-
 ## Develop
 
 Everything runs through [vite-plus](https://www.npmx.dev/package/vite-plus) and its `vp` command.
@@ -47,7 +44,7 @@ npm install                                     # Node is the version in .node-v
 npx vp config                                   # the git hooks
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
-npm run dev:stories                             # the studio (5197), and the stories app beside its feed (5199)
+npm run dev                                     # every package's dev task: pegboard's playground, the rest rebuilt as you save
 npx vp run verify                               # every check CI runs, and every package's build
 ```
 
