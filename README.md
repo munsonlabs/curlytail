@@ -54,12 +54,12 @@ npm run app feed -- --solution        # the newest solution's feed
 npm run app studio -- --solution 12   # milestone 12's studio
 ```
 
-The feed draws what's published: `npm run app feed` first runs its `publish.js`, which writes the kit's widgets into the
+The feed draws what's published: `npm run app feed` first runs its `publish.ts`, which writes the kit's widgets into the
 feed's `public/published/` (each widget's file, then `index.json`), and the feed loads them a widget at a time. A kit
 holds `.vue` blocks, which Node can't import on its own, so a script that uses one runs through Vite:
 
 ```sh
-node scripts/run.js workspace/examples/stories/apps/feed/publish.js
+node scripts/run.js workspace/examples/stories/apps/feed/publish.ts
 ```
 
 ## Keeping the tutorial right
