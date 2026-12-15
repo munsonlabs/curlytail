@@ -6,7 +6,7 @@ export const spec = {
   container: false,
   clickable: true,
   props: {
-    text: { type: 'string', default: 'Text' },
+    text: { type: 'string', default: 'Text', accepts: ['string', 'number'] },
     variant: { type: 'enum', options: ['title', 'subtitle', 'body', 'caption'], default: 'body' },
     lines: { type: 'number', default: 0 },
   },

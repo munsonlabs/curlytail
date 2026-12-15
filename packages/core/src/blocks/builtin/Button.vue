@@ -6,10 +6,10 @@ export const spec = {
   container: false,
   clickable: true,
   props: {
-    label: { type: 'string', default: 'Button' },
+    label: { type: 'string', default: 'Button', accepts: ['string', 'number'] },
     variant: { type: 'enum', options: ['solid', 'outline', 'ghost'], default: 'solid' },
-    active: { type: 'boolean', default: false },
-    activeLabel: { type: 'string', default: '' },
+    active: { type: 'boolean', default: false, accepts: ['boolean'] },
+    activeLabel: { type: 'string', default: '', accepts: ['string'] },
   },
 } satisfies BlockSpec
 </script>

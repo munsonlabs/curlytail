@@ -6,8 +6,8 @@ export const spec = {
   container: false,
   clickable: true,
   props: {
-    src: { type: 'string', default: '' },
-    alt: { type: 'string', default: '' },
+    src: { type: 'string', default: '', accepts: ['string'] },
+    alt: { type: 'string', default: '', accepts: ['string'] },
     ratio: { type: 'enum', options: ['16/9', '4/3', '1/1', '3/4', 'auto'], default: '16/9' },
     fit: { type: 'enum', options: ['cover', 'contain'], default: 'cover' },
   },

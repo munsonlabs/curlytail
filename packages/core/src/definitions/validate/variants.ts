@@ -3,13 +3,15 @@ import { hasTest } from '../match'
 import { SIZES } from '../sizes'
 import { findNode } from '../tree'
 import { applyVariant, BASE_VARIANT } from '../variants'
+import { scopeOf } from '../valuesInScope'
+import type { TypeOf } from '../valuesInScope'
 import { ifProblems } from './conditions'
 import { validateTree } from './tree'
 
 const isSize = (size: unknown): boolean => SIZES.some((range) => range.size === size)
 
-function ruleProblems(rule: VariantRule | undefined): string[] {
-  const problems = hasTest(rule?.if) ? ifProblems(rule.if, 'rule') : []
+function ruleProblems(rule: VariantRule | undefined, typeOf: TypeOf): string[] {
+  const problems = hasTest(rule?.if) ? ifProblems(rule.if, 'rule', typeOf) : []
   if (rule?.size !== undefined && !Array.isArray(rule.size)) problems.push('"when.size" is a list of sizes')
   else for (const size of rule?.size ?? []) if (!isSize(size)) problems.push(`Unknown size "${size}"`)
   return problems
@@ -22,13 +24,13 @@ function overrideProblems(definition: Definition, nodeId: string, override: Node
   return (override.order ?? []).filter((id) => !children.has(id)).map((id) => `Orders "${id}", which isn't a child`)
 }
 
-function ownProblems(definition: Definition, variant: Variant, taken: Set<string>): Problem[] {
+function ownProblems(kit: Kit, definition: Definition, variant: Variant, taken: Set<string>): Problem[] {
   const problems: Problem[] = []
   const at = (message: string, nodeId?: string) => problems.push(nodeId ? { variant: variant.id, nodeId, message } : { variant: variant.id, message })
   if (variant.id === BASE_VARIANT) at(`"${BASE_VARIANT}" is the widget without a variant, so no variant can take it`)
   else if (taken.has(variant.id)) at(`Two variants share the id "${variant.id}"`)
   taken.add(variant.id)
-  ruleProblems(variant.when).forEach((message) => at(message))
+  ruleProblems(variant.when, scopeOf(kit, definition, definition.root.id)).forEach((message) => at(message))
   for (const [nodeId, override] of Object.entries(variant.overrides ?? {}))
     overrideProblems(definition, nodeId, override).forEach((message) => at(message, nodeId))
   return problems
@@ -42,6 +44,6 @@ export function validateVariants(kit: Kit, definition: Definition, baseProblems:
   const taken = new Set<string>()
   return (definition.variants ?? []).flatMap((variant) => {
     const drawn = validateTree(kit, applyVariant(definition, variant.id)).filter((problem) => !known.has(problemKey(problem)))
-    return [...ownProblems(definition, variant, taken), ...drawn.map((problem) => ({ ...problem, variant: variant.id }))]
+    return [...ownProblems(kit, definition, variant, taken), ...drawn.map((problem) => ({ ...problem, variant: variant.id }))]
   })
 }
