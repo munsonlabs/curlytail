@@ -1,0 +1,22 @@
+{
+  "name": "stories-feed",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A news feed that draws its stories with a published Curlytail library, loading a widget only when a story needs it.",
+  "type": "module",
+  "scripts": {
+    "publish-library": "node publishThroughVite.ts",
+    "dev": "npm run publish-library && vp dev --port 5320 --strictPort",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "stories-kit": "*",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0"
+  }
+}

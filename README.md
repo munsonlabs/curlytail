@@ -35,6 +35,12 @@ The foundation every app and studio uses, and the hosts that run a studio.
 | [`apps/studio`](apps/studio) | The studio as it's deployed: its page static on Cloudflare Pages, its server a Function, locked; it grows into `@curlytail/studio` with its modules and server |
 | [`packages/ai-cli`](packages/ai-cli)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                                                                          |
 
+## Examples
+
+| Example                                | What it is                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`examples/stories`](examples/stories) | A kit for news stories (`stories-kit`) and a feed (`stories-feed`) drawing its published library, a widget loaded as needed |
+
 ## Develop
 
 Everything runs through [vite-plus](https://www.npmx.dev/package/vite-plus) and its `vp` command.
