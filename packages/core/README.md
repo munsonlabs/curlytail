@@ -4,7 +4,7 @@ Widgets as data: JSON trees of blocks bound to an app's composables, drawn by `<
 
 ## Entries
 
-| Entry       | What it is                                                                                                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`         | What an app imports: `<Widget>`, `builtinBlocks`, `createKit`, `extendKit`, `defineSource` and `provideKit`, and the types of a definition, a block, a kit, its sources, and its guard and track. |
-| `./editing` | What an editor imports beside it: `walk` and `findNode` over a tree, `parsePath` and `readPath` for values, `parseAction` for a tap's action, `slug` and `freeId` for ids.                        |
+| Entry       | What it is                                                                                                                                                                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`         | What an app imports: `<Widget>`, `builtinBlocks`, `createKit`, `extendKit`, `defineSource` and `provideKit`, and the types of a definition, its tests, a block, a kit, its sources, and its guard and track.                                       |
+| `./editing` | What an editor imports beside it: `walk` and `findNode` over a tree, `parsePath` and `readPath` for values, `parseAction` for a tap's action, `CONDITION_OPS`, `takesList`, `hasTest` and `conditionHolds` for tests, `slug` and `freeId` for ids. |

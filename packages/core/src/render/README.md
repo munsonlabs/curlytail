@@ -7,7 +7,7 @@ prop, else what `provideKit` gave (with neither, a `[curlytail] …` sentence); 
 set up lazily in the widget's effect scope (`kit/sources.ts`). `WidgetNode.vue` draws one node with the kit's block of
 its type and the node's props over its spec's defaults, each bound prop read from its path over the node's own value (kept while the path reads
 nothing, else `null`). It marks its element with `data-node-id`, then draws its children inside it when the block holds
-them. A node of a type no block has draws nothing, and the rest still draws. Drawing never changes the definition.
+them. A node with an `if` is drawn only while its test holds (`definitions/match.ts`), its paths read through the sources as a binding's are; hidden, none of its children are drawn either. A node of a type no block has draws nothing, and the rest still draws. Drawing never changes the definition.
 
 A node with an `on.click` runs its action when tapped (`renderer.ts`, `clickHandler`, given to the block's element as
 `onClick`). The action and its `arg` are paths read through the sources as values are; with no `arg` the action is
