@@ -5,7 +5,7 @@
  */
 
 const KEYWORDS = new Set(
-  'import export from const let var function return if else for of in new throw try catch finally async await default class extends typeof instanceof true false null undefined this while do switch case break continue'.split(
+  'import export from const let var function return if else for of in new throw try catch finally async await default class extends typeof instanceof true false null undefined this while do switch case break continue interface keyof readonly satisfies'.split(
     ' ',
   ),
 )
@@ -24,7 +24,7 @@ function tokensOf(code, lang) {
     if (comment && (lang === 'sh' || !comment.startsWith('#'))) tokens.push({ kind: 'comment', text })
     else if (comment) tokens.push({ kind: 'plain', text })
     else if (string) tokens.push({ kind: 'string', text })
-    else if (tag) tokens.push({ kind: lang === 'js' || lang === 'json' ? 'plain' : 'tag', text })
+    else if (tag) tokens.push({ kind: lang === 'js' || lang === 'ts' || lang === 'json' ? 'plain' : 'tag', text })
     else if (number) tokens.push({ kind: 'number', text })
     else if (fn) tokens.push({ kind: KEYWORDS.has(fn) ? 'keyword' : 'fn', text })
     else if (word) tokens.push({ kind: KEYWORDS.has(word) ? 'keyword' : 'plain', text })
