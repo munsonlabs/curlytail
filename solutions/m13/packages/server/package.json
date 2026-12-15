@@ -1,0 +1,10 @@
+{
+  "name": "@curlytail/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The studio's server: what's published, open to any app, and the API that writes it, behind a lock, on any host.",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}
