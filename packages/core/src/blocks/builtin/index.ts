@@ -4,6 +4,7 @@ import Button, { spec as buttonSpec } from './Button.vue'
 import Divider, { spec as dividerSpec } from './Divider.vue'
 import Image, { spec as imageSpec } from './Image.vue'
 import Link, { spec as linkSpec } from './Link.vue'
+import Repeat, { spec as repeatSpec } from './Repeat.vue'
 import Spacer, { spec as spacerSpec } from './Spacer.vue'
 import Stack, { spec as stackSpec } from './Stack.vue'
 import Text, { spec as textSpec } from './Text.vue'
@@ -12,6 +13,7 @@ import Text, { spec as textSpec } from './Text.vue'
 export const builtinBlocks: Record<string, Block> = {
   Stack: { ...stackSpec, component: Stack },
   Box: { ...boxSpec, component: Box },
+  Repeat: { ...repeatSpec, component: Repeat },
   Text: { ...textSpec, component: Text },
   Image: { ...imageSpec, component: Image },
   Button: { ...buttonSpec, component: Button },
