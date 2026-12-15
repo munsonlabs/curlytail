@@ -4,9 +4,10 @@ import { matchDefinition } from '../definitions/match'
 import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT, findVariant } from '../definitions/variants'
 import { injectContext, injectKit } from '../kit/provide'
-import { findTheme, themeVars } from '../theme/themeVars'
+import { resolveScheme, themeForScheme, usePreferredScheme } from '../theme/scheme'
+import { themeVars } from '../theme/themeVars'
 import { tokenVars } from '../theme/tokens'
-import type { Definition, Kit } from '../types'
+import type { Definition, Kit, SchemePreference } from '../types'
 import { createRenderer, insideWidget, NO_LOCALS, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
 import { useWidth } from './useWidth'
@@ -23,6 +24,7 @@ const props = withDefaults(
     context?: unknown
     variant?: string
     theme?: string
+    scheme?: SchemePreference
   }>(),
   {
     kit: undefined,
@@ -33,6 +35,7 @@ const props = withDefaults(
     context: undefined,
     variant: undefined,
     theme: undefined,
+    scheme: 'auto',
   },
 )
 const emit = defineEmits<{ variant: [id: string] }>()
@@ -78,9 +81,11 @@ watch(active, (id) => emit('variant', id), { immediate: true })
 
 const resolved = computed(() => definition.value && applyVariant(definition.value, active.value))
 
-const theme = computed(() => findTheme(kit.value, props.theme).id)
-// Last wins: the kit's own tokens' defaults and its theme, then the widget's vars.
-const look = computed(() => ({ ...themeVars(kit.value, props.theme), ...tokenVars(resolved.value?.vars) }))
+const device = usePreferredScheme()
+const scheme = computed(() => resolveScheme(props.scheme, device.value))
+const theme = computed(() => themeForScheme(kit.value, props.theme, scheme.value))
+// Last wins: the kit's own tokens' defaults and its theme, then the widget's vars, which applyVariant put the variant's over.
+const look = computed(() => ({ ...themeVars(kit.value, theme.value, scheme.value), ...tokenVars(resolved.value?.vars) }))
 
 if (outermost)
   trackViews({
@@ -91,7 +96,16 @@ if (outermost)
 </script>
 
 <template>
-  <div v-if="resolved" ref="element" class="w-root" :data-widget="resolved.id" :data-variant="active" :data-theme="theme" :style="look">
+  <div
+    v-if="resolved"
+    ref="element"
+    class="w-root"
+    :data-widget="resolved.id"
+    :data-variant="active"
+    :data-theme="theme.id"
+    :data-scheme="scheme"
+    :style="look"
+  >
     <WidgetNode :node="resolved.root" :locals="NO_LOCALS" />
   </div>
   <slot v-else name="fallback" :data="data" />

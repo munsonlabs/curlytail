@@ -42,6 +42,8 @@ export interface Definition {
   match?: Test[]
   root: TreeNode
   vars?: TokenValues
+  // Its colours are meant to look the same light or dark (an always-dark video tile): no warning that they won't follow.
+  fixedColors?: boolean
   variants?: Variant[]
 }
 
@@ -71,6 +73,7 @@ export interface Variant {
   id: string
   when?: VariantRule
   overrides?: Record<string, NodeOverride>
+  vars?: TokenValues
 }
 
 export interface Problem {
@@ -229,6 +232,10 @@ export interface Theme {
   id: string
   label?: string
   dark?: string
-  scheme?: 'light' | 'dark'
+  scheme?: Scheme
   values: TokenValues
 }
+
+export type Scheme = 'light' | 'dark'
+
+export type SchemePreference = Scheme | 'auto'

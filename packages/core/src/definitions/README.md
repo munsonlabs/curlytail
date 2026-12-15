@@ -26,7 +26,7 @@ and the `count` drawn. `variants.ts`: a
 variant is a diff over the base by node id. `findVariant` finds one by id (nothing for `base`, `BASE_VARIANT`, or an id
 the widget hasn't got); `applyVariant` answers the definition with it applied, a copy of every node it touches, the
 base never changed: each override's `props` and `bind` go over the node's own (`null` takes one away), `hidden`
-leaves the node out (never the root), `order` sorts its children by id, the rest after. Structure belongs to the base:
+leaves the node out (never the root), `order` sorts its children by id, the rest after, and the variant's `vars` go over the definition's. Structure belongs to the base:
 an override can't add a node or move one to another parent. `variantRules.ts`: `ruleMatches` holds when every check a
 rule (`when`) makes holds, and it makes at least one: an `if` read through the widget's sources, `size`, `minWidth`,
 `maxWidth` on the widget's own width (none holds before it's measured); `matchVariant` answers the first variant whose
@@ -41,6 +41,6 @@ field's `item`, or open when it says nothing of them) and its fields first, then
 `repeat.*`. `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
 one, or nothing when it's out of scope. `validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
 written: its shape, its `version` (2), its `match`, its tree and each variant, through `validate/` (its own README).
-`hasErrors` says whether any is an error; a warning never blocks. `slug.ts`:
+`hasErrors` says whether any is an error; a warning never blocks. `schemeColours.ts`: with a dark theme in the kit, a warning for each colour a dark theme changes (`bg`, `surface`, `text`, `muted`, `border`, `accent-contrast`) the widget or a variant sets itself with no `light-dark()`, unless the widget's `fixedColors` says it's meant to look the same either way. `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
 `parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.

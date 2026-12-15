@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
-import { createKit } from '@curlytail/core'
+import { createKit, darkTheme, lightTheme } from '@curlytail/core'
 import type { Definition, SourceSpec, TreeNode, Variant } from '@curlytail/core'
 import { hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
 import { productCard } from './fixtures'
@@ -225,5 +225,27 @@ describe('what a tap, an if and a rule read', () => {
       { variant: 'quiet', message: 'Rule "story.isQuiet" isn\'t in scope' },
       { variant: 'quiet', nodeId: 't', message: '"story.subtitle" isn\'t in scope' },
     ])
+  })
+})
+
+describe('a widget’s own colours', () => {
+  const plain: Definition = { version: 2, id: 'tile', root: { id: 'root', type: 'Text' } }
+  const darkKit = createKit({ themes: [lightTheme, darkTheme] })
+  const warnings = (definition: Definition) => validateDefinition(darkKit, definition).map((problem) => problem.message)
+
+  it('warn that one it sets won’t follow a dark theme, unless it has a dark value or the widget says its colours are fixed', () => {
+    expect(warnings({ ...plain, vars: { surface: '#111' } })).toEqual([
+      "Sets surface itself, so it won't change in dark mode. Leave it to the theme, give it a dark value with light-dark(), or mark the widget's colours as fixed.",
+    ])
+    expect(warnings({ ...plain, vars: { '--w-text': '#eee' } })).toHaveLength(1)
+    expect(warnings({ ...plain, vars: { surface: 'light-dark(#fff, #111)' } })).toEqual([])
+    expect(warnings({ ...plain, vars: { surface: '#111' }, fixedColors: true })).toEqual([])
+    expect(validateDefinition(createKit({}), { ...plain, vars: { surface: '#111' } })).toEqual([])
+  })
+
+  it('say whether they’re fixed with true or false', () => {
+    expect(validateDefinition(darkKit, { ...plain, fixedColors: 'yes' } as unknown as Definition)[0]!.message).toBe(
+      '"fixedColors" is true or false: whether its colours look the same light or dark',
+    )
   })
 })

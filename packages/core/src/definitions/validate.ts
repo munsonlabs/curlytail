@@ -1,5 +1,6 @@
 import type { Definition, Kit, Problem } from '../types'
 import { validateMatch } from './matchProblems'
+import { schemeWarnings } from './schemeColours'
 import { shapeProblems } from './validate/shape'
 import { validateTree } from './validate/tree'
 import { validateVariants } from './validate/variants'
@@ -16,7 +17,12 @@ export function validateDefinition(kit: Kit, given: unknown): Problem[] {
   const shape = shapeProblems(given)
   if (shape.length) return shape
   const definition = given as Definition
-  const problems = [...versionProblems(definition), ...validateMatch(definition), ...validateTree(kit, definition)]
+  const problems = [
+    ...versionProblems(definition),
+    ...validateMatch(definition),
+    ...validateTree(kit, definition),
+    ...schemeWarnings(kit, definition),
+  ]
   return [...problems, ...validateVariants(kit, definition, problems)]
 }
 

@@ -7,6 +7,7 @@ export { defineSource } from './kit/defineSource'
 export { provideKit } from './kit/provide'
 export { tokens } from './theme/tokens'
 export { darkTheme, defineTheme, lightTheme } from './theme/themes'
+export { lightDark } from './theme/lightDark'
 export type {
   ActionBinding,
   ActionEvent,
@@ -31,6 +32,8 @@ export type {
   SetupSource,
   SourceSetup,
   SourceSpec,
+  Scheme,
+  SchemePreference,
   Test,
   Theme,
   Token,

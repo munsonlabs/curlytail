@@ -3,9 +3,11 @@
 `Widget.vue` draws a definition: a root element marked with the widget's id, and its root node. Given `definitions` instead, it draws the first whose `match` holds for its `data`, picking again as the data changes, and its `fallback` slot, given the data, when none does; with neither, a `[curlytail] …` sentence. It draws one of its definition's variants (`definitions/variants.ts`): the one its `variant`
 prop pins, `base` for none, else the first whose rule holds for its data and its own width (`useWidth.ts`, a
 `ResizeObserver` on its root element, which may arrive after it mounts), else the base. It marks its root
-`data-variant` with it and says it in a `variant` event whenever it changes. It sets its look on its root as CSS
-variables, last winning: its kit's own tokens' defaults, the kit's theme its `theme` prop names (else its first,
-`theme/themeVars.ts`), then the definition's `vars`; and marks it `data-theme`. Its kit is its `kit`
+`data-variant` with it and says it in a `variant` event whenever it changes. It is drawn in a scheme: its `scheme`
+prop, `light` or `dark`, else the device's (`auto`, `theme/scheme.ts`). It sets its look on its root as CSS variables,
+last winning: its `color-scheme`, its kit's own tokens' defaults, the kit's theme its `theme` prop names (else its
+first) swapped for its partner in that scheme (`themeForScheme`), the definition's `vars`, then the variant's; and
+marks it `data-theme` and `data-scheme`. Its kit is its `kit`
 prop, else what `provideKit` gave (with neither, a `[curlytail] …` sentence); its `data` is the item it draws, its
 `index` where it sits, and its `context` the app's, else what `provideKit` gave. It makes the widget's renderer
 (`renderer.ts`) and provides it to every node below: the kit, and reading a value path through the kit's sources, each
