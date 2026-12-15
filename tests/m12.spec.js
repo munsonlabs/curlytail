@@ -84,6 +84,11 @@ describe("milestone 12: the studio's state", () => {
 
 describe('milestone 12: <CurlytailStudio>', () => {
   const mountStudio = () => mount(CurlytailStudio, { props: { kit, widgets: [card, quote], samples }, attachTo: document.body })
+  /** Picks `value` in the menu inside `holder`: a native `<select>`, or a UI kit's select component, which has none. */
+  const choose = async (holder, value) => {
+    const native = holder.find('select')
+    await (native.exists() ? native : holder.getComponent({ name: 'BaseSelect' })).setValue(value)
+  }
 
   it('draws the open widget with the first sample its match takes', () => {
     const wrapper = mountStudio()
@@ -102,7 +107,7 @@ describe('milestone 12: <CurlytailStudio>', () => {
   it("edits a prop from the panel: the canvas draws it, and the app is handed the new widgets", async () => {
     const wrapper = mountStudio()
     await wrapper.get('.studio-canvas [data-node-id="title"]').trigger('click')
-    await wrapper.get('[data-prop="variant"] select').setValue('caption')
+    await choose(wrapper.get('[data-prop="variant"]'), 'caption')
     expect(wrapper.get('.studio-canvas [data-node-id="title"]').classes()).toEqual(expect.arrayContaining([expect.stringMatching(/^(w-text--caption|is-caption)$/)]))
     const [widgets] = wrapper.emitted('update:widgets').at(-1)
     expect(widgets[0].root.children[0].props).toEqual({ variant: 'caption' })
