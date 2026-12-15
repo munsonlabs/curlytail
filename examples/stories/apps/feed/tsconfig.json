@@ -5,6 +5,6 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts", "*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts", "install/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist"]
 }

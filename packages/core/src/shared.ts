@@ -1,0 +1,19 @@
+import { SHARED_KEY, type SharedModule } from './sharedModules'
+
+export { SHARED_KEY, SHARED_MODULES } from './sharedModules'
+
+// A second Vue or a second Curlytail on a page draws nothing: components and what they provide belong to the copy that made them.
+const SHARED_LOADERS: Record<SharedModule, () => Promise<object>> = {
+  vue: () => import('vue'),
+  '@curlytail/core': () => import('@curlytail/core'),
+  '@curlytail/core/editing': () => import('@curlytail/core/editing'),
+}
+
+const loadShared = (id: string): Promise<object> =>
+  SHARED_LOADERS[id as SharedModule]?.() ?? Promise.reject(new Error(`[curlytail] ${id} isn't shared with code built without it.`))
+
+/** The first copy to call it is the one every build made without them uses. */
+export function shareModules(): void {
+  const page = globalThis as typeof globalThis & { [SHARED_KEY]?: { load: typeof loadShared } }
+  page[SHARED_KEY] ??= { load: loadShared }
+}
