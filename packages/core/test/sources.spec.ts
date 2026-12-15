@@ -11,7 +11,7 @@ interface Story {
 
 const story: Story = { title: 'Rail strike called off' }
 const text = (id: string, path: string): TreeNode => ({ id, type: 'Text', bind: { text: path } })
-const card = (...children: TreeNode[]): Definition => ({ id: 'card', root: { id: 'card', type: 'Stack', children } })
+const card = (...children: TreeNode[]): Definition => ({ version: 2, id: 'card', root: { id: 'card', type: 'Stack', children } })
 
 const drawn = (render: () => VNode) => mount(defineComponent({ setup: () => render }))
 

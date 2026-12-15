@@ -1,0 +1,30 @@
+import type { Definition, Kit, Problem } from '../../types'
+import { hasTest } from '../match'
+import { walk } from '../tree'
+import { childSlotProblems } from './childSlots'
+import { ifProblems } from './conditions'
+import { eventProblems } from './events'
+import { bindProblems, propProblems } from './props'
+
+// Each node's problems in the order a reader would fix them: its id, its block, then what it says to that block.
+export function validateTree(kit: Kit, definition: Definition): Problem[] {
+  const problems: Problem[] = []
+  const seen = new Set<string>()
+  walk(definition.root, (node) => {
+    const at = (message: string) => problems.push({ nodeId: node.id, message })
+    if (seen.has(node.id)) at(`Duplicate node id "${node.id}"`)
+    seen.add(node.id)
+    const block = kit.blocks[node.type]
+    if (!block) {
+      at(`Unknown block "${node.type}"`)
+      return
+    }
+    problems.push(...propProblems(node, block))
+    bindProblems(node, block).forEach(at)
+    eventProblems(node, block).forEach(at)
+    if (hasTest(node.if)) ifProblems(node.if, 'condition').forEach(at)
+    if (node.children?.length && !block.container) at(`${node.type} can't have children`)
+    problems.push(...childSlotProblems(node, block))
+  })
+  return problems
+}

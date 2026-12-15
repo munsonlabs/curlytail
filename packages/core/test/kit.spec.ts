@@ -11,7 +11,7 @@ const badge = (text: string): Block => ({
   component: defineComponent({ setup: () => () => h('span', { class: 'badge' }, text) }),
 })
 
-const badged: Definition = { id: 'badged', root: { id: 'badge', type: 'Badge' } }
+const badged: Definition = { version: 2, id: 'badged', root: { id: 'badge', type: 'Badge' } }
 const story = { id: 'story', setup: () => ({}) }
 
 describe('createKit', () => {
@@ -52,7 +52,7 @@ describe('a kit’s own block', () => {
   it('is drawn with its spec’s defaults, whatever its component’s are', () => {
     const Label = defineComponent({ props: { label: { type: String, default: '' } }, setup: (props) => () => h('span', props.label) })
     const kit = createKit({ blocks: [{ type: 'Label', container: false, props: { label: { type: 'string', default: 'New' } }, component: Label }] })
-    expect(mount(Widget, { props: { kit, definition: { id: 'label', root: { id: 'label', type: 'Label' } } } }).text()).toBe('New')
+    expect(mount(Widget, { props: { kit, definition: { version: 2, id: 'label', root: { id: 'label', type: 'Label' } } } }).text()).toBe('New')
   })
 })
 

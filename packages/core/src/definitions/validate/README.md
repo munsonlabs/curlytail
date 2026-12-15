@@ -1,0 +1,14 @@
+# core/src/definitions/validate
+
+The checks `validateDefinition` (`../validate.ts`) runs, each a file. None throws: each answers problems, sentences at
+the node (and variant) they're about.
+
+| File            | What it checks                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `shape.ts`      | That it's a widget at all: an object with an id and a root, each node an id and a type, its fields the right kinds; first, alone |
+| `tree.ts`       | `validateTree`, node by node: an id used twice, a block the kit hasn't got, then the files below                                 |
+| `props.ts`      | Each prop a value its spec takes (one the block hasn't got only a warning), each binding a prop the block has                    |
+| `events.ts`     | Only `click`, and only on a block that can be tapped                                                                             |
+| `conditions.ts` | An `if`'s shape and each test in it, a node's or a variant's rule                                                                |
+| `childSlots.ts` | Each child in a slot its parent has, of a type that slot accepts, with room for it                                               |
+| `variants.ts`   | Each variant's id, rule and overrides, then the tree it draws, saying only what's new to it                                      |

@@ -4,7 +4,7 @@ type Slotted = Pick<BlockSpec, 'slots'> | undefined
 
 const DEFAULT_SLOT = 'default'
 
-const slotOf = (child: TreeNode): string => child.slot || DEFAULT_SLOT
+export const slotOf = (child: TreeNode): string => child.slot || DEFAULT_SLOT
 
 const slotRule = (spec: Slotted, slot: string | undefined): SlotRule | undefined => spec?.slots?.[slot || DEFAULT_SLOT]
 

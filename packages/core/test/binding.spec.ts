@@ -6,7 +6,7 @@ import type { TreeNode } from '@curlytail/core'
 
 function draw(root: TreeNode, values: Record<string, unknown>) {
   const sources = Object.entries(values).map(([id, value]) => ({ id, setup: () => value }))
-  return mount(Widget, { props: { kit: createKit({ sources }), definition: { id: 'story-card', root } } })
+  return mount(Widget, { props: { kit: createKit({ sources }), definition: { version: 2, id: 'story-card', root } } })
 }
 
 const title: TreeNode = { id: 'title', type: 'Text', props: { text: 'Loading' }, bind: { text: 'story.title' } }

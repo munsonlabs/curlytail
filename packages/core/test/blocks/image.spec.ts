@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 
 const image = (props: Record<string, unknown>) =>
-  mount(Widget, { props: { kit: createKit(), definition: { id: 'pic', root: { id: 'image', type: 'Image', props } } } })
+  mount(Widget, { props: { kit: createKit(), definition: { version: 2, id: 'pic', root: { id: 'image', type: 'Image', props } } } })
 
 describe('the Image block', () => {
   it('loads lazily, at its ratio, filling its box', () => {

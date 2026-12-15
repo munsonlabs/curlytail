@@ -21,7 +21,8 @@ function kitWithActions(options: KitOptions = {}) {
 
 const saveButton = (click: ActionBinding = 'actions.save'): TreeNode => ({ id: 'save', type: 'Button', props: { label: 'Save' }, on: { click } })
 
-const drawn = (kit: ReturnType<typeof createKit>, root: TreeNode) => mount(Widget, { props: { kit, definition: { id: 'card', root }, data: story } })
+const drawn = (kit: ReturnType<typeof createKit>, root: TreeNode) =>
+  mount(Widget, { props: { kit, definition: { version: 2, id: 'card', root }, data: story } })
 
 describe('an action binding', () => {
   it('is read as { action, arg }, a path alone being an action with no argument', () => {
@@ -144,7 +145,7 @@ describe('the kit’s track, as widgets come into view', () => {
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
     const track = vi.fn<(event: TrackEvent) => void>()
     const { kit } = kitWithActions({ track })
-    const wrapper = mount(Widget, { props: { kit, definition: { id: 'card', root: saveButton() }, data: story, index: 3 } })
+    const wrapper = mount(Widget, { props: { kit, definition: { version: 2, id: 'card', root: saveButton() }, data: story, index: 3 } })
     await flushPromises()
     expect(track).not.toHaveBeenCalled()
     scrollIntoView()
@@ -157,7 +158,7 @@ describe('the kit’s track, as widgets come into view', () => {
   it('watches nothing for a kit without a track', async () => {
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
     const { kit } = kitWithActions()
-    mount(Widget, { props: { kit, definition: { id: 'card', root: saveButton() }, data: story } })
+    mount(Widget, { props: { kit, definition: { version: 2, id: 'card', root: saveButton() }, data: story } })
     await flushPromises()
     expect(FakeIntersectionObserver.watching).toHaveLength(0)
   })
@@ -166,9 +167,9 @@ describe('the kit’s track, as widgets come into view', () => {
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
     const track = vi.fn<(event: TrackEvent) => void>()
     const { kit } = kitWithActions({ track })
-    const Inner = defineComponent({ setup: () => () => h(Widget, { kit, definition: { id: 'inner', root: saveButton() } }) })
+    const Inner = defineComponent({ setup: () => () => h(Widget, { kit, definition: { version: 2, id: 'inner', root: saveButton() } }) })
     const outer = createKit({ blocks: [{ type: 'Inner', container: false, props: {}, component: Inner }], track })
-    mount(Widget, { props: { kit: outer, definition: { id: 'outer', root: { id: 'inner', type: 'Inner' } } } })
+    mount(Widget, { props: { kit: outer, definition: { version: 2, id: 'outer', root: { id: 'inner', type: 'Inner' } } } })
     await flushPromises()
     scrollIntoView()
     expect(track.mock.calls.map(([event]) => event.widget)).toEqual(['outer'])
