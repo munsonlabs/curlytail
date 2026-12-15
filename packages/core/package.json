@@ -24,6 +24,11 @@
       "curlytail-source": "./src/editing.ts",
       "import": "./dist/editing.mjs",
       "types": "./dist/editing.d.mts"
+    },
+    "./shared": {
+      "curlytail-source": "./src/shared.ts",
+      "import": "./dist/shared.mjs",
+      "types": "./dist/shared.d.mts"
     }
   },
   "publishConfig": {

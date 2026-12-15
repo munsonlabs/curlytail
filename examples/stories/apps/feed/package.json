@@ -7,6 +7,8 @@
   "scripts": {
     "publish-library": "node publishThroughVite.ts",
     "dev": "npm run publish-library && vp dev --port 5320 --strictPort",
+    "build": "vp build",
+    "preview": "vp preview --port 5321 --strictPort",
     "test": "vp test",
     "typecheck": "vue-tsc --noEmit"
   },
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
+    "@vitejs/plugin-vue": "6.0.11",
     "@vue/test-utils": "2.6.0"
   }
 }

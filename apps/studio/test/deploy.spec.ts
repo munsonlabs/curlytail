@@ -1,11 +1,14 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
 import { lockStudio, unlockStudio } from '../../../buildtools/deploy/cloudflare/access.ts'
 import { addressOf, previewsOf } from '../../../buildtools/deploy/cloudflare/pages.ts'
 import { lockedHost, projectSettings, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
-import { SITES, siteProblems } from '../../../buildtools/deploy/sites.ts'
+import { SITES, buildSite, siteProblems } from '../../../buildtools/deploy/sites.ts'
 
 const CLI = fileURLToPath(new URL('../../../buildtools/deploy/cli.ts', import.meta.url))
 
@@ -165,6 +168,35 @@ describe('the static sites’ deploy', () => {
     expect(Object.keys(SITES)).toContain('pegboard')
     const clash = { a: { ...SITES.pegboard }, b: { ...SITES.pegboard }, c: { ...SITES.pegboard, folder: 'packages/nowhere', project: 'c' } }
     expect(siteProblems(clash)).toEqual(['c: no folder packages/nowhere', 'two sites share the project curlytail-pegboard'])
+  })
+
+  it('lists the stories app, reading its widgets from the studio’s /published/stories/ and checked for its install', () => {
+    expect(SITES.app).toEqual({
+      folder: 'examples/stories/apps/feed',
+      build: ['vp', 'build'],
+      output: 'dist',
+      project: 'curlytail-app',
+      env: { VITE_PUBLISHED: 'https://curlytail.pages.dev/published/stories/' },
+      checks: ['curlytail/app.json', 'curlytail/studio/index.js'],
+    })
+  })
+
+  it('builds a site in its folder with its env over the environment', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'site-'))
+    const writeEnv = 'require("node:fs").writeFileSync("built.txt", process.env.VITE_PUBLISHED + " " + process.env.PATH.length)'
+    try {
+      buildSite({
+        name: 'made-up',
+        folder,
+        build: ['node', '-e', writeEnv],
+        output: '.',
+        project: 'made-up',
+        env: { VITE_PUBLISHED: 'https://studio.example.com/published/made-up/' },
+      })
+      expect(readFileSync(join(folder, 'built.txt'), 'utf8')).toBe(`https://studio.example.com/published/made-up/ ${process.env.PATH!.length}`)
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
   })
 
   it('stops and names the setting it’s missing, or a site that isn’t listed', () => {

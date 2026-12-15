@@ -1,6 +1,8 @@
 # core/src
 
-Each file at the top is an entry (`index.ts` for an app, `editing.ts` for an editor); each folder is one part of drawing
+Each file at the top is an entry (`index.ts` for an app, `editing.ts` for an editor, `shared.ts` for a host sharing Vue
+and Curlytail with a build made without them, its list and key in `sharedModules.ts`, which imports nothing, for that build's
+own tools to read); each folder is one part of drawing
 a widget, with its own README.
 
 | Folder         | What it holds                                                                                                                          |
