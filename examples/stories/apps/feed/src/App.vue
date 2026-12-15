@@ -6,8 +6,8 @@ import { onMounted, ref, watchEffect } from 'vue'
 import { createReader } from './reader'
 
 // What publish.ts wrote to public/published/: its index now, each widget only when a story needs it.
-const { kit, definitions, error, loadFor } = createLibraryLoader(storiesKit, `${import.meta.env.BASE_URL}published/index.json`)
-// Why the index didn't load is in `error`; a story whose widget didn't load draws nothing.
+const { kit, definitions, error, skipped, loadFor } = createLibraryLoader(storiesKit, `${import.meta.env.BASE_URL}published/index.json`)
+// Why the index didn't load is in `error`, and why a widget didn't (one from a newer Curlytail, say) in `skipped`; a story whose widget didn't load draws nothing.
 onMounted(() => samples.forEach((story) => void loadFor(story).catch(() => undefined)))
 
 const { context, opened } = createReader(samples)
@@ -29,6 +29,9 @@ watchEffect(() => (document.documentElement.style.colorScheme = scheme.value ===
       </select>
     </header>
     <p v-if="error" class="feed-problem">The library didn’t load: {{ error.message }}</p>
+    <p v-for="widget in skipped" :key="widget.id" class="feed-problem" :data-skipped="widget.id">
+      {{ widget.name ?? widget.id }} didn’t load: {{ widget.issues.map((issue) => issue.message).join('; ') }}
+    </p>
     <p v-if="opened" class="feed-opened">Opened “{{ opened.title }}”</p>
     <article v-for="(story, index) in samples" :key="story.id" class="feed-story" :data-story="story.id">
       <Widget :kit="kit" :definitions="definitions" :data="story" :index="index" :context="context" :scheme="scheme" />

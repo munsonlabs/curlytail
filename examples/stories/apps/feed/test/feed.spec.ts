@@ -79,6 +79,22 @@ describe('the feed', () => {
     expect(save().attributes('aria-pressed')).toBe('true')
   })
 
+  it('draws the pull quote as it was published, before Quote’s text became its words', async () => {
+    const { page } = await opened()
+    expect(page.get('[data-story="mayor"] .quote-words').text()).toBe('We will not be building on the green belt.')
+  })
+
+  it('says why it drew nothing for a widget from a newer Curlytail, and draws the rest', async () => {
+    const [articleCard, pullQuote, briefing] = widgets
+    const newer = { ...pullQuote!, version: 3, root: { id: 'quote', type: 'Quote', bind: { words: 'story.quote', by: 'story.by' } } }
+    const { page } = await opened(published([articleCard!, newer, briefing!]))
+    expect(page.get('[data-skipped="pull-quote"]').text()).toBe(
+      'Pull quote didn’t load: Made with a newer Curlytail (widget version 3): this one reads up to version 2',
+    )
+    expect(page.find('[data-story="mayor"] [data-widget]').exists()).toBe(false)
+    expect(page.find('[data-story="rail-strike"] [data-widget]').exists()).toBe(true)
+  })
+
   it('says why when the library didn’t load', async () => {
     const { page } = await opened({})
     expect(page.get('.feed-problem').text()).toBe('The library didn’t load: /published/index.json answered 404')
