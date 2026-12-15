@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { solutionFile } from '../files.js'
+import { solutionFile, solutionPath } from '../files.js'
 import CodeBlock from './CodeBlock.vue'
 
 /** The milestone's solution, folded away: each file of it, for when you're stuck or done and want to compare. */
@@ -17,7 +17,7 @@ const codeOf = (path) => solutionFile(props.milestone, path)
       <span class="peek-files">{{ files.length }} file{{ files.length === 1 ? '' : 's' }}</span>
     </button>
     <div v-if="shown" class="peek-body">
-      <CodeBlock v-for="path in files" :key="path" :code="codeOf(path)" :lang="langOf(path)" :file="`solutions/m${String(milestone).padStart(2, '0')}/${path}`" />
+      <CodeBlock v-for="path in files" :key="path" :code="codeOf(path)" :lang="langOf(path)" :file="`solutions/m${String(milestone).padStart(2, '0')}/${solutionPath(milestone, path)}`" />
     </div>
   </section>
 </template>

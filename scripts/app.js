@@ -10,11 +10,12 @@
  */
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { sourceIn } from '../aliases.js'
 import { runModule } from './run.js'
 import { tutorial, viteFor } from './vite.js'
 
 const APPS = {
-  feed: { folder: 'examples/stories/apps/feed', before: 'publish.js', from: 10 },
+  feed: { folder: 'examples/stories/apps/feed', before: 'publish', from: 10 },
   studio: { folder: 'apps/studio', from: 12 },
 }
 
@@ -45,7 +46,7 @@ if (!root || !existsSync(root)) {
   process.exit(1)
 }
 
-if (app.before) await runModule(join(root, app.before))
+if (app.before) await runModule(sourceIn(tree, join(app.folder, app.before)))
 const server = await viteFor(tree, { root, server: { port: 5310, strictPort: true } })
 await server.listen()
 console.log(`\n▸ The ${name}, from ${tree}: ${server.resolvedUrls.local[0]}\n`)

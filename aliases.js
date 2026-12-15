@@ -1,18 +1,28 @@
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /**
+ * A file of a tree laid out as the real repo is, by its path without an extension: its `.ts` when it's there, else its
+ * `.js`, so your TypeScript and the JavaScript solutions are read alike.
+ */
+export function sourceIn(tree, path) {
+  const at = (file) => fileURLToPath(new URL(`./${tree}/${file}`, import.meta.url))
+  return existsSync(at(`${path}.ts`)) ? at(`${path}.ts`) : at(`${path}.js`)
+}
+
+/**
  * Curlytail's package names, pointing into a tree laid out as the real repo is (`workspace`, or a milestone's solution,
- * `solutions/m03`): `@curlytail/core` its `packages/core/src/index.js`, `@curlytail/core/editing` its editing entry, and
+ * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing` its editing entry, and
  * `@curlytail/editor` its editor, and the stories example's kit, `stories-kit` (from milestone 10). The longer names
  * first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
 export function curlytailAliases(tree) {
   const at = (path) => fileURLToPath(new URL(`./${tree}/${path}`, import.meta.url))
   return [
-    { find: /^@curlytail\/core\/editing$/, replacement: at('packages/core/src/editing.js') },
+    { find: /^@curlytail\/core\/editing$/, replacement: sourceIn(tree, 'packages/core/src/editing') },
     { find: /^@curlytail\/core\/style\.css$/, replacement: at('packages/core/src/theme/styles.css') },
-    { find: /^@curlytail\/core$/, replacement: at('packages/core/src/index.js') },
-    { find: /^@curlytail\/editor$/, replacement: at('packages/editor/src/index.js') },
-    { find: /^stories-kit$/, replacement: at('examples/stories/packages/kit/src/index.js') },
+    { find: /^@curlytail\/core$/, replacement: sourceIn(tree, 'packages/core/src/index') },
+    { find: /^@curlytail\/editor$/, replacement: sourceIn(tree, 'packages/editor/src/index') },
+    { find: /^stories-kit$/, replacement: sourceIn(tree, 'examples/stories/packages/kit/src/index') },
   ]
 }

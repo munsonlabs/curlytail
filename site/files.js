@@ -2,7 +2,7 @@
  * The code the site shows: each milestone's solution, as text, and the prototype's real files when its repo is beside this
  * one (`../curlytail-prototype`). Without it, a real file is a link to GitHub instead.
  */
-const solutions = import.meta.glob('../solutions/**/*.{js,vue,css,json,html}', { query: '?raw', import: 'default', eager: true })
+const solutions = import.meta.glob('../solutions/**/*.{js,ts,vue,css,json,html}', { query: '?raw', import: 'default', eager: true })
 const real = import.meta.glob(['../../curlytail-prototype/packages/core/src/**/*.{js,vue,css}', '../../curlytail-prototype/packages/studio/src/**/*.{js,vue,css}'], {
   query: '?raw',
   import: 'default',
@@ -10,9 +10,19 @@ const real = import.meta.glob(['../../curlytail-prototype/packages/core/src/**/*
 
 export const REPO = 'https://github.com/munsonlabs/curlytail-prototype/blob/main'
 
-/** A solution's file, `solutionFile(3, 'packages/core/src/kit/createKit.js')`, as text. */
+/**
+ * Where a solution's file is: `packages/core/src/kit/createKit.ts` is read from its `.js` while the solutions are still
+ * JavaScript.
+ */
+export function solutionPath(milestone, path) {
+  const key = (file) => `../solutions/m${String(milestone).padStart(2, '0')}/${file}`
+  const asJavaScript = path.replace(/\.ts$/, '.js')
+  return solutions[key(path)] !== undefined || solutions[key(asJavaScript)] === undefined ? path : asJavaScript
+}
+
+/** A solution's file, `solutionFile(3, 'packages/core/src/kit/createKit.ts')`, as text. */
 export function solutionFile(milestone, path) {
-  const text = solutions[`../solutions/m${String(milestone).padStart(2, '0')}/${path}`]
+  const text = solutions[`../solutions/m${String(milestone).padStart(2, '0')}/${solutionPath(milestone, path)}`]
   if (text === undefined) throw new Error(`No solution file m${milestone}/${path}`)
   return text
 }
