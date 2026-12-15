@@ -18,6 +18,15 @@ one's tests are all among its own, with that earlier one. `matchProblems.ts`: `v
 `match` as problems, each a sentence, never thrown: a list alone, an empty or doubled `any` or `all`, a test with no
 path, an op it doesn't know, a value missing or not a list where the op needs one. `scope.ts`: the
 one rule for a name a path reads under (`NAME_PATTERN`, and `NAME_RULE` in words), and the names a widget reads itself,
-which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why. `slug.ts`:
+which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why. `variants.ts`: a
+variant is a diff over the base by node id. `findVariant` finds one by id (nothing for `base`, `BASE_VARIANT`, or an id
+the widget hasn't got); `applyVariant` answers the definition with it applied, a copy of every node it touches, the
+base never changed: each override's `props` and `bind` go over the node's own (`null` takes one away), `hidden`
+leaves the node out (never the root), `order` sorts its children by id, the rest after. Structure belongs to the base:
+an override can't add a node or move one to another parent. `variantRules.ts`: `ruleMatches` holds when every check a
+rule (`when`) makes holds, and it makes at least one: an `if` read through the widget's sources, `size`, `minWidth`,
+`maxWidth` on the widget's own width (none holds before it's measured); `matchVariant` answers the first variant whose
+rule holds. `sizes.ts`: `widthToSize` names a width `narrow` under 300, `medium` under 500, `wide` from there, and
+`SIZES` lists each with its range. `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `slug` and `freeId`.
+`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `SIZES`, `widthToSize`, `slug` and `freeId`.
