@@ -5,7 +5,7 @@ import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT, findVariant } from '../definitions/variants'
 import { injectContext, injectKit } from '../kit/provide'
 import type { Definition, Kit } from '../types'
-import { createRenderer, insideWidget, provideRenderer } from './renderer'
+import { createRenderer, insideWidget, NO_LOCALS, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
 import { useWidth } from './useWidth'
 import WidgetNode from './WidgetNode.vue'
@@ -84,7 +84,7 @@ if (outermost)
 
 <template>
   <div v-if="resolved" ref="element" class="w-root" :data-widget="resolved.id" :data-variant="active">
-    <WidgetNode :node="resolved.root" />
+    <WidgetNode :node="resolved.root" :locals="NO_LOCALS" />
   </div>
   <slot v-else name="fallback" :data="data" />
 </template>
