@@ -53,12 +53,16 @@ function variantShapeProblems(variant: unknown): Problem[] {
   return problems.map((message) => ({ variant: variantId, message }))
 }
 
+const isTokenValues = (value: unknown): boolean => isRecord(value) && Object.values(value).every((one) => typeof one === 'string')
+
 export function shapeProblems(definition: unknown): Problem[] {
   if (!isRecord(definition)) return [{ message: 'A widget is an object: { "version", "id", "root" }' }]
   const problems: Problem[] = []
   if (!isName(definition.id)) problems.push({ message: 'A widget needs an id' })
   if (definition.root === undefined) problems.push({ message: 'A widget needs a root: the node its tree starts from' })
   else problems.push(...nodeShapeProblems(definition.root))
+  if (definition.vars !== undefined && !isTokenValues(definition.vars))
+    problems.push({ message: '"vars" is an object of token values, by name: { "accent": "#0f766e" }' })
   const { variants } = definition
   if (Array.isArray(variants)) problems.push(...variants.flatMap(variantShapeProblems))
   else if (variants !== undefined) problems.push({ message: '"variants" is a list of variants' })

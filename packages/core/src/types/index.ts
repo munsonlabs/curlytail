@@ -41,6 +41,7 @@ export interface Definition {
   id: string
   match?: Test[]
   root: TreeNode
+  vars?: TokenValues
   variants?: Variant[]
 }
 
@@ -204,10 +205,30 @@ export interface KitHooks {
 
 export interface KitOptions extends KitAdditions, KitHooks {
   id?: string
+  themes?: Theme[]
+  tokens?: Token[]
 }
 
 export interface Kit extends KitHooks {
   id?: string
   sources: Record<string, SetupSource>
   blocks: Record<string, Block>
+  themes: Theme[]
+  tokens: Token[]
+}
+
+export type TokenValues = Record<string, string>
+
+export interface Token {
+  name: string
+  default: string
+  description?: string
+}
+
+export interface Theme {
+  id: string
+  label?: string
+  dark?: string
+  scheme?: 'light' | 'dark'
+  values: TokenValues
 }

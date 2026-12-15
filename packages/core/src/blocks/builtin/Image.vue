@@ -37,8 +37,8 @@ const props = defineProps(blockProps(spec))
 .w-image {
   position: relative;
   overflow: hidden;
-  border-radius: var(--w-image-radius, 8px);
-  background: var(--w-image-bg, #f3f4f6);
+  border-radius: var(--w-image-radius);
+  background: var(--w-image-bg);
 }
 
 .w-image img {

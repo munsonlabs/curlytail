@@ -43,18 +43,20 @@ const lines = computed(() => Number(props.lines) || 0)
 }
 
 .w-text.is-title {
-  font-size: var(--w-title-size, 1.25rem);
-  font-weight: var(--w-title-weight, 700);
+  font-family: var(--w-title-font);
+  font-size: var(--w-title-size);
+  font-weight: var(--w-title-weight);
+  line-height: var(--w-title-line-height);
 }
 
 .w-text.is-subtitle {
-  font-size: var(--w-subtitle-size, 1.05rem);
-  font-weight: var(--w-subtitle-weight, 600);
+  font-size: var(--w-subtitle-size);
+  font-weight: var(--w-subtitle-weight);
 }
 
 .w-text.is-caption {
-  font-size: var(--w-caption-size, 0.8rem);
-  color: var(--w-muted, #6b7280);
+  font-size: var(--w-caption-size);
+  color: var(--w-muted);
 }
 
 .w-text.is-clamped {

@@ -7,7 +7,7 @@ export const spec = {
   clickable: true,
   props: {
     direction: { type: 'enum', options: ['column', 'row'], default: 'column' },
-    gap: { type: 'string', default: 'var(--w-gap, 8px)' },
+    gap: { type: 'string', default: 'var(--w-gap)' },
     align: { type: 'enum', options: ['stretch', 'start', 'center', 'end'], default: 'stretch' },
   },
 } satisfies BlockSpec
@@ -30,8 +30,10 @@ const props = defineProps(blockProps(spec))
 .w-box {
   display: flex;
   min-width: 0;
-  padding: var(--w-box-padding, 12px);
-  border-radius: var(--w-box-radius, 8px);
-  background: var(--w-box-bg, transparent);
+  padding: var(--w-box-padding);
+  border: var(--w-box-border);
+  border-radius: var(--w-box-radius);
+  background: var(--w-box-bg);
+  box-shadow: var(--w-box-shadow);
 }
 </style>

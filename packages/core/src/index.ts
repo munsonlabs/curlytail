@@ -1,8 +1,12 @@
+import './theme/styles.css'
+
 export { default as Widget } from './render/Widget.vue'
 export { builtinBlocks } from './blocks/builtin'
 export { createKit, extendKit } from './kit/createKit'
 export { defineSource } from './kit/defineSource'
 export { provideKit } from './kit/provide'
+export { tokens } from './theme/tokens'
+export { darkTheme, defineTheme, lightTheme } from './theme/themes'
 export type {
   ActionBinding,
   ActionEvent,
@@ -28,6 +32,9 @@ export type {
   SourceSetup,
   SourceSpec,
   Test,
+  Theme,
+  Token,
+  TokenValues,
   Track,
   TrackEvent,
   TreeNode,
