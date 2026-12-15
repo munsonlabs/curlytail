@@ -40,16 +40,16 @@ jobs:
         with:
           name: dist
           path: packages
-      - uses: changesets/action@v1
+      - uses: changesets/action@v2
         with:
-          title: 'chore(release): version packages'
-          commit: 'chore(release): version packages'
+          pr-title: 'chore(release): version packages'
+          commit-message: 'chore(release): version packages'
           # Run without a shell, so the lockfile refresh lives in the npm script; without it the pull request fails
           # its install.
-          version: npm run version-packages
-          publish: vp exec changeset publish
+          version-script: npm run version-packages
+          publish-script: vp exec changeset publish
+          github-token: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
