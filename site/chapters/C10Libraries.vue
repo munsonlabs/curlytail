@@ -483,6 +483,13 @@ const questions = [
         hashed file a widget loaded only when needed, is the same.
       </p>
     </Callout>
+    <Callout kind="tip" title="Deployed, the feed reads a studio">
+      <p>
+        Here the feed publishes its own widgets, so it runs on its own. Deployed, it doesn’t: a studio publishes them, and the
+        feed is built with the studio’s address (<code>VITE_PUBLISHED</code>) and reads its <code>/published/</code> from
+        there. Only the address the loader is given changes; the kit stays in the feed’s bundle.
+      </p>
+    </Callout>
   </Step>
 
   <C10Publication />

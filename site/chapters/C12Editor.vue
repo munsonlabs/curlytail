@@ -461,8 +461,10 @@ const questions = [
       (Live, Preview) that points at one, checked against the app it’s for before it goes out (chapter 11’s builds).
     </li>
     <li>
-      <strong>Deploying.</strong> The studio runs as a Cloudflare Worker, or on any Node host, locked behind a login, with
-      <code>/published/</code> open to apps.
+      <strong>Deploying.</strong> The studio is a static page, and <code>packages/server</code> its API, run where it’s
+      hosted (a Cloudflare Pages Function, or any Node host), locked behind a login, with <code>/published/</code> open to
+      apps. The stories feed is deployed on its own, its kit installed beside it for a studio to load by that address, and
+      reads what the studio published, from the address it’s built with.
     </li>
   </ul>
   <p>
