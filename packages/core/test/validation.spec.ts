@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { createKit } from '@curlytail/core'
-import type { Definition, TreeNode, Variant } from '@curlytail/core'
-import { hasErrors, validateDefinition } from '@curlytail/core/editing'
+import type { Definition, SourceSpec, TreeNode, Variant } from '@curlytail/core'
+import { hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
 import { productCard } from './fixtures'
 
 const Shelf = defineComponent({
@@ -11,7 +11,21 @@ const Shelf = defineComponent({
     () =>
       h('div', slots.default?.()),
 })
+const story = {
+  id: 'story',
+  fields: {
+    title: { type: 'string' },
+    count: { type: 'number' },
+    isSaved: { type: 'boolean' },
+    tags: { type: 'list' },
+    extra: { type: 'object', open: true },
+    stories: { type: 'list', item: { type: 'object', fields: { title: { type: 'string' }, image: { type: 'string' } } } },
+  },
+  setup: () => ({}),
+} satisfies SourceSpec
+const actions = { id: 'actions', fields: { open: { type: 'action' } }, setup: () => ({ open: () => {} }) } satisfies SourceSpec
 const kit = createKit({
+  sources: [story, actions],
   blocks: [{ type: 'Shelf', container: true, slots: { default: { accepts: ['Text'], max: 2 } }, props: {}, component: Shelf }],
 })
 
@@ -130,5 +144,88 @@ describe('a variant’s problems', () => {
   it('leave out what the base already says', () => {
     const problems = validateDefinition(kit, widget(stack({ id: 'x', type: 'Hologram' }), { variants: [{ id: 'quiet' }] }))
     expect(problems).toEqual([{ nodeId: 'x', message: 'Unknown block "Hologram"' }])
+  })
+})
+
+describe('what a node can read', () => {
+  const listed = widget(stack(text('title'), { id: 'list', type: 'Repeat', bind: { items: 'story.stories' }, children: [text('item')] }))
+  const paths = (nodeId: string, definition: Definition = listed) => valuesInScope(kit, definition, nodeId).map((value) => value.path)
+
+  it('is the kit’s sources’ fields, outside a Repeat', () => {
+    expect(paths('title')).toEqual(['story.title', 'story.count', 'story.isSaved', 'story.tags', 'story.extra', 'story.stories', 'actions.open'])
+    expect(paths('list')).not.toContain('item')
+  })
+
+  it('is, inside a Repeat, its item’s fields first, typed by its list’s, and where the item sits last', () => {
+    const inside = valuesInScope(kit, listed, 'item')
+    expect(inside.slice(0, 3).map((value) => [value.path, value.type])).toEqual([
+      ['item', 'object'],
+      ['item.title', 'string'],
+      ['item.image', 'string'],
+    ])
+    expect(inside.slice(-5).map((value) => value.path)).toEqual(['repeat.index', 'repeat.number', 'repeat.first', 'repeat.last', 'repeat.count'])
+  })
+
+  it('is anything under item when the list says nothing of its items', () => {
+    const tagged = widget({ id: 'list', type: 'Repeat', bind: { items: 'story.tags' }, children: [text('tag', { bind: { text: 'item.name' } })] })
+    expect(valuesInScope(kit, tagged, 'tag')[0]).toMatchObject({ path: 'item', open: true })
+    expect(validateDefinition(kit, tagged)).toEqual([])
+  })
+})
+
+describe('a binding’s problems', () => {
+  it('say a path no source provides, at the node', () => {
+    expect(validateDefinition(kit, widget(text('t', { bind: { text: 'story.headline' } })))).toEqual([
+      { nodeId: 't', message: '"story.headline" isn\'t in scope' },
+    ])
+  })
+
+  it('say a value of a type the prop doesn’t take, and a prop that takes no binding', () => {
+    expect(messages(widget({ id: 'photo', type: 'Image', bind: { src: 'story.count' } }))).toEqual(['Image.src can\'t take a number ("story.count")'])
+    expect(messages(widget(text('t', { bind: { text: 'actions.open' } })))).toEqual(['Text.text can\'t take an action ("actions.open")'])
+    expect(messages(widget(text('t', { bind: { variant: 'story.title' } })))).toEqual(["Text.variant can't be bound"])
+  })
+
+  it('read a negated path as a boolean', () => {
+    expect(messages(widget({ id: 'b', type: 'Button', bind: { active: '!story.title' } }))).toEqual([])
+  })
+
+  it('type item by its list’s items, and say item and repeat outside a Repeat', () => {
+    const inside = (child: TreeNode) => widget({ id: 'list', type: 'Repeat', bind: { items: 'story.stories' }, children: [child] })
+    expect(messages(inside(text('t', { bind: { text: 'item.title' } })))).toEqual([])
+    expect(messages(inside(text('t', { bind: { text: 'item.byline' } })))).toEqual(['"item.byline" isn\'t in scope'])
+    expect(messages(inside(text('t', { bind: { text: 'repeat.number' } })))).toEqual([])
+    expect(messages(widget(text('t', { bind: { text: 'item.title' } })))).toEqual(['"item.title" isn\'t in scope'])
+    expect(messages(widget(text('t', { bind: { text: 'repeat.number' } })))).toEqual(['"repeat.number" isn\'t in scope'])
+  })
+
+  it('take every path under an open field, of any type', () => {
+    expect(messages(widget(text('t', { bind: { text: 'story.extra.anything.at.all' } })))).toEqual([])
+    expect(messages(widget({ id: 'photo', type: 'Image', bind: { src: 'story.extra.image' } }))).toEqual([])
+  })
+})
+
+describe('what a tap, an if and a rule read', () => {
+  it('say a tap naming something that isn’t an action, or an argument out of scope', () => {
+    expect(messages(widget({ id: 'b', type: 'Button', on: { click: 'story.title' } }))).toEqual(['"story.title" isn\'t an action in scope'])
+    expect(messages(widget({ id: 'b', type: 'Button', on: { click: { action: 'actions.open', arg: 'story.link' } } }))).toEqual([
+      '"story.link" isn\'t in scope',
+    ])
+  })
+
+  it('say an if out of scope, one testing an action, and an includes on what can’t include', () => {
+    expect(messages(widget(text('t', { if: '!story.image' })))).toEqual(['"!story.image" isn\'t in scope'])
+    expect(messages(widget(text('t', { if: 'actions.open' })))).toEqual(['Can\'t use action "actions.open" as a condition'])
+    expect(messages(widget(text('t', { if: { path: 'story.count', op: 'includes', value: 1 } })))).toEqual([
+      'Can\'t test whether a number includes something ("story.count")',
+    ])
+  })
+
+  it('say a variant’s rule out of scope, and a variant binding out of scope, naming the variant', () => {
+    const quiet: Variant = { id: 'quiet', when: { if: 'story.isQuiet' }, overrides: { t: { bind: { text: 'story.subtitle' } } } }
+    expect(validateDefinition(kit, widget(text('t'), { variants: [quiet] }))).toEqual([
+      { variant: 'quiet', message: 'Rule "story.isQuiet" isn\'t in scope' },
+      { variant: 'quiet', nodeId: 't', message: '"story.subtitle" isn\'t in scope' },
+    ])
   })
 })

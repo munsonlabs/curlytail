@@ -35,8 +35,12 @@ rule holds. `sizes.ts`: `widthToSize` names a width `narrow` under 300, `medium`
 when it doesn't say) and its `max`, and `default` for where a child naming no `slot` goes, when that has rules too.
 `slotNames` lists a block's named slots, never `default`; `slotAccepts` says whether a slot takes a block type;
 `slotHasRoom` whether it has room for one more; `childrenBySlot` groups a container's children by the slot each goes in.
-`validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
+`valuesInScope.ts`: what a node can read. `valuesInScope(kit, definition, nodeId)` lists each value, `{ path, type,
+group, description?, open? }`, as an editor lists them: inside a Repeat, the innermost one's `item` (typed by its list
+field's `item`, or open when it says nothing of them) and its fields first, then the kit's sources' fields, then
+`repeat.*`. `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
+one, or nothing when it's out of scope. `validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
 written: its shape, its `version` (2), its `match`, its tree and each variant, through `validate/` (its own README).
 `hasErrors` says whether any is an error; a warning never blocks. `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `validateDefinition`, `hasErrors`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.
+`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.

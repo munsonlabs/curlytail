@@ -5,9 +5,10 @@ export const spec = {
   type: 'Link',
   container: false,
   clickable: true,
+  control: true,
   props: {
-    text: { type: 'string', default: 'Read more' },
-    href: { type: 'string', default: '' },
+    text: { type: 'string', default: 'Read more', accepts: ['string', 'number'] },
+    href: { type: 'string', default: '', accepts: ['string'] },
   },
 } satisfies BlockSpec
 </script>
