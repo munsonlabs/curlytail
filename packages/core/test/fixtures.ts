@@ -1,6 +1,7 @@
 import type { Definition } from '../src/types'
 
 export const productCard: Definition = {
+  version: 2,
   id: 'product-card',
   root: {
     id: 'card',

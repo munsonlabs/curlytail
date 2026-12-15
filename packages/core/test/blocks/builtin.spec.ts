@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { Widget, builtinBlocks, createKit } from '@curlytail/core'
 import type { TreeNode } from '@curlytail/core'
 
-const draw = (root: TreeNode) => mount(Widget, { props: { kit: createKit(), definition: { id: 'test', root } } })
+const draw = (root: TreeNode) => mount(Widget, { props: { kit: createKit(), definition: { version: 2, id: 'test', root } } })
 
 describe('the built-in blocks', () => {
   it('are the ten, each with its type, whether it holds children, its props and its component', () => {

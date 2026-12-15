@@ -14,9 +14,11 @@ op it doesn't know, or a test with no path, never holds. A definition's `match` 
 every one of which must hold (none takes anything): it's read before a widget is drawn, so before its sources exist.
 `matchDefinition(data, definitions)` answers the first whose `match` holds, or nothing; order is the only tie-break,
 so the narrowest goes first. `shadowed.ts`: `shadowedWidgets` names each definition never picked, because an earlier
-one's tests are all among its own, with that earlier one. `matchProblems.ts`: `validateMatch` says what's wrong with a
-`match` as problems, each a sentence, never thrown: a list alone, an empty or doubled `any` or `all`, a test with no
-path, an op it doesn't know, a value missing or not a list where the op needs one. `scope.ts`: the
+one's tests are all among its own, with that earlier one. `testProblems.ts`: what's wrong with a test, in words every check shares: `testShapeProblem` (a list alone, an `any`
+and `all` together, an empty group, something that isn't a test), `singleTests` (each path or condition inside any and
+all), `testPath` (a test's path, if it has one) and `conditionProblem` (an op it doesn't know, a missing value or list).
+`matchProblems.ts`: `validateMatch` says what's wrong with a `match` as problems, each a sentence, never thrown,
+`Condition 2 needs a value`. `scope.ts`: the
 one rule for a name a path reads under (`NAME_PATTERN`, and `NAME_RULE` in words), and the names a widget reads itself,
 which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why, and
 `repeatPosition(index, count)`, what `repeat` reads for one item: its `index` from 0, `number` from 1, `first`, `last`
@@ -33,6 +35,8 @@ rule holds. `sizes.ts`: `widthToSize` names a width `narrow` under 300, `medium`
 when it doesn't say) and its `max`, and `default` for where a child naming no `slot` goes, when that has rules too.
 `slotNames` lists a block's named slots, never `default`; `slotAccepts` says whether a slot takes a block type;
 `slotHasRoom` whether it has room for one more; `childrenBySlot` groups a container's children by the slot each goes in.
-`slug.ts`:
+`validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
+written: its shape, its `version` (2), its `match`, its tree and each variant, through `validate/` (its own README).
+`hasErrors` says whether any is an error; a warning never blocks. `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.
+`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `validateDefinition`, `hasErrors`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.

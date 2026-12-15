@@ -5,7 +5,7 @@ import { Widget, createKit } from '@curlytail/core'
 import type { Definition, Test } from '@curlytail/core'
 import { matchDefinition, shadowedWidgets, validateMatch } from '@curlytail/core/editing'
 
-const widget = (id: string, match?: Test[]): Definition => ({ id, match, root: { id: 'name', type: 'Text', props: { text: id } } })
+const widget = (id: string, match?: Test[]): Definition => ({ version: 2, id, match, root: { id: 'name', type: 'Text', props: { text: id } } })
 const isArticle: Test = { path: 'type', op: 'equals', value: 'article' }
 const isBreaking: Test = 'breaking'
 
@@ -81,21 +81,21 @@ describe('a match’s problems', () => {
       ],
     }
     expect(validateMatch(malformed).map((problem) => problem.message)).toEqual([
-      'Test 1 of "match" needs a path',
-      'Test 2 of "match" has an op Curlytail doesn’t know, "startsWith"',
-      'Test 3 of "match" needs a list of values for "in"',
-      'Test 4 of "match" needs a value for "equals"',
-      'Test 5 of "match" is a list alone: several tests are { "any": [...] } or { "all": [...] }',
-      'Test 6 of "match" has an "any" or "all" that isn’t a list of at least one test',
-      'Test 7 of "match" has both "any" and "all": a test is one or the other',
-      'Test 8 of "match" needs a path',
-      'Test 9 of "match" isn’t a test: a path, a condition, or any or all of them',
+      'Condition 1 needs a path',
+      'Condition 2 has an unknown test "startsWith"',
+      'Condition 3 needs a list of values',
+      'Condition 4 needs a value',
+      'Condition 5: Several tests are { "any": [...] } or { "all": [...] }, not a list alone',
+      'Condition 6: "any" and "all" are lists of tests, with at least one',
+      'Condition 7: A test is { "any": [...] } or { "all": [...] }, not both',
+      'Condition 8 needs a path',
+      'Condition 9: A test is a path, a condition, or any or all of them',
     ])
   })
 
   it('is one for a match that isn’t a list', () => {
     expect(validateMatch({ match: { path: 'type', op: 'exists' } })).toEqual([
-      { message: '"match" is a list of tests, every one of which must hold' },
+      { message: '"match" is a list of conditions, every one of which must hold' },
     ])
   })
 })

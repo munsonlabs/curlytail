@@ -41,7 +41,7 @@ const repeat = (items: string, children: TreeNode[], props: Record<string, unkno
 })
 
 const draw = (root: TreeNode, { data = briefing, using = kit }: { data?: Briefing; using?: Kit } = {}) =>
-  mount(Widget, { props: { kit: using, definition: { id: 'briefing', root }, data } })
+  mount(Widget, { props: { kit: using, definition: { version: 2, id: 'briefing', root }, data } })
 const texts = (wrapper: VueWrapper) => wrapper.findAll('p').map((p) => p.text())
 
 describe('a Repeat', () => {
