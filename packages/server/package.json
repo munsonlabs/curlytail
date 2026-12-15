@@ -2,7 +2,34 @@
   "name": "@curlytail/server",
   "version": "0.0.0",
   "private": true,
-  "description": "The studio's server, for Node or a Cloudflare Worker, with each module's routes.",
+  "description": "The studio's server: its API and what's published, behind its auth, on any host; Cloudflare Pages first.",
   "license": "MIT",
-  "type": "module"
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./cloudflare": {
+      "curlytail-source": "./src/cloudflare/index.ts",
+      "import": "./dist/cloudflare.mjs",
+      "types": "./dist/cloudflare.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "tsc --noEmit",
+    "check": "vp check"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*"
+  }
 }

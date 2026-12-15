@@ -20,20 +20,20 @@ the app: they're edited in the studio, published, and loaded by the app as it ru
 
 The foundation every app and studio uses, and the hosts that run a studio.
 
-| Package                                |                                                                                                              | Description                                                                              |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| [`@curlytail/core`](packages/core)     | [![npm](https://img.shields.io/npm/v/@curlytail/core?label=)](https://www.npmjs.com/package/@curlytail/core) | Widgets as data: JSON trees of blocks bound to your composables, drawn by `<Widget>`     |
-| [`@curlytail/sdk`](packages/sdk)       | [![npm](https://img.shields.io/npm/v/@curlytail/sdk?label=)](https://www.npmjs.com/package/@curlytail/sdk)   | Curlytail without a screen: the server's client, checking a kit, the `curlytail` command |
-| [`@curlytail/editor`](packages/editor) | private                                                                                                      | The editor as a component: canvas, JSON, theme, variants, undo, and its plugins          |
-| [`@curlytail/server`](packages/server) | private                                                                                                      | The studio's server, for Node or a Cloudflare Worker, with each module's routes          |
-| [`@curlytail/studio`](packages/studio) | private                                                                                                      | The whole studio as an app: libraries, settings, and the modules it's given              |
+| Package                                |                                                                                                              | Description                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| [`@curlytail/core`](packages/core)     | [![npm](https://img.shields.io/npm/v/@curlytail/core?label=)](https://www.npmjs.com/package/@curlytail/core) | Widgets as data: JSON trees of blocks bound to your composables, drawn by `<Widget>`                            |
+| [`@curlytail/sdk`](packages/sdk)       | [![npm](https://img.shields.io/npm/v/@curlytail/sdk?label=)](https://www.npmjs.com/package/@curlytail/sdk)   | Curlytail without a screen: the server's client, checking a kit, the `curlytail` command                        |
+| [`@curlytail/editor`](packages/editor) | private                                                                                                      | The editor as a component: canvas, JSON, theme, variants, undo, and its plugins                                 |
+| [`@curlytail/server`](packages/server) | private                                                                                                      | The studio's server: its API and what's published, behind its auth; on Cloudflare Pages first, the rest to come |
+| [`@curlytail/studio`](packages/studio) | private                                                                                                      | The whole studio as an app: libraries, settings, and the modules it's given                                     |
 
 ## Apps
 
-| App                          | What it is                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| [`apps/studio`](apps/studio) | `@curlytail/studio` deployed, with its modules and its server beside it               |
-| [`apps/ai`](apps/ai)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login |
+| App                          | What it is                                                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio) | The studio as it's deployed: its page static on Cloudflare Pages, its server a Function, locked; it grows into `@curlytail/studio` with its modules and server |
+| [`apps/ai`](apps/ai)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                                                                          |
 
 ## Develop
 

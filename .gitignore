@@ -12,3 +12,4 @@ test-results/
 .vitest-attachments/
 playwright-report/
 .claude/worktrees/
+.dev.vars
