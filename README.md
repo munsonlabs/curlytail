@@ -102,8 +102,8 @@ variable `DEPLOY_STUDIO` is `true`. With `DEPLOY_PREVIEWS` `true`, each branch g
 **Prune previews** takes it down when the branch is deleted ([`apps/studio/README.md`](apps/studio/README.md) says what
 to set up).
 
-The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, for now),
-deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
+The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, and the stories
+app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load), deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
 variable `DEPLOY_SITES` is `true`, `main` as each live site and every other branch a preview of its own, deleted with
 the branch by **Prune previews**.
 

@@ -16,7 +16,7 @@ on:
         type: string
         default: main
       site:
-        description: One site from buildtools/deploy/sites.ts (pegboard); empty for every site
+        description: One site from buildtools/deploy/sites.ts (pegboard, app); empty for every site
         type: string
         default: ''
 

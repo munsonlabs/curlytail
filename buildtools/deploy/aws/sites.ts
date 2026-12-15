@@ -1,9 +1,8 @@
 // The static sites on S3, each in its own bucket (its `project`), served however the bucket is: `main` at the top
 // level, any other branch under `previews/<branch>/`.
-import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { done, required, step, stop } from '../../script.ts'
-import { chosenSites } from '../sites.ts'
+import { buildSite, chosenSites } from '../sites.ts'
 import { type S3, bucketAnswers, deleteUnder, s3Client, uploadFolder } from './s3.ts'
 
 function readLogin(): S3 {
@@ -37,8 +36,7 @@ export async function deploySites({ site, branch }: { site?: string; branch: str
         stop(`No bucket "${each.project}" these keys reach: make it in ${s3.region}, served as a website or through CloudFront.`)
 
       step(`${each.name}: building`)
-      const [command, ...args] = each.build
-      execFileSync(command, args, { cwd: each.folder, stdio: 'inherit' })
+      buildSite(each)
 
       const prefix = prefixFor(branch)
       step(`${each.name}: uploading as ${branch === 'main' ? 'the live site' : `${branch}'s preview`}`)

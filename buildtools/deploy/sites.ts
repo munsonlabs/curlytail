@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { stop } from '../script.ts'
@@ -11,6 +12,10 @@ export interface Site {
   output: string
   /** Its project on the host, and so its address (on Pages, `<project>.pages.dev`). */
   project: string
+  /** Set for the build, over the environment it's run in: what a Vite app reads as `import.meta.env`. */
+  env?: Record<string, string>
+  /** Paths beside its first page that answer once it's deployed, checked from outside where the host has an address. */
+  checks?: string[]
 }
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
@@ -23,6 +28,14 @@ export const SITES: Record<string, Site> = {
     output: 'playground/dist',
     project: 'curlytail-pegboard',
   },
+  app: {
+    folder: 'examples/stories/apps/feed',
+    build: ['vp', 'build'],
+    output: 'dist',
+    project: 'curlytail-app',
+    env: { VITE_PUBLISHED: 'https://curlytail.pages.dev/published/stories/' },
+    checks: ['curlytail/app.json', 'curlytail/studio/index.js'],
+  },
 }
 
 export type ChosenSite = Site & { name: string }
@@ -32,6 +45,10 @@ export function chosenSites(name?: string): ChosenSite[] {
   if (name && !SITES[name]) stop(`No site called "${name}": the sites are ${Object.keys(SITES).join(', ')} (buildtools/deploy/sites.ts).`)
   const names = name ? [name] : Object.keys(SITES)
   return names.map((each) => ({ name: each, ...SITES[each], folder: `${REPO_ROOT}${SITES[each].folder}` }))
+}
+
+export function buildSite({ folder, build: [command, ...args], env }: ChosenSite): void {
+  execFileSync(command, args, { cwd: folder, stdio: 'inherit', env: { ...process.env, ...env } })
 }
 
 export function siteProblems(sites: Record<string, Site> = SITES): string[] {
