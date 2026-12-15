@@ -3,6 +3,7 @@ import { Widget } from '@curlytail/core'
 import type { Definition, Values } from '@curlytail/core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { asJson, readJson } from './json'
+import { studioKit } from './kit'
 import { sample, sampleValues } from './sample'
 import { healthSentence, publishSample, serverHealth } from './server'
 
@@ -34,7 +35,7 @@ async function publish() {
     <p class="studio-status">{{ status }}</p>
     <div class="studio-workbench">
       <section class="studio-preview" aria-label="Preview">
-        <Widget :definition="definition" :values="values" />
+        <Widget :kit="studioKit" :definition="definition" :values="values" />
       </section>
       <section class="studio-json" aria-label="JSON">
         <label class="studio-json-label" for="definition-json">Definition</label>

@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
-import { Widget } from '@curlytail/core'
+import { Widget, createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import { productCard } from './fixtures'
 
-const draw = (definition: Definition) => mount(Widget, { props: { definition } })
+const draw = (definition: Definition) => mount(Widget, { props: { kit: createKit(), definition } })
 
 describe('<Widget>', () => {
   it('draws a definition as nested elements, one per node, in order', () => {
