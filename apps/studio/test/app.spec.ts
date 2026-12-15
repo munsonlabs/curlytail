@@ -85,16 +85,48 @@ describe('the studio’s preview', () => {
   })
 })
 
-describe('the studio’s Follow button', () => {
-  it('runs the studio kit’s topic action when tapped, following the topic, and unfollowing it tapped again', async () => {
+describe('the studio’s editing', () => {
+  const title = (page: ReturnType<typeof mount>) => page.get('.studio-preview [data-node-id="title"]')
+
+  it('picks the block clicked in the preview by its data-node-id, rather than running its action', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
-    const follow = () => page.get('.studio-preview [data-node-id="follow"]')
-    expect([follow().text(), follow().attributes('aria-pressed')]).toEqual(['Follow', 'false'])
-    await follow().trigger('click')
-    expect([follow().text(), follow().attributes('aria-pressed')]).toEqual(['Following', 'true'])
-    await follow().trigger('click')
-    expect(follow().text()).toBe('Follow')
+    await page.get('.studio-preview [data-node-id="follow"]').trigger('click')
+    expect(page.get('.props-panel-title').text()).toBe('Button · follow')
+    expect(page.get('.studio-preview [data-node-id="follow"]').attributes('aria-pressed')).toBe('false')
+  })
+
+  it('redraws a picked Text as its prop is changed, and undoes and redoes the change', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await title(page).trigger('click')
+    await page.get('[data-prop="variant"]').getComponent({ name: 'BaseSelect' }).setValue('caption')
+    expect(title(page).classes()).toContain('is-caption')
+    expect(JSON.parse(page.get<HTMLTextAreaElement>('.json-panel-text').element.value).root.children[2].props.variant).toBe('caption')
+    await page.get('.studio-undo').trigger('click')
+    expect(title(page).classes()).toContain('is-title')
+    await page.get('.studio-redo').trigger('click')
+    expect(title(page).classes()).toContain('is-caption')
+  })
+
+  it('opens the widget whose block is clicked, the quote when the data draws it', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await page.get('.studio-json-data').setValue(JSON.stringify({ type: 'quote', title: 'Trains are back', by: 'A made-up reader' }))
+    await page.get('.studio-preview [data-node-id="quote"]').trigger('click')
+    expect(page.get<HTMLSelectElement>('.studio-widgets').element.value).toBe('quote')
+    expect(page.get('.props-panel-title').text()).toBe('Text · quote')
+  })
+
+  it('publishes a widget as it’s been edited', async () => {
+    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/*': [201, {}] })
+    const page = mount(App)
+    await title(page).trigger('click')
+    await page.get('[data-prop="variant"]').getComponent({ name: 'BaseSelect' }).setValue('caption')
+    await page.get('.studio-publish').trigger('click')
+    await flushPromises()
+    const widget = published(asked).find((request) => request.path.includes('/widgets/sample.'))!
+    expect(JSON.parse(widget.body!).root.children[2].props.variant).toBe('caption')
   })
 })
 
@@ -103,7 +135,7 @@ describe('the studio’s JSON', () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
     const edited = { ...sample, variants: [], root: { id: 'only', type: 'Text', props: { text: 'Edited by hand' } } }
-    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    await page.get('.json-panel-text').setValue(JSON.stringify(edited))
     expect(page.get('.studio-preview [data-widget]').text()).toBe('Edited by hand')
   })
 
@@ -117,8 +149,8 @@ describe('the studio’s JSON', () => {
   it('says what’s wrong with JSON that isn’t, and keeps drawing the last that was', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
-    await page.get('.studio-json-definition').setValue('{ "id": ')
-    expect(page.get('.studio-json-problem').text()).toContain('Not JSON')
+    await page.get('.json-panel-text').setValue('{ "id": ')
+    expect(page.get('.json-panel-error').text()).toContain('Not JSON')
     expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
   })
 
@@ -126,7 +158,7 @@ describe('the studio’s JSON', () => {
     const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/*': [201, {}] })
     const page = mount(App)
     const edited = { ...sample, id: 'edited' }
-    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    await page.get('.json-panel-text').setValue(JSON.stringify(edited))
     await page.get('.studio-publish').trigger('click')
     await flushPromises()
     const widget = published(asked).find((request) => request.path.includes('/widgets/edited.'))!
@@ -136,7 +168,7 @@ describe('the studio’s JSON', () => {
 
 describe('the studio’s problems', () => {
   const edit = async (page: ReturnType<typeof mount>, root: unknown) =>
-    page.get('.studio-json-definition').setValue(JSON.stringify({ ...sample, variants: [], root }))
+    page.get('.json-panel-text').setValue(JSON.stringify({ ...sample, variants: [], root }))
   const listed = (page: ReturnType<typeof mount>) => page.findAll('.studio-problem').map((problem) => problem.text())
 
   it('says the sample has none', () => {
@@ -173,7 +205,7 @@ describe('the studio’s problems', () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
     const edited = { ...sample, variants: [{ id: 'narrow', overrides: { title: { bind: { text: 'story.headline' } } } }] }
-    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    await page.get('.json-panel-text').setValue(JSON.stringify(edited))
     expect(listed(page)).toEqual(['Error at “title” in the “narrow” variant: "story.headline" isn\'t in scope'])
   })
 })
@@ -204,7 +236,7 @@ describe('the studio’s conditions', () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
     const edited = { ...sample, match: [{ path: 'type', op: 'equals', value: 'video' }] }
-    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    await page.get('.json-panel-text').setValue(JSON.stringify(edited))
     expect(page.find('.studio-preview [data-widget]').exists()).toBe(false)
     expect(page.get('.studio-preview-picked').text()).toBe('No widget’s match holds for this data')
   })

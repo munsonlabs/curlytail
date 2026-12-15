@@ -1,3 +1,6 @@
 export { default as CurlytailStudio } from './CurlytailStudio.vue'
-export { createStudio } from './state/createStudio'
+export { default as StudioCanvas } from './canvas/StudioCanvas.vue'
+export { default as JsonPanel } from './json/JsonPanel.vue'
+export { default as PropsPanel } from './props/PropsPanel.vue'
+export { createStudio, provideStudio } from './state/createStudio'
 export type { Edit, Studio, StudioOptions } from './types'
