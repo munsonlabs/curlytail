@@ -1,20 +1,27 @@
 import { createKit, defineSource } from '@curlytail/core'
 import { computed, ref } from 'vue'
 
+export interface RelatedStory {
+  title?: string
+  href?: string
+}
+
 export interface Story {
   type?: string
   title?: string
   by?: string
   breaking?: boolean
+  related?: RelatedStory[]
 }
 
 const storySource = defineSource<Story>({
   id: 'story',
-  fields: { title: { type: 'string' }, by: { type: 'string' }, isBreaking: { type: 'boolean' } },
+  fields: { title: { type: 'string' }, by: { type: 'string' }, isBreaking: { type: 'boolean' }, related: { type: 'list' } },
   setup: ({ data }) => ({
     title: computed(() => data.value.title),
     by: computed(() => data.value.by),
     isBreaking: computed(() => data.value.breaking === true),
+    related: computed(() => data.value.related ?? []),
   }),
 })
 
