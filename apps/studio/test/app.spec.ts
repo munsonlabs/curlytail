@@ -66,3 +66,38 @@ describe('the studio’s preview', () => {
     expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
   })
 })
+
+describe('the studio’s JSON', () => {
+  it('redraws the preview as its definition is edited', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    const edited = { ...sample, root: { id: 'only', type: 'Text', props: { text: 'Edited by hand' } } }
+    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    expect(page.get('.studio-preview').text()).toBe('Edited by hand')
+  })
+
+  it('redraws a bound prop as its values are edited', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await page.get('.studio-json-values').setValue(JSON.stringify({ story: { title: 'A new title' } }))
+    expect(page.get('.studio-preview h3').text()).toBe('A new title')
+  })
+
+  it('says what’s wrong with JSON that isn’t, and keeps drawing the last that was', async () => {
+    server({ '/api/health': [200, { ok: true, storage: true }] })
+    const page = mount(App)
+    await page.get('.studio-json-definition').setValue('{ "id": ')
+    expect(page.get('.studio-json-problem').text()).toContain('Not JSON')
+    expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
+  })
+
+  it('publishes the definition as it’s been edited', async () => {
+    const asked = server({ '/api/health': [200, { ok: true, storage: true }], '/api/published/sample.json': [201, {}] })
+    const page = mount(App)
+    const edited = { ...sample, id: 'edited' }
+    await page.get('.studio-json-definition').setValue(JSON.stringify(edited))
+    await page.get('.studio-publish').trigger('click')
+    await flushPromises()
+    expect(JSON.parse(asked.find((request) => request.method === 'PUT')!.body!)).toEqual(edited)
+  })
+})
