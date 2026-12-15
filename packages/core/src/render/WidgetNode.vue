@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { hasTest, ifHolds } from '../definitions/match'
 import { repeatPosition } from '../definitions/scope'
+import { childrenBySlot } from '../definitions/slots'
 import type { Locals, TreeNode } from '../types'
 import { useRenderer } from './renderer'
 
@@ -29,6 +30,9 @@ const onClick = computed(() => clickHandler(props.node, props.locals))
 
 // An inner Repeat's item goes over an outer one's: `item` is always what the nearest list is of.
 const itemLocals = (item: unknown, index: number, count: number): Locals => ({ ...props.locals, item, repeat: repeatPosition(index, count) })
+
+// A repeating block's children are its items', so they go in no slot of their own.
+const slotted = computed(() => (block.value?.container && !block.value.repeats ? childrenBySlot(props.node.children ?? []) : {}))
 </script>
 
 <template>
@@ -36,8 +40,8 @@ const itemLocals = (item: unknown, index: number, count: number): Locals => ({ .
     <template v-if="block.repeats" #default="{ item, index, count }">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" :locals="itemLocals(item, index, count)" />
     </template>
-    <template v-else-if="block.container" #default>
-      <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" :locals="locals" />
+    <template v-for="(children, name) in slotted" :key="name" #[name]>
+      <WidgetNode v-for="child in children" :key="child.id" :node="child" :locals="locals" />
     </template>
   </component>
 </template>

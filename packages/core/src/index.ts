@@ -23,6 +23,7 @@ export type {
   PropSpec,
   Size,
   SizeRange,
+  SlotRule,
   SetupSource,
   SourceSetup,
   SourceSpec,
