@@ -10,8 +10,8 @@ describe('<Widget>', () => {
   it('draws a definition as nested elements, one per node, in order', () => {
     const wrapper = draw(productCard)
     const ids = wrapper.findAll('[data-node-id]').map((element) => element.attributes('data-node-id'))
-    expect(ids).toEqual(['card', 'name', 'footer', 'price', 'stock'])
-    expect(wrapper.get('[data-node-id="footer"]').find('[data-node-id="stock"]').exists()).toBe(true)
+    expect(ids).toEqual(['card', 'photo', 'name', 'footer', 'price', 'buy'])
+    expect(wrapper.get('[data-node-id="footer"]').find('[data-node-id="buy"]').exists()).toBe(true)
   })
 
   it('marks the root with the widget’s id, and each node’s element with its own', () => {
