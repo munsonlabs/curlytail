@@ -49,7 +49,7 @@ npx vp run verify                               # every check CI runs, and every
 ```
 
 `npx vp check` is format, lint and types in one; `npx vp run -r typecheck` checks every package's types, each by its
-own `tsconfig` (`vue-tsc` where there are templates). `npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
+own `tsconfig` (`vue-tsc` where there are templates), and the build tools'. `npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
 
 Every package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
 with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue left out. Its tests read every other package from source,
