@@ -13,8 +13,6 @@ export interface Definition {
   root: TreeNode
 }
 
-export type Values = Record<string, unknown>
-
 export interface ParsedPath {
   negate: boolean
   source: string
@@ -51,14 +49,22 @@ export interface SourceSetup<Data = unknown> {
   context: unknown
 }
 
-export interface SetupSource<Data = unknown> {
+interface SourceBase {
   id: string
   label?: string
   fields?: Record<string, FieldSpec>
+}
+
+export interface SetupSource<Data = unknown> extends SourceBase {
   setup(setup: SourceSetup<Data>): unknown
 }
 
-export type SourceSpec<Data = unknown> = SetupSource<Data>
+export interface ComposableSource extends SourceBase {
+  use(props: Record<string, unknown>, context: unknown): unknown
+  as?: string
+}
+
+export type SourceSpec<Data = unknown> = SetupSource<Data> | ComposableSource
 
 export interface KitAdditions {
   sources?: SourceSpec[]

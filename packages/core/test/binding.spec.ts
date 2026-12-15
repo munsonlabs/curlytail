@@ -2,9 +2,12 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { nextTick, ref } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
-import type { TreeNode, Values } from '@curlytail/core'
+import type { TreeNode } from '@curlytail/core'
 
-const draw = (root: TreeNode, values: Values) => mount(Widget, { props: { kit: createKit(), definition: { id: 'story-card', root }, values } })
+function draw(root: TreeNode, values: Record<string, unknown>) {
+  const sources = Object.entries(values).map(([id, value]) => ({ id, setup: () => value }))
+  return mount(Widget, { props: { kit: createKit({ sources }), definition: { id: 'story-card', root } } })
+}
 
 const title: TreeNode = { id: 'title', type: 'Text', props: { text: 'Loading' }, bind: { text: 'story.title' } }
 
@@ -13,7 +16,7 @@ describe('a bound prop', () => {
     expect(draw(title, { story: { title: 'Night trains return' } }).text()).toBe('Night trains return')
   })
 
-  it('reads through the refs and computeds an app gives', () => {
+  it('reads through the refs and computeds a source gives', () => {
     const story = ref({ author: ref({ name: 'Ada Byron' }) })
     const byline: TreeNode = { id: 'by', type: 'Text', bind: { text: 'story.author.name' } }
     expect(draw(byline, { story }).text()).toBe('Ada Byron')

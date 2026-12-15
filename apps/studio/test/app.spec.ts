@@ -57,7 +57,7 @@ describe('the studio’s page', () => {
 })
 
 describe('the studio’s preview', () => {
-  it('draws the sample widget with @curlytail/core, every node of it, its title read from the sample’s values', async () => {
+  it('draws the sample widget with @curlytail/core, every node of it, its title read by the studio kit’s story source from the sample’s data', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
     await flushPromises()
@@ -76,10 +76,10 @@ describe('the studio’s JSON', () => {
     expect(page.get('.studio-preview').text()).toBe('Edited by hand')
   })
 
-  it('redraws a bound prop as its values are edited', async () => {
+  it('redraws a bound prop as the data its kit’s sources read is edited', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
-    await page.get('.studio-json-values').setValue(JSON.stringify({ story: { title: 'A new title' } }))
+    await page.get('.studio-json-data').setValue(JSON.stringify({ title: 'A new title' }))
     expect(page.get('.studio-preview h3').text()).toBe('A new title')
   })
 
