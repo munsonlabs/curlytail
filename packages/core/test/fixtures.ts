@@ -7,6 +7,7 @@ export const productCard: Definition = {
     type: 'Stack',
     props: { gap: '12px' },
     children: [
+      { id: 'photo', type: 'Image', props: { src: 'https://example.com/kettle.jpg', alt: 'A copper kettle', ratio: '1/1' } },
       { id: 'name', type: 'Text', props: { text: 'Copper kettle', variant: 'title' } },
       {
         id: 'footer',
@@ -14,7 +15,7 @@ export const productCard: Definition = {
         props: { direction: 'row', justify: 'space-between' },
         children: [
           { id: 'price', type: 'Text', props: { text: '£24' } },
-          { id: 'stock', type: 'Text', props: { text: 'In stock', variant: 'caption' } },
+          { id: 'buy', type: 'Button', props: { label: 'Add to basket' } },
         ],
       },
     ],
