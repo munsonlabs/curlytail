@@ -25,6 +25,14 @@ watch(dataRead, (read) => read.value && (data.value = read.value))
 const library = computed(() => [quoteSample, definition.value])
 const picked = computed(() => matchDefinition(data.value, library.value))
 
+const narrowPreview = ref(false)
+const drawnVariant = ref('base')
+const caption = computed(() => {
+  if (!picked.value) return 'No widget’s match holds for this data'
+  const drawnBy = `Drawn by “${picked.value.id}”`
+  return drawnVariant.value === 'base' ? drawnBy : `${drawnBy}, as its “${drawnVariant.value}” variant`
+})
+
 onMounted(async () => {
   status.value = healthSentence(await serverHealth())
 })
@@ -40,8 +48,16 @@ async function publish() {
     <p class="studio-status">{{ status }}</p>
     <div class="studio-workbench">
       <section class="studio-preview" aria-label="Preview">
-        <p class="studio-preview-picked">{{ picked ? `Drawn by “${picked.id}”` : 'No widget’s match holds for this data' }}</p>
-        <Widget :kit="studioKit" :definitions="library" :data="data" />
+        <div class="studio-preview-widths" role="group" aria-label="Preview width">
+          <button type="button" class="studio-preview-width" :aria-pressed="!narrowPreview" @click="narrowPreview = false">Full</button>
+          <button type="button" class="studio-preview-width studio-preview-narrow" :aria-pressed="narrowPreview" @click="narrowPreview = true">
+            Narrow
+          </button>
+        </div>
+        <p class="studio-preview-picked">{{ caption }}</p>
+        <div class="studio-preview-frame" :class="{ 'studio-preview-frame-narrow': narrowPreview }">
+          <Widget :kit="studioKit" :definitions="library" :data="data" @variant="drawnVariant = $event" />
+        </div>
       </section>
       <section class="studio-json" aria-label="JSON">
         <label class="studio-json-label" for="definition-json">Definition</label>
@@ -116,6 +132,30 @@ async function publish() {
   padding: 1rem;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
+}
+
+.studio-preview-widths {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+
+.studio-preview-width {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+}
+
+.studio-preview-width[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.studio-preview-frame {
+  max-width: 100%;
+}
+
+.studio-preview-frame-narrow {
+  width: 260px;
 }
 
 .studio-preview-picked {

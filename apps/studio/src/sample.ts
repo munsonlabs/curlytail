@@ -30,6 +30,13 @@ export const sample: Definition = {
       },
     ],
   },
+  variants: [
+    {
+      id: 'narrow',
+      when: { size: ['narrow'] },
+      overrides: { photo: { hidden: true }, summary: { hidden: true }, more: { props: { text: 'Read it' } } },
+    },
+  ],
 }
 
 export const quoteSample: Definition = {
