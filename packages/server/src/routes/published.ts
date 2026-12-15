@@ -1,6 +1,6 @@
 import type { Storage } from '../types/index'
 
-const PUBLISHED_NAME = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.json$/
+const PUBLISHED_NAME = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.[a-z0-9]+)?\.json$/
 
 // Apps read from other sites than the studio's.
 const OPEN_TO_APPS = { 'Access-Control-Allow-Origin': '*' }
@@ -8,7 +8,8 @@ const OPEN_TO_APPS = { 'Access-Control-Allow-Origin': '*' }
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers })
 
 export function nameProblem(name: string): string | undefined {
-  if (!PUBLISHED_NAME.test(name)) return `"${name}" isn't a published file's name: letters, digits and dashes, ending in .json.`
+  if (!PUBLISHED_NAME.test(name))
+    return `"${name}" isn't a published file's name: letters, digits and dashes, a hash after a dot if it has one, ending in .json.`
 }
 
 export async function readPublished(name: string, storage: Storage): Promise<Response> {
