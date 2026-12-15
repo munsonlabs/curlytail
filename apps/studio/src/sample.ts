@@ -20,7 +20,7 @@ export const sample: Definition = {
         bind: { items: 'story.related' },
         children: [{ id: 'related-story', type: 'Link', bind: { text: 'item.title', href: 'item.href' } }],
       },
-      { id: 'more', type: 'Link', slot: 'footer', props: { text: 'Read it published', href: '/published/sample.json' } },
+      { id: 'more', type: 'Link', slot: 'footer', props: { text: 'Read it published', href: '/published/sample/index.json' } },
       {
         id: 'follow',
         type: 'Button',

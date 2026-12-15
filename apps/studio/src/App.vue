@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
 import type { Definition, Scheme } from '@curlytail/core'
-import { hasErrors, matchDefinition, validateDefinition } from '@curlytail/core/editing'
+import { createPublication, hasErrors, matchDefinition, validateDefinition } from '@curlytail/core/editing'
 import { computed, onMounted, ref, watch } from 'vue'
 import { asJson, readJson } from './json'
 import { studioKit } from './kit'
 import type { Story } from './kit'
 import { problemPlace } from './problemPlace'
 import { quoteSample, sample, sampleStory } from './sample'
-import { healthSentence, publishSample, serverHealth } from './server'
+import { healthSentence, publishLibrary, serverHealth } from './server'
 
 const status = ref('Asking the server…')
 const published = ref('')
@@ -49,7 +49,8 @@ onMounted(async () => {
 })
 
 async function publish() {
-  published.value = await publishSample(definition.value)
+  const now = new Date()
+  published.value = await publishLibrary(createPublication(studioKit, library.value, { publishedAt: now }), now)
 }
 </script>
 
@@ -113,7 +114,7 @@ async function publish() {
         <p v-if="dataRead.problem" class="studio-json-problem">{{ dataRead.problem }}</p>
       </section>
     </div>
-    <button class="studio-publish" type="button" @click="publish">Publish a sample</button>
+    <button class="studio-publish" type="button" @click="publish">Publish the library</button>
     <p class="studio-published" aria-live="polite">{{ published }}</p>
   </main>
 </template>
