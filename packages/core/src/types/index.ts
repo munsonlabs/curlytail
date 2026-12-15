@@ -71,6 +71,7 @@ export interface Variant {
   id: string
   when?: VariantRule
   overrides?: Record<string, NodeOverride>
+  vars?: TokenValues
 }
 
 export interface Problem {
@@ -229,6 +230,10 @@ export interface Theme {
   id: string
   label?: string
   dark?: string
-  scheme?: 'light' | 'dark'
+  scheme?: Scheme
   values: TokenValues
 }
+
+export type Scheme = 'light' | 'dark'
+
+export type SchemePreference = Scheme | 'auto'

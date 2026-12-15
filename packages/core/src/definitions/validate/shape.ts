@@ -8,6 +8,10 @@ const isName = (value: unknown): value is string => typeof value === 'string' &&
 
 const isListOf = (value: unknown, each: (one: unknown) => boolean): boolean => Array.isArray(value) && value.every(each)
 
+const isTokenValues = (value: unknown): boolean => isRecord(value) && Object.values(value).every((one) => typeof one === 'string')
+
+const VARS_PROBLEM = '"vars" is an object of token values, by name: { "accent": "#0f766e" }'
+
 const isAction = (value: unknown): boolean =>
   isName(value) || (isRecord(value) && isName(value.action) && (value.arg === undefined || isName(value.arg)))
 
@@ -50,10 +54,9 @@ function variantShapeProblems(variant: unknown): Problem[] {
   if (variant.when !== undefined && !isRecord(variant.when)) problems.push('"when" is a rule: an "if", a "size", a "minWidth" or a "maxWidth"')
   const overrides = overridesProblem(variant.overrides)
   if (overrides) problems.push(overrides)
+  if (variant.vars !== undefined && !isTokenValues(variant.vars)) problems.push(VARS_PROBLEM)
   return problems.map((message) => ({ variant: variantId, message }))
 }
-
-const isTokenValues = (value: unknown): boolean => isRecord(value) && Object.values(value).every((one) => typeof one === 'string')
 
 export function shapeProblems(definition: unknown): Problem[] {
   if (!isRecord(definition)) return [{ message: 'A widget is an object: { "version", "id", "root" }' }]
@@ -61,8 +64,7 @@ export function shapeProblems(definition: unknown): Problem[] {
   if (!isName(definition.id)) problems.push({ message: 'A widget needs an id' })
   if (definition.root === undefined) problems.push({ message: 'A widget needs a root: the node its tree starts from' })
   else problems.push(...nodeShapeProblems(definition.root))
-  if (definition.vars !== undefined && !isTokenValues(definition.vars))
-    problems.push({ message: '"vars" is an object of token values, by name: { "accent": "#0f766e" }' })
+  if (definition.vars !== undefined && !isTokenValues(definition.vars)) problems.push({ message: VARS_PROBLEM })
   const { variants } = definition
   if (Array.isArray(variants)) problems.push(...variants.flatMap(variantShapeProblems))
   else if (variants !== undefined) problems.push({ message: '"variants" is a list of variants' })
