@@ -7,7 +7,7 @@ export const spec = {
   clickable: true,
   slots: { header: {}, media: {}, footer: {} },
   props: {
-    gap: { type: 'string', default: 'var(--w-gap, 8px)' },
+    gap: { type: 'string', default: 'var(--w-gap)' },
   },
 } satisfies BlockSpec
 </script>
@@ -35,9 +35,10 @@ const slots = defineSlots<{ default?(): unknown; header?(): unknown; media?(): u
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: var(--w-card-border, 1px solid #e5e7eb);
-  border-radius: var(--w-card-radius, 12px);
-  background: var(--w-card-bg, transparent);
+  border: var(--w-card-border);
+  border-radius: var(--w-card-radius);
+  background: var(--w-card-bg);
+  box-shadow: var(--w-card-shadow);
 }
 
 .w-card-media {
@@ -49,7 +50,7 @@ const slots = defineSlots<{ default?(): unknown; header?(): unknown; media?(): u
 .w-card-body,
 .w-card-footer {
   display: flex;
-  padding: var(--w-card-padding, 12px);
+  padding: var(--w-card-padding);
 }
 
 .w-card-header,
@@ -69,6 +70,6 @@ const slots = defineSlots<{ default?(): unknown; header?(): unknown; media?(): u
 }
 
 .w-card-footer {
-  border-top: 1px solid var(--w-border, #e5e7eb);
+  border-top: 1px solid var(--w-border);
 }
 </style>

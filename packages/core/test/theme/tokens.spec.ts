@@ -1,0 +1,53 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vite-plus/test'
+import { tokens } from '@curlytail/core'
+import { tokenVars } from '@curlytail/core/editing'
+
+// Read from disk: Vitest blanks a CSS import, `?raw` included.
+const source = resolve(import.meta.dirname, '../../src')
+const read = (path: string) => readFileSync(resolve(source, path), 'utf8')
+
+const styles = read('theme/styles.css')
+
+const blockStyles = readdirSync(resolve(source, 'blocks'), { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.vue'))
+  .map((file) => /<style>([\s\S]*?)<\/style>/.exec(read(`blocks/${file}`))?.[1] ?? '')
+  .join('\n')
+
+function declaredDefaults(): Record<string, string> {
+  const start = styles.indexOf(':where(.w-root)')
+  const declarations = styles.slice(start, styles.indexOf('}', start))
+  return Object.fromEntries([...declarations.matchAll(/--w-([a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value!.trim()]))
+}
+
+const tokenNames = new Set(tokens.map((token) => token.name))
+const readTokens = (css: string) => [...css.matchAll(/var\(--w-([a-z0-9-]+)\s*[,)]/g)].map(([, name]) => name!)
+
+describe('the tokens', () => {
+  it('are each declared in styles.css with the same default, and nothing else is', () => {
+    expect(declaredDefaults()).toEqual(Object.fromEntries(tokens.map((token) => [token.name, token.default])))
+  })
+
+  it('come in two tiers: a role points at a scale, so a theme can retune a whole scale', () => {
+    expect(tokens.find((token) => token.name === 'gap')?.default).toBe('var(--w-space-2)')
+    expect(tokens.find((token) => token.name === 'card-radius')?.default).toBe('var(--w-radius-md)')
+    for (const token of tokens)
+      expect(
+        readTokens(token.default).filter((name) => !tokenNames.has(name)),
+        token.name,
+      ).toEqual([])
+  })
+
+  it('are all the styles and the blocks’ own CSS read', () => {
+    expect(readTokens(styles + blockStyles).filter((name) => !tokenNames.has(name))).toEqual([])
+  })
+
+  it('are read by the blocks with no fallback of their own, so the look is only ever the theme’s', () => {
+    expect(blockStyles).not.toMatch(/var\(--w-[a-z0-9-]+\s*,/)
+  })
+
+  it('are named as CSS names them, --w- before each, a name with its dashes already left as it is', () => {
+    expect(tokenVars({ accent: 'red', '--brand': 'blue' })).toEqual({ '--w-accent': 'red', '--brand': 'blue' })
+  })
+})

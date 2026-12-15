@@ -2,6 +2,8 @@ import { builtinBlocks } from '../blocks/builtin'
 import { RESERVED_SOURCES } from '../definitions/scope'
 import type { Block, Kit, KitAdditions, KitOptions, SetupSource, SourceSpec } from '../types'
 import { checkedSource } from './checkedSource'
+import { checkedThemes } from './checkedThemes'
+import { checkedTokens } from './checkedTokens'
 
 // No prototype, so `sources[id]` finds only what's here, never `toString` and friends.
 const lookupOf = <T>(entries: Record<string, T>): Record<string, T> => Object.assign(Object.create(null), entries)
@@ -30,10 +32,12 @@ function blocksFrom(given: Block[] = [], kept: Record<string, Block> = builtinBl
   return blocks
 }
 
-export const createKit = ({ id, sources, blocks, guard, track }: KitOptions = {}): Kit => ({
+export const createKit = ({ id, sources, blocks, themes, tokens, guard, track }: KitOptions = {}): Kit => ({
   id,
   sources: sourcesFrom(sources),
   blocks: blocksFrom(blocks),
+  themes: checkedThemes(themes),
+  tokens: checkedTokens(tokens),
   guard,
   track,
 })

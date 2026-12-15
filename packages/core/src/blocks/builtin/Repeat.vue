@@ -9,7 +9,7 @@ export const spec = {
     items: { type: 'string', default: '', accepts: ['list'] },
     limit: { type: 'number', default: 0 },
     direction: { type: 'enum', options: ['column', 'row'], default: 'column' },
-    gap: { type: 'string', default: 'var(--w-gap, 8px)' },
+    gap: { type: 'string', default: 'var(--w-gap)' },
   },
 } satisfies BlockSpec
 </script>

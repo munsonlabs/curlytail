@@ -8,7 +8,8 @@ The pieces widgets are built from. `builtin/` holds the built-ins, one SFC each.
 - Props have no Vue `type`: Boolean casting would turn a missing prop into `false` before its default applies.
 - A block draws its own class (`w-stack`); what the node passes (`data-node-id`, later its style and click) falls
   through to its root element.
-- Its CSS reads design tokens (`var(--w-gap, 8px)`), each with the value it has until a theme sets it.
+- Its CSS reads design tokens only (`var(--w-card-padding)`), never a value of its own and never a fallback: each
+  token's default is in `theme/styles.css`, and a theme sets the rest.
 
 ## Adding a built-in
 

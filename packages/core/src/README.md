@@ -10,3 +10,4 @@ a widget, with its own README.
 | `kit/`         | What an app plugs in: a kit of sources, blocks, a guard and a track, and `provideKit`                                            |
 | `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids, and what's wrong with it       |
 | `blocks/`      | The blocks widgets are built from                                                                                                |
+| `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                             |

@@ -37,32 +37,32 @@ const label = computed(() => toText((active.value && props.activeLabel) || props
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--w-button-padding, 6px 14px);
-  border: 1px solid var(--w-accent, #2e9460);
-  border-radius: var(--w-button-radius, 999px);
+  padding: var(--w-button-padding);
+  border: 1px solid var(--w-accent);
+  border-radius: var(--w-button-radius);
   font: inherit;
   cursor: pointer;
 }
 
 .w-button.is-solid {
-  background: var(--w-accent, #2e9460);
-  color: var(--w-accent-contrast, #fff);
+  background: var(--w-accent);
+  color: var(--w-accent-contrast);
 }
 
 .w-button.is-outline {
   background: transparent;
-  color: var(--w-accent, #2e9460);
+  color: var(--w-accent);
 }
 
 .w-button.is-ghost {
   background: transparent;
   border-color: transparent;
-  color: var(--w-accent, #2e9460);
+  color: var(--w-accent);
 }
 
 .w-button.is-outline.is-active,
 .w-button.is-ghost.is-active {
-  background: var(--w-accent, #2e9460);
-  color: var(--w-accent-contrast, #fff);
+  background: var(--w-accent);
+  color: var(--w-accent-contrast);
 }
 </style>

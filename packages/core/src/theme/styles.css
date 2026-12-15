@@ -1,0 +1,94 @@
+/* Every token's default (tokens.ts), at zero specificity: a theme and a widget's vars, set inline on its root, win without a fight. */
+:where(.w-root) {
+  /* Colour */
+  --w-bg: transparent;
+  --w-surface: #f4f4f5;
+  --w-text: #18181b;
+  --w-muted: #71717a;
+  --w-accent: #c2410c;
+  --w-accent-contrast: #ffffff;
+  --w-border: #e4e4e7;
+  --w-alert: #dc2626;
+  --w-success: #16a34a;
+
+  /* Type */
+  --w-font: system-ui, sans-serif;
+  --w-font-heading: inherit;
+  --w-text-xs: 0.72rem;
+  --w-text-sm: 0.82rem;
+  --w-text-md: 0.95rem;
+  --w-text-lg: 1.05rem;
+  --w-text-xl: 1.35rem;
+  --w-text-2xl: 1.75rem;
+  --w-weight-medium: 600;
+  --w-weight-bold: 700;
+
+  /* Space */
+  --w-space-0: 0px;
+  --w-space-1: 4px;
+  --w-space-2: 8px;
+  --w-space-3: 12px;
+  --w-space-4: 16px;
+  --w-space-5: 20px;
+  --w-space-6: 24px;
+  --w-space-7: 32px;
+  --w-space-8: 48px;
+
+  /* Shape */
+  --w-radius-none: 0px;
+  --w-radius-sm: 6px;
+  --w-radius-md: 12px;
+  --w-radius-lg: 18px;
+  --w-radius-full: 999px;
+  --w-shadow-none: none;
+  --w-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
+  --w-shadow-md: 0 4px 12px rgb(0 0 0 / 0.1), 0 2px 4px rgb(0 0 0 / 0.06);
+
+  /* Roles: what blocks read, pointing at the scales */
+  --w-gap: var(--w-space-2);
+  --w-padding: var(--w-space-0);
+  --w-radius: var(--w-radius-none);
+  --w-shadow: var(--w-shadow-none);
+  --w-title-size: var(--w-text-xl);
+  --w-title-weight: var(--w-weight-bold);
+  --w-title-font: var(--w-font-heading);
+  --w-title-line-height: 1.2;
+  --w-subtitle-size: var(--w-text-lg);
+  --w-subtitle-weight: var(--w-weight-medium);
+  --w-body-size: var(--w-text-md);
+  --w-body-line-height: 1.45;
+  --w-caption-size: var(--w-text-sm);
+  --w-link: var(--w-accent);
+  --w-image-radius: var(--w-radius);
+  --w-image-bg: var(--w-surface);
+  --w-button-radius: var(--w-radius-full);
+  --w-button-padding: var(--w-space-1) var(--w-space-3);
+  --w-card-bg: var(--w-surface);
+  --w-card-padding: var(--w-space-3);
+  --w-card-radius: var(--w-radius-md);
+  --w-card-shadow: var(--w-shadow-sm);
+  --w-card-border: none;
+  --w-box-bg: var(--w-surface);
+  --w-box-padding: var(--w-space-3);
+  --w-box-radius: var(--w-radius-md);
+  --w-box-shadow: var(--w-shadow-none);
+  --w-box-border: none;
+}
+
+.w-root {
+  padding: var(--w-padding);
+  border-radius: var(--w-radius);
+  background: var(--w-bg);
+  box-shadow: var(--w-shadow);
+  color: var(--w-text);
+  font-family: var(--w-font);
+  font-size: var(--w-body-size);
+  line-height: var(--w-body-line-height);
+}
+
+/* A node's width and height take in its padding and border, so a size a widget gives is the size it draws. */
+.w-root *,
+.w-root *::before,
+.w-root *::after {
+  box-sizing: border-box;
+}

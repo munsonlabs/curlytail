@@ -26,7 +26,7 @@ const props = defineProps(blockProps(spec))
 
 <style>
 .w-link {
-  color: var(--w-link, #2e9460);
+  color: var(--w-link);
   text-decoration: none;
 }
 
