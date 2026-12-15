@@ -10,7 +10,7 @@ permissions:
   contents: write
   pull-requests: write
 
-# Two runs racing on main could both try to publish.
+# Two runs racing on main could both try to publish, or to deploy.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -61,3 +61,21 @@ jobs:
     needs: verify
     if: vars.PUBLISH_PACKAGES != 'true'
     uses: ./.github/workflows/packages-preview.yml
+
+  # The studio follows main, once CI has passed. Off until the repository variable DEPLOY_STUDIO is `true`; it can
+  # always be deployed by hand (Deploy studio, Run workflow).
+  studio:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_STUDIO == 'true'
+    uses: ./.github/workflows/deploy-studio.yml
+    secrets: inherit
+
+  # The static sites (buildtools/deploy/sites.ts), live, once CI has passed. Off until the repository variable
+  # DEPLOY_SITES is `true`.
+  sites:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_SITES == 'true'
+    uses: ./.github/workflows/deploy-sites.yml
+    with:
+      branch: main
+    secrets: inherit

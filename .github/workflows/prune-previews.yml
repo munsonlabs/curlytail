@@ -1,0 +1,69 @@
+name: Prune previews
+
+on:
+  # GitHub only runs `delete` workflows from the default branch, so this takes effect once it is on main.
+  delete:
+  # Prunes a branch by hand: to test, or for a branch deleted while previews were off.
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch whose previews to take down, exactly as named (feat/dark-mode)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Deletes the branch's previews of the studio on Pages; what they published stays in the bucket. Never
+  # the live studio: the CLI refuses it.
+  studio:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.DEPLOY_PREVIEWS == 'true' && github.event.ref_type == 'branch' &&
+      !startsWith(github.event.ref, 'idea/') && !startsWith(github.event.ref, 'changeset-release/') &&
+      !startsWith(github.event.ref, 'dependabot/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-studio-${{ inputs.branch || github.event.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Node alone, no install: the Cloudflare provider needs only fetch, and the repo's Node runs .ts as it is.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: node buildtools/deploy/cli.ts prune studio --branch "$BRANCH"
+        env:
+          BRANCH: ${{ inputs.branch || github.event.ref }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # Deletes the branch's previews of every static site on Pages. Only previews are listed, never a live site.
+  sites:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.DEPLOY_SITES == 'true' && github.event.ref_type == 'branch' &&
+      !startsWith(github.event.ref, 'idea/') && !startsWith(github.event.ref, 'changeset-release/') &&
+      !startsWith(github.event.ref, 'dependabot/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The branch's sites deploy's group, so a prune waits for one still running rather than leave what it deploys.
+    concurrency:
+      group: deploy-sites-${{ inputs.branch || github.event.ref }}
+      cancel-in-progress: false
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Node alone, no install: the Cloudflare provider needs only fetch, and the repo's Node runs .ts as it is.
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Delete the branch's sites
+        run: node buildtools/deploy/cli.ts prune sites --branch "$BRANCH"
+        env:
+          BRANCH: ${{ inputs.branch || github.event.ref }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

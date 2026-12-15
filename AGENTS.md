@@ -17,7 +17,7 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 | `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader                            |
 | `apps/`                 | What's deployed                                                                                      |
 | `examples/`             | Apps to read and test against                                                                        |
-| `buildtools/`           | The repo's own scripts: its checks and publishing, a folder each, each with a README                 |
+| `buildtools/`           | The repo's own scripts: its checks, publishing and deploying, a folder each, each with a README      |
 | `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes                    |
 
 Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's

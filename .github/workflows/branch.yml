@@ -21,3 +21,23 @@ jobs:
   packages-preview:
     needs: verify
     uses: ./.github/workflows/packages-preview.yml
+
+  # The branch's own studio, beside the live one, once CI passes: on when the repository variable DEPLOY_PREVIEWS is
+  # `true`. Prune previews takes it down when the branch is deleted.
+  studio-preview:
+    needs: verify
+    if: vars.DEPLOY_PREVIEWS == 'true'
+    uses: ./.github/workflows/deploy-studio.yml
+    with:
+      branch: ${{ github.ref_name }}
+    secrets: inherit
+
+  # The static sites (buildtools/deploy/sites.ts) for this branch, each at its own address on Pages, once CI passes:
+  # on when the repository variable DEPLOY_SITES is `true`. Prune previews deletes them when the branch is deleted.
+  sites-preview:
+    needs: verify
+    if: vars.DEPLOY_SITES == 'true'
+    uses: ./.github/workflows/deploy-sites.yml
+    with:
+      branch: ${{ github.ref_name }}
+    secrets: inherit
