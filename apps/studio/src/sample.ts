@@ -18,7 +18,13 @@ export const sample: Definition = {
         props: { direction: 'row', justify: 'space-between', align: 'center' },
         children: [
           { id: 'more', type: 'Link', props: { text: 'Read it published', href: '/published/sample.json' } },
-          { id: 'follow', type: 'Button', props: { label: 'Follow', variant: 'outline' } },
+          {
+            id: 'follow',
+            type: 'Button',
+            props: { label: 'Follow', activeLabel: 'Following', variant: 'outline' },
+            bind: { active: 'topic.followed' },
+            on: { click: 'topic.toggleFollow' },
+          },
         ],
       },
     ],
