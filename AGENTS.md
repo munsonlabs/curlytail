@@ -10,15 +10,15 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder                  | What it is                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `packages/`             | The foundation (`core`, `sdk`, `editor`) and the hosts (`server`, `studio`)          |
-| `packages/modules/`     | Each feature a studio can leave out, a package each                                  |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader            |
-| `apps/`                 | What's deployed                                                                      |
-| `examples/`             | Apps to read and test against                                                        |
-| `buildtools/`           | The repo's own scripts: its checks and publishing, a folder each, each with a README |
-| `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes    |
+| Folder                  | What it is                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit |
+| `packages/modules/`     | Each feature a studio can leave out, a package each                                                  |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader                            |
+| `apps/`                 | What's deployed                                                                                      |
+| `examples/`             | Apps to read and test against                                                                        |
+| `buildtools/`           | The repo's own scripts: its checks and publishing, a folder each, each with a README                 |
+| `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes                    |
 
 Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
 README starts with its purpose in a line and has a table of its entries.
@@ -30,6 +30,8 @@ Imports only point down:
 - **Foundation** (`core`, `sdk`, `editor`) imports no host and no module.
 - **A host** (`server`, `studio`) runs the modules it's given and names none.
 - **A module** imports the foundation, never another module; it reaches another through a service.
+- **Pegboard** (`packages/pegboard`), the UI kit, imports nothing of Curlytail; only what draws (the editor, the studio,
+  a module) imports it.
 - **Third-party** (`packages/third-party/`) knows nothing of Curlytail.
 
 ## Running and checking

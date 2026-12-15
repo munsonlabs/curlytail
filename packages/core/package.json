@@ -1,11 +1,14 @@
 {
   "name": "@curlytail/core",
   "version": "0.0.0",
-  "private": true,
   "description": "Widgets as data: JSON trees of blocks bound to your composables, drawn by <Widget>.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/core"
+  },
   "files": [
-    "src",
     "dist"
   ],
   "type": "module",
@@ -21,6 +24,9 @@
       "import": "./dist/editing.mjs",
       "types": "./dist/editing.d.mts"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "dev": "vp pack --watch",

@@ -28,7 +28,9 @@ Each push to `main` runs Release (`.github/workflows/release.yml`): CI, then, on
 `PUBLISH_PACKAGES` is `true`, the changesets waiting here open (or refresh) a **Version Packages** pull request. It runs `npm run version-packages`, which turns them into version bumps
 and each package's `CHANGELOG.md`, deletes them, and updates the lockfile. Merging that pull request publishes, to npm,
 every public package whose version moved, from the build CI made. A `private` package is versioned and gets its
-changelog, but is never published; every package is private for now.
+changelog, but is never published. `@curlytail/core` and `@curlytail/sdk` are public, what an app installs, and
+`@curlytail/pegboard`, the UI kit; the rest are private. Their first changeset waits here, so their first release is a Version Packages pull request, never a
+`0.0.0` published as it is.
 
 Before a package is published:
 
