@@ -3,12 +3,13 @@
 Each file at the top is an entry (`index.ts` for an app, `editing.ts` for an editor); each folder is one part of drawing
 a widget, with its own README.
 
-| Folder         | What it holds                                                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `types/`       | A definition, its nodes, a block, a kit, its sources and hooks: the shapes every part shares                                        |
-| `render/`      | `<Widget>` and `<WidgetNode>`: a definition drawn as its tree, node by node, a Repeat's children once per item, and its taps run    |
-| `kit/`         | What an app plugs in: a kit of sources, blocks, a guard and a track, and `provideKit`                                               |
-| `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids, and what's wrong with it          |
-| `blocks/`      | The blocks widgets are built from                                                                                                   |
-| `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                                |
-| `library/`     | Publishing and loading: a library of widgets, an index and a hashed file per widget, and the loader that fetches only what's needed |
+| Folder         | What it holds                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `types/`       | A definition, its nodes, a block, a kit, its sources and hooks: the shapes every part shares                                           |
+| `render/`      | `<Widget>` and `<WidgetNode>`: a definition drawn as its tree, node by node, a Repeat's children once per item, and its taps run       |
+| `kit/`         | What an app plugs in: a kit of sources, blocks, a guard and a track, and `provideKit`                                                  |
+| `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids, reading it, and what's wrong with it |
+| `formats/`     | A widget's versions: the steps that bring an older one up, and the versions read and written                                           |
+| `blocks/`      | The blocks widgets are built from                                                                                                      |
+| `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                                   |
+| `library/`     | Publishing and loading: a library of widgets, an index and a hashed file per widget, and the loader that fetches only what's needed    |

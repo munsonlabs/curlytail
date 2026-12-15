@@ -13,5 +13,5 @@ widget, each loaded only when some data needs it. Nothing here draws.
 
 A file's name changes whenever what's in it does, so a file at a given name never changes: a browser or a CDN can keep
 it for good, and publishing again costs readers only the index and the widgets that changed. A library is published long
-after the app that reads it was built, so a widget this app's kit can't draw is skipped, with why, and the rest still
-draw.
+after the app that reads it was built, so each widget is brought up as it's read (`readDefinition`), never rewritten,
+and one this app's kit can't draw, or from a newer Curlytail, is skipped, with why, and the rest still draw.

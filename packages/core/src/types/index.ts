@@ -75,6 +75,37 @@ export interface Variant {
   vars?: TokenValues
 }
 
+export interface StepChange {
+  upgrade: (value: any) => any
+  describe: string
+}
+
+export interface Step {
+  from: number
+  to: number
+  changes: StepChange[]
+}
+
+export interface Upgraded<Value> {
+  value: Value
+  changes: string[]
+  problem?: string
+}
+
+export interface ReadOptions {
+  to?: number
+}
+
+export interface ReadDefinition {
+  definition: Definition
+  changes: string[]
+  problem?: string
+}
+
+export interface Formats {
+  definition: { read: number; write: number }
+}
+
 export interface Problem {
   message: string
   severity?: 'warning'
@@ -93,6 +124,7 @@ export interface PropSpec {
   default: unknown
   options?: readonly string[]
   accepts?: readonly FieldType[]
+  renamedFrom?: string
 }
 
 export interface BlockSpec {
