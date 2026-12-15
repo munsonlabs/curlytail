@@ -18,6 +18,7 @@ export type {
   Kit,
   KitAdditions,
   KitOptions,
+  Problem,
   PropSpec,
   SetupSource,
   SourceSetup,
