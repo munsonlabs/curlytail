@@ -1,4 +1,4 @@
-import type { Component, Ref } from 'vue'
+import type { Component, ComputedRef, Ref, ShallowRef } from 'vue'
 
 export interface TreeNode {
   id: string
@@ -282,4 +282,29 @@ export interface LibraryIndex {
 export interface Publication {
   index: LibraryIndex
   files: Record<string, string>
+}
+
+export interface FetchedFile {
+  ok: boolean
+  status: number
+  json(): Promise<unknown>
+}
+
+export type FetchFile = (url: URL, init?: RequestInit) => Promise<FetchedFile>
+
+export interface LibraryLoaderOptions {
+  fetch?: FetchFile
+}
+
+export interface LibraryLoader {
+  index: Readonly<ShallowRef<LibraryIndex | undefined>>
+  error: Readonly<ShallowRef<Error | undefined>>
+  skipped: Readonly<ShallowRef<readonly SkippedWidget[]>>
+  definitions: ComputedRef<Definition[]>
+  vars: ComputedRef<TokenValues>
+  kit: ComputedRef<Kit>
+  ready: Promise<LibraryIndex>
+  pick(data: unknown): string | undefined
+  load(id: string): Promise<Definition | undefined>
+  loadFor(data: unknown): Promise<Definition | undefined>
 }

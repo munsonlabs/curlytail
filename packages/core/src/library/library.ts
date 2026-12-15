@@ -62,7 +62,7 @@ function libraryFrom(input: unknown): Json & { widgets: unknown[] } {
   return library as Json & { widgets: unknown[] }
 }
 
-const errorsOnly = (problems: readonly Problem[]): Problem[] => problems.filter((problem) => problem.severity !== 'warning')
+export const errorsOnly = (problems: readonly Problem[]): Problem[] => problems.filter((problem) => problem.severity !== 'warning')
 
 function skippedWidget(entry: unknown, place: number, issues: Problem[]): SkippedWidget {
   const { id, name } = isRecord(entry) ? entry : {}
