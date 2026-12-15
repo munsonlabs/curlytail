@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*",
     "@curlytail/server": "*",
     "vue": "3.5.42"
   },

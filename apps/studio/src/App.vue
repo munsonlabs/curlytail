@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
-import type { Definition, Scheme } from '@curlytail/core'
-import { createPublication, hasErrors, matchDefinition, validateDefinition } from '@curlytail/core/editing'
-import { computed, onMounted, ref, watch } from 'vue'
+import type { Scheme } from '@curlytail/core'
+import { createPublication, hasErrors, matchDefinition } from '@curlytail/core/editing'
+import { createStudio, JsonPanel, PropsPanel, provideStudio, StudioCanvas } from '@curlytail/editor'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { drawableWidgets } from './drawable'
 import { asJson, readJson } from './json'
 import { studioKit } from './kit'
 import type { Story } from './kit'
@@ -13,26 +15,21 @@ import { healthSentence, publishLibrary, serverHealth } from './server'
 const status = ref('Asking the server…')
 const published = ref('')
 
-const definitionText = ref(asJson(sample))
+const studio = createStudio({ kit: studioKit, widgets: [quoteSample, sample], selectedId: sample.id })
+provideStudio(studio)
+
+// Only a widget without errors reaches the preview: a warning still draws as written.
+const library = shallowRef(drawableWidgets(studioKit, studio.widgets, []))
+watch(
+  () => studio.widgets,
+  (widgets) => (library.value = drawableWidgets(studioKit, widgets, library.value)),
+)
+
 const dataText = ref(asJson(sampleStory))
-const definitionRead = computed(() => readJson<unknown>(definitionText.value))
 const dataRead = computed(() => readJson<Story>(dataText.value))
-
-const definitionChecked = computed(() => {
-  const read = definitionRead.value
-  return read.problem === undefined ? { given: read.value, problems: validateDefinition(studioKit, read.value) } : undefined
-})
-const definitionProblems = computed(() => definitionChecked.value?.problems ?? [])
-
-const definition = ref(sample)
 const data = ref(sampleStory)
-// Only a definition without errors reaches the preview: a warning still draws as written.
-watch(definitionChecked, (checked) => {
-  if (checked && !hasErrors(checked.problems)) definition.value = checked.given as Definition
-})
 watch(dataRead, (read) => read.value && (data.value = read.value))
 
-const library = computed(() => [quoteSample, definition.value])
 const picked = computed(() => matchDefinition(data.value, library.value))
 
 const narrowPreview = ref(false)
@@ -43,6 +40,8 @@ const caption = computed(() => {
   const drawnBy = `Drawn by “${picked.value.id}”`
   return drawnVariant.value === 'base' ? drawnBy : `${drawnBy}, as its “${drawnVariant.value}” variant`
 })
+
+const openWidget = (event: Event) => studio.select((event.target as HTMLSelectElement).value)
 
 onMounted(async () => {
   status.value = healthSentence(await serverHealth())
@@ -85,18 +84,25 @@ async function publish() {
           </button>
         </div>
         <p class="studio-preview-picked">{{ caption }}</p>
-        <div class="studio-preview-frame" :class="{ 'studio-preview-frame-narrow': narrowPreview }">
-          <Widget :kit="studioKit" :definitions="library" :data="data" :scheme="previewScheme" @variant="drawnVariant = $event" />
-        </div>
+        <StudioCanvas>
+          <div class="studio-preview-frame" :class="{ 'studio-preview-frame-narrow': narrowPreview }">
+            <Widget :kit="studioKit" :definitions="library" :data="data" :scheme="previewScheme" @variant="drawnVariant = $event" />
+          </div>
+        </StudioCanvas>
       </section>
-      <section class="studio-json" aria-label="JSON">
-        <label class="studio-json-label" for="definition-json">Definition</label>
-        <textarea id="definition-json" v-model="definitionText" class="studio-json-text studio-json-definition" spellcheck="false" />
-        <p v-if="definitionRead.problem" class="studio-json-problem">{{ definitionRead.problem }}</p>
-        <section v-else class="studio-problems" aria-label="Problems">
-          <ul v-if="definitionProblems.length" class="studio-problems-list">
+      <section class="studio-editing" aria-label="Editing">
+        <div class="studio-editing-bar">
+          <select class="studio-widgets" aria-label="Widget" :value="studio.selectedId" @change="openWidget">
+            <option v-for="widget in studio.widgets" :key="widget.id" :value="widget.id">{{ widget.name ?? widget.id }}</option>
+          </select>
+          <button type="button" class="studio-undo" :disabled="!studio.canUndo" @click="studio.undo">Undo</button>
+          <button type="button" class="studio-redo" :disabled="!studio.canRedo" @click="studio.redo">Redo</button>
+        </div>
+        <PropsPanel />
+        <section class="studio-problems" aria-label="Problems">
+          <ul v-if="studio.issues.length" class="studio-problems-list">
             <li
-              v-for="(problem, at) in definitionProblems"
+              v-for="(problem, at) in studio.issues"
               :key="at"
               class="studio-problem"
               :class="problem.severity === 'warning' ? 'studio-problem-warning' : 'studio-problem-error'"
@@ -105,8 +111,9 @@ async function publish() {
             </li>
           </ul>
           <p v-else class="studio-problems-none">No problems: it draws as written.</p>
-          <p v-if="hasErrors(definitionProblems)" class="studio-problems-kept">The preview keeps the last definition without errors.</p>
+          <p v-if="hasErrors(studio.issues)" class="studio-problems-kept">The preview keeps the last version without errors.</p>
         </section>
+        <JsonPanel />
         <label class="studio-json-label" for="data-json"
           >Data: the story the kit's sources read, a link drawn for each of its related; a "quote" draws the quote widget</label
         >
@@ -137,10 +144,26 @@ async function publish() {
   align-items: start;
 }
 
-.studio-json {
+.studio-editing {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.75rem;
   margin: 1.5rem 0;
+}
+
+.studio-editing-bar {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.studio-widgets {
+  margin-right: auto;
+}
+
+.studio-undo,
+.studio-redo,
+.studio-widgets {
+  font: inherit;
+  font-size: 0.8rem;
 }
 
 .studio-json-label {
@@ -157,10 +180,6 @@ async function publish() {
   background: transparent;
   color: inherit;
   resize: vertical;
-}
-
-.studio-json-definition {
-  min-height: 22rem;
 }
 
 .studio-json-data {

@@ -5,9 +5,9 @@ it, and undo.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                              |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `<CurlytailStudio>`, a kit's widgets to edit, drawn with its `samples`, each edit handed back as `update:widgets`; `createStudio`, the state its parts share, where the open widget changes only through `apply`, so undo, redo and the JSON follow; and the types of a studio, its options and an edit |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `<CurlytailStudio>`, a kit's widgets to edit, drawn with its `samples`, each edit handed back as `update:widgets`; `createStudio`, the state its parts share, where the open widget changes only through `apply`, so undo, redo and the JSON follow; `provideStudio`, `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`, for an app laying out a page of its own around one state; and the types of a studio, its options and an edit |
 
 Every part reads the one state and changes the widget only through `apply`: a click on the canvas picks the node of its
 `data-node-id` and runs no action, the props panel sets the picked block's props, and the JSON panel applies each
