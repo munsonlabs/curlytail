@@ -1,4 +1,4 @@
-export { findNode } from './definitions/tree'
+export { clone, findNode, parentOf, pathTo } from './definitions/tree'
 export { parseAction, parsePath, readPath } from './definitions/paths'
 export { CONDITION_OPS, matchDefinition } from './definitions/match'
 export { hasErrors, validateDefinition } from './definitions/validate'
