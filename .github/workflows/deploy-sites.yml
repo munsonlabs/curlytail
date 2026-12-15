@@ -1,0 +1,49 @@
+name: Deploy sites
+
+on:
+  # Release deploys the live sites after CI passes on main, Branch each branch's previews; both once DEPLOY_SITES is
+  # `true`. Dispatch deploys a branch by hand, every site or the one named.
+  workflow_call:
+    inputs:
+      branch:
+        description: The branch to deploy; main is the live sites
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to deploy; main is the live sites
+        type: string
+        default: main
+      site:
+        description: One site from buildtools/deploy/sites.ts (pegboard); empty for every site
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  # What `vp run deploy sites` does from a shell: builds each static site and deploys it to Cloudflare Pages, open to
+  # anyone, then checks it answers.
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # An environment, so a deploy can be made to wait for someone's approval (Settings, Environments, sites).
+    environment: sites
+    concurrency:
+      group: deploy-sites-${{ inputs.branch }}
+      cancel-in-progress: true
+    steps:
+      - if: inputs.branch == 'main' && github.ref != 'refs/heads/main'
+        run: echo "::error::The live sites deploy only from main; name this branch to deploy its previews" && exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          task-cache: 'false'
+      - run: vp run deploy sites $SITE --branch "$SITE_BRANCH"
+        env:
+          SITE: ${{ inputs.site }}
+          SITE_BRANCH: ${{ inputs.branch }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
