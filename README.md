@@ -57,9 +57,17 @@ through the `curlytail-source` entries in their `exports` (`packages/vite.source
 `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit.
 
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request, a newer push cancelling the run
-before it: `npm run check` (format, lint, types), `npm test` (every package's tests, the browser specs in Chromium and
-WebKit), and `npm run build` with pegboard's size against its budget. Pegboard's screenshots aren't among them: their
-baselines are drawn on one machine, and are checked there, by `npm run test:shots`.
+before it, and `npx vp run verify` runs the same steps locally, each cached on what it reads:
+
+- `vp check`: format, lint and types.
+- Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
+- `npm run build`, with core's and pegboard's sizes against their budgets.
+- `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
+  `docs/modules.md`), every package's type check, and `node buildtools/checks/audit.ts` (no high or critical advisory but those
+  written down in it).
+
+Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and are checked there, by
+`npm run test:shots`.
 
 ## Releasing
 

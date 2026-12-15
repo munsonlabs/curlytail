@@ -32,6 +32,22 @@ Imports only point down:
 - **A module** imports the foundation, never another module; it reaches another through a service.
 - **Third-party** (`packages/third-party/`) knows nothing of Curlytail.
 
+## Running and checking
+
+```bash
+npm install && npx vp config --no-agent  # the workspaces, and the hook that runs vp check --fix on what's staged (and leaves this file alone)
+npx vp exec playwright install chromium webkit  # the browsers test/browser/ runs in
+npx vp test                   # in a package: test/**/*.spec.ts in happy-dom, test/browser/ in Chromium and WebKit
+npx vp check                  # format, lint and types, the whole repo
+npx vp run -r typecheck       # every package's types, each by its own tsconfig
+npm run test:buildtools       # the build tools' tests, from the root, as they read the repo's files from there
+npm run typecheck:buildtools  # the build tools' types
+npm run checks                # the studio package's entries, that packages name no app, how they link up, READMEs' lengths and docs links
+npx vp run verify             # everything CI runs, each step cached on what it reads
+```
+
+A package's tests read every other package from source (`packages/vite.source.ts`), so nothing is built first.
+
 ## Rules
 
 - **Secrets.** Never ask for one in chat, never type one, never write one to a file.

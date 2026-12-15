@@ -1,0 +1,11 @@
+# Keeps the commits the workflows and the Setup action pin each action to current, the version beside each: a pull
+# request a week when one's out. A release is proposed only once it's a week old, so one found bad is caught before
+# it's here, as .npmrc's min-release-age does for a package.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/*]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
