@@ -6,7 +6,14 @@ const isRecord = (value: unknown): value is Json => typeof value === 'object' &&
 
 const isName = (value: unknown): value is string => typeof value === 'string' && value !== ''
 
+// A widget's published file is named for its id (`widgets/<id>.<hash>.json`), so it's what a file's name can hold.
+const WIDGET_ID = /^[a-z0-9][a-z0-9-]*$/
+
 const isListOf = (value: unknown, each: (one: unknown) => boolean): boolean => Array.isArray(value) && value.every(each)
+
+const isTokenValues = (value: unknown): boolean => isRecord(value) && Object.values(value).every((one) => typeof one === 'string')
+
+const VARS_PROBLEM = '"vars" is an object of token values, by name: { "accent": "#0f766e" }'
 
 const isAction = (value: unknown): boolean =>
   isName(value) || (isRecord(value) && isName(value.action) && (value.arg === undefined || isName(value.arg)))
@@ -50,19 +57,21 @@ function variantShapeProblems(variant: unknown): Problem[] {
   if (variant.when !== undefined && !isRecord(variant.when)) problems.push('"when" is a rule: an "if", a "size", a "minWidth" or a "maxWidth"')
   const overrides = overridesProblem(variant.overrides)
   if (overrides) problems.push(overrides)
+  if (variant.vars !== undefined && !isTokenValues(variant.vars)) problems.push(VARS_PROBLEM)
   return problems.map((message) => ({ variant: variantId, message }))
 }
-
-const isTokenValues = (value: unknown): boolean => isRecord(value) && Object.values(value).every((one) => typeof one === 'string')
 
 export function shapeProblems(definition: unknown): Problem[] {
   if (!isRecord(definition)) return [{ message: 'A widget is an object: { "version", "id", "root" }' }]
   const problems: Problem[] = []
   if (!isName(definition.id)) problems.push({ message: 'A widget needs an id' })
+  else if (!WIDGET_ID.test(definition.id))
+    problems.push({ message: "A widget's id is lowercase letters, digits and dashes, as its file is named for it" })
   if (definition.root === undefined) problems.push({ message: 'A widget needs a root: the node its tree starts from' })
   else problems.push(...nodeShapeProblems(definition.root))
-  if (definition.vars !== undefined && !isTokenValues(definition.vars))
-    problems.push({ message: '"vars" is an object of token values, by name: { "accent": "#0f766e" }' })
+  if (definition.vars !== undefined && !isTokenValues(definition.vars)) problems.push({ message: VARS_PROBLEM })
+  if (definition.fixedColors !== undefined && typeof definition.fixedColors !== 'boolean')
+    problems.push({ message: '"fixedColors" is true or false: whether its colours look the same light or dark' })
   const { variants } = definition
   if (Array.isArray(variants)) problems.push(...variants.flatMap(variantShapeProblems))
   else if (variants !== undefined) problems.push({ message: '"variants" is a list of variants' })

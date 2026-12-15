@@ -52,5 +52,7 @@ export function applyVariant(definition: Definition, id: string): Definition {
   }
 
   const { variants: _variants, ...rest } = definition
-  return { ...rest, root: visit(definition.root)! }
+  const drawn: Definition = { ...rest, root: visit(definition.root)! }
+  if (variant.vars) drawn.vars = { ...definition.vars, ...variant.vars }
+  return drawn
 }
