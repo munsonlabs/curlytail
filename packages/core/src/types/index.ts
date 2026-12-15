@@ -84,13 +84,25 @@ export interface PropSpec {
   type: 'string' | 'number' | 'boolean' | 'enum'
   default: unknown
   options?: readonly string[]
+  accepts?: readonly FieldType[]
 }
 
 export interface BlockSpec {
   type: string
   container: boolean
   clickable?: boolean
+  repeats?: boolean
   props: Record<string, PropSpec>
+}
+
+export type Locals = Readonly<Record<string, unknown>>
+
+export interface RepeatPosition {
+  index: number
+  number: number
+  first: boolean
+  last: boolean
+  count: number
 }
 
 export interface Block extends BlockSpec {

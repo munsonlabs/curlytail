@@ -18,7 +18,9 @@ one's tests are all among its own, with that earlier one. `matchProblems.ts`: `v
 `match` as problems, each a sentence, never thrown: a list alone, an empty or doubled `any` or `all`, a test with no
 path, an op it doesn't know, a value missing or not a list where the op needs one. `scope.ts`: the
 one rule for a name a path reads under (`NAME_PATTERN`, and `NAME_RULE` in words), and the names a widget reads itself,
-which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why. `variants.ts`: a
+which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why, and
+`repeatPosition(index, count)`, what `repeat` reads for one item: its `index` from 0, `number` from 1, `first`, `last`
+and the `count` drawn. `variants.ts`: a
 variant is a diff over the base by node id. `findVariant` finds one by id (nothing for `base`, `BASE_VARIANT`, or an id
 the widget hasn't got); `applyVariant` answers the definition with it applied, a copy of every node it touches, the
 base never changed: each override's `props` and `bind` go over the node's own (`null` takes one away), `hidden`
