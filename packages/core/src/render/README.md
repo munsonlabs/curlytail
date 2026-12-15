@@ -10,7 +10,7 @@ prop, else what `provideKit` gave (with neither, a `[curlytail] …` sentence); 
 set up lazily in the widget's effect scope (`kit/sources.ts`). `WidgetNode.vue` draws one node with the kit's block of
 its type and the node's props over its spec's defaults, each bound prop read from its path over the node's own value (kept while the path reads
 nothing, else `null`). It marks its element with `data-node-id`, then draws its children inside it when the block holds
-them. Each node is given its **locals**, values read before the kit's sources: the root none (`NO_LOCALS`), a Repeat's
+them, each in the slot of the block's it names, else its default (`definitions/slots.ts`, `childrenBySlot`). Each node is given its **locals**, values read before the kit's sources: the root none (`NO_LOCALS`), a Repeat's
 children (a block whose spec `repeats`) its own and, for each item, `item` and `repeat` (`definitions/scope.ts`,
 `repeatPosition`) over them, so a Repeat inside a Repeat reads its own item. The kit's sources are still the widget's,
 set up once however many items read them. A node with an `if` is drawn only while its test holds (`definitions/match.ts`), its paths read through the sources as a binding's are; hidden, none of its children are drawn either. A node of a type no block has draws nothing, and the rest still draws. Drawing never changes the definition.

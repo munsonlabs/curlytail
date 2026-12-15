@@ -4,6 +4,7 @@
 | --------- | -------------- | ----------------------------------------------------------------------------------------- |
 | `Stack`   | yes            | `direction` (column, row), `gap`, `align`, `justify`, `wrap`                              |
 | `Box`     | yes            | `direction`, `gap`, `align`; a padded, rounded box                                        |
+| `Card`    | yes, by slot   | `gap`; a body, and a `header`, `media` and `footer` by name                               |
 | `Repeat`  | once per item  | `items`, bound to a list; `limit` (0 for all), `direction`, `gap`                         |
 | `Text`    | no             | `text`, `variant` (title, subtitle, body, caption), `lines` to clamp to                   |
 | `Image`   | no             | `src` (http or https), `alt`, `ratio` (16/9, 4/3, 1/1, 3/4, auto), `fit` (cover, contain) |
@@ -12,7 +13,8 @@
 | `Spacer`  | no             | `size`, `grow`                                                                            |
 | `Divider` | no             | none                                                                                      |
 
-A Repeat's spec says `repeats`: it hands its slot each item it draws, with its `index` and the `count` drawn, and the
+A Card's spec names its `slots`: a child saying `"slot": "footer"` draws in its footer, one saying none in its body,
+and a place no child goes in isn't drawn. A Repeat's spec says `repeats`: it hands its slot each item it draws, with its `index` and the `count` drawn, and the
 renderer draws its children for each. Its `items` `accepts` only a list, so it takes a binding, never words in the
 widget; anything but a list draws nothing.
 
