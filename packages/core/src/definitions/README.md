@@ -39,8 +39,19 @@ when it doesn't say) and its `max`, and `default` for where a child naming no `s
 group, description?, open? }`, as an editor lists them: inside a Repeat, the innermost one's `item` (typed by its list
 field's `item`, or open when it says nothing of them) and its fields first, then the kit's sources' fields, then
 `repeat.*`. `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
-one, or nothing when it's out of scope. `validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
-written: its shape, its `version` (2), its `match`, its tree and each variant, through `validate/` (its own README).
+one, or nothing when it's out of scope. `parts.ts`: `mapParts(kit, definition, change)`, the one walk over every part that sets a block's props, each node and
+each variant's override of one (found by the node's id), `change` given each with its block's spec; a new node only where
+it or a child changed, and the very definition back when nothing did. `renames.ts`: `renamedProps`, each prop a block
+says it was `renamedFrom` read under its new name, set, bound or in an override (a value already under the new name
+wins), each a sentence, `Badge's "text" is "label" in variant "quiet"`; a prop the block has dropped is kept, for
+validation to name. `read.ts`: `readDefinition(kit, definition, { to })`, a definition as this Curlytail and its kit
+read it, through the format's steps (`../formats/`) then the renames: `{ definition, changes, problem? }`, one from a
+newer Curlytail left as it is with its `problem`. It never changes what it's given, answers the very definition when
+there's nothing to do, and is kept by kit, version and definition, so reading it again answers the same. Everything
+that reads a widget reads it through it: `<Widget>`, `validateDefinition`, `loadLibrary` and the loader.
+`validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
+written: checked as it's read, its shape, its `version` (one from a newer Curlytail refused in words that say so), its
+`match`, its tree and each variant, through `validate/` (its own README).
 `hasErrors` says whether any is an error; a warning never blocks. `schemeColours.ts`: with a dark theme in the kit, a warning for each colour a dark theme changes (`bg`, `surface`, `text`, `muted`, `border`, `accent-contrast`) the widget or a variant sets itself with no `light-dark()`, unless the widget's `fixedColors` says it's meant to look the same either way. `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.
+`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.
