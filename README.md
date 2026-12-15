@@ -50,6 +50,11 @@ npx vp run verify                               # every check CI runs, and every
 
 `npx vp run` lists every task. A package's own `AGENTS.md` covers its layout and how to work on it.
 
+Every package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
+with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue left out. Its tests read every other package from source,
+through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`), so nothing is built first.
+`test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit.
+
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request, a newer push cancelling the run
 before it: `npm run check` (format, lint, types), `npm test` (every package's tests, the browser specs in Chromium and
 WebKit), and `npm run build` with pegboard's size against its budget. Pegboard's screenshots aren't among them: their
