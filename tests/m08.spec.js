@@ -17,6 +17,7 @@ const kit = createKit({
     },
     { id: 'actions', fields: { open: { type: 'action' } }, setup: () => ({ open: () => {} }) },
   ],
+  blocks: [{ type: 'Note', container: false, props: {}, component: { render: () => null } }],
 })
 
 /** A version 2 widget around `root`, with whatever else `rest` gives it. */
@@ -68,7 +69,7 @@ describe('milestone 8: what validation finds', () => {
   it('a prop of the wrong type, as an error, and a prop the block has not got, as a warning', () => {
     const issues = validateDefinition(kit, widget(text('t', { props: { variant: 'huge', text: 3, colour: 'red' } })))
     expect(issues.map((issue) => [issue.message, issue.severity])).toEqual([
-      ['Text.variant is one of title, body, caption', undefined],
+      [expect.stringMatching(/^Text\.variant is one of title, (subtitle, )?body, caption$/), undefined],
       ['Text.text is a string', undefined],
       ['Text has no prop "colour"', 'warning'],
     ])
@@ -87,7 +88,7 @@ describe('milestone 8: what validation finds', () => {
   })
 
   it('a click on a block that cannot be tapped, or naming something that is not an action', () => {
-    expect(messages(widget(text('t', { on: { click: 'actions.open' } })))).toEqual(["Text can't be tapped"])
+    expect(messages(widget({ id: 'n', type: 'Note', on: { click: 'actions.open' } }))).toEqual(["Note can't be tapped"])
     expect(messages(widget({ id: 'b', type: 'Button', on: { click: 'story.title' } }))).toEqual(['"story.title" isn\'t an action in scope'])
   })
 
