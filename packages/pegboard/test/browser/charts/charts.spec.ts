@@ -29,6 +29,16 @@ function inBox(chart: () => ReturnType<typeof h>, width = ref(480)) {
 const tooltip = () => document.querySelector('.chart-tooltip')
 /** Focus on the chart itself: Tab would start from wherever the spec before left focus, and WebKit skips what isn't a field. */
 const focusPlot = () => document.querySelector<HTMLElement>('.chart-frame-plot')!.focus()
+/**
+ * Points at a bar, then reads what `seen` says: polled, it points again each time, as under load the chart can lay out
+ * once more after it's first drawn and move the bar from under the pointer.
+ */
+async function pointAtBar<Seen>(index: number, seen: () => Seen): Promise<Seen> {
+  await userEvent.hover(document.querySelectorAll('.bar-chart-hit')[index]!)
+  return seen()
+}
+/** Moves the pointer off the chart, so where the spec before left it doesn't point at a category the keys then fight. */
+const pointAway = () => userEvent.hover(document.querySelector('.away')!)
 const announced = () => document.querySelector('[aria-live="polite"]')?.textContent?.trim()
 
 describe('BarChart', () => {
@@ -56,16 +66,16 @@ describe('BarChart', () => {
   it('shows a category’s values in a tooltip when it’s pointed at', async () => {
     inBox(() => h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS }))
     await expect.poll(() => document.querySelectorAll('.bar-chart-hit').length).toBe(2)
-    await userEvent.hover(document.querySelectorAll('.bar-chart-hit')[1])
-    await expect.poll(() => tooltip()?.textContent).toContain('Q2')
+    await expect.poll(() => pointAtBar(1, () => tooltip()?.textContent)).toContain('Q2')
     expect(tooltip()?.textContent).toContain('50')
     expect(tooltip()?.textContent).toContain('Email')
     expect(document.querySelector('.bar-chart-highlight')).not.toBeNull()
   })
 
   it('moves through its categories with the arrows once focused, saying each aloud', async () => {
-    inBox(() => h(BarChart, { label: 'Visits by day', items: DAYS }))
+    inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(BarChart, { label: 'Visits by day', items: DAYS })]))
     await expect.poll(() => document.querySelectorAll('.bar-chart-bar').length).toBe(4)
+    await pointAway()
     focusPlot()
     await userEvent.keyboard('{Home}')
     await expect.poll(() => tooltip()?.textContent).toContain('Mon')
@@ -84,8 +94,7 @@ describe('BarChart', () => {
     const tones = () => [...document.querySelectorAll('.bar-chart-bar')].map((bar) => bar.getAttribute('data-tone'))
     await expect.poll(tones).toEqual(['soft', 'solid', 'soft', 'soft'])
     expect(document.querySelectorAll('.bar-chart-cap')).toHaveLength(3)
-    await userEvent.hover(document.querySelectorAll('.bar-chart-hit')[3])
-    await expect.poll(tones).toEqual(['soft', 'solid', 'soft', 'solid'])
+    await expect.poll(() => pointAtBar(3, tones)).toEqual(['soft', 'solid', 'soft', 'solid'])
   })
 
   it('soft, draws the category it’s told to solid, or none', async () => {
@@ -169,11 +178,12 @@ describe('LineChart', () => {
   })
 
   it('moves along its points with the arrows, and has a legend and a summary', async () => {
-    inBox(() => h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES }))
+    inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES })]))
     await expect
       .element(page.getByRole('img', { name: 'Devices: a line chart of 4 points, from 3 to 9. Series: Phone, Desktop.' }))
       .toBeInTheDocument()
     await expect.element(page.getByRole('list', { name: 'Legend' })).toBeInTheDocument()
+    await pointAway()
     focusPlot()
     await userEvent.keyboard('{ArrowRight}{ArrowRight}')
     await expect.poll(() => tooltip()?.textContent).toContain('Mar')

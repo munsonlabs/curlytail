@@ -1,0 +1,37 @@
+name: Setup
+description: Install the toolchain and the repo's dependencies, as every job needs them, keep the job's task cache, and install the browsers a job asks for.
+
+inputs:
+  playwright:
+    description: Playwright browser(s) to download for the browser tests (e.g. `chromium`, `webkit`), or `false`.
+    default: 'false'
+  task-cache:
+    description: Whether to restore vp's task cache for this job (`vp run --cache` steps replay what nothing has changed since).
+    default: 'true'
+  registry-url:
+    description: The registry to sign in to with `NODE_AUTH_TOKEN` when a step publishes, or empty.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # Installs the project's dependencies too, and caches npm's downloads.
+    - uses: voidzero-dev/setup-vp@v1.19.0
+      with:
+        node-version-file: .node-version
+        cache: true
+        registry-url: ${{ inputs.registry-url }}
+
+    # After the install, which can rewrite node_modules. Each job keeps its own cache: a run restores the newest for this
+    # job, system and architecture, and saves a new entry once the job succeeds (GitHub's are immutable).
+    - if: inputs.task-cache == 'true'
+      id: task-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: node_modules/.vite/task-cache
+        key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+
+    - if: inputs.playwright != 'false'
+      run: vp exec playwright install --with-deps ${{ inputs.playwright }}
+      shell: bash

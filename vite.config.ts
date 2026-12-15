@@ -14,4 +14,23 @@ export default defineConfig({
   staged: {
     '*': 'vp check --fix',
   },
+  run: {
+    tasks: {
+      // Everything CI checks but `npm audit`, one after another: `npx vp run verify`. Each step is cached on the files it
+      // reads, so a second run replays what nothing has changed since.
+      verify: {
+        command: [
+          'vp check',
+          'vp run -r --cache test',
+          'vp run -r --cache build',
+          'node buildtools/checks/size.ts',
+          'vp run --cache @curlytail/pegboard#size',
+          'node buildtools/checks/packages.ts',
+          'node buildtools/checks/agnostic.ts',
+          'node buildtools/checks/modules.ts',
+          'vp run -r --cache typecheck',
+        ],
+      },
+    },
+  },
 })

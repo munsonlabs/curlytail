@@ -5,5 +5,5 @@ no build), checked by `buildtools/tsconfig.json`. None ships in a package.
 
 | Folder                   | What's in it                                                             |
 | ------------------------ | ------------------------------------------------------------------------ |
-| [`checks/`](checks)      | What a change must pass.                                                 |
+| [`checks/`](checks)      | What a change must pass: CI and `npx vp run verify` run them.            |
 | [`script.ts`](script.ts) | What the scripts share: `stop`, `report`, the workspaces, a file walker. |

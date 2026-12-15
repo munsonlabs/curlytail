@@ -1,0 +1,8 @@
+# Keeps the commits the workflows and the Setup action pin each action to current, the version beside each: a pull
+# request a week when one's out.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/*]
+    schedule:
+      interval: weekly
