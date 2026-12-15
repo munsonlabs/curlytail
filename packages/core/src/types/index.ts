@@ -6,8 +6,27 @@ export interface TreeNode {
   props?: Record<string, unknown>
   bind?: Record<string, string>
   on?: { click?: ActionBinding }
+  if?: Test
   children?: TreeNode[]
 }
+
+export type ConditionOp = 'equals' | 'in' | 'includes' | 'includesAny' | 'exists'
+
+export interface Condition {
+  path: string
+  op: ConditionOp
+  value?: unknown
+}
+
+export interface AnyTest {
+  any: Test[]
+}
+
+export interface AllTest {
+  all: Test[]
+}
+
+export type Test = string | Condition | AnyTest | AllTest
 
 export type ActionBinding = string | ParsedAction
 

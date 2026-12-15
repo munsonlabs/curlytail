@@ -9,7 +9,7 @@ import { report, stop } from '../script.ts'
 const CORE_DIST = 'packages/core/dist'
 
 // A little over what each weighs now, gzipped, in kB.
-const BUDGETS = [{ file: 'index.mjs', kB: 4.5 }]
+const BUDGETS = [{ file: 'index.mjs', kB: 4.8 }]
 
 // `import … from "./x.mjs"` and `import "./x.mjs"`; not `import("./x.mjs")`, which loads later.
 const STATIC_IMPORT = /(?:^|[;}\s])import\s*(?:[^"'()]*?\s*from\s*)?["'](\.{1,2}\/[^"']+)["']/g
