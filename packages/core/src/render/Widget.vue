@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import type { Definition } from '../types'
+import type { Definition, Values } from '../types'
+import { createRenderer, provideRenderer } from './renderer'
 import WidgetNode from './WidgetNode.vue'
 
 defineOptions({ name: 'CurlytailWidget' })
-defineProps<{ definition: Definition }>()
+const props = withDefaults(defineProps<{ definition: Definition; values?: Values }>(), { values: () => ({}) })
+
+provideRenderer(createRenderer(() => props.values))
 </script>
 
 <template>

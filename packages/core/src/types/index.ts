@@ -4,12 +4,21 @@ export interface TreeNode {
   id: string
   type: string
   props?: Record<string, unknown>
+  bind?: Record<string, string>
   children?: TreeNode[]
 }
 
 export interface Definition {
   id: string
   root: TreeNode
+}
+
+export type Values = Record<string, unknown>
+
+export interface ParsedPath {
+  negate: boolean
+  source: string
+  keys: string[]
 }
 
 export interface PropSpec {

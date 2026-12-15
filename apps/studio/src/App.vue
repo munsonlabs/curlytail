@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Widget } from '@curlytail/core'
 import { onMounted, ref } from 'vue'
-import { sample } from './sample'
+import { sample, sampleValues } from './sample'
 import { healthSentence, publishSample, serverHealth } from './server'
 
 const status = ref('Asking the server…')
@@ -21,7 +21,7 @@ async function publish() {
     <h1>Curlytail studio</h1>
     <p class="studio-status">{{ status }}</p>
     <section class="studio-preview" aria-label="Preview">
-      <Widget :definition="sample" />
+      <Widget :definition="sample" :values="sampleValues" />
     </section>
     <button class="studio-publish" type="button" @click="publish">Publish a sample</button>
     <p class="studio-published" aria-live="polite">{{ published }}</p>

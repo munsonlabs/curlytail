@@ -57,7 +57,7 @@ describe('the studio’s page', () => {
 })
 
 describe('the studio’s preview', () => {
-  it('draws the sample widget with @curlytail/core, every node of it', async () => {
+  it('draws the sample widget with @curlytail/core, every node of it, its title read from the sample’s values', async () => {
     server({ '/api/health': [200, { ok: true, storage: true }] })
     const page = mount(App)
     await flushPromises()
