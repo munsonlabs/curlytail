@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget } from '@curlytail/core'
-import { matchDefinition, validateDefinition } from '@curlytail/core/editing'
+import { matchDefinition, readDefinition, validateDefinition } from '@curlytail/core/editing'
 import { samples, storiesKit, widgets } from 'stories-kit'
 import type { StoriesContext, Story } from 'stories-kit'
 
@@ -65,5 +65,12 @@ describe('the stories kit', () => {
         .findAll('[data-node-id="item"]')
         .map((item) => item.text()),
     ).toEqual(['Rail strike off', 'Harbour scheme approved', 'Sun all week'])
+  })
+
+  it('draws the pull quote, published before Quote’s text became its words, under the new name', () => {
+    const pullQuote = widgets.find((widget) => widget.id === 'pull-quote')!
+    expect(readDefinition(storiesKit, pullQuote).changes).toEqual([`Quote's "text" is "words"`])
+    const quote = drawn(story('mayor'), readerContext().context)
+    expect([quote.get('.quote-words').text(), quote.get('.quote-by').text()]).toEqual(['We will not be building on the green belt.', 'The mayor'])
   })
 })
