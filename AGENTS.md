@@ -51,7 +51,7 @@ A package's tests read every other package from source (`packages/vite.source.ts
 
 - **Secrets.** Never ask for one in chat, never type one, never write one to a file.
 - **Confirm before** a deploy, a publish, a push, a force-push, or anything that deletes.
-- **Commit in small steps,** one idea each: `type(scope): what it does now, in words`.
+- **Commit in small steps,** one idea each: `type(scope): what it does now, in words`, ending `(#N)` when it's a ticket's.
 - **Docs follow code** in the same commit.
 - **A changeset** (`npx changeset`) comes with a change to what a package ships, in the same commit; docs, tests
   and the playground need none (`.changeset/README.md`).
