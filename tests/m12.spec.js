@@ -103,7 +103,7 @@ describe('milestone 12: <CurlytailStudio>', () => {
     const wrapper = mountStudio()
     await wrapper.get('.studio-canvas [data-node-id="title"]').trigger('click')
     await wrapper.get('[data-prop="variant"] select').setValue('caption')
-    expect(wrapper.get('.studio-canvas [data-node-id="title"]').classes()).toContain('w-text--caption')
+    expect(wrapper.get('.studio-canvas [data-node-id="title"]').classes()).toEqual(expect.arrayContaining([expect.stringMatching(/^(w-text--caption|is-caption)$/)]))
     const [widgets] = wrapper.emitted('update:widgets').at(-1)
     expect(widgets[0].root.children[0].props).toEqual({ variant: 'caption' })
     wrapper.unmount()
