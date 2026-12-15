@@ -39,6 +39,7 @@ export interface ParsedAction {
 export interface Definition {
   version: number
   id: string
+  name?: string
   match?: Test[]
   root: TreeNode
   vars?: TokenValues
@@ -239,3 +240,46 @@ export interface Theme {
 export type Scheme = 'light' | 'dark'
 
 export type SchemePreference = Scheme | 'auto'
+
+export interface LibraryOptions {
+  publishedAt?: Date | string
+  vars?: TokenValues
+}
+
+export interface Library {
+  format: 'blocks-library'
+  version: number
+  kit?: string
+  publishedAt?: string
+  vars?: TokenValues
+  widgets: Definition[]
+}
+
+export interface SkippedWidget {
+  id: string
+  name?: string
+  problems: Problem[]
+}
+
+export interface IndexEntry {
+  id: string
+  name?: string
+  match?: Test[]
+  kind?: 'component'
+  file: string
+  definition?: Definition
+}
+
+export interface LibraryIndex {
+  format: 'blocks-index'
+  version: number
+  kit?: string
+  publishedAt?: string
+  vars?: TokenValues
+  widgets: IndexEntry[]
+}
+
+export interface Publication {
+  index: LibraryIndex
+  files: Record<string, string>
+}
