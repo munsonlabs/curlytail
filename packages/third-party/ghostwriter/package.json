@@ -40,7 +40,8 @@
     "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "check": "vp check && tsc --noEmit"
+    "check": "vp check && vp run typecheck",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/node-server": "2.1.6",

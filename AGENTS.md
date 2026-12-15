@@ -29,7 +29,14 @@ Imports only point down:
 ## How the code is written
 
 - Code a beginner can follow: small functions that say what they do; a file is one idea, named for it.
-- Names say what they hold. Comments only where code can't say it (a reason, a constraint).
-- Plain JavaScript with JSDoc types, but for pegboard, which is TypeScript (its README). A programmer's mistake throws
-  a sentence (`[curlytail] …`); anything a user or a file can get wrong is returned as problems, never thrown.
-- Tests check behaviour through a package's entry, written as sentences.
+- Names say what they hold. Comments only where code can't say it (a reason, a constraint): no comment that restates
+  a name, no file header longer than a line; what a part does belongs in its README.
+- TypeScript throughout. A package's shared types
+  are in its `src/types/`; imports within a package have no extension (`./handler`).
+- A programmer's mistake throws a sentence (`[curlytail] …`); anything a user or a file can get wrong is returned as
+  problems, never thrown.
+- Tests check behaviour through a package's entry, written as sentences. What needs a real browser is a spec in the
+  package's `test/browser/`, mounted with `vitest-browser-vue`.
+- A package's entry exports what something outside it imports, and nothing more.
+- Styles are a component's own `<style scoped>`, on classes named for its parts (`library-card-foot`), not utility
+  classes in the template.
