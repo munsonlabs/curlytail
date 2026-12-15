@@ -1,7 +1,6 @@
 {
   "name": "@curlytail/pegboard",
   "version": "0.1.0",
-  "private": true,
   "description": "What an editor in Vue is made of, on Reka UI: its base parts (buttons, menus, popovers, dialogs, fields, toasts), its look (tokens light and dark, floating pills and surfaces, panel heads, keys, a segmented control, a field that suggests), dragging and dropping (`/drag`), a tree of layers (`/tree`), and dockable panels (`/docks`).",
   "license": "MIT",
   "repository": {

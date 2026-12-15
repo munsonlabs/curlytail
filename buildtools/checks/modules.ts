@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // How Curlytail's packages link up, and the map of it (docs/modules.md):
 // - Imports point down: foundation (core, sdk, editor) imports no host or module, a host no module, a module only
-//   foundation (its tests may also run it with hosts and other modules), each through an exported entry.
+//   foundation and pegboard (its tests may also run it with hosts and other modules), each through an exported entry.
 // - A module's `studio.js` loads its components lazily: no `.vue` imported at the top.
 // - Every service a package asks for (`service('name')`) is in its `curlytail.uses` or `provides`, and every one it uses
 //   is asked for. A service is optional, so one provided by none is shown on the map, not refused.
@@ -24,12 +24,16 @@ interface Package {
 
 const MAP_FILE = 'docs/modules.md'
 
+// The UI kit: it knows nothing of Curlytail, and only what draws (the editor, the studio, a module) uses it.
+const PEGBOARD = 'packages/pegboard'
+
 const MAY_IMPORT: Record<string, string[]> = {
   'packages/core': [],
   'packages/sdk': ['packages/core'],
-  'packages/editor': ['packages/core', 'packages/sdk'],
+  'packages/editor': ['packages/core', 'packages/sdk', PEGBOARD],
   'packages/server': ['packages/core', 'packages/sdk'],
-  'packages/studio': ['packages/core', 'packages/sdk', 'packages/editor'],
+  'packages/studio': ['packages/core', 'packages/sdk', 'packages/editor', PEGBOARD],
+  [PEGBOARD]: [],
 }
 const FOUNDATION = ['packages/core', 'packages/sdk', 'packages/editor']
 const HOSTS = ['packages/server', 'packages/studio']
@@ -66,8 +70,8 @@ const sourceFiles = (folder: string) => filesIn(folder, ['src', 'bin'])
 
 function foldersAllowedFor(pkg: Package, file: string, modules: Package[]): string[] {
   if (!pkg.isModule) return MAY_IMPORT[pkg.folder] ?? []
-  if (!file.startsWith(join(pkg.folder, 'test'))) return FOUNDATION
-  return [...FOUNDATION, ...HOSTS, ...modules.map((module) => module.folder)]
+  if (!file.startsWith(join(pkg.folder, 'test'))) return [...FOUNDATION, PEGBOARD]
+  return [...FOUNDATION, PEGBOARD, ...HOSTS, ...modules.map((module) => module.folder)]
 }
 
 /** `@curlytail/core/editing` → `@curlytail/core` and `./editing`. */
