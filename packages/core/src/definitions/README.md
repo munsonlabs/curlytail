@@ -53,5 +53,6 @@ that reads a widget reads it through it: `<Widget>`, `validateDefinition`, `load
 written: checked as it's read, its shape, its `version` (one from a newer Curlytail refused in words that say so), its
 `match`, its tree and each variant, through `validate/` (its own README).
 `hasErrors` says whether any is an error; a warning never blocks. `slug.ts`:
-`slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `walk`, `findNode`, `parsePath`, `readPath`,
-`parseAction`, `CONDITION_OPS`, `takesList`, `hasTest`, `conditionHolds`, `matchDefinition`, `shadowedWidgets`, `validateMatch`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `slotHasRoom`, `slug` and `freeId`.
+`slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `findNode`, `parsePath`, `readPath`, `parseAction`, `CONDITION_OPS`,
+`matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`,
+`slotNames` and `slotAccepts`; the rest is core's own.
