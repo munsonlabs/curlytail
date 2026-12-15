@@ -1,2 +1,3 @@
-/** What an app imports: empty until chapter 1 draws a widget. */
-export {}
+export { default as Widget } from './render/Widget.vue'
+export { builtinBlocks } from './blocks/builtin'
+export type { Block, BlockSpec, Definition, PropSpec, TreeNode } from './types'

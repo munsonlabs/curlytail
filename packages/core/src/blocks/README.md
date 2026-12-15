@@ -1,0 +1,15 @@
+# core/src/blocks
+
+The pieces widgets are built from. `builtin/` holds the built-ins, one SFC each.
+
+- A block's spec is written once, in the plain `<script>` of its SFC: `export const spec = { type, container, props }`,
+  each prop with its type and default. Its `<script setup>` takes its Vue props from it with
+  `defineProps(blockProps(spec))` (`builtin/shared.ts`), so what's checked and what's drawn can't disagree.
+- Props have no Vue `type`: Boolean casting would turn a missing prop into `false` before its default applies.
+- A block draws its own class (`w-stack`); what the node passes (`data-node-id`, later its style and click) falls
+  through to its root element.
+- Its CSS reads design tokens (`var(--w-gap, 8px)`), each with the value it has until a theme sets it.
+
+## Adding a built-in
+
+One SFC in `builtin/` like the others, then one line in `builtinBlocks` (`builtin/index.ts`); nothing else lists them.
