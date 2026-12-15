@@ -453,18 +453,16 @@ const questions = [
       imports the foundation and never another module.
     </li>
     <li>
-      <strong>The server.</strong> <code>packages/server</code> keeps libraries and their drafts, so an edit is saved, not
-      lost on reload, and serves what’s published.
+      <strong>The server.</strong> Chapter 13 starts <code>packages/server</code>; the prototype’s also keeps libraries and
+      their drafts, so an edit is saved, not lost on reload.
     </li>
     <li>
       <strong>Publishing for real.</strong> Your <code>publish.ts</code> becomes a release that never changes, and a channel
       (Live, Preview) that points at one, checked against the app it’s for before it goes out (chapter 11’s builds).
     </li>
     <li>
-      <strong>Deploying.</strong> The studio is a static page, and <code>packages/server</code> its API, run where it’s
-      hosted (a Cloudflare Pages Function, or any Node host), locked behind a login, with <code>/published/</code> open to
-      apps. The stories feed is deployed on its own, its kit installed beside it for a studio to load by that address, and
-      reads what the studio published, from the address it’s built with.
+      <strong>Deploying.</strong> The feed and the studio as two sites, the kit going one way and the widgets the other:
+      that’s <a href="#/chapter/live">chapter 13</a>.
     </li>
   </ul>
   <p>

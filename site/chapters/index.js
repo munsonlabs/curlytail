@@ -132,6 +132,14 @@ export const PARTS = [
         minutes: 35,
         page: defineAsyncComponent(() => import('./C12Editor.vue')),
       },
+      {
+        slug: 'live',
+        milestone: 13,
+        title: 'Going live',
+        summary: 'The kit installed beside the app, loaded by the studio; the widgets published back: two sites, one loop.',
+        minutes: 40,
+        page: defineAsyncComponent(() => import('./C13Live.vue')),
+      },
     ],
   },
 ]

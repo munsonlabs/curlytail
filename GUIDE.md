@@ -43,8 +43,9 @@ Stuck? Run `npm run check N -- --solution` to watch the reference solution pass,
 | 10  | Publishing         | #26–#28  | `npm run check 10` | `npm run app feed`         |
 | 11  | Versions           | #29      | `npm run check 11` | `npm run app feed`         |
 | 12  | A tiny editor      | #30, #31 | `npm run check 12` | `npm run app studio`       |
+| 13  | Going live         | #149, #150 | `npm run check 13` | `npm run app live`       |
 
-The apps run on http://localhost:5310.
+The apps run on http://localhost:5310; `npm run app live` serves the feed's build on 5311 beside the studio.
 
 ## Phase 0, around chapter 0
 
@@ -56,7 +57,7 @@ The apps run on http://localhost:5310.
 - **#5–#9 The checks:** later, once there's code to check. Do #5 and #6 after a few chapters, #8 after chapter 12, #7
   when modules arrive, and #9 any time.
 
-## After chapter 12
+## After chapter 13
 
 The tutorial is done, and so is phase 1. From phase 2 on, each ticket's **Reference** and **Understand it** sections
 are your guide:

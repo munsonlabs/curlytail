@@ -3,10 +3,18 @@
  * one (`../curlytail-prototype`). Without it, a real file is a link to GitHub instead.
  */
 const solutions = import.meta.glob('../solutions/**/*.{js,ts,vue,css,json,html}', { query: '?raw', import: 'default', eager: true })
-const real = import.meta.glob(['../../curlytail-prototype/packages/core/src/**/*.{js,vue,css}', '../../curlytail-prototype/packages/studio/src/**/*.{js,vue,css}'], {
-  query: '?raw',
-  import: 'default',
-})
+const real = import.meta.glob(
+  [
+    '../../curlytail-prototype/packages/core/src/**/*.{js,vue,css}',
+    '../../curlytail-prototype/packages/studio/src/**/*.{js,vue,css}',
+    '../../curlytail-prototype/packages/server/src/**/*.js',
+    '../../curlytail-prototype/packages/modules/app-builds/src/**/*.{js,vue}',
+  ],
+  {
+    query: '?raw',
+    import: 'default',
+  },
+)
 
 export const REPO = 'https://github.com/munsonlabs/curlytail-prototype/blob/main'
 
@@ -32,6 +40,6 @@ export const hasRealRepo = Object.keys(real).length > 0
 
 /**
  * A real file, `realFile('kit/createKit.js')` (under `packages/core/src` unless `root` says another, such as
- * `packages/studio/src`): a promise of its text, or undefined when the repo isn't here.
+ * `packages/studio/src` or `packages/modules/app-builds/src`): a promise of its text, or undefined when the repo isn't here.
  */
 export const realFile = (path, root = 'packages/core/src') => real[`../../curlytail-prototype/${root}/${path}`]?.()
