@@ -291,6 +291,8 @@ export interface KitOptions extends KitAdditions, KitHooks {
   tokens?: Token[]
   readers?: Record<string, Reader>
   fetch?: KitFetch
+  icons?: IconSet
+  iconSets?: Record<string, KitIconSet>
 }
 
 export interface Kit extends KitHooks {
@@ -301,6 +303,21 @@ export interface Kit extends KitHooks {
   tokens: Token[]
   readers: Record<string, Reader>
   fetch?: KitFetch
+  icons?: IconSet
+  iconSets: Record<string, KitIconSet>
+}
+
+export interface IconSet {
+  base?: string
+  custom?: Record<string, string>
+  map?: Record<string, string>
+}
+
+export interface KitIconSet {
+  label?: string
+  url: (name: string) => string
+  map?: Record<string, string>
+  transform?: (svg: SVGSVGElement) => void
 }
 
 export type KitFetch = (url: string, init?: RequestInit) => Promise<FetchedFile>

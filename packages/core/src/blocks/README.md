@@ -14,6 +14,9 @@ a hook on Curlytail's leaves the app's DOMPurify as it was.
 - Its CSS reads design tokens only (`var(--w-card-padding)`), never a value of its own and never a fallback: each
   token's default is in `theme/styles.css`, and a theme sets the rest.
 
+`icon/` is an entry of its own, `@curlytail/core/icon`: the `Icon` and `IconButton` blocks, drawn by sigil from a
+kit's icon set, every SVG cleaned (its own README).
+
 `region/` holds `createRegionBlock({ type, accepts, max })`, a block a kit makes for a spot on an app's page that
 editors fill: a stack of what's in it, its default slot taking only the types it `accepts` and no more than `max`
 (validation says so), and nothing at all drawn while it's empty.

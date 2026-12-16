@@ -24,6 +24,11 @@
       "import": "./dist/editing.mjs",
       "types": "./dist/editing.d.mts"
     },
+    "./icon": {
+      "curlytail-source": "./src/blocks/icon/index.ts",
+      "import": "./dist/icon.mjs",
+      "types": "./dist/icon.d.mts"
+    },
     "./shared": {
       "curlytail-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
@@ -45,10 +50,17 @@
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
+    "@munsonlabs/sigil": "0.1.0",
     "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },
   "peerDependencies": {
+    "@munsonlabs/sigil": "^0.1.0",
     "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "@munsonlabs/sigil": {
+      "optional": true
+    }
   }
 }

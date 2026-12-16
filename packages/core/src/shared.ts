@@ -7,6 +7,7 @@ const SHARED_LOADERS: Record<SharedModule, () => Promise<object>> = {
   vue: () => import('vue'),
   '@curlytail/core': () => import('@curlytail/core'),
   '@curlytail/core/editing': () => import('@curlytail/core/editing'),
+  '@curlytail/core/icon': () => import('@curlytail/core/icon'),
 }
 
 const loadShared = (id: string): Promise<object> =>
