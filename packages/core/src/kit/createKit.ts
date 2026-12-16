@@ -1,6 +1,7 @@
 import { builtinBlocks } from '../blocks/builtin'
 import { RESERVED_SOURCES } from '../definitions/scope'
-import type { Block, Kit, KitAdditions, KitOptions, SetupSource, SourceSpec } from '../types'
+import type { Block, Kit, KitAdditions, KitOptions, SetupSource, SourceSpec, Token } from '../types'
+import { checkedBlock } from './checkedBlock'
 import { checkedSource } from './checkedSource'
 import { checkedThemes } from './checkedThemes'
 import { checkedTokens } from './checkedTokens'
@@ -23,21 +24,24 @@ function sourcesFrom(given: SourceSpec[] = [], kept: Record<string, SetupSource>
 function blocksFrom(given: Block[] = [], kept: Record<string, Block> = builtinBlocks): Record<string, Block> {
   const blocks = lookupOf(kept)
   for (const block of given) {
-    if (typeof block?.type !== 'string' || !block.type) throw new Error('[curlytail] a block needs a type: what a node names it by')
-    if (Object.hasOwn(builtinBlocks, block.type)) throw new Error(`[curlytail] "${block.type}" is a built-in block`)
-    if (blocks[block.type]) throw new Error(`[curlytail] two blocks share the type "${block.type}"`)
-    if (!block.component) throw new Error(`[curlytail] block "${block.type}" needs a component`)
-    blocks[block.type] = block
+    if (Object.hasOwn(builtinBlocks, block?.type)) throw new Error(`[curlytail] "${block.type}" is a built-in block`)
+    if (Object.hasOwn(blocks, block?.type)) throw new Error(`[curlytail] two blocks share the type "${block.type}"`)
+    const checked = checkedBlock(block)
+    blocks[checked.type] = checked
   }
   return blocks
 }
+
+// A block's own tokens are the kit's, after those the kit names itself, so its widgets' roots set their defaults.
+const tokensWith = (tokens: readonly Token[] = [], blocks: readonly Block[] = []): Token[] =>
+  checkedTokens([...tokens, ...blocks.flatMap((block) => block.tokens ?? [])])
 
 export const createKit = ({ id, sources, blocks, themes, tokens, guard, track }: KitOptions = {}): Kit => ({
   id,
   sources: sourcesFrom(sources),
   blocks: blocksFrom(blocks),
   themes: checkedThemes(themes),
-  tokens: checkedTokens(tokens),
+  tokens: tokensWith(tokens, blocks),
   guard,
   track,
 })
@@ -46,4 +50,5 @@ export const extendKit = (kit: Kit, { sources, blocks }: KitAdditions = {}): Kit
   ...kit,
   sources: sourcesFrom(sources, kit.sources),
   blocks: blocksFrom(blocks, kit.blocks),
+  tokens: tokensWith(kit.tokens, blocks),
 })

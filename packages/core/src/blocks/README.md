@@ -14,6 +14,10 @@ a hook on Curlytail's leaves the app's DOMPurify as it was.
 - Its CSS reads design tokens only (`var(--w-card-padding)`), never a value of its own and never a fallback: each
   token's default is in `theme/styles.css`, and a theme sets the rest.
 
+`region/` holds `createRegionBlock({ type, accepts, max })`, a block a kit makes for a spot on an app's page that
+editors fill: a stack of what's in it, its default slot taking only the types it `accepts` and no more than `max`
+(validation says so), and nothing at all drawn while it's empty.
+
 ## Adding a built-in
 
 One SFC in `builtin/` like the others, then one line in `builtinBlocks` (`builtin/index.ts`); nothing else lists them.
