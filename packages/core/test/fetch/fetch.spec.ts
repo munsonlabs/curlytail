@@ -73,6 +73,11 @@ describe('a fetch’s problems', () => {
     expect(messages({ live: { bind: { url: 'not a path!' } } })).toEqual(['Fetch "live" binds its URL to "not a path!", not a path into the data'])
   })
 
+  it('each name the fetch they’re about', () => {
+    const problems = fetchProblems({ ...scores, fetch: { scores: {}, live: { url: '/relative' } } } as Definition, createKit())
+    expect(problems.map((problem) => problem.fetch)).toEqual(['scores', 'live'])
+  })
+
   it('are a widget’s alone: a component has no fetch', () => {
     const component = { ...scores, kind: 'component' as const }
     expect(validateDefinition(createKit(), component).map((problem) => problem.message)).toContain(

@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { ComponentProp } from '@curlytail/core'
+import { BarPopover, BaseButton, BaseCaption, BaseInput, BaseSelect, BaseSwitch, EditorSection, InspectorRow } from '@curlytail/pegboard'
+import { useStudio } from '../state/createStudio'
+import { addProp, PROP_TYPES, removeProp, renameProp, setPropField } from './componentEdit'
+import { defaultText, readDefault } from './readDefault'
+
+const studio = useStudio()
+const props = computed(() => Object.entries(studio.selected?.props ?? {}))
+const set = (name: string, change: Partial<ComponentProp>) => studio.apply((draft) => setPropField(draft, name, change))
+const rename = (from: string, event: Event) => studio.apply((draft) => renameProp(draft, from, (event.target as HTMLInputElement).value.trim()))
+const typed = (event: Event) => (event.target as HTMLInputElement).value
+</script>
+
+<template>
+  <BarPopover
+    icon="i-lucide-sliders-vertical"
+    label="Its props"
+    :tip="`Its props: ${props.length}`"
+    width="24rem"
+    :ui="{ button: 'component-props-button' }"
+  >
+    <div class="component-props">
+      <BaseCaption text="What each use of it is given, read inside as props.<name>" />
+      <EditorSection v-for="[name, declared] in props" :key="name" :label="name" :data-prop-declared="name">
+        <template #actions>
+          <BaseButton
+            icon="i-lucide-trash-2"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            :aria-label="`Remove ${name}`"
+            @click="studio.apply((draft) => removeProp(draft, name))"
+          />
+        </template>
+        <div class="component-props-fields">
+          <InspectorRow label="Name">
+            <template #default="{ id }"><BaseInput :id="id" size="xs" variant="soft" :model-value="name" @change="rename(name, $event)" /></template>
+          </InspectorRow>
+          <InspectorRow label="Type">
+            <BaseSelect
+              size="xs"
+              variant="soft"
+              :items="PROP_TYPES"
+              :model-value="declared.type"
+              aria-label="Type"
+              @update:model-value="set(name, { type: $event as ComponentProp['type'] })"
+            />
+          </InspectorRow>
+          <InspectorRow v-if="declared.type === 'enum'" label="Options">
+            <template #default="{ id }">
+              <BaseInput
+                :id="id"
+                size="xs"
+                variant="soft"
+                placeholder="a, b, c"
+                :model-value="(declared.options ?? []).join(', ')"
+                @change="
+                  set(name, {
+                    options: typed($event)
+                      .split(',')
+                      .map((each) => each.trim())
+                      .filter(Boolean),
+                  })
+                "
+              />
+            </template>
+          </InspectorRow>
+          <InspectorRow v-if="declared.type !== 'action'" label="Default">
+            <template #default="{ id }">
+              <BaseSwitch
+                v-if="declared.type === 'boolean'"
+                :id="id"
+                size="sm"
+                :model-value="declared.default === true"
+                @update:model-value="set(name, { default: $event === true })"
+              />
+              <BaseInput
+                v-else
+                :id="id"
+                size="xs"
+                variant="soft"
+                :model-value="defaultText(declared.default)"
+                @change="set(name, { default: readDefault(declared.type, typed($event)) })"
+              />
+            </template>
+          </InspectorRow>
+          <InspectorRow label="Required">
+            <template #default="{ id }"
+              ><BaseSwitch :id="id" size="sm" :model-value="!!declared.required" @update:model-value="set(name, { required: $event === true })"
+            /></template>
+          </InspectorRow>
+        </div>
+      </EditorSection>
+      <BaseButton
+        class="component-props-add"
+        label="Add a prop"
+        icon="i-lucide-plus"
+        size="xs"
+        color="neutral"
+        variant="soft"
+        @click="editor.apply((draft) => void addProp(draft))"
+      />
+    </div>
+  </BarPopover>
+</template>
+
+<style scoped>
+.component-props,
+.component-props-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.component-props {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.component-props-add {
+  align-self: flex-start;
+}
+</style>

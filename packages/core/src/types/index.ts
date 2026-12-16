@@ -129,6 +129,7 @@ export interface Problem {
   severity?: 'warning'
   nodeId?: string
   variant?: string
+  fetch?: string
 }
 
 export interface ParsedPath {

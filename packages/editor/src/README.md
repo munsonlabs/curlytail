@@ -2,7 +2,7 @@
 
 `index.ts` is the entry; `CurlytailStudio.vue` makes the state, shares it with its parts and lays them out as
 pegboard's editor recipe does: the canvas filling it, between the docks and clear of a panel floating beside it; the bars (`shell/`) floating over it, folded
-by pegboard's `useFitLevel` until they fit; the panels (Props; Theme, Icons and Variants as tabs of one group; and JSON) in pegboard's docks, the studio's `docks`
+by pegboard's `useFitLevel` until they fit; the panels (Props; Theme, Icons, Variants and Data as tabs of one group; and JSON) in pegboard's docks, the studio's `docks`
 keeping where each is: `DockSide` down the side, each in a `DockGroup` whose head names it, Props in a `DockFloating`
 by the picked block when floated, `DockDropZones` while one's dragged, and on a phone `DockSheet`; the plugins' `overlays`; ⌘K's `CommandPalette`, the
 `?` `ShortcutsSheet` and the tour's `TourCard`; and the studio's keys heard by pegboard's `useShortcuts`.

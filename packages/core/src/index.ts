@@ -21,6 +21,7 @@ export type {
   BlockSpec,
   BuildIssue,
   BuiltApp,
+  ComponentProp,
   ComposableSource,
   Condition,
   ConditionOp,
