@@ -1,0 +1,9 @@
+# core/src/layouts/validate
+
+The checks `validateLayout` (`../validate.ts`) runs beside its own on the layout, its sections and its variants. None
+throws: each answers sentences, which `validateLayout` puts at the slot, section or variant they're about.
+
+| File       | What it checks                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slots.ts` | A slot, or a variant's override of one: its `span` at each breakpoint within the columns, its `rows`, its fill's `where`, `take` and `widgets`, and, given the library's widgets, a widget it names that isn't one |
+| `rules.ts` | A rule on the app's context (a layout's `match`, a variant's `when.if`): its shape, and each path in scope of the kit's sources, as a widget variant's rule is checked                                             |

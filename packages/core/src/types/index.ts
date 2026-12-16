@@ -137,6 +137,7 @@ export interface ReadDefinition {
 
 export interface Formats {
   definition: { read: number; write: number }
+  layout: { read: number; write: number }
 }
 
 export interface Problem {
@@ -515,6 +516,38 @@ export interface LayoutDefinition {
   match?: Test[]
   sections: LayoutSection[]
   widths?: Record<string, 'full'>
+  variants?: LayoutVariant[]
+}
+
+export type SlotOverride = Partial<Omit<LayoutSlot, 'id'>>
+
+export interface SectionOverride {
+  style?: StyleValues
+}
+
+export interface LayoutVariant {
+  id: string
+  label?: string
+  when?: { if?: Test }
+  overrides?: Record<string, SlotOverride | SectionOverride>
+  order?: string[]
+}
+
+export interface ResolvedLayout {
+  layout: LayoutDefinition
+  variant: string
+}
+
+export interface LayoutProblem {
+  message: string
+  severity?: 'warning'
+  variant?: string
+  slot?: string
+  section?: number
+}
+
+export interface LayoutCheckOptions {
+  definitions?: readonly Pick<Definition, 'id'>[]
 }
 
 export interface Placement<Item = unknown> {

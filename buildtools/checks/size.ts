@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// What a reader downloads of core stays within budget: its main entry and every chunk it loads at once, gzipped. Vue is
-// the app's, so it isn't counted. Run after a build; raise a budget on purpose, in the change that needs it.
+// What a reader downloads of core stays within budget: its main entry and every chunk it loads at once, gzipped together,
+// as an app's bundler joins them into its own file, so how core's entries split what they share doesn't count. Vue is the
+// app's, so it isn't counted. Run after a build; raise a budget on purpose, in the change that needs it.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -9,7 +10,7 @@ import { report, stop } from '../script.ts'
 const CORE_DIST = 'packages/core/dist'
 
 // A little over what each weighs now, gzipped, in kB.
-const BUDGETS = [{ file: 'index.mjs', kB: 21.5 }]
+const BUDGETS = [{ file: 'index.mjs', kB: 20.5 }]
 
 // `import … from "./x.mjs"` and `import "./x.mjs"`; not `import("./x.mjs")`, which loads later.
 const STATIC_IMPORT = /(?:^|[;}\s])import\s*(?:[^"'()]*?\s*from\s*)?["'](\.{1,2}\/[^"']+)["']/g
@@ -21,10 +22,11 @@ function loadedWith(file: string, seen = new Set<string>()): Set<string> {
   return seen
 }
 
+// An entry with every chunk it loads at once, gzipped together, as an app's bundler joins them into its own file.
 function weight(file: string): { kB: number; files: string[] } {
   const files = file.endsWith('.mjs') ? [...loadedWith(file)] : [file]
-  const bytes = files.reduce((total, each) => total + gzipSync(readFileSync(each), { level: 9 }).length, 0)
-  return { kB: bytes / 1024, files: files.map((each) => relative(CORE_DIST, each)) }
+  const bytes = gzipSync(Buffer.concat(files.map((each) => readFileSync(each))), { level: 9 }).length
+  return { kB: bytes / BYTES_IN_A_KB, files: files.map((each) => relative(dirname(file), each)) }
 }
 
 if (!existsSync(join(CORE_DIST, 'index.mjs'))) stop('Core isn’t built: run npm run build first.')
