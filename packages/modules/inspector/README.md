@@ -32,7 +32,9 @@ What it adds:
   the studio's Props: its block and id, + to add inside or after it, ⋯ to duplicate, wrap, move, select its container,
   delete or (in a pinned variant) hide it, the path to it from the root (pegboard's `SelectionPath`, a crumb picked to
   select it), and its sections: Content (each prop fixed or bound to the data in scope), Layout, Action (one of the
-  kit's actions in scope, and what it passes) and Show when. With nothing selected, the widget's settings (its `state`).
+  kit's actions in scope, and what it passes), Show when, Style (the theme's tokens offered first, a colour the
+  theme's colours, its Hover, Pressed and Focus edited as states and drawn on the canvas as they're edited) and Style
+  when (`styleWhen`, each rule's condition an `IfField`). With nothing selected, the widget's settings (its `state`).
 
 Every edit is given a definition and returns a new one, never changing what it was given: a part hands it to the
 studio's `apply`, and undo follows. One that can't be made returns the definition it was given, the same object.
