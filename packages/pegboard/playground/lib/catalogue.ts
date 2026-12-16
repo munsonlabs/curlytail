@@ -616,6 +616,13 @@ export const CATALOGUE = [
         { full: true, ownsKeys: true, api: ['CanvasRulers', 'snapRect', 'snap', 'rulerTicks', 'guidesAfterDrag'] },
       ),
       entry(
+        'canvas-frame',
+        'Canvas frame',
+        'CanvasFrame',
+        'One frame on a canvas, as an artboard: a tag over it, its paper light or dark whatever the page’s, the one being edited drawn out and the others quieter, each one’s label making it the one.',
+        'canvas/CanvasFrameDemo',
+      ),
+      entry(
         'canvas-hint',
         'Canvas hint',
         'CanvasHint',
