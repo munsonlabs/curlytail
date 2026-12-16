@@ -1,6 +1,6 @@
 import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode } from '@curlytail/core'
 import type { Component } from 'vue'
-import type { BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
+import type { BaseColour, BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
 import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
@@ -163,4 +163,29 @@ export interface Studio {
   showPanel(id: string): void
   togglePanel(id: string): void
   showInJson(id: string): Promise<void>
+}
+
+export interface LibraryLook {
+  vars: TokenValues
+  icons: IconSet
+}
+
+export interface LookClient {
+  theme(library: string): Promise<unknown>
+  icons(library: string): Promise<unknown>
+}
+
+export interface AppTemplate {
+  widgets: Definition[]
+  layouts: unknown[]
+}
+
+export interface TemplateClient {
+  saveDrafts(library: string, widgets: unknown[]): Promise<unknown>
+  saveLayouts(library: string, layouts: unknown[]): Promise<unknown>
+}
+
+export interface DraftStatus {
+  label: string
+  color: BaseColour
 }
