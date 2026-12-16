@@ -63,6 +63,7 @@ const more = computed((): BaseMenuItem[][] => {
 
 <template>
   <EditorPill class="identity-bar" data-top-bar data-tour="identity" role="toolbar" aria-label="Widget">
+    <slot />
     <BasePopover v-model:open="open" :content="{ align: 'start', sideOffset: 8, collisionPadding: 12 }">
       <BaseButton
         class="identity-bar-name"

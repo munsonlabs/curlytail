@@ -49,5 +49,6 @@ const more = computed((): BaseMenuItem[][] => [
       <BaseButton class="tool-bar-more" data-tour="help" icon="i-lucide-ellipsis" color="neutral" variant="ghost" aria-label="More" />
     </BaseDropdownMenu>
     <PluginSlot part="toolbar" />
+    <slot />
   </EditorPill>
 </template>

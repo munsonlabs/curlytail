@@ -1,12 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { beforeEach, describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
 import { BaseSelect, EditorModal } from '@curlytail/pegboard'
 import { card, kit, quote, samples } from './fixtures'
-
-beforeEach(() => localStorage.clear())
 
 const tagged = [...samples, { type: 'article', title: 'Live', tags: ['live'] }]
 const mountStudio = (widgets: Definition[] = [card, quote]) =>

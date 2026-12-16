@@ -5,9 +5,31 @@ it, and undo.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `<CurlytailStudio>`, a kit's widgets to edit (`v-model:widgets`, `v-model:selected-id`), drawn with its `samples` (`v-model:samples`) for a reader of its `context`, in the library's look and icon set (`v-model:vars`, `v-model:icons`), grown by its `plugins`; `definePlugin`; `createStudio`, the state its parts and plugins share, `provideStudio` and `useStudio`; `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`, for an app laying out a page of its own around one state; and the types of a studio, its props and an edit |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `<CurlytailStudio>`, the studio as one component; `definePlugin` and `useStudio` for a plugin; `IfField`, `MatchFields`, `ContextPopover`, `IconPicker` and `SCHEMES`, the parts another editor draws again; and, for `apps/studio`'s own page until it's `<CurlytailStudio>` too, `createStudio`, `provideStudio`, `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`; and the types of a studio, its props, a plugin and an edit |
+
+```vue
+<CurlytailStudio
+  v-model:widgets="widgets"
+  v-model:vars="vars"
+  v-model:icons="icons"
+  v-model:selected-id="selectedId"
+  v-model:samples="samples"
+  :kit="kit"
+  :context="context"
+  :plugins="[layers(), aiPrompt({ generate })]"
+>
+  <template #leading="{ compact }"><AppMark :compact /></template>
+  <template #actions="{ compact }"><PublishButton :compact /></template>
+</CurlytailStudio>
+```
+
+The widgets are the app's: it loads them, saves them as they change, and publishes; the studio keeps undo and the JSON
+in step, and hands back each change. So are the samples, the library's look and its icon set, each a `v-model`, and
+who's reading (`context`). The app's own go at the start of the widget's bar (`leading`) and the end of the toolbar
+(`actions`), each told when the bars have folded (`compact`). `tour` (on unless `false`) starts the guided tour on a
+first visit, once the person is idle, and never un-picks what they picked.
 
 Every part reads the one state and changes the widget only through `apply`, or the JSON through `edit`. The canvas
 draws the open widget in one frame, on the sample picked of those its match takes, at the width picked (a pinned variant's, where its
