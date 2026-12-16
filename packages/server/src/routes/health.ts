@@ -1,3 +1,4 @@
+import { PATHS } from '@curlytail/sdk/api'
 import { json } from '../answers'
 import type { Router } from '../router'
 import type { Storage } from '../types/index'
@@ -9,5 +10,5 @@ const answers = (storage: Storage) =>
   )
 
 export function healthRoutes(api: Router) {
-  api.get('/api/health', async (_request, { storage }) => json({ ok: true, storage: await answers(storage) }))
+  api.get(PATHS.health, async (_request, { storage }) => json({ ok: true, storage: await answers(storage) }))
 }

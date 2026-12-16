@@ -1,3 +1,3 @@
 import { curlytailLibrary } from '../vite.lib.ts'
 
-export default curlytailLibrary({ index: 'src/index.ts' })
+export default curlytailLibrary({ index: 'src/index.ts', api: 'src/api/index.ts', server: 'src/server/index.ts' })

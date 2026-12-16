@@ -19,6 +19,16 @@
       "curlytail-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
+    },
+    "./api": {
+      "curlytail-source": "./src/api/index.ts",
+      "import": "./dist/api.mjs",
+      "types": "./dist/api.d.mts"
+    },
+    "./server": {
+      "curlytail-source": "./src/server/index.ts",
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
     }
   },
   "publishConfig": {
