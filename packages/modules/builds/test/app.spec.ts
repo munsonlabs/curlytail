@@ -10,6 +10,13 @@ describe('an app, as its studio entry gives it', () => {
     expect(defineApp({ id: 'news', name: 'News', kit }).name).toBe('News')
   })
 
+  it('takes what a studio reads of it: its feed’s samples, its page’s files and its branding', () => {
+    const samplesFrom = (json: unknown) => (json as { items: Record<string, unknown>[] }).items
+    const previewFiles = ({ samples }: { samples: unknown[] }) => ({ 'feed.json': samples })
+    const branding = { name: 'The Herald', logo: '<svg/>' }
+    expect(defineApp({ id: 'news', kit, samplesFrom, previewFiles, branding })).toMatchObject({ samplesFrom, previewFiles, branding })
+  })
+
   it('needs an id and a kit, and says so in a sentence', () => {
     expect(() => defineApp({ kit } as never)).toThrow(
       '[curlytail] defineApp: the app needs an id, in lowercase letters, digits and dashes (stories).',
@@ -23,7 +30,14 @@ describe('an app, as its studio entry gives it', () => {
     expect(() => defineApp({ id: 'news', kit, samples: {} } as never)).toThrow("the app's samples is a list.")
     expect(() => defineApp({ id: 'news', kit, widgets: 'all' } as never)).toThrow("the app's widgets is a list.")
     expect(() => defineApp({ id: 'news', kit, name: 7 } as never)).toThrow("the app's name is a string.")
-    expect(() => defineApp({ id: 'news', kit, sample: [] } as never)).toThrow(`the app has no "sample": it's { id, name, kit, samples, widgets }.`)
+    expect(() => defineApp({ id: 'news', kit, samplesFrom: 'items' } as never)).toThrow("the app's samplesFrom is a function")
+    expect(() => defineApp({ id: 'news', kit, previewFiles: {} } as never)).toThrow("the app's previewFiles is a function")
+    expect(() => defineApp({ id: 'news', kit, branding: 'Herald' } as never)).toThrow("the app's branding is its name and marks")
+    expect(() => defineApp({ id: 'news', kit, branding: { colour: 'red' } } as never)).toThrow(`the app's branding has no "colour"`)
+    expect(() => defineApp({ id: 'news', kit, branding: { logo: 7 } } as never)).toThrow("the app's branding's logo is text.")
+    expect(() => defineApp({ id: 'news', kit, sample: [] } as never)).toThrow(
+      `the app has no "sample": it's { id, name, kit, samples, widgets, samplesFrom, previewFiles, branding }.`,
+    )
   })
 
   it('refuses what isn’t an app at all', () => {
