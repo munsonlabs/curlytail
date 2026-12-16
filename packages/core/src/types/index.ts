@@ -9,7 +9,21 @@ export interface TreeNode {
   if?: Test
   slot?: string
   children?: TreeNode[]
+  style?: StyleValues
+  hover?: StyleValues
+  pressed?: StyleValues
+  focus?: StyleValues
+  styleWhen?: StyleRule[]
 }
+
+export type StyleValues = Record<string, string | number>
+
+export interface StyleRule {
+  if: Test
+  style: StyleValues
+}
+
+export type StateValues = Record<string, boolean | number | string>
 
 export type ConditionOp = 'equals' | 'in' | 'includes' | 'includesAny' | 'exists'
 
@@ -47,6 +61,7 @@ export interface Definition {
   vars?: TokenValues
   variants?: Variant[]
   fetch?: Record<string, FetchSpec>
+  state?: StateValues
 }
 
 export interface FetchSpec {

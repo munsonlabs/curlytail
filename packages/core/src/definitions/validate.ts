@@ -6,6 +6,7 @@ import { validateMatch } from './matchProblems'
 import { readDefinition } from './read'
 import { componentProblems } from './validate/component'
 import { shapeProblems } from './validate/shape'
+import { stateProblems } from './validate/state'
 import { validateTree } from './validate/tree'
 import { validateVariants } from './validate/variants'
 
@@ -23,6 +24,7 @@ export function validateDefinition(kit: Kit, given: unknown): Problem[] {
   const problems = [
     ...versionProblems(definition),
     ...componentProblems(definition),
+    ...stateProblems(definition),
     ...validateMatch(definition),
     ...fetchProblems(definition, kit),
     ...validateTree(kit, definition),

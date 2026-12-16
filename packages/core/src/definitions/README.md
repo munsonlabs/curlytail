@@ -24,7 +24,7 @@ all), `testPath` (a test's path, if it has one) and `conditionProblem` (an op it
 one rule for a name a path reads under (`NAME_PATTERN`, and `NAME_RULE` in words), and the names a widget reads itself,
 which no source can take (`RESERVED_SOURCES`: `item`, `repeat`, `state`, `props`, `fetch`), each with why, and
 `repeatPosition(index, count)`, what `repeat` reads for one item: its `index` from 0, `number` from 1, `first`, `last`
-and the `count` drawn. `variants.ts`: a
+and the `count` drawn; and `STATE_TOGGLE`, `toggle`, under which `state.toggle.open` is the action that flips `open`, so no state can be called it. `styles.ts`: a node's own look. `isStyleValue` says whether a value loads nothing (a finite number, or text with no `url(`, `image-set(` or `expression(`), and `nodeStyle` answers a node's `style` with each `styleWhen` rule whose `if` holds over it, later over earlier, keeping only such values. `states.ts`: how a node looks while it's hovered, pressed or focused (`STATES`, with `STATE_LABELS` in words): its `hover`, `pressed` and `focus` each change only colour, depth and movement (`STATE_PROPERTIES`), so nothing around it moves; `stateStyles` answers a class for each property a state changes and a custom property for its value (`w-hover-color`, `--ws-hover-color`), and `w-stateful` when there's any, which `../theme/styles.css` draws. `variants.ts`: a
 variant is a diff over the base by node id. `findVariant` finds one by id (nothing for `base`, `BASE_VARIANT`, or an id
 the widget hasn't got); `applyVariant` answers the definition with it applied, a copy of every node it touches, the
 base never changed: each override's `props` and `bind` go over the node's own (`null` takes one away), `hidden`
@@ -40,7 +40,7 @@ when it doesn't say) and its `max`, and `default` for where a child naming no `s
 `valuesInScope.ts`: what a node can read. `valuesInScope(kit, definition, nodeId)` lists each value, `{ path, type,
 group, description?, open? }`, as an editor lists them: inside a Repeat, the innermost one's `item` (typed by its list
 field's `item`, or open when it says nothing of them) and its fields first, then the kit's sources' fields, a
-component's `props.*` (each the type a use binds it as, an object or a list open), then `repeat.*`. `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
+component's `props.*` (each the type a use binds it as, an object or a list open), a widget's `state.*`, each as it starts, and `state.toggle.*` for each on-or-off one, an action, then `repeat.*`. `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
 one, or nothing when it's out of scope. `parts.ts`: `mapParts(kit, definition, change)`, the one walk over every part that sets a block's props, each node and
 each variant's override of one (found by the node's id), `change` given each with its block's spec; a new node only where
 it or a child changed, and the very definition back when nothing did. `renames.ts`: `renamedProps`, each prop a block
@@ -63,4 +63,4 @@ is read under it, `fetch.scores.data`, `.loading` and `.failed`, put in scope by
 fetches nothing). `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`, `parseAction`, `CONDITION_OPS`,
 `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`,
-`slotNames` and `slotAccepts`; the rest is core's own.
+`slotNames`, `slotAccepts`, and `STATES`, `STATE_LABELS` and `STATE_PROPERTIES`; the rest is core's own.

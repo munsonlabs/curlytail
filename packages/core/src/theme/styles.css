@@ -85,3 +85,136 @@
   font-size: var(--w-body-size);
   line-height: var(--w-body-line-height);
 }
+
+/*
+ * A node's hover, focus and pressed styles (definitions/states.ts), over its inline style. Pressed comes last, so it
+ * wins while a hovered node is pressed; hover only where there's a pointer, as a tap would leave it stuck.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .w-stateful {
+    transition:
+      color 0.15s,
+      background 0.15s,
+      background-color 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s,
+      opacity 0.15s,
+      transform 0.15s,
+      scale 0.15s,
+      translate 0.15s,
+      filter 0.15s;
+  }
+}
+
+@media (hover: hover) {
+  .w-hover-color:hover {
+    color: var(--ws-hover-color) !important;
+  }
+  .w-hover-background:hover {
+    background: var(--ws-hover-background) !important;
+  }
+  .w-hover-background-color:hover {
+    background-color: var(--ws-hover-background-color) !important;
+  }
+  .w-hover-border-color:hover {
+    border-color: var(--ws-hover-border-color) !important;
+  }
+  .w-hover-box-shadow:hover {
+    box-shadow: var(--ws-hover-box-shadow) !important;
+  }
+  .w-hover-opacity:hover {
+    opacity: var(--ws-hover-opacity) !important;
+  }
+  .w-hover-transform:hover {
+    transform: var(--ws-hover-transform) !important;
+  }
+  .w-hover-scale:hover {
+    scale: var(--ws-hover-scale) !important;
+  }
+  .w-hover-translate:hover {
+    translate: var(--ws-hover-translate) !important;
+  }
+  .w-hover-filter:hover {
+    filter: var(--ws-hover-filter) !important;
+  }
+  .w-hover-text-decoration:hover {
+    text-decoration: var(--ws-hover-text-decoration) !important;
+  }
+  .w-hover-outline:hover {
+    outline: var(--ws-hover-outline) !important;
+  }
+}
+
+.w-focus-color:focus-visible {
+  color: var(--ws-focus-color) !important;
+}
+.w-focus-background:focus-visible {
+  background: var(--ws-focus-background) !important;
+}
+.w-focus-background-color:focus-visible {
+  background-color: var(--ws-focus-background-color) !important;
+}
+.w-focus-border-color:focus-visible {
+  border-color: var(--ws-focus-border-color) !important;
+}
+.w-focus-box-shadow:focus-visible {
+  box-shadow: var(--ws-focus-box-shadow) !important;
+}
+.w-focus-opacity:focus-visible {
+  opacity: var(--ws-focus-opacity) !important;
+}
+.w-focus-transform:focus-visible {
+  transform: var(--ws-focus-transform) !important;
+}
+.w-focus-scale:focus-visible {
+  scale: var(--ws-focus-scale) !important;
+}
+.w-focus-translate:focus-visible {
+  translate: var(--ws-focus-translate) !important;
+}
+.w-focus-filter:focus-visible {
+  filter: var(--ws-focus-filter) !important;
+}
+.w-focus-text-decoration:focus-visible {
+  text-decoration: var(--ws-focus-text-decoration) !important;
+}
+.w-focus-outline:focus-visible {
+  outline: var(--ws-focus-outline) !important;
+}
+
+.w-pressed-color:active {
+  color: var(--ws-pressed-color) !important;
+}
+.w-pressed-background:active {
+  background: var(--ws-pressed-background) !important;
+}
+.w-pressed-background-color:active {
+  background-color: var(--ws-pressed-background-color) !important;
+}
+.w-pressed-border-color:active {
+  border-color: var(--ws-pressed-border-color) !important;
+}
+.w-pressed-box-shadow:active {
+  box-shadow: var(--ws-pressed-box-shadow) !important;
+}
+.w-pressed-opacity:active {
+  opacity: var(--ws-pressed-opacity) !important;
+}
+.w-pressed-transform:active {
+  transform: var(--ws-pressed-transform) !important;
+}
+.w-pressed-scale:active {
+  scale: var(--ws-pressed-scale) !important;
+}
+.w-pressed-translate:active {
+  translate: var(--ws-pressed-translate) !important;
+}
+.w-pressed-filter:active {
+  filter: var(--ws-pressed-filter) !important;
+}
+.w-pressed-text-decoration:active {
+  text-decoration: var(--ws-pressed-text-decoration) !important;
+}
+.w-pressed-outline:active {
+  outline: var(--ws-pressed-outline) !important;
+}
