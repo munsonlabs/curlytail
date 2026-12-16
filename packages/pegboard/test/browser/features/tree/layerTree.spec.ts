@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { h, ref } from 'vue'
-import { LayerTree, moveNode, treeRows } from '@/features/tree'
+import { dragSource } from '@/features/drag'
+import { LayerTree, landingPosition, moveNode, treeRows } from '@/features/tree'
 import { mountInApp } from '../../mount'
-import type { PlainNode, TreeId, TreeMove } from '@/features/tree'
+import type { DragItem, DropPosition } from '@/features/drag'
+import type { PlainNode, TreeDrop, TreeId, TreeMove } from '@/features/tree'
 
 async function mountTree() {
   const nodes = ref<PlainNode[]>([
@@ -70,5 +72,59 @@ describe('LayerTree, with the keys', () => {
     await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}')
     await expect.poll(order).toEqual(['0page', '1header', '2logo', '2footer', '1hero'])
     expect(document.activeElement?.getAttribute('data-tree-id')).toBe('footer')
+  })
+})
+
+describe('LayerTree, its drops shared', () => {
+  async function mountShared() {
+    const drops: TreeDrop[] = []
+    const nodes: PlainNode[] = [
+      {
+        id: 'page',
+        label: 'Page',
+        children: [
+          { id: 'hero', label: 'Hero' },
+          { id: 'footer', label: 'Footer', children: [] },
+        ],
+      },
+    ]
+    const landingOf = (item: DragItem, node: unknown, fraction: number): DropPosition | undefined =>
+      (item.tile || item.row) && item.row !== (node as PlainNode).id ? landingPosition(fraction, !!(node as PlainNode).children) : undefined
+    await mountInApp(() =>
+      h('div', { style: 'width: 240px' }, [
+        h('button', { 'data-tile': '', ref: (element) => element && vDragOn(element as HTMLElement) }, 'Tile'),
+        h(LayerTree, {
+          nodes,
+          itemOf: (node: unknown) => ({ row: (node as PlainNode).id }),
+          landingOf,
+          onDrop: (drop: TreeDrop) => drops.push(drop),
+        }),
+      ]),
+    )
+    return drops
+  }
+  const stops: (() => void)[] = []
+  const tiles = new WeakSet<HTMLElement>()
+  // A ref is set again on every render: the tile's made draggable once.
+  const vDragOn = (element: HTMLElement) => {
+    if (tiles.has(element)) return
+    tiles.add(element)
+    stops.push(dragSource(element, { item: () => ({ tile: 'Note' }) }))
+  }
+
+  it('takes something dragged from outside it, saying where it landed', async () => {
+    const drops = await mountShared()
+    await expect.element(page.getByText('Footer')).toBeVisible()
+    await userEvent.dragAndDrop(page.elementLocator(document.querySelector('[data-tile]')!), rowOf('footer'), { steps: 10 })
+    await expect.poll(() => drops).toEqual([{ item: { tile: 'Note' }, id: 'footer', position: 'inside' }])
+    stops.forEach((stop) => stop())
+  })
+
+  it('gives a row dragged what itemOf says it carries, and moves nothing itself', async () => {
+    const drops = await mountShared()
+    await expect.element(page.getByText('Hero')).toBeVisible()
+    await userEvent.dragAndDrop(rowOf('hero'), rowOf('footer'), { steps: 10 })
+    await expect.poll(() => drops).toEqual([{ item: { row: 'hero' }, id: 'footer', position: 'inside' }])
+    expect(document.querySelectorAll('[data-tree-id]')[1]?.getAttribute('data-tree-id')).toBe('hero')
   })
 })

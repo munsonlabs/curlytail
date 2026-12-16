@@ -1,3 +1,5 @@
+import type { DragItem, DropPosition } from './drag'
+
 export type TreeId = string | number
 
 /** A node as a tree reads it without accessors. */
@@ -38,3 +40,10 @@ export interface TreeMove {
 }
 
 export type TreeStep = 'up' | 'down' | 'in' | 'out'
+
+/** Something dragged let go on a row: what it carried, the row, and where on it. */
+export interface TreeDrop {
+  item: DragItem
+  id: TreeId
+  position: DropPosition
+}
