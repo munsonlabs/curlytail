@@ -36,11 +36,17 @@ function commit(value = draft.value) {
   model.value = value
   emit('change', value)
 }
-watch(model, (value) => (committed = String(value ?? '')))
+// A value set from outside is what's settled; one typed here isn't, until Enter, a pick or leaving it.
+let typed = false
+watch(model, (value) => {
+  if (typed) typed = false
+  else committed = String(value ?? '')
+})
 
 function onInput(value: string | number | null | undefined) {
   draft.value = String(value ?? '')
   open.value = true
+  typed = true
   model.value = draft.value
 }
 function pick(item: string) {
