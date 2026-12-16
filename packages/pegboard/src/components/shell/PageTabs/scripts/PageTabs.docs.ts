@@ -13,7 +13,7 @@ export const docs: ComponentDocs = {
     ui: 'Classes for its parts: `root` the pill, `highlight` what slides, `tab` each link, `count` a count’s chip, `menu` the folded menu.',
   },
   howItWorks: [
-    'Which page is open is asked of the app’s vue-router (`useIsCurrentRoute`), as a link’s own state is; a tab’s `current` says so where there’s none.',
+    'Which page is open is asked of the app’s vue-router (`useIsCurrentRoute`), as a link’s own state is, so a tab stays on for a page nested under its own (`/settings/api` under `/settings`); a tab’s `current` says so where there’s no router.',
     'The highlight is measured from the open tab after each change, and moves on the spring the rest of the editor moves on; with less motion asked for, it jumps.',
     'Folding is the app’s to decide (pegboard’s `useFitLevel` across its bar, say): a tab’s name is never lost, as a tooltip and label when folded to icons, and in the menu’s rows.',
   ],
