@@ -35,3 +35,9 @@ export interface Handler {
   fetch(request: Request, host: Host): Promise<Response | undefined>
   routes(): Route[]
 }
+
+export interface Library {
+  id: string
+  name: string
+  createdAt: string
+}

@@ -31,6 +31,13 @@ lists through every page of its bucket's answers. One contract test (`test/stora
 `inFolder(storage, name)` a studio's own folder of shared storage, `studios/<name>/`, or the storage as it is with no
 name: a preview of the studio keeps to its own folder of the previews' bucket that way.
 
+## The store
+
+`createStore(storage)` keeps the libraries and what each keeps while it's edited (drafts, layouts, look, icons,
+samples, preview files) as JSON files laid out in one place, a library one folder, over any Storage. Its changes run
+one at a time, so two at once can't read a file and write over each other; a missing or broken file reads as where it
+starts.
+
 ## The handler
 
 `createHandler({ auth, origins })` builds the routes once and answers with a handler, its `fetch` and `routes`:

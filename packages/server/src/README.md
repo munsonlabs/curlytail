@@ -9,6 +9,7 @@ nothing for any other path. A thrown `ServerError` (the sdk's, `@curlytail/sdk/s
 | Folder        | What it holds                                                                                                                                         |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `storage/`    | `s3Storage` (`s3.ts`), a Storage on any host; what keeps a Storage to a folder of another (`folder.ts`), and the keys every Storage takes (`keys.ts`) |
+| `store/`      | `createStore(storage)`: the libraries and what each keeps, as JSON files laid out in one place, changed one at a time                                 |
 | `routes/`     | What each route answers: `published.ts`, reading and publishing; `health.ts`, whether the server and its storage answer                               |
 | `types/`      | `Storage`, `Auth`, `Settings` and `Host`, what a host gives the handler; `Handler` and `Route`, what it answers with                                  |
 | `node/`       | The `./node` entry, everything Node: `toNodeMiddleware`, `curlytailServer`, `fileStorage` and `localOnly`                                             |
