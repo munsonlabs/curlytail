@@ -1,0 +1,174 @@
+import { computed, ref, shallowRef } from 'vue'
+import type { Kit } from '@curlytail/core'
+import { type Channel, FEED_PLACEHOLDER, STUDIO_PLACEHOLDER, type ListedLibrary, ownerOf, pageAt } from '@curlytail/sdk/api'
+import { createClient } from '@curlytail/sdk/client'
+import { createServices, moduleParts } from '@curlytail/editor'
+import { type AppService, type Host, type HostApp, type KitFor, type LibraryWorkspace, type Phone, madeOnce } from '@curlytail/editor/host'
+import type { HostOptions } from '../types'
+import { useBranding } from './branding'
+import { libraryFonts } from './libraryFonts'
+import { libraryImages } from './libraryImages'
+import { libraryWorkspace } from './libraryWorkspace'
+import { studioSettings } from './studioSettings'
+
+const unwrapped = (given: HostApp | { default: HostApp }): HostApp => ('default' in given ? given.default : given)
+
+// In place, not spread: a spread would read `kit`, which is read only as it's asked for.
+function withSampleHelpers(workspace: Partial<LibraryWorkspace>): LibraryWorkspace {
+  workspace.sampleKey ??= (sample) => (sample as { id?: unknown } | undefined)?.id
+  workspace.kitSamples ??= []
+  workspace.layoutSamples ??= []
+  workspace.setSamples ??= async () => {}
+  return workspace as LibraryWorkspace
+}
+
+export function createHost({
+  server = '',
+  headers,
+  modules = [],
+  app: givenApp,
+  name,
+  mark,
+  paw,
+  feedUrl,
+  samplesHeaders,
+  router,
+}: HostOptions = {}): Host {
+  const client = createClient({ base: server, headers })
+  const settings = studioSettings(client, { feedUrl })
+  const libraries = ref<ListedLibrary[]>([])
+  const app = shallowRef<HostApp>()
+  const appProblem = ref('')
+  const appRead = ref(false)
+  const { service, servicesWith, add } = createServices()
+  const once = madeOnce()
+
+  const origin = () => server || globalThis.location?.origin || ''
+
+  let reading: Promise<ListedLibrary[]> | undefined
+  function refreshLibraries() {
+    reading ??= client.libraries().then(
+      (list) => ((reading = undefined), (libraries.value = list)),
+      (error: unknown) => ((reading = undefined), Promise.reject(error)),
+    )
+    return reading
+  }
+
+  const libraryName = (id: string) => libraries.value.find((library) => library.id === id)?.name ?? id
+
+  function kitFor(library: string, kit: Kit): KitFor {
+    const extensions = (service('extensions') as { forLibrary(library: string, kit: Kit): KitFor } | undefined)?.forLibrary(library, kit)
+    return extensions ?? { kit: shallowRef(kit), extensionsRead: Promise.resolve() }
+  }
+
+  const appService = () => service('app') as AppService | undefined
+
+  async function loadApp() {
+    const loadGiven = async () => {
+      if (givenApp) app.value = unwrapped(await (typeof givenApp === 'function' ? givenApp() : givenApp))
+    }
+    try {
+      await Promise.all([appService()?.load?.(), loadGiven()])
+    } catch (error) {
+      appProblem.value = (error as Error).message
+    } finally {
+      appRead.value = true
+    }
+  }
+  const readApp = () => once('app', loadApp)
+
+  // Its own, where a module gives it one (null while it loads), else the one built in.
+  function appOf(library?: string): HostApp | undefined {
+    const own = library ? appService()?.appOf?.(library) : undefined
+    return own === undefined ? app.value : (own ?? undefined)
+  }
+  const appWaiting = (library?: string) => !!library && appService()?.appOf?.(library) === null && !appService()?.problemOf?.(library)
+  const appProblemOf = (library?: string) => (library && appService()?.problemOf?.(library)) || appProblem.value
+
+  function workspaceFor(id: string): LibraryWorkspace | undefined {
+    const edited = appOf(id)
+    if (!edited) return undefined
+    const own = servicesWith<{ workspaceFor(id: string): Partial<LibraryWorkspace> | undefined }>('workspaceFor')
+      .map((each) => each.workspaceFor(id))
+      .find(Boolean)
+    if (own) return withSampleHelpers(own)
+    return once(`library:${id}:${edited.id ?? ''}`, () =>
+      withSampleHelpers(libraryWorkspace({ app: edited, client, library: id, kitted: kitFor(id, edited.kit), samplesHeaders })),
+    )
+  }
+
+  function previewAddress(library?: string) {
+    const own = library ? appOf(library)?.preview : undefined
+    return (own || settings.feedAddress())?.replaceAll(STUDIO_PLACEHOLDER, origin())
+  }
+
+  function feedFor(library: string | undefined, channel: Channel = 'live', feed?: string) {
+    if (library) void workspaceFor(library)?.savePreview?.()
+    return pageAt(previewAddress(library), library, channel, feed)
+  }
+
+  function previewFeedsOf(library: string) {
+    const feeds = workspaceFor(library)?.feeds?.value ?? []
+    return previewAddress(library)?.includes(FEED_PLACEHOLDER) && feeds.length > 1 ? feeds.map(({ id, label, url }) => ({ id, label, url })) : []
+  }
+
+  // Asking saves nothing; `at` saves the preview's files, as the phone opens the page.
+  function phoneFor(library?: string): Phone | undefined {
+    const workspace = library ? workspaceFor(library) : undefined
+    if (library && !workspace) return undefined
+    const shown = workspace?.owner ? workspace.page?.url : pageAt(previewAddress(library), library)
+    if (!shown) return undefined
+    return {
+      at: (channel = 'live', feed) => (workspace?.owner ? workspace.page?.url : feedFor(library, channel, feed)),
+      channels: (library && (service('releases') as { channelsOf(library: string): Record<string, unknown> } | undefined)?.channelsOf(library)) || {},
+      feeds: library ? previewFeedsOf(library) : [],
+      label: workspace?.page?.label ?? 'The feed',
+      icon: workspace?.page?.icon ?? 'i-lucide-smartphone',
+    }
+  }
+
+  function openLibrary() {
+    const library = router?.currentRoute.value.params.library
+    return typeof library === 'string' && library ? ownerOf(library) : undefined
+  }
+
+  const host: Host = {
+    modules,
+    client,
+    libraries,
+    refreshLibraries,
+    libraryName,
+    origin,
+    app,
+    appOf,
+    appWaiting,
+    appProblemOf,
+    readApp,
+    kitFor,
+    workspaceFor,
+    settings,
+    service,
+    servicesWith,
+    // The open library's app brands the studio where its settings don't: the one built in, on the studio's own pages.
+    branding: useBranding(
+      settings.values,
+      computed(() => appOf(openLibrary())),
+      { name, mark, paw },
+      {
+        settingsRead: settings.read,
+        appSettled: computed(() => appRead.value && !appWaiting(openLibrary())),
+      },
+    ),
+    fonts: libraryFonts(client, { origin }),
+    images: libraryImages(client, { origin }),
+    feedFor,
+    phoneFor,
+    ...moduleParts(modules),
+    go: async (to) => void (await router?.push(to)),
+    openLibrary,
+    pluginsFor: (context) => modules.flatMap((module) => module.plugin?.(context) ?? []),
+  }
+  for (const module of modules) add(module.provides?.(host))
+  for (const module of modules) module.setup?.(host)
+  return host
+}

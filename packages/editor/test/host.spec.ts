@@ -6,7 +6,7 @@ import { type Host, type StudioModule, defineModule, madeOnce, provideHost, useH
 
 function hostOf(modules: StudioModule[]): Host {
   const services = createServices()
-  const host: Host = { modules, service: services.service, servicesWith: services.servicesWith, partsAt: moduleParts(modules) }
+  const host = { modules, service: services.service, servicesWith: services.servicesWith, ...moduleParts(modules) } as unknown as Host
   for (const module of modules) services.add(module.provides?.(host))
   return host
 }
@@ -58,6 +58,17 @@ describe('ModuleParts', () => {
     await flushPromises()
     expect(load).toHaveBeenCalledTimes(1)
     expect(page.text()).toBe('Drawn')
+  })
+
+  it('fetches a place’s parts once when asked whether they’re ready, then draws them the moment it’s mounted', async () => {
+    const load = vi.fn(async () => ({ render: () => h('p', 'Drawn') }))
+    const host = hostOf([defineModule({ name: 'releases', parts: { 'home-actions': load } })])
+    expect(host.partsReady('home-actions')).toBe(false)
+    expect(host.partsReady('home-actions')).toBe(false)
+    await flushPromises()
+    expect(host.partsReady('home-actions')).toBe(true)
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(mountIn(host, () => h(ModuleParts, { place: 'home-actions' })).text()).toBe('Drawn')
   })
 })
 
