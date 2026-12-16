@@ -32,11 +32,31 @@ interface Kept {
 }
 
 // The studio's server, as the studio asks it, over libraries kept in memory: "news" holding one draft, to begin with.
-export function serve(libraries: Kept[] = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card] }]) {
+export function serve(
+  libraries: Kept[] = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card] }],
+  settings: Record<string, unknown> = {},
+) {
   const listed = () => libraries.map(({ id, name, createdAt, drafts }) => ({ id, name, createdAt, widgets: drafts.length }))
   const find = (id: string) => libraries.find((library) => library.id === id)
+  const trashed: (Kept & { deletedAt: string; keptUntil: string })[] = []
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
-    if (path === '/api/settings') return { settings: {} }
+    if (path === '/api/settings' && method === 'PUT') {
+      const sent = body.settings as { branding?: { logo?: string } }
+      if ((sent.branding?.logo?.length ?? 0) > 50_000) return Response.json({ error: 'The logo is over 50 KB.' }, { status: 400 })
+      settings = sent
+    }
+    if (path === '/api/settings') return { settings }
+    if (path === '/api/libraries/trash')
+      return { libraries: trashed.map(({ id, name, createdAt, deletedAt, keptUntil }) => ({ id, name, createdAt, deletedAt, keptUntil })) }
+    const restoring = /^\/api\/libraries\/trash\/([^/]+)\/restore$/.exec(path)
+    if (restoring) {
+      const back = trashed.splice(
+        trashed.findIndex((library) => library.id === restoring[1]),
+        1,
+      )[0]!
+      libraries.push(back)
+      return { library: back }
+    }
     if (path === '/api/libraries' && method === 'POST') {
       const made = { id: body.id as string, name: body.name as string, createdAt: new Date().toISOString(), drafts: [] }
       libraries.push(made)
@@ -50,6 +70,11 @@ export function serve(libraries: Kept[] = [{ id: 'news', name: 'News', createdAt
     const [, , , id, kind] = path.split('/')
     const library = find(id ?? '')
     if (!library) return undefined
+    if (!kind && method === 'DELETE') {
+      libraries.splice(libraries.indexOf(library), 1)
+      trashed.push({ ...library, deletedAt: '2026-03-01T00:00:00.000Z', keptUntil: '2026-03-31T00:00:00.000Z' })
+      return { removed: library.id }
+    }
     if (kind === 'drafts' && method === 'PUT') library.drafts = body.widgets as Definition[]
     if (kind === 'drafts') return { widgets: library.drafts, revision: 1 }
     if (kind === 'layouts') return { layouts: [], revision: 1 }
@@ -67,6 +92,7 @@ export function serve(libraries: Kept[] = [{ id: 'news', name: 'News', createdAt
     const path = address.pathname
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : {}
     const answered = answer(init.method ?? 'GET', path, body)
+    if (answered instanceof Response) return answered
     return answered ? Response.json(answered) : Response.json({ error: 'No such thing.' }, { status: 404 })
   })
   return libraries

@@ -1,3 +1,4 @@
+import { shallowRef } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import { defineModule } from '@curlytail/editor/host'
@@ -48,32 +49,28 @@ describe('createHost', () => {
     expect(seen).toEqual(['there'])
   })
 
-  it('answers every service offering a function by a name', () => {
+  it('asks the modules for a library’s kit and the channels its phone offers, naming none of them', async () => {
     serve()
-    const rows = (name: string) => defineModule({ name, provides: () => ({ [name]: { addressRows: () => [name] } }) })
-    const host = createHost({
-      modules: [rows('releases'), defineModule({ name: 'ai', provides: () => ({ ai: { ask: () => '' } }) }), rows('webviews')],
-    })
-    expect(host.servicesWith<{ addressRows: () => string[] }>('addressRows').flatMap((service) => service.addressRows())).toEqual([
-      'releases',
-      'webviews',
-    ])
+    const ownBlocks = createKit({ sources: [] })
+    const extended = defineModule({ name: 'own-blocks', kitFor: () => ({ kit: shallowRef(ownBlocks), extensionsRead: Promise.resolve() }) })
+    const channels = defineModule({ name: 'channels', channelsOf: (_host, library) => (library === 'news' ? { live: true } : {}) })
+    const host = createHost({ modules: [extended, channels], app: { id: 'stories', kit }, pageUrl: 'https://app.example.com/' })
+    await host.readApp()
+    expect(host.kitFor('news', kit).kit.value).toBe(ownBlocks)
+    expect(createHost().kitFor('news', kit).kit.value).toBe(kit)
+    expect(host.phoneFor('news')!.channels).toEqual({ live: true })
   })
 
-  it('carries what a module says of a library that’s its own: owner, title, group, kept parts and page', async () => {
+  it('carries what a module says of a library that’s its own: owner, title, kept parts and page', async () => {
     serve()
     const reels = {
-      library: 'news.reels',
       kit,
       owner: 'news',
       title: 'Reels',
       keptParts: {},
       page: { url: 'https://news.example.com/reels', label: 'Reels' },
     }
-    const webviews = defineModule({
-      name: 'webviews',
-      provides: () => ({ webviews: { workspaceFor: (id: string) => (id === reels.library ? reels : undefined) } }),
-    })
+    const webviews = defineModule({ name: 'webviews', workspaceFor: (_host, id) => (id === 'news.reels' ? reels : undefined) })
     const host = createHost({ modules: [webviews], app: { id: 'stories', kit } })
     await host.readApp()
     const workspace = host.workspaceFor('news.reels')!
@@ -127,17 +124,45 @@ describe('createHost', () => {
     expect(host.pageFor('paper', 'preview')).toBe(
       'https://news.example.com/front.html?from=https%3A%2F%2Fstudio.example.com%2Fpublished&library=paper&channel=preview',
     )
-    expect(host.phoneFor()?.at()).toBe('https://feed.example.com/')
+    expect(host.phoneFor()?.at()).toBe('https://app.example.com/')
   })
 
-  it('names itself from its settings, else its app, else what it’s given', async () => {
-    serve({ '/api/settings': { settings: { branding: { name: 'Newsroom' } } } })
+  it('takes back only the part it saved, so a form on another keeps what’s typed in it', async () => {
+    serve({ '/api/settings': { settings: { branding: { name: 'Newsroom' }, addresses: { page: 'https://app.example.com/' } } } })
+    const host = createHost({ server: 'https://studio.example.com', app: { id: 'stories', kit } })
+    await vi.waitFor(() => expect(host.settings.read.value).toBe(true))
+    const branding = host.settings.part('branding')
+    await host.settings.savePart('addresses', { page: 'https://app.example.com/' })
+    expect(host.settings.part('branding')).toBe(branding)
+  })
+
+  it('saves no settings over those it couldn’t read, saying why', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+      asked.push(`${init?.method ?? 'GET'} ${new URL(String(url)).pathname}`)
+      return Response.json({ error: 'The server failed; its log says why.' }, { status: 500 })
+    })
+    const host = createHost({ server: 'https://studio.example.com', app: { id: 'stories', kit } })
+    await vi.waitFor(() => expect(host.settings.read.value).toBe(true))
+    expect(host.settings.readProblem.value).toMatch(/^The studio's settings couldn't be read, so nothing is saved over them/)
+    await expect(host.settings.savePart('branding', { name: 'Newsroom' })).rejects.toThrow("couldn't be read")
+    expect(asked.filter((each) => each.startsWith('PUT'))).toEqual([])
+  })
+
+  it('brands itself from its settings, else what it’s given, else its app, the app’s only where neither says', async () => {
+    serve({ '/api/settings': { settings: { branding: { name: 'Newsroom', accent: '#d9480f', heading: '{greeting}, Newsroom' } } } })
     const named = createHost({ name: 'Given', app: { id: 'stories', kit, branding: { name: 'Stories' } } })
     await named.readApp()
     await vi.waitFor(() => expect(named.branding.name.value).toBe('Newsroom'))
+    expect([named.branding.accent.value, named.branding.welcome.value.heading]).toEqual(['#d9480f', '{greeting}, Newsroom'])
     serve()
-    const given = createHost({ name: 'Given' })
+    const given = createHost({ name: 'Given', app: { id: 'stories', kit, branding: { name: 'Stories' } } })
+    await given.readApp()
     expect(given.branding.name.value).toBe('Given')
+    serve()
+    const fromApp = createHost({ app: { id: 'stories', kit, branding: { name: 'Stories' } } })
+    await fromApp.readApp()
+    expect(fromApp.branding.name.value).toBe('Stories')
   })
 
   it('keeps a library’s fonts: a file uploaded adds its family and the stylesheet made from it, asked for again as its faces change', async () => {
@@ -164,6 +189,24 @@ describe('createHost', () => {
     expect(fonts.stylesheets()[0]).not.toBe(stamped)
     await fonts.remove('inter.woff2')
     expect(fonts.families()).toEqual([])
+  })
+
+  it('says why a library’s fonts couldn’t be read, keeping none, and asks again on the next read', async () => {
+    let up = false
+    vi.stubGlobal('fetch', async (url: string) => {
+      const path = new URL(url).pathname
+      if (path === '/api/libraries/news/fonts')
+        return up ? json({ fonts: { url: 'https://fonts.example.com/news.css' } }) : Response.json({ error: 'Down' }, { status: 503 })
+      return json({ settings: {} })
+    })
+    const fonts = createHost({ server: 'https://studio.example.com' }).fonts.of('news')
+    await fonts.read()
+    expect(fonts.problem()).toBeTruthy()
+    expect(fonts.fonts()).toBeUndefined()
+    up = true
+    await fonts.read()
+    expect(fonts.problem()).toBeUndefined()
+    expect(fonts.stylesheets()).toEqual(['https://fonts.example.com/news.css'])
   })
 
   it('lists, adds and removes a library’s pictures, each with its whole address, a webview’s its library’s', async () => {

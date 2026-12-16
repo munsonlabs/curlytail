@@ -31,6 +31,7 @@ export function studioSettings(client: Pick<Client, 'settings' | 'saveSettings'>
     part: <Part = unknown>(name: string) => values[name] as Part | undefined,
     savePart,
     addressOf,
-    feedAddress: () => addressOf('feed') ?? feedUrl,
+    pageAddress: () => addressOf('page') ?? pageUrl,
+    builtPage: pageUrl,
   }
 }

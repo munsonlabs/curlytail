@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { AppPage, definePlugin } from '@curlytail/editor'
 import { BaseButton } from '@curlytail/pegboard'
 import { defineModule, useHost } from '@curlytail/editor/host'
+import { createStudioApp } from '@curlytail/studio'
 import { kit, mountStudio, serve } from './studioApp'
 
 const pageSaying = (words: string) => async () => defineComponent({ render: () => h('main', h('h1', words)) })
@@ -43,6 +44,11 @@ describe('the studio as an app, in a browser', () => {
     await expect.element(page.getByRole('link', { name: 'Notes' })).toHaveAttribute('aria-current', 'page')
     await page.getByRole('button', { name: 'News' }).click()
     await expect.element(page.getByRole('menuitem', { name: 'Export' })).toBeVisible()
+  })
+
+  it('refuses a module page named as one of the studio’s own, in a sentence', () => {
+    const clash = defineModule({ name: 'notes', pages: [{ path: '/notes/settings', name: 'settings', component: pageSaying('Notes') }] })
+    expect(() => createStudioApp({ modules: [clash] })).toThrow("[curlytail] notes's page can't be named \"settings\": it's one of the studio's own.")
   })
 
   it('draws a page that fills the window with no header', async () => {
@@ -123,7 +129,7 @@ describe('the studio as an app, in a browser', () => {
       })
     const pages = ['Widgets', 'Notes', 'Releases', 'Settings'].map((label, at) => ({
       path: `/libraries/:library/${label.toLowerCase()}`,
-      name: label.toLowerCase(),
+      name: `pages-${label.toLowerCase()}`,
       component: Overview,
       tab: { label, icon: 'i-lucide-plus', order: at },
     }))

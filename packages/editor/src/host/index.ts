@@ -2,8 +2,9 @@ export { defineModule } from './defineModule'
 export { provideHost, useHost } from './host'
 export { madeOnce } from './madeOnce'
 export type {
-  AppService,
+  AddressRow,
   Branding,
+  BrandingParts,
   GoTo,
   Host,
   HostApp,
@@ -23,3 +24,12 @@ export type {
   StudioModule,
   StudioSettings,
 } from '../types/host'
+export type {
+  AiContract,
+  ExtensionsContract,
+  ReleasesContract,
+  ReleasesRead,
+  WebviewParts,
+  WebviewToPublish,
+  WebviewsContract,
+} from '../types/services'
