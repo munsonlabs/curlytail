@@ -2,19 +2,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
 import { cloudflarePages } from '../src/cloudflare/index'
 import { AUDIENCE, TEAM, fakeAccess } from './accessTokens'
+import { fakeR2Bucket } from './fakeR2Bucket'
 
-/** R2, as the server uses it, in memory. */
-function bucket() {
-  const files = new Map()
-  return {
-    files,
-    head: async (key) => (files.has(key) ? {} : null),
-    get: async (key) => (files.has(key) ? { body: files.get(key) } : null),
-    put: async (key, value) => void files.set(key, value),
-  }
-}
-
-const studio = (overrides = {}) => ({ ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUDIENCE, LIBRARIES: bucket(), ...overrides })
+const studio = (overrides = {}) => ({ ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUDIENCE, LIBRARIES: fakeR2Bucket(), ...overrides })
 
 /**
  * What the studio's Function answers for `path`, with whatever `init` says (method, headers, body), Access's token if
@@ -86,21 +76,21 @@ describe('publishing', () => {
     const env = studio({ STUDIO_PREVIEW: 'true' })
     const atPreview = { ...signedIn, host: 'feat-x.curlytail.pages.dev', method: 'PUT', body: '{}' }
     expect((await ask('/api/published/sample.json', env, atPreview)).status).toBe(201)
-    expect([...env.LIBRARIES.files.keys()]).toEqual(['studios/feat-x/published/sample.json'])
+    expect([...env.LIBRARIES.objects.keys()]).toEqual(['studios/feat-x/published/sample.json'])
     expect((await ask('/published/sample.json', env, { host: 'other.curlytail.pages.dev' })).status).toBe(404)
   })
 
   it('won’t publish what didn’t come through Access', async () => {
     const env = studio()
     expect((await ask('/api/published/sample.json', env, { method: 'PUT', body: '{}' })).status).toBe(403)
-    expect(env.LIBRARIES.files.size).toBe(0)
+    expect(env.LIBRARIES.objects.size).toBe(0)
   })
 
   it('refuses what isn’t JSON, and a name that isn’t a published file’s, storing neither', async () => {
     const env = studio()
     expect((await publish('sample.json', 'not json', env)).status).toBe(400)
     for (const name of ['../secret.json', 'sample.txt', 'Upper.json']) expect((await publish(name, '{}', env)).status).toBeGreaterThanOrEqual(400)
-    expect(env.LIBRARIES.files.size).toBe(0)
+    expect(env.LIBRARIES.objects.size).toBe(0)
   })
 
   it('answers a 404 an app can read, for what isn’t published', async () => {
