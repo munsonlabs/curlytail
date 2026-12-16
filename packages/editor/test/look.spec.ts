@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio, definePlugin } from '@curlytail/editor'
 import { EditorSegmented, ImagePicker, TokensEditor } from '@curlytail/pegboard'
@@ -8,9 +8,6 @@ import { card, kit, quote, samples } from './fixtures'
 
 const pictured: Definition = { version: 2, id: 'pictured', root: { id: 'photo', type: 'Image', props: { src: 'https://example.com/a.png' } } }
 const iconned: Definition = { version: 2, id: 'iconned', root: { id: 'mark', type: 'Text', props: { text: 'Words' } } }
-
-// Which panels are open is remembered in this browser.
-beforeEach(() => localStorage.clear())
 
 function mountStudio(props: Record<string, unknown> = {}) {
   return mount(CurlytailStudio, { props: { kit, widgets: [card, quote], samples, tour: false, ...props }, attachTo: document.body })

@@ -1,11 +1,9 @@
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
 import { card, kit, samples } from './fixtures'
-
-beforeEach(() => localStorage.clear())
 
 const teaser: Definition = {
   version: 2,

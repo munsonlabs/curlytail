@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
@@ -54,6 +54,42 @@ describe('<CurlytailStudio>', () => {
     await wrapper.get('.studio-canvas-empty button').trigger('click')
     expect(wrapper.emitted<[unknown[]]>('update:samples')!.at(-1)![0]).toEqual([...samples, { type: 'video' }])
     expect(wrapper.findAll('.studio-canvas-frame')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('draws the canvas and the bars round it, and the studio’s own panels, the Theme and the JSON among them', async () => {
+    const wrapper = mountStudio()
+    expect(wrapper.find('.studio-canvas [data-frame-focused]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-top-bar], [data-bottom-bar]').map((bar) => bar.attributes('aria-label'))).toEqual([
+      'Widget',
+      'Width and light or dark',
+      'Studio',
+      'Canvas',
+    ])
+    expect(wrapper.findAll('[data-panel-button]').map((button) => button.attributes('aria-label'))).toEqual([
+      'Props',
+      'Theme',
+      'Icons',
+      'Variants',
+      'Data',
+      'JSON',
+    ])
+    await wrapper.get('[data-panel-button="theme"]').trigger('click')
+    expect(wrapper.find('.theme-tab').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('draws the app’s own at the start of the widget’s bar and the end of the toolbar, told when they’re folded', () => {
+    const wrapper = mount(CurlytailStudio, {
+      props: { kit, widgets: [card], samples, tour: false },
+      slots: {
+        leading: ({ compact }: { compact: boolean }) => h('span', { class: 'app-mark' }, compact ? 'A' : 'An app'),
+        actions: () => h('button', { class: 'app-publish' }, 'Publish'),
+      },
+      attachTo: document.body,
+    })
+    expect(wrapper.get('.identity-bar .app-mark').text()).toBe('An app')
+    expect(wrapper.get('.tool-bar .app-publish').text()).toBe('Publish')
     wrapper.unmount()
   })
 

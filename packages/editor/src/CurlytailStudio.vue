@@ -50,6 +50,10 @@ const props = withDefaults(
     icons: undefined,
   },
 )
+defineSlots<{
+  leading?(props: { compact: boolean }): unknown
+  actions?(props: { compact: boolean }): unknown
+}>()
 const emit = defineEmits<{
   'update:widgets': [widgets: readonly Definition[]]
   'update:selectedId': [id: string | undefined]
@@ -132,12 +136,12 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
     </DockSheet>
     <DockDropZones :docks="docks" />
     <div class="studio-top" :class="{ 'studio-top-packed': studio.compact >= 7 }">
-      <IdentityBar />
+      <IdentityBar><slot name="leading" :compact="studio.compact >= 6" /></IdentityBar>
       <div class="studio-top-middle">
         <ViewportBar />
         <PluginSlot part="top" />
       </div>
-      <ToolBar />
+      <ToolBar><slot name="actions" :compact="studio.compact >= 6" /></ToolBar>
     </div>
     <div class="studio-bottom" :style="insets">
       <PreviewBar />
