@@ -1,5 +1,5 @@
 import { createHandler } from '../handler'
-import type { Auth } from '../types/index'
+import type { Auth, ServerModule } from '../types/index'
 import { fileStorage } from './fileStorage'
 import { localOnly } from '../auth/localOnly'
 import { type NodeMiddleware, toNodeMiddleware } from './middleware'
@@ -11,12 +11,22 @@ export interface DevServerPlugin {
   configureServer(server: { middlewares: { use(middleware: NodeMiddleware): unknown } }): void
 }
 
-export function curlytailServer({ folder, auth = localOnly, origins }: { folder: string; auth?: Auth; origins?: string[] }): DevServerPlugin {
+export function curlytailServer({
+  folder,
+  auth = localOnly,
+  origins,
+  modules,
+}: {
+  folder: string
+  auth?: Auth
+  origins?: string[]
+  modules?: readonly ServerModule[]
+}): DevServerPlugin {
   return {
     name: 'curlytail:server',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(toNodeMiddleware(createHandler({ auth, origins }), fileStorage(folder)))
+      server.middlewares.use(toNodeMiddleware(createHandler({ auth, origins, modules }), fileStorage(folder)))
     },
   }
 }

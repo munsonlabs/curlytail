@@ -17,7 +17,7 @@
     "@curlytail/editor": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/server": "*",
-    "@munsonlabs/jsonpad": "*",
+    "@curlytail/studio": "*",
     "vue": "3.5.42"
   },
   "devDependencies": {

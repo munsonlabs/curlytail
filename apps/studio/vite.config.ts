@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { loadEnv, mergeConfig } from 'vite-plus'
 import type { ConfigEnv, Plugin } from 'vite-plus'
+import type { ServerModule } from '@curlytail/server'
 import base from '@munsonlabs/shipkit/vite/vue.config'
 import { appFolder } from '../../packages/vite.app.ts'
 import { packagesFromSource } from '../../packages/vite.source.ts'
@@ -10,13 +11,17 @@ const FEED_IN_DEV = 'http://localhost:5320/curlytail'
 
 // Loaded by the dev server, which reads every package from source: the config's own imports are Node's, which reads only
 // what's built.
+// Its modules are the deployed Function's, so the two never differ.
 function studioServer(folder: string): Plugin {
   return {
     name: 'studio:server',
     apply: 'serve',
     async configureServer(server) {
       const { curlytailServer } = (await server.ssrLoadModule('@curlytail/server/node')) as typeof import('@curlytail/server/node')
-      curlytailServer({ folder }).configureServer(server)
+      const { serverModules } = (await server.ssrLoadModule(fileURLToPath(new URL('./functions/[[path]].ts', import.meta.url)))) as {
+        serverModules: ServerModule[]
+      }
+      curlytailServer({ folder, modules: serverModules }).configureServer(server)
     },
   }
 }
