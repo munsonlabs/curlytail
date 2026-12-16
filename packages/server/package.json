@@ -34,6 +34,9 @@
     "typecheck": "tsc --noEmit",
     "check": "vp check"
   },
+  "dependencies": {
+    "aws4fetch": "1.0.20"
+  },
   "devDependencies": {
     "@munsonlabs/shipkit": "*"
   }
