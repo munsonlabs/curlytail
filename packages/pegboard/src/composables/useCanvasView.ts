@@ -1,13 +1,18 @@
-import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
+import { computed, nextTick, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useEventListener, useResizeObserver } from '@vueuse/core'
 import { isTyping } from '../utils/isTyping'
 import { pointerDrag } from '../features/drag/scripts/pointerDrag'
 import type { FitOptions, Size } from '../types/canvas'
 
 /**
- * The view of a canvas an editor draws on, as design tools have it: zoomed by a pinch, panned with
+ * The view of a canvas an editor draws on, as design tools have it: zoomed by a pinch about the point under it, panned with
  * Space held, fitted to what's on it, and dotted at a spacing that suits the zoom.
  */
+
+// Controls a browser or Reka presses, ticks or moves with Space, which a pan mustn't take from them.
+const SPACE_ROLES = ['button', 'switch', 'checkbox', 'radio', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'tab', 'slider']
+const TAKES_SPACE = ['button', 'summary', ...SPACE_ROLES.map((role) => `[role="${role}"]`)].join(', ')
+const ownsSpace = (event: Event): boolean => event.target instanceof Element && event.target.matches(TAKES_SPACE)
 
 const MIN_ZOOM = 0.25
 const MAX_ZOOM = 3
@@ -33,7 +38,20 @@ export function fitScale(box: Size, view: Size, { scale, max = 1.5, padding = { 
 export const zoomByWheel = (scale: number, deltaY: number): number =>
   Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(scale * Math.exp(-deltaY * 0.01) * 100) / 100))
 
-interface CanvasViewOptions extends FitOptions {
+// Measured on the content itself, so a margin centring it is taken into account.
+function keepStill(view: HTMLElement | null | undefined, content: HTMLElement | null | undefined, { clientX, clientY }: WheelEvent, ratio: number) {
+  if (!view || !content || ratio === 1) return
+  const before = content.getBoundingClientRect()
+  const point = { x: (clientX - before.left) * ratio, y: (clientY - before.top) * ratio }
+  void nextTick(() => {
+    const after = content.getBoundingClientRect()
+    view.scrollBy({ left: after.left + point.x - clientX, top: after.top + point.y - clientY })
+  })
+}
+
+interface CanvasViewOptions extends Omit<FitOptions, 'padding'> {
+  // A getter or a ref when what's over the canvas changes (a panel opened beside it): the fit follows it.
+  padding?: MaybeRefOrGetter<FitOptions['padding']>
   scale: () => number
   zoom: (value: number) => void
   fit: (value: number) => void
@@ -47,14 +65,16 @@ interface CanvasViewOptions extends FitOptions {
 export function useCanvasView(
   canvas: MaybeRefOrGetter<HTMLElement | null | undefined>,
   content: MaybeRefOrGetter<HTMLElement | null | undefined>,
-  { scale, zoom, fit, ...fitOptions }: CanvasViewOptions,
+  { scale, zoom, fit, padding, max }: CanvasViewOptions,
 ) {
-  useResizeObserver([() => toValue(canvas), () => toValue(content)], () => {
+  function refit() {
     const view = toValue(canvas)
     const box = toValue(content)?.getBoundingClientRect()
     if (!view || !box?.width || !box.height) return
-    fit(fitScale(box, { width: view.clientWidth, height: view.clientHeight }, { scale: scale(), ...fitOptions }))
-  })
+    fit(fitScale(box, { width: view.clientWidth, height: view.clientHeight }, { scale: scale(), max, padding: toValue(padding) }))
+  }
+  useResizeObserver([() => toValue(canvas), () => toValue(content)], refit)
+  watch(() => toValue(padding), refit, { deep: true })
 
   useEventListener(
     canvas,
@@ -62,7 +82,10 @@ export function useCanvasView(
     (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return
       event.preventDefault()
-      zoom(zoomByWheel(scale(), event.deltaY))
+      const before = scale()
+      const after = zoomByWheel(before, event.deltaY)
+      zoom(after)
+      keepStill(toValue(canvas), toValue(content), event, after / before)
     },
     { passive: false },
   )
