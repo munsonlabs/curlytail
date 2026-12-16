@@ -2,6 +2,7 @@ import { computed, getCurrentInstance, toValue, type MaybeRefOrGetter, type Ref 
 import type { BaseLinkTo } from '../types/base'
 
 interface RouteRecord {
+  path?: string
   aliasOf?: RouteRecord
 }
 
@@ -27,11 +28,23 @@ function routerFollows(event: MouseEvent) {
   return !target || !/\b_blank\b/i.test(target)
 }
 
+const sameRecord = (one: RouteRecord) => (other: RouteRecord) => other === one || other.aliasOf === one || other === one.aliasOf
+const pathOf = (record: RouteRecord | undefined) => (record?.aliasOf ?? record)?.path
+
+// A link to a section's first page (a child at its parent's path) is on for every page in the section.
+function recordLinked(current: Route, route: Route) {
+  const record = route.matched.at(-1)
+  const parent = route.matched.at(-2)
+  if (!record || current.matched.some(sameRecord(record))) return record
+  const sectionsFirst = parent && pathOf(record) === pathOf(parent) && pathOf(current.matched.at(-1)) !== pathOf(parent)
+  return sectionsFirst ? parent : record
+}
+
 /** Whether the page is on a route or one inside it, its params as the route's: vue-router's `isActive`. */
 function isOn(current: Route, route: Route) {
-  const record = route.matched.at(-1)
+  const record = recordLinked(current, route)
   if (!record) return false
-  const onRecord = current.matched.some((each) => each === record || each.aliasOf === record || each === record.aliasOf)
+  const onRecord = current.matched.some(sameRecord(record))
   return onRecord && Object.entries(route.params).every(([name, value]) => String(current.params[name]) === String(value))
 }
 
