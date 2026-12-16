@@ -15,17 +15,11 @@ const hidesDescription = computed(() => props.unseen === 'all' || (props.unseen 
 
 <template>
   <VisuallyHidden v-if="hidesTitle || hidesDescription">
-    <DialogTitle v-if="hidesTitle"
-      ><slot name="title">{{ title }}</slot></DialogTitle
-    >
-    <DialogDescription v-if="hidesDescription"
-      ><slot name="description">{{ description }}</slot></DialogDescription
-    >
+    <DialogTitle v-if="hidesTitle"><slot name="title">{{ title }}</slot></DialogTitle>
+    <DialogDescription v-if="hidesDescription"><slot name="description">{{ description }}</slot></DialogDescription>
   </VisuallyHidden>
   <div v-else-if="!unseen && (titled || described)" data-slot="wrapper" :class="['base-dialog-heading', ui?.wrapper]">
-    <DialogTitle v-if="titled" data-slot="title" :class="['base-dialog-title', ui?.title]"
-      ><slot name="title">{{ title }}</slot></DialogTitle
-    >
+    <DialogTitle v-if="titled" data-slot="title" :class="['base-dialog-title', ui?.title]"><slot name="title">{{ title }}</slot></DialogTitle>
     <DialogDescription v-if="described" data-slot="description" :class="['base-dialog-description', ui?.description]">
       <slot name="description">{{ description }}</slot>
     </DialogDescription>

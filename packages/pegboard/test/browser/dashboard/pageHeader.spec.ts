@@ -6,7 +6,7 @@ import { mountInApp } from '../mount'
 
 describe('DashboardPageHeader', () => {
   it('is a heading of its title and the quieter words after it, a line under it, and its actions at its end', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(DashboardPageHeader, { title: 'Newsroom', titleMuted: 'this week', description: 'How it’s read.' }, { actions: () => h('button', 'Export') }),
     )
     await expect.element(page.getByRole('heading', { level: 1, name: 'Newsroom this week' })).toBeVisible()
@@ -30,7 +30,7 @@ describe('DashboardPageHeader', () => {
   })
 
   it('is the heading it’s told to be', async () => {
-    mountInApp(() => h(DashboardPageHeader, { title: 'Overview', as: 'h2' }))
+    await mountInApp(() => h(DashboardPageHeader, { title: 'Overview', as: 'h2' }))
     await expect.element(page.getByRole('heading', { level: 2, name: 'Overview' })).toBeVisible()
   })
 })

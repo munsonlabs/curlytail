@@ -77,6 +77,9 @@ interface ScreenshotPath {
   ext: string
 }
 
+// Its specs find a part by a piece of its name, as Vitest 4 did; Vitest 5 matches the whole name unless told otherwise.
+const locators = { exact: false }
+
 /** Lets go of the mouse, in case a test before cut a press short. */
 const releaseMouse = ({ page }: { page: { mouse: { up: () => Promise<void> } } }) => page.mouse.up()
 
@@ -94,7 +97,7 @@ function browserSpecs(project: any) {
     test: {
       ...project.test,
       exclude: [...(project.test.exclude ?? []), SCREENSHOT_SPEC],
-      browser: { ...project.test.browser, commands: { releaseMouse } },
+      browser: { ...project.test.browser, locators, commands: { releaseMouse } },
     },
   }
 }
@@ -118,6 +121,7 @@ function screenshotSpecs(project: any) {
           ...instance,
           provider: playwright({ contextOptions: { viewport: { width: 1280, height: 3000 } } }),
         })),
+        locators,
         commands: { releaseMouse },
         expect: { toMatchScreenshot: screenshots },
       },

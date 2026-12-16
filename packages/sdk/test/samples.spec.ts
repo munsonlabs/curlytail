@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { feedsOf, feedsWithIds, keptSamples, mergeSamples } from '@curlytail/sdk/api'
 
 describe('a library’s samples as kept', () => {

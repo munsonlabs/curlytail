@@ -12,7 +12,7 @@ import { useShortcuts } from '@/composables/useShortcuts'
 import { mountInApp } from '../mount'
 
 /** An editor whose Escape deselects, heard before the menus and popovers inside it are, as an app's is. */
-function mountEditor(view: () => VNode | VNode[]) {
+async function mountEditor(view: () => VNode | VNode[]) {
   const deselect = vi.fn()
   const Editor = defineComponent({
     setup(_, { slots }) {
@@ -20,7 +20,7 @@ function mountEditor(view: () => VNode | VNode[]) {
       return () => slots.default?.()
     },
   })
-  mountInApp(() => h(Editor, null, view))
+  await mountInApp(() => h(Editor, null, view))
   return deselect
 }
 
@@ -29,7 +29,7 @@ const bodyClickable = () => getComputedStyle(document.body).pointerEvents !== 'n
 describe('An editor’s Escape beside what’s open over it', () => {
   it('leaves a menu’s Escape to the menu, which closes and leaves the page clickable', async () => {
     const clicked = vi.fn()
-    const deselect = mountEditor(() => [
+    const deselect = await mountEditor(() => [
       h(BaseDropdownMenu, { items: [{ label: 'Move to the end' }] }, () => h(BaseButton, { label: 'Move' })),
       h('button', { onClick: clicked }, 'On the page'),
     ])
@@ -47,7 +47,7 @@ describe('An editor’s Escape beside what’s open over it', () => {
   })
 
   it('leaves a popover’s Escape to the popover', async () => {
-    const deselect = mountEditor(() => h(BasePopover, null, { default: () => h('button', 'Variants'), content: () => h('p', 'The variants') }))
+    const deselect = await mountEditor(() => h(BasePopover, null, { default: () => h('button', 'Variants'), content: () => h('p', 'The variants') }))
     await page.getByRole('button', { name: 'Variants' }).click()
     await expect.element(page.getByText('The variants')).toBeVisible()
     await userEvent.keyboard('{Escape}')
@@ -56,7 +56,7 @@ describe('An editor’s Escape beside what’s open over it', () => {
   })
 
   it('closes a select’s list alone inside a popover that stays, the next Escape the editor’s', async () => {
-    const deselect = mountEditor(() =>
+    const deselect = await mountEditor(() =>
       h(
         BasePopover,
         { dismissible: false },
@@ -86,7 +86,7 @@ describe('An editor’s Escape beside what’s open over it', () => {
   })
 
   it('closes a colour picker on one Escape, no tooltip shown as it opens taking it', async () => {
-    const deselect = mountEditor(() => h(ColourSwatch, { modelValue: 'red', swatches: ['red', 'blue'], label: 'Fill' }))
+    const deselect = await mountEditor(() => h(ColourSwatch, { modelValue: 'red', swatches: ['red', 'blue'], label: 'Fill' }))
     await page.getByRole('button', { name: 'Fill' }).click()
     await expect.element(page.getByRole('button', { name: 'blue' })).toBeVisible()
     expect(document.querySelector('[role="tooltip"]')).toBeNull()
@@ -97,7 +97,7 @@ describe('An editor’s Escape beside what’s open over it', () => {
 
   it('leaves a dialog’s Escape to it, unless it stays open', async () => {
     const open = ref(true)
-    const deselect = mountEditor(() => [
+    const deselect = await mountEditor(() => [
       h(BaseModal, { open: open.value, 'onUpdate:open': (next?: boolean) => (open.value = !!next), title: 'Rename' }),
       h(BaseModal, { open: !open.value, title: 'Saving', dismissible: false }),
     ])
@@ -110,7 +110,7 @@ describe('An editor’s Escape beside what’s open over it', () => {
   })
 
   it('runs with nothing open, or only a tooltip', async () => {
-    const deselect = mountEditor(() => h(BaseTooltip, { text: 'Undo', delayDuration: 0 }, () => h(BaseButton, { label: 'Undo' })))
+    const deselect = await mountEditor(() => h(BaseTooltip, { text: 'Undo', delayDuration: 0 }, () => h(BaseButton, { label: 'Undo' })))
     await userEvent.keyboard('{Escape}')
     expect(deselect).toHaveBeenCalledOnce()
     await page.getByRole('button', { name: 'Undo' }).hover()

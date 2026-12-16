@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { PATHS, apiPaths, channelFile, fill, ownerOf, partOf } from '@curlytail/sdk/api'
 
 describe('the server’s paths', () => {

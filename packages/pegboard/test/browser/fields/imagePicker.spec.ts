@@ -17,7 +17,7 @@ describe('ImagePicker', () => {
     const opened = vi.fn()
     const upload = vi.fn()
     const remove = vi.fn()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(ImagePicker, {
         images: IMAGES,
         accept: '.svg',
@@ -44,7 +44,7 @@ describe('ImagePicker', () => {
 
   it('says there are none yet, in a sheet on a phone', async () => {
     await page.viewport(390, 844)
-    mountInApp(() => h(ImagePicker, { images: [], empty: 'No pictures yet.' }))
+    await mountInApp(() => h(ImagePicker, { images: [], empty: 'No pictures yet.' }))
     await page.getByRole('button', { name: 'Pick an image' }).click()
     await expect.element(page.getByRole('dialog', { name: 'Pick an image' })).toBeVisible()
     await expect.element(page.getByText('No pictures yet.')).toBeVisible()

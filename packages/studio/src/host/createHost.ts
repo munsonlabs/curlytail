@@ -164,7 +164,9 @@ export function createHost({
     feedFor,
     phoneFor,
     ...moduleParts(modules),
-    go: async (to) => void (await router?.push(to)),
+    go: async (to) => {
+      await router?.push(to)
+    },
     openLibrary,
     pluginsFor: (context) => modules.flatMap((module) => module.plugin?.(context) ?? []),
   }

@@ -23,7 +23,7 @@ const pathOf = (name: string) => Object.keys(DEMOS).find((path) => path.endsWith
 
 async function mountDemo(name: string) {
   const Demo = await DEMOS[pathOf(name)]()
-  mountInApp(() => h(Demo))
+  await mountInApp(() => h(Demo))
   await pageCameToRest()
 }
 

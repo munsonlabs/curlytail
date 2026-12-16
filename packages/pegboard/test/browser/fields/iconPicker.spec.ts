@@ -10,9 +10,9 @@ afterEach(() => page.viewport(1280, 900))
 const ICONS = ['house', 'heart', { name: 'star', tags: ['favourite'], mark: 'primary', markLabel: 'Your own' }, 'sun', 'moon', 'cloud', 'rain']
 const glyph = ({ icon }: { icon: string }) => h('svg', { 'data-glyph': icon, viewBox: '0 0 10 10' })
 
-function mountIconPicker(start?: string, props: Record<string, unknown> = {}) {
+async function mountIconPicker(start?: string, props: Record<string, unknown> = {}) {
   const value = ref(start)
-  mountInApp(() =>
+  await mountInApp(() =>
     h(IconPicker, { icons: ICONS, ...props, modelValue: value.value, 'onUpdate:modelValue': (next: string) => (value.value = next) }, { glyph }),
   )
   return value
@@ -20,7 +20,7 @@ function mountIconPicker(start?: string, props: Record<string, unknown> = {}) {
 
 describe('IconPicker', () => {
   it('searches by name and tag as you type, Enter picking the first found', async () => {
-    const value = mountIconPicker('house')
+    const value = await mountIconPicker('house')
     await page.getByRole('button', { name: 'Icon: house' }).click()
     await expect.poll(() => document.activeElement?.getAttribute('aria-label')).toBe('Search icons')
     expect(document.querySelectorAll('[data-glyph]').length).toBe(ICONS.length + 1)
@@ -33,7 +33,7 @@ describe('IconPicker', () => {
   })
 
   it('moves through the grid with the arrows, and takes a typed name when its pattern allows', async () => {
-    const value = mountIconPicker('', { placeholder: 'sun', typedName: /^[a-z]+$/ })
+    const value = await mountIconPicker('', { placeholder: 'sun', typedName: /^[a-z]+$/ })
     await page.getByRole('button', { name: 'Icon: sun' }).click()
     await expect.poll(() => document.activeElement?.getAttribute('aria-label')).toBe('Search icons')
     await userEvent.keyboard('{ArrowDown}{ArrowRight}')
@@ -55,7 +55,7 @@ describe('IconPicker', () => {
 
   it('comes up in a sheet on a phone, a tap picking', async () => {
     await page.viewport(390, 844)
-    const value = mountIconPicker('house')
+    const value = await mountIconPicker('house')
     await page.getByRole('button', { name: 'Icon: house' }).click()
     await expect.element(page.getByRole('dialog', { name: 'Icon' })).toBeVisible()
     await cameToRest('.editor-sheet')

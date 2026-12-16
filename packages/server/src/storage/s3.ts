@@ -28,8 +28,9 @@ export function s3Storage({ endpoint, bucket, accessKeyId, secretAccessKey, regi
     return response
   }
 
-  const put = async (key: string, body: string | Uint8Array, type: string) =>
-    void (await ask(`writing ${key}`, objectUrl(key), { method: 'PUT', body: body as BodyInit, headers: { 'content-type': type } }))
+  const put = async (key: string, body: string | Uint8Array, type: string) => {
+    await ask(`writing ${key}`, objectUrl(key), { method: 'PUT', body: body as BodyInit, headers: { 'content-type': type } })
+  }
 
   async function list(folder: string): Promise<string[]> {
     const keys: string[] = []

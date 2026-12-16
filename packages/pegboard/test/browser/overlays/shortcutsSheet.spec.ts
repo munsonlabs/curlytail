@@ -7,7 +7,7 @@ import { shortcutGroups, useShortcuts } from '@/composables/useShortcuts'
 import { mountInApp } from '../mount'
 
 /** The sheet, open and rebindable, over an editor hearing the same shortcuts; its bindings its own, so tests don't share. */
-function mountSheet({ rebindable = true } = {}) {
+async function mountSheet({ rebindable = true } = {}) {
   const bindings = useKeyBindings(`pegboard:shortcuts:${crypto.randomUUID()}`)
   const open = ref(true)
   const undo = vi.fn()
@@ -29,7 +29,7 @@ function mountSheet({ rebindable = true } = {}) {
         })
     },
   })
-  mountInApp(() => h(Editor))
+  await mountInApp(() => h(Editor))
   return { bindings, open, undo }
 }
 
@@ -37,7 +37,7 @@ const changeUndo = () => page.getByRole('button', { name: 'Change the keys for U
 
 describe('ShortcutsSheet, rebindable', () => {
   it('records the next keys pressed as a shortcut’s, and the editor hears them', async () => {
-    const { bindings, undo } = mountSheet()
+    const { bindings, undo } = await mountSheet()
     await changeUndo().click()
     await expect.element(page.getByRole('button', { name: /Press the new keys for Undo/ })).toHaveFocus()
     await userEvent.keyboard('{Alt>}u{/Alt}')
@@ -50,7 +50,7 @@ describe('ShortcutsSheet, rebindable', () => {
   })
 
   it('cancels on Escape, keeping its keys and the dialog open', async () => {
-    const { bindings, open } = mountSheet()
+    const { bindings, open } = await mountSheet()
     await changeUndo().click()
     await userEvent.keyboard('{Escape}')
     await expect.element(changeUndo()).toBeVisible()
@@ -58,7 +58,7 @@ describe('ShortcutsSheet, rebindable', () => {
   })
 
   it('shows a clash with another shortcut, and keeps listening', async () => {
-    const { bindings } = mountSheet()
+    const { bindings } = await mountSheet()
     await changeUndo().click()
     await userEvent.keyboard('{Control>}k{/Control}')
     await expect.element(page.getByText(/is already Every command/)).toBeVisible()
@@ -69,7 +69,7 @@ describe('ShortcutsSheet, rebindable', () => {
   })
 
   it('puts a shortcut’s own keys back, one or all', async () => {
-    const { bindings } = mountSheet()
+    const { bindings } = await mountSheet()
     bindings.rebind('undo', ['meta', 'u'])
     bindings.rebind('palette', ['meta', 'p'])
     await page.getByRole('button', { name: 'Put back Undo’s own keys' }).click()
@@ -79,7 +79,7 @@ describe('ShortcutsSheet, rebindable', () => {
   })
 
   it('offers nothing to change unless it’s rebindable, or for a shortcut with no id', async () => {
-    mountSheet({ rebindable: false })
+    await mountSheet({ rebindable: false })
     await expect.element(page.getByText('Undo')).toBeVisible()
     expect(document.querySelectorAll('.shortcuts-sheet-record')).toHaveLength(0)
   })

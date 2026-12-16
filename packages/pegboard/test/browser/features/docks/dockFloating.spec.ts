@@ -15,7 +15,7 @@ describe('DockFloating', () => {
     const panel = docks.panelList.value[0]
     const top = ref(100)
     const anchored = ref(true)
-    mountInApp(() => [
+    await mountInApp(() => [
       h('div', { 'data-anchor': '', style: `position: fixed; top: ${top.value}px; left: 40px; width: 100px; height: 40px` }),
       h(DockFloating, { docks, panel, gap: 12, top: 0, anchor: () => (anchored.value ? document.querySelector('[data-anchor]') : null) }, () =>
         h('p', 'What’s in the inspector.'),

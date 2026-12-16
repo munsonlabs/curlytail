@@ -65,7 +65,7 @@ It's `src/styles/index.css`, which imports the rest of `src/styles/` in the orde
   app's own markup too (margins, borders, lists, headings, buttons and fields drawn plain), so the parts draw the same
   over an app with a reset or with none. Wrap the page, or the part of it drawn with pegboard; what's outside is left
   as it is. It's in the `base` layer, which Tailwind v4 declares below its `components` and `utilities` (`@layer theme,
-base, components, utilities`), so any utility wins over it; in an app without Tailwind, any unlayered rule of the
+  base, components, utilities`), so any utility wins over it; in an app without Tailwind, any unlayered rule of the
   app's wins. The base parts' own styles are in `:where()`, so any class an app or a part gives one wins too. The root
   takes the font and the text colour; the page's background is the app's. Less motion, below, is only inside it too.
 - **One rule per colour**: blue is what's selected, ink (black, or white in the dark) is the one
@@ -272,7 +272,7 @@ library, registered when `BaseIcon` loads and answered at once, so they're there
   `resolver` for a CDN), drawn as `i-brand-mark`; a library whose name has a hyphen (`simple-icons`) is found once
   it's registered.
 - **adds Lucide icons beside pegboard's** with `addLucideIcons({ rocket: rocketSvg })` (an SVG by name, `import
-rocketSvg from 'lucide-static/icons/rocket.svg?raw'`, say), not with a `register('lucide', …)` of its own, which
+  rocketSvg from 'lucide-static/icons/rocket.svg?raw'`, say), not with a `register('lucide', …)` of its own, which
   would take pegboard's library's place.
 - **swaps any icon** with sigil's `override` (`override('x', mySvg, { library: 'lucide' })`): every one drawn follows,
   and `override('x', null, …)` puts it back.

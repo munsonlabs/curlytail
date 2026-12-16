@@ -5,11 +5,11 @@ import PromptField from '@/components/ai/PromptField/PromptField.vue'
 import PromptSuggestions from '@/components/ai/PromptSuggestions/PromptSuggestions.vue'
 import { mountInApp } from '../mount'
 
-function mountPrompt(props: Record<string, unknown> = {}) {
+async function mountPrompt(props: Record<string, unknown> = {}) {
   const text = ref('')
   const sent: string[] = []
   const stopped: true[] = []
-  mountInApp(() =>
+  await mountInApp(() =>
     h(
       PromptField,
       {
@@ -29,7 +29,7 @@ function mountPrompt(props: Record<string, unknown> = {}) {
 
 describe('PromptField, as a person uses it', () => {
   it('sends what’s typed with ⌘↵ and clears it; Enter alone is a new line', async () => {
-    const { text, sent } = mountPrompt()
+    const { text, sent } = await mountPrompt()
     const field = page.getByRole('textbox', { name: 'What to make' })
     await field.click()
     await userEvent.keyboard('A card{Enter}for scores')
@@ -40,7 +40,7 @@ describe('PromptField, as a person uses it', () => {
   })
 
   it('sends with Ctrl+↵ too, and with its button', async () => {
-    const { sent } = mountPrompt()
+    const { sent } = await mountPrompt()
     await page.getByRole('textbox', { name: 'What to make' }).fill('A quote card')
     await userEvent.keyboard('{Control>}{Enter}{/Control}')
     await page.getByRole('textbox', { name: 'What to make' }).fill('A video card')
@@ -49,14 +49,14 @@ describe('PromptField, as a person uses it', () => {
   })
 
   it('fills the field with a suggestion picked', async () => {
-    mountPrompt()
+    await mountPrompt()
     await page.getByRole('button', { name: 'A quote card' }).click()
     await expect.element(page.getByRole('textbox', { name: 'What to make' })).toHaveValue('A quote card')
     await expect.element(page.getByRole('button', { name: /Make it/ })).toBeEnabled()
   })
 
   it('is Stop while it runs, and sends nothing more', async () => {
-    const { sent, stopped } = mountPrompt({ running: true })
+    const { sent, stopped } = await mountPrompt({ running: true })
     await expect.element(page.getByRole('button', { name: /Make it/ })).not.toBeInTheDocument()
     await page.getByRole('textbox', { name: 'What to make' }).fill('Another')
     await userEvent.keyboard('{Meta>}{Enter}{/Meta}')

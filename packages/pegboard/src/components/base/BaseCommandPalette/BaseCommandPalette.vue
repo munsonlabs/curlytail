@@ -69,21 +69,18 @@ const labels = useLabels()
                 <span data-slot="itemLabel" :class="['base-palette-item-label', ui?.itemLabel]">
                   <span data-slot="itemLabelBase" :class="['base-palette-item-label-base', ui?.itemLabelBase]"
                     ><template v-for="(part, at) in command.label" :key="at"
-                      ><mark v-if="part.marked">{{ part.text }}</mark
-                      ><template v-else>{{ part.text }}</template></template
+                      ><mark v-if="part.marked">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template
                     ></span
                   >
                   <span v-if="command.suffix.length" data-slot="itemLabelSuffix" :class="['base-palette-item-suffix', ui?.itemLabelSuffix]"
                     ><template v-for="(part, at) in command.suffix" :key="at"
-                      ><mark v-if="part.marked">{{ part.text }}</mark
-                      ><template v-else>{{ part.text }}</template></template
+                      ><mark v-if="part.marked">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template
                     ></span
                   >
                 </span>
                 <span v-if="command.description.length" data-slot="itemDescription" :class="['base-palette-item-description', ui?.itemDescription]"
                   ><template v-for="(part, at) in command.description" :key="at"
-                    ><mark v-if="part.marked">{{ part.text }}</mark
-                    ><template v-else>{{ part.text }}</template></template
+                    ><mark v-if="part.marked">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template
                   ></span
                 >
               </span>

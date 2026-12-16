@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { faceFromFileName, faceProblem, fontsCss } from '@curlytail/sdk/api'
 
 describe('a library’s fonts', () => {

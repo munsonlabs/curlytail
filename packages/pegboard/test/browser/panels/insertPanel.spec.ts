@@ -18,7 +18,7 @@ const GROUPS = [
 describe('InsertPanel', () => {
   it('inserts an item clicked or chosen with the keys', async () => {
     const insert = vi.fn()
-    mountInApp(() => h(InsertPanel, { groups: GROUPS, onInsert: insert }))
+    await mountInApp(() => h(InsertPanel, { groups: GROUPS, onInsert: insert }))
     await page.getByRole('button', { name: 'Grid' }).click()
     expect(insert.mock.calls[0][0].label).toBe('Grid')
     page.getByRole('button', { name: 'Stack' }).element().focus()
@@ -29,7 +29,7 @@ describe('InsertPanel', () => {
   it('drags out an item with something to carry, onto a drop zone that takes it', async () => {
     const dropped = vi.fn()
     const canvas = ref()
-    mountInApp(() => [h(InsertPanel, { groups: GROUPS }), h('div', { ref: canvas, style: 'height: 10rem', 'data-testid': 'canvas' })])
+    await mountInApp(() => [h(InsertPanel, { groups: GROUPS }), h('div', { ref: canvas, style: 'height: 10rem', 'data-testid': 'canvas' })])
     await expect.element(page.getByTestId('canvas')).toBeInTheDocument()
     const stop = dropZone(canvas.value, { accepts: (item) => !!item.block, drop: ({ item }) => dropped(item) })
     await userEvent.dragAndDrop(page.getByRole('button', { name: 'Stack' }), page.getByTestId('canvas'), { steps: 10 })

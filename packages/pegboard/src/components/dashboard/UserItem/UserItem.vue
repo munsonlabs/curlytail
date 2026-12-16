@@ -49,9 +49,7 @@ const avatarSize = computed(() => (inBar ? 'xs' : ({ sm: 'xs', md: 'sm', lg: 'md
         </slot>
         <VisuallyHidden v-if="folded">{{ name }}</VisuallyHidden>
         <span v-else data-slot="text" :class="['user-item-text', ui?.text]">
-          <span data-slot="name" :class="['user-item-name', ui?.name]"
-            ><slot name="name">{{ name }}</slot></span
-          >
+          <span data-slot="name" :class="['user-item-name', ui?.name]"><slot name="name">{{ name }}</slot></span>
           <span v-if="description || $slots.description" data-slot="description" :class="['user-item-description', ui?.description]">
             <slot name="description">{{ description }}</slot>
           </span>

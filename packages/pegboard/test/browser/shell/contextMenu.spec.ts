@@ -4,7 +4,7 @@ import { h, ref } from 'vue'
 import ContextMenu from '@/components/shell/ContextMenu/ContextMenu.vue'
 import { mountInApp } from '../mount'
 
-function mountCards() {
+async function mountCards() {
   const board = ref()
   const picked = ref<string>()
   const duplicate = vi.fn()
@@ -16,7 +16,7 @@ function mountCards() {
     [{ label: 'Delete', color: 'error', disabled: true }],
   ]
   const choose = (event: Event) => !!(picked.value = (event.target as Element).closest<HTMLElement>('[data-card]')?.dataset.card)
-  mountInApp(() => [
+  await mountInApp(() => [
     // Side by side and far apart, so the open menu never covers the other card.
     h('div', { ref: board, style: 'display: flex; gap: 24rem; padding: 2rem' }, [
       h('p', { 'data-card': 'Headline' }, 'Headline'),
@@ -29,7 +29,7 @@ function mountCards() {
 
 describe('ContextMenu, right-clicked', () => {
   it('opens on what was clicked, with its first item focused, and runs the one picked', async () => {
-    const { duplicate } = mountCards()
+    const { duplicate } = await mountCards()
     await page.getByText('Headline').click({ button: 'right' })
     const first = page.getByRole('menuitem', { name: 'Duplicate Headline' })
     await expect.element(first).toHaveFocus()
@@ -40,7 +40,7 @@ describe('ContextMenu, right-clicked', () => {
   })
 
   it('moves to another card when that one is right-clicked while it’s open', async () => {
-    mountCards()
+    await mountCards()
     await page.getByText('Headline').click({ button: 'right' })
     await expect.element(page.getByRole('menuitem', { name: 'Duplicate Headline' })).toBeVisible()
     await page.getByText('Image').click({ button: 'right' })
@@ -49,7 +49,7 @@ describe('ContextMenu, right-clicked', () => {
   })
 
   it('moves through the items it can pick with ↑ and ↓, round from the last to the first', async () => {
-    mountCards()
+    await mountCards()
     await page.getByText('Image').click({ button: 'right' })
     await expect.element(page.getByRole('menuitem', { name: 'Duplicate Image' })).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
@@ -60,7 +60,7 @@ describe('ContextMenu, right-clicked', () => {
   })
 
   it('closes on Escape', async () => {
-    mountCards()
+    await mountCards()
     await page.getByText('Image').click({ button: 'right' })
     await expect.element(page.getByRole('menu')).toBeVisible()
     await userEvent.keyboard('{Escape}')

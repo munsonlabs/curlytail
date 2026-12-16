@@ -12,7 +12,7 @@ describe('BaseInput', () => {
   it('takes what’s typed, its attributes and listeners on the input itself', async () => {
     const text = ref('')
     const keydown = vi.fn()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseInput, {
         modelValue: text.value,
         'onUpdate:modelValue': (next?: string | number | null) => (text.value = String(next ?? '')),
@@ -34,7 +34,7 @@ describe('BaseInput', () => {
 
   it('takes its style on the box around it, names its parts’ classes by `ui`, and gives its input as `el` to focus', async () => {
     const field = ref<{ el: HTMLInputElement; focus: () => void }>()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseInput, {
         ref: field,
         'aria-label': 'Family',
@@ -55,14 +55,14 @@ describe('BaseInput', () => {
 
   it('is sized and filled by the custom properties set around it', async () => {
     const dense = '--base-input-height: 1.5rem; --base-input-soft-background: rgb(1, 2, 3)'
-    mountInApp(() => h('div', { style: dense }, h(BaseInput, { 'aria-label': 'Name', variant: 'soft' })))
+    await mountInApp(() => h('div', { style: dense }, h(BaseInput, { 'aria-label': 'Name', variant: 'soft' })))
     await expect.element(page.getByRole('textbox', { name: 'Name' })).toBeVisible()
     const input = getComputedStyle(page.getByRole('textbox', { name: 'Name' }).element())
     expect([input.height, input.backgroundColor]).toEqual(['24px', 'rgb(1, 2, 3)'])
   })
 
   it('is focused once drawn, when it says so', async () => {
-    mountInApp(() => h(BaseInput, { autofocus: true, 'aria-label': 'Name' }))
+    await mountInApp(() => h(BaseInput, { autofocus: true, 'aria-label': 'Name' }))
     await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveFocus()
   })
 })
@@ -70,7 +70,7 @@ describe('BaseInput', () => {
 describe('BaseTextarea', () => {
   it('grows with what’s typed, up to its most rows', async () => {
     const text = ref('')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseTextarea, {
         modelValue: text.value,
         'onUpdate:modelValue': (next?: string | null) => (text.value = next ?? ''),
@@ -91,14 +91,16 @@ describe('BaseTextarea', () => {
 
 describe('BaseFormField', () => {
   it('labels the field in it, and describes it by its description and its error', async () => {
-    mountInApp(() => h(BaseFormField, { label: 'Id', description: 'What the page is found by.', error: 'That id is taken.' }, () => h(BaseInput)))
+    await mountInApp(() =>
+      h(BaseFormField, { label: 'Id', description: 'What the page is found by.', error: 'That id is taken.' }, () => h(BaseInput)),
+    )
     const field = page.getByRole('textbox', { name: 'Id' })
     await expect.element(field).toHaveAccessibleDescription('What the page is found by. That id is taken.')
     await expect.element(field).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('is described by its hint too, and sizes the field in it that has no size of its own', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(BaseFormField, { label: 'Rows', hint: 'At least one', size: 'xs' }, () => h(BaseInput)),
       h(BaseFormField, { label: 'Columns', size: 'xs' }, () => h(BaseInput, { size: 'lg' })),
     ])
@@ -109,7 +111,7 @@ describe('BaseFormField', () => {
   })
 
   it('takes a class for each of its parts, and its words’ size from around it', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         'div',
         { style: '--base-form-field-font-size: 10px' },
@@ -129,7 +131,7 @@ describe('BaseFormField', () => {
         { style: `width: ${width}` },
         h(BaseFormField, { label, description: 'Where it opens.', icon: 'i-lucide-house', orientation: 'horizontal' }, () => h(BaseInput)),
       )
-    mountInApp(() => [field('720px', 'Wide'), field('400px', 'Narrow')])
+    await mountInApp(() => [field('720px', 'Wide'), field('400px', 'Narrow')])
     const wide = page.getByRole('textbox', { name: 'Wide' })
     const narrow = page.getByRole('textbox', { name: 'Narrow' })
     await expect.element(wide).toHaveAccessibleDescription('Where it opens.')
@@ -149,7 +151,7 @@ describe('BaseSlider', () => {
   it('moves by its step with the arrows, its thumb named by its aria-label, saying when it’s let go', async () => {
     const value = ref(2)
     const changed = vi.fn()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseSlider, {
         modelValue: value.value,
         'onUpdate:modelValue': (next?: number | number[]) => (value.value = next as number),
@@ -168,7 +170,7 @@ describe('BaseSlider', () => {
   })
 
   it('names its parts’ classes, and is sized by the custom properties set around it', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: '--base-slider-thumb-size: 0.5rem' }, h(BaseSlider, { modelValue: 2, 'aria-label': 'Gap', ui: { track: 'gap-track' } })),
     )
     await expect.element(page.getByRole('slider', { name: 'Gap' })).toBeVisible()
@@ -180,7 +182,7 @@ describe('BaseSlider', () => {
 describe('BaseInputNumber', () => {
   it('steps with its buttons within its least and most, takes what’s typed, and is nothing once emptied', async () => {
     const columns = ref<number | null | undefined>(1)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseInputNumber, {
         modelValue: columns.value,
         'onUpdate:modelValue': (next?: number | null) => (columns.value = next),
@@ -206,7 +208,7 @@ describe('BaseInputNumber', () => {
 
   it('is sized and filled by the custom properties set around it', async () => {
     const dense = '--base-input-number-height: 1.5rem; --base-input-number-soft-background: rgb(1, 2, 3)'
-    mountInApp(() => h('div', { style: dense }, h(BaseInputNumber, { modelValue: 3, variant: 'soft', 'aria-label': 'Columns' })))
+    await mountInApp(() => h('div', { style: dense }, h(BaseInputNumber, { modelValue: 3, variant: 'soft', 'aria-label': 'Columns' })))
     await expect.element(page.getByRole('spinbutton', { name: 'Columns' })).toBeVisible()
     const field = getComputedStyle(page.getByRole('spinbutton', { name: 'Columns' }).element())
     expect([field.height, field.backgroundColor]).toEqual(['24px', 'rgb(1, 2, 3)'])

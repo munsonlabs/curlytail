@@ -8,7 +8,7 @@ describe('BaseBreadcrumb', () => {
   it('links back to each step, the last where the page is', async () => {
     const push = vi.fn()
     const onSelect = vi.fn()
-    mountInApp(
+    await mountInApp(
       () =>
         h(BaseBreadcrumb, {
           items: [{ label: 'Home', to: { name: 'home' } }, { label: 'Customers', onSelect }, { label: 'Ada Lovelace' }],

@@ -10,7 +10,9 @@ const LONG = 'At 390px edits go to Compact, and Wide draws too, inside the card:
 
 describe('CanvasHint', () => {
   it('stays on one line, centred, where there’s room', async () => {
-    mountInApp(() => h('div', { style: 'position: relative; width: 100vw; height: 300px' }, [h(CanvasHint, null, () => 'Edits go to the base.')]))
+    await mountInApp(() =>
+      h('div', { style: 'position: relative; width: 100vw; height: 300px' }, [h(CanvasHint, null, () => 'Edits go to the base.')]),
+    )
     const hint = page.getByRole('status').element()
     await expect.poll(() => hint.getBoundingClientRect().height).toBeLessThan(40)
     const { left, right } = hint.getBoundingClientRect()
@@ -19,7 +21,7 @@ describe('CanvasHint', () => {
 
   it('wraps within a phone’s screen rather than running off it', async () => {
     await page.viewport(390, 800)
-    mountInApp(() => h('div', { style: 'position: relative; width: 100vw; height: 300px' }, [h(CanvasHint, { tone: 'warning' }, () => LONG)]))
+    await mountInApp(() => h('div', { style: 'position: relative; width: 100vw; height: 300px' }, [h(CanvasHint, { tone: 'warning' }, () => LONG)]))
     const hint = page.getByRole('status').element()
     await expect.poll(() => hint.getBoundingClientRect().right).toBeLessThanOrEqual(390)
     expect(hint.getBoundingClientRect().left).toBeGreaterThanOrEqual(0)

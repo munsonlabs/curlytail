@@ -13,12 +13,12 @@ const rotation = (element: Element) => getComputedStyle(element).rotate
 
 describe('EditorChoice, in a browser', () => {
   it('lays a turned item’s icon on its side, on its button and its row in the menu', async () => {
-    const { unmount } = mountInApp(() => h(EditorChoice, { items: DEVICES, label: 'Device', modelValue: 'phone' }))
+    const { unmount } = await mountInApp(() => h(EditorChoice, { items: DEVICES, label: 'Device', modelValue: 'phone' }))
     await expect.element(page.getByRole('button', { name: 'Device: Phone, on its side' })).toBeVisible()
     expect(rotation(iconOf('Device: Phone, on its side'))).toBe('90deg')
     expect(rotation(iconOf('Device: Phone'))).toBe('none')
-    unmount()
-    mountInApp(() => h(EditorChoice, { items: DEVICES, label: 'Device', modelValue: 'phone', as: 'menu' }))
+    await unmount()
+    await mountInApp(() => h(EditorChoice, { items: DEVICES, label: 'Device', modelValue: 'phone', as: 'menu' }))
     await page.getByRole('button', { name: 'Device: Phone' }).click()
     const row = page.getByRole('menuitemcheckbox', { name: 'Phone, on its side' })
     await expect.element(row).toBeVisible()

@@ -11,7 +11,7 @@ import { mountInApp } from '../mount'
 describe('BaseModal', () => {
   it('is a dialog named by its title, its × closing it', async () => {
     const open = ref(true)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseModal,
         {
@@ -36,7 +36,7 @@ describe('BaseModal', () => {
 
   it('keeps the focus inside it, and stays on Escape when it isn’t dismissible', async () => {
     const refused = vi.fn()
-    mountInApp(() => [
+    await mountInApp(() => [
       h('button', 'On the page'),
       h(
         BaseModal,
@@ -57,7 +57,7 @@ describe('BaseModal', () => {
 describe('BaseDrawer', () => {
   it('slides up from the bottom, named by its title, and closes on Escape', async () => {
     const open = ref(true)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseDrawer,
         { open: open.value, 'onUpdate:open': (next?: boolean) => (open.value = !!next), title: 'Share', close: true },
@@ -75,7 +75,7 @@ describe('BaseDrawer', () => {
 
   it('settles at its first snap point', async () => {
     const reached = ref<number | string | null>(0.5)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseDrawer,
         {
@@ -98,7 +98,7 @@ describe('BaseDrawer', () => {
 describe('BaseSlideover', () => {
   it('is a panel at its side, with a × of its own and its body under its head', async () => {
     const open = ref(true)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseSlideover,
         {
@@ -127,7 +127,7 @@ describe('BaseSlideover', () => {
 
   it('draws its own content, closed from inside it', async () => {
     const open = ref(true)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseSlideover,
         {

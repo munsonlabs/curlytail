@@ -10,7 +10,7 @@ const adaptive: Definition = { ...card, variants: [{ id: 'tight', when: { size: 
 
 describe('the canvas, in a browser', () => {
   it('draws the widget on every sample it takes, each at the width picked', async () => {
-    mountStudio({ kit, widgets: [quote, card], samples })
+    await mountStudio({ kit, widgets: [quote, card], samples })
     await expect.poll(() => frames().length).toBe(2)
     expect(frames().map(drawnWidth)).toEqual([360, 360])
     await page.getByRole('button', { name: 'Width: Narrow' }).click()
@@ -18,7 +18,7 @@ describe('the canvas, in a browser', () => {
   })
 
   it('says which variant each frame draws by its rules, at the width it’s drawn', async () => {
-    mountStudio({ kit, widgets: [adaptive], samples })
+    await mountStudio({ kit, widgets: [adaptive], samples })
     await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('base')
     await page.getByRole('button', { name: 'Width: Narrow' }).click()
     await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
@@ -26,7 +26,7 @@ describe('the canvas, in a browser', () => {
   })
 
   it('zooms about the point under the pointer, which stays where it was', async () => {
-    mountStudio({ kit, widgets: [quote], samples })
+    await mountStudio({ kit, widgets: [quote], samples })
     await expect.poll(() => frames().length).toBe(2)
     const paper = frames()[1]!.querySelector('.canvas-frame-paper')!
     const canvas = document.querySelector('.studio-canvas')!

@@ -39,7 +39,7 @@ the studio's `/published/stories/`, so the feed reads what the studio publishes 
 unset, as in `npm run dev`, it reads its own `/published/` (`src/publishedBase.ts`).
 
 `vp build` builds the feed, then installs the kit beside it, at `/curlytail/`, with `curlytail()` from `@curlytail/builds/vite`
-(`vite.config.ts`). Its folder, page and `dist/` are the config's own (`appFolder`, `packages/vite.app.ts`), so a script
+(`vite.config.ts`). Its folder, page, `dist/` and the bundler's working folder are the config's own (`appFolder`, `packages/vite.app.ts`), so a script
 elsewhere builds the same with it: `vp build --config examples/stories/apps/feed/vite.config.ts` from the repo's root.
 
 | File                         | What it is                                                                                                                                    |

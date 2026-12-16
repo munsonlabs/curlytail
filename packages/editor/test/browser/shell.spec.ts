@@ -42,7 +42,7 @@ afterEach(() => page.viewport(1280, 800))
 describe('the shell, in a browser', () => {
   it('folds its bars a step at a time as the window narrows, never onto a second row', async () => {
     await page.viewport(1280, 800)
-    mountStudio({ kit, widgets: [card, quote], samples, plugins: [crowded] })
+    await mountStudio({ kit, widgets: [card, quote], samples, plugins: [crowded] })
     await expect.element(page.getByRole('button', { name: 'Light or dark: Dark' })).toBeVisible()
     await expect.poll(offRow).toBe('')
     const named = (start: string) => document.querySelectorAll(`[data-top-bar] [aria-label^="${start}"]`).length
@@ -62,7 +62,7 @@ describe('the shell, in a browser', () => {
   })
 
   it('opens and closes a panel from its button and its key', async () => {
-    mountStudio({ kit, widgets: [card], samples })
+    await mountStudio({ kit, widgets: [card], samples })
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
     await userEvent.keyboard('j')
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
@@ -72,7 +72,7 @@ describe('the shell, in a browser', () => {
 
   it('floats its panels over the canvas when they’d leave it less than 520px, rather than squeeze it', async () => {
     await page.viewport(1280, 800)
-    const { screen } = mountStudio({ kit, widgets: [card], samples })
+    const { screen } = await mountStudio({ kit, widgets: [card], samples })
     const room = () => screen.container.querySelector<HTMLElement>('.studio-canvas-room')!.style.insetInlineEnd
     await expect.poll(room).not.toBe('0px')
     await page.viewport(820, 800)
@@ -81,21 +81,22 @@ describe('the shell, in a browser', () => {
 
   it('on a phone, brings up one panel at a time in a sheet, and keeps the layout for a wider screen', async () => {
     await page.viewport(390, 800)
-    mountStudio({ kit, widgets: [card], samples })
+    await mountStudio({ kit, widgets: [card], samples })
     expect(document.querySelector('[data-dock-side]')).toBeNull()
-    jsonButton()!.click()
+    await page.getByRole('button', { name: 'Panels' }).click()
+    await page.getByRole('menuitemcheckbox', { name: 'JSON' }).click()
     await expect.element(page.getByRole('textbox', { name: 'The widget as JSON' })).toBeVisible()
     await page.viewport(1280, 800)
     await expect.poll(() => document.querySelectorAll('[data-dock-side="end"] .dock-group-title').length).toBe(2)
   })
 
   it('remembers where its panels are, and which are open, in this browser', async () => {
-    const first = mountStudio({ kit, widgets: [card], samples })
+    const first = await mountStudio({ kit, widgets: [card], samples })
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
     jsonButton()!.click()
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
     await first.screen.unmount()
-    mountStudio({ kit, widgets: [card], samples })
+    await mountStudio({ kit, widgets: [card], samples })
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
   })
 })

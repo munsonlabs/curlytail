@@ -9,7 +9,7 @@ const frame = () => document.querySelector<HTMLElement>('[data-frame-focused]')
 
 describe('a pinned variant, in a browser', () => {
   it('is drawn at a width its rules hold at, said in a hint, until Back to base', async () => {
-    mountStudio({ kit, widgets: [wide], samples })
+    await mountStudio({ kit, widgets: [wide], samples })
     await expect.poll(() => frame()?.dataset.frameVariant).toBe('base')
     await page.getByRole('button', { name: 'Variant', exact: true }).click()
     await page.getByRole('button', { name: 'roomy' }).click()

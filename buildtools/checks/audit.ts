@@ -12,12 +12,8 @@ interface Advisory {
 
 const SERIOUS = new Set(['high', 'critical'])
 
-// None reaches a reader or a deployed studio.
-const KNOWN: Record<string, string> = {
-  'https://github.com/advisories/GHSA-587h-7wmj-h5pm': 'The dev server’s editor launcher, on Windows only. Ends with vite-plus 1.',
-  'https://github.com/advisories/GHSA-5qr3-w62x-jmwx':
-    'vp fetching a package manager from a registry a repo names; this repo names npm’s own. Ends with vite-plus 1.6.',
-}
+// An advisory that can wait, by its URL, and why: none reaches a reader or a deployed studio.
+const KNOWN: Record<string, string> = {}
 
 function audit(): { vulnerabilities?: Record<string, { via: (string | Advisory)[] }> } {
   try {

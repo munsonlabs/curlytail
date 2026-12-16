@@ -7,6 +7,10 @@ export function appFolder(configUrl: string) {
   return {
     root: inFolder('.'),
     base: '/',
-    build: { ...base.build, outDir: inFolder('dist'), rollupOptions: { ...base.build?.rollupOptions, input: inFolder('index.html') } },
+    build: {
+      ...base.build,
+      outDir: inFolder('dist'),
+      rollupOptions: { ...base.build?.rollupOptions, cwd: inFolder('.'), input: inFolder('index.html') },
+    },
   }
 }

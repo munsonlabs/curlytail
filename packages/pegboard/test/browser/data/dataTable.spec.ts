@@ -22,12 +22,12 @@ const COLUMNS: DataTableColumn[] = [
 ]
 const titles = () => [...document.querySelectorAll('tbody tr')].map((row) => row.querySelectorAll('td')[0]?.textContent?.trim())
 
-function mountTable(options: Record<string, unknown> = {}) {
+async function mountTable(options: Record<string, unknown> = {}) {
   const sort = ref<DataTableSort>()
   const selected = ref<DataTableKey[]>([])
   const expanded = ref<DataTableKey[]>([])
   const chosen: Story[] = []
-  mountInApp(() =>
+  await mountInApp(() =>
     h(
       DataTable as Component,
       {
@@ -52,7 +52,7 @@ function mountTable(options: Record<string, unknown> = {}) {
 
 describe('DataTable', () => {
   it('sorts by a heading clicked or pressed: ascending, descending, then as given, saying so with aria-sort', async () => {
-    const { sort } = mountTable()
+    const { sort } = await mountTable()
     const heading = page.getByRole('columnheader', { name: 'Title' })
     const button = page.getByRole('button', { name: 'Title' })
     await expect.element(heading).toHaveAttribute('aria-sort', 'none')
@@ -79,14 +79,14 @@ describe('DataTable', () => {
   })
 
   it('leaves the rows in the order given while it’s sorted manually', async () => {
-    const { sort } = mountTable({ manualSort: true })
+    const { sort } = await mountTable({ manualSort: true })
     await page.getByRole('button', { name: 'Title' }).click()
     expect(sort.value).toEqual({ key: 'title', direction: 'ascending' })
     expect(titles()).toEqual(['Bridge', 'Arcade', 'Canal'])
   })
 
   it('ticks rows into its v-model, every row from the heading, part-ticked while some are', async () => {
-    const { selected } = mountTable({ selectable: true })
+    const { selected } = await mountTable({ selectable: true })
     const every = page.getByRole('checkbox', { name: 'Select every row' })
     await expect.element(every).toHaveAttribute('aria-checked', 'false')
 
@@ -105,14 +105,14 @@ describe('DataTable', () => {
   })
 
   it('ticks every row between with Shift and a click', async () => {
-    const { selected } = mountTable({ selectable: true })
+    const { selected } = await mountTable({ selectable: true })
     await page.getByRole('checkbox', { name: 'Select Bridge' }).click()
     await page.getByRole('checkbox', { name: 'Select Canal' }).click({ modifiers: ['Shift'] })
     expect([...selected.value].sort((first, second) => Number(first) - Number(second))).toEqual([1, 2, 3])
   })
 
   it('says a row was chosen when it’s clicked or pressed, but not when its checkbox is', async () => {
-    const { chosen } = mountTable({ selectable: true, clickable: true })
+    const { chosen } = await mountTable({ selectable: true, clickable: true })
     await page.getByRole('cell', { name: 'Canal', exact: true }).click()
     expect(chosen.map((story) => story.title)).toEqual(['Canal'])
 
@@ -126,7 +126,7 @@ describe('DataTable', () => {
   })
 
   it('opens a row to show more under it, into its v-model', async () => {
-    const { expanded } = mountTable({ expandable: true })
+    const { expanded } = await mountTable({ expandable: true })
     const open = page.getByRole('button', { name: 'Show more of Canal' })
     await expect.element(open).toHaveAttribute('aria-expanded', 'false')
     await open.click()
@@ -141,7 +141,7 @@ describe('DataTable', () => {
   })
 
   it('draws skeletons while it loads, and says when there’s nothing', async () => {
-    mountTable({ loading: true, loadingRows: 4, selectable: true })
+    await mountTable({ loading: true, loadingRows: 4, selectable: true })
     await expect.element(page.getByRole('table')).toHaveAttribute('aria-busy', 'true')
     expect(document.querySelectorAll('tbody tr')).toHaveLength(4)
     expect(document.querySelectorAll('.data-table-skeleton')).toHaveLength(12)
@@ -149,14 +149,14 @@ describe('DataTable', () => {
   })
 
   it('says it has nothing, in its own words or the empty slot’s', async () => {
-    mountTable({ items: [], empty: 'No stories yet.' })
+    await mountTable({ items: [], empty: 'No stories yet.' })
     await expect.element(page.getByText('No stories yet.')).toBeVisible()
     expect(page.getByRole('cell').element().getAttribute('colspan')).toBe('2')
   })
 
   it('draws its sticky column’s edge only once it’s scrolled across', async () => {
     const wide = [...COLUMNS, { key: 'id', label: 'Number', width: '40rem' }]
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: 'width: 320px' }, [h(DataTable as Component, { items: STORIES, columns: [{ ...wide[0], sticky: true }, ...wide.slice(1)] })]),
     )
     const table = document.querySelector<HTMLElement>('.data-table')!

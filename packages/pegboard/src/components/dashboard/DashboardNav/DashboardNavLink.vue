@@ -61,9 +61,7 @@ function click(event: MouseEvent) {
         <BaseIcon :name="item.icon" />
         <span v-if="hasBadge && variant !== 'row'" class="dashboard-nav-link-dot" aria-hidden="true" />
       </span>
-      <VisuallyHidden v-if="variant === 'rail'"
-        >{{ item.label }}<template v-if="hasBadge"> ({{ item.badge }})</template></VisuallyHidden
-      >
+      <VisuallyHidden v-if="variant === 'rail'">{{ item.label }}<template v-if="hasBadge"> ({{ item.badge }})</template></VisuallyHidden>
       <template v-else>
         <span data-slot="linkLabel" :class="['dashboard-nav-link-label', ui?.linkLabel]">{{ shownLabel }}</span>
         <template v-if="variant === 'row'">
