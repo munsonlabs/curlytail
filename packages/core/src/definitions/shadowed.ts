@@ -5,16 +5,23 @@ import type { Definition, Test } from '../types'
 const testKey = (test: Test): string =>
   typeof test === 'object' && test !== null && 'path' in test ? JSON.stringify([test.path, test.op, test.value]) : JSON.stringify(test)
 
-const takesAllOf = (earlier: Definition, own: ReadonlySet<string>): boolean => (earlier.match ?? []).every((test) => own.has(testKey(test)))
+interface Matched {
+  id: string
+  match?: Test[]
+}
 
-// A component is never picked for data, so it shadows nothing.
-export function shadowedWidgets(definitions: readonly Definition[]): Map<string, Definition> {
-  const shadowed = new Map<string, Definition>()
-  const widgets = definitions.filter((definition) => !isComponent(definition))
-  widgets.forEach((definition, at) => {
-    const own = new Set((definition.match ?? []).map(testKey))
-    const winner = widgets.slice(0, at).find((earlier) => takesAllOf(earlier, own))
-    if (winner) shadowed.set(definition.id, winner)
+const takesAllOf = (earlier: Matched, own: ReadonlySet<string>): boolean => (earlier.match ?? []).every((test) => own.has(testKey(test)))
+
+export function shadowedBy<Entry extends Matched>(entries: readonly Entry[]): Map<string, Entry> {
+  const shadowed = new Map<string, Entry>()
+  entries.forEach((entry, at) => {
+    const own = new Set((entry.match ?? []).map(testKey))
+    const winner = entries.slice(0, at).find((earlier) => takesAllOf(earlier, own))
+    if (winner) shadowed.set(entry.id, winner)
   })
   return shadowed
 }
+
+// A component is never picked for data, so it shadows nothing.
+export const shadowedWidgets = (definitions: readonly Definition[]): Map<string, Definition> =>
+  shadowedBy(definitions.filter((definition) => !isComponent(definition)))

@@ -1,7 +1,10 @@
 import type { Formats } from '../types'
 import { WRITE_DEFINITION_VERSION } from './definitionSteps'
 import { DEFINITION_VERSION } from './definitions'
+import { WRITE_LAYOUT_VERSION } from './layoutSteps'
+import { LAYOUT_VERSION } from './layouts'
 
 export const FORMATS: Formats = Object.freeze({
   definition: Object.freeze({ read: DEFINITION_VERSION, write: WRITE_DEFINITION_VERSION }),
+  layout: Object.freeze({ read: LAYOUT_VERSION, write: WRITE_LAYOUT_VERSION }),
 })

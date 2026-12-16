@@ -73,14 +73,11 @@ function stateValues(definition: Definition): ValueInScope[] {
   })
 }
 
+export const sourceValues = (kit: Kit): ValueInScope[] => Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields))
+
 // In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props or a widget's fetches and state, then where the item sits.
 export function valuesInScope(kit: Kit, definition: Definition, nodeId: string): ValueInScope[] {
-  const sources = [
-    ...Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields)),
-    ...propValues(definition),
-    ...fetchedValues(definition),
-    ...stateValues(definition),
-  ]
+  const sources = [...sourceValues(kit), ...propValues(definition), ...fetchedValues(definition), ...stateValues(definition)]
   const repeat = innermostRepeat(kit, definition.root, nodeId)
   if (!repeat) return sources
   return [...itemValues(listItem(kit, repeat)), ...sources, ...valuesOf('repeat', 'repeat', REPEAT_FIELDS)]
@@ -91,12 +88,14 @@ const isUnder = (path: string, value: ValueInScope): boolean => !!value.open && 
 export type TypeOf = (path: string) => ValueType | undefined
 
 // Asked of every path a node reads, so its values are found once, the first time.
-export function scopeOf(kit: Kit, definition: Definition, nodeId: string): TypeOf {
+export function typeIn(listValues: () => ValueInScope[]): TypeOf {
   let values: ValueInScope[] | undefined
   return (path) => {
-    values ??= valuesInScope(kit, definition, nodeId)
+    values ??= listValues()
     const bare = withoutNot(path)
     const type = values.find((value) => value.path === bare)?.type ?? (values.some((value) => isUnder(bare, value)) ? 'any' : undefined)
     return type && bare !== path ? 'boolean' : type
   }
 }
+
+export const scopeOf = (kit: Kit, definition: Definition, nodeId: string): TypeOf => typeIn(() => valuesInScope(kit, definition, nodeId))
