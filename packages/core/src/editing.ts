@@ -13,6 +13,8 @@ export { createLibrary, createPublication, loadLibrary } from './library/library
 export { FORMATS } from './formats'
 export { upgradeDefinition } from './formats/definitions'
 export { readDefinition } from './definitions/read'
+export { fetchSpecUrl } from './definitions/fetch'
+export { fetchAnswer } from './render/fetchAnswer'
 export { withComponents } from './components/blocks'
 export { kitManifest, kitStamp } from './kit/kitManifest'
 export { manifestKit } from './kit/manifestKit'

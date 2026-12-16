@@ -12,6 +12,8 @@ import FramesPopover from './FramesPopover.vue'
 import SamplePopover from './SamplePopover.vue'
 import PluginSlot from '../plugins/PluginSlot.vue'
 import VariantsPopover from '../variants/VariantsPopover.vue'
+import ComponentProps from '../component/ComponentProps.vue'
+import UsedByPopover from '../component/UsedByPopover.vue'
 
 const studio = useStudio()
 const matching = ref(false)
@@ -44,7 +46,11 @@ const anyShown = computed(() => panels.value.some((panel) => studio.shown(panel.
     <BaseSeparator orientation="vertical" />
     <ActionsPopover />
     <FramesPopover />
-    <BaseTooltip v-if="studio.selected?.kind !== 'component'" :text="`When it draws: ${describeMatch(studio.selected?.match)}`">
+    <template v-if="studio.selected?.kind === 'component'">
+      <ComponentProps />
+      <UsedByPopover />
+    </template>
+    <BaseTooltip v-else-if="studio.selected" :text="`When it draws: ${describeMatch(studio.selected?.match)}`">
       <BaseButton
         class="preview-bar-match"
         data-tour="match"

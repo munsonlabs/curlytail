@@ -29,7 +29,7 @@ a panel and the zoom. The bars fold a step at a time as the window narrows (`com
 says what each step folds), never onto a second row. The panels are in
 [`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side, each under a head that drags it to
 the other side, among another's tabs or (Props) floating by the picked block, resized at their inner edge, opened from
-their button or key (`P`, `T`, `G`, `J`) and remembered in the browser; with under 520px of canvas left beside them they float
+their button or key (`P`, `T`, `G`, `U`, `J`) and remembered in the browser; with under 520px of canvas left beside them they float
 over it rather than squeeze it, and on a phone they come up one at a time in a sheet.
 
 ## Plugins
@@ -69,13 +69,17 @@ while pinned): added, named, moved, removed, each a size, a width and a rule on 
 bar draws it at a width where it applies and sends the Props panel's edits to its overrides, said in an amber hint with
 Back to base; the frames can draw each variant side by side.
 
+A component's props (name, type, options, default, required; renaming one renames what reads it) and what uses it are
+in the bottom bar while it's open. A widget's own data from URLs is the Data tab's: each fetch's URL typed or bound,
+how often it's asked again and its reader, what's wrong with it, and tried live with its answer listed to bind.
+
 The library's look is the Theme tab's: its tokens for every widget (`v-model:vars`), or one widget's own `vars` over
 them, a colour light and dark apart, a font offered the library's own families first (a plugin's `fonts` service); its
 icon set is the Icons tab's: a pinned set, the kit's own or an address, the library's own SVGs (cleaned before they're
 kept) and names mapped. An icon's name is picked from the library's own and those its widgets draw, and an image from
 the library's own through a plugin's `images` service.
 
-Names shared between packages: the panel ids `props`, `theme`, `icons`, `variants` and `json`; the services `fonts`
+Names shared between packages: the panel ids `props`, `theme`, `icons`, `variants`, `data` and `json`; the services `fonts`
 (`families()`) and `images` (`images()`, `read()`, `add(files)`, `remove(file)`); `data-panel-button`, each panel's button; `data-tour`, what the tour points at; `data-node-id`, the node of the widget being edited,
 which the canvas picks by; `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each
 draws.

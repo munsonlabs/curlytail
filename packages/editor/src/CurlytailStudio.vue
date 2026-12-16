@@ -9,6 +9,7 @@ import { paletteGroups } from './commands/paletteGroups'
 import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
 import PluginSlot from './plugins/PluginSlot.vue'
 import StudioCanvas from './canvas/StudioCanvas.vue'
+import FetchPanel from './fetch/FetchPanel.vue'
 import IconsTab from './icons/IconsTab.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
@@ -72,6 +73,7 @@ const PANELS: DockPanel[] = [
   { id: 'theme', label: 'Theme', icon: 'i-lucide-palette', side: 'end', group: 'look', key: 't', component: markRaw(ThemeTab) },
   { id: 'icons', label: 'Icons', icon: 'i-lucide-shapes', side: 'end', group: 'look', key: 'g', component: markRaw(IconsTab) },
   { id: 'variants', label: 'Variants', icon: 'i-lucide-git-branch', side: 'end', group: 'look', component: markRaw(VariantsPanel) },
+  { id: 'data', label: 'Data', icon: 'i-lucide-cloud-download', side: 'end', group: 'look', key: 'u', component: markRaw(FetchPanel) },
   { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, component: markRaw(JsonPanel) },
 ]
 
