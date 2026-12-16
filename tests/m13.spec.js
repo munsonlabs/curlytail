@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -29,10 +29,14 @@ afterEach(() => {
   delete globalThis[SHARED_KEY]
 })
 
+// A tree whose server has storage/ keeps the six-function Storage, which reads what isn't there as undefined, not null.
+const SIX_FUNCTIONS = existsSync(join(process.env.TUTORIAL_TARGET ?? 'workspace', 'packages/server/src/storage'))
+
 describe("milestone 13: the studio's server", () => {
   const storage = () => {
     const files = new Map()
-    return { answers: async () => true, read: async (name) => files.get(name) ?? null, write: async (name, text) => void files.set(name, text) }
+    const read = async (name) => files.get(name) ?? (SIX_FUNCTIONS ? undefined : null)
+    return { answers: async () => true, read, write: async (name, text) => void files.set(name, text) }
   }
   const editor = (request) => request.headers.get('x-editor') === 'yes'
   const serve = () => {
