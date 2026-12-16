@@ -28,7 +28,8 @@
     "@curlytail/core": "*",
     "@curlytail/editor": "*",
     "@curlytail/pegboard": "*",
-    "@curlytail/sdk": "*"
+    "@curlytail/sdk": "*",
+    "vue-router": "4.6.4"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

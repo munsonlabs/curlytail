@@ -21,12 +21,12 @@ function besides(list: readonly unknown[], loaded: LoadedFeed[], sampleKey?: Sam
   return list.filter((sample) => !given.has(JSON.stringify(sample)))
 }
 
-export function keeping(
-  list: unknown[],
+function keeping(
+  list: readonly unknown[],
   { feeds, loaded, kitSamples, sampleKey }: { feeds: Feed[]; loaded: LoadedFeed[]; kitSamples: readonly unknown[]; sampleKey?: SampleKey },
 ): KeptSamples {
   if (feeds.length) return keptSamples({ feeds, list: besides(list, loaded, sampleKey) })
-  return JSON.stringify(list) === JSON.stringify(kitSamples) ? {} : { list }
+  return JSON.stringify(list) === JSON.stringify(kitSamples) ? {} : { list: [...list] }
 }
 
 // Side by side, one feed down never taking the others with it.
@@ -61,7 +61,7 @@ export function librarySamples({
     if (feeds.value.length) loaded.value = await loadFeeds(feeds.value, fetching)
   }
 
-  async function setSamples(list: unknown[]) {
+  async function setSamples(list: readonly unknown[]) {
     kept.value = keeping(list, { feeds: feeds.value, loaded: loaded.value, kitSamples, sampleKey })
     await client.saveSamples(library, kept.value)
   }

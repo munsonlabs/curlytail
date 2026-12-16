@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
+import { BaseApp, BaseEmpty } from '@curlytail/pegboard'
+import { EditorSkeleton, ModuleParts, providePageActions } from '@curlytail/editor'
+import { useHost } from '@curlytail/editor/host'
+import { pageKey } from '../router/router'
+import AppHeader from './AppHeader.vue'
+import AppLoader from './AppLoader.vue'
+import './studioIcons'
+import { useLibraryReady } from './useLibraryReady'
+
+const host = useHost()
+const route = useRoute()
+// Come to from another of the studio's pages, the editor's shape is drawn at once: there's been a page already.
+const cameFromPage = ref(false)
+onBeforeUnmount(useRouter().afterEach((to, from) => (cameFromPage.value = from.matched.length > 0)))
+const library = computed(() => (typeof route.params.library === 'string' ? route.params.library : undefined))
+const fills = computed(() => route.meta.fills as 'widget' | 'layout' | undefined)
+const { ready, appMissing } = useLibraryReady(host, library)
+const problem = computed(() => host.appProblemOf(library.value))
+const hasMissingParts = computed(() => host.partsAt('app-missing').length > 0)
+const pageActions = ref<HTMLElement | null>(null)
+providePageActions(pageActions)
+const setActions = (element: HTMLElement | null) => (pageActions.value = element)
+
+watch(host.branding.name, (name) => (document.title = name), { immediate: true })
+</script>
+
+<template>
+  <BaseApp>
+    <EditorSkeleton v-if="!ready && fills" :kind="fills" :name="library" :following="cameFromPage" />
+    <AppLoader v-else-if="!ready" />
+    <div v-else-if="appMissing" class="studio-page editor-page studio-app-missing">
+      <ModuleParts place="app-missing" :library="library" :problem="problem" />
+      <BaseEmpty
+        v-if="!hasMissingParts"
+        variant="none"
+        icon="i-lucide-package-x"
+        title="No app to edit with"
+        :description="problem || 'This library has no app of its own, and none is built into the studio.'"
+      />
+    </div>
+    <RouterView v-else-if="fills" :key="pageKey(route)" />
+    <div v-else class="studio-page editor-page">
+      <AppHeader :library="library" :set-actions="setActions" />
+      <RouterView :key="pageKey(route)" />
+    </div>
+  </BaseApp>
+</template>
+
+<style scoped>
+.studio-page {
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--editor-text);
+}
+:global(body) {
+  margin: 0;
+  background: var(--editor-page);
+  color: var(--editor-text);
+  font-family: var(--editor-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.studio-app-missing {
+  display: grid;
+  place-items: center;
+}
+</style>
