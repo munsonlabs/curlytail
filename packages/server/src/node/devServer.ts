@@ -1,7 +1,7 @@
 import { createHandler } from '../handler'
 import type { Auth } from '../types/index'
 import { fileStorage } from './fileStorage'
-import { localOnly } from './localOnly'
+import { localOnly } from '../auth/localOnly'
 import { type NodeMiddleware, toNodeMiddleware } from './middleware'
 
 // The little of a Vite plugin the server needs, so the package needn't depend on Vite.

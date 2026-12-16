@@ -9,11 +9,11 @@ whole server, with the libraries' routes, each module's, and Node.
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
-| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`                                                                                                             |
-| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`                                                                                                               |
+| Entry          | What it is                                                                                                                                                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
+| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                                                      |
+| `./cloudflare` | `cloudflarePages({ modules, folder })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate; `studioStorage`; `cloudflareAccess`; `r2Storage`                                                            |
 
 ## Storage
 
@@ -52,7 +52,9 @@ any app reads with no login. Each is a function of the request and its host's `e
 - `basicAuth(password)`: the browser's own login box, any user's name and this password.
 - `cloudflareAccess({ teamDomain, audience })` (`./cloudflare`): a request that came through Cloudflare Access, its
   token checked here rather than trusted. The deployed studio's.
-- `localOnly` (`./node`): a request addressed to this machine. The dev server's.
+- `localOnly`: a request addressed to this machine. The dev server's, and `wrangler pages dev`'s.
+- `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, cloudflareAccess(…))`:
+  Pages never hands a deployed Function a request addressed to `localhost`, so only `wrangler pages dev` is let in that way.
 
 A secret is given as itself or as a function reading it from `env` (`bearerToken((env) => env.STUDIO_TOKEN)`), as a
 Worker gets its secrets with each request; unset, it lets nobody in. Tokens are compared as SHA-256 digests, every byte,

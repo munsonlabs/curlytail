@@ -44,8 +44,9 @@ stories app's install (`https://curlytail-app.pages.dev/curlytail`), which it op
 published there. Addressed as `localhost` or `127.0.0.1`, the API needs no login, as the machine is yours; from any
 other host it's refused (a 403). Deployed, nothing of this runs: Access guards the Function.
 
-Locally there's no Access in front, so `npm run cloudflare` shows the page, as static files, but lets nobody into
-the API (a 403): that's the lock working. `/published/` answers as it will for apps. Its R2 is kept in `.wrangler/`, which git ignores.
+Locally there's no Access in front, so `npm run cloudflare` lets in what's addressed to this machine, as `npm run dev`
+does (Pages never hands a deployed Function such a request), and nothing addressed to any other host without Access.
+Its R2 is kept in `.wrangler/`, which git ignores.
 
 ## Deploying it
 
@@ -67,6 +68,9 @@ with it reads back from `/published/` with no login. Run again, it updates what'
 The token, on your account: **Access: Apps and Policies** Edit, **Access: Organizations, Identity Providers, and
 Groups** Read, **Access: Service Tokens** Read, **Workers R2 Storage** Edit, and **Cloudflare Pages** Edit. The
 account needs, once each in the dashboard: R2 turned on, and a Zero Trust team on the Free plan.
+
+A studio sharing its bucket with others keeps to its own folder of it, `studios/<STUDIO_FOLDER>/`, when the Pages project
+sets `STUDIO_FOLDER`.
 
 A preview is a Pages preview deployment, at its branch's own address (`feat-dark-mode.curlytail.pages.dev`), in
 Pages' preview environment: bound to its own bucket (`curlytail-studio-previews`) and, in it, a folder named for that
