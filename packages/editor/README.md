@@ -69,13 +69,18 @@ When a widget draws is its rules, from the bottom bar: each a path in the sample
 with how many of the samples they take; the bottom bar's button says them as a sentence (“Data whose type is video”). A node's `if` is one such rule
 over what it can read, in the Props panel. `IfField` and `MatchFields` are the same for another editor.
 
+A widget's variants are the bottom bar's Variant popover's (Full's), tried in order (the first whose rules hold draws, one with none only
+while pinned): added, named, moved, removed, each a size, a width and a rule on the data, under the choice of what's drawn
+and, while one's pinned, what it hides, each shown again from there (⌘K's Variants and rules opens it). Pinning one there draws it at a width where it applies and sends the Props panel's edits to its overrides, said in an amber hint with
+Back to base; the frames can draw each variant side by side.
+
 The library's look is the Theme tab's: its tokens for every widget (`v-model:vars`), or one widget's own `vars` over
 them, a colour light and dark apart, a font offered the library's own families first (a plugin's `fonts` service); its
 icon set is the Icons tab's: a pinned set, the kit's own or an address, the library's own SVGs (cleaned before they're
 kept) and names mapped. An icon's name is picked from the library's own and those its widgets draw, and an image from
 the library's own through a plugin's `images` service.
 
-Names shared between packages: the panel ids `props`, `theme`, `icons` and `json`; the services `fonts`
+Names shared between packages: the panel ids `props`, `theme`, `icons`, `variants` and `json`; the services `fonts`
 (`families()`) and `images` (`images()`, `read()`, `add(files)`, `remove(file)`); `data-panel-button`, each panel's button; `data-tour`, what the tour points at; `data-node-id`, the node of the widget being edited,
 which the canvas picks by; `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each
 draws.

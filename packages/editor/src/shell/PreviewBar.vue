@@ -11,6 +11,7 @@ import MatchModal from '../match/MatchModal.vue'
 import FramesPopover from './FramesPopover.vue'
 import SamplePopover from './SamplePopover.vue'
 import PluginSlot from '../plugins/PluginSlot.vue'
+import VariantsPopover from '../variants/VariantsPopover.vue'
 
 const studio = useStudio()
 const matching = ref(false)
@@ -56,6 +57,7 @@ const anyShown = computed(() => panels.value.some((panel) => editor.shown(panel.
     </BaseTooltip>
     <MatchModal v-model:open="matching" />
     <SamplePopover />
+    <VariantsPopover v-if="studio.selected" />
     <ContextPopover v-if="studio.readerContext" :context="studio.context" />
     <BaseSeparator orientation="vertical" />
     <BaseDropdownMenu v-if="panelsFolded" :items="panelItems" :content="{ side: 'top', sideOffset: 10 }">

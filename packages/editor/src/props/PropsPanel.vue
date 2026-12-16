@@ -6,6 +6,7 @@ import { BaseCaption, BaseEmpty, InspectorRow } from '@curlytail/pegboard'
 import IfField from '../match/IfField.vue'
 import '../editorIcons'
 import PropValueField from './PropValueField.vue'
+import { setOverrideProp } from '../variants/variantEdits'
 import { setProp } from './propsEdit'
 import { useStudio } from '../state/createStudio'
 
@@ -30,8 +31,15 @@ function setIf(nodeId: string, test: Test | undefined) {
   })
 }
 
+const pinnedOverride = computed(() =>
+  editor.pinned && node.value ? editor.selected?.variants?.find((each) => each.id === editor.pinned)?.overrides?.[node.value.id] : undefined,
+)
+const valueOf = (name: string) =>
+  pinnedOverride.value?.props && name in pinnedOverride.value.props ? pinnedOverride.value.props[name] : node.value?.props?.[name]
+
 function set(nodeId: string, name: string, value: unknown) {
-  studio.apply((draft) => setProp(draft, nodeId, name, value))
+  const pinned = editor.pinned
+  editor.apply((draft) => (pinned ? setOverrideProp(draft, pinned, nodeId, name, value) : setProp(draft, nodeId, name, value)))
 }
 </script>
 
@@ -52,7 +60,7 @@ function set(nodeId: string, name: string, value: unknown) {
         :key="`${node.id}.${name}`"
         :name="name"
         :prop="prop"
-        :value="node.props?.[name]"
+        :value="valueOf(name)"
         :bound="node.bind?.[name]"
         :picker="PICKERS[`${node.type}.${name}`]"
         @change="set(node.id, name, $event)"

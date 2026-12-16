@@ -19,6 +19,7 @@ import TryHint from './shell/TryHint.vue'
 import ViewportBar from './shell/ViewportBar.vue'
 import { createStudio, provideStudio } from './state/createStudio'
 import ThemeTab from './theme/ThemeTab.vue'
+import VariantHint from './variants/VariantHint.vue'
 import { useStudioTour } from './tour/useStudioTour'
 import type { StudioPlugin } from './types'
 import './editorIcons'
@@ -102,6 +103,7 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
     <div class="studio-canvas-room">
       <StudioCanvas />
       <TryHint />
+      <VariantHint v-if="studio.pointer !== 'try'" />
     </div>
     <Transition
       v-for="side in SIDES"

@@ -3,6 +3,7 @@ import { describeSample } from './describeSample'
 import { edgeCases } from './edgeCases'
 import type { FrameMode } from './options'
 import { WIDTHS } from './options'
+import { variantWidth } from './variantWidth'
 import type { Frame } from '../types'
 
 export interface FramesFrom {
@@ -17,9 +18,10 @@ export interface FramesFrom {
   focusSample: (data: unknown) => void
   focusWidth: (width: number) => void
   focusScheme: (scheme: Scheme) => void
+  focusVariant: (id: string) => void
 }
 
-type FrameChange = Pick<Frame, 'key' | 'label' | 'icon' | 'focused' | 'focus'> & Partial<Pick<Frame, 'width' | 'scheme' | 'data'>>
+type FrameChange = Pick<Frame, 'key' | 'label' | 'icon' | 'focused' | 'focus'> & Partial<Pick<Frame, 'width' | 'scheme' | 'data' | 'variant'>>
 
 function framesOf(from: FramesFrom): FrameChange[] {
   const { mode, previews, sample, samples, width, scheme } = from
@@ -49,6 +51,20 @@ function framesOf(from: FramesFrom): FrameChange[] {
       scheme: each,
       focused: each === scheme,
       focus: () => from.focusScheme(each),
+    }))
+  if (mode === 'variants')
+    return ['base', ...(from.selected?.variants ?? []).map((variant) => variant.id)].map((id) => ({
+      key: `variant-${id}`,
+      label: id === 'base' ? 'Base' : id,
+      icon: 'i-lucide-git-branch',
+      variant: id,
+      // Each at a width where its own width rules hold, so it draws as it would.
+      width: variantWidth(
+        from.selected?.variants?.find((variant) => variant.id === id),
+        from.width,
+      ),
+      focused: id === (from.variant ?? 'base'),
+      focus: () => from.focusVariant(id),
     }))
   if (mode === 'one')
     return [
