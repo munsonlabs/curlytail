@@ -16,7 +16,7 @@ import { tutorial, viteFor } from './vite.js'
 
 export const FEED = 'examples/stories/apps/feed'
 
-/** The feed's plugin: the builds module's, once it's moved there, else the feed's own `install/`. */
+/** The feed's plugin: the builds module's `curlytail()`, once it's moved there, else the feed's own `install/`. */
 function installPlugin(tree) {
   const moved = sourceIn(tree, 'packages/modules/builds/src/vite/index')
   return existsSync(moved) ? moved : sourceIn(tree, `${FEED}/install/installApp`)
@@ -32,7 +32,7 @@ export async function buildFeed(tree, outDir, published = '') {
     server: { middlewareMode: true, hmr: false },
   })
   try {
-    const { installApp } = await loader.ssrLoadModule(installPlugin(tree))
+    const { curlytail, installApp } = await loader.ssrLoadModule(installPlugin(tree))
     const alias = curlytailAliases(tree)
     const entry = sourceIn(tree, 'examples/stories/packages/kit/src/studio')
     await build({
@@ -40,7 +40,7 @@ export async function buildFeed(tree, outDir, published = '') {
       // Its real folder: `workspace` may be a link, and Vite names what it builds from where the files really are.
       root: realpathSync(join(tutorial, tree, FEED)),
       logLevel: 'warn',
-      plugins: [vue(), installApp({ id: 'stories', name: 'Stories', entry, alias })],
+      plugins: [vue(), (curlytail ?? installApp)({ id: 'stories', name: 'Stories', entry, alias })],
       resolve: { alias },
       build: { outDir: resolve(outDir), emptyOutDir: true },
     })
