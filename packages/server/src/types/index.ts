@@ -1,4 +1,5 @@
 import type { Store } from '../store/index'
+import type { ModuleStore } from '../store/moduleStore'
 
 // A key is a path of names (`libraries/news/drafts.json`); a folder is a key with others under it.
 export interface Storage {
@@ -48,15 +49,26 @@ export interface Handler {
   routes(): Route[]
 }
 
-export type {
-  DraftedKind as Kind,
-  Fonts,
-  HistoryEntry,
-  Image,
-  KeptImage,
-  Library,
-  ListedLibrary,
-  Revisions,
-  Snapshot,
-  TrashedLibrary,
-} from '@curlytail/sdk/api'
+export type ModuleRouteContext = Omit<RouteContext, 'store'> & { store: ModuleStore }
+
+export type ModuleRouteAnswer = (request: Request, context: ModuleRouteContext) => Promise<Response>
+
+export interface ModuleRouter {
+  get(path: string, answer: ModuleRouteAnswer): void
+  post(path: string, answer: ModuleRouteAnswer): void
+  put(path: string, answer: ModuleRouteAnswer): void
+  delete(path: string, answer: ModuleRouteAnswer): void
+}
+
+export interface ModuleContext {
+  service<Service = unknown>(name: string): Service | undefined
+}
+
+export interface ServerModule {
+  name: string
+  routes?(router: ModuleRouter, context: ModuleContext): void
+  published?(router: ModuleRouter, context: ModuleContext): void
+  provides?: Record<string, unknown>
+  settingsProblem?(part: unknown): string | undefined
+  summary?(store: ModuleStore, library: string): Promise<unknown>
+}

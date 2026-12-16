@@ -54,4 +54,5 @@ export interface LibrarySummary extends ListedLibrary {
   drafts: unknown[]
   samples: unknown[]
   look: { vars: Record<string, unknown>; icons: Record<string, unknown> }
+  modules: Record<string, unknown>
 }
