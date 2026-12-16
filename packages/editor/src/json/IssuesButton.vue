@@ -8,14 +8,9 @@ import { useStudio } from '../state/createStudio'
 const studio = useStudio()
 const errors = computed(() => studio.issues.filter((issue) => issue.severity !== 'warning').length)
 const warnings = computed(() => studio.issues.length - errors.value)
-const counted = (count: number, what: string) => `${count} ${what}${count === 1 ? '' : 's'}`
-const tip = computed(() => (studio.issues.length ? `${counted(errors.value, 'error')}, ${counted(warnings.value, 'warning')}` : 'No issues'))
+const tip = computed(() => (studio.issues.length ? `${plural(errors.value, 'error')}, ${plural(warnings.value, 'warning')}` : 'No issues'))
 
-function pick(issue: Issue) {
-  const nodeId = issueNode(issue)
-  studio.selectNode(nodeId)
-  if (nodeId) void studio.showInJson(nodeId)
-}
+const pick = (issue: Issue) => studio.selectNode(issueNode(issue))
 </script>
 
 <template>

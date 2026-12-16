@@ -7,6 +7,6 @@ drawn; the Issues under it (an `EditorSection`, their count in a badge coloured 
 `IssueList`, where picking one picks its node and selects its id in the JSON. jsonpad reads Nuxt UI's colour
 variables, which the panel sets to pegboard's. The editor's handle (`reveal`) is the studio's `jsonBox`.
 `IssuesButton.vue` is the toolbar's count of them, coloured by the worst, saying how many errors and how many warnings
-in its tooltip and name, and opening the same list in a popover, where picking one shows it in the JSON panel
-(`showInJson`). `listedIssues.ts`: issues as `IssueList` lists them, each at `#nodeId`, and the node one picked is at.
+in its tooltip and name, and opening the same list in a popover, where picking one picks its node
+and nothing more (the JSON panel stays as it was). `listedIssues.ts`: issues as `IssueList` lists them, each at `#nodeId`, and the node one picked is at.
 `widgetProblem.ts`: why JSON typed isn't a widget, or takes another widget's id.

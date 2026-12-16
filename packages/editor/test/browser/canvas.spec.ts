@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { page, userEvent } from 'vite-plus/test/browser'
+import type { Definition } from '@curlytail/core'
+import { card, kit, quote, samples } from '../fixtures'
+import { mountStudio } from './mountStudio'
+
+const frames = () => [...document.querySelectorAll<HTMLElement>('.studio-canvas-frame')]
+const drawnWidth = (frame: HTMLElement) => Math.round(frame.querySelector('[data-widget]')!.getBoundingClientRect().width)
+const label = (frame: HTMLElement) => frame.querySelector('.canvas-frame-label')?.textContent
+async function showFrames(mode: string) {
+  await page.getByRole('button', { name: 'Frames', exact: true }).click()
+  await page.getByRole('button', { name: mode, exact: true }).click()
+  await userEvent.keyboard('{Escape}')
+}
+const adaptive: Definition = { ...card, variants: [{ id: 'tight', when: { size: ['narrow'] }, overrides: { summary: { hidden: true } } }] }
+
+describe('the canvas, in a browser', () => {
+  it('draws one frame, on the sample the Sample popover picks', async () => {
+    mountStudio({ kit, widgets: [quote, card], samples })
+    await expect.poll(() => frames().map(label)).toEqual(['Sample 1'])
+    await page.getByRole('button', { name: 'Sample', exact: true }).click()
+    await page.getByRole('button', { name: 'Rail strike called off' }).click()
+    await expect.poll(() => frames().map(label)).toEqual(['Rail strike called off'])
+    expect(frames()[0]!.dataset.frameFocused).toBe('true')
+  })
+
+  it('draws the widget on every sample it takes as Samples, each at the width picked, and one again as One', async () => {
+    mountStudio({ kit, widgets: [quote, card], samples })
+    await expect.poll(() => frames().length).toBe(1)
+    await showFrames('Samples')
+    await expect.poll(() => frames().map(label)).toEqual(['Sample 1', 'Rail strike called off'])
+    expect(frames().map(drawnWidth)).toEqual([360, 360])
+    await page.getByRole('button', { name: 'Width: Narrow' }).click()
+    await expect.poll(() => frames().map(drawnWidth)).toEqual([280, 280])
+    await showFrames('One')
+    await expect.poll(() => frames().length).toBe(1)
+  })
+
+  it('draws the sample at each width, light and dark, or bent into edge cases, as the Frames popover picks', async () => {
+    mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => frames().length).toBe(1)
+    await showFrames('Widths')
+    await expect.poll(() => frames().map(drawnWidth)).toEqual([280, 360, 520])
+    await showFrames('Light and dark')
+    await expect.poll(() => frames().map(label)).toEqual(['Light', 'Dark'])
+    await showFrames('Edge cases')
+    await expect.poll(() => frames().length).toBeGreaterThan(1)
+  })
+
+  it('says which variant each frame draws by its rules, at the width it’s drawn', async () => {
+    mountStudio({ kit, widgets: [adaptive], samples })
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('base')
+    await page.getByRole('button', { name: 'Width: Narrow' }).click()
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
+    expect(frames()[0]!.querySelector('[data-node-id="summary"]')).toBeNull()
+  })
+
+  it('zooms about the point under the pointer once the frame is bigger than the canvas, the point staying where it was', async () => {
+    mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => frames().length).toBe(1)
+    const canvas = document.querySelector<HTMLElement>('.studio-canvas')!
+    const wheel = (deltaY: number, clientX: number, clientY: number) =>
+      canvas.dispatchEvent(new WheelEvent('wheel', { deltaY, ctrlKey: true, cancelable: true, bubbles: true, clientX, clientY }))
+    wheel(-150, 400, 300)
+    await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('300%')
+    await expect.poll(() => canvas.scrollWidth > canvas.clientWidth).toBe(true)
+    const paper = () => frames()[0]!.querySelector('.canvas-frame-paper')!.getBoundingClientRect()
+    const at = { x: 400, y: paper().top + 20 }
+    const along = () => (at.x - paper().left) / paper().width
+    const before = along()
+    wheel(10, at.x, at.y)
+    await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('271%')
+    await expect.poll(() => Math.abs(along() - before)).toBeLessThan(0.01)
+  })
+  it('wraps frames that don’t fit one row onto more, every one within the canvas once fitted', async () => {
+    mountStudio({ kit, widgets: [card], samples })
+    await showFrames('Widths')
+    await expect.poll(() => frames().length).toBe(3)
+    const tops = () => new Set(frames().map((frame) => Math.round(frame.getBoundingClientRect().top))).size
+    await expect.poll(tops).toBeGreaterThan(1)
+    await userEvent.keyboard('{Shift>}!{/Shift}')
+    const view = document.querySelector('.studio-canvas')!.getBoundingClientRect()
+    await expect
+      .poll(() => frames().every((frame) => frame.getBoundingClientRect().left >= view.left && frame.getBoundingClientRect().right <= view.right))
+      .toBe(true)
+    expect(tops()).toBeGreaterThan(1)
+  })
+
+  it('tags each frame with only what isn’t as picked: a width other than the one chosen, the variant it draws', async () => {
+    mountStudio({ kit, widgets: [adaptive], samples })
+    await expect.poll(() => frames().length).toBe(1)
+    expect(frames()[0]!.querySelector('.studio-canvas-width')).toBeNull()
+    await page.getByRole('button', { name: 'Width: Narrow' }).click()
+    const variant = () => frames()[0]!.querySelector<HTMLElement>('.studio-canvas-variant')
+    await expect.poll(() => variant()?.textContent).toContain('tight')
+    expect(getComputedStyle(variant()!).color).not.toBe(getComputedStyle(frames()[0]!.querySelector('.canvas-frame-meta')!).color)
+    await showFrames('Widths')
+    await expect.poll(() => frames().map(label)).toEqual(['Narrow · 280px', 'Medium · 360px', 'Wide · 520px'])
+    expect(frames().some((frame) => frame.querySelector('.studio-canvas-width'))).toBe(false)
+  })
+
+  it('keeps each frame’s tag the same size on screen at any zoom', async () => {
+    mountStudio({ kit, widgets: [quote], samples })
+    await expect.poll(() => frames().length).toBe(1)
+    const tag = () => frames()[0]!.querySelector<HTMLElement>('.canvas-frame-tag')!
+    const onScreen = () => ({ height: Math.round(tag().getBoundingClientRect().height), font: getComputedStyle(tag()).fontSize })
+    const before = onScreen()
+    const paperWidth = frames()[0]!.querySelector('.canvas-frame-paper')!.getBoundingClientRect().width
+    document
+      .querySelector('.studio-canvas')!
+      .dispatchEvent(new WheelEvent('wheel', { deltaY: -60, ctrlKey: true, cancelable: true, bubbles: true, clientX: 400, clientY: 300 }))
+    await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('182%')
+    await expect.poll(() => frames()[0]!.querySelector('.canvas-frame-paper')!.getBoundingClientRect().width).toBeGreaterThan(paperWidth * 1.5)
+    expect(onScreen()).toEqual(before)
+  })
+})
