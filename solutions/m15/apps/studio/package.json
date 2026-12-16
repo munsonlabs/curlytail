@@ -1,0 +1,13 @@
+{
+  "name": "studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The studio: an app's widgets, edited with the kit its build installed, and published where the app reads them.",
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/builds": "*",
+    "@curlytail/server": "*"
+  }
+}

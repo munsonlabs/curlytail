@@ -1,0 +1,27 @@
+const APP_ID = /^[a-z0-9][a-z0-9-]{0,62}$/
+const KEYS = ['id', 'name', 'kit', 'samples', 'widgets']
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isKit = (kit) => isObject(kit) && isObject(kit.blocks) && isObject(kit.sources)
+
+function appProblem(app) {
+  if (!isObject(app)) return 'give it the app: { id, name, kit, samples, widgets }'
+  const unknown = Object.keys(app).find((key) => !KEYS.includes(key))
+  if (unknown) return `the app has no "${unknown}": it's { ${KEYS.join(', ')} }`
+  if (!APP_ID.test(app.id ?? '')) return 'the app needs an id, in lowercase letters, digits and dashes (stories)'
+  if (app.name !== undefined && typeof app.name !== 'string') return "the app's name is a string"
+  if (!isKit(app.kit)) return 'the app needs its kit, made with createKit'
+  const list = ['samples', 'widgets'].find((key) => app[key] !== undefined && !Array.isArray(app[key]))
+  if (list) return `the app's ${list} is a list`
+}
+
+/**
+ * An app's studio entry, its default export: `{ id, name, kit, samples, widgets }`, checked as it loads, so a mistake
+ * throws a sentence as the studio opens it rather than failing later. Returned as given, its name its id when it has
+ * none. It imports nothing, so a studio entry built with it carries these few lines and no more.
+ */
+export function defineApp(app) {
+  const problem = appProblem(app)
+  if (problem) throw new Error(`[curlytail] defineApp: ${problem}.`)
+  return { ...app, name: app.name ?? app.id }
+}
