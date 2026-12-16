@@ -1,0 +1,17 @@
+{
+  "name": "@curlytail/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny editor for Curlytail widgets, as a component: the canvas, a block's props, the widget as JSON, what's wrong with it, and undo; and ./host, what a module adds to a studio.",
+  "exports": {
+    ".": "./src/index.js",
+    "./host": "./src/host/index.js"
+  },
+  "dependencies": {
+    "@curlytail/core": "*"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}
