@@ -416,3 +416,23 @@ export interface LibraryLoader {
   load(id: string): Promise<Definition | undefined>
   loadFor(data: unknown): Promise<Definition | undefined>
 }
+
+export interface KitManifest {
+  version: 1
+  id?: string
+  blocks: Record<string, BlockSpec>
+  sources: Record<string, { fields: Record<string, FieldSpec> }>
+  tokens: Token[]
+  readers: Record<string, { label: string }>
+  formats: { definition: number }
+}
+
+export interface BuiltApp {
+  name: string
+  manifest: KitManifest
+}
+
+export interface BuildIssue extends Problem {
+  build: string
+  part: string
+}
