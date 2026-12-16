@@ -77,6 +77,26 @@ describe('useSynced', () => {
     expect(state.saveError.value).toBe('')
   })
 
+  it('saves a change still waiting when what made it goes, or the page is hidden', async () => {
+    const save = vi.fn().mockResolvedValue(undefined)
+    const scope = effectScope()
+    const state = scope.run(() => useSynced<string[]>({ load: async () => [], save, delay: 100 }))!
+    await settle()
+    state.value.value = ['left']
+    await nextTick()
+    scope.stop()
+    expect(save).toHaveBeenCalledWith(['left'])
+
+    const hidden = synced<string[]>({ load: async () => [], save })
+    await settle()
+    hidden.value.value = ['hidden']
+    await nextTick()
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(save).toHaveBeenLastCalledWith(['hidden'])
+    vi.restoreAllMocks()
+  })
+
   it('says when it couldn’t load, and when there was nothing to load', async () => {
     const state = synced<string[]>({ load: async () => Promise.reject(Object.assign(new Error('Not found'), { status: 404 })), save: vi.fn() })
     await settle()
