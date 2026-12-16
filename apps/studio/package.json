@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vp dev --port 5197 --strictPort",
     "build": "vp build",
-    "test": "vp test",
+    "test": "vp test --exclude 'test/loop/**'",
+    "test:loop": "vp test test/loop",
     "cloudflare": "vp run @curlytail/sdk#build && vp run @curlytail/server#build && vp build && wrangler pages dev dist --r2 LIBRARIES --port 8788",
     "typecheck": "vue-tsc --noEmit"
   },
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
     "@vue/test-utils": "2.6.0",
+    "playwright": "*",
     "wrangler": "4.156.0"
   }
 }

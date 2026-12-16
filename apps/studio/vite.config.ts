@@ -35,7 +35,7 @@ function appAddressInDev({ command, mode }: ConfigEnv) {
 export default (env: ConfigEnv) =>
   mergeConfig(base, {
     ...appFolder(import.meta.url),
-    plugins: [studioServer(fileURLToPath(new URL('./server/data', import.meta.url)))],
+    plugins: [studioServer(process.env.STUDIO_DATA || fileURLToPath(new URL('./server/data', import.meta.url)))],
     define: appAddressInDev(env),
     resolve: { alias: packagesFromSource },
     test: { alias: packagesFromSource },
