@@ -60,6 +60,10 @@ change.
 | `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                  |
 | `changed` (ids marked in the widget menu)                                              | `changed`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
+When a widget draws is its rules, from the bottom bar: each a path in the samples, a test its type allows and a value,
+read back as a sentence (“Data whose type is video”), each saying which samples it takes. A node's `if` is one such rule
+over what it can read, in the Props panel. `IfField` and `MatchFields` are the same for another editor.
+
 The library's look is the Theme tab's: its tokens for every widget (`v-model:vars`), or one widget's own `vars` over
 them, a colour light and dark apart, a font offered the library's own families first (a plugin's `fonts` service); its
 icon set is the Icons tab's: a pinned set, the kit's own or an address, the library's own SVGs (cleaned before they're

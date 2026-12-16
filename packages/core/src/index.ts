@@ -67,6 +67,8 @@ export type {
   Track,
   TrackEvent,
   TreeNode,
+  ValueInScope,
+  ValueType,
   Variant,
   VariantRule,
   ViewEvent,
