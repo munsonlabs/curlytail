@@ -1,63 +1,76 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { BaseFormField } from '@curlytail/pegboard'
-import type { JsonIssue } from '@munsonlabs/jsonpad'
+import { computed, defineAsyncComponent } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
+import { BaseAlert, BaseBadge, BaseCaption, EditorSection, IssueList } from '@curlytail/pegboard'
+import type { Issue } from '@curlytail/pegboard'
+import type { JsonEditorExposed, JsonIssue } from '@munsonlabs/jsonpad'
 import '../editorIcons'
-import { definitionFrom, jsonOf } from './jsonText'
+import { issueNode, listedIssues } from './listedIssues'
 import { useStudio } from '../state/createStudio'
 
 // CodeMirror loads with the first JSON shown, not with the page.
 const JsonEditor = defineAsyncComponent(() => import('@munsonlabs/jsonpad').then((jsonpad) => jsonpad.JsonEditor))
 
 const studio = useStudio()
-const text = ref(jsonOf(studio.selected))
-const error = ref<string>()
-
-// Left alone when it already says the widget, so what's being typed is never rewritten under the cursor.
-watch(
-  () => studio.selected,
-  (selected) => {
-    const typed = definitionFrom(text.value).definition
-    if (typed && jsonOf(typed) === jsonOf(selected)) return
-    text.value = jsonOf(selected)
-    error.value = undefined
-  },
-)
-
 const underlined = computed((): JsonIssue[] =>
   studio.issues.map((issue) => ({ id: issue.nodeId, message: issue.message, severity: issue.severity ?? 'error' })),
 )
+const keep = (box: Element | ComponentPublicInstance | null) => (studio.jsonBox = (box as JsonEditorExposed | null) ?? undefined)
 
-function edit(typed: string) {
-  text.value = typed
-  const { definition, error: why } = definitionFrom(text.value)
-  error.value = why
-  if (definition && jsonOf(definition) !== jsonOf(studio.selected)) studio.apply(definition)
+function pick(issue: Issue) {
+  const nodeId = issueNode(issue)
+  studio.selectNode(nodeId)
+  if (nodeId) studio.jsonBox?.reveal(nodeId)
 }
 </script>
 
 <template>
   <div class="json-panel">
-    <BaseFormField class="json-panel-body" :error="error" :ui="{ container: 'json-panel-field', error: 'json-panel-error' }">
-      <div class="json-panel-code">
-        <JsonEditor class="json-panel-text" label="The widget as JSON" :issues="underlined" :model-value="text" @update:model-value="edit" />
-      </div>
-    </BaseFormField>
+    <div class="json-panel-code">
+      <JsonEditor
+        :ref="keep"
+        class="json-panel-text"
+        label="The widget as JSON"
+        :issues="underlined"
+        :model-value="studio.text"
+        @update:model-value="studio.edit"
+      />
+    </div>
+    <BaseAlert
+      v-if="studio.parseError"
+      class="json-panel-error"
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      :title="studio.parseError"
+    />
+    <EditorSection class="json-panel-issues" label="Issues">
+      <template #actions>
+        <BaseBadge
+          v-if="studio.issues.length"
+          class="json-panel-count"
+          :label="String(studio.issues.length)"
+          :color="studio.issues.some((issue) => issue.severity !== 'warning') ? 'error' : 'warning'"
+          variant="soft"
+          size="sm"
+        />
+        <BaseCaption
+          class="json-panel-state"
+          :icon="studio.parseError ? 'i-lucide-circle-alert' : 'i-lucide-check'"
+          :text="studio.parseError ? 'Not applied' : 'Applies as you type'"
+        />
+      </template>
+      <IssueList :items="listedIssues(studio.issues)" none="None: it draws as written." @pick="pick" />
+    </EditorSection>
   </div>
 </template>
 
 <style scoped>
-.json-panel,
-.json-panel-body,
-.json-panel-field {
+.json-panel {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-}
-
-.json-panel-body {
-  padding: 0.75rem;
 }
 
 /* jsonpad reads Nuxt UI's variables: these are pegboard's. */
@@ -77,5 +90,18 @@ function edit(typed: string) {
   display: flex;
   flex: 1;
   min-height: 12rem;
+}
+
+.json-panel-error {
+  flex: none;
+  margin: 0.5rem;
+}
+
+.json-panel-issues {
+  flex: none;
+  max-height: 11rem;
+  overflow-y: auto;
+  padding: 0.5rem 0.5rem 0.625rem;
+  border-block-start: 1px solid var(--editor-border);
 }
 </style>

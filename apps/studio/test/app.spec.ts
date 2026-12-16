@@ -351,7 +351,8 @@ describe('the studio’s JSON', () => {
   it('says what’s wrong with JSON that isn’t, and keeps drawing the last that was', async () => {
     const { page } = await opened()
     await typeJson(page, 'json-panel-text', '{ "id": ')
-    expect(page.get('.json-panel-error').text()).toContain('Not JSON')
+    expect(page.get('.json-panel-error').text()).toContain('JSON')
+    expect(page.get('.json-panel-state').text()).toBe('Not applied')
     expect(page.get('.studio-preview h3').text()).toBe('Hello from the studio')
   })
 
