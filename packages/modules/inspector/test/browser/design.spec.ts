@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { page } from 'vite-plus/test/browser'
+import type { Definition } from '@curlytail/core'
+import { mountInspector, rowOf } from './mountInspector'
+
+const nodeIn = (widgets: readonly Definition[], id: string) => {
+  const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
+  return find(widgets[0]!.root)!
+}
+
+async function select(id: string) {
+  await expect.poll(() => rowOf(id)).toBeTruthy()
+  await page.elementLocator(rowOf(id)).click()
+}
+
+describe('Design, in a browser', () => {
+  it('opens with the selected element’s sections, a prop switching between fixed and bound, each change applied', async () => {
+    const mounted = await mountInspector()
+    await select('summary')
+    await expect.element(page.getByRole('button', { name: 'Content' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Action' })).toBeVisible()
+    await page.getByRole('button', { name: 'Bind text' }).click()
+    await page.getByRole('button', { name: 'Text comes from' }).click()
+    await page.getByRole('option', { name: 'story.headline' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toEqual({ text: 'story.headline' })
+    await page.getByRole('button', { name: 'Unbind text' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toBeUndefined()
+  })
+
+  it('shows the path to what’s selected, a crumb picked selecting it', async () => {
+    await mountInspector()
+    await select('kicker')
+    const path = page.getByRole('navigation', { name: 'Selection path' })
+    await expect.element(path).toBeVisible()
+    await path.getByRole('button', { name: 'Stack' }).click()
+    await expect.poll(() => rowOf('card').dataset.selected).toBe('true')
+  })
+
+  it('offers the kit’s actions in scope for a tap', async () => {
+    const mounted = await mountInspector()
+    await select('summary')
+    await page.getByRole('button', { name: 'On tap' }).click()
+    await page.getByRole('option', { name: 'story.open' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').on).toEqual({ click: 'story.open' })
+  })
+
+  it('hides an element in the pinned variant only', async () => {
+    const mounted = await mountInspector()
+    await page.getByRole('button', { name: 'Variant', exact: true }).click()
+    await page.getByRole('button', { name: 'compact' }).click()
+    await select('summary')
+    await page.getByRole('button', { name: 'Move, duplicate, delete' }).click()
+    await page.getByRole('menuitem', { name: 'Hide in this variant' }).click()
+    await expect.poll(() => mounted.widgets[0]!.variants![0]!.overrides).toEqual({ summary: { hidden: true } })
+    expect(nodeIn(mounted.widgets, 'summary')).toEqual({ id: 'summary', type: 'Text', props: { text: 'Words' } })
+  })
+})

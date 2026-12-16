@@ -1,7 +1,8 @@
 # inspector/src
 
 `index.ts` is the entry: the plugin, and the model. `plugin.ts` is `visualEditing()`, the panels and overlays it gives
-the studio, each part a `lazy` import, loaded with the editor rather than the app. Each folder is one part.
+the studio, each part a `lazy` import, loaded with the editor rather than the app; `inspectorIcons.ts` adds the Lucide
+icons it draws beyond pegboard's and the editor's. Each folder is one part.
 
 | Folder     | What it holds                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------- |

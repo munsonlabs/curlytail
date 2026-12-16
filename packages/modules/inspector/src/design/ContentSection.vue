@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { BlockSpec, PropSpec, TreeNode, ValueInScope } from '@curlytail/core'
+import { IconPicker, ImagePicker } from '@curlytail/editor'
+import {
+  BaseButton,
+  BaseCombobox,
+  BaseDropdownMenu,
+  BaseInput,
+  BaseSelect,
+  BaseSwitch,
+  BaseTooltip,
+  EditorSection,
+  EditorSegmented,
+  InspectorRow,
+  NumberField,
+  usePending,
+} from '@curlytail/pegboard'
+import { asItems, bindableFor, propLabel } from './fieldLabels'
+import type { NodeEdits } from './nodeEdits'
+
+const props = defineProps<{
+  node: TreeNode
+  spec: BlockSpec
+  values: readonly ValueInScope[]
+  edit: NodeEdits
+  changed?: string
+  except: readonly string[]
+}>()
+const open = defineModel<boolean>('open', { default: true })
+
+const PICKERS: Record<string, 'icon' | 'image'> = {
+  'Icon.name': 'icon',
+  'IconButton.name': 'icon',
+  'IconButton.activeName': 'icon',
+  'Image.src': 'image',
+}
+const pickerOf = (name: string) => PICKERS[`${props.node.type}.${name}`]
+
+const binding = usePending(() => props.node.id)
+const revealed = usePending(() => props.node.id)
+const isBound = (name: string) => !!props.node.bind?.[name] || binding.has(name)
+const valueOf = (name: string) => props.node.props?.[name]
+
+// What the block draws from data and its choices always; the rest once set, or asked for from +.
+const shows = (name: string, prop: PropSpec) =>
+  !!prop.accepts?.length ||
+  prop.type === 'enum' ||
+  valueOf(name) !== undefined ||
+  isBound(name) ||
+  revealed.has(name) ||
+  props.edit.overridden('props', name) ||
+  props.edit.overridden('bind', name)
+
+const ownProps = computed(() => Object.entries(props.spec.props).filter(([name]) => !props.except.includes(name)))
+const shownProps = computed(() => ownProps.value.filter(([name, prop]) => shows(name, prop)))
+const moreProps = computed(() =>
+  ownProps.value.filter(([name, prop]) => !shows(name, prop)).map(([name]) => ({ label: propLabel(name), onSelect: () => revealed.add(name) })),
+)
+
+const setFixed = (name: string, value: unknown) => props.edit.set('props', name, value === '' ? undefined : value)
+const setNumber = (name: string, value: string | number) => setFixed(name, value === '' || Number.isNaN(Number(value)) ? undefined : Number(value))
+const textOf = (event: Event) => (event.target as HTMLInputElement).value
+
+function bind(name: string, path: unknown) {
+  binding.remove(name)
+  props.edit.bindProp(name, typeof path === 'string' ? path : undefined)
+}
+function unbind(name: string) {
+  binding.remove(name)
+  props.edit.bindProp(name, undefined)
+}
+
+const overridden = (name: string) => props.edit.overridden('props', name) || props.edit.overridden('bind', name)
+// In a variant, what it changes; in the base, a fixed value that isn't the default (a bound one's is its fallback's row).
+const isChanged = (name: string, prop: PropSpec) =>
+  overridden(name) || (!isBound(name) && valueOf(name) !== undefined && valueOf(name) !== prop.default)
+const resetProp = (name: string) => (overridden(name) ? props.edit.resetProp(name) : props.edit.set('props', name, undefined))
+const segments = (prop: PropSpec) => (prop.options ?? []).map((option) => ({ value: option, label: option }))
+const BOUND_ONLY = ['object', 'list', 'action']
+</script>
+
+<template>
+  <EditorSection v-if="ownProps.length" v-model:open="open" label="Content" :changed="changed">
+    <template v-if="moreProps.length" #actions>
+      <BaseDropdownMenu :items="moreProps" :content="{ align: 'end' }">
+        <BaseButton icon="i-lucide-plus" size="xs" color="neutral" variant="ghost" aria-label="Set another property" />
+      </BaseDropdownMenu>
+    </template>
+    <template v-for="[name, prop] in shownProps" :key="name">
+      <InspectorRow
+        :label="propLabel(name)"
+        :name="name"
+        :data-prop="name"
+        :changed="isChanged(name, prop)"
+        :reset-label="overridden(name) ? 'Changed in this variant: reset to the base' : 'Reset to the default'"
+        @reset="resetProp(name)"
+      >
+        <template #default="{ id }">
+          <BaseCombobox
+            v-if="isBound(name)"
+            :model-value="node.bind?.[name]"
+            :items="asItems(bindableFor(values, prop.accepts ?? []))"
+            placeholder="Pick a value"
+            icon="i-lucide-link"
+            size="xs"
+            variant="soft"
+            class="content-section-bound"
+            :aria-label="`${propLabel(name)} comes from`"
+            @update:model-value="bind(name, $event)"
+          />
+          <BaseSwitch
+            v-else-if="prop.type === 'boolean'"
+            :id="id"
+            size="sm"
+            :model-value="Boolean(valueOf(name) ?? prop.default)"
+            @update:model-value="setFixed(name, $event)"
+          />
+          <EditorSegmented
+            v-else-if="prop.type === 'enum' && (prop.options?.length ?? 0) <= 3"
+            :model-value="String(valueOf(name) ?? prop.default)"
+            :items="segments(prop)"
+            :label="propLabel(name)"
+            fill
+            @update:model-value="setFixed(name, $event)"
+          />
+          <BaseSelect
+            v-else-if="prop.type === 'enum'"
+            :id="id"
+            size="xs"
+            variant="soft"
+            :items="[...(prop.options ?? [])]"
+            :model-value="String(valueOf(name) ?? prop.default)"
+            @update:model-value="setFixed(name, $event)"
+          />
+          <BaseInput v-else-if="BOUND_ONLY.includes(prop.type)" :id="id" size="xs" variant="soft" disabled placeholder="Bound only" />
+          <NumberField
+            v-else-if="prop.type === 'number'"
+            label="#"
+            :name="name"
+            :model-value="(valueOf(name) as number | undefined) ?? ''"
+            :placeholder="String(prop.default ?? '')"
+            @update:model-value="setNumber(name, $event)"
+          />
+          <IconPicker
+            v-else-if="pickerOf(name) === 'icon'"
+            :model-value="String(valueOf(name) ?? '')"
+            :placeholder="String(prop.default ?? '')"
+            @change="setFixed(name, $event)"
+          />
+          <template v-else>
+            <ImagePicker v-if="pickerOf(name) === 'image'" :model-value="String(valueOf(name) ?? '')" @change="setFixed(name, $event)" />
+            <BaseInput
+              :id="id"
+              size="xs"
+              variant="soft"
+              :model-value="String(valueOf(name) ?? '')"
+              :placeholder="String(prop.default ?? '')"
+              @change="setFixed(name, textOf($event))"
+            />
+          </template>
+        </template>
+        <template #actions>
+          <BaseTooltip v-if="isBound(name)" text="Unbind: a value of its own">
+            <BaseButton icon="i-lucide-unlink" size="xs" color="neutral" variant="ghost" :aria-label="`Unbind ${name}`" @click="unbind(name)" />
+          </BaseTooltip>
+          <BaseTooltip v-else-if="prop.accepts?.length" :text="`Bind to a value (${prop.accepts.join(' or ')})`">
+            <BaseButton icon="i-lucide-link" size="xs" color="neutral" variant="ghost" :aria-label="`Bind ${name}`" @click="binding.add(name)" />
+          </BaseTooltip>
+        </template>
+      </InspectorRow>
+      <InspectorRow
+        v-if="node.bind?.[name] && (prop.type === 'string' || prop.type === 'number')"
+        label="If it's empty"
+        :name="`${propLabel(name)} if it's empty`"
+        :changed="valueOf(name) !== undefined"
+        reset-label="Show nothing while it's missing"
+        @reset="edit.set('props', name, undefined)"
+      >
+        <template #default="{ id }">
+          <BaseInput
+            :id="id"
+            size="xs"
+            variant="soft"
+            placeholder="Nothing"
+            :model-value="String(valueOf(name) ?? '')"
+            :aria-label="`${propLabel(name)} if it's empty`"
+            @change="setFixed(name, textOf($event))"
+          />
+        </template>
+      </InspectorRow>
+    </template>
+  </EditorSection>
+</template>
+
+<style scoped>
+/* What it's bound to reads as data, not as a value typed in. */
+:deep(.content-section-bound) {
+  --base-combobox-soft-background: var(--editor-primary-soft);
+  --base-combobox-soft-hover-background: color-mix(in oklab, var(--editor-primary) 15%, transparent);
+  color: var(--editor-primary);
+  font-family: var(--editor-font-mono);
+}
+:deep(.content-section-bound .base-combobox-icon) {
+  color: inherit;
+}
+</style>
