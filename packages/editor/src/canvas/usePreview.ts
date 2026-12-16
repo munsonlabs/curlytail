@@ -45,6 +45,7 @@ export function usePreview({ selected, samples, variant, pinnedVariant }: Previe
       focusSample: (data) => (focusedSample.value = data),
       focusWidth: (next) => (width.value = next),
       focusScheme: (next) => (scheme.value = next),
+      focusVariant: (id) => (variant.value = id),
     }),
   )
 

@@ -13,13 +13,14 @@ export const SCHEMES: { label: string; value: SchemePreference; icon: string }[]
   { label: 'Dark', value: 'dark', icon: 'i-lucide-moon' },
 ]
 
-export type FrameMode = 'samples' | 'edges' | 'widths' | 'schemes'
+export type FrameMode = 'samples' | 'edges' | 'widths' | 'schemes' | 'variants'
 
 export const FRAME_MODES: { label: string; value: FrameMode; icon: string }[] = [
   { label: 'Samples', value: 'samples', icon: 'i-lucide-gallery-horizontal' },
   { label: 'Edge cases', value: 'edges', icon: 'i-lucide-triangle-alert' },
   { label: 'Widths', value: 'widths', icon: 'i-lucide-columns-3' },
   { label: 'Light and dark', value: 'schemes', icon: 'i-lucide-sun-moon' },
+  { label: 'Variants', value: 'variants', icon: 'i-lucide-git-branch' },
 ]
 
 export const POINTERS: { label: string; value: Pointer; icon: string; tip: string }[] = [

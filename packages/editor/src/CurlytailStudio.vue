@@ -19,6 +19,8 @@ import TryHint from './shell/TryHint.vue'
 import ViewportBar from './shell/ViewportBar.vue'
 import { createStudio, provideStudio } from './state/createStudio'
 import ThemeTab from './theme/ThemeTab.vue'
+import VariantHint from './variants/VariantHint.vue'
+import VariantsPanel from './variants/VariantsPanel.vue'
 import { useStudioTour } from './tour/useStudioTour'
 import type { StudioPlugin } from './types'
 import './editorIcons'
@@ -69,6 +71,7 @@ const PANELS: DockPanel[] = [
   },
   { id: 'theme', label: 'Theme', icon: 'i-lucide-palette', side: 'end', group: 'look', key: 't', component: markRaw(ThemeTab) },
   { id: 'icons', label: 'Icons', icon: 'i-lucide-shapes', side: 'end', group: 'look', key: 'g', component: markRaw(IconsTab) },
+  { id: 'variants', label: 'Variants', icon: 'i-lucide-git-branch', side: 'end', group: 'look', component: markRaw(VariantsPanel) },
   { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, component: markRaw(JsonPanel) },
 ]
 
@@ -107,6 +110,7 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
     <div class="studio-canvas-room" :style="insets">
       <StudioCanvas />
       <TryHint />
+      <VariantHint v-if="studio.pointer !== 'try'" />
     </div>
     <DockSide v-for="side in SIDES" :key="side" :docks="docks" :side="side" class="studio-dock" :class="`studio-dock-${side}`">
       <template #group="{ group }">
