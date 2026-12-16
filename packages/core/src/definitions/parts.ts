@@ -24,6 +24,9 @@ export interface MappedDefinition {
   changes: string[]
 }
 
+export const unknownProps = (spec: Block, values: Record<string, unknown> | undefined): string[] =>
+  Object.keys(values ?? {}).filter((name) => !Object.hasOwn(spec.props, name))
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 // Every node and every variant's override of one, with its block's spec. What isn't shaped as a part (validation's to

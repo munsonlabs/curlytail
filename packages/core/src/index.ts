@@ -14,6 +14,9 @@ export { createLibraryLoader } from './library/loader'
 export { LibraryError } from './library/format'
 export type {
   ActionBinding,
+  AdmitOptions,
+  Admitted,
+  AdmittedLayout,
   ActionEvent,
   Block,
   BlockEvent,
@@ -41,6 +44,7 @@ export type {
   ItemReader,
   Kit,
   KitAdditions,
+  KitChange,
   KitFetch,
   KitIconSet,
   KitManifest,
@@ -92,6 +96,8 @@ export type {
   Track,
   TrackEvent,
   TreeNode,
+  UpdatedDrafts,
+  UpdateOptions,
   ValueInScope,
   ValueType,
   Variant,
