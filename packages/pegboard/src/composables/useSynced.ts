@@ -8,7 +8,8 @@ import type { Problem, SyncedOptions } from '../types/feedback'
  * hasn't got yet (`fresh(loaded)`) starts from a copy of `seed`, saved at once. While a change isn't saved, the page is
  * held (`holdPage`): leaving would lose it. A save that fails is in `saveError`, and tried again at the next change;
  * one refused because someone else saved since (status 409) sets `conflict`, after which nothing more is saved. A
- * load that fails is in `error`, and `missing` when the server hasn't got it at all (404).
+ * load that fails is in `error`, and `missing` when the server hasn't got it at all (404). `retry()` tries a failed save
+ * again now, rather than at the next change.
  */
 export function useSynced<Value>({ load, save: write, seed, fresh = () => false, delay = 400, empty = [] as Value }: SyncedOptions<Value>) {
   const value = ref(empty) as Ref<Value>
@@ -65,7 +66,9 @@ export function useSynced<Value>({ load, save: write, seed, fresh = () => false,
       missing.value = problem.status === 404
     })
 
-  return { value, loaded, error, missing, saveError, conflict, save }
+  const retry = () => save().catch(failed)
+
+  return { value, loaded, error, missing, saveError, conflict, save, retry }
 }
 
 /** A copy of what's saved, as it's saved: JSON, so free of Vue's proxies, which `structuredClone` won't copy. */
@@ -76,7 +79,7 @@ export const docs: ScriptDocs = {
     howItWorks: [
       '`useSynced` loads once, then watches the value. A change after it’s loaded starts a timer (`delay`, 400ms), restarted by each further change, so a burst of typing is one save.',
       'From the first unsaved change, it calls `holdPage()`, which counts the page as held (`pageHeld`). It lets go once a save lands with no newer change waiting.',
-      'A failed save sets `saveError`, and the next change tries again. A 409 (someone else saved since) sets `conflict`, and from then on it saves nothing: yours would overwrite theirs.',
+      'A failed save sets `saveError`, and the next change tries again, or `retry()` (SaveProblem’s Try again) at once. A 409 (someone else saved since) sets `conflict`, and from then on it saves nothing: yours would overwrite theirs.',
       'If the server hasn’t got the value yet (`fresh`), it starts from a copy of `seed` (`structuredClone`) and saves that at once.',
       '`SaveProblem` is only the banner: it shows the conflict with a Reload button, or the save error.',
     ],
@@ -95,7 +98,7 @@ const title = useSynced({
 
 <template>
   <BaseInput v-model="title.value.value" :disabled="!title.loaded.value" aria-label="Title" />
-  <SaveProblem :conflict="title.conflict.value" :error="title.saveError.value" what="the title" />
+  <SaveProblem :conflict="title.conflict.value" :error="title.saveError.value" :retry="title.retry" what="the title" />
 </template>`,
   },
 }

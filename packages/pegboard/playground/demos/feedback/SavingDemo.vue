@@ -37,7 +37,7 @@ const title = useSynced({ load: async () => (await pause(), onServer.value), sav
         <template v-else>Saved: “{{ onServer }}”</template>
       </p>
     </SpecimenRow>
-    <SaveProblem :conflict="title.conflict.value" :error="title.saveError.value" what="this page" />
+    <SaveProblem :conflict="title.conflict.value" :error="title.saveError.value" :retry="title.retry" what="this page" />
   </SpecimenSheet>
 </template>
 
