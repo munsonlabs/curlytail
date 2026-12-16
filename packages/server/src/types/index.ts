@@ -13,5 +13,22 @@ export type Auth = (request: Request, env: Settings) => boolean | Promise<boolea
 export interface Host {
   storage: Storage
   env?: Settings
-  page: (request: Request) => Promise<Response> | Response
+}
+
+export interface HostWithPage extends Host {
+  page: (request: Request) => Response | Promise<Response>
+}
+
+export interface Route {
+  method: string
+  path: string
+}
+
+// `rest` is what a path ending in `*` matched.
+export type RouteAnswer = (request: Request, context: Host & { rest: string }) => Promise<Response>
+
+export interface Handler {
+  (request: Request, host: HostWithPage): Promise<Response>
+  fetch(request: Request, host: Host): Promise<Response | undefined>
+  routes(): Route[]
 }

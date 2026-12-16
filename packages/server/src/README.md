@@ -1,14 +1,17 @@
 # server/src
 
-`index.ts` is the main entry, which knows no host: `handler.ts` answers every request (`/published/` open, everything
-else only once its auth lets the request in, then the API, `/api/health` and `PUT /api/published/<name>`, then the
-page). `types/` names what a host gives it: a **Storage**, an **auth**, and the page.
+`index.ts` is the main entry, which knows no host: `handler.ts` builds the routes once (`router.ts`, each registered by
+method and path, `routes/` saying what each answers) and answers a request on one of its paths (`paths.ts`):
+`/published/` open, `/api/` only once its auth lets the request in, `cors.ts` saying who may read the answer, and
+nothing for any other path. A thrown `ServerError` (`serverError.ts`) answers its status, anything else a logged 500
+(`answers.ts`, with the answers every route shares). `types/` names what a host gives it: a **Storage** and an **auth**.
 
 | Folder        | What it holds                                                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `routes/`     | What each route answers: `published.ts`, reading and publishing                                                                |
-| `types/`      | `Storage`, `Auth`, `Settings` and `Host`: what a host gives the handler                                                        |
+| `routes/`     | What each route answers: `published.ts`, reading and publishing; `health.ts`, whether the server and its storage answer        |
+| `types/`      | `Storage`, `Auth`, `Settings` and `Host`, what a host gives the handler; `Handler` and `Route`, what it answers with           |
 | `cloudflare/` | The `./cloudflare` entry, everything Cloudflare: `cloudflarePages`, `cloudflareAccess` (`access.ts`) and `r2Storage` (`r2.ts`) |
 
-Another host is a folder beside `cloudflare/`, its own entry, giving the handler its Storage, auth and page; a Storage
+Another host is a folder beside `cloudflare/`, its own entry, giving the handler its Storage and auth, and serving the
+page where the handler answers nothing; a Storage
 that works on any host (`s3Storage`, #56) goes in a `storage/` folder of its own.

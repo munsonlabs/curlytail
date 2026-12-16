@@ -1,26 +1,31 @@
-import { allowApps, readPublished, writePublished } from './routes/published'
-import type { Auth, Host, Storage } from './types/index'
+import { answerError, locked, notHere } from './answers'
+import { answerPreflight, withCors } from './cors'
+import { isPublishedPath, isServerPath } from './paths'
+import { createRouter } from './router'
+import { healthRoutes } from './routes/health'
+import { publishedRoutes } from './routes/published'
+import type { Auth, Handler, Host, HostWithPage } from './types/index'
 
-const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers })
+export function createHandler({ auth, origins = [] }: { auth: Auth; origins?: string[] }): Handler {
+  const router = createRouter()
+  publishedRoutes(router)
+  healthRoutes(router)
 
-const locked = () =>
-  json({ error: "This studio is locked, and this request didn't come through its lock: open the studio's address to sign in." }, 403)
-
-async function api(request: Request, url: URL, storage: Storage) {
-  if (url.pathname === '/api/health') return json({ ok: true, storage: await storage.answers() })
-  const publishing = /^\/api\/published\/(.+)$/.exec(url.pathname)
-  if (publishing && request.method === 'PUT') return writePublished(publishing[1], request, storage)
-  return json({ error: `No ${request.method} ${url.pathname} here.` }, 404)
-}
-
-/** /published/ is open to apps; everything else needs `auth`, then is the API or the page. */
-export function createHandler({ auth }: { auth: Auth }) {
-  return async (request: Request, { storage, env = {}, page }: Host): Promise<Response> => {
-    const url = new URL(request.url)
-    const reading = /^\/published\/(.*)$/.exec(url.pathname)
-    if (reading) return request.method === 'OPTIONS' ? allowApps() : readPublished(reading[1], storage)
-    if (!(await auth(request, env))) return locked()
-    if (url.pathname.startsWith('/api/')) return api(request, url, storage)
-    return page(request)
+  async function answer(request: Request, path: string, host: Host): Promise<Response> {
+    if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)
+    if (!isPublishedPath(path) && !(await auth(request, host.env ?? {}))) return locked()
+    const route = router.find(request.method, path)
+    if (!route) return notHere(request, path)
+    return route.answer(request, { ...host, rest: route.rest })
   }
+
+  async function fetch(request: Request, host: Host): Promise<Response | undefined> {
+    const path = new URL(request.url).pathname
+    if (!isServerPath(path)) return undefined
+    const response = await answer(request, path, host).catch(answerError)
+    return withCors(response, request, path, origins)
+  }
+
+  const answerEvery = async (request: Request, host: HostWithPage) => (await fetch(request, host)) ?? host.page(request)
+  return Object.assign(answerEvery, { fetch, routes: router.routes })
 }

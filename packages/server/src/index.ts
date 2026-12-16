@@ -1,2 +1,3 @@
 export { createHandler } from './handler'
-export type { Auth, Host, Settings, Storage } from './types/index'
+export { ServerError } from './serverError'
+export type { Auth, Handler, Host, HostWithPage, Route, Settings, Storage } from './types/index'
