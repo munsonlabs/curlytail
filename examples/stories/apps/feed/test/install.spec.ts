@@ -2,9 +2,13 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { Widget } from '@curlytail/core'
+import { shareModules } from '@curlytail/core/shared'
 
 const FEED = fileURLToPath(new URL('..', import.meta.url))
 let dist = ''
@@ -41,6 +45,14 @@ describe('the feed’s build', () => {
     expect(entry).not.toContain('__v_skip')
     expect(entry).not.toContain('data-node-id')
     expect(entry).toMatch(/export\s*\{\s*[\w$]+ as default\s*\}/)
+  })
+
+  it('draws with the page’s own Vue and Curlytail once the page has shared them', async () => {
+    shareModules()
+    const { default: entry } = await import(pathToFileURL(join(dist, 'curlytail', 'studio', 'index.js')).href)
+    const [story] = entry.samples
+    const page = createSSRApp({ render: () => h(Widget, { kit: entry.kit, definitions: entry.widgets, data: story }) })
+    expect(await renderToString(page)).toContain(story.title)
   })
 
   it('gives the same files the same version', async () => {
