@@ -1,3 +1,4 @@
+import { isComponent, PROP_ACCEPTS } from '../components/define'
 import type { Definition, FieldSpec, Kit, TreeNode, ValueInScope, ValueType } from '../types'
 import { parsePath, withoutNot } from './paths'
 
@@ -47,9 +48,18 @@ function itemValues(item: FieldSpec): ValueInScope[] {
   return [own, ...valuesOf('item', 'item', item.fields)]
 }
 
-// In the order an editor lists them: the innermost Repeat's item, the kit's sources, then where the item sits.
+// What a component's use gave it, each as the type it's bound as; what's in an object or a list it can't say.
+function propValues(definition: Definition): ValueInScope[] {
+  if (!isComponent(definition)) return []
+  return Object.entries(definition.props ?? {}).flatMap(([name, declared]) => {
+    const type = PROP_ACCEPTS[declared?.type]?.[0]
+    return type ? [{ path: `props.${name}`, type, group: 'props', open: type === 'object' || type === 'list' }] : []
+  })
+}
+
+// In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props, then where the item sits.
 export function valuesInScope(kit: Kit, definition: Definition, nodeId: string): ValueInScope[] {
-  const sources = Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields))
+  const sources = [...Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields)), ...propValues(definition)]
   const repeat = innermostRepeat(kit, definition.root, nodeId)
   if (!repeat) return sources
   return [...itemValues(listItem(kit, repeat)), ...sources, ...valuesOf('repeat', 'repeat', REPEAT_FIELDS)]

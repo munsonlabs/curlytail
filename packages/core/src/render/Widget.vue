@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
+import { withComponents } from '../components/blocks'
 import { matchDefinition } from '../definitions/match'
 import { readDefinition } from '../definitions/read'
 import { matchVariant } from '../definitions/variantRules'
@@ -47,7 +48,7 @@ const providedContext = injectContext()
 const kit = computed(() => {
   const found = props.kit ?? providedKit
   if (!found) throw new Error('[curlytail] <Widget> needs a kit: pass `kit`, or call provideKit() in a component above it.')
-  return found
+  return withComponents(found, props.definitions)
 })
 
 function foundDefinition(): Definition | undefined {
