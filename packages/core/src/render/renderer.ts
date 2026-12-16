@@ -2,14 +2,22 @@ import { effectScope, inject, provide } from 'vue'
 import type { InjectionKey, Ref } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths'
 import { sourcesIn } from '../kit/sources'
-import type { ActionBinding, GuardedAction, Kit, Locals, TreeNode } from '../types'
+import type { ActionBinding, Block, GuardedAction, Kit, Locals, TreeNode } from '../types'
 
 export type ClickHandler = (event: MouseEvent) => void
+
+export type EventHandlers = Record<string, (carried?: unknown) => void>
 
 export interface Renderer {
   kit: () => Kit
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
+  eventHandlers: (node: TreeNode, locals: Locals, block: Block) => EventHandlers
+}
+
+// What an event carries, when its binding names no arg of its own.
+interface Carried {
+  value?: unknown
 }
 
 export interface RendererOptions {
@@ -40,12 +48,13 @@ export function createRenderer({ kit, data, index, context, widget }: RendererOp
     return negate ? !value : value
   }
 
-  function run(node: TreeNode, binding: ActionBinding, locals: Locals): void {
+  function run(node: TreeNode, binding: ActionBinding, locals: Locals, carried: Carried = {}): void {
     const { action, arg } = parseAction(binding)
     const fn = readValue(action, locals)
-    const value = arg ? readValue(arg, locals) : undefined
-    // With no arg, nothing at all: the DOM event would land in parameters like `open(story?)`.
-    const call = () => typeof fn === 'function' && (arg ? fn(value) : fn())
+    const value = arg ? readValue(arg, locals) : carried.value
+    // With nothing to pass, nothing at all: the DOM event would land in parameters like `open(story?)`.
+    const passes = !!arg || 'value' in carried
+    const call = () => typeof fn === 'function' && (passes ? fn(value) : fn())
     const guarded: GuardedAction = { action, arg: value, node: node.id, data: data.value, index: index.value, context: context() }
     const settle = (allowed: boolean) => {
       kit().track?.({ type: 'action', widget: widget(), ...guarded, blocked: !allowed })
@@ -66,7 +75,17 @@ export function createRenderer({ kit, data, index, context, widget }: RendererOp
     }
   }
 
-  return { kit, readValue, clickHandler }
+  // Each of the block's own events the node binds, run as a tap is, handed what the block emitted with it.
+  function eventHandlers(node: TreeNode, locals: Locals, block: Block): EventHandlers {
+    const bound = Object.keys(block.events ?? {}).filter((event) => node.on?.[event])
+    const handler =
+      (event: string) =>
+      (...emitted: unknown[]) =>
+        run(node, node.on![event]!, locals, emitted.length ? { value: emitted[0] } : {})
+    return Object.fromEntries(bound.map((event) => [event, handler(event)]))
+  }
+
+  return { kit, readValue, clickHandler, eventHandlers }
 }
 
 export const insideWidget = (): boolean => inject(RENDERER, null) !== null

@@ -80,7 +80,7 @@ describe('a definition’s problems', () => {
 
   it('say a tap on a block that can’t be tapped, and an event widgets don’t handle', () => {
     expect(messages(widget({ id: 'gap', type: 'Divider', on: { click: 'actions.open' } }))[0]).toBe("Divider can't be tapped")
-    expect(messages(widget(text('t', { on: { hover: 'actions.open' } } as unknown as TreeNode)))[0]).toBe('Widgets only handle "click", not "hover"')
+    expect(messages(widget(text('t', { on: { hover: 'actions.open' } } as unknown as TreeNode)))[0]).toBe('Text has no "hover" event')
   })
 
   it('say what’s wrong with an if’s shape, a condition’s test, or a match’s', () => {

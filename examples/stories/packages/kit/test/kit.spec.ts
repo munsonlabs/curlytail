@@ -73,4 +73,9 @@ describe('the stories kit', () => {
     const quote = drawn(story('mayor'), readerContext().context)
     expect([quote.get('.quote-words').text(), quote.get('.quote-by').text()]).toEqual(['We will not be building on the green belt.', 'The mayor'])
   })
+
+  it('sizes a quote’s words by the Quote’s own token, a title’s unless a theme says otherwise', () => {
+    expect(storiesKit.tokens).toEqual([expect.objectContaining({ name: 'quote-size', default: 'var(--w-title-size)' })])
+    expect(drawn(story('mayor'), readerContext().context).get('.w-root').attributes('style')).toContain('--w-quote-size: var(--w-title-size)')
+  })
 })
