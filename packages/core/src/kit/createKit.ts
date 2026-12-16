@@ -2,6 +2,7 @@ import { builtinBlocks } from '../blocks/builtin'
 import { RESERVED_SOURCES } from '../definitions/scope'
 import type { Block, Kit, KitAdditions, KitOptions, SetupSource, SourceSpec, Token } from '../types'
 import { checkedBlock } from './checkedBlock'
+import { checkedIcons, checkedIconSets } from './checkedIcons'
 import { checkedReaders } from './checkedReaders'
 import { checkedSource } from './checkedSource'
 import { checkedThemes } from './checkedThemes'
@@ -42,7 +43,7 @@ function checkedFetch(fetch: KitOptions['fetch']): KitOptions['fetch'] {
   return fetch
 }
 
-export const createKit = ({ id, sources, blocks, themes, tokens, readers, fetch, guard, track }: KitOptions = {}): Kit => ({
+export const createKit = ({ id, sources, blocks, themes, tokens, readers, fetch, icons, iconSets, guard, track }: KitOptions = {}): Kit => ({
   id,
   sources: sourcesFrom(sources),
   blocks: blocksFrom(blocks),
@@ -50,6 +51,8 @@ export const createKit = ({ id, sources, blocks, themes, tokens, readers, fetch,
   tokens: tokensWith(tokens, blocks),
   readers: checkedReaders(readers),
   fetch: checkedFetch(fetch),
+  icons: checkedIcons(icons),
+  iconSets: checkedIconSets(iconSets),
   guard,
   track,
 })
