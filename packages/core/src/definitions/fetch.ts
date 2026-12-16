@@ -64,6 +64,6 @@ export function fetchProblems(definition: Definition, kit: Kit): Problem[] {
   if (fetches === undefined) return []
   if (typeof fetches !== 'object' || fetches === null || Array.isArray(fetches)) return [{ message: '"fetch" names each URL a widget fetches' }]
   return Object.entries(fetches as Record<string, FetchSpec>).flatMap(([name, spec]) =>
-    oneFetchProblems(name, spec, kit).map((message) => ({ message: `Fetch "${name}" ${message}` })),
+    oneFetchProblems(name, spec, kit).map((message) => ({ message: `Fetch "${name}" ${message}`, fetch: name })),
   )
 }
