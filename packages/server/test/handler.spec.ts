@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vite-plus/test'
-import { createHandler } from '../src/index'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { ServerError, createHandler } from '../src/index'
 
 /** A Storage in memory, as any host could give the server. */
 function memoryStorage() {
@@ -11,47 +11,139 @@ function memoryStorage() {
 /** An auth that lets in requests carrying the made-up header. */
 const byHeader = (request) => request.headers.get('x-editor') === 'yes'
 
+const asEditor = { 'x-editor': 'yes' }
+
+function serverOver(storage = memoryStorage(), options = {}) {
+  const handler = createHandler({ auth: byHeader, ...options })
+  return (path: string, init: RequestInit = {}) => handler.fetch(new Request(`https://studio.example.com${path}`, init), { storage })
+}
+
+afterEach(() => vi.restoreAllMocks())
+
 describe('the studio’s server, on any host', () => {
   it('runs on whatever Storage and auth it’s given', async () => {
     const storage = memoryStorage()
-    const handle = createHandler({ auth: byHeader })
-    const ask = (path, init = {}) =>
-      handle(new Request(`https://studio.example.com${path}`, init), { storage, page: () => new Response('the studio’s page') })
-    const asEditor = { headers: { 'x-editor': 'yes' } }
+    const ask = serverOver(storage)
 
-    expect((await ask('/')).status).toBe(403)
-    expect(await (await ask('/', asEditor)).text()).toBe('the studio’s page')
-    expect((await ask('/api/published/sample.json', { ...asEditor, method: 'PUT', body: '{"title":"Hello"}' })).status).toBe(201)
+    expect((await ask('/api/health'))?.status).toBe(403)
+    expect(await (await ask('/api/health', { headers: asEditor }))?.json()).toEqual({ ok: true, storage: true })
+    expect((await ask('/api/published/sample.json', { headers: asEditor, method: 'PUT', body: '{"title":"Hello"}' }))?.status).toBe(201)
     expect(storage.files.get('published/sample.json')).toBe('{"title":"Hello"}')
-    expect(await (await ask('/published/sample.json')).json()).toEqual({ title: 'Hello' })
+    expect(await (await ask('/published/sample.json'))?.json()).toEqual({ title: 'Hello' })
   })
 
-  it('publishes a library’s files: in folders, a widget’s named by its hash, and refuses one with more after its hash', async () => {
-    const storage = memoryStorage()
-    const handle = createHandler({ auth: byHeader })
-    const ask = (path, init = {}) => handle(new Request(`https://studio.example.com${path}`, init), { storage, page: () => new Response('') })
-    const put = (path) => ask(path, { headers: { 'x-editor': 'yes' }, method: 'PUT', body: '{"id":"card"}' })
+  it('answers nothing for a path that isn’t its own, for whatever serves the rest', async () => {
+    const ask = serverOver()
+    for (const path of ['/', '/index.html', '/apis', '/published']) expect(await ask(path, { headers: asEditor })).toBeUndefined()
+  })
 
-    expect((await put('/api/published/sample/widgets/card.k3x9a.json')).status).toBe(201)
-    expect(await (await ask('/published/sample/widgets/card.k3x9a.json')).json()).toEqual({ id: 'card' })
-    expect((await put('/api/published/card.k3.x9.json')).status).toBe(400)
+  it('answers a path of its own it has no route for with a 404', async () => {
+    const ask = serverOver()
+    expect((await ask('/api/libraries', { headers: asEditor }))?.status).toBe(404)
+    expect((await ask('/api/health', { headers: asEditor, method: 'DELETE' }))?.status).toBe(404)
+  })
+
+  it('lists each route as it was registered', () => {
+    expect(createHandler({ auth: byHeader }).routes()).toEqual([
+      { method: 'GET', path: '/published/*' },
+      { method: 'PUT', path: '/api/published/*' },
+      { method: 'GET', path: '/api/health' },
+    ])
+  })
+})
+
+describe('what’s published', () => {
+  it('publishes a library’s files: in folders, a widget’s named by its hash, and refuses one with more after its hash', async () => {
+    const ask = serverOver()
+    const put = (path) => ask(path, { headers: asEditor, method: 'PUT', body: '{"id":"card"}' })
+
+    expect((await put('/api/published/sample/widgets/card.k3x9a.json'))?.status).toBe(201)
+    expect(await (await ask('/published/sample/widgets/card.k3x9a.json'))?.json()).toEqual({ id: 'card' })
+    expect((await put('/api/published/card.k3.x9.json'))?.status).toBe(400)
   })
 
   it('answers the index never cached and a file named by its hash cached for good, both readable from any address', async () => {
-    const storage = memoryStorage()
-    const handle = createHandler({ auth: byHeader })
-    const ask = (path, init = {}) => handle(new Request(`https://studio.example.com${path}`, init), { storage, page: () => new Response('') })
-    const put = (path) => ask(path, { headers: { 'x-editor': 'yes' }, method: 'PUT', body: '{}' })
+    const ask = serverOver()
+    const put = (path) => ask(path, { headers: asEditor, method: 'PUT', body: '{}' })
     await put('/api/published/stories/index.json')
     await put('/api/published/stories/widgets/card.k3x9a.json')
     await put('/api/published/stories/notes.json')
     const headers = async (path) => {
-      const answer = await ask(path)
-      return [answer.headers.get('Cache-Control'), answer.headers.get('Access-Control-Allow-Origin')]
+      const answer = await ask(path, { headers: { origin: 'https://app.example.com' } })
+      return [answer?.headers.get('Cache-Control'), answer?.headers.get('Access-Control-Allow-Origin')]
     }
 
     expect(await headers('/published/stories/index.json')).toEqual(['no-cache', '*'])
     expect(await headers('/published/stories/widgets/card.k3x9a.json')).toEqual(['public, max-age=31536000, immutable', '*'])
     expect(await headers('/published/stories/notes.json')).toEqual(['no-cache', '*'])
+    expect((await ask('/published/missing.json'))?.headers.get('Access-Control-Allow-Origin')).toBe('*')
+  })
+})
+
+describe('CORS on the API', () => {
+  const origins = ['https://studio.example.com']
+
+  it('gives a request from one of the studio’s origins CORS headers, and one from another site none', async () => {
+    const ask = serverOver(memoryStorage(), { origins })
+    const fromStudio = await ask('/api/health', { headers: { ...asEditor, origin: 'https://studio.example.com' } })
+    const fromElsewhere = await ask('/api/health', { headers: { ...asEditor, origin: 'https://other.example.com' } })
+
+    expect(fromStudio?.headers.get('Access-Control-Allow-Origin')).toBe('https://studio.example.com')
+    expect(fromElsewhere?.headers.get('Access-Control-Allow-Origin')).toBeNull()
+  })
+
+  it('tells a browser asking first from the studio’s origin what it may send, and one from another site nothing', async () => {
+    const ask = serverOver(memoryStorage(), { origins })
+    const asked = (origin) => ask('/api/published/sample.json', { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'PUT' } })
+    const fromStudio = await asked('https://studio.example.com')
+    const fromElsewhere = await asked('https://other.example.com')
+
+    expect(fromStudio?.status).toBe(204)
+    expect(fromStudio?.headers.get('Access-Control-Allow-Methods')).toContain('PUT')
+    expect(fromElsewhere?.headers.get('Access-Control-Allow-Origin')).toBeNull()
+    expect(fromElsewhere?.headers.get('Access-Control-Allow-Methods')).toBeNull()
+  })
+
+  it('lets any app’s browser ask first whether it may read what’s published', async () => {
+    const answer = await serverOver()('/published/sample.json', { method: 'OPTIONS', headers: { origin: 'https://app.example.com' } })
+    expect(answer?.status).toBe(204)
+    expect(answer?.headers.get('Access-Control-Allow-Origin')).toBe('*')
+    expect(answer?.headers.get('Access-Control-Allow-Methods')).toBe('GET')
+  })
+})
+
+describe('errors', () => {
+  function failingWith(error: Error) {
+    const storage = { ...memoryStorage(), answers: async () => Promise.reject(error) }
+    return serverOver(storage)('/api/health', { headers: asEditor })
+  }
+
+  it('answers a thrown ServerError with its status and its message', async () => {
+    const answer = await failingWith(new ServerError('No library called stories.', 404))
+    expect(answer?.status).toBe(404)
+    expect(await answer?.json()).toEqual({ error: 'No library called stories.' })
+  })
+
+  it('logs any other error and answers 500 with a sentence, never its stack', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const answer = await failingWith(new Error('the disk caught fire'))
+    const text = (await answer?.text()) ?? ''
+
+    expect(answer?.status).toBe(500)
+    expect(JSON.parse(text).error).toMatch(/^The server failed/)
+    expect(text).not.toContain('the disk caught fire')
+    expect(text).not.toContain('handler.spec')
+    expect(log).toHaveBeenCalledWith('[curlytail-server]', expect.objectContaining({ message: 'the disk caught fire' }))
+  })
+})
+
+describe('called itself', () => {
+  it('answers every request, what isn’t the server’s with the host’s page', async () => {
+    const handle = createHandler({ auth: byHeader })
+    const host = { storage: memoryStorage(), page: () => new Response('the studio’s page') }
+    const ask = (path) => handle(new Request(`https://studio.example.com${path}`), host)
+
+    expect(await (await ask('/')).text()).toBe('the studio’s page')
+    expect((await ask('/api/health')).status).toBe(403)
   })
 })
