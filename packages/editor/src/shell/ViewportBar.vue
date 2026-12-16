@@ -18,7 +18,14 @@ const widthIcon = computed(() => (WIDTHS.find((each) => each.value === editor.wi
 </script>
 
 <template>
-  <EditorPill v-if="studio.selected && studio.compact < 8" class="viewport-bar" data-top-bar role="toolbar" aria-label="Width and light or dark">
+  <EditorPill
+    v-if="studio.selected && studio.compact < 8"
+    class="viewport-bar"
+    data-top-bar
+    data-tour="viewport"
+    role="toolbar"
+    aria-label="Width and light or dark"
+  >
     <EditorChoicesMenu
       v-if="studio.compact >= 4"
       :groups="both"
