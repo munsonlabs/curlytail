@@ -5,7 +5,7 @@ import type { CurlytailOptions } from '../types/index'
 import { devInstall } from './devInstall'
 import { optionsProblem } from './options'
 import { serveFolder } from './serveFolder'
-import { readShared } from './sharedModules'
+import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
 import { writeAppJson } from './writeAppJson'
 
@@ -22,7 +22,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
   const alias = () => config.resolve.alias.filter(resolvesInNode)
 
   async function installInto(folder: string) {
-    const shared = await readShared({ root: config.root, resolve: { alias: alias() } })
+    const shared = await readShared(config.root, alias())
     await build(studioEntryConfig({ root: config.root, entry: entry(), alias: alias(), outDir: join(folder, 'studio'), mode: 'production' }, shared))
     return writeAppJson(folder, app)
   }

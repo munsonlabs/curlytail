@@ -2,7 +2,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build } from 'vite'
 import type { Alias } from 'vite'
-import { readShared } from './sharedModules'
+import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
 import { type AppJsonFields, writeAppJson } from './writeAppJson'
 
@@ -25,7 +25,7 @@ interface Watcher {
 export async function devInstall({ root, entry, alias, folder, app, say, warn }: DevInstall): Promise<{ close(): Promise<void> }> {
   await rm(folder, { recursive: true, force: true })
   await mkdir(folder, { recursive: true })
-  const shared = await readShared({ root, resolve: { alias } })
+  const shared = await readShared(root, alias)
   const config = studioEntryConfig({ root, entry, alias, outDir: join(folder, 'studio'), mode: 'development' }, shared)
   const watcher = (await build({ ...config, build: { ...config.build, watch: {} } })) as unknown as Watcher
   watcher.on('event', (event) => {

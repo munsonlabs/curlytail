@@ -1,6 +1,7 @@
 import vue from '@vitejs/plugin-vue'
 import type { Alias, InlineConfig } from 'vite'
-import { type Shared, sharedModules } from './sharedModules'
+import type { Shared } from './readShared'
+import { sharedModules } from './sharedModules'
 
 export interface StudioEntryBuild {
   root: string
@@ -11,7 +12,7 @@ export interface StudioEntryBuild {
 }
 
 const sharedBy = (shared: Shared) => (alias: Alias) =>
-  [...shared.names.keys()].some((id) => (alias.find instanceof RegExp ? alias.find.test(id) : alias.find === id))
+  shared.ids.some((id) => (alias.find instanceof RegExp ? alias.find.test(id) : alias.find === id))
 
 // An alias that ran a shared module from source would take it before `sharedModules` could.
 export function studioEntryConfig({ root, entry, alias, outDir, mode }: StudioEntryBuild, shared: Shared): InlineConfig {
