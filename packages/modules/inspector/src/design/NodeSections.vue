@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import { computed, reactive } from 'vue'
+import type { Definition, Kit } from '@curlytail/core'
+import { valuesInScope } from '@curlytail/core/editing'
+import { IfField } from '@curlytail/editor'
+import { BaseButton, BaseTooltip, EditorSection } from '@curlytail/pegboard'
+import { effectiveNode } from '../model/fields'
+import ActionSection from './ActionSection.vue'
+import ContentSection from './ContentSection.vue'
+import LayoutSection from './LayoutSection.vue'
+import { layoutPropsOf } from './layoutProps'
+import { nodeEdits } from './nodeEdits'
+
+const props = defineProps<{ kit: Kit; definition: Definition; nodeId: string; variant?: string }>()
+const emit = defineEmits<{ change: [definition: Definition] }>()
+
+const node = computed(() => effectiveNode(props.definition, props.variant, props.nodeId))
+const spec = computed(() => (node.value ? props.kit.blocks[node.value.type] : undefined))
+const values = computed(() => valuesInScope(props.kit, props.definition, props.nodeId))
+const edit = computed(() => nodeEdits(props.definition, props.variant, props.nodeId, (next) => emit('change', next)))
+const layoutNames = computed(() => layoutPropsOf(spec.value))
+const opened = reactive({ content: true, layout: true, action: true, if: false })
+
+// The section's dot, naming the variant, when the variant changes something in it.
+const changedIn = computed(() => {
+  const mark = (changed: boolean) => (changed && props.variant) || undefined
+  const props_ = Object.keys(spec.value?.props ?? {})
+  const overridden = (name: string) => edit.value.overridden('props', name) || edit.value.overridden('bind', name)
+  return {
+    content: mark(props_.filter((name) => !layoutNames.value.includes(name)).some(overridden)),
+    layout: mark(layoutNames.value.some(overridden)),
+  }
+})
+</script>
+
+<template>
+  <div v-if="node && spec" class="node-sections editor-fields">
+    <ContentSection
+      v-model:open="opened.content"
+      :node="node"
+      :spec="spec"
+      :values="values"
+      :edit="edit"
+      :changed="changedIn.content"
+      :except="layoutNames"
+    />
+    <LayoutSection
+      v-if="layoutNames.length"
+      v-model:open="opened.layout"
+      :node="node"
+      :spec="spec"
+      :names="layoutNames"
+      :edit="edit"
+      :changed="changedIn.layout"
+    />
+    <ActionSection v-model:open="opened.action" :node="node" :spec="spec" :values="values" :edit="edit" />
+    <EditorSection v-model:open="opened.if" label="Show when">
+      <template v-if="node.if !== undefined && edit.editable('if')" #actions>
+        <BaseTooltip text="Always show it">
+          <BaseButton
+            icon="i-lucide-x"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            aria-label="Always show it"
+            @click="edit.set('if', undefined, undefined)"
+          />
+        </BaseTooltip>
+      </template>
+      <p v-if="!edit.editable('if')" class="node-sections-note">The base’s, in every variant: hide it in this one from its menu instead.</p>
+      <IfField v-else :model-value="node.if" :values="values" @update:model-value="edit.set('if', undefined, $event)" />
+    </EditorSection>
+    <slot :node="node" :values="values" :edit="edit" />
+  </div>
+  <p v-else-if="node" class="node-sections-unknown">The kit has no {{ node.type }} block: add it to the kit to edit this element.</p>
+</template>
+
+<style scoped>
+.node-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.node-sections-note {
+  color: var(--editor-text-dimmed);
+}
+
+.node-sections-unknown {
+  padding: 0.5rem 0.75rem;
+  color: var(--editor-error);
+}
+</style>

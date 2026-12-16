@@ -12,13 +12,16 @@ const studio = useStudio()
 const canvas = useTemplateRef<HTMLElement>('canvas')
 const frames = useTemplateRef<HTMLElement>('frames')
 
-// The canvas is the whole window, under the docked panels: what they cover is left out of where the frames are
-// centred, fitted and wrapped.
+// The canvas is the whole window, under the panels: what the docked ones cover, and a floating one's room, is left out of
+// where the frames are centred, fitted and wrapped.
 const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+// A panel floating beside what's picked takes room at the end too, unless one's docked there, which it floats over.
 const reserved = computed(() => {
-  const { start, end } = studio.docks.inset.value
+  const docks = studio.docks
+  const { start, end } = docks.inset.value
   const px = (taken: string) => (parseFloat(taken) ? (parseFloat(taken) + 0.75) * remPx() : 0)
-  return { start: px(start), end: px(end) }
+  const floating = docks.openOn('end') || docks.sheet.value ? undefined : docks.floatingOpen.value[0]
+  return { start: px(start), end: px(end) + (floating ? px(docks.panelWidth(floating)) + 12 : 0) }
 })
 
 // Room round the frames, on screen whatever the zoom: under the top bars, over the bottom one, and clear of the docks.

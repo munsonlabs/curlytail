@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { page, userEvent } from 'vite-plus/test/browser'
+import type { Definition } from '@curlytail/core'
+import { mountInspector, rowOf, story } from './mountInspector'
+
+const nodeIn = (widgets: readonly Definition[], id: string) => {
+  const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
+  return find(widgets[0]!.root)!
+}
+
+async function select(id: string) {
+  await expect.poll(() => rowOf(id)).toBeTruthy()
+  await page.elementLocator(rowOf(id)).click()
+}
+
+describe('Design, in a browser', () => {
+  it('has one head: what’s selected, with + and ⋯, or with nothing selected the widget, its kind and ⋯', async () => {
+    await mountInspector([{ ...story(), name: 'Story' }])
+    await page.getByRole('button', { name: 'Design', exact: true }).click()
+    const design = () => document.querySelector<HTMLElement>('[data-dock-floating="design"], [data-tour="panel-design"]')!
+    await expect.poll(() => design()?.querySelector('.design-head')?.textContent).toContain('Story')
+    expect(design().querySelector('.design-head')!.textContent).toContain('widget')
+    expect(design().querySelectorAll('.dock-group-head')).toHaveLength(0)
+    expect(design().textContent).toContain('The widget’s own look is in Theme.')
+    await select('summary')
+    await expect.poll(() => design().querySelector('.design-head')?.textContent).toContain('#summary')
+    expect(design().querySelectorAll('.editor-panel-head')).toHaveLength(1)
+    await page.getByRole('button', { name: 'Move, duplicate, delete' }).click()
+    for (const item of [/^Copy as JSON/, /^Show in the JSON/, /^Theme/, /^JSON/, /^Close the panel/])
+      await expect.element(page.getByRole('menuitem', { name: item })).toBeVisible()
+  })
+
+  it('opens with the selected element’s sections, a prop switching between fixed and bound, each change applied', async () => {
+    const mounted = await mountInspector()
+    await select('summary')
+    await expect.element(page.getByRole('button', { name: 'Content' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Action' })).toBeVisible()
+    await page.getByRole('button', { name: 'Bind text' }).click()
+    await page.getByRole('button', { name: 'Text comes from' }).click()
+    await page.getByRole('option', { name: 'story.headline' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toEqual({ text: 'story.headline' })
+    await page.getByRole('button', { name: 'Unbind text' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toBeUndefined()
+  })
+
+  it('shows the path to what’s selected, a crumb picked selecting it', async () => {
+    await mountInspector()
+    await select('kicker')
+    const path = page.getByRole('navigation', { name: 'Selection path' })
+    await expect.element(path).toBeVisible()
+    await path.getByRole('button', { name: 'Stack' }).click()
+    await expect.poll(() => rowOf('card').dataset.selected).toBe('true')
+  })
+
+  it('offers the kit’s actions in scope for a tap', async () => {
+    const mounted = await mountInspector()
+    await select('summary')
+    await page.getByRole('button', { name: 'On tap' }).click()
+    await page.getByRole('option', { name: 'story.open' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').on).toEqual({ click: 'story.open' })
+  })
+
+  it('says it’s editing the pinned variant, and that what’s selected is hidden in it, showing it again from there', async () => {
+    const mounted = await mountInspector()
+    await page.getByRole('button', { name: 'Variant', exact: true }).click()
+    await page.getByRole('group', { name: 'The variant the canvas draws' }).getByRole('button', { name: 'compact' }).click()
+    await userEvent.keyboard('{Escape}')
+    await select('summary')
+    await expect
+      .poll(() => document.querySelector('.selection-panel-variant')?.textContent?.replace(/\s+/g, ' ').trim())
+      .toBe('Editing compact: changes go to the variant.')
+    await page.getByRole('button', { name: 'Move, duplicate, delete' }).click()
+    await page.getByRole('menuitem', { name: 'Hide in this variant' }).click()
+    const notice = () => document.querySelector('.selection-panel-offscreen')?.textContent?.replace(/\s+/g, ' ').trim()
+    await expect.poll(notice).toContain('Hidden in compact.')
+    await page.getByRole('button', { name: 'Show', exact: true }).click()
+    await expect.poll(() => mounted.widgets[0]!.variants![0]!.overrides ?? {}).toEqual({})
+    await expect.poll(notice).toBeUndefined()
+  })
+
+  it('hides an element in the pinned variant only', async () => {
+    const mounted = await mountInspector()
+    await page.getByRole('button', { name: 'Variant', exact: true }).click()
+    await page.getByRole('group', { name: 'The variant the canvas draws' }).getByRole('button', { name: 'compact' }).click()
+    await userEvent.keyboard('{Escape}')
+    await select('summary')
+    await page.getByRole('button', { name: 'Move, duplicate, delete' }).click()
+    await page.getByRole('menuitem', { name: 'Hide in this variant' }).click()
+    await expect.poll(() => mounted.widgets[0]!.variants![0]!.overrides).toEqual({ summary: { hidden: true } })
+    expect(nodeIn(mounted.widgets, 'summary')).toEqual({ id: 'summary', type: 'Text', props: { text: 'Words' } })
+  })
+})
