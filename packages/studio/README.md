@@ -32,8 +32,11 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   saying so when no module has one.
 - A page that `fills` the window (an editor) has it to itself. Any other is under the header: the studio's mark (home)
   and its name, or the open library's switcher (its menu, each module page's `menu`, then every library); the
-  library's tabs (pegboard's `PageTabs`), each module page's `tab` at its `order`; and light or dark and the open
-  page's own actions (`AppPage`'s `actions`). Short of room, they fold a step at a time on one row.
+  library's tabs (pegboard's `PageTabs`), each module page's `tab` at its `order`; and the phone, light or dark and
+  the open page's own actions (`AppPage`'s `actions`). Short of room, they fold a step at a time on one row.
+- The phone opens the open library's page (`phoneFor(library)`), or the studio's feed with none open, on a phone or a
+  tablet, upright or on its side, iOS or Android, turned in 3D or flat, each remembered in this browser; Live, or
+  Preview where the library has a release there; any one of its feeds or all of them; reloaded, or opened in a tab.
 - Home lists every library from the server's one summary, each a card drawn by its first widget a sample takes, with
   each module's `library-card` part (given `library` and `summary`, what the module said of it), ordered by when it was
   made or by name, and a card to make another after them; **New library** names one, its id made from its name and
