@@ -2,10 +2,15 @@ import { answerError, notHere, notSaidJson, refused, sayJson } from './answers'
 import { answerPreflight, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
 import { createRouter } from './router'
+import { draftingRoutes } from './routes/drafting'
 import { fontRoutes } from './routes/fonts'
 import { healthRoutes } from './routes/health'
+import { historyRoutes } from './routes/history'
 import { imageRoutes } from './routes/images'
+import { libraryRoutes } from './routes/libraries'
+import { previewRoutes } from './routes/preview'
 import { publishedRoutes } from './routes/published'
+import { settingsRoutes } from './routes/settings'
 import { uploadedRoutes } from './routes/uploaded'
 import { type Store, createStore } from './store/index'
 import type { Auth, Handler, Host, HostWithPage, Storage } from './types/index'
@@ -19,10 +24,15 @@ export function createHandler({ auth, origins = [] }: { auth: Auth; origins?: st
     return stores.get(storage)!
   }
   uploadedRoutes(router)
+  previewRoutes(router)
   publishedRoutes(router)
   healthRoutes(router)
+  libraryRoutes(router)
+  draftingRoutes(router)
+  historyRoutes(router)
   imageRoutes(router)
   fontRoutes(router)
+  settingsRoutes(router)
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)

@@ -17,6 +17,77 @@ export interface RouteGroup {
 
 export const SERVER_ROUTES: RouteGroup[] = [
   {
+    id: 'libraries',
+    title: 'Libraries',
+    about: 'The studio’s libraries: each a set of widgets an app loads.',
+    routes: [
+      { method: 'GET', path: PATHS.libraries, does: 'Every library, with how many widgets it has.' },
+      { method: 'GET', path: PATHS.librarySummaries, does: 'Every library at once, with its drafts, the samples it keeps and its look.' },
+      { method: 'POST', path: PATHS.libraries, does: 'Makes a library, empty.', body: { id: 'news', name: 'News' } },
+      {
+        method: 'DELETE',
+        path: PATHS.library,
+        does: 'Deletes a library: its drafts and what it published go to the trash, kept for 30 days, and apps loading it find nothing.',
+      },
+      {
+        method: 'GET',
+        path: PATHS.trash,
+        does: 'The libraries deleted in the last 30 days, newest gone first, each with when it went and when it goes for good.',
+      },
+      {
+        method: 'POST',
+        path: PATHS.restoreLibrary,
+        does: 'Brings a deleted library back from the trash, as it was, what it published served again.',
+      },
+    ],
+  },
+  {
+    id: 'drafts',
+    title: 'Drafts',
+    about:
+      'What’s being edited: a library’s widgets, layouts, look, icons and samples, each saved whole. A save sent with the revision it was read at is refused (409) once someone else has saved since, so nobody’s work is written over.',
+    routes: [
+      { method: 'GET', path: PATHS.drafts, does: 'The widgets being edited, and the revision they were read at.' },
+      { method: 'PUT', path: PATHS.drafts, does: 'Replaces them, answering the next revision.', body: { widgets: [], revision: 1 } },
+      { method: 'GET', path: PATHS.layouts, does: 'The layouts being edited (null before any), and their revision.' },
+      { method: 'PUT', path: PATHS.layouts, does: 'Replaces them.', body: { layouts: [], revision: 1 } },
+      { method: 'GET', path: PATHS.theme, does: 'The library’s own look: token values over the kit’s theme, and their revision.' },
+      { method: 'PUT', path: PATHS.theme, does: 'Replaces it.', body: { vars: { '--w-accent': '#07866b' }, revision: 1 } },
+      { method: 'GET', path: PATHS.icons, does: 'The library’s icon set: a base set, and its own SVGs.' },
+      { method: 'PUT', path: PATHS.icons, does: 'Replaces it.', body: { icons: { base: 'lucide' } } },
+      { method: 'GET', path: PATHS.samples, does: 'What it’s drawn with while edited: where the app’s data loads from, and samples kept with it.' },
+      {
+        method: 'PUT',
+        path: PATHS.samples,
+        does: 'Replaces them.',
+        body: { samples: { feeds: [{ url: 'https://example.com/feed.json', label: 'Home' }] } },
+      },
+      {
+        method: 'PUT',
+        path: PATHS.preview,
+        does: 'The files its phone preview reads, by name, as the app makes them from its samples.',
+        body: { files: { 'feed.json': {} } },
+      },
+      { method: 'GET', path: PATHS.history, does: 'Snapshots of its widgets, look and layouts as they were saved, newest first.' },
+      { method: 'GET', path: PATHS.historyEntry, does: 'One snapshot: its widgets, look and layouts.' },
+      { method: 'POST', path: PATHS.restoreHistory, does: 'Makes a snapshot the drafts again, as a snapshot of its own, so it can be undone.' },
+    ],
+  },
+  {
+    id: 'settings',
+    title: 'Settings',
+    about: 'The studio’s own: the addresses it opens what’s published at, and its branding.',
+    routes: [
+      { method: 'GET', path: PATHS.settings, does: 'The studio’s settings.' },
+      {
+        method: 'PUT',
+        path: PATHS.settings,
+        does: 'Replaces them, refused (400, in a sentence) when one isn’t as it should be.',
+        body: { settings: { addresses: { feed: 'https://example.com/feed' }, branding: { name: 'Newsroom', accent: '#07866b' } } },
+      },
+    ],
+  },
+  {
     id: 'published',
     title: 'Published',
     about:
@@ -27,6 +98,7 @@ export const SERVER_ROUTES: RouteGroup[] = [
       { method: 'GET', path: PATHS.publishedImage, does: 'One of a library’s uploaded images, which never changes.' },
       { method: 'GET', path: PATHS.publishedFontsCss, does: 'The stylesheet made from a library’s uploaded fonts, asked for fresh.' },
       { method: 'GET', path: PATHS.publishedFont, does: 'One of a library’s uploaded font files, which never changes.' },
+      { method: 'GET', path: PATHS.previewFile, does: 'A file of a library’s phone preview, never kept.' },
     ],
   },
   {

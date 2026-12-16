@@ -2,6 +2,8 @@ import { ownerOf, partOf } from '@curlytail/sdk/api'
 
 export const LIBRARIES_FILE = 'libraries.json'
 
+export const SETTINGS_FILE = 'settings.json'
+
 export function libraryFolder(id: string): string {
   const part = partOf(id)
   return part ? `libraries/${part.owner}/parts/${part.part}` : `libraries/${id}`

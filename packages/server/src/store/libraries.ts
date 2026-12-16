@@ -1,6 +1,6 @@
 import { type KeptSamples, LIBRARY_ID, partOf } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
-import type { Library } from '../types/index'
+import type { Library, ListedLibrary } from '../types/index'
 import type { JsonFiles } from './json'
 import { LIBRARIES_FILE, libraryFile, libraryFolder } from './places'
 
@@ -24,21 +24,28 @@ export function libraryStore({ readJson, writeJson, namesUnder }: JsonFiles) {
     (id: string, value: Value) =>
       writeJson(libraryFile(id, name), value)
 
-  async function create({ id, name }: { id: string; name?: string }): Promise<Library> {
-    if (!LIBRARY_ID.test(id)) throw new ServerError(`"${id}" isn't a library's id: lowercase letters, digits and dashes.`)
+  const drafts = reader<unknown[]>('drafts.json', [])
+
+  const list = async (): Promise<ListedLibrary[]> =>
+    Promise.all((await libraries()).map(async (library) => ({ ...library, widgets: (await drafts(library.id)).length })))
+
+  async function create({ id, name }: { id?: unknown; name?: unknown }): Promise<Library> {
+    if (typeof id !== 'string' || !LIBRARY_ID.test(id))
+      throw new ServerError(`${JSON.stringify(id ?? '')} isn't a library's id: lowercase letters, digits and dashes.`)
     if (RESERVED.includes(id)) throw new ServerError(`"${id}" is a folder the server keeps for itself: pick another id.`)
     if (await has(id)) throw new ServerError(`There's already a library "${id}".`, 409)
-    const library = { id, name: name?.trim() || id, createdAt: new Date().toISOString() }
+    const library = { id, name: (typeof name === 'string' && name.trim()) || id, createdAt: new Date().toISOString() }
     await writeJson(LIBRARIES_FILE, [...(await libraries()), library])
     return library
   }
 
   return {
     libraries,
+    list,
     has,
     parts,
     create,
-    drafts: reader<unknown[]>('drafts.json', []),
+    drafts,
     saveDrafts: writer<unknown[]>('drafts.json'),
     // Undefined when a library has never had any, so the studio starts it with the kit's.
     layouts: reader<unknown[] | undefined>('layouts.json', undefined),
