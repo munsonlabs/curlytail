@@ -6,7 +6,7 @@ export const SLOT_TYPE = 'Slot'
 // A component inside itself would never end, nor would a long enough chain of them.
 export const MAX_COMPONENT_DEPTH = 4
 
-export const isComponent = (definition: Definition | undefined): boolean => definition?.kind === 'component'
+export const isComponent = (definition: Pick<Definition, 'kind'> | undefined): boolean => definition?.kind === 'component'
 
 // What a use can bind each type of prop to; an action passes one in, for a node inside to run.
 export const PROP_ACCEPTS: Record<ComponentPropType, readonly FieldType[]> = {
