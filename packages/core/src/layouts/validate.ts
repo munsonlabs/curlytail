@@ -1,8 +1,9 @@
 import { LAYOUT_VERSION } from '../formats/layouts'
 import { versionIssue } from '../formats/steps'
-import type { Kit, LayoutCheckOptions, LayoutDefinition, LayoutProblem, LayoutSection, LayoutVariant, SlotOverride } from '../types'
+import type { Kit, LayoutCheckOptions, LayoutDefinition, LayoutProblem, LayoutSection, LayoutVariant, SectionOverride, SlotOverride } from '../types'
 import { SECTION_FIELDS, SLOT_FIELDS } from './resolve'
 import { allSlots, sectionsOf } from './sections'
+import { bandProblems } from './validate/bands'
 import { ruleChecker } from './validate/rules'
 import { slotProblems } from './validate/slots'
 
@@ -36,6 +37,7 @@ function sectionProblems(section: LayoutSection, index: number, known: Known): s
     else if (known.sections.has(section.id)) problems.push(`Duplicate section "${section.id}"`)
     known.sections.add(section.id)
   }
+  problems.push(...bandProblems(section.style))
   if (!isRepeat(section.repeat)) problems.push(`Section ${index + 1} repeats true (while items last) or a whole number of times`)
   return problems
 }
@@ -96,6 +98,7 @@ function variantProblems(
     if (known.sections.has(id)) {
       const other = fields.find((field) => !(SECTION_FIELDS as readonly string[]).includes(field))
       if (other) at({})(`A section's "${other}" can't be overridden: only its style`)
+      bandProblems((override as SectionOverride).style).forEach(at({}))
       continue
     }
     if (!known.slots.has(id)) {

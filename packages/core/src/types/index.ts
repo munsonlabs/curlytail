@@ -553,10 +553,19 @@ export interface Placement<Item = unknown> {
   full?: boolean
 }
 
+export interface Band<Item = unknown> {
+  section: number
+  pass?: number
+  style?: StyleValues
+  cells: Placement<Item>[]
+}
+
 export type ItemReader = (item: unknown) => (path: string) => unknown
+
+export type PlacingWidget = Pick<Definition, 'id' | 'match'> & Partial<Pick<Definition, 'kind' | 'variants'>>
 
 export interface PlaceOptions {
   showEmpty?: boolean
-  definitions?: readonly Definition[]
+  definitions?: readonly PlacingWidget[]
   readItem?: ItemReader
 }

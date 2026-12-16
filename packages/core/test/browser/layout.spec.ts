@@ -1,0 +1,60 @@
+import { h, ref } from 'vue'
+import { render } from 'vitest-browser-vue'
+import { describe, expect, it } from 'vite-plus/test'
+import { createKit, darkTheme, lightTheme } from '@curlytail/core'
+import type { LayoutDefinition } from '@curlytail/core'
+import { Layout } from '@curlytail/core/layout'
+
+const kit = createKit({ sources: [], themes: [lightTheme, darkTheme] })
+const stories = ['s1', 's2', 's3'].map((id) => ({ id }))
+const storyIds = { item: ({ item }: { item: unknown }) => h('span', (item as { id: string }).id) }
+
+const home: LayoutDefinition = {
+  version: 1,
+  id: 'home',
+  sections: [
+    { slots: [{ id: 'lead', span: { sm: 12, md: 6, lg: 8 } }] },
+    { id: 'more', style: { background: 'var(--w-surface)', padding: '12px' }, slots: [{ id: 'rest', span: { sm: 12, lg: 4 }, fill: { take: 2 } }] },
+  ],
+}
+
+const drawnAt = (width: number, scheme: 'light' | 'dark' = 'light') =>
+  render(Layout, { props: { kit, layout: home, items: stories, scheme }, slots: storyIds, attrs: { style: `width: ${width}px` } })
+
+const widthOf = (container: Element, slot: string) => container.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect().width
+
+describe('<Layout>, in a browser', () => {
+  it('spans each slot its sm columns at a phone’s width, and its lg at a desktop’s', async () => {
+    const phone = (await drawnAt(390)).container
+    await expect.poll(() => phone.querySelector('.w-layout')!.getAttribute('data-breakpoint')).toBe('sm')
+    expect(widthOf(phone, 'lead')).toBeCloseTo(390, 0)
+
+    const desktop = (await drawnAt(1200)).container
+    await expect.poll(() => desktop.querySelector('.w-layout')!.getAttribute('data-breakpoint')).toBe('lg')
+    expect(widthOf(desktop, 'lead')).toBeGreaterThan(widthOf(desktop, 'rest') * 1.5)
+  })
+
+  it('places its items again when it’s resized across a breakpoint', async () => {
+    const frame = ref(1200)
+    const { container } = await render(() =>
+      h('div', { style: { width: `${frame.value}px` } }, [h(Layout, { kit, layout: home, items: stories }, storyIds)]),
+    )
+    const layout = container.querySelector<HTMLElement>('.w-layout')!
+    await expect.poll(() => layout.dataset.breakpoint).toBe('lg')
+    frame.value = 800
+    await expect.poll(() => layout.dataset.breakpoint).toBe('md')
+    expect(widthOf(container, 'lead')).toBeLessThan(420)
+    frame.value = 390
+    await expect.poll(() => layout.dataset.breakpoint).toBe('sm')
+    expect(widthOf(container, 'lead')).toBeCloseTo(390, 0)
+  })
+
+  it('draws a section’s band behind its cells in the theme’s colours, light and dark', async () => {
+    const backgroundOf = (container: Element) => getComputedStyle(container.querySelector('.w-layout-band.is-styled')!).backgroundColor
+    const light = backgroundOf((await drawnAt(1200, 'light')).container)
+    const dark = backgroundOf((await drawnAt(1200, 'dark')).container)
+    expect(light).toBe('rgb(244, 244, 245)')
+    expect(dark).not.toBe(light)
+    expect(dark).not.toBe('rgba(0, 0, 0, 0)')
+  })
+})

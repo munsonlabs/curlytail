@@ -17,7 +17,7 @@ const blockStyles = readdirSync(resolve(source, 'blocks'), { recursive: true, en
   .join('\n')
 
 function declaredDefaults(): Record<string, string> {
-  const start = styles.indexOf(':where(.w-root)')
+  const start = styles.indexOf(':where(.w-root, .w-layout)')
   const declarations = styles.slice(start, styles.indexOf('}', start))
   return Object.fromEntries([...declarations.matchAll(/--w-([a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value!.trim()]))
 }

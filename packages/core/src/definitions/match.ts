@@ -54,5 +54,7 @@ export const conditionHolds = (test: Test, data: unknown): boolean => ifHolds(te
 
 export const definitionMatches = (definition: Pick<Definition, 'match'>, data: unknown): boolean => allHold(definition.match, dataReader(data))
 
-export const matchDefinition = (data: unknown, definitions: readonly Definition[]): Definition | undefined =>
-  definitions.find((definition) => !isComponent(definition) && definitionMatches(definition, data))
+export const matchDefinition = <Matched extends Pick<Definition, 'match' | 'kind'>>(
+  data: unknown,
+  definitions: readonly Matched[],
+): Matched | undefined => definitions.find((definition) => !isComponent(definition) && definitionMatches(definition, data))
