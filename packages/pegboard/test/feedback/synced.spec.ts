@@ -62,6 +62,21 @@ describe('useSynced', () => {
     expect(save).toHaveBeenCalledTimes(1)
   })
 
+  it('tries a failed save again when asked, rather than waiting for the next change', async () => {
+    const save = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('The network went away'), { status: 503 }))
+      .mockResolvedValue(undefined)
+    const state = synced<string[]>({ load: async () => [], save })
+    await settle()
+    state.value.value = ['mine']
+    await settle()
+    expect(state.saveError.value).toBe('The network went away')
+    await state.retry()
+    expect(save).toHaveBeenLastCalledWith(['mine'])
+    expect(state.saveError.value).toBe('')
+  })
+
   it('says when it couldn’t load, and when there was nothing to load', async () => {
     const state = synced<string[]>({ load: async () => Promise.reject(Object.assign(new Error('Not found'), { status: 404 })), save: vi.fn() })
     await settle()

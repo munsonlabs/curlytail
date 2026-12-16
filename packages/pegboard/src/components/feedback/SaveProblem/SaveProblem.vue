@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import BaseButton from '../../base/BaseButton/BaseButton.vue'
 import BaseIcon from '../../base/BaseIcon/BaseIcon.vue'
+import { useAction } from '../../../composables/useAction'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
 import type { SaveProblemProps } from './scripts/SaveProblem.types'
 
-withDefaults(defineProps<SaveProblemProps>(), {
+const props = withDefaults(defineProps<SaveProblemProps>(), {
   error: '',
 })
 const labels = useLabels()
 const reload = () => location.reload()
+const retrying = useAction(() => props.retry?.())
+// A retry that fails again says so through `error`, as the first failure did.
+const tryAgain = () => retrying.run().catch(() => {})
 </script>
 
 <template>
@@ -20,6 +24,16 @@ const reload = () => location.reload()
       }}
     </p>
     <BaseButton v-if="conflict" :label="labels.reload" icon="i-lucide-rotate-cw" size="xs" color="neutral" :class="ui?.reload" @click="reload" />
+    <BaseButton
+      v-else-if="retry"
+      :label="labels.tryAgain"
+      icon="i-lucide-rotate-cw"
+      size="xs"
+      color="neutral"
+      :loading="retrying.running"
+      :class="ui?.retry"
+      @click="tryAgain"
+    />
   </div>
 </template>
 
