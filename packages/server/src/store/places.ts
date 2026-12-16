@@ -10,3 +10,5 @@ export function libraryFolder(id: string): string {
 export const libraryFile = (id: string, name: string) => `${libraryFolder(id)}/${name}`
 
 export const publishedFolder = (id: string) => `published/${ownerOf(id)}`
+
+export const publishedFile = (id: string, path: string) => `${publishedFolder(id)}/${path}`

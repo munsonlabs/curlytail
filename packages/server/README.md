@@ -38,7 +38,9 @@ samples, preview files) as JSON files laid out in one place, a library one folde
 one at a time, so two at once can't read a file and write over each other; a missing or broken file reads as where it
 starts. Each of drafts, look and layouts has a revision: a save made from an older copy than the server's is refused
 with a 409 in a sentence, never written over someone's work, and every save snapshots all three into the library's
-history, its newest 50 kept, any of them restored as a snapshot of its own. A deleted library goes to the trash, what it published with it, kept for
+history, its newest 50 kept, any of them restored as a snapshot of its own. A library's images and fonts are uploaded as base64, checked by
+their ending, their size and how their bytes start, and published as they're saved under a name with their fingerprint,
+so an app caches them for good; its fonts get a stylesheet made from their faces. A deleted library goes to the trash, what it published with it, kept for
 30 days and brought back as it was; nothing runs on a timer, as what's older goes whenever the trash is read or added to.
 
 ## The handler
