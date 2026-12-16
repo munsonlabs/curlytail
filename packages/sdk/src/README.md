@@ -1,3 +1,8 @@
 # sdk/src
 
-`index.js` is the entry; each folder, added by the tickets, is one part, with its own README.
+`index.ts` is the main entry, empty until its tickets; each folder is an entry of its own, with its own README.
+
+| Folder    | What it holds                                                                              |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `api/`    | The `./api` entry: the server's paths and routes as data, and what server and client share |
+| `server/` | The `./server` entry: what a route answers a request with                                  |

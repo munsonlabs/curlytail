@@ -1,4 +1,4 @@
-import { ServerError } from './serverError'
+import { ServerError } from '@curlytail/sdk/server'
 
 export const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers })
 

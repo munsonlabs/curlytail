@@ -1,14 +1,25 @@
 import { fileURLToPath } from 'node:url'
 import { loadEnv, mergeConfig } from 'vite-plus'
-import type { ConfigEnv } from 'vite-plus'
+import type { ConfigEnv, Plugin } from 'vite-plus'
 import base from '@munsonlabs/shipkit/vite/vue.config'
 import { appFolder } from '../../packages/vite.app.ts'
 import { packagesFromSource } from '../../packages/vite.source.ts'
-// From its source, as the page's packages are: a config loads before aliases apply, and so needs nothing built first.
-import { curlytailServer } from '../../packages/server/src/node/index.ts'
 
 // The stories feed's install, as its `npm run dev` serves it.
 const FEED_IN_DEV = 'http://localhost:5320/curlytail'
+
+// Loaded by the dev server, which reads every package from source: the config's own imports are Node's, which reads only
+// what's built.
+function studioServer(folder: string): Plugin {
+  return {
+    name: 'studio:server',
+    apply: 'serve',
+    async configureServer(server) {
+      const { curlytailServer } = (await server.ssrLoadModule('@curlytail/server/node')) as typeof import('@curlytail/server/node')
+      curlytailServer({ folder }).configureServer(server)
+    },
+  }
+}
 
 function appAddressInDev({ command, mode }: ConfigEnv) {
   if (command !== 'serve' || mode !== 'development') return {}
@@ -19,7 +30,7 @@ function appAddressInDev({ command, mode }: ConfigEnv) {
 export default (env: ConfigEnv) =>
   mergeConfig(base, {
     ...appFolder(import.meta.url),
-    plugins: [curlytailServer({ folder: fileURLToPath(new URL('./server/data', import.meta.url)) })],
+    plugins: [studioServer(fileURLToPath(new URL('./server/data', import.meta.url)))],
     define: appAddressInDev(env),
     resolve: { alias: packagesFromSource },
     test: { alias: packagesFromSource },
