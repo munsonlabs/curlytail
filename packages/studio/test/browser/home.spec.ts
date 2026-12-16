@@ -85,7 +85,7 @@ describe('home and a library’s overview, in a browser', () => {
     unmount = mountStudio('/libraries/news', { app: stories })
     await expect.element(page.getByText('Rail strike called off')).toBeVisible()
     await page.getByRole('link', { name: 'Every library' }).click()
-    await expect.element(page.getByRole('heading', { name: 'Libraries' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'Libraries 1' })).toBeVisible()
     libraries[0]!.drafts = [card, scores]
     await page.getByRole('link', { name: 'News' }).click()
     expect(document.querySelector('[aria-label="Loading the library"]')).toBeNull()

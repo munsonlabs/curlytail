@@ -9,7 +9,7 @@ import { mountInApp } from '../mount'
 
 describe('Card', () => {
   it('draws its heading, actions, body and footer, and only what it’s given', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(Card, { title: 'Readers', description: 'This week' }, { default: () => 'Body', actions: () => h('button', 'More'), footer: () => 'Updated' }),
       h(Card, { ui: { root: 'bare' } }, { default: () => 'Alone' }),
     ])
@@ -22,7 +22,7 @@ describe('Card', () => {
   })
 
   it('draws its icon in a tile before its words, in the colour it’s given, the field grey unless told', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(Card, { title: 'Branding', icon: 'i-lucide-sparkles', ui: { root: 'plain-tile' } }),
       h(Card, { title: 'AI', icon: 'i-lucide-sparkles', color: 'ai', ui: { root: 'ai-tile' } }),
       h(Card, { title: 'No icon', ui: { root: 'no-tile' } }),
@@ -40,7 +40,7 @@ describe('Card', () => {
   })
 
   it('raised, is lifted by a shadow with no border; selected, has a blue edge', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(Card, { title: 'Raised', variant: 'raised', ui: { root: 'raised' } }),
       h(Card, { title: 'Picked', selected: true, ui: { root: 'picked' } }),
       h(Card, { title: 'Not picked', ui: { root: 'not-picked' } }),
@@ -59,7 +59,7 @@ describe('Card', () => {
 
 describe('StatTile', () => {
   it('colours a change by whether it’s good, and says it as a sentence', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(StatTile, { label: 'Readers', value: '12,480', change: { value: '12%', direction: 'up' } }),
       h(StatTile, { label: 'Hosting', value: '£1,840', change: { value: '£80', direction: 'up', good: 'down' } }),
       h(StatTile, { label: 'Stories', value: '86', change: { value: '0%', direction: 'flat' } }),
@@ -76,7 +76,7 @@ describe('StatTile', () => {
 
 describe('StatTile and StatGrid', () => {
   it('shows a change as a soft badge unless told otherwise, and its chart beside the number when told', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(StatTile, { label: 'Readers', value: '12', change: { value: '12%', direction: 'up' }, chart: 'side' }, { chart: () => h('svg') }),
       h(StatTile, { label: 'Stories', value: '86', change: { value: '1', direction: 'up' }, changeStyle: 'text' }),
     ])
@@ -90,7 +90,7 @@ describe('StatTile and StatGrid', () => {
   })
 
   it('joined, holds its tiles in one panel, plain, a hairline only between them however they wrap', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: 'width: 400px' }, [
         h(StatGrid, { variant: 'joined', min: '10rem' }, () =>
           ['Readers', 'Subscribers', 'Stories', 'Hosting'].map((label) => h(StatTile, { label, value: '1' })),
@@ -116,7 +116,7 @@ describe('StatTile and StatGrid', () => {
 
 describe('DescriptionList', () => {
   it('pairs each label with its value, any value drawn by its slot', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         DescriptionList,
         {

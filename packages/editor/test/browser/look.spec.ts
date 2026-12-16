@@ -10,7 +10,7 @@ import { card, kit, samples } from '../fixtures'
 describe('a library’s icons, in a browser', () => {
   it('cleans a pasted SVG before it’s kept, and draws it as the library’s own', async () => {
     const kept = vi.fn<(icons: IconSet) => void>()
-    render({ render: () => h(BaseApp, null, () => h(CurlytailStudio, { kit, widgets: [card], samples, tour: false, 'onUpdate:icons': kept })) })
+    await render({ render: () => h(BaseApp, null, () => h(CurlytailEditor, { kit, widgets: [card], samples, tour: false, 'onUpdate:icons': kept })) })
     await page.getByRole('button', { name: 'Icons', exact: true }).first().click()
     await userEvent.fill(page.getByRole('textbox', { name: 'A new icon’s name' }), 'spark')
     await page.getByRole('button', { name: 'Add' }).click()

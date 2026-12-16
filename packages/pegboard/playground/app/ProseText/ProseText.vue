@@ -9,8 +9,7 @@ const parts = computed(() => props.text.split('`').map((words, index) => ({ word
 <template>
   <span
     ><template v-for="(part, index) in parts" :key="index"
-      ><code v-if="part.code" class="prose-code">{{ part.words }}</code
-      ><template v-else>{{ part.words }}</template></template
+      ><code v-if="part.code" class="prose-code">{{ part.words }}</code><template v-else>{{ part.words }}</template></template
     ></span
   >
 </template>

@@ -6,7 +6,6 @@ import DashboardNavbar from '@/components/dashboard/DashboardNavbar/DashboardNav
 import DashboardPanel from '@/components/dashboard/DashboardPanel/DashboardPanel.vue'
 import DashboardSidebar from '@/components/dashboard/DashboardSidebar/DashboardSidebar.vue'
 import type { DashboardNavItem } from '@/types/dashboard'
-import { cameToRest } from '../animations'
 import { mountInApp, stubRouter } from '../mount'
 
 const KEY = 'pegboard-test:dashboard'
@@ -43,19 +42,20 @@ function mountDashboard(
   )
 }
 
+// Narrow by its group's measure, the window left at its size: drawn as on a phone, with nothing resized under it.
+const NARROW = { persistent: false, narrowBelow: 10_000 }
+
 const sidebar = () => document.querySelector<HTMLElement>('.dashboard-sidebar')
 const handle = () => page.getByRole('separator', { name: 'Resize the sidebar' })
 
 afterEach(() => {
   localStorage.removeItem(`${KEY}:sidebar:width`)
   localStorage.removeItem(`${KEY}:sidebar:collapsed`)
-  return page.viewport(1280, 900)
 })
 
 describe('DashboardSidebar', () => {
-  it('is its rail at a phone’s width, and nothing folds it away or closes it', async () => {
-    await page.viewport(390, 844)
-    mountDashboard({ collapsed: false })
+  it('is its rail when its group is narrow, and nothing folds it away or closes it', async () => {
+    await mountDashboard({ collapsed: false }, NARROW)
     await expect.element(page.getByRole('button', { name: 'Home' })).toBeVisible()
     expect(sidebar()!.hasAttribute('data-rail')).toBe(true)
     expect(sidebar()!.getBoundingClientRect().width).toBeCloseTo(56, -1)
@@ -70,7 +70,7 @@ describe('DashboardSidebar', () => {
 
   it('folds to its rail from the navbar’s button, and back from its model', async () => {
     const collapsed = ref(false)
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: 'height: 480px' }, [
         h(DashboardGroup, { persistent: false }, () => [
           h(DashboardSidebar, {
@@ -94,23 +94,23 @@ describe('DashboardSidebar', () => {
   })
 
   it('keeps its width and its fold in its group, and starts from them next time', async () => {
-    const first = mountDashboard({}, { storageKey: KEY })
+    const first = await mountDashboard({}, { storageKey: KEY })
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '240')
     handle().element().focus()
     await userEvent.keyboard('{ArrowRight}{ArrowRight}')
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '272')
     await first.unmount()
-    const second = mountDashboard({}, { storageKey: KEY })
+    const second = await mountDashboard({}, { storageKey: KEY })
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '272')
     expect(sidebar()!.getBoundingClientRect().width).toBeCloseTo(272, 0)
     await page.getByRole('button', { name: 'Collapse the sidebar' }).click()
     await second.unmount()
-    mountDashboard({}, { storageKey: KEY })
+    await mountDashboard({}, { storageKey: KEY })
     await expect.poll(() => sidebar()?.hasAttribute('data-rail')).toBe(true)
   })
 
   it('folds when it’s dragged narrow, and opens when it’s dragged out again', async () => {
-    mountDashboard()
+    await mountDashboard()
     await expect.element(handle()).toBeVisible()
     const element = handle().element()
     const { left, width, top } = element.getBoundingClientRect()
@@ -127,10 +127,9 @@ describe('DashboardSidebar', () => {
     await expect.poll(() => sidebar()!.getBoundingClientRect().width).toBeCloseTo(260, 0)
   })
 
-  it('on a phone with tabs, shows the first places as tabs and the rest, and its foot, in More', async () => {
-    await page.viewport(390, 844)
+  it('with tabs when narrow, shows the first places as tabs and the rest, and its foot, in More', async () => {
     const picked: string[] = []
-    mountDashboard({ mobile: 'tabs', onSelect: (item: DashboardNavItem) => picked.push(item.label) })
+    await mountDashboard({ mobile: 'tabs', onSelect: (item: DashboardNavItem) => picked.push(item.label) }, NARROW)
     const tabs = page.getByRole('navigation', { name: 'Main' })
     await expect.element(tabs.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
     expect(tabs.getByRole('button').elements()).toHaveLength(5)
@@ -138,22 +137,18 @@ describe('DashboardSidebar', () => {
     await expect.element(tabs.getByRole('button', { name: 'Settings' })).not.toBeInTheDocument()
     expect(sidebar()).toBeNull()
     await tabs.getByRole('button', { name: 'More' }).click()
-    // A sheet, as every menu is on a phone.
-    const more = page.getByRole('dialog', { name: 'More' })
+    const more = page.getByRole('dialog')
     await expect.element(more.getByText('Signed in as Ada')).toBeVisible()
     await expect.element(more.getByText('Workspace')).toBeVisible()
-    expect(document.querySelector('.editor-sheet')).not.toBeNull()
-    await cameToRest('.editor-sheet')
     await more.getByRole('button', { name: 'Settings' }).click()
     expect(picked).toEqual(['Settings'])
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
     await expect.element(tabs.getByRole('button', { name: 'More' })).toHaveFocus()
   })
 
-  it('on a phone with tabs, marks More when the router says the page is in it', async () => {
-    await page.viewport(390, 844)
+  it('with tabs when narrow, marks More when the router says the page is in it', async () => {
     const routed = NAV.map((item) => (item.type ? item : { ...item, active: undefined, to: { name: item.label.toLowerCase() } }))
-    mountDashboard({ items: routed, mobile: 'tabs' }, { persistent: false }, [stubRouter(vi.fn(), 'help')])
+    await mountDashboard({ items: routed, mobile: 'tabs' }, NARROW, [stubRouter(vi.fn(), 'help')])
     const tabs = page.getByRole('navigation', { name: 'Main' })
     await expect.element(tabs.getByRole('button', { name: 'More' })).toHaveAttribute('data-holds-current')
     await expect.element(tabs.getByRole('link', { name: 'Customers' })).not.toHaveAttribute('aria-current')

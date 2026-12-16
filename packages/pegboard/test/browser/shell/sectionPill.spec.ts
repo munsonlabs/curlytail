@@ -6,7 +6,7 @@ import { mountInApp } from '../mount'
 
 describe('SectionPill', () => {
   it('is a heading with its count in a chip, a zero too, and none unless given', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(SectionPill, { label: 'Libraries', count: 4 }),
       h(SectionPill, { label: 'Drafts', count: 0, as: 'h3' }),
       h(SectionPill, { label: 'Layouts' }),
@@ -19,7 +19,9 @@ describe('SectionPill', () => {
   })
 
   it('puts its control at the row’s end, the pill’s height, on a 24px row', async () => {
-    mountInApp(() => h('div', { style: 'width: 400px' }, h(SectionPill, { label: 'Libraries', count: 4 }, { control: () => h('button', 'Recent') })))
+    await mountInApp(() =>
+      h('div', { style: 'width: 400px' }, h(SectionPill, { label: 'Libraries', count: 4 }, { control: () => h('button', 'Recent') })),
+    )
     const button = page.getByRole('button', { name: 'Recent' })
     await expect.element(button).toBeVisible()
     const root = document.querySelector('.section-pill')!

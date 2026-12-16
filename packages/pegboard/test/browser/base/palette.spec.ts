@@ -16,7 +16,7 @@ describe('BaseCommandPalette', () => {
   ]
 
   it('lists every command in its groups, and runs one picked with the keyboard', async () => {
-    mountInApp(() => h(BaseCommandPalette, { groups }))
+    await mountInApp(() => h(BaseCommandPalette, { groups }))
     await expect.element(page.getByRole('option', { name: 'Home' })).toBeVisible()
     await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus()
     await page.getByRole('textbox', { name: 'Search' }).fill('spor')
@@ -27,7 +27,10 @@ describe('BaseCommandPalette', () => {
   })
 
   it('has a search 48px tall, unless the custom property set around it says otherwise', async () => {
-    mountInApp(() => [h(BaseCommandPalette, { groups }), h('div', { style: '--base-palette-input-height: 2rem' }, h(BaseCommandPalette, { groups }))])
+    await mountInApp(() => [
+      h(BaseCommandPalette, { groups }),
+      h('div', { style: '--base-palette-input-height: 2rem' }, h(BaseCommandPalette, { groups })),
+    ])
     await expect.element(page.getByRole('textbox', { name: 'Search' }).first()).toBeVisible()
     const heights = page
       .getByRole('textbox', { name: 'Search' })
@@ -56,7 +59,7 @@ describe('BaseCommandPalette', () => {
   })
 
   it('says so when nothing matches', async () => {
-    mountInApp(() => h(BaseCommandPalette, { groups }))
+    await mountInApp(() => h(BaseCommandPalette, { groups }))
     await page.getByRole('textbox', { name: 'Search' }).fill('zzzz')
     await expect.element(page.getByText('No matching data')).toBeVisible()
   })
@@ -66,7 +69,7 @@ describe('BaseCommandPalette', () => {
       { label: 'Hero', suffix: 'used by 3', active: true },
       { label: 'Card', suffix: 'unused' },
     ]
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseCommandPalette,
         { groups: [{ id: 'widgets', label: 'Widgets', items }], ui: { item: 'widget-row' } },

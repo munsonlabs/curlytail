@@ -13,9 +13,9 @@ const chain = (ids: string[]): PlainNode => {
 }
 const NODES = [chain(['page', 'header', 'masthead', 'brand', 'title'])]
 
-function mountPath(width: number) {
+async function mountPath(width: number) {
   const selected = ref<TreeId | undefined>('title')
-  mountInApp(() =>
+  await mountInApp(() =>
     h('div', { style: `width: ${width}px` }, [
       h(SelectionPath, { nodes: NODES, modelValue: selected.value, 'onUpdate:modelValue': (id?: TreeId) => (selected.value = id) }),
     ]),
@@ -25,7 +25,7 @@ function mountPath(width: number) {
 
 describe('SelectionPath', () => {
   it('selects a crumb clicked, and moves between them with the keyboard', async () => {
-    const selected = mountPath(800)
+    const selected = await mountPath(800)
     await page.getByRole('button', { name: 'Header' }).click()
     expect(selected.value).toBe('header')
     await expect.element(page.getByRole('button', { name: 'Header' })).toHaveAttribute('aria-current', 'location')
@@ -37,7 +37,7 @@ describe('SelectionPath', () => {
   })
 
   it('folds its middle into a menu when it’s narrow, any one hidden picked from it', async () => {
-    const selected = mountPath(260)
+    const selected = await mountPath(260)
     const more = page.getByRole('button', { name: /more:/ })
     await expect.element(more).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Page' })).toBeVisible()

@@ -151,9 +151,7 @@ const css = computed(
       />
     </template>
     <template v-else>
-      <p data-slot="problem" :class="['gradient-editor-problem', ui?.problem]">
-        {{ labels.gradientUnreadable }} <code>{{ modelValue }}</code>
-      </p>
+      <p data-slot="problem" :class="['gradient-editor-problem', ui?.problem]">{{ labels.gradientUnreadable }} <code>{{ modelValue }}</code></p>
       <BaseButton
         icon="i-lucide-rotate-ccw"
         :label="labels.startAgain"

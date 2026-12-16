@@ -17,7 +17,7 @@ const adaptive: Definition = { ...card, variants: [{ id: 'tight', when: { size: 
 
 describe('the canvas, in a browser', () => {
   it('draws one frame, on the sample the Sample popover picks', async () => {
-    mountStudio({ kit, widgets: [quote, card], samples })
+    await mountEditor({ kit, widgets: [quote, card], samples })
     await expect.poll(() => frames().map(label)).toEqual(['Sample 1'])
     await page.getByRole('button', { name: 'Sample', exact: true }).click()
     await expect.element(page.getByText('Draw it with')).toBeVisible()
@@ -29,14 +29,14 @@ describe('the canvas, in a browser', () => {
   })
 
   it('offers in the Sample popover only the samples the widget takes', async () => {
-    mountStudio({ kit, widgets: [card, quote], samples })
+    await mountEditor({ kit, widgets: [card, quote], samples })
     await page.getByRole('button', { name: 'Sample', exact: true }).click()
     await expect.element(page.getByText('Draw it with')).toBeVisible()
     expect([...document.querySelectorAll('.sample-popover button')].map((button) => button.textContent?.trim())).toEqual(['Rail strike called off'])
   })
 
   it('draws the widget on every sample it takes as Samples, each at the width picked, and one again as One', async () => {
-    mountStudio({ kit, widgets: [quote, card], samples })
+    await mountEditor({ kit, widgets: [quote, card], samples })
     await expect.poll(() => frames().length).toBe(1)
     await showFrames('Samples')
     await expect.poll(() => frames().map(label)).toEqual(['Sample 1', 'Rail strike called off'])
@@ -48,7 +48,7 @@ describe('the canvas, in a browser', () => {
   })
 
   it('draws the sample at each width, light and dark, or bent into edge cases, as the Frames popover picks', async () => {
-    mountStudio({ kit, widgets: [card], samples })
+    await mountEditor({ kit, widgets: [card], samples })
     await expect.poll(() => frames().length).toBe(1)
     await showFrames('Widths')
     await expect.poll(() => frames().map(drawnWidth)).toEqual([280, 360, 520])
@@ -59,7 +59,7 @@ describe('the canvas, in a browser', () => {
   })
 
   it('says which variant each frame draws by its rules, at the width it’s drawn', async () => {
-    mountStudio({ kit, widgets: [adaptive], samples })
+    await mountEditor({ kit, widgets: [adaptive], samples })
     await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('base')
     await page.getByRole('button', { name: 'Width: Narrow' }).click()
     await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
@@ -67,9 +67,9 @@ describe('the canvas, in a browser', () => {
   })
 
   it('zooms about the point under the pointer once the frame is bigger than the canvas, the point staying where it was', async () => {
-    mountStudio({ kit, widgets: [card], samples })
+    await mountStudio({ kit, widgets: [card], samples })
     await expect.poll(() => frames().length).toBe(1)
-    const canvas = document.querySelector<HTMLElement>('.studio-canvas')!
+    const canvas = document.querySelector<HTMLElement>('.editor-canvas')!
     const wheel = (deltaY: number, clientX: number, clientY: number) =>
       canvas.dispatchEvent(new WheelEvent('wheel', { deltaY, ctrlKey: true, cancelable: true, bubbles: true, clientX, clientY }))
     wheel(-150, 400, 300)
@@ -84,7 +84,7 @@ describe('the canvas, in a browser', () => {
     await expect.poll(() => Math.abs(along() - before)).toBeLessThan(0.01)
   })
   it('wraps frames that don’t fit one row onto more, every one within the canvas once fitted', async () => {
-    mountStudio({ kit, widgets: [card], samples })
+    await mountStudio({ kit, widgets: [card], samples })
     await showFrames('Widths')
     await expect.poll(() => frames().length).toBe(3)
     const tops = () => new Set(frames().map((frame) => Math.round(frame.getBoundingClientRect().top))).size
@@ -98,9 +98,9 @@ describe('the canvas, in a browser', () => {
   })
 
   it('tags each frame with only what isn’t as picked: a width other than the one chosen, the variant it draws', async () => {
-    mountStudio({ kit, widgets: [adaptive], samples })
+    await mountEditor({ kit, widgets: [adaptive], samples })
     await expect.poll(() => frames().length).toBe(1)
-    expect(frames()[0]!.querySelector('.studio-canvas-width')).toBeNull()
+    expect(frames()[0]!.querySelector('.editor-canvas-width')).toBeNull()
     await page.getByRole('button', { name: 'Width: Narrow' }).click()
     const variant = () => frames()[0]!.querySelector<HTMLElement>('.editor-canvas-variant')
     await expect.poll(() => variant()?.textContent).toContain('tight')
@@ -111,7 +111,7 @@ describe('the canvas, in a browser', () => {
   })
 
   it('keeps each frame’s tag the same size on screen at any zoom', async () => {
-    mountStudio({ kit, widgets: [quote], samples })
+    await mountEditor({ kit, widgets: [quote], samples })
     await expect.poll(() => frames().length).toBe(1)
     const tag = () => frames()[0]!.querySelector<HTMLElement>('.canvas-frame-tag')!
     const onScreen = () => ({ height: Math.round(tag().getBoundingClientRect().height), font: getComputedStyle(tag()).fontSize })
@@ -133,7 +133,7 @@ describe('the canvas, in a browser', () => {
         defineTheme({ id: 'paper', label: 'Paper', values: { accent: 'rgb(200, 30, 30)' } }),
       ],
     })
-    mountStudio({ kit: themed, widgets: [card], samples })
+    await mountEditor({ kit: themed, widgets: [card], samples })
     const accent = () => getComputedStyle(frames()[0]!.querySelector<HTMLElement>('[data-widget]')!).getPropertyValue('--w-accent').trim()
     await expect.poll(accent).toBe('rgb(15, 118, 110)')
     await page.getByRole('button', { name: 'Frames', exact: true }).click()

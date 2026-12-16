@@ -15,7 +15,7 @@ describe('UndoHistory', () => {
       cards.value = after
       history.record(`Add ${name}`, { undo: () => (cards.value = before), redo: () => (cards.value = after) })
     }
-    mountInApp(() => h(UndoHistory, { history }))
+    await mountInApp(() => h(UndoHistory, { history }))
 
     await page.getByRole('button', { name: 'Add A' }).click()
     expect(cards.value).toEqual(['A'])

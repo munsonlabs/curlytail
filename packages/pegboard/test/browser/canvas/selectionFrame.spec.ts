@@ -12,7 +12,7 @@ function frameBox() {
 describe('SelectionFrame', () => {
   it('draws round what’s selected, with its name and its size in the canvas’s pixels, and follows it as it moves', async () => {
     const top = ref(40)
-    mountInApp(() => [
+    await mountInApp(() => [
       h('div', { 'data-picked': '', style: `position: fixed; top: ${top.value}px; left: 60px; width: 200px; height: 100px` }),
       h(SelectionFrame, { elements: () => [...document.querySelectorAll('[data-picked]')], label: 'Image', scale: 2 }),
     ])
@@ -25,7 +25,7 @@ describe('SelectionFrame', () => {
   })
 
   it('draws nothing while hidden', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h('div', { 'data-picked': '', style: 'position: fixed; top: 0; left: 0; width: 50px; height: 50px' }),
       h(SelectionFrame, { elements: () => [...document.querySelectorAll('[data-picked]')], label: 'Image', hidden: true }),
     ])
@@ -35,7 +35,7 @@ describe('SelectionFrame', () => {
   it('takes itself away as it’s hidden, and follows again as it’s shown', async () => {
     const hidden = ref(false)
     const left = ref(10)
-    mountInApp(() => [
+    await mountInApp(() => [
       h('div', { 'data-picked': '', style: `position: fixed; top: 20px; left: ${left.value}px; width: 50px; height: 50px` }),
       h(SelectionFrame, { elements: () => [...document.querySelectorAll('[data-picked]')], label: 'Image', hidden: hidden.value }),
     ])
@@ -49,7 +49,7 @@ describe('SelectionFrame', () => {
 
   it('glides from one selection to the next for a moment, then stops', async () => {
     const id = ref('first')
-    mountInApp(() => [
+    await mountInApp(() => [
       h('div', { 'data-picked': '', style: 'position: fixed; top: 0; left: 0; width: 50px; height: 50px' }),
       h(SelectionFrame, { elements: () => [...document.querySelectorAll('[data-picked]')], id: id.value }),
     ])

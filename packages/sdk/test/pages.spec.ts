@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { pageAt } from '@curlytail/sdk/api'
 
 describe('an app’s page at a library and channel', () => {

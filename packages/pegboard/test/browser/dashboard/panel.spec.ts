@@ -36,14 +36,14 @@ afterEach(() => {
 
 describe('DashboardPanel', () => {
   it('draws its head, its body and its foot, the navbar’s title a heading', async () => {
-    mountPanels()
+    await mountPanels()
     await expect.element(page.getByRole('heading', { level: 1, name: 'A message' })).toBeVisible()
     for (const text of ['Filters', 'Its body', 'Its foot']) await expect.element(page.getByText(text)).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Sort' })).toBeVisible()
   })
 
   it('is resized from its edge, within its sizes, and starts as it was left', async () => {
-    const first = mountPanels()
+    const first = await mountPanels()
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '260')
     handle().element().focus()
     await userEvent.keyboard('{End}')
@@ -51,7 +51,7 @@ describe('DashboardPanel', () => {
     await userEvent.keyboard('{ArrowLeft}')
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '384')
     await first.unmount()
-    mountPanels()
+    await mountPanels()
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '384')
     await handle().dblClick()
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '260')
@@ -59,7 +59,7 @@ describe('DashboardPanel', () => {
 
   it('shares the room on a phone, with no handle', async () => {
     await page.viewport(390, 844)
-    mountPanels()
+    await mountPanels()
     await expect.element(page.getByText('Messages')).toBeVisible()
     await expect.element(handle()).not.toBeInTheDocument()
   })

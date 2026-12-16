@@ -7,20 +7,20 @@ import { useLiveProps } from '../../../playground/lib/liveProps'
 import { mountInApp } from '../mount'
 
 // The stage's live instance, its controls, and its markup, as the playground draws them.
-function mountLive(controls: Controls) {
+async function mountLive(controls: Controls) {
   let markup = () => ''
   const Live = defineComponent(() => {
     const live = useLiveProps(() => controls)
     markup = () => live.markup.value
     return () => [h(live.component.value!, live.bound.value), h(PropsPanel, { live })]
   })
-  mountInApp(() => h(Live))
+  await mountInApp(() => h(Live))
   return () => markup()
 }
 
 describe('The playground’s Props panel', () => {
   it('drives the live part as its props are set, writes it as markup, and resets', async () => {
-    const markup = mountLive({ of: 'ConfirmButton', values: { label: 'Delete' }, choices: { color: ['error', 'primary'] } })
+    const markup = await mountLive({ of: 'ConfirmButton', values: { label: 'Delete' }, choices: { color: ['error', 'primary'] } })
     await expect.element(page.getByRole('button', { name: 'Delete' })).toBeVisible()
     await expect.poll(markup).toBe('<ConfirmButton label="Delete" />')
     const reset = page.getByRole('button', { name: 'Reset' })
@@ -44,7 +44,7 @@ describe('The playground’s Props panel', () => {
       { value: 'sm', label: 'S' },
       { value: 'lg', label: 'L' },
     ]
-    mountLive({ of: 'EditorSegmented', values: { modelValue: 'sm', label: 'Size', items } })
+    await mountLive({ of: 'EditorSegmented', values: { modelValue: 'sm', label: 'Size', items } })
     await page.getByRole('radio', { name: 'L' }).click()
     await expect.element(page.getByLabelText('v-model', { exact: true })).toHaveTextContent('lg')
   })

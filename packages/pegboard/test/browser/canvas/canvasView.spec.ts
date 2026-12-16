@@ -21,7 +21,7 @@ const Canvas = defineComponent({
 
 describe('useCanvasView, in a browser', () => {
   it('zooms about the point under the pointer, which stays where it was', async () => {
-    mountInApp(() => h(Canvas))
+    await mountInApp(() => h(Canvas))
     const canvas = page.getByTestId('canvas').element() as HTMLElement
     await nextTick()
     canvas.scrollTo({ left: 450, top: 330 })

@@ -16,7 +16,7 @@ const counter = definePlugin({
 
 describe('the palette, the shortcuts and the tour, in a browser', () => {
   it('finds a plugin’s command by name from ⌘K, and runs it', async () => {
-    mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
+    await mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
     await expect.element(page.getByRole('button', { name: 'More' })).toBeVisible()
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
     const search = page.getByPlaceholder('Find a widget, or run a command…')
@@ -27,14 +27,14 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
   })
 
   it('draws a plugin’s items in the widget’s ⋯, and runs one', async () => {
-    mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
+    await mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
     await page.getByRole('button', { name: 'This widget' }).click()
     await page.getByRole('menuitem', { name: 'Count this widget' }).click()
     await expect.poll(() => countedOne.mock.calls.length).toBe(1)
   })
 
-  it('lists every plugin’s shortcuts beside the studio’s on ?', async () => {
-    mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
+  it('lists every plugin’s shortcuts beside the editor’s on ?', async () => {
+    await mountEditor({ kit, widgets: [card], samples, plugins: [counter] })
     await expect.element(page.getByRole('button', { name: 'More' })).toBeVisible()
     await userEvent.keyboard('?')
     await expect.element(page.getByText('Count the words')).toBeVisible()
@@ -42,8 +42,8 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
   })
 
   it('starts the tour on a first visit, a plugin’s step setting up what it shows before it does', async () => {
-    mountStudio({ kit, widgets: [card], samples, plugins: [counter], tour: true })
-    await expect.element(page.getByText('Welcome to the studio')).toBeVisible()
+    await mountEditor({ kit, widgets: [card], samples, plugins: [counter], tour: true })
+    await expect.element(page.getByText('Welcome to the editor')).toBeVisible()
     for (const _ of [1, 2]) await page.getByRole('button', { name: 'Next' }).click()
     await expect.element(page.getByText('It counts the words.')).toBeVisible()
     await expect.poll(() => document.querySelector('.props-panel-title')?.textContent).toBe('Text · summary')
@@ -71,9 +71,9 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
 
   it('starts the tour again from ⋯, once it’s been seen', async () => {
     localStorage.setItem('curlytail-editor:tour-seen', '1')
-    mountStudio({ kit, widgets: [card], samples, tour: true })
+    await mountEditor({ kit, widgets: [card], samples, tour: true })
     await page.getByRole('button', { name: 'More' }).click()
     await page.getByRole('menuitem', { name: 'Take the tour' }).click()
-    await expect.element(page.getByText('Welcome to the studio')).toBeVisible()
+    await expect.element(page.getByText('Welcome to the editor')).toBeVisible()
   })
 })

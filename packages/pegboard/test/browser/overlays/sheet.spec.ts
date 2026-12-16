@@ -13,7 +13,7 @@ afterEach(() => page.viewport(1280, 900))
 describe('EditorSheet', () => {
   it('comes up with its title, body and footer, and closes on Escape', async () => {
     const open = ref(true)
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         EditorSheet,
         { open: open.value, 'onUpdate:open': (next) => (open.value = next), title: 'Share the page' },
@@ -31,7 +31,7 @@ describe('EditorSheet', () => {
   it('stays up beside the page, when it isn’t modal, while the page is used', async () => {
     const pressed = vi.fn()
     const closed = vi.fn()
-    mountInApp(() => [
+    await mountInApp(() => [
       h('button', { onClick: pressed, style: 'position: fixed; top: 1rem; left: 1rem' }, 'On the page'),
       h(EditorSheet, { open: true, title: 'Layers', modal: false, 'onUpdate:open': closed }, { body: () => h('p', 'The layers') }),
     ])
@@ -48,7 +48,7 @@ describe('On a phone', () => {
   it('draws EditorModal as a sheet, with the same form and buttons', async () => {
     await page.viewport(...PHONE)
     const confirm = vi.fn()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(EditorModal, { open: true, title: 'Rename', confirm: 'Save', onConfirm: confirm }, () => h('input', { 'aria-label': 'Title' })),
     )
     await expect.element(page.getByRole('dialog', { name: 'Rename' })).toBeVisible()
@@ -62,7 +62,7 @@ describe('On a phone', () => {
   it('shows the docks’ panels one at a time in a sheet, leaving the layout for a wider screen as it was', async () => {
     await page.viewport(...PHONE)
     const view = ref()
-    mountInApp(() => h(TwoSides, { ref: view }))
+    await mountInApp(() => h(TwoSides, { ref: view }))
     await expect.poll(() => view.value?.docks.sheet.value).toBe(true)
     expect(document.querySelector('[data-dock-side]')).toBeNull()
 
@@ -79,7 +79,7 @@ describe('On a phone', () => {
   it('opens the docks’ sheet part way up, and its handle drags it up to nearly the whole screen', async () => {
     await page.viewport(...PHONE)
     const view = ref()
-    mountInApp(() => h(TwoSides, { ref: view }))
+    await mountInApp(() => h(TwoSides, { ref: view }))
     await expect.poll(() => view.value?.docks.sheet.value).toBe(true)
     view.value.docks.togglePanel('theme')
     await expect.element(page.getByText('What’s in Theme.')).toBeVisible()
@@ -98,7 +98,7 @@ describe('On a phone', () => {
   it('moves to the next panel, or the one before, when a finger swipes sideways across the docks’ sheet', async () => {
     await page.viewport(...PHONE)
     const view = ref()
-    mountInApp(() => h(TwoSides, { ref: view }))
+    await mountInApp(() => h(TwoSides, { ref: view }))
     await expect.poll(() => view.value?.docks.sheet.value).toBe(true)
     view.value.docks.togglePanel('layers')
     await expect.element(page.getByText('What’s in Layers.')).toBeVisible()

@@ -16,11 +16,11 @@ const MARKS = [
   { value: 'italic', label: 'Italic', icon: 'i-lucide-italic' },
 ]
 
-function mountToolbar(orientation: 'horizontal' | 'vertical' = 'horizontal') {
+async function mountToolbar(orientation: 'horizontal' | 'vertical' = 'horizontal') {
   const tool = ref<string | string[]>('select')
   const marks = ref<string | string[]>([])
   const undo = vi.fn()
-  mountInApp(() =>
+  await mountInApp(() =>
     h(EditorToolbar, { label: 'Editing', orientation }, () => [
       h(EditorToolbarToggles, {
         items: TOOLS,
@@ -45,7 +45,7 @@ function mountToolbar(orientation: 'horizontal' | 'vertical' = 'horizontal') {
 
 describe('EditorToolbar', () => {
   it('is one stop for Tab, where it was last, the arrows moving along it past what’s disabled', async () => {
-    const { undo } = mountToolbar()
+    const { undo } = await mountToolbar()
     await expect.element(page.getByRole('toolbar', { name: 'Editing' })).toBeVisible()
     const buttonTabStops = () => [...document.querySelectorAll('[role="toolbar"] button')].filter((button) => button.getAttribute('tabindex') === '0')
     page.getByRole('button', { name: 'Select' }).element().focus()
@@ -59,7 +59,7 @@ describe('EditorToolbar', () => {
   })
 
   it('keeps one tool pressed, and turns each mark on and off', async () => {
-    const { tool, marks } = mountToolbar()
+    const { tool, marks } = await mountToolbar()
     await page.getByRole('button', { name: 'Pan' }).click()
     expect(tool.value).toBe('hand')
     await page.getByRole('button', { name: 'Pan' }).click()
@@ -72,7 +72,7 @@ describe('EditorToolbar', () => {
   })
 
   it('runs down a side with the up and down arrows when vertical', async () => {
-    mountToolbar('vertical')
+    await mountToolbar('vertical')
     page.getByRole('button', { name: 'Select' }).element().focus()
     await userEvent.keyboard('{ArrowDown}')
     await expect.element(page.getByRole('button', { name: 'Pan' })).toHaveFocus()

@@ -12,7 +12,7 @@ afterEach(() => useToaster().clear())
 describe('BaseEmpty', () => {
   it('says what’s missing, with its actions as buttons', async () => {
     const retry = vi.fn()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseEmpty, { icon: 'i-lucide-folder-x', title: 'Nothing here', description: 'Make one.', actions: [{ label: 'Try again', onClick: retry }] }),
     )
     await expect.element(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible()
@@ -21,7 +21,7 @@ describe('BaseEmpty', () => {
   })
 
   it('takes a class for each of its parts, and its circle’s size from around it', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         'div',
         { style: '--base-empty-avatar-size: 2rem' },
@@ -36,7 +36,7 @@ describe('BaseEmpty', () => {
 describe('BaseToaster', () => {
   it('shows a toast added from anywhere, with its action, until it’s closed', async () => {
     const undo = vi.fn()
-    mountInApp(() => h('p', 'The page'))
+    await mountInApp(() => h('p', 'The page'))
     useToaster().add({ title: 'Deleted', description: 'The card', icon: 'i-lucide-check', actions: [{ label: 'Undo', onClick: undo }] })
     await expect.element(page.getByText('Deleted')).toBeVisible()
     await expect.element(page.getByText('The card')).toBeVisible()
@@ -47,7 +47,7 @@ describe('BaseToaster', () => {
   })
 
   it('closes one by its ×, and on its own after its duration', async () => {
-    mountInApp(() => h('p', 'The page'))
+    await mountInApp(() => h('p', 'The page'))
     const toaster = useToaster()
     toaster.add({ title: 'Saved' })
     toaster.add({ title: 'Copied', duration: 300 })
@@ -60,7 +60,7 @@ describe('BaseToaster', () => {
 
 describe('BaseAlert', () => {
   it('says what it’s about and more, its description its own slot when given one', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseAlert,
         { color: 'warning', variant: 'subtle', icon: 'i-lucide-triangle-alert', title: 'A build draws these differently' },
@@ -75,7 +75,7 @@ describe('BaseAlert', () => {
   })
 
   it('takes a class for each of its parts, and its padding from around it', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: '--base-alert-padding: 4px' }, h(BaseAlert, { title: 'No server', ui: { root: 'server-alert', title: 'server-title' } })),
     )
     await expect.element(page.getByText('No server')).toHaveClass('server-title')

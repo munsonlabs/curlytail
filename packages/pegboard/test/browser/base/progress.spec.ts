@@ -9,7 +9,7 @@ import { mountInApp } from '../mount'
 describe('BaseProgress', () => {
   it('fills as far as its value, and follows it', async () => {
     const value = ref(25)
-    mountInApp(() => h('div', { style: 'width: 400px' }, [h(BaseProgress, { value: value.value, label: 'Uploading' })]))
+    await mountInApp(() => h('div', { style: 'width: 400px' }, [h(BaseProgress, { value: value.value, label: 'Uploading' })]))
     const bar = page.getByRole('progressbar', { name: 'Uploading' })
     await expect.element(bar).toHaveAttribute('aria-valuenow', '25')
     const fill = bar.element().firstElementChild!
@@ -23,13 +23,13 @@ describe('BaseProgress', () => {
   })
 
   it('slides while its end isn’t known', async () => {
-    mountInApp(() => h(BaseProgress, { value: null, label: 'Publishing' }))
+    await mountInApp(() => h(BaseProgress, { value: null, label: 'Publishing' }))
     const fill = page.getByRole('progressbar', { name: 'Publishing' }).element().firstElementChild!
     await expect.poll(() => getComputedStyle(fill).animationName).toMatch(/^base-progress-slide/)
   })
 
   it('takes a class for each of its parts, and its thickness from around it', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: '--base-progress-height: 3px' }, h(BaseProgress, { value: 50, label: 'Uploading', ui: { indicator: 'upload-fill' } })),
     )
     await expect.element(page.getByRole('progressbar', { name: 'Uploading' })).toBeInTheDocument()
@@ -39,13 +39,13 @@ describe('BaseProgress', () => {
 
 describe('BaseSpinner', () => {
   it('turns, and says what it’s waiting on', async () => {
-    mountInApp(() => h(BaseSpinner, { label: 'Saving' }))
+    await mountInApp(() => h(BaseSpinner, { label: 'Saving' }))
     await expect.element(page.getByRole('status')).toHaveTextContent('Saving')
     expect(getComputedStyle(document.querySelector('.base-spinner-ring')!).animationName).toMatch(/^base-spinner-turn/)
   })
 
   it('takes a class for each of its parts, and its size from around it', async () => {
-    mountInApp(() => h('div', { style: '--base-spinner-size: 10px' }, h(BaseSpinner, { ui: { ring: 'saving-ring' } })))
+    await mountInApp(() => h('div', { style: '--base-spinner-size: 10px' }, h(BaseSpinner, { ui: { ring: 'saving-ring' } })))
     await expect.element(page.getByRole('status')).toBeInTheDocument()
     expect(document.querySelector('.saving-ring')!.getBoundingClientRect().width).toBe(10)
   })

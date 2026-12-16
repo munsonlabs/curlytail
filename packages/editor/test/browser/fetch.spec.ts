@@ -7,7 +7,7 @@ const answer = `data:application/json,${encodeURIComponent(JSON.stringify({ head
 
 describe('a widget’s fetch, in a browser', () => {
   it('is added, given a URL, and tried live, its answer what can be bound', async () => {
-    mountStudio({ kit, widgets: [card], samples })
+    await mountEditor({ kit, widgets: [card], samples })
     await page.getByRole('button', { name: 'Data', exact: true }).first().click()
     await page.getByRole('button', { name: 'Fetch from a URL' }).click()
     const url = page.getByRole('textbox', { name: 'Its URL' })

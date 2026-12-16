@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('BaseSplitPanes', () => {
   it('starts each pane at its size, and moves the handle with the arrows, and folds a collapsible pane taken below its least size', async () => {
-    mountSplit()
+    await mountSplit()
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '30')
     handle().element().focus()
     await userEvent.keyboard('{ArrowRight}')
@@ -46,7 +46,7 @@ describe('BaseSplitPanes', () => {
   })
 
   it('folds a collapsible pane and opens it again from its slot', async () => {
-    mountSplit()
+    await mountSplit()
     await page.getByRole('button', { name: 'Hide' }).click()
     await expect.element(handle()).toHaveAttribute('aria-valuenow', '5')
     await page.getByRole('button', { name: 'Show' }).click()
@@ -54,7 +54,7 @@ describe('BaseSplitPanes', () => {
   })
 
   it('keeps its sizes under its key, and starts from them next time', async () => {
-    const first = mountSplit({ storageKey: KEY })
+    const first = await mountSplit({ storageKey: KEY })
     await expect.element(handle()).toBeInTheDocument()
     handle().element().focus()
     await userEvent.keyboard('{ArrowRight}')
@@ -62,13 +62,13 @@ describe('BaseSplitPanes', () => {
     await expect.poll(() => keptSizes()[0]).toBeGreaterThan(30)
     const [layersSize] = keptSizes()
     await first.unmount()
-    mountSplit({ storageKey: KEY })
+    await mountSplit({ storageKey: KEY })
     await expect.element(handle()).toHaveAttribute('aria-valuenow', String(layersSize))
   })
 
   it('stacks on a phone', async () => {
     await page.viewport(390, 844)
-    mountSplit()
+    await mountSplit()
     await expect.element(handle()).toHaveAttribute('data-orientation', 'vertical')
     expect(layersWidth()).toBeCloseTo(600, -1)
   })

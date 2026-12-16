@@ -7,8 +7,8 @@ const tagged = [...samples, { type: 'article', title: 'Live', tags: ['live'] }]
 
 describe('the rules of when a widget draws, in a browser', () => {
   it('count the samples a rule changed takes, and redraw the canvas on them once saved', async () => {
-    mountStudio({ kit, widgets: [card], samples })
-    await expect.poll(() => document.querySelectorAll('.studio-canvas-frame').length).toBe(1)
+    await mountEditor({ kit, widgets: [card], samples })
+    await expect.poll(() => document.querySelectorAll('.editor-canvas-frame').length).toBe(1)
     await page.getByRole('button', { name: 'When it draws' }).click()
     await expect.element(page.getByText('Takes 1 of 2 samples')).toBeVisible()
     await userEvent.fill(page.getByRole('textbox', { name: 'Value' }), 'nothing')
@@ -20,7 +20,7 @@ describe('the rules of when a widget draws, in a browser', () => {
   })
 
   it('add a rule, change its test and value, turn it round with Not, and remove one, all saved together', async () => {
-    const { mounted } = mountStudio({ kit, widgets: [card], samples: tagged })
+    const { mounted } = await mountEditor({ kit, widgets: [card], samples: tagged })
     await page.getByRole('button', { name: 'When it draws' }).click()
     await expect.element(page.getByText('Takes 2 of 3 samples')).toBeVisible()
     await page.getByRole('button', { name: 'Add a rule' }).click()
@@ -47,7 +47,7 @@ describe('the rules of when a widget draws, in a browser', () => {
   })
 
   it('change nothing on Cancel', async () => {
-    const { mounted } = mountStudio({ kit, widgets: [card], samples })
+    const { mounted } = await mountEditor({ kit, widgets: [card], samples })
     await page.getByRole('button', { name: 'When it draws' }).click()
     await userEvent.fill(page.getByRole('textbox', { name: 'Value' }), 'quote')
     await expect.element(page.getByText('Takes 1 of 2 samples')).toBeVisible()

@@ -13,19 +13,19 @@ const ITEMS: DashboardNavItem[] = [
   { label: 'Reports', icon: 'i-lucide-chart-column' },
 ]
 
-const mountNav = (props: Record<string, unknown> = {}, plugins: Plugin[] = []) =>
-  mountInApp(() => h('div', { style: 'width: 240px' }, [h(DashboardNav, { items: ITEMS, ...props })]), plugins)
+const mountNav = async (props: Record<string, unknown> = {}, plugins: Plugin[] = []) =>
+  await mountInApp(() => h('div', { style: 'width: 240px' }, [h(DashboardNav, { items: ITEMS, ...props })]), plugins)
 
 describe('DashboardNav', () => {
   it('marks the current place, and only it', async () => {
-    mountNav()
+    await mountNav()
     await expect.element(page.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
     await expect.element(page.getByRole('button', { name: 'Reports' })).not.toHaveAttribute('aria-current')
     await expect.element(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   })
 
   it('moves along its links with the arrows, past the headings', async () => {
-    mountNav()
+    await mountNav()
     page.getByRole('button', { name: 'Home' }).element().focus()
     await userEvent.keyboard('{ArrowDown}')
     await expect.element(page.getByRole('button', { name: 'Inbox' })).toHaveFocus()
@@ -40,7 +40,7 @@ describe('DashboardNav', () => {
   it('says what was picked, and opens a group under its parent', async () => {
     const select = vi.fn()
     const onSelect = vi.fn()
-    mountInApp(() => h(DashboardNav, { items: [{ label: 'Inbox', onSelect }, ...ITEMS.slice(3)], onSelect: select }))
+    await mountInApp(() => h(DashboardNav, { items: [{ label: 'Inbox', onSelect }, ...ITEMS.slice(3)], onSelect: select }))
     await page.getByRole('button', { name: 'Inbox' }).click()
     expect(onSelect).toHaveBeenCalledOnce()
     expect(select.mock.calls[0][0].label).toBe('Inbox')
@@ -53,7 +53,7 @@ describe('DashboardNav', () => {
 
   it('as a rail, names each icon and opens a group beside it', async () => {
     const select = vi.fn()
-    mountNav({ collapsed: true, onSelect: select })
+    await mountNav({ collapsed: true, onSelect: select })
     await expect.element(page.getByRole('button', { name: 'Inbox (2)' })).toBeVisible()
     await expect.element(page.getByText('Workspace')).not.toBeInTheDocument()
     await page.getByRole('button', { name: 'Projects' }).click()
@@ -70,7 +70,7 @@ describe('DashboardNav', () => {
       { label: 'Home', to: { name: 'home' } },
       { label: 'Inbox', to: { name: 'inbox' } },
     ]
-    mountNav({ items: routed }, [stubRouter(push, 'inbox')])
+    await mountNav({ items: routed }, [stubRouter(push, 'inbox')])
     await expect.element(page.getByRole('link', { name: 'Inbox' })).toHaveAttribute('aria-current', 'page')
     await expect.element(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#/home')
     await page.getByRole('link', { name: 'Home' }).click()
@@ -89,12 +89,12 @@ describe('DashboardNav', () => {
         ],
       },
     ]
-    const { unmount } = mountNav({ items: routed }, [stubRouter(vi.fn(), 'brand')])
+    const { unmount } = await mountNav({ items: routed }, [stubRouter(vi.fn(), 'brand')])
     await expect.element(page.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-expanded', 'true')
     await expect.element(page.getByRole('link', { name: 'Brand' })).toHaveAttribute('aria-current', 'page')
     await unmount()
 
-    mountNav({ items: routed, collapsed: true }, [stubRouter(vi.fn(), 'brand')])
+    await mountNav({ items: routed, collapsed: true }, [stubRouter(vi.fn(), 'brand')])
     await expect.element(page.getByRole('button', { name: 'Projects' })).toHaveAttribute('data-holds-current')
     await expect.element(page.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
   })
@@ -107,7 +107,7 @@ describe('DashboardNav', () => {
         () =>
           h('a', { href: `/app${props.to}`, 'data-routed': '' }, slots.default?.()),
     })
-    mountNav({ items: [{ label: 'Customers', to: '/customers' }], as: RouterLinkish })
+    await mountNav({ items: [{ label: 'Customers', to: '/customers' }], as: RouterLinkish })
     await expect.element(page.getByRole('link', { name: 'Customers' })).toHaveAttribute('href', '/app/customers')
   })
 })

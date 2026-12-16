@@ -86,7 +86,7 @@ describe('A drag, by a finger', () => {
 
   it('moves a docked panel held by its head, then dragged', async () => {
     const view = ref<{ docks: Docks }>()
-    mountInApp(() => h(TwoSides, { ref: view }))
+    await mountInApp(() => h(TwoSides, { ref: view }))
     await expect.element(page.getByText('What’s in Theme.')).toBeVisible()
     const head = page.getByText('Layers', { exact: true }).element()
     const target = page.getByText('What’s in Theme.').element()

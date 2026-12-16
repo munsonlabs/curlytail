@@ -10,7 +10,7 @@ describe('BaseSwitch and BaseCheckbox', () => {
   it('turn with a click on their label, and with the keyboard', async () => {
     const snap = ref(false)
     const shown = ref<boolean | 'indeterminate'>('indeterminate')
-    mountInApp(() => [
+    await mountInApp(() => [
       h(BaseSwitch, { label: 'Snap', modelValue: snap.value, 'onUpdate:modelValue': (next: boolean) => (snap.value = next) }),
       h(BaseCheckbox, {
         label: 'Every layer',
@@ -34,7 +34,7 @@ describe('BaseSwitch and BaseCheckbox', () => {
 
   it('name their parts’ classes, and are sized by the custom properties set around them', async () => {
     const sizes = '--base-switch-thumb-size: 0.5rem; --base-checkbox-box-size: 0.5rem'
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: sizes }, [
         h(BaseSwitch, { label: 'Snap', ui: { thumb: 'snap-thumb', label: 'snap-label' } }),
         h(BaseCheckbox, { label: 'Rulers', ui: { root: 'rulers' } }),
@@ -57,7 +57,7 @@ describe('BaseRadioGroup', () => {
 
   it('picks the card clicked anywhere, and another with the arrows', async () => {
     const kind = ref('widget')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseRadioGroup, {
         items: KINDS,
         orientation: 'horizontal',
@@ -81,7 +81,7 @@ describe('BaseRadioGroup', () => {
 
   it('labels each dot by its choice in a list', async () => {
     const kind = ref<string | number>()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseRadioGroup, { items: ['Light', 'Dark'], modelValue: kind.value, 'onUpdate:modelValue': (next?: string | number) => (kind.value = next) }),
     )
     await page.getByText('Dark').click()

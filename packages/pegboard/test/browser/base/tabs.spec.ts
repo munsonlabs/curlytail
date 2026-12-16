@@ -10,9 +10,9 @@ const items = [
   { value: 'history', label: 'History' },
 ]
 
-function mountTabs(orientation: 'horizontal' | 'vertical' = 'horizontal') {
+async function mountTabs(orientation: 'horizontal' | 'vertical' = 'horizontal') {
   const chosen = ref('layers')
-  mountInApp(() =>
+  await mountInApp(() =>
     h(
       BaseTabs,
       { items, label: 'Panels', orientation, modelValue: chosen.value, 'onUpdate:modelValue': (next?: string) => (chosen.value = next!) },
@@ -24,7 +24,7 @@ function mountTabs(orientation: 'horizontal' | 'vertical' = 'horizontal') {
 
 describe('BaseTabs', () => {
   it('shows the panel of the tab clicked', async () => {
-    const chosen = mountTabs()
+    const chosen = await mountTabs()
     await expect.element(page.getByRole('tablist', { name: 'Panels' })).toBeVisible()
     await page.getByRole('tab', { name: 'History' }).click()
     expect(chosen.value).toBe('history')
@@ -32,7 +32,7 @@ describe('BaseTabs', () => {
   })
 
   it('moves with the arrows, past a tab that can’t be chosen, and round from the end', async () => {
-    const chosen = mountTabs()
+    const chosen = await mountTabs()
     await page.getByRole('tab', { name: 'Layers' }).click()
     await userEvent.keyboard('{ArrowRight}')
     expect(chosen.value).toBe('history')
@@ -42,7 +42,7 @@ describe('BaseTabs', () => {
   })
 
   it('runs down its side with the up and down arrows when vertical', async () => {
-    const chosen = mountTabs('vertical')
+    const chosen = await mountTabs('vertical')
     await page.getByRole('tab', { name: 'Layers' }).click()
     await userEvent.keyboard('{ArrowDown}')
     expect(chosen.value).toBe('history')
@@ -51,7 +51,7 @@ describe('BaseTabs', () => {
 
   it('is tabs alone without its content, choosing a view drawn elsewhere', async () => {
     const chosen = ref('latest')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseTabs, {
         items: [
           { value: 'latest', label: 'Latest' },

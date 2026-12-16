@@ -10,7 +10,7 @@ const columns = (grid: Element) => getComputedStyle(grid).gridTemplateColumns.sp
 
 describe('EditorSkeleton', () => {
   it('is a status with the app’s mark and name, and a card with its toolbar’s icons', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(EditorSkeleton, { name: 'Spring issue', label: 'Opening Spring issue…', tools: 4 }, { mark: () => h('svg', { 'data-mark': '' }) }),
     )
     const skeleton = page.getByRole('status', { name: 'Opening Spring issue…' })
@@ -23,7 +23,7 @@ describe('EditorSkeleton', () => {
   })
 
   it('is drawn on the stage, its dots on a grid that can be set', async () => {
-    mountInApp(() => h('div', { style: '--editor-stage-grid: 24px' }, h(EditorSkeleton)))
+    await mountInApp(() => h('div', { style: '--editor-stage-grid: 24px' }, h(EditorSkeleton)))
     const root = page.getByRole('status', { name: 'Loading…' }).element()
     expect(root.classList.contains('editor-stage')).toBe(true)
     const style = getComputedStyle(root)
@@ -32,7 +32,7 @@ describe('EditorSkeleton', () => {
   })
 
   it('is a grid of cards for a grid editor, one column on a phone', async () => {
-    mountInApp(() => h(EditorSkeleton, { layout: 'grid', tools: 2 }))
+    await mountInApp(() => h(EditorSkeleton, { layout: 'grid', tools: 2 }))
     const grid = page.getByRole('status', { name: 'Loading…' }).element().querySelector('.editor-skeleton-frame[data-layout="grid"]')!
     expect(columns(grid)).toBe(3)
     await page.viewport(390, 800)
@@ -43,7 +43,7 @@ describe('EditorSkeleton', () => {
     // Long enough after the last test's went that this first one waits.
     await new Promise((done) => setTimeout(done, 150))
     const shown = ref('first')
-    mountInApp(() => h(EditorSkeleton, { key: shown.value }))
+    await mountInApp(() => h(EditorSkeleton, { key: shown.value }))
     expect(document.querySelector('.editor-skeleton[data-following]')).toBeNull()
     shown.value = 'second'
     await expect.poll(() => document.querySelector('.editor-skeleton[data-following]')).not.toBeNull()
@@ -59,7 +59,7 @@ describe('EditorSkeleton', () => {
 describe('CardGridSkeleton', () => {
   it('is as many cards as it’s asked, a column more as the screen grows', async () => {
     await page.viewport(390, 800)
-    mountInApp(() => h(CardGridSkeleton, { cards: 4, label: 'Loading the pages' }))
+    await mountInApp(() => h(CardGridSkeleton, { cards: 4, label: 'Loading the pages' }))
     const skeleton = page.getByRole('region', { name: 'Loading the pages' }).element()
     expect(skeleton.getAttribute('aria-busy')).toBe('true')
     expect(skeleton.querySelectorAll('.card-grid-skeleton-card')).toHaveLength(4)
@@ -74,7 +74,7 @@ describe('CardGridSkeleton', () => {
 
 describe('LoadError', () => {
   it('says what’s wrong, with its actions', async () => {
-    mountInApp(() => h(LoadError, { title: 'No server', description: 'Failed to fetch.', actions: [{ label: 'Every library' }] }))
+    await mountInApp(() => h(LoadError, { title: 'No server', description: 'Failed to fetch.', actions: [{ label: 'Every library' }] }))
     await expect.element(page.getByText('No server')).toBeVisible()
     await expect.element(page.getByText('Failed to fetch.')).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Every library' })).toBeVisible()
@@ -88,7 +88,7 @@ describe('LoadError', () => {
       tries.value++
       return new Promise((done, fail) => (settle = { done, fail }))
     }
-    mountInApp(() => h(LoadError, { title: 'No server', retry }))
+    await mountInApp(() => h(LoadError, { title: 'No server', retry }))
     const button = page.getByRole('button', { name: 'Try again' })
     await button.click()
     await expect.poll(() => button.element().hasAttribute('disabled')).toBe(true)

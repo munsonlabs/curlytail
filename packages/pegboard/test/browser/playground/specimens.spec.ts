@@ -7,7 +7,7 @@ import { mountInApp } from '../mount'
 
 describe('The playground’s specimen sheets', () => {
   it('draw a part for each row and column, each axis named, and rows of named parts', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(SpecimenSheet, null, () => [
         h(
           SpecimenGrid,

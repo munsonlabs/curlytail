@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { ServerError, bodyOf, knownLibrary, libraryOf } from '@curlytail/sdk/server'
+import { describe, expect, it } from 'vite-plus/test'
+import { ServerError, bodyOf, knownLibrary } from '@curlytail/sdk/server'
 
 const sent = (body: string) => new Request('https://studio.example.com/api/libraries', { method: 'POST', body })
 

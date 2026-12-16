@@ -24,7 +24,7 @@ describe('Right to left', () => {
       { label: 'Design', value: 'design' },
       { label: 'Code', value: 'code' },
     ]
-    mountInApp(() => [h(SaysItsDirection), h(BaseTabs, { items, content: false })], [], RIGHT_TO_LEFT)
+    await mountInApp(() => [h(SaysItsDirection), h(BaseTabs, { items, content: false })], [], RIGHT_TO_LEFT)
     expect(document.querySelector('.editor-app')).toHaveAttribute('dir', 'rtl')
     await expect.element(page.getByRole('status')).toHaveTextContent('rtl')
     const [design, code] = [page.getByRole('tab', { name: 'Design' }), page.getByRole('tab', { name: 'Code' })]
@@ -36,14 +36,14 @@ describe('Right to left', () => {
 
   it('takes the page’s <html dir> when it isn’t given one', async () => {
     document.documentElement.dir = 'rtl'
-    mountInApp(() => h('p', 'Hello'))
+    await mountInApp(() => h('p', 'Hello'))
     await expect.poll(() => document.querySelector('.editor-app')?.getAttribute('dir')).toBe('rtl')
   })
 
   it('opens a menu’s submenu toward the start, its chevron pointing there', async () => {
     const items = [[{ label: 'Theme', children: [{ label: 'Dark' }, { label: 'Light' }] }]]
     const middle = 'display: flex; justify-content: center'
-    mountInApp(() => h('div', { style: middle }, [h(BaseDropdownMenu, { items }, () => h(BaseButton, { label: 'More' }))]), [], RIGHT_TO_LEFT)
+    await mountInApp(() => h('div', { style: middle }, [h(BaseDropdownMenu, { items }, () => h(BaseButton, { label: 'More' }))]), [], RIGHT_TO_LEFT)
     await page.getByRole('button', { name: 'More' }).click()
     await expect.element(page.getByRole('menu')).toBeVisible()
     const theme = page.getByRole('menuitem', { name: 'Theme' })
@@ -61,7 +61,7 @@ describe('Right to left', () => {
       { id: 'layers', label: 'Layers', size: 30 },
       { id: 'canvas', label: 'Canvas', size: 70 },
     ]
-    mountInApp(
+    await mountInApp(
       () => h('div', { style: 'width: 600px; height: 300px' }, [h(BaseSplitPanes, { panes }, { layers: () => 'Layers', canvas: () => 'Canvas' })]),
       [],
       RIGHT_TO_LEFT,
@@ -77,7 +77,7 @@ describe('Right to left', () => {
   })
 
   it('points a breadcrumb’s separator toward the end, the next step at its left', async () => {
-    mountInApp(() => h(BaseBreadcrumb, { items: [{ label: 'Home', onSelect: () => {} }, { label: 'Customers' }] }), [], RIGHT_TO_LEFT)
+    await mountInApp(() => h(BaseBreadcrumb, { items: [{ label: 'Home', onSelect: () => {} }, { label: 'Customers' }] }), [], RIGHT_TO_LEFT)
     const trail = page.getByRole('navigation', { name: 'Breadcrumb' })
     const separator = trail.element().querySelector('[data-slot="separator"] svg')!
     expect(getComputedStyle(separator).scale).toBe('-1 1')

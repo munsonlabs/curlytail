@@ -10,7 +10,7 @@ import { mountInApp, stubRouter } from '../mount'
 
 describe('BaseTooltip', () => {
   it('names what’s pointed at, with its keys, and goes on Escape', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseTooltip, { text: 'Undo', kbds: ['meta', 'z'], delayDuration: 0 }, () => h(BaseButton, { icon: 'i-lucide-undo-2', 'aria-label': 'Undo' })),
     )
     await page.getByRole('button', { name: 'Undo' }).hover()
@@ -21,7 +21,7 @@ describe('BaseTooltip', () => {
   })
 
   it('names what’s focused too, and shows nothing with nothing to say', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(BaseTooltip, { text: 'Redo', delayDuration: 0 }, () => h('button', 'Again')),
       h(BaseTooltip, { delayDuration: 0 }, () => h('button', 'Plain')),
     ])
@@ -36,7 +36,7 @@ describe('BaseTooltip', () => {
 
 describe('BasePopover', () => {
   it('opens from its trigger below it, and closes on Escape with the focus back on the trigger', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BasePopover, null, {
         default: () => h('button', 'Colour'),
         content: () => h('p', 'The picker'),
@@ -52,7 +52,7 @@ describe('BasePopover', () => {
 
   it('stays open when it isn’t dismissible, saying so', async () => {
     const prevented = vi.fn()
-    mountInApp(() => h(BasePopover, { open: true, dismissible: false, 'onClose:prevent': prevented }, { content: () => h('p', 'A tour step') }))
+    await mountInApp(() => h(BasePopover, { open: true, dismissible: false, 'onClose:prevent': prevented }, { content: () => h('p', 'A tour step') }))
     await expect.element(page.getByText('A tour step')).toBeVisible()
     await userEvent.keyboard('{Escape}')
     expect(prevented).toHaveBeenCalled()
@@ -61,7 +61,7 @@ describe('BasePopover', () => {
 
   it('sits against a reference instead of a trigger: a point, as a right-click opens it', async () => {
     const point = { getBoundingClientRect: () => new DOMRect(300, 200, 0, 0) }
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BasePopover,
         { open: true, reference: point, content: { side: 'bottom', align: 'start', sideOffset: 0 } },
@@ -91,7 +91,7 @@ describe('BaseDropdownMenu', () => {
   ]
 
   it('opens as a menu of its items in groups, each with its keys, and runs the one picked', async () => {
-    mountInApp(() => h(BaseDropdownMenu, { items }, () => h(BaseButton, { label: 'More' })))
+    await mountInApp(() => h(BaseDropdownMenu, { items }, () => h(BaseButton, { label: 'More' })))
     await page.getByRole('button', { name: 'More' }).click()
     await expect.element(page.getByRole('menu')).toBeVisible()
     expect(document.querySelectorAll('[role="menu"] [role="group"]')).toHaveLength(2)
@@ -107,7 +107,7 @@ describe('BaseDropdownMenu', () => {
       { label: 'Home', to: { name: 'home' } },
       { label: 'Settings', to: { name: 'settings' }, description: 'Apps and fonts' },
     ]
-    mountInApp(() => h(BaseDropdownMenu, { items: links }, () => h(BaseButton, { label: 'Go' })), [stubRouter(pushed, 'home')])
+    await mountInApp(() => h(BaseDropdownMenu, { items: links }, () => h(BaseButton, { label: 'Go' })), [stubRouter(pushed, 'home')])
     await page.getByRole('button', { name: 'Go' }).click()
     await expect.element(page.getByRole('menuitem', { name: 'Home' })).toHaveAttribute('data-active')
     const settings = page.getByRole('menuitem', { name: 'Settings Apps and fonts' })
@@ -118,7 +118,7 @@ describe('BaseDropdownMenu', () => {
   })
 
   it('opens a submenu from the keyboard, its checked item ticked', async () => {
-    mountInApp(() => h(BaseDropdownMenu, { items }, () => h(BaseButton, { label: 'More' })))
+    await mountInApp(() => h(BaseDropdownMenu, { items }, () => h(BaseButton, { label: 'More' })))
     await page.getByRole('button', { name: 'More' }).click()
     await expect.element(page.getByRole('menu')).toBeVisible()
     await userEvent.keyboard('{ArrowDown}{ArrowDown}')

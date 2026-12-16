@@ -50,7 +50,7 @@ describe('Every demo, as it looks', () => {
       it(`${name}, ${scheme}`, async () => {
         await page.viewport(WIDTH, HEIGHT)
         const Demo = await loadDemo()
-        const { container } = mountInApp(() => (FULL.has(name) ? h('div', { style: FRAME_STYLE }, h(Demo)) : h(Demo)))
+        const { container } = await mountInApp(() => (FULL.has(name) ? h('div', { style: FRAME_STYLE }, h(Demo)) : h(Demo)))
         drawIn(scheme)
         await pageCameToRest()
         await document.fonts.ready

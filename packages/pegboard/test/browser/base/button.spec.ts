@@ -12,7 +12,7 @@ import { mountInApp, stubRouter } from '../mount'
 describe('BaseButton', () => {
   it('is a button named by its label, its icon drawn from pegboard’s own icons with no network', async () => {
     const clicked = vi.fn()
-    mountInApp(() => h(BaseButton, { label: 'Undo', icon: 'i-lucide-undo-2', onClick: clicked }))
+    await mountInApp(() => h(BaseButton, { label: 'Undo', icon: 'i-lucide-undo-2', onClick: clicked }))
     const button = page.getByRole('button', { name: 'Undo' })
     await button.click()
     expect(clicked).toHaveBeenCalledOnce()
@@ -21,14 +21,14 @@ describe('BaseButton', () => {
 
   it('spins and can’t be clicked while it’s loading', async () => {
     const clicked = vi.fn()
-    mountInApp(() => h(BaseButton, { label: 'Save', loading: true, onClick: clicked }))
+    await mountInApp(() => h(BaseButton, { label: 'Save', loading: true, onClick: clicked }))
     const button = page.getByRole('button', { name: 'Save' })
     await expect.element(button).toBeDisabled()
     expect(button.element().querySelector('.base-button-spinner')).not.toBeNull()
   })
 
   it('stays marked disabled as a menu’s trigger, and isn’t lit while it’s hovered', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseDropdownMenu, { items: [{ label: 'Duplicate' }] }, () => h(BaseButton, { label: 'Actions', variant: 'ghost', disabled: true })),
     )
     const button = page.getByRole('button', { name: 'Actions' })
@@ -39,7 +39,7 @@ describe('BaseButton', () => {
 
   it('is sized by the custom properties set around it, an icon alone by its own', async () => {
     const pill = '--base-button-height: 1.75rem; --base-button-icon-alone-size: 1.375rem; --base-button-icon-alone-padding: 0'
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: pill }, [h(BaseButton, { label: 'Publish' }), h(BaseButton, { icon: 'i-lucide-undo-2', 'aria-label': 'Undo' })]),
     )
     await expect.element(page.getByRole('button', { name: 'Publish' })).toBeVisible()
@@ -49,7 +49,7 @@ describe('BaseButton', () => {
   })
 
   it('quietens a neutral icon alone, but a solid one, to the quiet colour set around it', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: '--base-button-quiet-color: rgb(1, 2, 3)' }, [
         h(BaseButton, { icon: 'i-lucide-undo-2', color: 'neutral', variant: 'ghost', 'aria-label': 'Undo' }),
         h(BaseButton, { icon: 'i-lucide-plus', color: 'neutral', 'aria-label': 'Add' }),
@@ -65,7 +65,7 @@ describe('BaseButton', () => {
   })
 
   it('is a link with `href`, and drawn in its colour and variant', async () => {
-    mountInApp(() => [h(BaseButton, { label: 'Docs', href: '#docs', variant: 'link' }), h(BaseButton, { label: 'Delete', color: 'error' })])
+    await mountInApp(() => [h(BaseButton, { label: 'Docs', href: '#docs', variant: 'link' }), h(BaseButton, { label: 'Delete', color: 'error' })])
     await expect.element(page.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '#docs')
     const deleting = getComputedStyle(page.getByRole('button', { name: 'Delete' }).element())
     expect(deleting.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
@@ -78,7 +78,7 @@ describe('BaseButton as a link', () => {
 
   it('follows a route through the app’s router, and opens another site in a new tab apart from it', async () => {
     pushed.mockClear()
-    mountWithRouter(() => [
+    await mountWithRouter(() => [
       h(BaseButton, { label: 'Settings', to: { name: 'settings' } }),
       h(BaseButton, { label: 'Docs', to: 'https://example.com/docs', target: '_blank' }),
     ])
@@ -96,7 +96,7 @@ describe('BaseButton as a link', () => {
   it('goes nowhere while it’s disabled, and is left out of the tab order', async () => {
     pushed.mockClear()
     const clicked = vi.fn()
-    mountWithRouter(() => [h(BaseButton, { label: 'Settings', to: { name: 'settings' }, disabled: true, onClick: clicked })])
+    await mountWithRouter(() => [h(BaseButton, { label: 'Settings', to: { name: 'settings' }, disabled: true, onClick: clicked })])
     const settings = page.getByRole('link', { name: 'Settings' })
     await expect.element(settings).toHaveAttribute('aria-disabled', 'true')
     await expect.element(settings).not.toHaveAttribute('href')
@@ -107,7 +107,7 @@ describe('BaseButton as a link', () => {
   })
 
   it('is a plain link to an address with no router', async () => {
-    mountInApp(() => h(BaseButton, { label: 'Back', to: '#/', ui: { label: 'back-label' } }))
+    await mountInApp(() => h(BaseButton, { label: 'Back', to: '#/', ui: { label: 'back-label' } }))
     await expect.element(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '#/')
     expect(document.querySelector('.back-label')?.textContent).toBe('Back')
   })
@@ -115,14 +115,14 @@ describe('BaseButton as a link', () => {
 
 describe('BaseKbd, BaseBadge and BaseSkeleton', () => {
   it('draws a key as the keyboard has it, a badge’s label, and a skeleton unseen by a screen reader', async () => {
-    mountInApp(() => [h(BaseKbd, { value: 'shift' }), h(BaseBadge, { label: 'Draft' }), h(BaseSkeleton, { style: 'height: 1rem' })])
+    await mountInApp(() => [h(BaseKbd, { value: 'shift' }), h(BaseBadge, { label: 'Draft' }), h(BaseSkeleton, { style: 'height: 1rem' })])
     await expect.element(page.getByText('⇧')).toBeVisible()
     await expect.element(page.getByText('Draft')).toBeVisible()
     expect(document.querySelector('.base-skeleton')?.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('draws a soft key as a menu has it, and a tint of white on a button', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(BaseKbd, { value: 'k', variant: 'soft' }),
       h(BaseButton, { label: 'Send' }, { trailing: () => h(BaseKbd, { value: '↵', variant: 'tint' }) }),
     ])
@@ -144,7 +144,7 @@ describe('BaseKbd, BaseBadge and BaseSkeleton', () => {
 
   it('take the custom properties set around them, and a badge a class for each of its parts', async () => {
     const around = '--base-kbd-height: 1.125rem; --base-kbd-ring: none; --base-badge-font-size: 9px; --base-skeleton-radius: 0px'
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: around }, [
         h(BaseKbd, { value: 'k' }),
         h(BaseBadge, { label: 'Draft', icon: 'i-lucide-check', ui: { label: 'draft-label', leadingIcon: 'draft-icon' } }),
@@ -162,13 +162,13 @@ describe('BaseKbd, BaseBadge and BaseSkeleton', () => {
 
 describe('BaseSeparator', () => {
   it('is a separator, upright when it’s vertical', async () => {
-    mountInApp(() => h(BaseSeparator, { orientation: 'vertical' }))
+    await mountInApp(() => h(BaseSeparator, { orientation: 'vertical' }))
     await expect.element(page.getByRole('separator')).toHaveAttribute('aria-orientation', 'vertical')
   })
 
   it('takes a class for each of its parts, and its length and thickness from around it', async () => {
     const around = 'display: flex; height: 40px; --base-separator-length: 1.125rem; --base-separator-thickness: 2px'
-    mountInApp(() => h('div', { style: around }, h(BaseSeparator, { orientation: 'vertical', ui: { border: 'rule' } })))
+    await mountInApp(() => h('div', { style: around }, h(BaseSeparator, { orientation: 'vertical', ui: { border: 'rule' } })))
     expect(page.getByRole('separator').element().getBoundingClientRect().height).toBe(18)
     expect(getComputedStyle(document.querySelector('.rule')!).borderInlineStartWidth).toBe('2px')
   })

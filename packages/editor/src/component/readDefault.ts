@@ -13,4 +13,4 @@ export function readDefault(type: ComponentProp['type'], text: string): unknown 
   }
 }
 
-export const defaultText = (value: unknown): string => (value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value))
+export const defaultText = (value: unknown): string => (value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value))

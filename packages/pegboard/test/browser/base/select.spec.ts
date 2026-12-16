@@ -15,7 +15,7 @@ const ALIGN = [
 describe('BaseSelect', () => {
   it('opens its list inside BaseApp, and picks an option clicked', async () => {
     const align = ref<BaseSelectValue>('start')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseSelect, {
         items: ALIGN,
         modelValue: align.value,
@@ -35,7 +35,7 @@ describe('BaseSelect', () => {
 
   it('is picked from with the keyboard, the focus back on it once closed', async () => {
     const align = ref<BaseSelectValue>('start')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseSelect, {
         items: ALIGN,
         modelValue: align.value,
@@ -56,7 +56,7 @@ describe('BaseSelect', () => {
 
   it('names its list’s parts’ classes, and is sized and filled by the custom properties set around it', async () => {
     const dense = '--base-select-height: 1.5rem; --base-select-soft-background: rgb(1, 2, 3)'
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         'div',
         { style: dense },
@@ -82,7 +82,7 @@ describe('BaseCombobox', () => {
 
   it('opens from its button to a search that keeps the options matching what’s typed, and picks one', async () => {
     const font = ref<BaseSelectValue>()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseCombobox, {
         items: FONTS,
         placeholder: 'Pick a font',
@@ -109,7 +109,7 @@ describe('BaseCombobox', () => {
 
   it('empties what was typed once its list has closed, not while it closes', async () => {
     const search = ref('')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseCombobox, {
         items: FONTS,
         searchTerm: search.value,
@@ -125,7 +125,7 @@ describe('BaseCombobox', () => {
   })
 
   it('says when nothing matches, and shows a value no option has as it is', async () => {
-    mountInApp(() => h(BaseCombobox, { items: FONTS, modelValue: 'comic', 'aria-label': 'Font' }))
+    await mountInApp(() => h(BaseCombobox, { items: FONTS, modelValue: 'comic', 'aria-label': 'Font' }))
     const button = page.getByRole('button', { name: 'Font' })
     await expect.element(button).toHaveTextContent('comic')
     await button.click()
@@ -136,7 +136,7 @@ describe('BaseCombobox', () => {
   it('offers what’s typed as an option of its own, at the top, saying so when it’s picked', async () => {
     const created = vi.fn()
     const search = ref('')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseCombobox, {
         items: FONTS,
         createItem: { position: 'top', when: 'always' },
@@ -157,7 +157,7 @@ describe('BaseCombobox', () => {
 
   it('picks several, when it’s multiple, ticking each and listing them on its button', async () => {
     const fonts = ref<BaseSelectValue[]>([])
-    mountInApp(() =>
+    await mountInApp(() =>
       h(BaseCombobox, {
         items: FONTS,
         multiple: true,

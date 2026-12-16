@@ -6,7 +6,7 @@ import { mountInApp } from '../mount'
 
 describe('StatusDot', () => {
   it('is hidden from a screen reader beside its words, and says its label alone', async () => {
-    mountInApp(() => [h(StatusDot, { color: 'success', ui: { root: 'quiet' } }), h(StatusDot, { color: 'error', label: 'Failed' })])
+    await mountInApp(() => [h(StatusDot, { color: 'success', ui: { root: 'quiet' } }), h(StatusDot, { color: 'error', label: 'Failed' })])
     await expect.element(page.getByRole('img', { name: 'Failed' })).toBeInTheDocument()
     const quiet = document.querySelector('.quiet')!
     expect(quiet.getAttribute('aria-hidden')).toBe('true')
@@ -14,7 +14,7 @@ describe('StatusDot', () => {
   })
 
   it('is its colour’s token, the strong hairline when neutral, with a halo or a pulse when asked', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(StatusDot, { ui: { root: 'off' } }),
       h(StatusDot, { color: 'success', halo: true, ui: { root: 'live' } }),
       h(StatusDot, { color: 'primary', pulse: true, ui: { root: 'now' } }),

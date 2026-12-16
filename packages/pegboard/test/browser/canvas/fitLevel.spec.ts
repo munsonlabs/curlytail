@@ -4,7 +4,7 @@ import { useFitLevel } from '@/composables/useFitLevel'
 import { mountInApp } from '../mount'
 
 /** Two bars side by side in a room `width` px wide; each level up, the first bar's label is shorter. */
-function mountRoom(width: Ref<number>) {
+async function mountRoom(width: Ref<number>) {
   let fit: ReturnType<typeof useFitLevel> | undefined
   const Room = defineComponent(() => {
     const root = ref<HTMLElement>()
@@ -13,14 +13,14 @@ function mountRoom(width: Ref<number>) {
     const bar = (text: string) => h('div', { 'data-fit-bar': '', style: 'min-width: 0; overflow: hidden; white-space: nowrap' }, text)
     return () => h('div', { ref: root, style: `display: flex; gap: 16px; width: ${width.value}px` }, [bar(labels[fit!.level.value]), bar('Second')])
   })
-  mountInApp(() => h(Room))
+  await mountInApp(() => h(Room))
   return () => fit!.level.value
 }
 
 describe('useFitLevel', () => {
   it('folds as the room gets smaller, and unfolds as it grows again', async () => {
     const width = ref(600)
-    const level = mountRoom(width)
+    const level = await mountRoom(width)
     await expect.poll(level).toBe(0)
 
     width.value = 160

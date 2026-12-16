@@ -9,7 +9,7 @@ export interface Mounted {
   widgets: readonly Definition[]
 }
 
-export function mountStudio(props: {
+export async function mountStudio(props: {
   kit: Kit
   widgets: readonly Definition[]
   samples?: readonly unknown[]
@@ -18,7 +18,7 @@ export function mountStudio(props: {
   tour?: boolean
 }) {
   const mounted: Mounted = { widgets: props.widgets }
-  const screen = render({
+  const screen = await render({
     render: () =>
       h(BaseApp, null, () =>
         h(CurlytailStudio, { tour: false, ...props, 'onUpdate:widgets': (widgets: readonly Definition[]) => (mounted.widgets = widgets) }),

@@ -6,7 +6,7 @@ import { mountInApp } from '../mount'
 
 describe('The playground’s Reference tab', () => {
   it('gives each component a section of labelled groups, its CSS variables folded', async () => {
-    mountInApp(() => h(ApiReference, { names: ['BaseButton', 'BaseKbd'] }))
+    await mountInApp(() => h(ApiReference, { names: ['BaseButton', 'BaseKbd'] }))
     const button = page.getByRole('region', { name: 'BaseButton' })
     await expect.element(button.getByRole('heading', { name: '<BaseButton>' })).toBeVisible()
     await expect.element(button.getByRole('heading', { name: /^Props/ })).toBeVisible()
@@ -23,7 +23,7 @@ describe('The playground’s Reference tab', () => {
   })
 
   it('narrows every group to the names a filter finds, opening the CSS variables it finds', async () => {
-    mountInApp(() => h(ApiReference, { names: ['BaseButton', 'BaseKbd'] }))
+    await mountInApp(() => h(ApiReference, { names: ['BaseButton', 'BaseKbd'] }))
     await page.getByRole('searchbox', { name: 'Filter by name' }).fill('icon')
     const button = page.getByRole('region', { name: 'BaseButton' })
     await expect.element(button.getByRole('rowheader', { name: 'trailingIcon' })).toBeVisible()
