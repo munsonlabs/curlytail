@@ -46,6 +46,20 @@ export interface Definition {
   root: TreeNode
   vars?: TokenValues
   variants?: Variant[]
+  fetch?: Record<string, FetchSpec>
+}
+
+export interface FetchSpec {
+  url?: string
+  bind?: { url: string }
+  every?: number
+  reader?: string
+}
+
+export interface Fetched {
+  data: Readonly<Ref<unknown>>
+  loading: Readonly<Ref<boolean>>
+  failed: Readonly<Ref<boolean>>
 }
 
 export type Size = 'narrow' | 'medium' | 'wide'
@@ -192,7 +206,7 @@ export type ValueType = FieldType | 'any'
 
 export interface ValueInScope {
   path: string
-  type: FieldType
+  type: ValueType
   group: string
   description?: string
   open?: boolean
@@ -264,6 +278,8 @@ export interface KitOptions extends KitAdditions, KitHooks {
   id?: string
   themes?: Theme[]
   tokens?: Token[]
+  readers?: Record<string, Reader>
+  fetch?: KitFetch
 }
 
 export interface Kit extends KitHooks {
@@ -272,6 +288,22 @@ export interface Kit extends KitHooks {
   blocks: Record<string, Block>
   themes: Theme[]
   tokens: Token[]
+  readers: Record<string, Reader>
+  fetch?: KitFetch
+}
+
+export type KitFetch = (url: string, init?: RequestInit) => Promise<FetchedFile>
+
+export interface ReaderAsked {
+  url: string
+  context: unknown
+  data: unknown
+}
+
+export interface Reader {
+  label?: string
+  headers?: (asked: ReaderAsked) => Record<string, string> | undefined
+  read?: (answer: unknown, asked: ReaderAsked) => unknown
 }
 
 export type TokenValues = Record<string, string>

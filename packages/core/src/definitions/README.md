@@ -54,7 +54,13 @@ that reads a widget reads it through it: `<Widget>`, `validateDefinition`, `load
 `validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
 written: checked as it's read, its shape, its `version` (one from a newer Curlytail refused in words that say so), its
 `match`, its tree and each variant, through `validate/` (its own README).
-`hasErrors` says whether any is an error; a warning never blocks. `slug.ts`:
+`hasErrors` says whether any is an error; a warning never blocks. `fetch.ts`: a widget's own data from URLs. Each of its `fetch` entries is a
+`url` with `{{paths}}` into the data filled in, encoded (`fetchUrl`), or one the data holds, `bind: { url }`, used as it
+is (`fetchSpecUrl`); only a whole http, https or data URL is fetched (`isFetchable`), again every `every` seconds, no
+fewer than `MIN_EVERY` (5), through a kit's `reader` when it names one. `fetchProblems` says what's wrong with one: its
+name, its URL, its `every` and a reader the kit hasn't got. `fetch` is no source a kit can name: what a widget fetches
+is read under it, `fetch.scores.data`, `.loading` and `.failed`, put in scope by `valuesInScope` (a component
+fetches nothing). `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`, `parseAction`, `CONDITION_OPS`,
 `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`,
 `slotNames` and `slotAccepts`; the rest is core's own.

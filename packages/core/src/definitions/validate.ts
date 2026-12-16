@@ -1,6 +1,7 @@
 import { DEFINITION_VERSION } from '../formats/definitions'
 import { versionIssue } from '../formats/steps'
 import type { Definition, Kit, Problem } from '../types'
+import { fetchProblems } from './fetch'
 import { validateMatch } from './matchProblems'
 import { readDefinition } from './read'
 import { componentProblems } from './validate/component'
@@ -19,7 +20,13 @@ export function validateDefinition(kit: Kit, given: unknown): Problem[] {
   const { definition } = readDefinition(kit, given as Definition)
   const shape = shapeProblems(definition)
   if (shape.length) return shape
-  const problems = [...versionProblems(definition), ...componentProblems(definition), ...validateMatch(definition), ...validateTree(kit, definition)]
+  const problems = [
+    ...versionProblems(definition),
+    ...componentProblems(definition),
+    ...validateMatch(definition),
+    ...fetchProblems(definition, kit),
+    ...validateTree(kit, definition),
+  ]
   return [...problems, ...validateVariants(kit, definition, problems)]
 }
 

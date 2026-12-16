@@ -2,6 +2,7 @@ import { builtinBlocks } from '../blocks/builtin'
 import { RESERVED_SOURCES } from '../definitions/scope'
 import type { Block, Kit, KitAdditions, KitOptions, SetupSource, SourceSpec, Token } from '../types'
 import { checkedBlock } from './checkedBlock'
+import { checkedReaders } from './checkedReaders'
 import { checkedSource } from './checkedSource'
 import { checkedThemes } from './checkedThemes'
 import { checkedTokens } from './checkedTokens'
@@ -36,12 +37,19 @@ function blocksFrom(given: Block[] = [], kept: Record<string, Block> = builtinBl
 const tokensWith = (tokens: readonly Token[] = [], blocks: readonly Block[] = []): Token[] =>
   checkedTokens([...tokens, ...blocks.flatMap((block) => block.tokens ?? [])])
 
-export const createKit = ({ id, sources, blocks, themes, tokens, guard, track }: KitOptions = {}): Kit => ({
+function checkedFetch(fetch: KitOptions['fetch']): KitOptions['fetch'] {
+  if (fetch !== undefined && typeof fetch !== 'function') throw new Error('[curlytail] fetch is a function, as the browser’s is')
+  return fetch
+}
+
+export const createKit = ({ id, sources, blocks, themes, tokens, readers, fetch, guard, track }: KitOptions = {}): Kit => ({
   id,
   sources: sourcesFrom(sources),
   blocks: blocksFrom(blocks),
   themes: checkedThemes(themes),
   tokens: tokensWith(tokens, blocks),
+  readers: checkedReaders(readers),
+  fetch: checkedFetch(fetch),
   guard,
   track,
 })
