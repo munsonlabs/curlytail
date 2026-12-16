@@ -1,0 +1,12 @@
+import { ownerOf, partOf } from '@curlytail/sdk/api'
+
+export const LIBRARIES_FILE = 'libraries.json'
+
+export function libraryFolder(id: string): string {
+  const part = partOf(id)
+  return part ? `libraries/${part.owner}/parts/${part.part}` : `libraries/${id}`
+}
+
+export const libraryFile = (id: string, name: string) => `${libraryFolder(id)}/${name}`
+
+export const publishedFolder = (id: string) => `published/${ownerOf(id)}`
