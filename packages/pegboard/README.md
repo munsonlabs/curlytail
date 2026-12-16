@@ -294,6 +294,7 @@ build.
 | `StageFrame`                                     | The stage in a frame: a head (its name, its tools), the dotted stage, a foot.        |
 | `SectionMark`                                    | The mark between two parts of a page.                                                |
 | `SectionPill`                                    | A section's name as a floating pill, its count in a chip, and a control at its end.  |
+| `PageTabs`                                       | Pages as tabs in a pill, the open one's highlight sliding to it; folding to a menu.  |
 | `ThemeButton`, `useThemeMenu`                    | Light or dark, from a button or as menu items, remembered in this browser.           |
 | `usePageScheme`                                  | The theme, `'light'` or `'dark'`: set it, or read it for widgets that follow it.     |
 | `ConfirmButton`, `useConfirmTwice`               | A button that asks before it acts: the first click asks, the second does it.         |
