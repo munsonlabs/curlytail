@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { injectComponent } from '../components/context'
 import { hasTest, ifHolds } from '../definitions/match'
 import { repeatPosition } from '../definitions/scope'
 import { childrenBySlot } from '../definitions/slots'
@@ -7,7 +8,8 @@ import type { Locals, TreeNode } from '../types'
 import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
-const props = defineProps<{ node: TreeNode; locals: Locals }>()
+// `host`: the attrs of the use a component's root is drawn for.
+const props = defineProps<{ node: TreeNode; locals: Locals; host?: Record<string, unknown> }>()
 const { kit, readValue, clickHandler, eventHandlers } = useRenderer()
 const read = (path: string): unknown => readValue(path, props.locals)
 
@@ -26,7 +28,15 @@ const drawnProps = computed(() => {
   return drawn
 })
 
-const onClick = computed(() => clickHandler(props.node, props.locals))
+// A component's own nodes are marked nested, so an editor selects its use; a Slot's children are the widget's again.
+const nested = !!injectComponent()
+const ids = computed(() => {
+  if (props.host) return { 'data-node-id': props.host['data-node-id'], 'data-nested-node-id': props.host['data-nested-node-id'] ?? props.node.id }
+  return nested ? { 'data-nested-node-id': props.node.id } : { 'data-node-id': props.node.id }
+})
+
+// A component's root runs its own click, failing that its use's.
+const onClick = computed(() => clickHandler(props.node, props.locals) ?? props.host?.onClick)
 const onEvents = computed(() => (block.value ? eventHandlers(props.node, props.locals, block.value) : {}))
 
 // An inner Repeat's item goes over an outer one's: `item` is always what the nearest list is of.
@@ -37,7 +47,7 @@ const slotted = computed(() => (block.value?.container && !block.value.repeats ?
 </script>
 
 <template>
-  <component :is="block.component" v-if="block && shown" v-bind="drawnProps" :data-node-id="node.id" :onClick="onClick" v-on="onEvents">
+  <component :is="block.component" v-if="block && shown" v-bind="{ ...drawnProps, ...ids }" :onClick="onClick" v-on="onEvents">
     <template v-if="block.repeats" #default="{ item, index, count }">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" :locals="itemLocals(item, index, count)" />
     </template>

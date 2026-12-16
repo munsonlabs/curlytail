@@ -1,3 +1,4 @@
+import { isComponent } from '../components/define'
 import type { AllTest, AnyTest, ConditionOp, Definition, Test } from '../types'
 import { readDataPath, withoutNot } from './paths'
 
@@ -54,4 +55,4 @@ export const conditionHolds = (test: Test, data: unknown): boolean => ifHolds(te
 export const definitionMatches = (definition: Pick<Definition, 'match'>, data: unknown): boolean => allHold(definition.match, dataReader(data))
 
 export const matchDefinition = (data: unknown, definitions: readonly Definition[]): Definition | undefined =>
-  definitions.find((definition) => definitionMatches(definition, data))
+  definitions.find((definition) => !isComponent(definition) && definitionMatches(definition, data))

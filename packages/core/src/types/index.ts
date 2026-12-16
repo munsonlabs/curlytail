@@ -40,6 +40,8 @@ export interface Definition {
   version: number
   id: string
   name?: string
+  kind?: 'component'
+  props?: Record<string, ComponentProp>
   match?: Test[]
   root: TreeNode
   vars?: TokenValues
@@ -119,8 +121,17 @@ export interface ParsedPath {
   keys: string[]
 }
 
+export type ComponentPropType = 'string' | 'number' | 'boolean' | 'enum' | 'object' | 'list' | 'action'
+
+export interface ComponentProp {
+  type: ComponentPropType
+  default?: unknown
+  options?: readonly string[]
+  description?: string
+}
+
 export interface PropSpec {
-  type: 'string' | 'number' | 'boolean' | 'enum'
+  type: ComponentPropType
   default: unknown
   options?: readonly string[]
   accepts?: readonly FieldType[]
