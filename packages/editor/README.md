@@ -5,14 +5,16 @@ it, and undo.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `<CurlytailStudio>`, a kit's widgets to edit (`v-model:widgets`, `v-model:selected-id`), drawn with its `samples` (`v-model:samples`); `createStudio`, the state its parts and plugins share, `provideStudio` and `useStudio`; `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`, for an app laying out a page of its own around one state; and the types of a studio, its props and an edit |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `<CurlytailStudio>`, a kit's widgets to edit (`v-model:widgets`, `v-model:selected-id`), drawn with its `samples` (`v-model:samples`) for a reader of its `context`; `createStudio`, the state its parts and plugins share, `provideStudio` and `useStudio`; `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`, for an app laying out a page of its own around one state; and the types of a studio, its props and an edit |
 
 Every part reads the one state and changes the widget only through `apply`, or the JSON through `edit`. The canvas
 draws the open widget on every sample its match takes, a frame each, at the width picked (a pinned variant's, where its
 rules hold), light, dark or the page's, zoomed about the pointer; or the sample it's on bent into edge cases, or at each
-width, or light and dark. A click on it picks the node of its `data-node-id` and runs no action, the props panel sets the picked block's props, and
+width, or light and dark. Who's reading is the app's `context`, its values set in a popover to see what that reader gets; in Try, a tap does
+what it would for a reader, its guard asked first, and what the widget asks of the app is logged instead of run, the app's own
+track never hearing it. In Select, a click picks the node of its `data-node-id` and runs no action, the props panel sets the picked block's props, and
 the JSON panel applies each widget typed into it. Undo and redo follow both; the widgets it was given are never
 changed. What's wrong with the open widget is listed under the JSON and counted in the toolbar, each issue picking
 its node and showing it in the JSON. The widget's menu opens another, moves it earlier or later in the order they're

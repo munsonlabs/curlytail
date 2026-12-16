@@ -3,12 +3,14 @@ import type { BaseMenuItem, Notify, Zoom } from '@curlytail/pegboard'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
+import type { LoggedCall } from '../canvas/useReader'
 
 export interface StudioProps {
   kit: Kit
   widgets?: readonly Definition[]
   selectedId?: string
   samples?: readonly unknown[]
+  context?: Record<string, unknown>
 }
 
 export interface StudioEmit {
@@ -42,7 +44,7 @@ export interface Frame {
   focus(): void
 }
 
-export type { FrameMode }
+export type { FrameMode, LoggedCall }
 
 export interface Studio {
   readonly props: StudioProps
@@ -69,6 +71,11 @@ export interface Studio {
   readonly scale: number
   fitScale: number
   readonly zoomMenu: BaseMenuItem[][]
+  readonly context: Record<string, unknown>
+  readonly readerContext: Record<string, unknown> | undefined
+  readonly readerKit: Kit
+  readonly actionsLog: LoggedCall[]
+  clearActionsLog(): void
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   changed: string[]

@@ -8,7 +8,7 @@ export interface Mounted {
   widgets: readonly Definition[]
 }
 
-export function mountStudio(props: { kit: Kit; widgets: readonly Definition[]; samples?: readonly unknown[] }) {
+export function mountStudio(props: { kit: Kit; widgets: readonly Definition[]; samples?: readonly unknown[]; context?: Record<string, unknown> }) {
   const mounted: Mounted = { widgets: props.widgets }
   const screen = render({
     render: () =>

@@ -116,7 +116,8 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
             @focus="frame.focus"
           >
             <Widget
-              :kit="studio.kit"
+              :kit="studio.readerKit"
+              :context="studio.readerContext"
               :definition="studio.selected"
               :definitions="studio.widgets"
               :data="frame.data"
