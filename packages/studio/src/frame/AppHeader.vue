@@ -3,20 +3,21 @@ import { computed, useTemplateRef } from 'vue'
 import { BaseButton, BaseDropdownMenu, type BaseMenuItem, EditorPill, PageTabs, ThemeButton, glideName, useFitLevel } from '@curlytail/pegboard'
 import { AppMark } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { libraryMenu, libraryTabs } from '../router/libraryTabs'
+import { libraryMenu, libraryTabs, studioTabs } from '../router/libraryTabs'
 
 const props = defineProps<{ library?: string; setActions: (element: HTMLElement | null) => void }>()
 const host = useHost()
 const { branding, libraries, modules } = host
 
-const tabs = computed(() => (props.library ? libraryTabs(modules, host, props.library) : []))
+const tabs = computed(() => (props.library ? libraryTabs(modules, host, props.library) : studioTabs(libraries.value.length)))
 const switcher = computed<BaseMenuItem[][]>(() => [
   ...(props.library ? [libraryMenu(modules, host, props.library)] : []),
   libraries.value.map((each) => ({
     label: each.name,
     icon: 'i-lucide-library',
-    to: { name: 'edit', params: { library: each.id } },
-    type: 'checkbox' as const,
+    to: { name: 'overview', params: { library: each.id } },
+    // One of them is open: a radio says so, where a checkbox would read as something to tick.
+    type: 'radio' as const,
     checked: each.id === props.library,
   })),
   [{ label: 'All libraries', icon: 'i-lucide-layout-grid', to: { name: 'home' } }],
@@ -50,7 +51,7 @@ const { level: folded } = useFitLevel({ levels: 4, root: () => head.value, selec
     <PageTabs
       v-if="tabs.length"
       :items="tabs"
-      :label="host.libraryName(library!)"
+      :label="library ? host.libraryName(library) : branding.name.value"
       :folded="folded >= 2 ? 2 : folded >= 1 ? 1 : 0"
       glide="app-nav"
       data-head-bar

@@ -2,8 +2,9 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { BaseApp, BaseEmpty } from '@curlytail/pegboard'
-import { EditorSkeleton, ModuleParts, providePageActions } from '@curlytail/editor'
+import { AppPage, EditorSkeleton, ModuleParts, providePageActions } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import OverviewSkeleton from '../components/OverviewSkeleton.vue'
 import { pageKey } from '../router/router'
 import AppHeader from './AppHeader.vue'
 import AppLoader from './AppLoader.vue'
@@ -18,6 +19,8 @@ onBeforeUnmount(useRouter().afterEach((to, from) => (cameFromPage.value = from.m
 const library = computed(() => (typeof route.params.library === 'string' ? route.params.library : undefined))
 const fills = computed(() => route.meta.fills as 'widget' | 'layout' | undefined)
 const { ready, appMissing } = useLibraryReady(host, library)
+// The overview waits in its own shape, under the header; any other page behind the loader.
+const overviewWaiting = computed(() => !ready.value && route.name === 'dashboard')
 const problem = computed(() => host.appProblemOf(library.value))
 const hasMissingParts = computed(() => host.partsAt('app-missing').length > 0)
 const pageActions = ref<HTMLElement | null>(null)
@@ -30,7 +33,7 @@ watch(host.branding.name, (name) => (document.title = name), { immediate: true }
 <template>
   <BaseApp>
     <EditorSkeleton v-if="!ready && fills" :kind="fills" :name="library" :following="cameFromPage" />
-    <AppLoader v-else-if="!ready" />
+    <AppLoader v-else-if="!ready && !overviewWaiting" />
     <div v-else-if="appMissing" class="studio-page editor-page studio-app-missing">
       <ModuleParts place="app-missing" :library="library" :problem="problem" />
       <BaseEmpty
@@ -44,7 +47,8 @@ watch(host.branding.name, (name) => (document.title = name), { immediate: true }
     <RouterView v-else-if="fills" :key="pageKey(route)" />
     <div v-else class="studio-page editor-page">
       <AppHeader :library="library" :set-actions="setActions" />
-      <RouterView :key="pageKey(route)" />
+      <AppPage v-if="overviewWaiting"><OverviewSkeleton :name="library && host.libraryName(library)" /></AppPage>
+      <RouterView v-else :key="pageKey(route)" />
     </div>
   </BaseApp>
 </template>
