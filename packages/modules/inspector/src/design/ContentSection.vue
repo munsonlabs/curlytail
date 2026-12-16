@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { BlockSpec, PropSpec, TreeNode, ValueInScope } from '@curlytail/core'
+import type { BlockSpec, Kit, PropSpec, TreeNode, ValueInScope } from '@curlytail/core'
 import { IconPicker, ImagePicker } from '@curlytail/editor'
 import {
   BaseButton,
@@ -14,16 +14,19 @@ import {
   EditorSegmented,
   InspectorRow,
   NumberField,
+  SuggestInput,
   usePending,
 } from '@curlytail/pegboard'
 import { asItems, bindableFor, propLabel } from './fieldLabels'
 import type { NodeEdits } from './nodeEdits'
+import { isColour, swatchFor, tokenProps, tokensFor } from './styleTokens'
 
 const props = defineProps<{
   node: TreeNode
   spec: BlockSpec
   values: readonly ValueInScope[]
   edit: NodeEdits
+  kit: Kit
   changed?: string
   except: readonly string[]
 }>()
@@ -78,6 +81,8 @@ const isChanged = (name: string, prop: PropSpec) =>
 const resetProp = (name: string) => (overridden(name) ? props.edit.resetProp(name) : props.edit.set('props', name, undefined))
 const segments = (prop: PropSpec) => (prop.options ?? []).map((option) => ({ value: option, label: option }))
 const BOUND_ONLY = ['object', 'list', 'action']
+const styleLike = computed(() => tokenProps(props.spec))
+const colourOf = (value: string) => swatchFor(value, props.kit)
 </script>
 
 <template>
@@ -141,6 +146,17 @@ const BOUND_ONLY = ['object', 'list', 'action']
             :model-value="(valueOf(name) as number | undefined) ?? ''"
             :placeholder="String(prop.default ?? '')"
             @update:model-value="setNumber(name, $event)"
+          />
+          <SuggestInput
+            v-else-if="styleLike.includes(name)"
+            :model-value="String(valueOf(name) ?? '')"
+            :items="tokensFor(name, kit)"
+            :swatch="isColour(name) ? colourOf : undefined"
+            :placeholder="String(prop.default ?? '')"
+            :aria-label="propLabel(name)"
+            size="xs"
+            variant="soft"
+            @change="setFixed(name, $event.trim())"
           />
           <IconPicker
             v-else-if="pickerOf(name) === 'icon'"

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
-import type { Definition, Kit } from '@curlytail/core'
+import type { Definition, Kit, StyleRule, TokenValues } from '@curlytail/core'
 import { valuesInScope } from '@curlytail/core/editing'
 import { IfField } from '@curlytail/editor'
 import { BaseButton, BaseTooltip, EditorSection } from '@curlytail/pegboard'
-import { effectiveNode } from '../model/fields'
+import { effectiveNode, setStyleWhen } from '../model/fields'
 import ActionSection from './ActionSection.vue'
 import ContentSection from './ContentSection.vue'
 import LayoutSection from './LayoutSection.vue'
 import { layoutPropsOf } from './layoutProps'
 import { nodeEdits } from './nodeEdits'
+import StyleSection from './StyleSection.vue'
+import StyleWhenSection from './StyleWhenSection.vue'
 
-const props = defineProps<{ kit: Kit; definition: Definition; nodeId: string; variant?: string }>()
+const props = defineProps<{ kit: Kit; definition: Definition; nodeId: string; variant?: string; vars?: TokenValues }>()
 const emit = defineEmits<{ change: [definition: Definition] }>()
 
 const node = computed(() => effectiveNode(props.definition, props.variant, props.nodeId))
@@ -19,7 +21,8 @@ const spec = computed(() => (node.value ? props.kit.blocks[node.value.type] : un
 const values = computed(() => valuesInScope(props.kit, props.definition, props.nodeId))
 const edit = computed(() => nodeEdits(props.definition, props.variant, props.nodeId, (next) => emit('change', next)))
 const layoutNames = computed(() => layoutPropsOf(spec.value))
-const opened = reactive({ content: true, layout: true, action: true, if: false })
+const opened = reactive({ content: true, layout: true, action: true, if: false, style: true, styleWhen: false })
+const setRules = (rules: StyleRule[]) => !props.variant && emit('change', setStyleWhen(props.definition, props.nodeId, rules))
 
 // The section's dot, naming the variant, when the variant changes something in it.
 const changedIn = computed(() => {
@@ -41,6 +44,7 @@ const changedIn = computed(() => {
       :spec="spec"
       :values="values"
       :edit="edit"
+      :kit="kit"
       :changed="changedIn.content"
       :except="layoutNames"
     />
@@ -51,6 +55,7 @@ const changedIn = computed(() => {
       :spec="spec"
       :names="layoutNames"
       :edit="edit"
+      :kit="kit"
       :changed="changedIn.layout"
     />
     <ActionSection v-model:open="opened.action" :node="node" :spec="spec" :values="values" :edit="edit" />
@@ -70,7 +75,16 @@ const changedIn = computed(() => {
       <p v-if="!edit.editable('if')" class="node-sections-note">The base’s, in every variant: hide it in this one from its menu instead.</p>
       <IfField v-else :model-value="node.if" :values="values" @update:model-value="edit.set('if', undefined, $event)" />
     </EditorSection>
-    <slot :node="node" :values="values" :edit="edit" />
+    <StyleSection v-model:open="opened.style" :node="node" :edit="edit" :kit="kit" :vars="vars" />
+    <StyleWhenSection
+      v-model:open="opened.styleWhen"
+      :node="node"
+      :values="values"
+      :kit="kit"
+      :vars="vars"
+      :read-only="!!variant"
+      @change="setRules"
+    />
   </div>
   <p v-else-if="node" class="node-sections-unknown">The kit has no {{ node.type }} block: add it to the kit to edit this element.</p>
 </template>

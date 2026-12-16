@@ -7,6 +7,7 @@ import type { FieldHints } from './types'
 
 const CanvasDrop = lazy(() => import('./canvas/CanvasDrop.vue'))
 const DesignPanel = lazy(() => import('./design/DesignPanel.vue'))
+const StateOnCanvas = lazy(() => import('./canvas/StateOnCanvas.vue'))
 const InsertTab = lazy(() => import('./insert/InsertTab.vue'))
 const LayersActions = lazy(() => import('./layers/LayersActions.vue'))
 const LayersTab = lazy(() => import('./layers/LayersTab.vue'))
@@ -47,7 +48,7 @@ export function visualEditing({ fieldHints }: VisualEditingOptions = {}): Studio
         component: DesignPanel,
       },
     ],
-    overlays: [CanvasDrop],
+    overlays: [CanvasDrop, StateOnCanvas],
     setup(studio) {
       // Design edits what Props would, and more, so it takes Props' place while the studio has it.
       if (studio.shown('props')) studio.togglePanel('props')
