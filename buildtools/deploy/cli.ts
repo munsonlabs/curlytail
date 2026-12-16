@@ -47,7 +47,7 @@ const helpFor = (provider: Provider): string =>
       ['studio --branch feat/x', "that branch's preview studio, beside the live one"],
       ['sites', 'every static site, as this branch (main is the live sites)'],
       ['sites pegboard --branch main', 'one site, as a branch'],
-      ['prune --branch feat/x', "a branch's previews, its studio and its sites; never what's live"],
+      ['prune --branch feat/x', "a branch's previews, its studio (and what it published) and its sites; never what's live"],
       ['prune studio --branch feat/x', 'only its studio (or prune sites, only its sites)'],
     ]),
     section('Options', [

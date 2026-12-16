@@ -4,7 +4,8 @@ import { done, required, step, stop } from '../../script.ts'
 import { lockStudio, serviceTokenId, zeroTrustTeam } from './access.ts'
 import { type Login, cloudflareApi, ensureBucket } from './api.ts'
 import { type ServiceToken, checkLocked, checkPublishing, checkServiceToken, untilItsUp } from './checks.ts'
-import { addressOf, configureProject, deletePreviews, deployToPages, ensureProject } from './pages.ts'
+import { addressOf, configureProject, deletePreviews, deployToPages, ensureProject, previewsOrNone } from './pages.ts'
+import { deletePreviewFolder, keptUnder, previewFolders } from './r2.ts'
 import { STUDIO_FOLDER_ON_DISK, lockedHost, projectSettings, studioBuildEnv, whichStudio } from './which.ts'
 
 function readLogin(): Login {
@@ -74,19 +75,27 @@ export async function deployStudio(which: { branch?: string }): Promise<void> {
   done(`Deployed: ${address} (sign in with ${emails.join(', ')})`)
 }
 
-/** The previews' shared lock stays, and so does what they published, for a person to delete. Never the live studio. */
+// Files first, read from the previews' aliases before they're deleted; the previews' shared lock stays.
 export async function pruneStudio(which: { branch?: string }): Promise<void> {
   const studio = whichStudio(which)
   if (studio.isLive) stop('That is the live studio: prune only takes down a preview, named by --branch.')
   const call = cloudflareApi(readLogin())
 
   try {
+    step(`What ${studio.branch}'s previews published, in the "${studio.previewBucket}" bucket`)
+    const folders = previewFolders(await previewsOrNone(call, studio.project, studio.branch))
+    if (folders.length === 0) console.log('  no previews, so no folder')
+    let published = 0
+    for (const folder of folders) {
+      const count = await deletePreviewFolder(call, folder)
+      console.log(`  ${keptUnder(folder)}: ${count} deleted`)
+      published += count
+    }
+
     step(`${studio.branch}'s previews of the studio`)
-    const deleted = await deletePreviews(call, studio.project, studio.branch)
-    done(`Deleted ${deleted} preview(s) of ${studio.branch}.`)
+    const previews = await deletePreviews(call, studio.project, studio.branch)
+    done(`Deleted ${published} published file(s) and ${previews} preview(s) of ${studio.branch}.`)
   } catch (error) {
     stop((error as Error).message)
   }
-  console.log(`  What they published is still in the "${studio.bucket}" bucket, under studios/: delete that folder in the`)
-  console.log(`  dashboard (R2 → ${studio.bucket}) when it can go.`)
 }

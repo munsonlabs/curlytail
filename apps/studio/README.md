@@ -72,8 +72,10 @@ A preview is a Pages preview deployment, at its branch's own address (`feat-dark
 Pages' preview environment: bound to its own bucket (`curlytail-studio-previews`) and, in it, a folder named for that
 address (`studios/feat-dark-mode/`), so no preview can reach the live studio's files. One Access lock covers every
 preview (`*.curlytail.pages.dev`). `vp run deploy studio --branch feat/dark-mode` deploys the branch's, as GitHub does,
-and `vp run deploy prune studio --branch feat/dark-mode` deletes it (never the live one; what it published stays in the
-previews bucket for you to delete).
+and `vp run deploy prune studio --branch feat/dark-mode` deletes it: first what it published, its folder in the previews
+bucket (named by the alias Pages gave its previews, read before they go), then the previews, saying how many of each.
+It never reaches the live studio's bucket, and refuses a folder that's empty or named `main`. It needs nothing more
+than the deploy's token: **Workers R2 Storage** Edit covers the bucket's files.
 
 From GitHub, **Deploy studio** (`.github/workflows/deploy-studio.yml`) runs the same command, in the `studio`
 environment (so a deploy can wait for someone's approval):
