@@ -1,4 +1,4 @@
-import { answerError, locked, notHere } from './answers'
+import { answerError, notHere, notSaidJson, refused, sayJson } from './answers'
 import { answerPreflight, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
 import { createRouter } from './router'
@@ -26,7 +26,13 @@ export function createHandler({ auth, origins = [] }: { auth: Auth; origins?: st
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)
-    if (!isPublishedPath(path) && !(await auth(request, host.env ?? {}))) return locked()
+    if (isPublishedPath(path)) return answerRoute(request, path, host)
+    if (!(await auth(request, host.env ?? {}))) return refused(auth)
+    if (notSaidJson(request)) return sayJson()
+    return answerRoute(request, path, host)
+  }
+
+  async function answerRoute(request: Request, path: string, host: Host): Promise<Response> {
     const route = router.find(request.method, path)
     if (!route) return notHere(request, path)
     return route.answer(request, { ...host, rest: route.rest, params: route.params, store: storeOf(host.storage) })
