@@ -1,14 +1,50 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { Widget } from '@curlytail/core'
-import { BaseEmpty, SelectionFrame } from '@curlytail/pegboard'
+import { BaseEmpty, BaseIcon, CanvasFrame, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
 import { pickedNode } from './pickedNode'
+import { sampleFromMatch } from './sampleFromMatch'
 import { useStudio } from '../state/createStudio'
 
-defineProps<{ data?: unknown }>()
 const studio = useStudio()
 const canvas = useTemplateRef<HTMLElement>('canvas')
-onMounted(() => (studio.canvas = canvas.value ?? undefined))
+const frames = useTemplateRef<HTMLElement>('frames')
+
+let pinched = false
+const { grid, space, panning } = useCanvasView(canvas, frames, {
+  scale: () => studio.scale,
+  zoom: (value) => {
+    pinched = true
+    studio.zoom = value
+  },
+  fit: (value) => (studio.fitScale = value),
+})
+
+const MARGIN = 32
+async function centre() {
+  await nextTick()
+  const view = canvas.value
+  const drawn = frames.value?.getBoundingClientRect()
+  if (!view || !drawn) return
+  const box = view.getBoundingClientRect()
+  const left = drawn.width + MARGIN * 2 > box.width ? drawn.left - box.left - MARGIN : drawn.left + drawn.width / 2 - (box.left + box.width / 2)
+  view.scrollBy({ left, top: drawn.top - box.top - Math.min(box.height / 6, MARGIN * 3) })
+}
+watch([() => studio.selectedId, () => studio.frameMode, () => studio.scale], () => {
+  if (!pinched) void centre()
+  pinched = false
+})
+// A phone's screen is narrower than a frame and its paper: it opens zoomed out, one frame across it.
+const PHONE = 768
+function fitAcross(view: HTMLElement) {
+  const across = (view.clientWidth - MARGIN * 2) / (studio.width + MARGIN)
+  if (view.clientWidth < PHONE && across < 1) studio.zoom = Math.max(0.25, Math.floor(across * 20) / 20)
+}
+onMounted(() => {
+  studio.canvas = canvas.value ?? undefined
+  if (canvas.value) fitAcross(canvas.value)
+  void centre()
+})
 onBeforeUnmount(() => (studio.canvas = undefined))
 
 // In the capture phase, before any block hears it: while selecting, a click picks its node and never runs its action.
@@ -25,6 +61,10 @@ function pick(event: MouseEvent) {
 
 const hover = (event: MouseEvent) => (studio.hovered = pickedNode(event.target)?.nodeId)
 
+function addSample() {
+  if (studio.selected) studio.setSamples([...studio.samples, sampleFromMatch(studio.selected)])
+}
+
 // The widget draws the node, not this component, so the frame finds it by its id, as often as it's drawn.
 const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.querySelectorAll(`[data-node-id=${JSON.stringify(studio.node)}]`)] : [])
 </script>
@@ -32,27 +72,115 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
 <template>
   <div
     ref="canvas"
-    class="studio-canvas"
+    class="studio-canvas editor-stage"
     :data-pointer="studio.pointer"
+    :data-space="space || undefined"
+    :data-panning="panning || undefined"
+    :style="{ '--editor-stage-grid': `${grid}px` }"
     @click.capture="pick"
     @mouseover="hover"
     @mouseleave="studio.hovered = undefined"
   >
-    <slot>
-      <div v-if="studio.selected" class="studio-canvas-widget"><Widget :kit="studio.kit" :definition="studio.selected" :data="data" /></div>
-      <BaseEmpty v-else class="studio-canvas-empty" description="No widget open." variant="none" size="sm" />
-    </slot>
-    <SelectionFrame :id="studio.node" :elements="pickedElements" :label="studio.selectedNode?.type" :detail="studio.node" :hidden="!studio.node" />
+    <div class="studio-canvas-content" :style="{ zoom: studio.scale }">
+      <slot>
+        <BaseEmpty
+          v-if="!studio.selected"
+          class="studio-canvas-empty"
+          icon="i-lucide-square-dashed"
+          title="No widget open"
+          variant="none"
+          size="sm"
+        />
+        <BaseEmpty
+          v-else-if="!studio.previews.length"
+          class="studio-canvas-empty"
+          icon="i-lucide-square-dashed"
+          title="No sample matches this widget"
+          description="Its match takes none of the samples: add one it does, to draw it with."
+          :actions="[{ label: 'Add a sample it matches', icon: 'i-lucide-plus', color: 'neutral', variant: 'soft', onClick: addSample }]"
+          variant="none"
+          size="sm"
+        />
+        <div v-else ref="frames" class="studio-canvas-frames">
+          <CanvasFrame
+            v-for="frame in studio.frames"
+            :key="frame.key"
+            class="studio-canvas-frame"
+            :label="frame.label"
+            :icon="frame.icon"
+            :width="frame.width"
+            :scheme="frame.scheme"
+            :focused="frame.focused"
+            :data-frame-focused="frame.focused || undefined"
+            :data-frame-variant="frame.variant ?? studio.drawnWith[frame.key] ?? 'base'"
+            @focus="frame.focus"
+          >
+            <Widget
+              :kit="studio.kit"
+              :definition="studio.selected"
+              :definitions="studio.widgets"
+              :data="frame.data"
+              :variant="frame.variant"
+              :scheme="frame.scheme"
+              @variant="(id) => (studio.drawnWith[frame.key] = id)"
+            />
+            <template #meta>
+              {{ frame.width }}
+              <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
+            </template>
+          </CanvasFrame>
+        </div>
+      </slot>
+    </div>
+    <SelectionFrame
+      :id="studio.node"
+      :elements="pickedElements"
+      :label="studio.selectedNode?.type"
+      :detail="studio.node"
+      :scale="studio.scale"
+      :hidden="!studio.node"
+    />
   </div>
 </template>
 
 <style scoped>
+.studio-canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  container-type: size;
+}
+
 .studio-canvas[data-pointer='select'] :deep([data-node-id]) {
   cursor: pointer;
 }
 
-.studio-canvas-widget {
-  max-width: 26rem;
-  margin-inline: auto;
+.studio-canvas[data-space] {
+  cursor: grab;
+}
+
+.studio-canvas[data-panning] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.studio-canvas-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  min-width: 100%;
+  margin: auto;
+}
+
+/* Room all round to scroll into: zoomed about any point, it stays where it was. */
+.studio-canvas-frames {
+  display: flex;
+  gap: 2.5rem;
+  align-items: flex-start;
+  margin: 50cqh 50cqw;
 }
 </style>

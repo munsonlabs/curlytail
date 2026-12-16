@@ -1,7 +1,8 @@
-import type { Definition, Kit, Problem, TreeNode } from '@curlytail/core'
-import type { Notify } from '@curlytail/pegboard'
+import type { Definition, Kit, Problem, Scheme, SchemePreference, TreeNode } from '@curlytail/core'
+import type { BaseMenuItem, Notify, Zoom } from '@curlytail/pegboard'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
+import type { FrameMode } from '../canvas/options'
 
 export interface StudioProps {
   kit: Kit
@@ -29,6 +30,20 @@ export type VariantChoice = 'auto' | 'base' | (string & {})
 
 export type Docks = ReturnType<typeof useDocks>
 
+export interface Frame {
+  key: string
+  label: string
+  icon: string
+  width: number
+  scheme: Scheme
+  data: unknown
+  variant: string | undefined
+  focused: boolean
+  focus(): void
+}
+
+export type { FrameMode }
+
 export interface Studio {
   readonly props: StudioProps
   readonly kit: Kit
@@ -42,6 +57,18 @@ export interface Studio {
   canvas: HTMLElement | undefined
   variant: VariantChoice
   readonly pinned: string | undefined
+  readonly samples: readonly unknown[]
+  readonly previews: readonly unknown[]
+  readonly sample: unknown
+  width: number
+  scheme: SchemePreference
+  frameMode: FrameMode
+  readonly frames: Frame[]
+  drawnWith: Record<string, string>
+  zoom: Zoom
+  readonly scale: number
+  fitScale: number
+  readonly zoomMenu: BaseMenuItem[][]
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   changed: string[]

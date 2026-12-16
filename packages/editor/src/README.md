@@ -13,6 +13,6 @@ own README.
 | --------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `types/`  | A studio, its options and an edit: the shapes every part shares                                                         |
 | `state/`  | `createStudio`: the open widget and node, `apply` and `edit`, undo and redo, the issues, the panels, the widgets' order |
-| `canvas/` | The open widget drawn with a sample, a click on it picking a node                                                       |
+| `canvas/` | The open widget drawn on every sample it takes, a frame each, zoomed, a click on it picking a node                      |
 | `props/`  | The picked block's props, a field for each its spec has                                                                 |
 | `json/`   | The open widget as JSON to type into, and what's wrong with it, under it and in the toolbar                             |

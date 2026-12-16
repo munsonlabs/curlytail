@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { page } from 'vite-plus/test/browser'
+import type { Definition } from '@curlytail/core'
+import { card, kit, quote, samples } from '../fixtures'
+import { mountStudio } from './mountStudio'
+
+const frames = () => [...document.querySelectorAll<HTMLElement>('.studio-canvas-frame')]
+const drawnWidth = (frame: HTMLElement) => Math.round(frame.querySelector('[data-widget]')!.getBoundingClientRect().width)
+const adaptive: Definition = { ...card, variants: [{ id: 'tight', when: { size: ['narrow'] }, overrides: { summary: { hidden: true } } }] }
+
+describe('the canvas, in a browser', () => {
+  it('draws the widget on every sample it takes, each at the width picked', async () => {
+    mountStudio({ kit, widgets: [quote, card], samples })
+    await expect.poll(() => frames().length).toBe(2)
+    expect(frames().map(drawnWidth)).toEqual([360, 360])
+    await page.getByRole('button', { name: 'Width: Narrow' }).click()
+    await expect.poll(() => frames().map(drawnWidth)).toEqual([280, 280])
+  })
+
+  it('says which variant each frame draws by its rules, at the width it’s drawn', async () => {
+    mountStudio({ kit, widgets: [adaptive], samples })
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('base')
+    await page.getByRole('button', { name: 'Width: Narrow' }).click()
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
+    expect(frames()[0]!.querySelector('[data-node-id="summary"]')).toBeNull()
+  })
+
+  it('zooms about the point under the pointer, which stays where it was', async () => {
+    mountStudio({ kit, widgets: [quote], samples })
+    await expect.poll(() => frames().length).toBe(2)
+    const paper = frames()[1]!.querySelector('.canvas-frame-paper')!
+    const canvas = document.querySelector('.studio-canvas')!
+    const before = paper.getBoundingClientRect()
+    const at = { clientX: before.x, clientY: before.y }
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, ctrlKey: true, cancelable: true, bubbles: true, ...at }))
+    await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('182%')
+    await expect
+      .poll(() => {
+        const after = paper.getBoundingClientRect()
+        return Math.max(Math.abs(after.x - before.x), Math.abs(after.y - before.y))
+      })
+      .toBeLessThan(2)
+  })
+})

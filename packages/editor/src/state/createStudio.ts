@@ -5,10 +5,12 @@ import { clone, findNode } from '@curlytail/core/editing'
 import { useNotify } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import { useEditableDocument } from '@munsonlabs/jsonpad'
+import { usePreview } from '../canvas/usePreview'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import { widgetProblem } from '../json/widgetProblem'
 import type { Edit, Pointer, Studio, StudioProps, StudioSetup, VariantChoice } from '../types'
 import { useIssues } from './useIssues'
+import { useModel } from './useModel'
 import { useWidgetList } from './useWidgetList'
 
 const STUDIO: InjectionKey<Studio> = Symbol('curlytail-studio')
@@ -27,9 +29,14 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
   const pointer = ref<Pointer>('select')
   const canvas = shallowRef<HTMLElement>()
   const variant = ref<VariantChoice>('auto')
-  const pinned = computed(() =>
-    variant.value === 'auto' || variant.value === 'base' ? undefined : selected.value?.variants?.find((each) => each.id === variant.value)?.id,
+  const pinnedVariant = () =>
+    variant.value === 'auto' || variant.value === 'base' ? undefined : selected.value?.variants?.find((each) => each.id === variant.value)
+  const pinned = computed(() => pinnedVariant()?.id)
+  const [samples, setSamples] = useModel(
+    () => props.samples ?? [],
+    (list) => emit('update:samples', list),
   )
+  const preview = usePreview({ selected, samples, variant, pinnedVariant })
   const changed = ref<string[]>([])
   const jsonBox = shallowRef<JsonEditorExposed>()
 
@@ -111,6 +118,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     canvas,
     variant,
     pinned,
+    samples,
+    ...preview,
     issues,
     shadowed,
     changed,
@@ -129,7 +138,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     undo: editable.undo,
     redo: editable.redo,
     setWidgets,
-    setSamples: (samples: readonly unknown[]) => emit('update:samples', samples),
+    setSamples,
     ...useWidgetList({ widgets, selectedId, setWidgets, select }),
     shown: docks.shown,
     showPanel: docks.showPanel,

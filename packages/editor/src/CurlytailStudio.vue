@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, markRaw, useTemplateRef, watch } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
-import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorPill, StageFrame } from '@curlytail/pegboard'
+import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorChoice, EditorPill, StageFrame } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
 import StudioCanvas from './canvas/StudioCanvas.vue'
-import { sampleFor } from './canvas/sampleFor'
+import { FRAME_MODES, SCHEMES, WIDTHS } from './canvas/options'
 import IssuesButton from './json/IssuesButton.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
@@ -46,7 +46,21 @@ watch(
   (id) => id !== undefined && id !== studio.selectedId && studio.select(id),
 )
 
-const sample = computed(() => sampleFor(studio.selected, props.samples))
+const choice = <Value extends string | number>(read: () => Value, write: (value: Value) => void) =>
+  computed({ get: read, set: (value: string | number) => write(value as Value) })
+const width = choice(
+  () => studio.width,
+  (value) => (studio.width = value),
+)
+const scheme = choice(
+  () => studio.scheme,
+  (value) => (studio.scheme = value),
+)
+const frameMode = choice(
+  () => studio.frameMode,
+  (value) => (studio.frameMode = value),
+)
+const widthItems = WIDTHS.map((each) => ({ ...each, tip: `${each.label}, ${each.value}px` }))
 const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
 
 function removeOpen() {
@@ -142,7 +156,18 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
     </EditorPill>
     <div ref="work" class="studio-work">
       <StageFrame as="main" class="studio-stage" :style="stageInset">
-        <StudioCanvas :data="sample" />
+        <template #tools>
+          <EditorChoice v-model="frameMode" :items="FRAME_MODES" label="Frames" as="menu" />
+          <BaseSeparator orientation="vertical" />
+          <EditorChoice v-model="width" :items="widthItems" label="Width" />
+          <BaseSeparator orientation="vertical" />
+          <EditorChoice v-model="scheme" :items="SCHEMES" label="Light or dark" />
+          <BaseSeparator orientation="vertical" />
+          <BaseDropdownMenu :items="studio.zoomMenu" :content="{ align: 'end' }">
+            <BaseButton class="studio-zoom" :label="`${Math.round(studio.scale * 100)}%`" color="neutral" variant="ghost" aria-label="Zoom" />
+          </BaseDropdownMenu>
+        </template>
+        <StudioCanvas />
       </StageFrame>
       <DockSide v-for="side in SIDES" :key="side" :docks="docks" :side="side" class="studio-dock" :class="`studio-dock-${side}`">
         <template #group="{ group }">

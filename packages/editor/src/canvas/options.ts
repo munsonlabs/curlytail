@@ -1,0 +1,22 @@
+import type { SchemePreference } from '@curlytail/core'
+
+export const WIDTHS = [
+  { label: 'Narrow', value: 280, icon: 'i-lucide-smartphone' },
+  { label: 'Medium', value: 360, icon: 'i-lucide-tablet' },
+  { label: 'Wide', value: 520, icon: 'i-lucide-monitor' },
+]
+
+export const SCHEMES: { label: string; value: SchemePreference; icon: string }[] = [
+  { label: 'Page', value: 'auto', icon: 'i-lucide-sun-moon' },
+  { label: 'Light', value: 'light', icon: 'i-lucide-sun' },
+  { label: 'Dark', value: 'dark', icon: 'i-lucide-moon' },
+]
+
+export type FrameMode = 'samples' | 'edges' | 'widths' | 'schemes'
+
+export const FRAME_MODES: { label: string; value: FrameMode; icon: string }[] = [
+  { label: 'Samples', value: 'samples', icon: 'i-lucide-database' },
+  { label: 'Edge cases', value: 'edges', icon: 'i-lucide-triangle-alert' },
+  { label: 'Widths', value: 'widths', icon: 'i-lucide-columns-3' },
+  { label: 'Light and dark', value: 'schemes', icon: 'i-lucide-sun-moon' },
+]
