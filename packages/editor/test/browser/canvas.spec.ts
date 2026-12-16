@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
+import { createKit, defineTheme } from '@curlytail/core'
 import { card, kit, quote, samples } from '../fixtures'
 import { mountStudio } from './mountStudio'
 
@@ -122,5 +123,23 @@ describe('the canvas, in a browser', () => {
     await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('182%')
     await expect.poll(() => frames()[0]!.querySelector('.canvas-frame-paper')!.getBoundingClientRect().width).toBeGreaterThan(paperWidth * 1.5)
     expect(onScreen()).toEqual(before)
+  })
+
+  it('draws with the kit’s theme picked in the Frames popover, offered when it has more than one', async () => {
+    const themed = createKit({
+      sources: Object.values(kit.sources),
+      themes: [
+        defineTheme({ id: 'harbour', label: 'Harbour', values: { accent: 'rgb(15, 118, 110)' } }),
+        defineTheme({ id: 'paper', label: 'Paper', values: { accent: 'rgb(200, 30, 30)' } }),
+      ],
+    })
+    mountStudio({ kit: themed, widgets: [card], samples })
+    const accent = () => getComputedStyle(frames()[0]!.querySelector<HTMLElement>('[data-widget]')!).getPropertyValue('--w-accent').trim()
+    await expect.poll(accent).toBe('rgb(15, 118, 110)')
+    await page.getByRole('button', { name: 'Frames', exact: true }).click()
+    await expect.element(page.getByText('Kit theme')).toBeVisible()
+    await page.getByRole('combobox', { name: 'Kit theme' }).click()
+    await page.getByRole('option', { name: 'Paper' }).click()
+    await expect.poll(accent).toBe('rgb(200, 30, 30)')
   })
 })

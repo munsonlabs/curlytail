@@ -7,7 +7,7 @@ it's changed or never picked, and ⋯ to move it earlier or later, what the plug
 (undo and redo from pegboard's `undoControls`, the plugins' `toolbarStart`, the issues, the page's theme, ⋯ with every
 command, the shortcuts and the tour, and the plugins' `toolbar`); the plugins' `top` sit beside the middle one. Along the bottom, between the
 docks (the plugins' `bottomBar` first): `TryHint.vue`, pegboard's `CanvasHint` while Try is on, and `PreviewBar.vue` (Select or Try, the actions log,
-`FramesPopover.vue` for what the frames show, `SamplePopover.vue` for the sample drawn, of those the widget takes,
+`FramesPopover.vue` for what the frames show (and the kit's theme they draw with, when it has more than one), `SamplePopover.vue` for the sample drawn, of those the widget takes,
 who's reading, a button for each panel, and the zoom).
 
 The studio's `compact` is how far the top folds to fit the window, pegboard's `useFitLevel` raising it a step at a

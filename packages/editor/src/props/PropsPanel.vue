@@ -7,6 +7,12 @@ import { setProp } from './propsEdit'
 import { useStudio } from '../state/createStudio'
 
 const studio = useStudio()
+const PICKERS: Record<string, 'icon' | 'image'> = {
+  'Icon.name': 'icon',
+  'IconButton.name': 'icon',
+  'IconButton.activeName': 'icon',
+  'Image.src': 'image',
+}
 const node = computed(() => studio.selectedNode)
 const spec = computed(() => (node.value ? studio.kit.blocks[node.value.type] : undefined))
 
@@ -34,6 +40,7 @@ function set(nodeId: string, name: string, value: unknown) {
         :prop="prop"
         :value="node.props?.[name]"
         :bound="node.bind?.[name]"
+        :picker="PICKERS[`${node.type}.${name}`]"
         @change="set(node.id, name, $event)"
       />
     </div>
