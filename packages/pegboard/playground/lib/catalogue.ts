@@ -243,6 +243,13 @@ export const CATALOGUE = [
         { controls: { of: 'SectionPill', values: { label: 'Libraries', count: 4 } } },
       ),
       entry(
+        'page-tabs',
+        'Page tabs',
+        'PageTabs',
+        'The pages of a part of an app as tabs in a floating pill, the open one marked by a highlight that slides to it; short of room, their icons, then one menu showing the page you’re on.',
+        'shell/PageTabsDemo',
+      ),
+      entry(
         'confirm-button',
         'Confirm button',
         'ConfirmButton, useConfirmTwice',

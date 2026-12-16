@@ -36,7 +36,7 @@ describe('The playground', () => {
     const base = parts().getByRole('button', { name: /^Base/ })
     await base.click()
     await expect.element(base).toHaveAttribute('aria-expanded', 'false')
-    await expect.element(parts().getByRole('link', { name: 'Tabs' })).not.toBeInTheDocument()
+    await expect.element(parts().getByRole('link', { name: 'Tabs', exact: true })).not.toBeInTheDocument()
 
     await userEvent.keyboard('{Control>}k{/Control}')
     await userEvent.keyboard('Split panes')
@@ -46,7 +46,7 @@ describe('The playground', () => {
 
   it('gives the frame a theme of its own', async () => {
     render(App)
-    await parts().getByRole('link', { name: 'Tabs' }).click()
+    await parts().getByRole('link', { name: 'Tabs', exact: true }).click()
     await page.getByRole('button', { name: 'The demo’s theme: Dark' }).click()
     await expect.poll(() => document.querySelector('.demo-stage-canvas')?.classList.contains('dark')).toBe(true)
   })
