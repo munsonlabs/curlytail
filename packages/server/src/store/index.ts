@@ -1,6 +1,8 @@
 import type { Storage } from '../types/index'
 import { changeQueue } from './changeQueue'
 import { draftingStore } from './drafting'
+import { fontStore } from './fonts'
+import { imageStore } from './images'
 import { jsonFiles } from './json'
 import { libraryStore } from './libraries'
 import { previewStore } from './preview'
@@ -12,6 +14,8 @@ export function createStore(storage: Storage) {
   const preview = previewStore(files)
   const drafting = draftingStore(files, library)
   const trash = trashStore(files)
+  const images = imageStore(files)
+  const fonts = fontStore(files)
   const oneAtATime = changeQueue()
 
   return {
@@ -24,6 +28,11 @@ export function createStore(storage: Storage) {
     icons: library.icons,
     samples: library.samples,
     previewFile: preview.previewFile,
+    images: images.images,
+    imageFile: images.imageFile,
+    fonts: fonts.fonts,
+    fontFile: fonts.fontFile,
+    fontsStylesheet: fonts.fontsStylesheet,
     revisions: drafting.revisions,
     history: drafting.history,
     historyEntry: drafting.historyEntry,
@@ -39,6 +48,11 @@ export function createStore(storage: Storage) {
     saveIcons: oneAtATime(library.saveIcons),
     saveSamples: oneAtATime(library.saveSamples),
     savePreview: oneAtATime(preview.savePreview),
+    addImage: oneAtATime(images.addImage),
+    removeImage: oneAtATime(images.removeImage),
+    saveFonts: oneAtATime(fonts.saveFonts),
+    addFont: oneAtATime(fonts.addFont),
+    removeFont: oneAtATime(fonts.removeFont),
   }
 }
 

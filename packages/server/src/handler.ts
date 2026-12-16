@@ -2,21 +2,34 @@ import { answerError, locked, notHere } from './answers'
 import { answerPreflight, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
 import { createRouter } from './router'
+import { fontRoutes } from './routes/fonts'
 import { healthRoutes } from './routes/health'
+import { imageRoutes } from './routes/images'
 import { publishedRoutes } from './routes/published'
-import type { Auth, Handler, Host, HostWithPage } from './types/index'
+import { uploadedRoutes } from './routes/uploaded'
+import { type Store, createStore } from './store/index'
+import type { Auth, Handler, Host, HostWithPage, Storage } from './types/index'
 
 export function createHandler({ auth, origins = [] }: { auth: Auth; origins?: string[] }): Handler {
   const router = createRouter()
+  // One store for each Storage, so a host whose Storage lasts (Node's) has every request's changes take turns in one queue.
+  const stores = new WeakMap<Storage, Store>()
+  function storeOf(storage: Storage): Store {
+    if (!stores.has(storage)) stores.set(storage, createStore(storage))
+    return stores.get(storage)!
+  }
+  uploadedRoutes(router)
   publishedRoutes(router)
   healthRoutes(router)
+  imageRoutes(router)
+  fontRoutes(router)
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)
     if (!isPublishedPath(path) && !(await auth(request, host.env ?? {}))) return locked()
     const route = router.find(request.method, path)
     if (!route) return notHere(request, path)
-    return route.answer(request, { ...host, rest: route.rest })
+    return route.answer(request, { ...host, rest: route.rest, params: route.params, store: storeOf(host.storage) })
   }
 
   async function fetch(request: Request, host: Host): Promise<Response | undefined> {

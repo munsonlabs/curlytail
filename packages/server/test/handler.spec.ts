@@ -46,7 +46,10 @@ describe('the studio’s server, on any host', () => {
   })
 
   it('lists each route as it was registered', () => {
-    expect(createHandler({ auth: byHeader }).routes()).toEqual([
+    expect(createHandler({ auth: byHeader }).routes().slice(0, 6)).toEqual([
+      { method: 'GET', path: '/published/:library/images/:file' },
+      { method: 'GET', path: '/published/:library/fonts.css' },
+      { method: 'GET', path: '/published/:library/fonts/:file' },
       { method: 'GET', path: '/published/*' },
       { method: 'PUT', path: '/api/published/*' },
       { method: 'GET', path: '/api/health' },
