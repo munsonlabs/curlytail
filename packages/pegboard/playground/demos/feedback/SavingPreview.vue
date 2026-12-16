@@ -4,7 +4,7 @@ import { BaseInput, SaveProblem } from '@curlytail/pegboard'
 
 <template>
   <div class="saving-preview">
-    <SaveProblem error="The network went away." what="this page" />
+    <SaveProblem error="The network went away." what="this page" :retry="() => {}" />
     <BaseInput model-value="Rail strike called off" aria-label="Title" class="saving-preview-field" />
   </div>
 </template>
@@ -18,7 +18,6 @@ import { BaseInput, SaveProblem } from '@curlytail/pegboard'
 /* Where the page's top would be, not the window's. */
 .saving-preview :deep(.save-problem) {
   position: static;
-  translate: none;
 }
 .saving-preview-field {
   width: 100%;

@@ -62,6 +62,48 @@ describe('useSynced', () => {
     expect(save).toHaveBeenCalledTimes(1)
   })
 
+  it('saves one change at a time, so a slow save never makes the next one look like someone else’s', async () => {
+    let revision = 0
+    const save = vi.fn(async () => {
+      const carried = revision
+      await new Promise((answer) => setTimeout(answer, 1000))
+      if (carried !== revision) throw Object.assign(new Error('Changed elsewhere'), { status: 409 })
+      revision++
+    })
+    const state = synced<string[]>({ load: async () => [], save })
+    await settle()
+    state.value.value = ['first']
+    await vi.advanceTimersByTimeAsync(200)
+    state.value.value = ['first', 'second']
+    await settle()
+    expect(save.mock.calls).toEqual([[['first']], [['first', 'second']]])
+    expect([state.conflict.value, state.saveError.value]).toEqual([false, ''])
+  })
+
+  it('says what an asked-for save failed with, as it does a waiting change’s, and answers that it didn’t save', async () => {
+    const save = vi.fn().mockRejectedValue(Object.assign(new Error('Changed elsewhere'), { status: 409 }))
+    const state = synced<string[]>({ load: async () => [], save })
+    await settle()
+    state.value.value = ['mine']
+    expect(await state.save()).toBe(false)
+    expect([state.saveError.value, state.conflict.value]).toEqual(['Changed elsewhere', true])
+  })
+
+  it('tries a failed save again when asked, rather than waiting for the next change', async () => {
+    const save = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('The network went away'), { status: 503 }))
+      .mockResolvedValue(undefined)
+    const state = synced<string[]>({ load: async () => [], save })
+    await settle()
+    state.value.value = ['mine']
+    await settle()
+    expect(state.saveError.value).toBe('The network went away')
+    await state.retry()
+    expect(save).toHaveBeenLastCalledWith(['mine'])
+    expect(state.saveError.value).toBe('')
+  })
+
   it('says when it couldn’t load, and when there was nothing to load', async () => {
     const state = synced<string[]>({ load: async () => Promise.reject(Object.assign(new Error('Not found'), { status: 404 })), save: vi.fn() })
     await settle()
