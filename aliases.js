@@ -13,8 +13,8 @@ export function sourceIn(tree, path) {
 /**
  * Curlytail's package names, pointing into a tree laid out as the real repo is (`workspace`, or a milestone's solution,
  * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing` and
- * `@curlytail/core/shared` its other entries, `@curlytail/editor` its editor, `@curlytail/pegboard` and its
- * `style.css`, the UI kit it may be drawn with, `@munsonlabs/jsonpad`, the JSON editor it may use, `@curlytail/server`
+ * `@curlytail/core/shared` its other entries, `@curlytail/editor` its editor, `@curlytail/pegboard`, its
+ * `style.css` and its `docks`, the UI kit it may be drawn with, `@munsonlabs/jsonpad`, the JSON editor it may use, `@curlytail/server`
  * the studio's server (from milestone 13), `@curlytail/builds` and its entries, the app's install once it's a module, and the stories example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
@@ -27,6 +27,7 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/core$/, replacement: sourceIn(tree, 'packages/core/src/index') },
     { find: /^@curlytail\/editor$/, replacement: sourceIn(tree, 'packages/editor/src/index') },
     { find: /^@curlytail\/pegboard\/style\.css$/, replacement: at('packages/pegboard/src/styles/index.css') },
+    { find: /^@curlytail\/pegboard\/docks$/, replacement: sourceIn(tree, 'packages/pegboard/src/features/docks/index') },
     { find: /^@curlytail\/pegboard$/, replacement: sourceIn(tree, 'packages/pegboard/src/index') },
     { find: /^@munsonlabs\/jsonpad$/, replacement: sourceIn(tree, 'packages/third-party/jsonpad/src/index') },
     { find: /^@curlytail\/server$/, replacement: sourceIn(tree, 'packages/server/src/index') },
