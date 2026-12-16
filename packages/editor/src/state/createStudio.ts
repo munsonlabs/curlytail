@@ -12,6 +12,7 @@ import { widgetProblem } from '../json/widgetProblem'
 import type { Edit, Pointer, Studio, StudioProps, StudioSetup, VariantChoice } from '../types'
 import { usePlugins } from '../plugins/usePlugins'
 import { useIssues } from './useIssues'
+import { useLook } from './useLook'
 import { useModel } from './useModel'
 import { useWidgetList } from './useWidgetList'
 
@@ -39,8 +40,14 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     (list) => emit('update:samples', list),
   )
   const preview = usePreview({ selected, samples, variant, pinnedVariant })
+  const look = useLook({
+    kit: () => props.kit,
+    vars: () => props.vars,
+    icons: () => props.icons,
+    tell: { vars: (vars) => emit('update:vars', vars), icons: (icons) => emit('update:icons', icons) },
+  })
   const reader = useReader(
-    () => props.kit,
+    () => look.lookKit.value,
     () => props.context,
   )
   const changed = ref<string[]>([])
@@ -86,10 +93,11 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     },
   )
 
-  function apply(edit: Edit) {
+  // A drag's moves after its first are `{ record: false }`, so the drag is one undo step.
+  function apply(edit: Edit, options?: { record?: boolean }) {
     const current = selected.value
     if (!current) throw new Error('[curlytail] There’s no widget open to edit: select one first.')
-    editable.apply(typeof edit === 'function' ? edited(current, edit) : edit)
+    editable.apply(typeof edit === 'function' ? edited(current, edit) : edit, options)
   }
 
   const plugins = usePlugins(
@@ -115,11 +123,16 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     ;(await jsonOpened()).reveal(id)
   }
 
-  const { issues, shadowed } = useIssues(() => props.kit, widgets, selected)
+  const { issues, shadowed } = useIssues(() => look.lookKit.value, widgets, selected)
 
   const studio: Studio = reactive({
     props: computed(() => props),
-    kit: computed(() => props.kit),
+    kit: look.lookKit,
+    vars: look.vars,
+    setVars: look.setVars,
+    icons: look.icons,
+    setIcons: look.setIcons,
+    themeScope: look.themeScope,
     widgets,
     selectedId,
     selected,

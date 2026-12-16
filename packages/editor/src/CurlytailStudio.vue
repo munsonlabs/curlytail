@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, markRaw, toRef, useTemplateRef, watch } from 'vue'
-import type { Definition, Kit } from '@curlytail/core'
+import type { Definition, IconSet, Kit, TokenValues } from '@curlytail/core'
 import { CommandPalette, ShortcutsSheet, useFitLevel, useShortcuts } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
@@ -9,6 +9,7 @@ import { paletteGroups } from './commands/paletteGroups'
 import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
 import PluginSlot from './plugins/PluginSlot.vue'
 import StudioCanvas from './canvas/StudioCanvas.vue'
+import IconsTab from './icons/IconsTab.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
 import IdentityBar from './shell/IdentityBar.vue'
@@ -17,6 +18,7 @@ import ToolBar from './shell/ToolBar.vue'
 import TryHint from './shell/TryHint.vue'
 import ViewportBar from './shell/ViewportBar.vue'
 import { createStudio, provideStudio } from './state/createStudio'
+import ThemeTab from './theme/ThemeTab.vue'
 import { useStudioTour } from './tour/useStudioTour'
 import type { StudioPlugin } from './types'
 import './editorIcons'
@@ -32,6 +34,8 @@ const props = withDefaults(
     context?: Record<string, unknown>
     plugins?: readonly StudioPlugin[]
     tour?: boolean
+    vars?: TokenValues
+    icons?: IconSet
   }>(),
   {
     samples: () => [],
@@ -39,12 +43,16 @@ const props = withDefaults(
     context: undefined,
     plugins: () => [],
     tour: true,
+    vars: undefined,
+    icons: undefined,
   },
 )
 const emit = defineEmits<{
   'update:widgets': [widgets: readonly Definition[]]
   'update:selectedId': [id: string | undefined]
   'update:samples': [samples: readonly unknown[]]
+  'update:vars': [vars: TokenValues]
+  'update:icons': [icons: IconSet]
 }>()
 
 const PANELS: DockPanel[] = [
@@ -59,6 +67,8 @@ const PANELS: DockPanel[] = [
     float: false,
     component: markRaw(PropsPanel),
   },
+  { id: 'theme', label: 'Theme', icon: 'i-lucide-palette', side: 'end', group: 'look', key: 't', component: markRaw(ThemeTab) },
+  { id: 'icons', label: 'Icons', icon: 'i-lucide-shapes', side: 'end', group: 'look', key: 'g', component: markRaw(IconsTab) },
   { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, component: markRaw(JsonPanel) },
 ]
 
