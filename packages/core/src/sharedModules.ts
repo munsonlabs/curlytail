@@ -1,4 +1,4 @@
-export const SHARED_MODULES = ['vue', '@curlytail/core', '@curlytail/core/editing', '@curlytail/core/icon'] as const
+export const SHARED_MODULES = ['vue', '@curlytail/core', '@curlytail/core/editing', '@curlytail/core/layout', '@curlytail/core/icon'] as const
 
 export type SharedModule = (typeof SHARED_MODULES)[number]
 
