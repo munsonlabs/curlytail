@@ -12,7 +12,7 @@ afterEach(() => delete page[SHARED_KEY])
 
 describe('sharing the page’s modules', () => {
   it('names Vue and each of Curlytail’s entries', () => {
-    expect(SHARED_MODULES).toEqual(['vue', '@curlytail/core', '@curlytail/core/editing', '@curlytail/core/icon'])
+    expect(SHARED_MODULES).toEqual(['vue', '@curlytail/core', '@curlytail/core/editing', '@curlytail/core/layout', '@curlytail/core/icon'])
   })
 
   it('names every entry of core but the one that shares them, so a new entry is shared once it’s listed', () => {

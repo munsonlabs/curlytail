@@ -25,6 +25,11 @@
       "import": "./dist/editing.mjs",
       "types": "./dist/editing.d.mts"
     },
+    "./layout": {
+      "curlytail-source": "./src/layout.ts",
+      "import": "./dist/layout.mjs",
+      "types": "./dist/layout.d.mts"
+    },
     "./icon": {
       "curlytail-source": "./src/blocks/icon/index.ts",
       "import": "./dist/icon.mjs",

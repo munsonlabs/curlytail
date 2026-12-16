@@ -1,6 +1,6 @@
 # core/src
 
-Each file at the top is an entry (`index.ts` for an app, `editing.ts` for an editor, `shared.ts` for a host sharing Vue
+Each file at the top is an entry (`index.ts` for an app, `editing.ts` for an editor, `layout.ts` for an app placing items in layouts, `shared.ts` for a host sharing Vue
 and Curlytail with a build made without them, its list and key in `sharedModules.ts`, which imports nothing, for that build's
 own tools to read); each folder is one part of drawing
 a widget, with its own README.
@@ -15,4 +15,5 @@ a widget, with its own README.
 | `components/`  | Components: JSON pieces widgets reuse as blocks, given props, and the kit that draws them (`withComponents`)                           |
 | `blocks/`      | The blocks widgets are built from                                                                                                      |
 | `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                                   |
+| `layouts/`     | Layouts: a page of items on a grid of sections and slots, at each screen, and which items go where                                     |
 | `library/`     | Publishing and loading: a library of widgets, an index and a hashed file per widget, and the loader that fetches only what's needed    |

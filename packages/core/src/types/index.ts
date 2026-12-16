@@ -451,3 +451,73 @@ export interface BuildIssue extends Problem {
   build: string
   part: string
 }
+
+export type Breakpoint = 'sm' | 'md' | 'lg'
+
+export type ByBreakpoint = Partial<Record<Breakpoint, number>>
+
+export interface Screen {
+  id: 'phone' | 'tablet' | 'desktop'
+  breakpoint: Breakpoint
+  label: string
+  min: number
+  preview: number
+}
+
+export interface FillWidget {
+  widget: string
+  variant?: string
+  only?: boolean
+}
+
+export interface SlotFill {
+  take?: number
+  where?: Test[]
+  widgets?: FillWidget[]
+}
+
+export interface LayoutSlot {
+  id: string
+  span?: ByBreakpoint
+  rows?: ByBreakpoint
+  fill?: SlotFill
+  pin?: string
+  widget?: string
+  variant?: string
+  hidden?: boolean
+}
+
+export interface LayoutSection {
+  id?: string
+  repeat?: boolean | number
+  style?: StyleValues
+  slots: LayoutSlot[]
+}
+
+export interface LayoutDefinition {
+  version: number
+  id: string
+  kind?: 'layout'
+  name?: string
+  columns?: number
+  match?: Test[]
+  sections: LayoutSection[]
+  widths?: Record<string, 'full'>
+}
+
+export interface Placement<Item = unknown> {
+  slot: LayoutSlot
+  items: Item[]
+  section: number
+  pass?: number
+  part?: number
+  full?: boolean
+}
+
+export type ItemReader = (item: unknown) => (path: string) => unknown
+
+export interface PlaceOptions {
+  showEmpty?: boolean
+  definitions?: readonly Definition[]
+  readItem?: ItemReader
+}
