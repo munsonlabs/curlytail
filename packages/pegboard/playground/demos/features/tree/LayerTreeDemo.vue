@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { BaseButton, EditorPanelHead, EditorSurface } from '@curlytail/pegboard'
-import { LayerTree, moveNode, type PlainNode, type TreeId } from '@curlytail/pegboard/tree'
+import { vDrag, type DragItem, type DropPosition } from '@curlytail/pegboard/drag'
+import { LayerTree, landingPosition, moveNode, type PlainNode, type TreeDrop, type TreeId } from '@curlytail/pegboard/tree'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../../app/specimens'
 
 const nodes = ref<PlainNode[]>([
@@ -34,6 +35,30 @@ const canNest = (node: PlainNode) => node.icon === 'i-lucide-frame' || node.icon
 
 const renamed = (list: PlainNode[], id: TreeId, label: string): PlainNode[] =>
   list.map((node) => (node.id === id ? { ...node, label } : { ...node, children: node.children && renamed(node.children, id, label) }))
+
+const TILES = ['Note', 'Photo']
+const shared = ref<PlainNode[]>([
+  { id: 'board', label: 'Board', icon: 'i-lucide-frame', children: [{ id: 'first', label: 'First note', icon: 'i-lucide-type' }] },
+])
+const dropped = ref('nothing yet')
+
+// A tile from outside the tree lands as a row of the tree's own would; rows here only take tiles.
+const landingOf = (item: DragItem, node: PlainNode, fraction: number): DropPosition | undefined =>
+  typeof item.tile === 'string' ? landingPosition(fraction, canNest(node)) : undefined
+
+function placed(list: PlainNode[], { item, id, position }: TreeDrop): PlainNode[] {
+  const tile: PlainNode = { id: `${item.tile}-${Date.now()}`, label: String(item.tile), icon: 'i-lucide-file' }
+  return list.flatMap((node) => {
+    if (node.id === id && position === 'inside') return [{ ...node, children: [...(node.children ?? []), tile] }]
+    if (node.id === id) return position === 'before' ? [tile, node] : [node, tile]
+    return [{ ...node, children: node.children && placed(node.children, { item, id, position }) }]
+  })
+}
+
+function drop(at: TreeDrop) {
+  shared.value = placed(shared.value, at)
+  dropped.value = `${at.item.tile}, ${at.position} ${at.id}`
+}
 
 function toggleHidden(id: TreeId) {
   const next = new Set(hidden.value)
@@ -79,6 +104,26 @@ function toggleHidden(id: TreeId) {
         <code class="layer-tree-demo-value">{{ hovered ?? 'nothing' }}</code>
       </SpecimenItem>
     </SpecimenRow>
+    <SpecimenRow label="Drops shared with the page: drag a tile onto a row (itemOf, landingOf, drop)">
+      <div class="layer-tree-demo-tiles">
+        <BaseButton
+          v-for="tile in TILES"
+          :key="tile"
+          v-drag="{ item: { tile } }"
+          :label="tile"
+          icon="i-lucide-grip-vertical"
+          size="xs"
+          color="neutral"
+          variant="outline"
+        />
+      </div>
+      <EditorSurface class="layer-tree-demo-panel">
+        <LayerTree :nodes="shared" :item-of="(node) => ({ row: node.id })" :landing-of="landingOf" @drop="drop" />
+      </EditorSurface>
+      <SpecimenItem label="Dropped">
+        <code class="layer-tree-demo-value">{{ dropped }}</code>
+      </SpecimenItem>
+    </SpecimenRow>
   </SpecimenSheet>
 </template>
 
@@ -92,6 +137,11 @@ function toggleHidden(id: TreeId) {
   width: 18rem;
   max-width: 100%;
   max-height: 24rem;
+}
+.layer-tree-demo-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
 }
 .layer-tree-demo-value {
   padding: 0.25rem 0.5rem;

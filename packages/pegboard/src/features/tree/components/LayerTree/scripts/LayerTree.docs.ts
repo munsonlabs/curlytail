@@ -12,8 +12,17 @@ export const docs: ComponentDocs = {
     canNest: 'Whether a node takes children, dropped onto it or moved in; every node does, without it.',
     canMove: 'Whether a node can be moved, dragged or with Alt and the arrows; every node can, without it.',
     renamable: "Lets a row's name be changed: double-click it, or press F2 or Enter.",
+    itemOf: 'What a row carries when it’s dragged, for a drop zone outside the tree to read (a canvas, say); with `landingOf`.',
+    landingOf:
+      'Where something dragged lands on a row (`before`, `after` or `inside`, or nothing), from what it carries and how far down the row the pointer is (0 to 1): a row of this tree’s, or anything dragged from outside it. With it, every drop is a `drop` event, and never a `move`.',
     label: 'Names the tree for a screen reader (`layerTreeLabel`, from `BaseApp`’s labels, without it).',
     ui: 'Classes for each row’s parts: `row`, `toggle` its chevron’s button, `icon`, `label`, `input` its name while it’s renamed, `actions`.',
+  },
+  events: {
+    move: 'A row moved, by a drag or Alt and an arrow: `{ id, parent, index }`.',
+    drop: 'With `landingOf`, something let go on a row: `{ item, id, position }`, for the caller to make of it. A row dropped inside is opened.',
+    rename: 'A row renamed: `{ id, label }`.',
+    hover: 'The id of the row pointed at, or nothing as the pointer leaves.',
   },
   cssVariables: {
     '--layer-tree-row-height': 'A row’s height (26px; 40px on a phone).',

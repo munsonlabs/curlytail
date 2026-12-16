@@ -6,8 +6,8 @@ import { useLabels } from '../../../../composables/useLabels'
 import { keyAction } from './scripts/treeKeys'
 import { isRightToLeft, keyAlongText } from '../../../../utils/direction'
 import { PLAIN_NODES, ancestorsOf, landingPosition, moveTo, stepMove, treeRows } from '../../scripts/treeRows'
-import type { DropAt } from '../../../../types/drag'
-import type { TreeAccessors, TreeId, TreeMove, TreeRow, TreeStep } from '../../../../types/tree'
+import type { DragItem, DropAt } from '../../../../types/drag'
+import type { TreeAccessors, TreeDrop, TreeId, TreeMove, TreeRow, TreeStep } from '../../../../types/tree'
 import type { LayerTreeProps, TreeLanding, TreeRename } from './scripts/LayerTree.types'
 
 const props = withDefaults(defineProps<LayerTreeProps<Node>>(), {
@@ -20,6 +20,7 @@ const props = withDefaults(defineProps<LayerTreeProps<Node>>(), {
 })
 const emit = defineEmits<{
   move: [move: TreeMove]
+  drop: [drop: TreeDrop]
   rename: [rename: TreeRename]
   hover: [id: TreeId | undefined]
 }>()
@@ -78,12 +79,14 @@ function onKeydown(event: KeyboardEvent) {
   if (action.move) move(row, action.move)
 }
 
-// Dragging: the rows carry their own id, and only this tree's are taken.
+// Dragging: the rows carry their own id, and only this tree's are taken; or, with `landingOf`, what `itemOf` says,
+// and anything dragged from anywhere that lands on a row, for the caller to make of it.
 const tree = useId()
 const rowOf = (element: HTMLElement) => rows.value.find((row) => String(row.id) === element.dataset.treeId)
+const itemFor = (row: TreeRow<Node>): DragItem | undefined => (props.itemOf ? props.itemOf(row.node) : { tree, id: row.id })
 useDraggables(list, '[data-tree-id]', (element) => {
   const row = rowOf(element)
-  return row && !element.dataset.renaming && props.canMove(row.node) ? { tree, id: row.id } : undefined
+  return row && !element.dataset.renaming && props.canMove(row.node) ? itemFor(row) : undefined
 })
 
 /** Whether `target` is the row moved or inside it, where it can't go. */
@@ -94,25 +97,40 @@ function landingAt({ item, x, y }: DropAt): TreeLanding | undefined {
   const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-tree-id]')
   if (!element || !list.value?.contains(element)) return undefined
   const target = rowOf(element)
-  const moving = rowById(item.id)
-  if (!target || !moving || within(target, moving)) return undefined
+  if (!target) return undefined
   const { top, height } = element.getBoundingClientRect()
+  if (props.landingOf) {
+    const position = props.landingOf(item, target.node, (y - top) / height)
+    return position && { id: target.id, position }
+  }
+  const moving = rowById(item.id)
+  if (!moving || within(target, moving)) return undefined
   const position = landingPosition((y - top) / height, props.canNest(target.node))
   const place = moveTo(moving, target, position)
   return place && { id: target.id, position, place }
 }
 
+function dropped({ id, position, place }: TreeLanding, item: DragItem) {
+  if (props.landingOf) {
+    if (position === 'inside') expand([id])
+    return emit('drop', { item, id, position })
+  }
+  if (!place) return
+  if (place.parent !== null) expand([place.parent])
+  emit('move', place)
+  selected.value = place.id
+}
+
 const landing = useDropTarget(list, {
-  accepts: (item) => item.tree === tree,
+  accepts: (item) => !!props.landingOf || item.tree === tree,
   find: landingAt,
-  drop: ({ place }) => {
-    if (place.parent !== null) expand([place.parent])
-    emit('move', place)
-    selected.value = place.id
-  },
+  drop: (where, { item }) => dropped(where, item),
 })
 useAutoScroll(list)
-const dragging = useDragging((item) => (item.tree === tree ? item.id : undefined))
+
+const sameItem = (one: DragItem | undefined, other: DragItem) =>
+  !!one && Object.keys(one).length === Object.keys(other).length && Object.keys(one).every((key) => one[key] === other[key])
+const dragging = useDragging((item) => rows.value.find((row) => sameItem(itemFor(row), item))?.id)
 </script>
 
 <template>
