@@ -1,4 +1,5 @@
 import type { SchemePreference } from '@curlytail/core'
+import type { Pointer } from '../types'
 
 export const WIDTHS = [
   { label: 'Narrow', value: 280, icon: 'i-lucide-smartphone' },
@@ -20,4 +21,9 @@ export const FRAME_MODES: { label: string; value: FrameMode; icon: string }[] = 
   { label: 'Edge cases', value: 'edges', icon: 'i-lucide-triangle-alert' },
   { label: 'Widths', value: 'widths', icon: 'i-lucide-columns-3' },
   { label: 'Light and dark', value: 'schemes', icon: 'i-lucide-sun-moon' },
+]
+
+export const POINTERS: { label: string; value: Pointer; icon: string; tip: string }[] = [
+  { label: 'Select', value: 'select', icon: 'i-lucide-mouse-pointer-2', tip: 'Select: a click picks what’s under it' },
+  { label: 'Try', value: 'try', icon: 'i-lucide-hand', tip: 'Try: a tap does what it would for a reader, logged, not run' },
 ]

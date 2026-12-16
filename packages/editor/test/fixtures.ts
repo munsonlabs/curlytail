@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 
@@ -34,3 +35,30 @@ export const card: Definition = {
 export const quote: Definition = { version: 2, id: 'quote', root: { id: 'words', type: 'Text', props: { text: 'Quoted' } } }
 
 export const samples = [{ type: 'quote' }, { type: 'article', title: 'Rail strike called off' }]
+
+export type Reader = {
+  subscriber: boolean
+  read(id: string): void
+}
+const app = (context: unknown) => context as Reader
+export const track = vi.fn()
+export const readerKit = createKit({
+  sources: [
+    {
+      id: 'reader',
+      fields: { subscriber: { type: 'boolean' }, read: { type: 'action' } },
+      setup: ({ data, context }) => ({
+        subscriber: computed(() => app(context).subscriber),
+        read: () => app(context).read((data.value as { id: string }).id),
+      }),
+    },
+  ],
+  guard: ({ context }) => app(context).subscriber,
+  track,
+})
+export const story: Definition = {
+  version: 2,
+  id: 'story',
+  root: { id: 'card', type: 'Card', on: { click: 'reader.read' }, children: [{ id: 'words', type: 'Text', props: { text: 'For everyone' } }] },
+  variants: [{ id: 'subscribers', when: { if: 'reader.subscriber' }, overrides: { words: { props: { text: 'For subscribers' } } } }],
+}

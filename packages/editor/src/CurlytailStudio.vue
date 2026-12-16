@@ -6,7 +6,9 @@ import type { BaseMenuItem } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
 import StudioCanvas from './canvas/StudioCanvas.vue'
-import { FRAME_MODES, SCHEMES, WIDTHS } from './canvas/options'
+import ActionsPopover from './canvas/ActionsPopover.vue'
+import ContextPopover from './canvas/ContextPopover.vue'
+import { FRAME_MODES, POINTERS, SCHEMES, WIDTHS } from './canvas/options'
 import IssuesButton from './json/IssuesButton.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
@@ -15,10 +17,14 @@ import './editorIcons'
 
 defineOptions({ name: 'CurlytailStudio' })
 
-const props = withDefaults(defineProps<{ kit: Kit; widgets: readonly Definition[]; samples?: readonly unknown[]; selectedId?: string }>(), {
-  samples: () => [],
-  selectedId: undefined,
-})
+const props = withDefaults(
+  defineProps<{ kit: Kit; widgets: readonly Definition[]; samples?: readonly unknown[]; selectedId?: string; context?: Record<string, unknown> }>(),
+  {
+    samples: () => [],
+    selectedId: undefined,
+    context: undefined,
+  },
+)
 const emit = defineEmits<{
   'update:widgets': [widgets: readonly Definition[]]
   'update:selectedId': [id: string | undefined]
@@ -59,6 +65,10 @@ const scheme = choice(
 const frameMode = choice(
   () => studio.frameMode,
   (value) => (studio.frameMode = value),
+)
+const pointer = choice(
+  () => studio.pointer,
+  (value) => (studio.pointer = value),
 )
 const widthItems = WIDTHS.map((each) => ({ ...each, tip: `${each.label}, ${each.value}px` }))
 const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
@@ -168,6 +178,12 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
           </BaseDropdownMenu>
         </template>
         <StudioCanvas />
+        <template #foot>
+          <EditorChoice v-model="pointer" :items="POINTERS" label="Pointer" />
+          <BaseSeparator orientation="vertical" />
+          <ContextPopover v-if="studio.readerContext" :context="studio.context" />
+          <ActionsPopover />
+        </template>
       </StageFrame>
       <DockSide v-for="side in SIDES" :key="side" :docks="docks" :side="side" class="studio-dock" :class="`studio-dock-${side}`">
         <template #group="{ group }">

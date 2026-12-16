@@ -6,6 +6,7 @@ import { useNotify } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import { useEditableDocument } from '@munsonlabs/jsonpad'
 import { usePreview } from '../canvas/usePreview'
+import { useReader } from '../canvas/useReader'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import { widgetProblem } from '../json/widgetProblem'
 import type { Edit, Pointer, Studio, StudioProps, StudioSetup, VariantChoice } from '../types'
@@ -37,6 +38,10 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     (list) => emit('update:samples', list),
   )
   const preview = usePreview({ selected, samples, variant, pinnedVariant })
+  const reader = useReader(
+    () => props.kit,
+    () => props.context,
+  )
   const changed = ref<string[]>([])
   const jsonBox = shallowRef<JsonEditorExposed>()
 
@@ -120,6 +125,12 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     pinned,
     samples,
     ...preview,
+    context: reader.context,
+    // As it is: its functions log, and a reactive copy would make each a new one.
+    readerContext: shallowRef(reader.readerContext),
+    readerKit: reader.readerKit,
+    actionsLog: reader.actionsLog,
+    clearActionsLog: reader.clearActionsLog,
     issues,
     shadowed,
     changed,
