@@ -10,9 +10,9 @@ const spin = ref(0)
 
 const DEVICES = [
   { value: 'phone', label: 'Phone', icon: 'i-lucide-smartphone' },
-  { value: 'phone-landscape', label: 'Phone, on its side', icon: 'i-lucide-smartphone' },
+  { value: 'phone-landscape', label: 'Phone, on its side', icon: 'i-lucide-smartphone', turned: true },
   { value: 'tablet', label: 'Tablet', icon: 'i-lucide-tablet' },
-  { value: 'tablet-landscape', label: 'Tablet, on its side', icon: 'i-lucide-tablet' },
+  { value: 'tablet-landscape', label: 'Tablet, on its side', icon: 'i-lucide-tablet', turned: true },
 ]
 const PLATFORMS = [
   { value: 'ios', label: 'iOS', icon: 'i-lucide-apple' },

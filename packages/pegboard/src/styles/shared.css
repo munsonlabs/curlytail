@@ -103,3 +103,10 @@
 .editor-directional:dir(rtl) {
   scale: -1 1;
 }
+
+/* A choice's item `turned` (a device on its side): its icon laid on its side, on its button and its row in a menu,
+   which opens outside the choice. */
+.editor-choice-turned [data-slot='leadingIcon'],
+.editor-choice-turned[data-slot='item'] [data-slot='itemLeadingIcon'] {
+  rotate: 90deg;
+}
