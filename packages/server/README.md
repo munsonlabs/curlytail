@@ -9,11 +9,11 @@ whole server, with the libraries' routes, each module's, and Node.
 
 ## Entries
 
-| Entry          | What it is                                                                                                             |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins })`, the server's routes as a `fetch` handler; `ServerError`; `inFolder`; knows no host |
-| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`           |
-| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`             |
+| Entry          | What it is                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins })`, the server's routes as a `fetch` handler; `ServerError`; `inFolder`; `s3Storage`; knows no host |
+| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`                        |
+| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`                          |
 
 ## Storage
 
@@ -23,7 +23,10 @@ under a folder however deep, in order, and `remove(key)`, a key or a folder with
 joined by `/` (`libraries/news/drafts.json`); one with nothing there reads as `undefined`, never an error. A key that's
 empty, `.` or `..` anywhere is a mistake in the code, and throws.
 
-`fileStorage(folder)` (`./node`) keeps it as files in a folder; `r2Storage(bucket)` (`./cloudflare`) in an R2 bucket.
+`fileStorage(folder)` (`./node`) keeps it as files in a folder; `r2Storage(bucket)` (`./cloudflare`) in an R2 bucket
+bound to a Worker or a Pages Function; `s3Storage({ endpoint, bucket, accessKeyId, secretAccessKey, region })` in a
+bucket of anything that speaks S3 (AWS, R2 from anywhere, MinIO), each request signed with its keys, on any host. Each
+lists through every page of its bucket's answers. One contract test (`test/storage.spec.ts`) runs against them all.
 `within(storage, folder)` is storage seen from inside a folder of another, whose keys can't climb out of it, and
 `inFolder(storage, name)` a studio's own folder of shared storage, `studios/<name>/`, or the storage as it is with no
 name: a preview of the studio keeps to its own folder of the previews' bucket that way.
