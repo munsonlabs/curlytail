@@ -32,6 +32,28 @@ describe('useSynced', () => {
     expect(pageHeld.value).toBe(false)
   })
 
+  it('saves a change saved at once only the once, though the watcher hears of it after', async () => {
+    const save = vi.fn().mockResolvedValue(undefined)
+    const state = synced<string[]>({ load: async () => ['home'], save })
+    await settle()
+    state.value.value = ['home', 'news']
+    await state.save()
+    await settle()
+    expect(save.mock.calls).toEqual([[['home', 'news']]])
+    expect(pageHeld.value).toBe(false)
+  })
+
+  it('saves the first change to a value loaded as it starts, held until then', async () => {
+    const save = vi.fn().mockResolvedValue(undefined)
+    const state = synced<string>({ load: async () => '', save, empty: '' })
+    await settle()
+    state.value.value = 'a'
+    await nextTick()
+    expect(pageHeld.value).toBe(true)
+    await settle()
+    expect(save.mock.calls).toEqual([['a']])
+  })
+
   it('starts one the server hasn’t got from a copy of the seed, saved at once', async () => {
     const seed = ['start']
     const save = vi.fn().mockResolvedValue(undefined)
@@ -102,6 +124,26 @@ describe('useSynced', () => {
     await state.retry()
     expect(save).toHaveBeenLastCalledWith(['mine'])
     expect(state.saveError.value).toBe('')
+  })
+
+  it('saves a change still waiting when what made it goes, or the page is hidden', async () => {
+    const save = vi.fn().mockResolvedValue(undefined)
+    const scope = effectScope()
+    const state = scope.run(() => useSynced<string[]>({ load: async () => [], save, delay: 100 }))!
+    await settle()
+    state.value.value = ['left']
+    await nextTick()
+    scope.stop()
+    expect(save).toHaveBeenCalledWith(['left'])
+
+    const hidden = synced<string[]>({ load: async () => [], save })
+    await settle()
+    hidden.value.value = ['hidden']
+    await nextTick()
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(save).toHaveBeenLastCalledWith(['hidden'])
+    vi.restoreAllMocks()
   })
 
   it('says when it couldn’t load, and when there was nothing to load', async () => {
