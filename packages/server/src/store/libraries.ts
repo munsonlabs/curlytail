@@ -7,7 +7,7 @@ import { LIBRARIES_FILE, libraryFile, libraryFolder } from './places'
 // Folders of published/ the server or a module keeps for itself, and route names.
 const RESERVED = ['app', 'runtime', 'samples', 'summary', 'trash']
 
-export function libraryStore({ storage, readJson, writeJson, namesUnder }: JsonFiles) {
+export function libraryStore({ readJson, writeJson, namesUnder }: JsonFiles) {
   const libraries = () => readJson<Library[]>(LIBRARIES_FILE, [])
 
   // A webview is there whenever its library is.
@@ -33,23 +33,11 @@ export function libraryStore({ storage, readJson, writeJson, namesUnder }: JsonF
     return library
   }
 
-  // Its folder first: a library still listed with nothing in it is better than one gone with its drafts left behind.
-  async function remove(id: string) {
-    const all = await libraries()
-    if (!all.some((library) => library.id === id)) throw new ServerError(`No library "${id}" here.`, 404)
-    await storage.remove(libraryFolder(id))
-    await writeJson(
-      LIBRARIES_FILE,
-      all.filter((library) => library.id !== id),
-    )
-  }
-
   return {
     libraries,
     has,
     parts,
     create,
-    remove,
     drafts: reader<unknown[]>('drafts.json', []),
     saveDrafts: writer<unknown[]>('drafts.json'),
     // Undefined when a library has never had any, so the studio starts it with the kit's.

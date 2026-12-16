@@ -68,7 +68,7 @@ describe('a library', () => {
     expect(await store.libraries()).toEqual([])
   })
 
-  it('goes with its folder and everything kept in it, its webviews’ too, and nothing of another’s', async () => {
+  it('goes to the trash with its folder and everything kept in it, its webviews’ too, and nothing of another’s', async () => {
     const storage = memoryStorage()
     const store = createStore(storage)
     for (const id of ['news', 'newsroom']) await store.create({ id })
@@ -78,6 +78,7 @@ describe('a library', () => {
     await store.saveDrafts('newsroom', [{ id: 'other' }])
     await store.remove('news')
     expect(await storage.list('libraries/news')).toEqual([])
+    expect(await storage.list('trash/news/libraries/news')).toContain('trash/news/libraries/news/parts/player/drafts.json')
     expect(await storage.list('libraries/newsroom')).toContain('libraries/newsroom/drafts.json')
     expect((await store.libraries()).map(({ id }) => id)).toEqual(['newsroom'])
     await expect(store.remove('news')).rejects.toMatchObject({ status: 404 })
