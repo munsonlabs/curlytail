@@ -13,7 +13,11 @@ const tabTo = (name: string, library?: string) => ({ name, params: library ? { l
 
 export const studioTabs = (libraryCount: number): LibraryTab[] => [
   { id: 'home', label: 'Libraries', icon: 'i-lucide-library', to: tabTo('home'), count: libraryCount, order: 10 },
+  { id: 'settings', label: 'Settings', icon: 'i-lucide-settings', to: tabTo('settings'), order: 20 },
 ]
+
+// A library that's part of another has that library's settings.
+const hasSettings = (host: Host, library: string) => !host.workspaceFor(library)?.owner && host.partsAt('library-settings').length > 0
 
 const pagesWith = (modules: readonly StudioModule[], key: 'tab' | 'menu', host: Host, library: string) =>
   modules
@@ -27,6 +31,9 @@ export function libraryTabs(modules: readonly StudioModule[], host: Host, librar
   const own: LibraryTab[] = [
     { id: 'dashboard', label: 'Widgets', icon: 'i-lucide-layout-grid', to: tabTo('dashboard', library), order: 10 },
     { id: 'theme', label: 'Theme', icon: 'i-lucide-palette', to: tabTo('theme', library), order: 20 },
+    ...(hasSettings(host, library)
+      ? [{ id: 'library-settings', label: 'Settings', icon: 'i-lucide-settings', to: tabTo('library-settings', library), order: 90 }]
+      : []),
   ]
   const fromModules = pagesWith(modules, 'tab', host, library).map(({ page, entry }) => ({
     id: page.name,

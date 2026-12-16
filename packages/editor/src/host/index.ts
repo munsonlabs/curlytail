@@ -4,6 +4,7 @@ export { madeOnce } from './madeOnce'
 export type {
   AppService,
   Branding,
+  BrandingParts,
   GoTo,
   Host,
   HostApp,

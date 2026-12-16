@@ -138,14 +138,20 @@ describe('createHost', () => {
     expect(host.phoneFor()?.at()).toBe('https://feed.example.com/')
   })
 
-  it('names itself from its settings, else its app, else what it’s given', async () => {
-    serve({ '/api/settings': { settings: { branding: { name: 'Newsroom' } } } })
+  it('brands itself from its settings, else what it’s given, else its app, the app’s only where neither says', async () => {
+    serve({ '/api/settings': { settings: { branding: { name: 'Newsroom', accent: '#d9480f', heading: '{greeting}, Newsroom' } } } })
     const named = createHost({ name: 'Given', app: { id: 'stories', kit, branding: { name: 'Stories' } } })
     await named.readApp()
     await vi.waitFor(() => expect(named.branding.name.value).toBe('Newsroom'))
+    expect([named.branding.accent.value, named.branding.welcome.value.heading]).toEqual(['#d9480f', '{greeting}, Newsroom'])
     serve()
-    const given = createHost({ name: 'Given' })
+    const given = createHost({ name: 'Given', app: { id: 'stories', kit, branding: { name: 'Stories' } } })
+    await given.readApp()
     expect(given.branding.name.value).toBe('Given')
+    serve()
+    const fromApp = createHost({ app: { id: 'stories', kit, branding: { name: 'Stories' } } })
+    await fromApp.readApp()
+    expect(fromApp.branding.name.value).toBe('Stories')
   })
 
   it('keeps a library’s fonts: a file uploaded adds its family and the stylesheet made from it, asked for again as its faces change', async () => {
