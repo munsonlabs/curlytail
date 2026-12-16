@@ -15,8 +15,11 @@ export function sourceIn(tree, path) {
  * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing` and
  * `@curlytail/core/shared` its other entries, `@curlytail/editor` its editor, `@curlytail/pegboard`, its
  * `style.css` and its `docks`, the UI kit it may be drawn with, `@munsonlabs/jsonpad`, the JSON editor it may use, `@curlytail/server`
- * the studio's server (from milestone 13) and `@curlytail/server/node`, it in Node (from 14), `@curlytail/sdk`'s entries,
- * what the server and its client share and the client itself (from 15), `@curlytail/builds` and its entries, the app's install once it's a module, and the stories example's kit, `stories-kit` (from milestone 10). The longer
+ * the studio's server (from milestone 13) and `@curlytail/server/node`, it in Node (from 14), and on Cloudflare (the workspace's), `@curlytail/sdk`'s entries,
+ * what the server and its client share and the client itself (from 15), `@curlytail/builds` and its entries, the app's
+ * install once it's a module, `@curlytail/editor/host`, what a module adds to a studio, `@curlytail/studio`, the studio
+ * as an app, and the notes module's two parts, `@curlytail/notes/studio` and `/server` (from 16), and the stories
+ * example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
 export function curlytailAliases(tree) {
@@ -26,7 +29,9 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/core\/style\.css$/, replacement: at('packages/core/src/theme/styles.css') },
     { find: /^@curlytail\/core\/shared$/, replacement: sourceIn(tree, 'packages/core/src/shared') },
     { find: /^@curlytail\/core$/, replacement: sourceIn(tree, 'packages/core/src/index') },
+    { find: /^@curlytail\/editor\/host$/, replacement: sourceIn(tree, 'packages/editor/src/host/index') },
     { find: /^@curlytail\/editor$/, replacement: sourceIn(tree, 'packages/editor/src/index') },
+    { find: /^@curlytail\/studio$/, replacement: sourceIn(tree, 'packages/studio/src/index') },
     { find: /^@curlytail\/pegboard\/style\.css$/, replacement: at('packages/pegboard/src/styles/index.css') },
     { find: /^@curlytail\/pegboard\/docks$/, replacement: sourceIn(tree, 'packages/pegboard/src/features/docks/index') },
     { find: /^@curlytail\/pegboard$/, replacement: sourceIn(tree, 'packages/pegboard/src/index') },
@@ -36,11 +41,14 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/sdk\/client$/, replacement: sourceIn(tree, 'packages/sdk/src/client/index') },
     { find: /^@curlytail\/sdk\/login$/, replacement: sourceIn(tree, 'packages/sdk/src/login/index') },
     { find: /^@curlytail\/sdk$/, replacement: sourceIn(tree, 'packages/sdk/src/index') },
+    { find: /^@curlytail\/server\/cloudflare$/, replacement: sourceIn(tree, 'packages/server/src/cloudflare/index') },
     { find: /^@curlytail\/server\/node$/, replacement: sourceIn(tree, 'packages/server/src/node/index') },
     { find: /^@curlytail\/server$/, replacement: sourceIn(tree, 'packages/server/src/index') },
     { find: /^@curlytail\/builds\/app$/, replacement: sourceIn(tree, 'packages/modules/builds/src/app') },
     { find: /^@curlytail\/builds\/vite$/, replacement: sourceIn(tree, 'packages/modules/builds/src/vite/index') },
     { find: /^@curlytail\/builds$/, replacement: sourceIn(tree, 'packages/modules/builds/src/index') },
+    { find: /^@curlytail\/notes\/studio$/, replacement: sourceIn(tree, 'packages/modules/notes/src/studio') },
+    { find: /^@curlytail\/notes\/server$/, replacement: sourceIn(tree, 'packages/modules/notes/src/server') },
     { find: /^stories-kit$/, replacement: sourceIn(tree, 'examples/stories/packages/kit/src/index') },
   ]
 }
