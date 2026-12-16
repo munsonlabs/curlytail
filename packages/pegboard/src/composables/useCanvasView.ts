@@ -1,11 +1,11 @@
-import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
+import { computed, nextTick, ref, toValue, type MaybeRefOrGetter } from 'vue'
 import { useEventListener, useResizeObserver } from '@vueuse/core'
 import { isTyping } from '../utils/isTyping'
 import { pointerDrag } from '../features/drag/scripts/pointerDrag'
 import type { FitOptions, Size } from '../types/canvas'
 
 /**
- * The view of a canvas an editor draws on, as design tools have it: zoomed by a pinch, panned with
+ * The view of a canvas an editor draws on, as design tools have it: zoomed by a pinch about the point under it, panned with
  * Space held, fitted to what's on it, and dotted at a spacing that suits the zoom.
  */
 
@@ -32,6 +32,17 @@ export function fitScale(box: Size, view: Size, { scale, max = 1.5, padding = { 
 /** The zoom a wheel (or a pinch, which browsers send as one with ⌘/Ctrl) of `deltaY` makes of `scale`, to the percent. */
 export const zoomByWheel = (scale: number, deltaY: number): number =>
   Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(scale * Math.exp(-deltaY * 0.01) * 100) / 100))
+
+// Measured on the content itself, so a margin centring it is taken into account.
+function keepStill(view: HTMLElement | null | undefined, content: HTMLElement | null | undefined, { clientX, clientY }: WheelEvent, ratio: number) {
+  if (!view || !content || ratio === 1) return
+  const before = content.getBoundingClientRect()
+  const point = { x: (clientX - before.left) * ratio, y: (clientY - before.top) * ratio }
+  void nextTick(() => {
+    const after = content.getBoundingClientRect()
+    view.scrollBy({ left: after.left + point.x - clientX, top: after.top + point.y - clientY })
+  })
+}
 
 interface CanvasViewOptions extends FitOptions {
   scale: () => number
@@ -62,7 +73,10 @@ export function useCanvasView(
     (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return
       event.preventDefault()
-      zoom(zoomByWheel(scale(), event.deltaY))
+      const before = scale()
+      const after = zoomByWheel(before, event.deltaY)
+      zoom(after)
+      keepStill(toValue(canvas), toValue(content), event, after / before)
     },
     { passive: false },
   )
