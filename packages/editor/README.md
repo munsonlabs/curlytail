@@ -5,9 +5,9 @@ it, and undo.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `<CurlytailStudio>`, the studio as one component; `definePlugin` and `useStudio` for a plugin; `IfField`, `MatchFields`, `ContextPopover`, `IconPicker` and `SCHEMES`, the parts another editor draws again; and, for `apps/studio`'s own page until it's `<CurlytailStudio>` too, `createStudio`, `provideStudio`, `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`; and the types of a studio, its props, a plugin and an edit |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `<CurlytailStudio>`, the studio as one component; `definePlugin` and `useStudio` for a plugin; `IfField`, `MatchFields`, `ContextPopover`, `IconPicker` and `SCHEMES`, the parts another editor draws again; the page frame a studio's pages and a module's share (`AppPage`, `AppMark`, `DraftCard`, `EditorSkeleton`, `LoadError`, `PhonePreview`, `providePageActions`, `libraryKit`, `readLibraryLook`, `sampleFor`, `svgMark` and the template's `templateOf`, `missingFromTemplate`, `withTemplate` and `startLibrary`); and, for `apps/studio`'s own page until it's `<CurlytailStudio>` too, `createStudio`, `provideStudio`, `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`; and the types of a studio, its props, a plugin, an edit, a library's look and an app's template |
 
 ```vue
 <CurlytailStudio
@@ -105,3 +105,14 @@ Names shared between packages: the panel ids `props`, `theme`, `icons`, `variant
 (`families()`) and `images` (`images()`, `read()`, `add(files)`, `remove(file)`); `data-panel-button`, each panel's button; `data-tour`, what the tour points at; `data-node-id`, the node of the widget being edited,
 which the canvas picks by; `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each
 draws.
+
+## The page frame
+
+What every page of a studio is drawn in, a module's too, so a module's page looks like the studio's own
+([`src/page/`](src/page)): `AppPage`, a page's crumbs, title and description at the width every page has (centred when
+it's `centred`), its `actions` in the header's place for them (`providePageActions`); `AppMark`, the studio's mark or
+Curlytail's, and `svgMark`, a pasted one cleaned; `DraftCard`, a widget drawn small as a card (pegboard's `PreviewCard`)
+in the library's look (`libraryKit`) on the first sample it takes, its status and the page's actions at its foot;
+`EditorSkeleton` and `LoadError`, an editor opening and a library that couldn't be; `PhonePreview`, an app's page on a
+phone; and an app's template brought up and added to a library. A save that failed is pegboard's `SaveProblem`, with Try
+again.

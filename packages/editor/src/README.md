@@ -19,4 +19,5 @@ own README.
 | `plugins/`  | `definePlugin`, what plugins give the studio, and `<PluginSlot>` where their parts are drawn                            |
 | `commands/` | ⌘K's commands and the keys, and the sheet that lists them                                                               |
 | `tour/`     | The guided tour                                                                                                         |
+| `page/`     | The frame a studio's pages share, a module's too: a page, the mark, a widget as a card, loading and failing, a phone    |
 | `json/`     | The open widget as JSON to type into, and what's wrong with it, under it and in the toolbar                             |
