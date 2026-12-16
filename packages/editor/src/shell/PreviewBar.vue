@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorChoice, EditorPill } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import ActionsPopover from '../canvas/ActionsPopover.vue'
 import ContextPopover from '../canvas/ContextPopover.vue'
 import { POINTERS } from '../canvas/options'
 import { useStudio } from '../state/createStudio'
+import { describeMatch } from '../match/describeMatch'
+import MatchModal from '../match/MatchModal.vue'
 import FramesPopover from './FramesPopover.vue'
 import SamplePopover from './SamplePopover.vue'
 import PluginSlot from '../plugins/PluginSlot.vue'
 
 const studio = useStudio()
+const matching = ref(false)
 const pointer = computed({ get: () => studio.pointer, set: (value: string | number) => (studio.pointer = value as typeof studio.pointer) })
 const panels = computed(() => studio.docks.panelList.value)
 const panelsFolded = computed(() => studio.bottomCompact >= 1)
@@ -40,6 +43,18 @@ const anyShown = computed(() => panels.value.some((panel) => editor.shown(panel.
     <BaseSeparator orientation="vertical" />
     <ActionsPopover />
     <FramesPopover />
+    <BaseTooltip v-if="studio.selected?.kind !== 'component'" :text="`When it draws: ${describeMatch(studio.selected?.match)}`">
+      <BaseButton
+        class="preview-bar-match"
+        data-tour="match"
+        icon="i-lucide-filter"
+        color="neutral"
+        variant="ghost"
+        aria-label="When it draws"
+        @click="matching = true"
+      />
+    </BaseTooltip>
+    <MatchModal v-model:open="matching" />
     <SamplePopover />
     <ContextPopover v-if="studio.readerContext" :context="studio.context" />
     <BaseSeparator orientation="vertical" />

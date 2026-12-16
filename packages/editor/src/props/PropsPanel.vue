@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BaseCaption, BaseEmpty } from '@curlytail/pegboard'
+import type { Test } from '@curlytail/core'
+import { findNode, valuesInScope } from '@curlytail/core/editing'
+import { BaseCaption, BaseEmpty, InspectorRow } from '@curlytail/pegboard'
+import IfField from '../match/IfField.vue'
 import '../editorIcons'
 import PropValueField from './PropValueField.vue'
 import { setProp } from './propsEdit'
@@ -15,6 +18,17 @@ const PICKERS: Record<string, 'icon' | 'image'> = {
 }
 const node = computed(() => studio.selectedNode)
 const spec = computed(() => (node.value ? studio.kit.blocks[node.value.type] : undefined))
+
+const inScope = computed(() => (studio.selected && node.value ? valuesInScope(studio.kit, studio.selected, node.value.id) : []))
+
+function setIf(nodeId: string, test: Test | undefined) {
+  studio.apply((draft) => {
+    const found = findNode(draft.root, nodeId)
+    if (!found) return
+    if (test) found.if = test
+    else delete found.if
+  })
+}
 
 function set(nodeId: string, name: string, value: unknown) {
   studio.apply((draft) => setProp(draft, nodeId, name, value))
@@ -43,6 +57,9 @@ function set(nodeId: string, name: string, value: unknown) {
         :picker="PICKERS[`${node.type}.${name}`]"
         @change="set(node.id, name, $event)"
       />
+      <InspectorRow class="props-panel-if" label="Shown when" top>
+        <IfField :model-value="node.if" :values="inScope" @update:model-value="setIf(node.id, $event)" />
+      </InspectorRow>
     </div>
   </section>
 </template>
