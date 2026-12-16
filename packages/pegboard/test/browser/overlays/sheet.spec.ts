@@ -120,4 +120,16 @@ describe('On a phone', () => {
     swipe(100, 300)
     await expect.element(page.getByText('What’s in Layers.')).toBeVisible()
   })
+
+  it('keeps its title whole on a phone, scrolling head actions that don’t fit beside it', async () => {
+    await page.viewport(...PHONE)
+    const actions = () =>
+      Array.from({ length: 12 }, (_, at) => h('button', { 'aria-label': `Panel ${at}`, style: 'width: 2rem; flex: none' }, String(at)))
+    await mountInApp(() => h(EditorSheet, { open: true, title: 'Insert', modal: false }, { actions, body: () => h('p', 'Blocks') }))
+    await expect.element(page.getByText('Blocks')).toBeVisible()
+    const title = page.getByRole('heading', { name: 'Insert' }).element().getBoundingClientRect()
+    const first = page.getByRole('button', { name: 'Panel 0' }).element().getBoundingClientRect()
+    expect(title.width).toBeGreaterThan(20)
+    expect(first.left).toBeGreaterThanOrEqual(title.right)
+  })
 })
