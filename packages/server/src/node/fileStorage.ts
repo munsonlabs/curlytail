@@ -1,21 +1,42 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join, relative } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { basename, dirname, join, relative, sep } from 'node:path'
+import { checkedKey } from '../storage/keys'
 import type { Storage } from '../types/index'
 
-const missing = (error: NodeJS.ErrnoException) => (error.code === 'ENOENT' ? null : Promise.reject(error))
+// A folder read as a file, or a file read as a folder, is nothing there, as it is in a bucket.
+const NOTHING_THERE = ['ENOENT', 'EISDIR', 'ENOTDIR']
+
+// A file is written whole beside where it goes and then renamed into place, so a crash mid-write leaves the old one.
+const WRITING = '.writing'
+
+const nothing = (error: NodeJS.ErrnoException) => (NOTHING_THERE.includes(error.code ?? '') ? undefined : Promise.reject(error))
+
+async function filesIn(path: string): Promise<string[]> {
+  const entries = (await readdir(path, { withFileTypes: true }).catch(nothing)) ?? []
+  const kept = entries.filter((entry) => !entry.name.endsWith(WRITING))
+  const nested = await Promise.all(kept.map(async (entry) => (entry.isDirectory() ? filesIn(join(path, entry.name)) : [join(path, entry.name)])))
+  return nested.flat()
+}
 
 export function fileStorage(folder: string): Storage {
-  function at(key: string) {
-    const path = join(folder, ...key.split('/'))
-    if (relative(folder, path).startsWith('..')) throw new Error(`[curlytail] fileStorage was given a key outside its folder: "${key}".`)
-    return path
+  const at = (key: string) => join(folder, ...checkedKey(key).split('/'))
+  const keyOf = (path: string) => relative(folder, path).split(sep).join('/')
+
+  async function write(key: string, content: string | Uint8Array) {
+    const path = at(key)
+    const writing = join(dirname(path), `.${basename(path)}.${randomUUID()}${WRITING}`)
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(writing, content)
+    await rename(writing, path)
   }
+
   return {
-    answers: async () => true,
-    read: (key) => readFile(at(key), 'utf8').catch(missing),
-    async write(key, json) {
-      await mkdir(dirname(at(key)), { recursive: true })
-      await writeFile(at(key), json)
-    },
+    read: async (key) => readFile(at(key), 'utf8').catch(nothing),
+    readBytes: async (key) => readFile(at(key)).then((buffer) => new Uint8Array(buffer), nothing),
+    write,
+    writeBytes: (key, bytes) => write(key, bytes),
+    list: async (key) => (await filesIn(key === '' ? folder : at(key))).map(keyOf).sort(),
+    remove: async (key) => rm(at(key), { recursive: true, force: true }),
   }
 }

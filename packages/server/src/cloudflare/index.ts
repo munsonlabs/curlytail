@@ -1,11 +1,12 @@
 import { locked } from '../answers'
 import { createHandler } from '../handler'
+import { inFolder } from '../storage/folder'
 import type { Auth, Settings } from '../types/index'
 import { cloudflareAccess } from './access'
 import { r2Storage } from './r2'
 
 export { cloudflareAccess } from './access'
-export { r2Storage, type R2Bucket } from './r2'
+export { r2Storage, type R2Bucket, type R2Listing, type R2Object } from './r2'
 
 /** A preview keeps to a folder named for its address: `feat-x.curlytail.pages.dev` → `feat-x`. */
 export function previewFolder(request: Request, env: Settings): string {
@@ -26,5 +27,5 @@ export function cloudflarePages({
   // _routes.json sends only the server's paths here; should it send more, the page is as locked as the API.
   const lockedPage = (env: Settings, next: () => Promise<Response>) => async (request: Request) => ((await auth(request, env)) ? next() : locked())
   return ({ request, env, next }: PagesContext) =>
-    handle(request, { storage: r2Storage(env[bucket], previewFolder(request, env)), env, page: lockedPage(env, next) })
+    handle(request, { storage: inFolder(r2Storage(env[bucket]), previewFolder(request, env)), env, page: lockedPage(env, next) })
 }
