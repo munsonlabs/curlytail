@@ -34,6 +34,7 @@ const menuItems = computed(() => choiceItems(props.items, value.value, (picked: 
         size="md"
         color="neutral"
         variant="ghost"
+        :class="{ 'editor-choice-turned': chosen.turned }"
         :aria-label="`${label}: ${chosen.label}`"
         @click="value = next.value"
       />
@@ -48,7 +49,7 @@ const menuItems = computed(() => choiceItems(props.items, value.value, (picked: 
         size="md"
         color="neutral"
         variant="ghost"
-        class="editor-choice-menu"
+        :class="['editor-choice-menu', { 'editor-choice-turned': chosen.turned }]"
         :aria-label="`${label}: ${chosen.label}`"
       />
     </BaseTooltip>
@@ -60,6 +61,7 @@ const menuItems = computed(() => choiceItems(props.items, value.value, (picked: 
         size="md"
         color="neutral"
         :variant="value === item.value ? 'soft' : 'ghost'"
+        :class="{ 'editor-choice-turned': item.turned }"
         :aria-label="`${label}: ${item.label}`"
         :aria-pressed="value === item.value"
         @click="value = item.value"

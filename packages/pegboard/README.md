@@ -310,21 +310,21 @@ build.
 
 ### Fields (`components/fields`)
 
-| Part                                               | What it is                                                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `EditorChoice`, `EditorChoicesMenu`, `choiceItems` | One of a few options as buttons, a cycling button or a menu; several in one menu.          |
-| `EditorSegmented`                                  | A setting's options, one chosen, raised rather than blue, small or medium.                 |
-| `EditorSection`                                    | An inspector's section: a label that folds it, a dot when something in it changed.         |
-| `InspectorRow`                                     | An inspector's row: its label (dragged to change a number), the field, a reset, "Mixed".   |
-| `NumberField`                                      | A number as design tools edit one: its label dragged, arrows, a unit or a sum typed.       |
-| `SuggestInput`                                     | A field that takes anything typed and suggests from a list.                                |
-| `AlignGrid`, `StepSlider`, `BoxSides`              | Where something sits on a 3×3; a value along named steps; margin and padding, a side each. |
-| `ShadowEditor`, `GradientEditor`                   | A `box-shadow`, a layer each; a gradient, its stops dragged along a bar.                   |
-| `ColourSwatch`, `ColourField`                      | A colour's swatch, or a field showing it, that opens a picker: swatches, recents, a pad.   |
-| `FontPicker`                                       | A font family picked from a list, each font shown in itself.                               |
-| `IconPicker`, `IconTile`, `searchIcons`            | An icon picked from a grid searched by name and tag.                                       |
-| `ImagePicker`, `ImageTile`                         | An image's address picked from a grid of them, or uploaded.                                |
-| `FileDrop`                                         | Files dropped on it or chosen, only those it accepts.                                      |
+| Part                                               | What it is                                                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `EditorChoice`, `EditorChoicesMenu`, `choiceItems` | One of a few options as buttons, a cycling button or a menu, an icon on its side where it's turned; several in one menu. |
+| `EditorSegmented`                                  | A setting's options, one chosen, raised rather than blue, small or medium.                                               |
+| `EditorSection`                                    | An inspector's section: a label that folds it, a dot when something in it changed.                                       |
+| `InspectorRow`                                     | An inspector's row: its label (dragged to change a number), the field, a reset, "Mixed".                                 |
+| `NumberField`                                      | A number as design tools edit one: its label dragged, arrows, a unit or a sum typed.                                     |
+| `SuggestInput`                                     | A field that takes anything typed and suggests from a list.                                                              |
+| `AlignGrid`, `StepSlider`, `BoxSides`              | Where something sits on a 3×3; a value along named steps; margin and padding, a side each.                               |
+| `ShadowEditor`, `GradientEditor`                   | A `box-shadow`, a layer each; a gradient, its stops dragged along a bar.                                                 |
+| `ColourSwatch`, `ColourField`                      | A colour's swatch, or a field showing it, that opens a picker: swatches, recents, a pad.                                 |
+| `FontPicker`                                       | A font family picked from a list, each font shown in itself.                                                             |
+| `IconPicker`, `IconTile`, `searchIcons`            | An icon picked from a grid searched by name and tag.                                                                     |
+| `ImagePicker`, `ImageTile`                         | An image's address picked from a grid of them, or uploaded.                                                              |
+| `FileDrop`                                         | Files dropped on it or chosen, only those it accepts.                                                                    |
 
 ### Overlays (`components/overlays`)
 

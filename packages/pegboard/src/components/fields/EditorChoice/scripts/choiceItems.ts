@@ -8,6 +8,7 @@ export const choiceItems = <Value>(items: ChoiceItem<Value>[], value: Value, cho
   items.map((item) => ({
     label: item.label,
     icon: item.icon,
+    class: item.turned ? 'editor-choice-turned' : undefined,
     type: 'checkbox' as const,
     checked: item.value === value,
     onSelect: () => choose(item.value),
