@@ -2,8 +2,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { sameToken } from '../src/auth/sameToken'
 import { cloudflarePages } from '../src/cloudflare/index'
-import { basicAuth, bearerToken, createHandler } from '../src/index'
-import { localOnly } from '../src/node/localOnly'
+import { anyOf, basicAuth, bearerToken, createHandler, localOnly } from '../src/index'
 import type { Auth } from '../src/types/index'
 import { fakeR2Bucket } from './fakeR2Bucket'
 import { memoryStorage } from './memoryStorage'
@@ -18,6 +17,16 @@ function serverLockedWith(auth: Auth) {
   const storage = memoryStorage()
   return async (path: string, init: RequestInit = {}) => (await handler.fetch(new Request(`https://studio.example.com${path}`, init), { storage }))!
 }
+
+describe('any of several locks', () => {
+  it('lets in what any of them lets in, and asks for what the first that asks wants', async () => {
+    const auth = anyOf(localOnly, basicAuth('s3cret'))
+    expect(await auth(new Request('http://localhost:5197/api/health'), {})).toBe(true)
+    expect(await auth(signedInWith(basic('me', 's3cret')), {})).toBe(true)
+    expect(await auth(signedInWith(), {})).toBe(false)
+    expect(auth.asksFor).toBe(basicAuth('s3cret').asksFor)
+  })
+})
 
 describe('a bearer token', () => {
   it('lets in the right token, and keeps out a wrong one or none', async () => {

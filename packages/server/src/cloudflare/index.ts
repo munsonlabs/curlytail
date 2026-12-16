@@ -1,7 +1,9 @@
+import { anyOf } from '../auth/anyOf'
+import { localOnly } from '../auth/localOnly'
 import { refused } from '../answers'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
-import type { Auth, Settings } from '../types/index'
+import type { Auth, ServerModule, Settings, Storage } from '../types/index'
 import { cloudflareAccess } from './access'
 import { r2Storage } from './r2'
 
@@ -13,20 +15,35 @@ export function previewFolder(request: Request, env: Settings): string {
   return env.STUDIO_PREVIEW === 'true' ? new URL(request.url).hostname.split('.')[0] : ''
 }
 
+type Folder = string | ((env: Settings) => string | undefined)
+
+export function studioStorage(env: Settings, { bucket = 'LIBRARIES', folder }: { bucket?: string; folder?: Folder } = {}): Storage {
+  return inFolder(r2Storage(env[bucket]), (typeof folder === 'function' ? folder(env) : folder) ?? '')
+}
+
 export interface PagesContext {
   request: Request
   env: Settings
   next: () => Promise<Response>
 }
 
+// Pages never hands a deployed Function a request addressed to this machine: only `wrangler pages dev` does.
+const accessOrThisMachine = anyOf(localOnly, cloudflareAccess({ teamDomain: (env) => env.ACCESS_TEAM_DOMAIN, audience: (env) => env.ACCESS_AUD }))
+
 export function cloudflarePages({
-  auth = cloudflareAccess({ teamDomain: (env) => env.ACCESS_TEAM_DOMAIN, audience: (env) => env.ACCESS_AUD }),
+  auth = accessOrThisMachine,
   bucket = 'LIBRARIES',
-}: { auth?: Auth; bucket?: string } = {}) {
-  const handle = createHandler({ auth })
+  folder = (env) => env.STUDIO_FOLDER,
+  modules = [],
+}: { auth?: Auth; bucket?: string; folder?: Folder; modules?: readonly ServerModule[] } = {}) {
+  // The routes are made once an isolate, as the Function loads; each request gets a store of its own, as the next may
+  // be in another isolate, and only the bucket's lock is shared.
+  const handle = createHandler({ auth, modules })
   // _routes.json sends only the server's paths here; should it send more, the page is as locked as the API.
   const lockedPage = (env: Settings, next: () => Promise<Response>) => async (request: Request) =>
     (await auth(request, env)) ? next() : refused(auth)
-  return ({ request, env, next }: PagesContext) =>
-    handle(request, { storage: inFolder(r2Storage(env[bucket]), previewFolder(request, env)), env, page: lockedPage(env, next) })
+  return ({ request, env, next }: PagesContext) => {
+    const storage = studioStorage(env, { bucket, folder: previewFolder(request, env) || folder })
+    return handle(request, { storage, env, page: lockedPage(env, next) })
+  }
 }

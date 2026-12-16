@@ -1,5 +1,7 @@
+export { anyOf } from './auth/anyOf'
 export { basicAuth } from './auth/basicAuth'
 export { bearerToken } from './auth/bearerToken'
+export { localOnly } from './auth/localOnly'
 export { createHandler } from './handler'
 export { ServerError } from '@curlytail/sdk/server'
 export { inFolder } from './storage/folder'

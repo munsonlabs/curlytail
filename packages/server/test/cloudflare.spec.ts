@@ -58,6 +58,23 @@ describe('the studio’s Function on Pages', () => {
       expect((await ask('/api/health', env, signedIn)).status).toBe(403)
   })
 
+  it('lets in a request addressed to this machine, as `wrangler pages dev` serves it, and no other host without Access', async () => {
+    for (const host of ['localhost:8788', '127.0.0.1:8788']) expect((await ask('/api/libraries', studio(), { host })).status).toBe(200)
+    expect((await ask('/api/libraries', studio(), { host: 'localhost.example.com' })).status).toBe(403)
+  })
+
+  it('makes its routes and mounts its modules once, not for every request', async () => {
+    let mounted = 0
+    const notes = { name: 'notes', routes: (router) => (mounted++, router.get('/', async () => Response.json({ notes: [] }))) }
+    const studioFunction = cloudflarePages({ modules: [notes] })
+    const env = studio()
+    for (let asked = 0; asked < 3; asked++) {
+      const request = new Request('https://localhost/api/notes/', { headers: {} })
+      expect((await studioFunction({ request, env, next: async () => new Response('') })).status).toBe(200)
+    }
+    expect(mounted).toBe(1)
+  })
+
   it('answers an API path it doesn’t have with a 404, once signed in', async () => {
     expect((await ask('/api/nothing', studio(), signedIn)).status).toBe(404)
   })
@@ -78,6 +95,12 @@ describe('publishing', () => {
     expect((await ask('/api/published/sample.json', env, atPreview)).status).toBe(201)
     expect([...env.LIBRARIES.objects.keys()]).toEqual(['studios/feat-x/published/sample.json'])
     expect((await ask('/published/sample.json', env, { host: 'other.curlytail.pages.dev' })).status).toBe(404)
+  })
+
+  it('keeps a studio to its own folder of a shared bucket (STUDIO_FOLDER)', async () => {
+    const env = studio({ STUDIO_FOLDER: 'newsroom' })
+    expect((await publish('sample.json', '{}', env)).status).toBe(201)
+    expect([...env.LIBRARIES.objects.keys()]).toEqual(['studios/newsroom/published/sample.json'])
   })
 
   it('won’t publish what didn’t come through Access', async () => {
