@@ -1,0 +1,62 @@
+:where(.page-tabs) {
+  position: relative;
+}
+:where(.page-tabs-list) {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* The highlight's own layer, clipping it: while it slides, or the tabs fold under it, it never makes the bar look too
+   full to the header fitting it. */
+:where(.page-tabs-track) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:where(.page-tabs-highlight) {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--editor-radius-control);
+  background: var(--editor-field);
+  transition:
+    left 0.35s var(--editor-spring),
+    width 0.35s var(--editor-spring),
+    opacity var(--editor-duration-slow);
+}
+/* A page change glides it as a picture: sliding as well, it would start from where it was again. */
+:root:active-view-transition :where(.page-tabs-highlight) {
+  transition: none;
+}
+:where(.page-tabs-tab) {
+  --base-button-font-size: 0.8125rem;
+  --base-button-padding-inline: 0.625rem;
+  --base-button-radius: var(--editor-radius-control);
+  position: relative;
+  color: var(--editor-text-muted);
+  font-weight: 400;
+}
+:where(.page-tabs-tab[aria-current='page']) {
+  color: var(--editor-text);
+  font-weight: 500;
+}
+/* The highlight is the current tab's background: a hovered one's own would hide it sliding under. */
+:where(.page-tabs-tab[aria-current='page']:hover) {
+  background: transparent;
+}
+:where(.page-tabs-count) {
+  padding-inline: 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--editor-field);
+  color: var(--editor-text-muted);
+  font-size: 0.65625rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.page-tabs-highlight) {
+    transition: none;
+  }
+}
+:where(.page-tabs-tab[aria-current='page'] .page-tabs-count) {
+  background: var(--editor-surface);
+}

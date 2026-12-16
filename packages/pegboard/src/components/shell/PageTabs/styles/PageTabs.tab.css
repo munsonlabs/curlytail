@@ -1,0 +1,4 @@
+/* Global: it styles the icon PageTabs gives each tab's BaseButton through its `ui`. */
+:where(.page-tabs-tab:not([aria-current='page']) .page-tabs-tab-icon) {
+  color: var(--editor-text-dimmed);
+}

@@ -45,6 +45,7 @@ export { default as EditorPill } from './components/shell/EditorPill/EditorPill.
 export { default as EditorSurface } from './components/shell/EditorSurface/EditorSurface.vue'
 export { default as SectionMark } from './components/shell/SectionMark/SectionMark.vue'
 export { default as SectionPill } from './components/shell/SectionPill/SectionPill.vue'
+export { default as PageTabs } from './components/shell/PageTabs/PageTabs.vue'
 export { default as StageFrame } from './components/shell/StageFrame/StageFrame.vue'
 
 export { default as ThemeButton } from './components/shell/ThemeButton/ThemeButton.vue'
@@ -233,6 +234,7 @@ export type * from './components/shell/EditorToolbar/scripts/EditorToolbarButton
 export type * from './components/shell/EditorToolbar/scripts/EditorToolbarToggles.types'
 export type * from './components/shell/SectionMark/scripts/SectionMark.types'
 export type * from './components/shell/SectionPill/scripts/SectionPill.types'
+export type * from './components/shell/PageTabs/scripts/PageTabs.types'
 export type * from './components/shell/StageFrame/scripts/StageFrame.types'
 export type * from './components/shell/ToolToggle/scripts/ToolToggle.types'
 export type * from './types/fields'
