@@ -114,6 +114,26 @@ describe('placing items', () => {
     expect(placed(repeating(1))).toEqual(['one0:a', 'two0:b'])
   })
 
+  it('takes a repeating section’s items in their order, a slot left short where the next item isn’t one it takes', () => {
+    const stream: Sections = { sections: [{ repeat: true, slots: [{ id: 'main' }, { id: 'quote', fill: { where: isType('quote') } }] }] }
+    const [a, b, c, d] = stories
+    expect(placed(stream, undefined, [a!, c!, b!, d!])).toEqual(['main0:a', 'main1:c', 'quote1:b', 'main2:d'])
+  })
+
+  it('places a page appended to the items after every item already placed, each keeping its slot and pass', () => {
+    const stream: Sections = {
+      sections: [
+        { slots: [{ id: 'lead', fill: { where: [{ path: 'breaking', op: 'equals', value: true }] } }] },
+        { repeat: true, slots: [{ id: 'main' }, { id: 'quote', fill: { take: 2, where: isType('quote') } }] },
+      ],
+    }
+    const nextPage: Story[] = [{ id: 'q1', type: 'quote' }, { id: 'f' }, { id: 'q2', type: 'quote' }, { id: 'q3', type: 'quote' }]
+    const first = placed(stream, undefined, stories)
+    const both = placed(stream, undefined, [...stories, ...nextPage])
+    expect(first).toEqual(['lead:a', 'main0:b', 'main1:c', 'main2:d', 'main3:e'])
+    expect(both).toEqual([...first, 'quote3:q1', 'main4:f', 'quote4:q2q3'])
+  })
+
   it('leaves out a slot that took nothing, unless an editor asks to see it', () => {
     const layout = oneSection({ id: 'none', fill: { where: isType('video') } }, { id: 'any' })
     expect(placed(layout)).toEqual(['any:a'])

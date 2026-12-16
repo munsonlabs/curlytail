@@ -1,5 +1,5 @@
-/* Every token's default (tokens.ts), at zero specificity: a theme and a widget's vars, set inline on its root, win without a fight. */
-:where(.w-root) {
+/* Every token's default (tokens.ts), at zero specificity: a theme and a widget's vars, set inline on its root, win without a fight; a layout's too, for its bands. */
+:where(.w-root, .w-layout) {
   /* Colour */
   --w-bg: transparent;
   --w-surface: #f4f4f5;
