@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { ServerError, createHandler } from '../src/index'
+import { SERVER_ROUTES } from '@curlytail/sdk/api'
+import { type Route, ServerError, createHandler } from '../src/index'
 import { memoryStorage } from './memoryStorage'
 
 /** An auth that lets in requests carrying the made-up header. */
@@ -36,6 +37,12 @@ describe('the studio’s server, on any host', () => {
     const ask = serverOver()
     expect((await ask('/api/libraries', { headers: asEditor }))?.status).toBe(404)
     expect((await ask('/api/health', { headers: asEditor, method: 'DELETE' }))?.status).toBe(404)
+  })
+
+  it('registers every route the sdk lists in SERVER_ROUTES, and none it doesn’t', () => {
+    const listed = SERVER_ROUTES.flatMap((group) => group.routes.map(({ method, path }) => ({ method, path })))
+    const byPath = (a: Route, b: Route) => `${a.path} ${a.method}`.localeCompare(`${b.path} ${b.method}`)
+    expect(createHandler({ auth: byHeader }).routes().toSorted(byPath)).toEqual(listed.toSorted(byPath))
   })
 
   it('lists each route as it was registered', () => {

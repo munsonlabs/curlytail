@@ -41,7 +41,10 @@ name: a preview of the studio keeps to its own folder of the previews' bucket th
   one of the studio's own `origins`; a preflight from another gets nothing it may do.
 - A route that throws a `ServerError(message, status)` answers that status with `{ error: message }`; any other error
   is logged and answers 500 with a sentence, never its stack.
-- `routes()` lists each `{ method, path }` as registered, a path ending in `*` taking anything under it.
+- `routes()` lists each `{ method, path }` as registered, a path ending in `*` taking anything under it. Each path is
+  written once, in the sdk's `PATHS` (`@curlytail/sdk/api`), which the client shares, and the sdk's `SERVER_ROUTES`
+  lists every route as data; a test fails when it and `routes()` differ. `ServerError` is the sdk's too
+  (`@curlytail/sdk/server`), so a module's server part throws the one the handler answers.
 - Called itself, `handler(request, { storage, env, page })` answers every request: the server's paths as `fetch` does,
   anything else with the host's `page`, as `cloudflarePages` does.
 

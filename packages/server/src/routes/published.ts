@@ -1,3 +1,4 @@
+import { PATHS, apiPaths } from '@curlytail/sdk/api'
 import { json } from '../answers'
 import type { Router } from '../router'
 
@@ -14,7 +15,7 @@ export function nameProblem(name: string): string | undefined {
 }
 
 export function publishedRoutes(router: Router) {
-  router.get('/published/*', async (_request, { storage, rest: name }) => {
+  router.get(PATHS.published, async (_request, { storage, rest: name }) => {
     const problem = nameProblem(name)
     if (problem) return json({ error: problem }, 404)
     const file = await storage.read(`published/${name}`)
@@ -22,7 +23,7 @@ export function publishedRoutes(router: Router) {
     return new Response(file, { headers: { 'Content-Type': 'application/json', 'Cache-Control': cacheFor(name) } })
   })
 
-  router.put('/api/published/*', async (request, { storage, rest: name }) => {
+  router.put(PATHS.publish, async (request, { storage, rest: name }) => {
     const problem = nameProblem(name)
     if (problem) return json({ error: problem }, 400)
     const text = await request.text()
@@ -32,6 +33,6 @@ export function publishedRoutes(router: Router) {
       return json({ error: 'Send JSON: the body isn’t.' }, 400)
     }
     await storage.write(`published/${name}`, text)
-    return json({ published: `/published/${name}` }, 201)
+    return json({ published: apiPaths.published(name) }, 201)
   })
 }

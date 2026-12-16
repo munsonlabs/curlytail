@@ -1,9 +1,9 @@
 # server/src
 
 `index.ts` is the main entry, which knows no host: `handler.ts` builds the routes once (`router.ts`, each registered by
-method and path, `routes/` saying what each answers) and answers a request on one of its paths (`paths.ts`):
+method and path, `routes/` saying what each answers) and answers a request on one of its paths (`paths.ts`, from the sdk's `PATHS`):
 `/published/` open, `/api/` only once its auth lets the request in, `cors.ts` saying who may read the answer, and
-nothing for any other path. A thrown `ServerError` (`serverError.ts`) answers its status, anything else a logged 500
+nothing for any other path. A thrown `ServerError` (the sdk's, `@curlytail/sdk/server`) answers its status, anything else a logged 500
 (`answers.ts`, with the answers every route shares). `types/` names what a host gives it: a **Storage** (`storage/`) and an **auth**.
 
 | Folder        | What it holds                                                                                                                                         |
