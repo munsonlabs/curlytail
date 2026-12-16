@@ -72,7 +72,14 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
     @update:samples="workspace.setSamples"
   >
     <template #leading="{ compact }">
-      <BaseButton :to="{ name: 'home' }" color="neutral" variant="ghost" size="sm" square aria-label="Every library">
+      <BaseButton
+        :to="{ name: 'dashboard', params: { library } }"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        square
+        :aria-label="`${host.libraryName(library)}’s widgets`"
+      >
         <AppMark class="editor-page-mark" />
       </BaseButton>
       <span v-if="!compact" class="editor-page-library">{{ host.libraryName(library) }} /</span>

@@ -7,26 +7,65 @@ import { createStudioApp } from '@curlytail/studio'
 
 export const kit = createKit({ sources: [] })
 
-export const card: Definition = { version: 2, id: 'card', root: { id: 'words', type: 'Text', props: { text: 'Rail strike called off' } } }
-
-// The studio's server, as the studio asks it: a library "news" holding one draft.
-export function serve() {
-  const answers: Record<string, unknown> = {
-    '/api/settings': { settings: {} },
-    '/api/libraries': { libraries: [{ id: 'news', name: 'News', widgets: 1 }] },
-    '/api/libraries/news/drafts': { widgets: [card], revision: 1 },
-    '/api/libraries/news/theme': { vars: {}, revision: 1 },
-    '/api/libraries/news/icons': { icons: {} },
-    '/api/libraries/news/samples': { samples: {} },
-    '/api/libraries/news/fonts': { fonts: {} },
-  }
-  vi.stubGlobal('fetch', async (url: string | URL) => {
-    const path = new URL(String(url), location.origin).pathname
-    return path in answers ? Response.json(answers[path]) : Response.json({ error: 'No such thing.' }, { status: 404 })
-  })
+export const card: Definition = {
+  version: 2,
+  id: 'card',
+  name: 'Card',
+  root: { id: 'words', type: 'Text', props: { text: 'Rail strike called off' } },
 }
 
-export function mountStudio(at: string, { modules = [], app }: { modules?: StudioModule[]; app?: HostApp } = {}) {
+export const scores: Definition = {
+  version: 2,
+  id: 'scores',
+  name: 'Scores',
+  root: { id: 'words', type: 'Text', props: { text: 'Full time' } },
+}
+
+interface Kept {
+  id: string
+  name: string
+  createdAt: string
+  drafts: Definition[]
+}
+
+// The studio's server, as the studio asks it, over libraries kept in memory: "news" holding one draft, to begin with.
+export function serve(libraries: Kept[] = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card] }]) {
+  const listed = () => libraries.map(({ id, name, createdAt, drafts }) => ({ id, name, createdAt, widgets: drafts.length }))
+  const find = (id: string) => libraries.find((library) => library.id === id)
+  const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
+    if (path === '/api/settings') return { settings: {} }
+    if (path === '/api/libraries' && method === 'POST') {
+      const made = { id: body.id as string, name: body.name as string, createdAt: new Date().toISOString(), drafts: [] }
+      libraries.push(made)
+      return { library: made }
+    }
+    if (path === '/api/libraries') return { libraries: listed() }
+    if (path === '/api/libraries/summary')
+      return {
+        libraries: listed().map((each) => ({ ...each, drafts: find(each.id)!.drafts, samples: [], look: { vars: {}, icons: {} }, modules: {} })),
+      }
+    const [, , , id, kind] = path.split('/')
+    const library = find(id ?? '')
+    if (!library) return undefined
+    if (kind === 'drafts' && method === 'PUT') library.drafts = body.widgets as Definition[]
+    if (kind === 'drafts') return { widgets: library.drafts, revision: 1 }
+    if (kind === 'layouts') return { layouts: [], revision: 1 }
+    if (kind === 'theme') return { vars: {}, revision: 1 }
+    if (kind === 'icons') return { icons: {} }
+    if (kind === 'samples') return { samples: {} }
+    if (kind === 'fonts') return { fonts: {} }
+    return undefined
+  }
+  vi.stubGlobal('fetch', async (url: string | URL, init: RequestInit = {}) => {
+    const path = new URL(String(url), location.origin).pathname
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : {}
+    const answered = answer(init.method ?? 'GET', path, body)
+    return answered ? Response.json(answered) : Response.json({ error: 'No such thing.' }, { status: 404 })
+  })
+  return libraries
+}
+
+export function mountStudio(at: string, { modules = [], app }: { modules?: StudioModule[]; app?: HostApp | (() => Promise<HostApp>) } = {}) {
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()

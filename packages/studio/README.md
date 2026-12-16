@@ -19,20 +19,30 @@ createStudioApp({ modules: [notes], app: () => import('./app/studio'), server: '
 ```
 
 `createStudioApp({ modules, app, server, headers, base, history, name, mark, paw, feedUrl, samplesHeaders })` makes the
-host (below) and a router: the editor at `/edit/<library>/<widget>` (its first widget for `/edit/<library>`), each
-module's `pages` at their paths, and `home` for any other address. The router names no module's page, and each change
-of page is a view transition (pegboard's `transitionPages`): the header's pills, its tabs' highlight and each library's
-card glide into place while the rest crossfades. Every page is drawn in pegboard's `BaseApp`:
+host (below) and a router: home at `/`, a library's overview at `/libraries/<library>`, the editor at
+`/edit/<library>/<widget>` (its first widget for `/edit/<library>`), each module's `pages` at their paths, and home
+for any other address. The router names no module's page, and each change of page is a view transition (pegboard's
+`transitionPages`): the header's pills, its tabs' highlight and each library's card glide into place while the rest
+crossfades. Every page is drawn in pegboard's `BaseApp`:
 
 - While the libraries are read, and for a library's page its app (and its own blocks), the loader, held back a moment
-  so a quick load never shows it, or an editor's shape for a page that `fills` the window, its bars at once when it was
-  come to from another page.
+  so a quick load never shows it; the overview's shape under the header for a library's overview; or an editor's shape
+  for a page that `fills` the window, its bars at once when it was come to from another page.
 - With no app for the open library, each module's `app-missing` part, given `library` and `problem`, or a sentence
   saying so when no module has one.
 - A page that `fills` the window (an editor) has it to itself. Any other is under the header: the studio's mark (home)
   and its name, or the open library's switcher (its menu, each module page's `menu`, then every library); the
   library's tabs (pegboard's `PageTabs`), each module page's `tab` at its `order`; and light or dark and the open
   page's own actions (`AppPage`'s `actions`). Short of room, they fold a step at a time on one row.
+- Home lists every library from the server's one summary, each a card drawn by its first widget a sample takes, with
+  each module's `library-card` part (given `library` and `summary`, what the module said of it), ordered by when it was
+  made or by name, and a card to make another after them; **New library** names one, its id made from its name and
+  refused in a sentence when it's taken, and starts it with the app's template or from scratch.
+- A library's overview draws each draft as a card on a sample it takes, a click opening the editor on it, each module's
+  `draft-card` part at its foot (given `library`, `definition` and `drafts` to change, `v-model`), under each module's
+  `library-pills` and `library-overview` parts (given `library`, `drafts`, `vars` and `icons`); **Apply template** adds
+  what it hasn't got of its app's template. Back on it, it's drawn as it was left, where it was scrolled to, and brought
+  up to date after.
 - The editor page opens `<CurlytailStudio>` on the library's drafts, look and icon set (`useDrafts`,
   `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
   and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is

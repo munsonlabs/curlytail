@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 import type { RouterHistory } from 'vue-router'
+import type { Definition, IconSet, TokenValues } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
 import type { SentHeaders } from '@curlytail/sdk/client'
 
@@ -24,4 +25,11 @@ export interface HostOptions {
 export interface StudioAppOptions extends Omit<HostOptions, 'router'> {
   base?: string
   history?: RouterHistory
+}
+
+export interface LibraryCover {
+  definition: Definition
+  definitions: Definition[]
+  data: unknown
+  look: { vars: TokenValues; icons: IconSet }
 }
