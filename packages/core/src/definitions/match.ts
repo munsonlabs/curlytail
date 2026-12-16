@@ -45,7 +45,7 @@ export function ifHolds(test: Test, read: ValueReader): boolean {
 
 export const allHold = (tests: readonly Test[] | undefined, read: ValueReader): boolean => (tests ?? []).every((test) => ifHolds(test, read))
 
-const dataReader =
+export const dataReader =
   (data: unknown): ValueReader =>
   (path) =>
     readDataPath(data, path)
