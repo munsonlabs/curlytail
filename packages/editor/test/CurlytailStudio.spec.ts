@@ -14,6 +14,7 @@ const choose = (wrapper: ReturnType<typeof mountStudio>, holder: string, value: 
   wrapper.get(holder).getComponent(BaseSelect).setValue(value)
 /** The widget as JSON, in jsonpad's editor once it's loaded: its text, and typing into it as its `v-model` does. */
 const jsonOf = (wrapper: ReturnType<typeof mountStudio>) => vi.waitFor(() => wrapper.getComponent(JsonEditor))
+const focusedFrame = (wrapper: ReturnType<typeof mountStudio>) => wrapper.get('[data-frame-focused] .canvas-frame-paper')
 const openWidget = async (wrapper: ReturnType<typeof mountStudio>, label: string) => {
   const { items } = wrapper.getComponent(BaseDropdownMenu).props() as { items: BaseMenuItem[][] }
   items.flat().find((item) => item.label === label)!.onSelect!(new Event('select'))
@@ -24,6 +25,38 @@ describe('<CurlytailStudio>', () => {
   it('draws the open widget with the first sample its match takes', () => {
     const wrapper = mountStudio()
     expect(wrapper.get('.studio-canvas [data-node-id="title"]').text()).toBe('Rail strike called off')
+    wrapper.unmount()
+  })
+
+  it('draws one frame, on the first sample the widget takes, saying it’s focused and the variant it draws', async () => {
+    const wrapper = mount(CurlytailStudio, { props: { kit, widgets: [quote], samples }, attachTo: document.body })
+    const frames = wrapper.findAll('.studio-canvas-frame')
+    expect(
+      frames.map((frame) => [
+        frame.find('.canvas-frame-label').text(),
+        frame.attributes('data-frame-focused'),
+        frame.attributes('data-frame-variant'),
+      ]),
+    ).toEqual([['Sample 1', 'true', 'base']])
+    wrapper.unmount()
+  })
+
+  it('says so when no sample matches the widget, and adds one it does', async () => {
+    const video = { ...card, match: [{ path: 'type', op: 'equals' as const, value: 'video' }] }
+    const wrapper = mount(CurlytailStudio, { props: { kit, widgets: [video], samples }, attachTo: document.body })
+    expect(wrapper.get('.studio-canvas-empty').text()).toContain('No sample matches this widget')
+    await wrapper.get('.studio-canvas-empty button').trigger('click')
+    expect(wrapper.emitted<[unknown[]]>('update:samples')!.at(-1)![0]).toEqual([...samples, { type: 'video' }])
+    expect(wrapper.findAll('.studio-canvas-frame')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('says with no widget open to start one from the widget menu, and that Data needs one', async () => {
+    const wrapper = mount(CurlytailStudio, { props: { kit, widgets: [], samples, tour: false }, attachTo: document.body })
+    expect(wrapper.get('.studio-canvas-empty').text()).toContain('No widget')
+    expect(wrapper.get('.studio-canvas-empty').text()).toContain('Start one from the widget menu, top left.')
+    await wrapper.get('[data-panel-button="data"]').trigger('click')
+    expect(wrapper.get('.fetch-panel').text()).toContain('Open a widget to give it data from a URL.')
     wrapper.unmount()
   })
 
@@ -87,7 +120,7 @@ describe('<CurlytailStudio>', () => {
     expect(wrapper.get('.json-panel-error').text()).toBe('A widget needs a root')
     expect(wrapper.get('.json-panel-state').text()).toBe('Not applied')
     await json.setValue(JSON.stringify({ ...card, root: { id: 'card', type: 'Text', props: { text: 'Typed' } } }))
-    expect(wrapper.get('.studio-canvas').text()).toBe('Typed')
+    expect(focusedFrame(wrapper).text()).toBe('Typed')
     expect(wrapper.find('.json-panel-error').exists()).toBe(false)
     expect(wrapper.get('.json-panel-state').text()).toBe('Applies as you type')
     wrapper.unmount()
@@ -119,7 +152,7 @@ describe('<CurlytailStudio>', () => {
     const wrapper = mountStudio()
     await openWidget(wrapper, 'Delete')
     expect(lastWidgets(wrapper).map((widget) => widget.id)).toEqual(['quote'])
-    expect(wrapper.get('.studio-canvas').text()).toBe('Quoted')
+    expect(focusedFrame(wrapper).text()).toBe('Quoted')
     useToaster().toasts.value.at(-1)!.actions![0]!.onClick!(new MouseEvent('click'))
     await nextTick()
     expect(lastWidgets(wrapper).map((widget) => widget.id)).toEqual(['card', 'quote'])
@@ -130,7 +163,7 @@ describe('<CurlytailStudio>', () => {
   it('opens another widget from its menu, drawn with the sample its match takes', async () => {
     const wrapper = mountStudio()
     await openWidget(wrapper, 'quote')
-    expect(wrapper.get('.studio-canvas').text()).toBe('Quoted')
+    expect(focusedFrame(wrapper).text()).toBe('Quoted')
     expect(wrapper.emitted('update:selectedId')!.at(-1)).toEqual(['quote'])
     wrapper.unmount()
   })

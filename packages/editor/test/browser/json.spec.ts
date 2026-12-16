@@ -17,13 +17,14 @@ describe('the JSON, in a browser', () => {
     await expect.element(page.getByText('Typed', { exact: true })).toBeVisible()
   })
 
-  it('shows the node an issue is at, picked in the JSON, from the list under it and from the toolbar', async () => {
+  it('shows the node an issue is at, picked in the JSON from the list under it, and picks it from the toolbar', async () => {
     mountStudio({ kit, widgets: [{ ...card, root: { id: 'odd', type: 'Hologram' } }, quote], samples })
     await page.getByRole('button', { name: '#odd Unknown block "Hologram"' }).click()
     await expect.poll(typedSelection).toBe('"id": "odd"')
     await userEvent.click(page.getByRole('button', { name: '1 error, 0 warnings' }))
     document.getSelection()?.removeAllRanges()
     await page.getByRole('dialog').getByRole('button', { name: '#odd Unknown block "Hologram"' }).click()
-    await expect.poll(typedSelection).toBe('"id": "odd"')
+    await expect.poll(() => document.querySelector('.props-panel-title')?.textContent).toBe('Hologram · odd')
+    expect(typedSelection()).not.toBe('"id": "odd"')
   })
 })

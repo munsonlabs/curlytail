@@ -5,17 +5,12 @@ import type { Issue } from '@curlytail/pegboard'
 import { issueNode, listedIssues } from './listedIssues'
 import { useEditor } from '../state/createEditor'
 
-const studio = useStudio()
-const errors = computed(() => studio.issues.filter((issue) => issue.severity !== 'warning').length)
-const warnings = computed(() => studio.issues.length - errors.value)
-const counted = (count: number, what: string) => `${count} ${what}${count === 1 ? '' : 's'}`
-const tip = computed(() => (studio.issues.length ? `${counted(errors.value, 'error')}, ${counted(warnings.value, 'warning')}` : 'No issues'))
+const editor = useEditor()
+const errors = computed(() => editor.issues.filter((issue) => issue.severity !== 'warning').length)
+const warnings = computed(() => editor.issues.length - errors.value)
+const tip = computed(() => (editor.issues.length ? `${plural(errors.value, 'error')}, ${plural(warnings.value, 'warning')}` : 'No issues'))
 
-function pick(issue: Issue) {
-  const nodeId = issueNode(issue)
-  studio.selectNode(nodeId)
-  if (nodeId) void studio.showInJson(nodeId)
-}
+const pick = (issue: Issue) => editor.selectNode(issueNode(issue))
 </script>
 
 <template>
