@@ -5,6 +5,9 @@ inputs:
   playwright:
     description: Playwright browser(s) to download for the browser tests (e.g. `chromium`, `webkit`), or `false`.
     default: 'false'
+  task-cache-name:
+    description: Which of a job's runners this is, when a matrix splits it, so each keeps a task cache of its own.
+    default: ''
   task-cache:
     description: Whether to restore vp's task cache for this job (`vp run --cache` steps replay what nothing has changed since).
     default: 'true'
@@ -30,8 +33,8 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: node_modules/.vite/task-cache
-        key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+        key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}${{ inputs.task-cache-name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}${{ inputs.task-cache-name }}-
 
     - if: inputs.playwright != 'false'
       run: vp exec playwright install --with-deps ${{ inputs.playwright }}
