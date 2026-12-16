@@ -41,3 +41,20 @@ export interface Library {
   name: string
   createdAt: string
 }
+
+export type Kind = 'drafts' | 'theme' | 'layouts'
+
+export type Revisions = Record<Kind, number>
+
+export interface Snapshot {
+  drafts: unknown[]
+  theme: Record<string, unknown>
+  layouts: unknown[] | null
+}
+
+export interface HistoryEntry {
+  id: string
+  at: string
+  updatedAt?: string
+  restoredFrom?: string
+}
