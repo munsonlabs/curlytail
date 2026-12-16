@@ -1,13 +1,5 @@
 import type { Definition, Kit } from '@curlytail/core'
 
-export interface AppJson {
-  format: number
-  id: string
-  name: string
-  version: string
-  files: string[]
-}
-
 export interface StudioEntry {
   kit: Kit
   samples?: unknown[]
@@ -24,4 +16,4 @@ export interface LoadedApp {
   widgets: Definition[]
 }
 
-export type Loaded<T> = ({ problem?: undefined } & T) | { problem: string }
+export type { Read as Loaded } from '@curlytail/builds'

@@ -1,0 +1,31 @@
+import type { Definition, Kit } from '@curlytail/core'
+
+export interface AppJson {
+  format: number
+  id: string
+  name: string
+  version: string
+  files: string[]
+  label?: string
+  base?: string
+  studio?: string
+  webviews: Record<string, string>
+  preview?: string
+}
+
+export type Read<T> = ({ problem?: undefined } & T) | { problem: string }
+
+export interface App {
+  id: string
+  name?: string
+  kit: Kit
+  samples?: unknown[]
+  widgets?: Definition[]
+}
+
+export interface PreviewFor {
+  address: string
+  library: string
+  studio: string
+  feed?: string
+}
