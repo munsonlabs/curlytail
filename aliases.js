@@ -12,8 +12,8 @@ export function sourceIn(tree, path) {
 
 /**
  * Curlytail's package names, pointing into a tree laid out as the real repo is (`workspace`, or a milestone's solution,
- * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing` and
- * `@curlytail/core/shared` its other entries, `@curlytail/editor` its editor, `@curlytail/pegboard`, its
+ * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing`,
+ * `@curlytail/core/layout` and `@curlytail/core/shared` its other entries, `@curlytail/editor` its editor, `@curlytail/pegboard`, its
  * `style.css` and its `docks`, the UI kit it may be drawn with, `@munsonlabs/jsonpad`, the JSON editor it may use, `@curlytail/server`
  * the studio's server (from milestone 13) and `@curlytail/server/node`, it in Node (from 14), and on Cloudflare (the workspace's), `@curlytail/sdk`'s entries,
  * what the server and its client share and the client itself (from 15), `@curlytail/builds` and its entries, the app's
@@ -28,6 +28,7 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/core\/editing$/, replacement: sourceIn(tree, 'packages/core/src/editing') },
     { find: /^@curlytail\/core\/style\.css$/, replacement: at('packages/core/src/theme/styles.css') },
     { find: /^@curlytail\/core\/shared$/, replacement: sourceIn(tree, 'packages/core/src/shared') },
+    { find: /^@curlytail\/core\/layout$/, replacement: sourceIn(tree, 'packages/core/src/layout') },
     { find: /^@curlytail\/core$/, replacement: sourceIn(tree, 'packages/core/src/index') },
     { find: /^@curlytail\/editor\/host$/, replacement: sourceIn(tree, 'packages/editor/src/host/index') },
     { find: /^@curlytail\/editor$/, replacement: sourceIn(tree, 'packages/editor/src/index') },
