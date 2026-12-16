@@ -57,9 +57,24 @@ function propValues(definition: Definition): ValueInScope[] {
   })
 }
 
-// In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props, then where the item sits.
+// What a widget fetched (a component fetches nothing): the answer, open, as it may be anything, and how getting it goes.
+function fetchedValues(definition: Definition): ValueInScope[] {
+  const fetches: unknown = definition.fetch
+  if (isComponent(definition) || typeof fetches !== 'object' || fetches === null) return []
+  return Object.keys(fetches).flatMap((name) => [
+    { path: `fetch.${name}.data`, type: 'any' as const, group: 'fetch', description: 'What the URL answered', open: true },
+    { path: `fetch.${name}.loading`, type: 'boolean' as const, group: 'fetch', description: 'It’s being fetched, and nothing’s arrived yet' },
+    { path: `fetch.${name}.failed`, type: 'boolean' as const, group: 'fetch', description: 'The last fetch didn’t work' },
+  ])
+}
+
+// In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props or a widget's fetches, then where the item sits.
 export function valuesInScope(kit: Kit, definition: Definition, nodeId: string): ValueInScope[] {
-  const sources = [...Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields)), ...propValues(definition)]
+  const sources = [
+    ...Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields)),
+    ...propValues(definition),
+    ...fetchedValues(definition),
+  ]
   const repeat = innermostRepeat(kit, definition.root, nodeId)
   if (!repeat) return sources
   return [...itemValues(listItem(kit, repeat)), ...sources, ...valuesOf('repeat', 'repeat', REPEAT_FIELDS)]
