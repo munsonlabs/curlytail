@@ -71,7 +71,15 @@ const widget = () => definition.value?.id ?? ''
 
 // A widget drawn inside another is part of the outer one's view, so only the outermost is tracked.
 const outermost = !insideWidget()
-const renderer = createRenderer({ kit: () => kit.value, data, index, context, widget, fetches: () => definition.value?.fetch })
+const renderer = createRenderer({
+  kit: () => kit.value,
+  data,
+  index,
+  context,
+  widget,
+  fetches: () => definition.value?.fetch,
+  state: () => definition.value?.state,
+})
 provideRenderer(renderer)
 
 const element = ref<HTMLElement>()

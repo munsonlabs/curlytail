@@ -4,6 +4,8 @@ import { injectComponent } from '../components/context'
 import { hasTest, ifHolds } from '../definitions/match'
 import { repeatPosition } from '../definitions/scope'
 import { childrenBySlot } from '../definitions/slots'
+import { stateStyles } from '../definitions/states'
+import { nodeStyle } from '../definitions/styles'
 import type { Locals, TreeNode } from '../types'
 import { useRenderer } from './renderer'
 
@@ -40,8 +42,27 @@ const ids = computed(() => {
   return nested ? { 'data-nested-node-id': props.node.id } : { 'data-node-id': props.node.id }
 })
 
+// A component's root is its use's element, so the use's look goes over the root's own.
+const states = computed(() => stateStyles(props.node))
+// Nothing at all when there's nothing, so a plain node's element has no empty class or style.
+const orNothing = <T>(list: T[]): T[] | undefined => (list.length ? list : undefined)
+const classes = computed(() => orNothing([...states.value.classes, props.host?.class].filter(Boolean)))
+const own = computed(() => ({ ...nodeStyle(props.node, (test) => ifHolds(test, read)), ...states.value.vars }))
+const style = computed(() => orNothing([Object.keys(own.value).length ? own.value : undefined, props.host?.style].filter(Boolean)))
+
 // A component's root runs its own click, failing that its use's.
 const onClick = computed(() => clickHandler(props.node, props.locals) ?? props.host?.onClick)
+// A tapped block that isn't a control of its own (a card, a picture) is made one, so the keyboard reaches it too.
+const keyboardTap = computed(() => {
+  const tap = onClick.value
+  if (typeof tap !== 'function' || block.value?.control) return {}
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+    event.preventDefault()
+    tap(event)
+  }
+  return { tabindex: 0, role: 'button', onKeydown }
+})
 const onEvents = computed(() => (block.value ? eventHandlers(props.node, props.locals, block.value) : {}))
 
 // An inner Repeat's item goes over an outer one's: `item` is always what the nearest list is of.
@@ -52,7 +73,15 @@ const slotted = computed(() => (block.value?.container && !block.value.repeats ?
 </script>
 
 <template>
-  <component :is="block.component" v-if="block && shown" v-bind="{ ...drawnProps, ...ids }" :onClick="onClick" v-on="onEvents">
+  <component
+    :is="block.component"
+    v-if="block && shown"
+    v-bind="{ ...drawnProps, ...ids }"
+    :class="classes"
+    :style="style"
+    :onClick="onClick"
+    v-on="onEvents"
+  >
     <template v-if="block.repeats" #default="{ item, index, count }">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" :locals="itemLocals(item, index, count)" />
     </template>

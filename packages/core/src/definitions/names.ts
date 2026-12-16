@@ -1,5 +1,3 @@
-import type { RepeatPosition } from '../types'
-
 export const NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9]*$/
 
 export const NAME_RULE = 'a name of letters and digits, starting with a letter'
@@ -13,10 +11,5 @@ export const RESERVED_SOURCES: Readonly<Record<string, string>> = {
   fetch: 'is what a widget fetches',
 }
 
-export const repeatPosition = (index: number, count: number): RepeatPosition => ({
-  index,
-  number: index + 1,
-  first: index === 0,
-  last: index === count - 1,
-  count,
-})
+// `state.toggle.open` flips `open`, so no state can be called it.
+export const STATE_TOGGLE = 'toggle'

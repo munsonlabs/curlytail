@@ -15,7 +15,8 @@ A **component** is a definition with `kind: 'component'`: a tree of blocks with 
    finds a Text; an editor drawing one definition passes `withComponents(kit, library)` as its kit.
 2. `<WidgetNode>` draws the use as any block: its props from `props` and `bind`, its children in its slots by name.
 3. The component draws its `root` with `{ props }` as its locals, so `props.title` reads what the use gave, and no
-   wrapper: its root is the use's element, given the use's id and click (`host`). A kit's block, and the Slot, win
+   wrapper: its root is the use's element, given the use's id and click (`host`) and the component's own `vars`, which its
+   nodes read over the widget's. A kit's block, and the Slot, win
    over a component of the same name, and of two with one id the first is the one.
 4. Its own nodes are marked `data-nested-node-id`, so an editor selects the use; a `Slot` draws the use's children with
    the context from outside the component, so they're marked `data-node-id`, the widget's own again. A Slot with a

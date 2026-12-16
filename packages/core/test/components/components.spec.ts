@@ -47,6 +47,21 @@ describe('a component', () => {
     expect(head.element.parentElement!.getAttribute('data-node-id')).toBe('card')
   })
 
+  it('sets its own vars on its root, so its nodes read them over the widget’s', () => {
+    const roomy = { ...header, vars: { gap: '0px', 'card-padding': '4px' } }
+    const { wrapper } = drawn([roomy, actionButton, card])
+    const head = wrapper.get('[data-node-id="head"]').element as HTMLElement
+    expect(head.style.getPropertyValue('--w-card-padding')).toBe('4px')
+    expect(head.style.getPropertyValue('--w-gap')).toBe('0px')
+  })
+
+  it('leaves out a var of its own that would load something', () => {
+    const tracking = { ...header, vars: { 'card-bg': 'url(https://example.com/pixel.gif)', gap: '0px' } }
+    const head = drawn([tracking, actionButton, card]).wrapper.get('[data-node-id="head"]').element as HTMLElement
+    expect(head.style.getPropertyValue('--w-card-bg')).toBe('')
+    expect(head.style.getPropertyValue('--w-gap')).toBe('0px')
+  })
+
   it('takes its use’s click on its root, and runs an action it was given with what it was given', async () => {
     const tappable = { ...card, root: { id: 'head', type: 'section-header', on: { click: 'shop.open' } } }
     const { wrapper, shop } = drawn([header, tappable])
