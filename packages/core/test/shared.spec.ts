@@ -3,6 +3,7 @@ import * as vue from 'vue'
 import * as app from '@curlytail/core'
 import * as editing from '@curlytail/core/editing'
 import { SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
+import manifest from '../package.json'
 
 type Page = typeof globalThis & { [SHARED_KEY]?: { load(id: string): Promise<object> } }
 const page = globalThis as Page
@@ -12,6 +13,12 @@ afterEach(() => delete page[SHARED_KEY])
 describe('sharing the page’s modules', () => {
   it('names Vue and each of Curlytail’s entries', () => {
     expect(SHARED_MODULES).toEqual(['vue', '@curlytail/core', '@curlytail/core/editing'])
+  })
+
+  it('names every entry of core but the one that shares them, so a new entry is shared once it’s listed', () => {
+    const entries = Object.keys(manifest.exports).filter((entry) => entry !== './shared')
+    const names = entries.map((entry) => `@curlytail/core${entry.slice(1)}`)
+    expect(SHARED_MODULES.filter((id) => id !== 'vue')).toEqual(names)
   })
 
   it('gives a build made without them the page’s own copy of each', async () => {

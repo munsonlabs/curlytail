@@ -13,3 +13,6 @@ Widgets as data: JSON trees of blocks bound to an app's composables, drawn by `<
 The main entry is kept small: `test/entries.spec.ts` pins its names, so adding one fails until it's meant, and checks
 that no name is in both entries. What nothing outside core uses (`walk`, `slug`, `shadowedWidgets`, `kitTokens`…) isn't
 exported at all.
+
+`test/shared.spec.ts` reads the entries from `package.json`: one added and not in `SHARED_MODULES` fails until it's
+shared.
