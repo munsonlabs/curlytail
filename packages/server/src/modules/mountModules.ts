@@ -1,0 +1,42 @@
+import { API_BASE, PATHS, PUBLISHED_BASE } from '@curlytail/sdk/api'
+import type { Router } from '../router'
+import { moduleStore } from '../store/moduleStore'
+import type { ModuleContext, ModuleRouteAnswer, ModuleRouter, ServerModule } from '../types/index'
+
+const MODULE_NAME = /^[a-z][a-z0-9-]*$/
+
+// The first part of each of the server's own paths under /api/: a module named for one would answer in its place.
+const OWN_NAMES = new Set(Object.values(PATHS).flatMap((path) => (path.startsWith(`${API_BASE}/`) ? [path.split('/')[2]] : [])))
+
+export function checkedModules(modules: readonly ServerModule[]): readonly ServerModule[] {
+  const named = new Set<string>()
+  for (const module of modules) {
+    const name = module?.name
+    if (typeof name !== 'string' || !MODULE_NAME.test(name))
+      throw new Error(`[curlytail] A server module's name is lowercase letters, digits and dashes: ${JSON.stringify(name)} isn't one.`)
+    if (OWN_NAMES.has(name)) throw new Error(`[curlytail] The server answers /api/${name}/ itself: name the module something else.`)
+    if (named.has(name)) throw new Error(`[curlytail] Two server modules are named “${name}”.`)
+    named.add(name)
+  }
+  return modules
+}
+
+export function moduleContext(modules: readonly ServerModule[]): ModuleContext {
+  const services: Record<string, unknown> = Object.assign({}, ...modules.map((module) => module.provides ?? {}))
+  return { service: <Service = unknown>(name: string) => services[name] as Service | undefined }
+}
+
+function scopedRouter(router: Router, base: string, name: string): ModuleRouter {
+  const scoped = (add: Router['get']) => (path: string, answer: ModuleRouteAnswer) =>
+    add(`${base}${path}`, (request, context) => answer(request, { ...context, store: moduleStore(context.storage, context.store, name) }))
+  return { get: scoped(router.get), post: scoped(router.post), put: scoped(router.put), delete: scoped(router.delete) }
+}
+
+// Before the server's own: its `/published/*` answers anything under it that comes after.
+export function mountPublished(router: Router, modules: readonly ServerModule[], context: ModuleContext) {
+  for (const module of modules) module.published?.(scopedRouter(router, PUBLISHED_BASE, module.name), context)
+}
+
+export function mountRoutes(router: Router, modules: readonly ServerModule[], context: ModuleContext) {
+  for (const module of modules) module.routes?.(scopedRouter(router, `${API_BASE}/${module.name}`, module.name), context)
+}

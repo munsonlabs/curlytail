@@ -30,7 +30,7 @@ it:
 
 ```
 libraries.json                    every library: its id, name and when it was made
-settings.json                     the studio's own settings: its addresses and branding
+settings.json                     the studio's own settings: its addresses, branding and each module's part
 libraries/<id>/                   what a library keeps while it's edited: drafts.json, layouts.json, theme.json,
                                   icons.json, samples.json, images.json, fonts.json, and preview/, the files its
                                   phone preview reads
@@ -38,25 +38,27 @@ libraries/<id>/revisions.json     { drafts, theme, layouts }: how many times eac
 libraries/<id>/history/           index.json, its snapshots newest first ({ id, at, updatedAt?, restoredFrom? }), and
                                   <snapshot>.json each, { drafts, theme, layouts } as they were
 libraries/<id>/parts/<webview>/   the same for each of its webviews (`news.player`)
-libraries/<id>/<module>/          what a module keeps of a library
+libraries/<id>/modules/<module>/  what a module keeps of a library, gone and back with it
+modules/<module>/                 what a module keeps of the studio's own
 published/<library>/              what apps load: what the studio publishes, images/ and fonts/, the files uploaded,
                                   and fonts.css, made from the fonts
 trash/<library>/                  a library deleted in the last 30 days: its libraries/ and published/ folders as they
                                   were, and about.json, its entry with when it went (deletedAt)
 ```
 
-| File             | What it is                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `index.ts`       | `createStore`: the libraries and what each keeps, read as they are, changed one at a time                                                                    |
-| `changeQueue.ts` | `changeQueue()`, which makes a change wait its turn                                                                                                          |
-| `json.ts`        | `jsonFiles`: JSON by key, a missing or broken file read as its fallback, and the names just under a folder                                                   |
-| `places.ts`      | Where each thing is kept: a library's folder and its files, a webview's under its library's, and what it published                                           |
-| `libraries.ts`   | The libraries, made (an id that's a folder's name, never one the server keeps or one taken), and what each keeps; a webview is there whenever its library is |
-| `settings.ts`    | The studio's own settings, `{}` before any are saved                                                                                                         |
-| `trash.ts`       | A deleted library, kept in `trash/<id>/` for `KEPT_FOR_DAYS` (30) and brought back from it; those kept longer go whenever the trash is read or added to      |
-| `uploads.ts`     | An upload checked, its ending, its size and its first bytes, and the name it's kept under, with its fingerprint                                              |
-| `images.ts`      | A library's images, newest first, each published as it's saved at `published/<library>/images/<file>`                                                        |
-| `fonts.ts`       | A library's fonts: its faces, each file published at `published/<library>/fonts/<file>`, the stylesheet made from them, and the address of the app's own one |
-| `preview.ts`     | A library's preview files, replaced whole, each under a name of its own                                                                                      |
-| `drafting.ts`    | `KINDS`, a revision for each, a stale save refused, a snapshot restored                                                                                      |
-| `history.ts`     | Snapshots of a library's drafts, look and layouts, newest first, the newest 50 kept                                                                          |
+| File             | What it is                                                                                                                                                                                                                                                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`       | `createStore`: the libraries and what each keeps, read as they are, changed one at a time                                                                                                                                                                                                                                                    |
+| `changeQueue.ts` | `changeQueue()`, which makes a change wait its turn                                                                                                                                                                                                                                                                                          |
+| `json.ts`        | `jsonFiles`: JSON by key, a missing or broken file read as its fallback, and the names just under a folder                                                                                                                                                                                                                                   |
+| `places.ts`      | Where each thing is kept: a library's folder and its files, a webview's under its library's, and what it published                                                                                                                                                                                                                           |
+| `libraries.ts`   | The libraries, made (an id that's a folder's name, never one the server keeps or one taken), and what each keeps; a webview is there whenever its library is                                                                                                                                                                                 |
+| `settings.ts`    | The studio's own settings, `{}` before any are saved                                                                                                                                                                                                                                                                                         |
+| `trash.ts`       | A deleted library, kept in `trash/<id>/` for `KEPT_FOR_DAYS` (30) and brought back from it; those kept longer go whenever the trash is read or added to                                                                                                                                                                                      |
+| `uploads.ts`     | An upload checked, its ending, its size and its first bytes, and the name it's kept under, with its fingerprint                                                                                                                                                                                                                              |
+| `images.ts`      | A library's images, newest first, each published as it's saved at `published/<library>/images/<file>`                                                                                                                                                                                                                                        |
+| `fonts.ts`       | A library's fonts: its faces, each file published at `published/<library>/fonts/<file>`, the stylesheet made from them, and the address of the app's own one                                                                                                                                                                                 |
+| `preview.ts`     | A library's preview files, replaced whole, each under a name of its own                                                                                                                                                                                                                                                                      |
+| `drafting.ts`    | `KINDS`, a revision for each, a stale save refused, a snapshot restored                                                                                                                                                                                                                                                                      |
+| `moduleStore.ts` | `moduleStore(storage, store, name)`, what a module's routes get as their store: the libraries and what each keeps, to read; its own part of the settings; JSON files in its own folder of a library (`library(id)`) and of the studio (`studio`), and a library's published folder (`published(id)`). Another module's folders it can't name |
+| `history.ts`     | Snapshots of a library's drafts, look and layouts, newest first, the newest 50 kept                                                                                                                                                                                                                                                          |

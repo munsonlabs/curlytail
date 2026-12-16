@@ -14,3 +14,8 @@ export const libraryFile = (id: string, name: string) => `${libraryFolder(id)}/$
 export const publishedFolder = (id: string) => `published/${ownerOf(id)}`
 
 export const publishedFile = (id: string, path: string) => `${publishedFolder(id)}/${path}`
+
+// Under modules/, so a module's name never meets a file the library keeps itself.
+export const moduleLibraryFolder = (id: string, name: string) => `${libraryFolder(id)}/modules/${name}`
+
+export const moduleStudioFolder = (name: string) => `modules/${name}`

@@ -1,4 +1,5 @@
 import { LIBRARY_ID } from '@curlytail/sdk/api'
+import type { ServerModule } from '../types/index'
 import { isObject, isWebAddress } from './values'
 
 const BRANDING_TEXT: Record<string, number> = { name: 60, heading: 120, line: 240 }
@@ -46,10 +47,11 @@ export function withoutRetired<Given>(settings: Given): Given {
   return { ...settings, branding }
 }
 
-export function settingsProblem(settings: unknown): string | undefined {
+export function settingsProblem(settings: unknown, modules: readonly ServerModule[] = []): string | undefined {
   if (!isObject(settings)) return 'Send { settings: { addresses, branding } }.'
   for (const [key, value] of Object.entries(settings)) {
-    const problem = SETTINGS[key] ? SETTINGS[key](value) : `"${key}" isn’t a setting.`
+    const module = modules.find((each) => each.name === key)
+    const problem = SETTINGS[key] ? SETTINGS[key](value) : module ? module.settingsProblem?.(value) : `"${key}" isn’t a setting.`
     if (problem) return problem
   }
 }

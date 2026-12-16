@@ -4,4 +4,18 @@ export { createHandler } from './handler'
 export { ServerError } from '@curlytail/sdk/server'
 export { inFolder } from './storage/folder'
 export { s3Storage, type S3Options } from './storage/s3'
-export type { Auth, Handler, Host, HostWithPage, Route, Settings, Storage } from './types/index'
+export type {
+  Auth,
+  Handler,
+  Host,
+  HostWithPage,
+  ModuleContext,
+  ModuleRouteAnswer,
+  ModuleRouteContext,
+  ModuleRouter,
+  Route,
+  ServerModule,
+  Settings,
+  Storage,
+} from './types/index'
+export type { ModuleStore } from './store/moduleStore'

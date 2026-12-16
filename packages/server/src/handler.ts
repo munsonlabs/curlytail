@@ -1,6 +1,7 @@
 import { answerError, notHere, notSaidJson, refused, sayJson } from './answers'
 import { answerPreflight, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
+import { checkedModules, moduleContext, mountPublished, mountRoutes } from './modules/mountModules'
 import { createRouter } from './router'
 import { draftingRoutes } from './routes/drafting'
 import { fontRoutes } from './routes/fonts'
@@ -13,26 +14,30 @@ import { publishedRoutes } from './routes/published'
 import { settingsRoutes } from './routes/settings'
 import { uploadedRoutes } from './routes/uploaded'
 import { type Store, createStore } from './store/index'
-import type { Auth, Handler, Host, HostWithPage, Storage } from './types/index'
+import type { Auth, Handler, Host, HostWithPage, ServerModule, Storage } from './types/index'
 
-export function createHandler({ auth, origins = [] }: { auth: Auth; origins?: string[] }): Handler {
+export function createHandler({ auth, origins = [], modules = [] }: { auth: Auth; origins?: string[]; modules?: readonly ServerModule[] }): Handler {
   const router = createRouter()
+  const mounted = checkedModules(modules)
+  const context = moduleContext(mounted)
   // One store for each Storage, so a host whose Storage lasts (Node's) has every request's changes take turns in one queue.
   const stores = new WeakMap<Storage, Store>()
   function storeOf(storage: Storage): Store {
     if (!stores.has(storage)) stores.set(storage, createStore(storage))
     return stores.get(storage)!
   }
+  mountPublished(router, mounted, context)
   uploadedRoutes(router)
   previewRoutes(router)
   publishedRoutes(router)
   healthRoutes(router)
-  libraryRoutes(router)
+  libraryRoutes(router, mounted)
   draftingRoutes(router)
   historyRoutes(router)
   imageRoutes(router)
   fontRoutes(router)
-  settingsRoutes(router)
+  settingsRoutes(router, mounted)
+  mountRoutes(router, mounted, context)
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)

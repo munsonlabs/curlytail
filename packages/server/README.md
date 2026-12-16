@@ -9,11 +9,11 @@ whole server, with the libraries' routes, each module's, and Node.
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins })`, the server's routes as a `fetch` handler; `bearerToken`, `basicAuth`; `ServerError`; `inFolder`; `s3Storage`; knows no host |
-| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`                                                    |
-| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`                                                      |
+| Entry          | What it is                                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
+| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`                                                                                                             |
+| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`                                                                                                               |
 
 ## Storage
 
@@ -83,6 +83,23 @@ site's form or text `POST` without asking first, and this way it can't change an
   (`@curlytail/sdk/server`), so a module's server part throws the one the handler answers.
 - Called itself, `handler(request, { storage, env, page })` answers every request: the server's paths as `fetch` does,
   anything else with the host's `page`, as `cloudflarePages` does.
+
+## Modules
+
+`createHandler({ modules })` mounts each module's server part, once:
+`{ name, routes(router, { service }), published(router, { service }), provides, settingsProblem(part), summary(store, library) }`.
+
+- Its `routes` answer under `/api/<name>/`, behind the studio's lock as the server's own are; what it `published`
+  answers under `/published/`, open. A path under `/api/` no module or route answers is a 404 from the server, never
+  the studio's page. A name that isn't lowercase letters, digits and dashes, one the server answers itself
+  (`libraries`, `settings`, …), or two the same, throws a `[curlytail]` sentence.
+- Each route is answered with the store kept to the module (`moduleStore`): every library and what it keeps, to read;
+  its own part of the studio's settings; and JSON in its own folders, `libraries/<id>/modules/<name>/` (which go to
+  the trash and back with the library) and `modules/<name>/`. Another module's it can't name.
+- It reaches another module only through `service(name)`, what that one `provides`, resolved once as the handler's
+  made: nothing when no module provides it, as any module may be left out.
+- Its part of the studio's settings, under its name, is checked by its `settingsProblem` (a sentence answered 400); a
+  part no module has is refused. Its `summary` of a library is in the libraries' summary under its name.
 
 ## In Node
 
