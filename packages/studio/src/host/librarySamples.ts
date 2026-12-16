@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { type Feed, type KeptSamples, feedsOf, keptSamples, mergeSamples } from '@curlytail/sdk/api'
+import { type Feed, type FeedAddress, type KeptSamples, feedsOf, keptSamples, mergeSamples } from '@curlytail/sdk/api'
 import { type Client, type FetchSamplesOptions, fetchSamples } from '@curlytail/sdk/client'
 import type { LoadedFeed, SampleKey } from '@curlytail/editor/host'
 
@@ -58,15 +58,36 @@ export function librarySamples({
     if (feeds.value.length) loaded.value = await loadFeeds(feeds.value, fetching)
   }
 
-  async function setSamples(list: readonly unknown[]) {
-    kept.value = keeping(list, { feeds: feeds.value, loaded: loaded.value, kitSamples, sampleKey })
-    await client.saveSamples(library, kept.value)
+  async function keep(next: KeptSamples) {
+    kept.value = next
+    await client.saveSamples(library, next)
+  }
+
+  const setSamples = (list: readonly unknown[]) => keep(keeping(list, { feeds: feeds.value, loaded: loaded.value, kitSamples, sampleKey }))
+
+  // None of them loading keeps what was there: a typo shouldn't take every sample away.
+  async function setFeeds(next: readonly FeedAddress[]) {
+    const wanted = keptSamples({ feeds: [...next] }).feeds ?? []
+    const read = await loadFeeds(wanted, fetching)
+    if (wanted.length && read.every((feed) => feed.error)) return { loaded: read, error: read.map((feed) => feed.error).join('; ') }
+    const beside = besides(kept.value.list ?? [], loaded.value, sampleKey)
+    loaded.value = read
+    await keep(keptSamples({ feeds: wanted, list: beside }))
+    return { loaded: read }
+  }
+
+  function pasteSamples(list?: readonly unknown[]) {
+    loaded.value = []
+    return keep(list ? keeping(list, { feeds: [], loaded: [], kitSamples, sampleKey }) : {})
   }
 
   return {
     samples,
     feeds: computed(() => feeds.value.map((feed) => ({ ...feed, ...loaded.value.find((each) => each.id === feed.id) }))),
+    ownSamples: computed(() => !!(feeds.value.length || kept.value.list)),
     readSamples,
     setSamples,
+    setFeeds,
+    pasteSamples,
   }
 }

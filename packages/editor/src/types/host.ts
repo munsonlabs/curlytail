@@ -1,6 +1,6 @@
 import type { Component, Ref } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
-import type { Channel, Feed, Fonts, Image, ListedLibrary, RouteGroup } from '@curlytail/sdk/api'
+import type { Channel, Feed, FeedAddress, Fonts, Image, ListedLibrary, RouteGroup } from '@curlytail/sdk/api'
 import type { Client, FetchSamplesOptions } from '@curlytail/sdk/client'
 import type { StudioPlugin } from './index'
 
@@ -121,6 +121,9 @@ export interface LibraryWorkspace {
   feeds?: Ref<LoadedFeed[]>
   readSamples?: () => Promise<void>
   setSamples: (list: readonly unknown[]) => Promise<void>
+  setFeeds?: (feeds: readonly FeedAddress[]) => Promise<{ loaded: LoadedFeed[]; error?: string }>
+  pasteSamples?: (list?: readonly unknown[]) => Promise<void>
+  ownSamples?: Ref<boolean>
   sampleKey: SampleKey
   kitSamples: readonly unknown[]
   layoutSamples: readonly unknown[]
@@ -157,7 +160,11 @@ export interface LibraryFonts {
   fontsOf(library: string): Fonts | undefined
   familiesOf(library: string): string[]
   stylesheetsOf(library: string): string[]
+  madeStylesheet(library: string): string | undefined
   readFonts(library: string): Promise<void>
+  saveFonts(library: string, change: Fonts): Promise<void>
+  addFonts(library: string, files: File[]): Promise<void>
+  removeFont(library: string, file: string): Promise<void>
 }
 
 export interface LibraryImagesOf {

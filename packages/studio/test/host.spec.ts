@@ -147,4 +147,76 @@ describe('createHost', () => {
     const given = createHost({ name: 'Given' })
     expect(given.branding.name.value).toBe('Given')
   })
+
+  it('keeps a library’s fonts: a file uploaded adds its family and the stylesheet made from it, asked for again as its faces change', async () => {
+    const inter = { file: 'inter.woff2', family: 'Inter', weight: '400', style: 'normal' }
+    let kept: Record<string, unknown> = {}
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const path = new URL(url).pathname
+      if (path === '/api/libraries/news/fonts/files' && init.method === 'POST') kept = { faces: [inter], css: '/published/news/fonts.css' }
+      if (path === '/api/libraries/news/fonts' && init.method === 'PUT') kept = { ...kept, ...JSON.parse(init.body as string).fonts }
+      if (path.startsWith('/api/libraries/news/fonts/files/') && init.method === 'DELETE') kept = {}
+      return json(path.startsWith('/api/libraries/news/fonts') ? { fonts: kept } : { settings: {} })
+    })
+    const { fonts } = createHost({ server: 'https://studio.example.com' })
+    await fonts.readFonts('news')
+    expect(fonts.familiesOf('news')).toEqual([])
+    await fonts.addFonts('news', [new File(['woff2'], 'inter.woff2')])
+    expect(fonts.familiesOf('news')).toEqual(['Inter'])
+    expect(fonts.madeStylesheet('news')).toBe('https://studio.example.com/published/news/fonts.css')
+    const [stamped] = fonts.stylesheetsOf('news')
+    await fonts.saveFonts('news', { faces: [{ ...inter, family: 'Inter Display' }] })
+    expect(fonts.familiesOf('news')).toEqual(['Inter Display'])
+    expect(fonts.stylesheetsOf('news')[0]).not.toBe(stamped)
+    await fonts.removeFont('news', 'inter.woff2')
+    expect(fonts.familiesOf('news')).toEqual([])
+  })
+
+  it('lists, adds and removes a library’s pictures, each with its whole address, a webview’s its library’s', async () => {
+    let kept = [{ file: 'cat.png', name: 'cat.png', size: 3, url: '/published/news/images/cat.png' }]
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const path = new URL(url).pathname
+      asked.push(`${init.method ?? 'GET'} ${path}`)
+      if (init.method === 'POST') kept = [...kept, { file: 'dog.png', name: 'dog.png', size: 3, url: '/published/news/images/dog.png' }]
+      if (init.method === 'DELETE') kept = kept.filter((image) => !path.endsWith(image.file))
+      return json(path.startsWith('/api/libraries/news/images') ? { images: kept } : { settings: {} })
+    })
+    const { images } = createHost({ server: 'https://studio.example.com' })
+    const news = images.of('news')
+    expect(images.of('news.page')).toBe(news)
+    await news.read()
+    expect(news.images().map((image) => image.url)).toEqual(['https://studio.example.com/published/news/images/cat.png'])
+    await news.add([new File(['png'], 'dog.png')])
+    expect(news.images().map((image) => image.file)).toEqual(['cat.png', 'dog.png'])
+    await news.remove('cat.png')
+    expect(news.images().map((image) => image.file)).toEqual(['dog.png'])
+    expect(asked).toContain('DELETE /api/libraries/news/images/cat.png')
+  })
+
+  it('reads a library’s feeds as it opens, says why one didn’t load, and keeps samples pasted beside them or alone', async () => {
+    let kept: Record<string, unknown> = { feeds: [{ id: 'home', url: 'https://feed.example.com/home' }] }
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const { hostname, pathname } = new URL(url)
+      if (hostname === 'feed.example.com')
+        return pathname === '/home' ? json([{ id: 'fed', type: 'article' }]) : new Response('Gone', { status: 404 })
+      if (pathname === '/api/libraries/news/samples' && init.method === 'PUT') kept = JSON.parse(init.body as string).samples
+      return json(pathname === '/api/libraries/news/samples' ? { samples: kept } : { settings: {} })
+    })
+    const host = createHost({ server: 'https://studio.example.com', app: { id: 'stories', kit, samples: [{ id: 'kit' }] } })
+    await host.readApp()
+    const workspace = host.workspaceFor('news')!
+    await workspace.readSamples!()
+    expect(workspace.samples.value).toEqual([{ id: 'fed', type: 'article' }])
+    const both = await workspace.setFeeds!([{ url: 'https://feed.example.com/home' }, { url: 'https://feed.example.com/gone', label: 'Gone' }])
+    expect(both.error).toBeUndefined()
+    expect(both.loaded[1]!.error).toMatch(/404/)
+    const none = await workspace.setFeeds!([{ url: 'https://feed.example.com/gone' }])
+    expect(none.error).toMatch(/404/)
+    expect(workspace.samples.value).toEqual([{ id: 'fed', type: 'article' }])
+    await workspace.pasteSamples!([{ id: 'pasted' }])
+    expect([workspace.samples.value, kept, workspace.ownSamples!.value]).toEqual([[{ id: 'pasted' }], { list: [{ id: 'pasted' }] }, true])
+    await workspace.pasteSamples!()
+    expect([workspace.samples.value, workspace.ownSamples!.value]).toEqual([[{ id: 'kit' }], false])
+  })
 })

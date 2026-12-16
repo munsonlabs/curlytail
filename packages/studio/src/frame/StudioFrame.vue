@@ -4,12 +4,14 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import { BaseApp, BaseEmpty } from '@curlytail/pegboard'
 import { AppPage, EditorSkeleton, ModuleParts, providePageActions } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import { ownerOf } from '@curlytail/sdk/api'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
 import { pageKey } from '../router/router'
 import AppHeader from './AppHeader.vue'
 import AppLoader from './AppLoader.vue'
 import './studioIcons'
 import { useLibraryReady } from './useLibraryReady'
+import { useStylesheets } from './useStylesheets'
 
 const host = useHost()
 const route = useRoute()
@@ -26,6 +28,11 @@ const hasMissingParts = computed(() => host.partsAt('app-missing').length > 0)
 const pageActions = ref<HTMLElement | null>(null)
 providePageActions(pageActions)
 const setActions = (element: HTMLElement | null) => (pageActions.value = element)
+
+// The open library's fonts, so its widgets draw with them and not whatever this computer has.
+const fontsOf = computed(() => (library.value ? ownerOf(library.value) : undefined))
+watch(fontsOf, (owner) => owner && void host.fonts.readFonts(owner), { immediate: true })
+useStylesheets(() => (fontsOf.value ? host.fonts.stylesheetsOf(fontsOf.value) : []))
 
 watch(host.branding.name, (name) => (document.title = name), { immediate: true })
 </script>

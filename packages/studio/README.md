@@ -20,8 +20,8 @@ createStudioApp({ modules: [notes], app: () => import('./app/studio'), server: '
 
 `createStudioApp({ modules, app, server, headers, base, history, name, mark, paw, feedUrl, samplesHeaders })` makes the
 host (below) and a router: home at `/`, a library's overview at `/libraries/<library>`, the editor at
-`/edit/<library>/<widget>` (its first widget for `/edit/<library>`), each module's `pages` at their paths, and home
-for any other address. The router names no module's page, and each change of page is a view transition (pegboard's
+`/edit/<library>/<widget>` (its first widget for `/edit/<library>`), each module's `pages` at their paths, and home for
+any other address. The router names no module's page, and each change of page is a view transition (pegboard's
 `transitionPages`): the header's pills, its tabs' highlight and each library's card glide into place while the rest
 crossfades. Every page is drawn in pegboard's `BaseApp`:
 
@@ -43,6 +43,10 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   `library-pills` and `library-overview` parts (given `library`, `drafts`, `vars` and `icons`); **Apply template** adds
   what it hasn't got of its app's template. Back on it, it's drawn as it was left, where it was scrolled to, and brought
   up to date after.
+- A library's Theme page edits its look for every widget, its tokens beside its widgets drawn with them, with its
+  fonts: its app's own stylesheet, and font files uploaded, each family offered first in font fields and put on the
+  text or the headings in a click. Its Samples page reads its feeds again each time the library opens (one that fails
+  says why) and keeps pasted samples beside them, or alone; **Use the kit's** forgets them.
 - The editor page opens `<CurlytailStudio>` on the library's drafts, look and icon set (`useDrafts`,
   `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
   and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is
@@ -69,8 +73,9 @@ page and part reaches with `useHost()`:
   `addressOf(name)` and `feedAddress()`.
 - `branding`: `name`, `mark` and `paw`, the settings', else the app's, else what it's given, else Curlytail's; a mark
   `null` while it isn't known which, drawn as the one this browser drew last.
-- `fonts` and `images`, each library's uploads: `fonts.familiesOf(library)` and `stylesheetsOf(library)`,
-  `images.of(library)`.
+- `fonts` and `images`, each library's uploads: `fonts.familiesOf(library)`, `stylesheetsOf(library)` (linked while it's
+  open), `madeStylesheet(library)`, `saveFonts`, `addFonts` and `removeFont`; `images.of(library)`, its pictures listed
+  (`images()`, `read()`), added (`add(files)`) and removed (`remove(file)`).
 - `feedFor(library, channel, feed)`, the app's page on a library (`{studio}` in its address this studio's), its
   preview's files saved as it's asked for; `phoneFor(library)`, the phone it's shown on, saving nothing.
 - `service(name)` and `servicesWith(name)`; `partsAt(place)` and `partsReady(place)`; `go(to)` and `openLibrary()`, by the `router`; and
