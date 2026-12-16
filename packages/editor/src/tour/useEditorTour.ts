@@ -1,6 +1,6 @@
 import { tourTarget, useGuidedTour } from '@curlytail/pegboard/tour'
 import type { GuidedTourStep } from '@curlytail/pegboard/tour'
-import type { Studio } from '../types'
+import type { Editor } from '../types'
 
 const SEEN = 'curlytail-editor:tour-seen'
 
@@ -8,7 +8,7 @@ const focusedFrame = () => document.querySelector('[data-frame-focused]')
 
 const welcome: GuidedTourStep[] = [
   {
-    title: 'Welcome to the studio',
+    title: 'Welcome to the editor',
     body: 'A minute’s look at each part of it, on your own widget. Skip it whenever you like.',
   },
   {
@@ -40,6 +40,12 @@ const bars: GuidedTourStep[] = [
     tips: ['V selects, H tries'],
   },
   {
+    target: tourTarget('panel-button-theme'),
+    side: 'top',
+    title: 'Theme',
+    body: 'The kit’s design tokens: colours, type, space and shape, in the Theme panel (T). A widget overrides one there, and every block follows.',
+  },
+  {
     target: tourTarget('issues'),
     side: 'bottom',
     title: 'Always valid',
@@ -48,28 +54,27 @@ const bars: GuidedTourStep[] = [
   },
   {
     title: 'Everything from the keyboard',
-    body: 'Jump to any widget, or run anything the studio does.',
+    body: 'Jump to any widget, or run anything the editor does.',
     tips: ['⌘K opens it from anywhere', '? lists every key'],
   },
   {
     target: tourTarget('help'),
     side: 'bottom',
-    title: 'That’s the studio',
+    title: 'That’s the editor',
     body: 'Start by clicking something in your widget. The tour’s here again whenever you want it.',
   },
 ]
 
-export function useStudioTour(studio: Studio, { autoStart }: { autoStart: boolean }) {
+export function useEditorTour(editor: Editor, { autoStart }: { autoStart: boolean }) {
   let picked: string | undefined
-  return useGuidedTour(() => [...welcome, ...studio.fromPlugins('tour'), ...bars], {
+  return useGuidedTour(() => [...welcome, ...editor.fromPlugins('tour'), ...bars], {
     storageKey: SEEN,
     autoStart,
     onStart: () => {
-      picked = studio.selectedNode?.id
-      studio.open.palette = false
-      studio.open.shortcuts = false
+      picked = editor.selectedNode?.id
+      for (const dialog of Object.keys(editor.open) as (keyof typeof editor.open)[]) editor.open[dialog] = false
     },
     // A plugin's step may pick something to show it; what the person had picked is theirs again after.
-    onEnd: () => studio.selectNode(picked),
+    onEnd: () => editor.selectNode(picked),
   })
 }

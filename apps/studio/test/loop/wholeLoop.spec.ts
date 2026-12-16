@@ -53,7 +53,7 @@ describe('the whole loop, in a browser', () => {
     await step('a prop is edited in the editor and saved through the studio’s server', async () => {
       await page.getByText('Article card').first().click()
       await page.locator('[data-node-id="save"]').first().click(WAIT)
-      await page.getByLabel('label', { exact: true }).fill(EDITED)
+      await page.getByLabel('Label', { exact: true }).fill(EDITED)
       await page.keyboard.press('Tab')
       await page.locator('[data-node-id="save"]', { hasText: EDITED }).first().waitFor(WAIT)
       await until('the draft saved', async () => (await (await fetch(`${studio}/api/libraries/stories/drafts`)).text()).includes(EDITED))

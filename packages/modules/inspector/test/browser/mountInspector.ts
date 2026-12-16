@@ -3,6 +3,7 @@ import { expect } from 'vite-plus/test'
 import { render } from 'vitest-browser-vue'
 import { createKit, defineBlock } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
+import type { StudioPlugin } from '@curlytail/editor'
 import { CurlytailStudio } from '@curlytail/editor'
 import { visualEditing } from '@curlytail/inspector'
 import { BaseApp } from '@curlytail/pegboard'
@@ -45,7 +46,7 @@ export const story = (): Definition => ({
   variants: [{ id: 'compact' }],
 })
 
-export async function mountInspector(widgets: Definition[] = [story()]) {
+export async function mountInspector(widgets: Definition[] = [story()], { plugins = [visualEditing()] }: { plugins?: StudioPlugin[] } = {}) {
   const mounted = { widgets: widgets as readonly Definition[] }
   await render({
     render: () =>
@@ -55,13 +56,13 @@ export async function mountInspector(widgets: Definition[] = [story()]) {
           widgets,
           samples: [{ headline: 'Rail strike called off' }],
           tour: false,
-          plugins: [visualEditing()],
+          plugins,
           'onUpdate:widgets': (next: readonly Definition[]) => (mounted.widgets = next),
         }),
       ),
   })
   // The panels are loaded as they're drawn, the first time more slowly.
-  await expect.poll(() => document.querySelector('[data-tree-id]'), { timeout: 20_000 }).toBeTruthy()
+  if (plugins.length) await expect.poll(() => document.querySelector('[data-tree-id]'), { timeout: 20_000 }).toBeTruthy()
   return mounted
 }
 
