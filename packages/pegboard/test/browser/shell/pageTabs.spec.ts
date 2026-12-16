@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
-import { h, ref } from 'vue'
+import { type App, h, ref, shallowRef } from 'vue'
 import { PageTabs, type PageTab } from '@/index'
 import { mountInApp } from '../mount'
 
@@ -9,6 +9,30 @@ const TABS: PageTab[] = [
   { label: 'Theme', icon: 'i-lucide-palette', to: '#theme', current: true },
   { label: 'Releases', icon: 'i-lucide-rocket', to: '#releases' },
 ]
+// vue-router's shape for a section: `/settings` its own first page (a child at the section's path) and `/settings/api`.
+function sectionRouter(on: 'settings' | 'api') {
+  const section = { path: '/settings' }
+  const records = { home: { path: '/' }, settings: { path: '/settings' }, api: { path: '/settings/api' } }
+  const routeOf = (name: keyof typeof records) => ({
+    href: records[name].path,
+    params: {},
+    matched: name === 'home' ? [records.home] : [section, records[name]],
+  })
+  return {
+    install(app: App) {
+      app.config.globalProperties.$router = {
+        resolve: (to: { name: 'home' | 'settings' }) => routeOf(to.name),
+        push: () => {},
+        currentRoute: shallowRef(routeOf(on)),
+      }
+    },
+  }
+}
+const SECTIONS: PageTab[] = [
+  { label: 'Libraries', to: { name: 'home' } },
+  { label: 'Settings', to: { name: 'settings' } },
+]
+
 const rounded = ({ left, width }: DOMRect) => [Math.round(left), Math.round(width)]
 const highlight = () => rounded(document.querySelector('[data-slot="highlight"]')!.getBoundingClientRect())
 const tab = (name: string) => rounded(page.getByRole('link', { name }).element().getBoundingClientRect())
@@ -25,6 +49,15 @@ describe('PageTabs', () => {
     await expect.poll(() => underTab('Theme')).toBe(true)
     tabs.value = TABS.map((each) => ({ ...each, current: each.label === 'Releases' }))
     await expect.poll(() => underTab('Releases')).toBe(true)
+  })
+
+  it('keeps a section’s tab on for a page nested under it, as vue-router’s links do', async () => {
+    const { unmount } = mountInApp(() => h(PageTabs, { items: SECTIONS, label: 'Studio' }), [sectionRouter('api')])
+    await expect.element(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+    await expect.element(page.getByRole('link', { name: 'Libraries' })).not.toHaveAttribute('aria-current')
+    unmount()
+    mountInApp(() => h(PageTabs, { items: SECTIONS, label: 'Studio' }), [sectionRouter('settings')])
+    await expect.element(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('folds to its icons, each still named, then to one menu showing the open page', async () => {
