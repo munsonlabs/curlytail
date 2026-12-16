@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, useTemplateRef } from 'vue'
-import { useElementSize } from '@vueuse/core'
+import { useBoxSize } from '../../../composables/useBoxSize'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
 import { formatChartValue, seriesColour } from '../../../utils/chartData'
 import { sparklinePaths } from './scripts/sparklinePaths'
@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<SparklineProps>(), {
 const labels = useLabels()
 const gradientId = useId()
 const root = useTemplateRef('root')
-const { width, height } = useElementSize(root)
+const { width, height } = useBoxSize(root)
 const drawn = computed(() =>
   width.value && height.value && props.values.length ? sparklinePaths(props.values, Math.floor(width.value), Math.floor(height.value)) : null,
 )

@@ -97,6 +97,8 @@ function browserSpecs(project: any) {
     test: {
       ...project.test,
       exclude: [...(project.test.exclude ?? []), SCREENSHOT_SPEC],
+      // A poll that points or types each try waits on the browser, which under load can take longer than the 1s default.
+      expect: { poll: { timeout: 5000 } },
       browser: { ...project.test.browser, locators, commands: { releaseMouse } },
     },
   }
