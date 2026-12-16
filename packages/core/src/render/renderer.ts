@@ -2,7 +2,8 @@ import { effectScope, inject, provide } from 'vue'
 import type { InjectionKey, Ref } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths'
 import { sourcesIn } from '../kit/sources'
-import type { ActionBinding, Block, GuardedAction, Kit, Locals, TreeNode } from '../types'
+import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, TreeNode } from '../types'
+import { fetchesIn } from './fetching'
 
 export type ClickHandler = (event: MouseEvent) => void
 
@@ -26,6 +27,7 @@ export interface RendererOptions {
   index: Readonly<Ref<number>>
   context: () => unknown
   widget: () => string
+  fetches: () => Definition['fetch']
 }
 
 const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
@@ -34,17 +36,22 @@ const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
 export const NO_LOCALS: Locals = Object.freeze({})
 
 // Made in a component's setup, its scope is the component's, so it stops when the widget unmounts.
-export function createRenderer({ kit, data, index, context, widget }: RendererOptions): Renderer {
+export function createRenderer({ kit, data, index, context, widget, fetches }: RendererOptions): Renderer {
+  const scope = effectScope()
   const source = sourcesIn(
-    effectScope(),
+    scope,
     (id) => kit().sources[id],
     () => ({ data, index, context: context() }),
   )
+  const fetched = fetchesIn(scope, (name) => fetches()?.[name], { kit, data, context })
+
+  const sourceValue = (id: string, keys: readonly string[]): unknown =>
+    id === 'fetch' ? (keys.length ? readPath(fetched(keys[0]!), keys.slice(1)) : undefined) : readPath(source(id), keys)
 
   // hasOwn, not `locals[id]`: an item can be 0, "" or null and still be the item, and `toString` is no local.
   function readValue(path: string, locals: Locals = NO_LOCALS): unknown {
     const { negate, source: id, keys } = parsePath(path)
-    const value = readPath(Object.hasOwn(locals, id) ? locals[id] : source(id), keys)
+    const value = Object.hasOwn(locals, id) ? readPath(locals[id], keys) : sourceValue(id, keys)
     return negate ? !value : value
   }
 

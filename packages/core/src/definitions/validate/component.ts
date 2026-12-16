@@ -14,10 +14,12 @@ function propProblem(name: string, declared: ComponentProp): string | undefined 
   return fitsPropType(declared.type, declared.default, declared.options) ? undefined : `has a default that isn't ${typeWords(declared.type)}`
 }
 
-// What only a component has: its props declared well, and no match, which the widgets using it have.
+// What only a component has: its props declared well, and no match or fetch, which the widgets using it have.
 export function componentProblems(definition: Definition): Problem[] {
   if (!isComponent(definition)) return []
-  const problems: Problem[] = definition.match === undefined ? [] : [{ message: 'A component has no "match": the widgets using it do' }]
+  const problems: Problem[] = (['match', 'fetch'] as const)
+    .filter((field) => definition[field] !== undefined)
+    .map((field) => ({ message: `A component has no "${field}": the widgets using it do` }))
   for (const [name, declared] of Object.entries(definition.props ?? {})) {
     const problem = propProblem(name, declared)
     if (problem) problems.push({ message: `Prop "${name}" ${problem}` })

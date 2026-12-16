@@ -19,6 +19,8 @@ children (a block whose spec `repeats`) its own and, for each item, `item` and `
 `repeatPosition`) over them, so a Repeat inside a Repeat reads its own item. The kit's sources are still the widget's,
 set up once however many items read them. A node with an `if` is drawn only while its test holds (`definitions/match.ts`), its paths read through the sources as a binding's are; hidden, none of its children are drawn either. A node of a type no block has draws nothing, and the rest still draws. Drawing never changes the definition.
 
+A path under `fetch` reads one of the widget's fetches (`fetching.ts`, `fetchesIn`), set up the first time a node reads it, inside the widget's scope: `data`, what its URL answered, `loading` while the first answer is out, and `failed` when the last didn't come. It asks again when its URL changes, and every `every` seconds while the widget is drawn, never after. `fetchAnswer.ts`, with no Vue, so Node can ask too: the JSON at a URL through the kit's `fetch` (else the browser's), with its reader's headers, read by its `read`; widgets asking for one URL with the same headers within two seconds share one request, kept by the fetch function that asked, so two apps' answers never mix, and a failure isn't kept.
+
 A node with an `on.click` runs its action when tapped (`renderer.ts`, `clickHandler`, given to the block's element as
 `onClick`). The action and its `arg` are paths read through the locals and the sources as values are, so a button in a Repeat is
 handed its own item's; with no `arg` the action is

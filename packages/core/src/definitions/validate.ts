@@ -1,6 +1,7 @@
 import { DEFINITION_VERSION } from '../formats/definitions'
 import { versionIssue } from '../formats/steps'
 import type { Definition, Kit, Problem } from '../types'
+import { fetchProblems } from './fetch'
 import { validateMatch } from './matchProblems'
 import { readDefinition } from './read'
 import { schemeWarnings } from './schemeColours'
@@ -24,6 +25,7 @@ export function validateDefinition(kit: Kit, given: unknown): Problem[] {
     ...versionProblems(definition),
     ...componentProblems(definition),
     ...validateMatch(definition),
+    ...fetchProblems(definition, kit),
     ...validateTree(kit, definition),
     ...schemeWarnings(kit, definition),
   ]
