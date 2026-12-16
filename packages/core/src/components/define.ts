@@ -19,12 +19,29 @@ export const PROP_ACCEPTS: Record<ComponentPropType, readonly FieldType[]> = {
   action: ['action'],
 }
 
+// Whether a value is one a prop of `type` holds, as a use's value or a default must be.
+export function fitsPropType(type: ComponentPropType, value: unknown, options?: readonly string[]): boolean {
+  if (type === 'enum') return !!options?.includes(value as string)
+  if (type === 'list') return Array.isArray(value)
+  if (type === 'object') return typeof value === 'object' && value !== null && !Array.isArray(value)
+  return typeof value === type
+}
+
+export const typeWords = (type: ComponentPropType): string =>
+  type === 'enum' ? 'one of its options' : /^[aeiou]/.test(type) ? `an ${type}` : `a ${type}`
+
 export function propSpecs(component: Definition): Record<string, PropSpec> {
   const specs: Record<string, PropSpec> = {}
   for (const [name, declared] of Object.entries(component.props ?? {})) {
     const accepts = PROP_ACCEPTS[declared?.type]
     if (!accepts) continue
-    specs[name] = { type: declared.type, default: declared.default ?? null, accepts, ...(declared.options && { options: declared.options }) }
+    specs[name] = {
+      type: declared.type,
+      default: declared.default ?? null,
+      accepts,
+      ...(declared.options && { options: declared.options }),
+      ...(declared.required && { required: true }),
+    }
   }
   return specs
 }

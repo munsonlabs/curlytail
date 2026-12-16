@@ -3,11 +3,11 @@
 A **component** is a definition with `kind: 'component'`: a tree of blocks with declared `props` where a widget has a
 `match`. A widget uses it as a block whose type is its id, giving its props values or binding them as a Text's.
 
-| File         | What it does                                                                                                                                                                                                                                                                                                                              |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `define.ts`  | No Vue: `isComponent`; `PROP_ACCEPTS`, the types a use can bind each type of prop to; `propSpecs`, its props as a block's, a missing default `null`; `SLOT_SPEC` and `slotName`; `componentSpec`, it as a block (a container when it has a Slot, its named Slots its slots); `blocksWithComponents`, the one way components become blocks |
-| `blocks.ts`  | `withComponents(kit, definitions)`: the kit with each component a block and the `Slot`, the same kit while they're the same, the kit itself with none; what draws a use, and the Slot                                                                                                                                                     |
-| `context.ts` | What a component hands the nodes inside it: the components it's inside, the use's children for its Slots, and the context from outside it                                                                                                                                                                                                 |
+| File         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `define.ts`  | No Vue: `isComponent`; `fitsPropType`, whether a value is one a type of prop holds, and `typeWords`, the type in words; `PROP_ACCEPTS`, the types a use can bind each type of prop to; `propSpecs`, its props as a block's, a missing default `null`; `SLOT_SPEC` and `slotName`; `componentSpec`, it as a block (a container when it has a Slot, its named Slots its slots); `blocksWithComponents`, the one way components become blocks |
+| `blocks.ts`  | `withComponents(kit, definitions)`: the kit with each component a block and the `Slot`, the same kit while they're the same, the kit itself with none; what draws a use, and the Slot                                                                                                                                                                                                                                                      |
+| `context.ts` | What a component hands the nodes inside it: the components it's inside, the use's children for its Slots, and the context from outside it                                                                                                                                                                                                                                                                                                  |
 
 ## How a use draws
 
@@ -20,5 +20,8 @@ A **component** is a definition with `kind: 'component'`: a tree of blocks with 
 4. Its own nodes are marked `data-nested-node-id`, so an editor selects the use; a `Slot` draws the use's children with
    the context from outside the component, so they're marked `data-node-id`, the widget's own again. A Slot with a
    `name` takes the children whose `slot` is it; the one without, the rest.
-5. A component inside itself, however far round, or more than four deep, draws nothing there. It's never picked for
+5. Its `variants` are picked for each use, as a widget's are, by the use's props (`props.mediaFirst`) and the width
+   of its own root, never the widget's, taken a frame after it's measured (a variant it picks may resize the root); its root says which drew as `data-component-variant`. The widget's own
+   variants still shape the use and what's in its slots.
+6. A component inside itself, however far round, or more than four deep, draws nothing there. It's never picked for
    data (`matchDefinition`) and never shadows a widget.
