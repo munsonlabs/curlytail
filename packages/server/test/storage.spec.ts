@@ -1,20 +1,38 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, describe, expect, it } from 'vite-plus/test'
-import { type Storage, inFolder } from '../src/index'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { r2Storage } from '../src/cloudflare/index'
+import { type Storage, inFolder, s3Storage } from '../src/index'
 import { fileStorage } from '../src/node/index'
 import { within } from '../src/storage/folder'
-import { memoryStorage } from './memoryStorage'
+import { fakeR2Bucket } from './fakeR2Bucket'
+import { fakeS3 } from './fakeS3'
 
 const folders: string[] = []
 afterAll(() => folders.forEach((folder) => rmSync(folder, { recursive: true, force: true })))
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 
 function aFolder() {
   const folder = mkdtempSync(join(tmpdir(), 'curlytail-storage-'))
   folders.push(folder)
   return folder
+}
+
+const S3 = {
+  endpoint: 'https://s3.example.com',
+  bucket: 'studio',
+  accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+  secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+}
+
+function inS3({ pageSize = 1000 } = {}) {
+  fakeS3({ pageSize })
+  return s3Storage(S3)
 }
 
 // Bytes that aren't UTF-8, as a font's or a picture's are.
@@ -25,6 +43,8 @@ describe.each([
   ['files in a folder', () => fileStorage(aFolder())],
   ['a folder of other storage', () => within(fileStorage(aFolder()), 'kept')],
   ['a studio’s folder of shared storage', () => inFolder(memoryStorage(), 'feat-x')],
+  ['an R2 bucket, two keys to a page', () => r2Storage(fakeR2Bucket({ pageSize: 2 }))],
+  ['anything that speaks S3, two keys to a page', () => inS3({ pageSize: 2 })],
 ] as [string, () => Storage][])('storage in %s', (_, make) => {
   it('reads back the text written, and the bytes, as they were', async () => {
     const storage = make()
@@ -69,6 +89,18 @@ describe.each([
   })
 })
 
+describe('storage in files', () => {
+  it('writes a file whole beside where it goes and moves it into place, listing none half written', async () => {
+    const folder = aFolder()
+    const storage = fileStorage(folder)
+    await storage.write('libraries.json', '[]')
+    writeFileSync(join(folder, '.libraries.json.crashed.writing'), '[{"id":')
+
+    expect(readdirSync(folder).sort()).toEqual(['.libraries.json.crashed.writing', 'libraries.json'])
+    expect(await storage.list('')).toEqual(['libraries.json'])
+  })
+})
+
 describe('storage in a folder', () => {
   it('reads, writes, lists and removes under its folder, its keys as seen from inside', async () => {
     const shared = memoryStorage()
@@ -109,5 +141,63 @@ describe('files on disk', () => {
     const storage = fileStorage(aFolder())
     await expect(storage.read('../outside.json')).rejects.toThrow('[curlytail]')
     await expect(storage.write('a/../../outside.json', '{}')).rejects.toThrow('[curlytail]')
+  })
+})
+
+const fiveKeys = ['a.json', 'b.json', 'c.json', 'd.json', 'e.json'].map((name) => `libraries/news/${name}`)
+
+describe('storage in an R2 bucket', () => {
+  it('lists through every page of the bucket’s answers, and removes every key it listed', async () => {
+    const bucket = fakeR2Bucket({ pageSize: 2 })
+    const storage = r2Storage(bucket)
+    for (const key of fiveKeys) await storage.write(key, '{}')
+    expect(await storage.list('libraries/news')).toEqual(fiveKeys)
+    await storage.remove('libraries/news')
+    expect(bucket.objects.size).toBe(0)
+  })
+
+  it('keeps a file as its own type, and text as JSON', async () => {
+    const bucket = fakeR2Bucket()
+    await r2Storage(bucket).writeBytes('published/news/fonts/inter.woff2', bytes, 'font/woff2')
+    await r2Storage(bucket).write('libraries/news/drafts.json', '[]')
+    expect(bucket.objects.get('published/news/fonts/inter.woff2')?.type).toBe('font/woff2')
+    expect(bucket.objects.get('libraries/news/drafts.json')?.type).toBe('application/json')
+  })
+
+  it('says in a sentence that no bucket is bound, whatever it’s asked', async () => {
+    const storage = r2Storage(undefined)
+    await expect(storage.read('settings.json')).rejects.toThrow('no R2 bucket bound')
+    await expect(storage.list('')).rejects.toThrow('no R2 bucket bound')
+  })
+})
+
+describe('storage in anything that speaks S3', () => {
+  it('signs each request as S3 checks it, the same as one recorded', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2013-05-24T00:00:00Z'))
+    const { sent } = fakeS3()
+    await s3Storage({ ...S3, region: 'us-east-1' }).write('libraries/news/drafts.json', '[]')
+    const [put] = sent
+    expect(put.method).toBe('PUT')
+    expect(put.url).toBe('https://s3.example.com/studio/libraries/news/drafts.json')
+    expect(put.headers.get('x-amz-date')).toBe('20130524T000000Z')
+    expect(put.headers.get('authorization')).toBe(
+      'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=fc2bafce10ac303cf98ee9aaa884dc34dbff301fc419bff626924ab4b7c2ed56',
+    )
+  })
+
+  it('lists through every page of S3’s answers, a key with & in it as it was written', async () => {
+    const storage = inS3({ pageSize: 2 })
+    for (const key of [...fiveKeys, 'libraries/news/q&a.json']) await storage.write(key, '{}')
+    expect(await storage.list('libraries/news')).toEqual([...fiveKeys, 'libraries/news/q&a.json'])
+  })
+
+  it('keeps a file as its own type, and says in a sentence what S3 refused', async () => {
+    const { objects } = fakeS3()
+    const storage = s3Storage(S3)
+    await storage.writeBytes('published/news/fonts/inter.woff2', bytes, 'font/woff2')
+    expect(objects.get('published/news/fonts/inter.woff2')?.type).toBe('font/woff2')
+    vi.stubGlobal('fetch', async () => new Response('<Error><Code>AccessDenied</Code></Error>', { status: 403 }))
+    await expect(storage.read('settings.json')).rejects.toThrow('S3 answered 403 reading settings.json.')
   })
 })

@@ -1,4 +1,5 @@
 export { createHandler } from './handler'
 export { ServerError } from './serverError'
 export { inFolder } from './storage/folder'
+export { s3Storage, type S3Options } from './storage/s3'
 export type { Auth, Handler, Host, HostWithPage, Route, Settings, Storage } from './types/index'
