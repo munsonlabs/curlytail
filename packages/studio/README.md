@@ -4,9 +4,39 @@ The whole studio as an app: its libraries, its settings, and the modules it's gi
 
 ## Entries
 
-| Entry | What it is                                                                                                                        |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `createHost(options)`, the studio's context for every page and module part (`useHost()`, `@curlytail/editor/host`); `HostOptions` |
+| Entry | What it is                                                                                                                                                                                                                                    |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `createStudioApp(options)`, the studio as an app: its router, frame and editor page; `createHost(options)`, the studio's context for every page and module part (`useHost()`, `@curlytail/editor/host`); `StudioAppOptions` and `HostOptions` |
+
+## The app
+
+```ts
+import '@curlytail/pegboard/style.css'
+import { createStudioApp } from '@curlytail/studio'
+import notes from './notes/studio'
+
+createStudioApp({ modules: [notes], app: () => import('./app/studio'), server: 'https://studio.example.com' }).mount('#studio')
+```
+
+`createStudioApp({ modules, app, server, headers, base, history, name, mark, paw, feedUrl, samplesHeaders })` makes the
+host (below) and a router: the editor at `/edit/<library>/<widget>` (its first widget for `/edit/<library>`), each
+module's `pages` at their paths, and `home` for any other address. The router names no module's page, and each change
+of page is a view transition (pegboard's `transitionPages`): the header's pills, its tabs' highlight and each library's
+card glide into place while the rest crossfades. Every page is drawn in pegboard's `BaseApp`:
+
+- While the libraries are read, and for a library's page its app (and its own blocks), the loader, held back a moment
+  so a quick load never shows it, or an editor's shape for a page that `fills` the window, its bars at once when it was
+  come to from another page.
+- With no app for the open library, each module's `app-missing` part, given `library` and `problem`, or a sentence
+  saying so when no module has one.
+- A page that `fills` the window (an editor) has it to itself. Any other is under the header: the studio's mark (home)
+  and its name, or the open library's switcher (its menu, each module page's `menu`, then every library); the
+  library's tabs (pegboard's `PageTabs`), each module page's `tab` at its `order`; and light or dark and the open
+  page's own actions (`AppPage`'s `actions`). Short of room, they fold a step at a time on one row.
+- The editor page opens `<CurlytailStudio>` on the library's drafts, look and icon set (`useDrafts`,
+  `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
+  and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is
+  `SaveProblem`, with Try again.
 
 ## The host's context
 

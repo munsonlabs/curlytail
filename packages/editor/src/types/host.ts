@@ -120,7 +120,7 @@ export interface LibraryWorkspace {
   samples: Ref<unknown[]>
   feeds?: Ref<LoadedFeed[]>
   readSamples?: () => Promise<void>
-  setSamples: (list: unknown[]) => Promise<void>
+  setSamples: (list: readonly unknown[]) => Promise<void>
   sampleKey: SampleKey
   kitSamples: readonly unknown[]
   layoutSamples: readonly unknown[]

@@ -1,0 +1,140 @@
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { page } from 'vite-plus/test/browser'
+import { defineComponent, h } from 'vue'
+import { AppPage, definePlugin } from '@curlytail/editor'
+import { BaseButton } from '@curlytail/pegboard'
+import { defineModule, useHost } from '@curlytail/editor/host'
+import { kit, mountStudio, serve } from './studioApp'
+
+const pageSaying = (words: string) => async () => defineComponent({ render: () => h('main', h('h1', words)) })
+
+let unmount = () => {}
+afterEach(async () => {
+  await page.viewport(1280, 800)
+  unmount()
+  vi.unstubAllGlobals()
+})
+
+describe('the studio as an app, in a browser', () => {
+  it('puts a module page with a tab among the library’s tabs at its order, and one with a menu in its menu', async () => {
+    serve()
+    const notes = defineModule({
+      name: 'notes',
+      pages: [
+        {
+          path: '/libraries/:library/notes',
+          name: 'notes',
+          component: pageSaying('Notes'),
+          tab: { label: 'Notes', icon: 'i-lucide-notebook', order: 60 },
+        },
+        {
+          path: '/libraries/:library/drafts',
+          name: 'drafts',
+          component: pageSaying('Drafts'),
+          tab: { label: 'Drafts', icon: 'i-lucide-files', order: 20 },
+        },
+        { path: '/libraries/:library/export', name: 'export', component: pageSaying('Export'), menu: { label: 'Export', icon: 'i-lucide-download' } },
+      ],
+    })
+    unmount = mountStudio('/libraries/news/notes', { modules: [notes], app: { id: 'stories', kit } })
+    await expect.element(page.getByRole('heading', { name: 'Notes' })).toBeVisible()
+    const tabs = page.getByRole('navigation', { name: 'News' }).getByRole('link')
+    await expect.poll(() => tabs.elements().map((tab) => tab.textContent?.trim())).toEqual(['Drafts', 'Notes'])
+    await expect.element(page.getByRole('link', { name: 'Notes' })).toHaveAttribute('aria-current', 'page')
+    await page.getByRole('button', { name: 'News' }).click()
+    await expect.element(page.getByRole('menuitem', { name: 'Export' })).toBeVisible()
+  })
+
+  it('draws a page that fills the window with no header', async () => {
+    serve()
+    const layouts = defineModule({
+      name: 'layouts',
+      pages: [{ path: '/layouts/:library/:layout', name: 'layout', component: pageSaying('The layout editor'), fills: 'layout' }],
+    })
+    unmount = mountStudio('/layouts/news/front', { modules: [layouts], app: { id: 'stories', kit } })
+    await expect.element(page.getByRole('heading', { name: 'The layout editor' })).toBeVisible()
+    expect(document.querySelector('.app-head')).toBeNull()
+  })
+
+  it('opens the editor on the library’s drafts, with each module’s plugin', async () => {
+    serve()
+    const Said = defineComponent({
+      props: ['library'],
+      render(this: { library: string }) {
+        return h('p', { 'data-said': '' }, `Notes for ${this.library}`)
+      },
+    })
+    const notes = defineModule({
+      name: 'notes',
+      plugin: (context) => definePlugin({ name: 'notes', overlays: [{ component: Said, props: { library: context.library } }] }),
+    })
+    unmount = mountStudio('/edit/news/card', { modules: [notes], app: { id: 'stories', kit, samples: [{ id: 'one' }] } })
+    await expect.element(page.getByText('Rail strike called off').first()).toBeVisible()
+    await expect.element(page.getByText('Notes for news')).toBeVisible()
+    expect(document.querySelector('.app-head')).toBeNull()
+  })
+
+  it('shows each module’s app-missing part, with why, for a library with no app', async () => {
+    serve()
+    const Missing = defineComponent({
+      props: ['library', 'problem'],
+      render(this: { library: string; problem: string }) {
+        return h('p', `Install an app for ${this.library}: ${this.problem}`)
+      },
+    })
+    const builds = defineModule({
+      name: 'builds',
+      parts: { 'app-missing': async () => Missing },
+      provides: () => ({ app: { appOf: () => undefined, problemOf: () => 'it names none' } }),
+    })
+    unmount = mountStudio('/edit/news/card', { modules: [builds] })
+    await expect.element(page.getByText('Install an app for news: it names none')).toBeVisible()
+  })
+
+  it('says there’s no app to edit with when no module says more', async () => {
+    serve()
+    unmount = mountStudio('/edit/news')
+    await expect.element(page.getByRole('heading', { name: 'No app to edit with' })).toBeVisible()
+  })
+
+  it('gives every page the host', async () => {
+    serve()
+    let named = ''
+    const peek = defineModule({
+      name: 'peek',
+      pages: [
+        {
+          path: '/peek',
+          name: 'peek',
+          component: async () => defineComponent(() => ((named = useHost().libraryName('news')), () => h('h1', 'Peek'))),
+        },
+      ],
+    })
+    unmount = mountStudio('/peek', { modules: [peek], app: { id: 'stories', kit } })
+    await expect.element(page.getByRole('heading', { name: 'Peek' })).toBeVisible()
+    expect(named).toBe('News')
+  })
+
+  it('puts a page’s actions in the header, its bars folding to fit a phone on one row', async () => {
+    serve()
+    const Overview = async () =>
+      defineComponent({
+        render: () => h(AppPage, { title: 'News' }, { actions: () => h(BaseButton, { label: 'New widget', icon: 'i-lucide-plus' }) }),
+      })
+    const pages = ['Widgets', 'Notes', 'Releases', 'Settings'].map((label, at) => ({
+      path: `/libraries/:library/${label.toLowerCase()}`,
+      name: label.toLowerCase(),
+      component: Overview,
+      tab: { label, icon: 'i-lucide-plus', order: at },
+    }))
+    unmount = mountStudio('/libraries/news/widgets', { modules: [defineModule({ name: 'pages', pages })], app: { id: 'stories', kit } })
+    const button = page.getByRole('button', { name: 'New widget' })
+    await expect.element(button).toBeVisible()
+    expect(button.element().closest('.app-head')).not.toBeNull()
+    await page.viewport(390, 800)
+    const bars = () => [...document.querySelectorAll('[data-head-bar]')].map((bar) => bar.getBoundingClientRect())
+    await expect
+      .poll(() => bars().every((bar, at, all) => bar.right <= 390 && bar.top === all[0]!.top && (at === 0 || bar.left >= all[at - 1]!.right)))
+      .toBe(true)
+  })
+})
