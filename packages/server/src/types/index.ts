@@ -1,3 +1,6 @@
+import type { Face } from '@curlytail/sdk/api'
+import type { Store } from '../store/index'
+
 // A key is a path of names (`libraries/news/drafts.json`); a folder is a key with others under it.
 export interface Storage {
   read(key: string): Promise<string | undefined>
@@ -27,8 +30,14 @@ export interface Route {
   path: string
 }
 
-// `rest` is what a path ending in `*` matched.
-export type RouteAnswer = (request: Request, context: Host & { rest: string }) => Promise<Response>
+// `rest` is what a path ending in `*` matched, `params` each `:name` in it, decoded.
+export interface RouteContext extends Host {
+  rest: string
+  params: Record<string, string>
+  store: Store
+}
+
+export type RouteAnswer = (request: Request, context: RouteContext) => Promise<Response>
 
 export interface Handler {
   (request: Request, host: HostWithPage): Promise<Response>
@@ -62,4 +71,21 @@ export interface HistoryEntry {
   at: string
   updatedAt?: string
   restoredFrom?: string
+}
+
+export interface KeptImage {
+  file: string
+  name: string
+  size: number
+}
+
+export interface Image extends KeptImage {
+  url: string
+}
+
+// `url`, a stylesheet the app has of its own; `css`, where the one made from `faces` is published.
+export interface Fonts {
+  url?: string
+  faces?: Face[]
+  css?: string
 }
