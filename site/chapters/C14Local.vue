@@ -533,6 +533,12 @@ const questions = [
         server alone.
       </p>
     </Callout>
+    <p>
+      One thing is still missing: the studio keeps nothing but what it publishes. Reload it and your drafts are gone, two
+      people editing one library would write over each other, and the server’s only lock is localhost. Giving it storage,
+      a store with revisions, history and a trash, locks, and a client to ask it with, is
+      <a href="#/chapter/saving">chapter 15</a>.
+    </p>
   </Step>
 
   <FileTree :files="files" />

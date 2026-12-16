@@ -148,6 +148,14 @@ export const PARTS = [
         minutes: 40,
         page: defineAsyncComponent(() => import('./C14Local.vue')),
       },
+      {
+        slug: 'saving',
+        milestone: 15,
+        title: 'Saving work',
+        summary: 'Storage of six functions, a store whose changes take turns, revisions so no save is lost, history, a trash, locks, and a client.',
+        minutes: 50,
+        page: defineAsyncComponent(() => import('./C15Saving.vue')),
+      },
     ],
   },
 ]
