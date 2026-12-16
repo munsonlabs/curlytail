@@ -6,7 +6,7 @@
  *   node scripts/build.js workspace <folder>                   your feed, built into <folder>
  *   node scripts/build.js solutions/m13 <folder> <published>   reading its widgets from <published> (VITE_PUBLISHED)
  */
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
@@ -15,6 +15,12 @@ import { curlytailAliases, sourceIn } from '../aliases.js'
 import { tutorial, viteFor } from './vite.js'
 
 export const FEED = 'examples/stories/apps/feed'
+
+/** The feed's plugin: the builds module's, once it's moved there, else the feed's own `install/`. */
+function installPlugin(tree) {
+  const moved = sourceIn(tree, 'packages/modules/builds/src/vite/index')
+  return existsSync(moved) ? moved : sourceIn(tree, `${FEED}/install/installApp`)
+}
 
 /** Builds `tree`'s feed into `outDir`, its install in `outDir/curlytail/`; `published` is where it reads its widgets. */
 export async function buildFeed(tree, outDir, published = '') {
@@ -26,7 +32,7 @@ export async function buildFeed(tree, outDir, published = '') {
     server: { middlewareMode: true, hmr: false },
   })
   try {
-    const { installApp } = await loader.ssrLoadModule(sourceIn(tree, `${FEED}/install/installApp`))
+    const { installApp } = await loader.ssrLoadModule(installPlugin(tree))
     const alias = curlytailAliases(tree)
     const entry = sourceIn(tree, 'examples/stories/packages/kit/src/studio')
     await build({

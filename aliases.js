@@ -15,7 +15,7 @@ export function sourceIn(tree, path) {
  * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing` and
  * `@curlytail/core/shared` its other entries, `@curlytail/editor` its editor, `@curlytail/pegboard` and its
  * `style.css`, the UI kit it may be drawn with, `@munsonlabs/jsonpad`, the JSON editor it may use, `@curlytail/server`
- * the studio's server (from milestone 13), and the stories example's kit, `stories-kit` (from milestone 10). The longer
+ * the studio's server (from milestone 13), `@curlytail/builds` and its entries, the app's install once it's a module, and the stories example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
 export function curlytailAliases(tree) {
@@ -30,6 +30,9 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/pegboard$/, replacement: sourceIn(tree, 'packages/pegboard/src/index') },
     { find: /^@munsonlabs\/jsonpad$/, replacement: sourceIn(tree, 'packages/third-party/jsonpad/src/index') },
     { find: /^@curlytail\/server$/, replacement: sourceIn(tree, 'packages/server/src/index') },
+    { find: /^@curlytail\/builds\/app$/, replacement: sourceIn(tree, 'packages/modules/builds/src/app') },
+    { find: /^@curlytail\/builds\/vite$/, replacement: sourceIn(tree, 'packages/modules/builds/src/vite/index') },
+    { find: /^@curlytail\/builds$/, replacement: sourceIn(tree, 'packages/modules/builds/src/index') },
     { find: /^stories-kit$/, replacement: sourceIn(tree, 'examples/stories/packages/kit/src/index') },
   ]
 }
