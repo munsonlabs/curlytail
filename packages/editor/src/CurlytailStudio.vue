@@ -3,12 +3,11 @@ import { computed, markRaw, useTemplateRef, watch } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
 import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorPill, StageFrame } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
-import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES, useDocks } from '@curlytail/pegboard/docks'
+import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
 import StudioCanvas from './canvas/StudioCanvas.vue'
 import { sampleFor } from './canvas/sampleFor'
-import IssuesCount from './json/IssuesCount.vue'
-import IssuesList from './json/IssuesList.vue'
+import IssuesButton from './json/IssuesButton.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
 import { createStudio, provideStudio } from './state/createStudio'
@@ -20,29 +19,11 @@ const props = withDefaults(defineProps<{ kit: Kit; widgets: readonly Definition[
   samples: () => [],
   selectedId: undefined,
 })
-const emit = defineEmits<{ 'update:widgets': [widgets: readonly Definition[]]; 'update:selectedId': [id: string | undefined] }>()
-
-const studio = createStudio({ kit: props.kit, widgets: props.widgets, selectedId: props.selectedId })
-provideStudio(studio)
-watch(
-  () => studio.widgets,
-  (widgets) => emit('update:widgets', widgets),
-)
-watch(
-  () => studio.selectedId,
-  (id) => emit('update:selectedId', id),
-)
-
-const sample = computed(() => sampleFor(studio.selected, props.samples))
-const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
-const widgetItems = computed((): BaseMenuItem[] =>
-  studio.widgets.map((widget) => ({
-    label: nameOf(widget),
-    type: 'checkbox',
-    checked: widget.id === studio.selectedId,
-    onSelect: () => studio.select(widget.id),
-  })),
-)
+const emit = defineEmits<{
+  'update:widgets': [widgets: readonly Definition[]]
+  'update:selectedId': [id: string | undefined]
+  'update:samples': [samples: readonly unknown[]]
+}>()
 
 const PANELS: DockPanel[] = [
   {
@@ -55,21 +36,54 @@ const PANELS: DockPanel[] = [
     float: false,
     component: markRaw(PropsPanel),
   },
-  {
-    id: 'issues',
-    label: 'Issues',
-    icon: 'i-lucide-circle-alert',
-    side: 'end',
-    open: true,
-    fit: true,
-    component: markRaw(IssuesList),
-    actions: markRaw(IssuesCount),
-  },
   { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', open: true, component: markRaw(JsonPanel) },
 ]
-// Below this many px between the sides, they float over the canvas rather than squeeze it.
-const CANVAS_MIN = 520
-const docks = useDocks({ panels: PANELS, storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
+
+const studio = createStudio(props, { emit, panels: PANELS })
+provideStudio(studio)
+watch(
+  () => props.selectedId,
+  (id) => id !== undefined && id !== studio.selectedId && studio.select(id),
+)
+
+const sample = computed(() => sampleFor(studio.selected, props.samples))
+const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
+
+function removeOpen() {
+  const before = studio.widgets
+  const removed = studio.selected
+  if (!removed) return
+  studio.removeWidget()
+  studio.notify.undoable(`Deleted “${nameOf(removed)}”`, () => {
+    studio.setWidgets(before)
+    studio.select(removed.id)
+  })
+}
+
+const widgetItems = computed((): BaseMenuItem[][] => {
+  const at = studio.widgets.findIndex((widget) => widget.id === studio.selectedId)
+  return [
+    studio.widgets.map((widget) => ({
+      label: nameOf(widget),
+      description: studio.changed.includes(widget.id) ? 'Changed' : undefined,
+      type: 'checkbox',
+      checked: widget.id === studio.selectedId,
+      onSelect: () => studio.select(widget.id),
+    })),
+    [
+      { label: 'Move earlier', icon: 'i-lucide-arrow-up', disabled: at <= 0, onSelect: () => studio.moveWidget(-1) },
+      {
+        label: 'Move later',
+        icon: 'i-lucide-arrow-down',
+        disabled: at < 0 || at === studio.widgets.length - 1,
+        onSelect: () => studio.moveWidget(1),
+      },
+      { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen },
+    ],
+  ]
+})
+
+const docks = studio.docks
 const clearOf = (taken: string) => (parseFloat(taken) ? `calc(${taken} + 0.75rem)` : '0px')
 const stageInset = computed(() => ({ insetInlineStart: clearOf(docks.inset.value.start), insetInlineEnd: clearOf(docks.inset.value.end) }))
 
@@ -113,15 +127,16 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
           @click="studio.redo"
         />
       </BaseTooltip>
+      <IssuesButton />
       <BaseSeparator orientation="vertical" />
       <BaseTooltip v-for="panel in PANELS" :key="panel.id" :text="panel.label">
         <BaseButton
           :icon="panel.icon"
-          :color="docks.shown(panel.id) ? 'primary' : 'neutral'"
+          :color="studio.shown(panel.id) ? 'primary' : 'neutral'"
           variant="ghost"
           :aria-label="panel.label"
-          :aria-pressed="docks.shown(panel.id)"
-          @click="docks.togglePanel(panel.id)"
+          :aria-pressed="studio.shown(panel.id)"
+          @click="studio.togglePanel(panel.id)"
         />
       </BaseTooltip>
     </EditorPill>

@@ -1,84 +1,142 @@
-import { computed, inject, provide, reactive, ref, shallowRef } from 'vue'
+import { computed, inject, provide, reactive, ref, shallowRef, toRaw, watch } from 'vue'
 import type { InjectionKey } from 'vue'
 import type { Definition } from '@curlytail/core'
-import { clone, findNode, validateDefinition } from '@curlytail/core/editing'
-import type { Edit, Studio, StudioOptions } from '../types'
+import { clone, findNode } from '@curlytail/core/editing'
+import { useNotify } from '@curlytail/pegboard'
+import { useDocks } from '@curlytail/pegboard/docks'
+import { useEditableDocument } from '@munsonlabs/jsonpad'
+import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
+import { widgetProblem } from '../json/widgetProblem'
+import type { Edit, Pointer, Studio, StudioProps, StudioSetup, VariantChoice } from '../types'
+import { useIssues } from './useIssues'
+import { useWidgetList } from './useWidgetList'
 
 const STUDIO: InjectionKey<Studio> = Symbol('curlytail-studio')
 
-export function createStudio({ kit, widgets: given = [], selectedId: first }: StudioOptions): Studio {
-  const widgets = shallowRef(given)
-  const selectedId = ref(first ?? given[0]?.id)
-  const node = ref<string>()
-  const past = shallowRef<Definition[]>([])
-  const future = shallowRef<Definition[]>([])
+// Below this many px between the sides, the panels float over the canvas rather than squeeze it.
+const CANVAS_MIN = 520
 
+const sameWidget = (one: Definition | undefined, other: Definition | undefined) => JSON.stringify(one) === JSON.stringify(other)
+
+export function createStudio(props: StudioProps, { emit = () => {}, panels = [] }: StudioSetup = {}): Studio {
+  const widgets = shallowRef<readonly Definition[]>(props.widgets ?? [])
+  const selectedId = ref<string | undefined>(props.selectedId ?? widgets.value[0]?.id)
   const selected = computed(() => widgets.value.find((widget) => widget.id === selectedId.value))
-  const selectedNode = computed(() => (selected.value && node.value ? findNode(selected.value.root, node.value) : undefined))
-  const issues = computed(() => (selected.value ? validateDefinition(kit, selected.value) : []))
+  const node = ref<string>()
+  const hovered = ref<string>()
+  const pointer = ref<Pointer>('select')
+  const canvas = shallowRef<HTMLElement>()
+  const variant = ref<VariantChoice>('auto')
+  const pinned = computed(() =>
+    variant.value === 'auto' || variant.value === 'base' ? undefined : selected.value?.variants?.find((each) => each.id === variant.value)?.id,
+  )
+  const changed = ref<string[]>([])
+  const jsonBox = shallowRef<JsonEditorExposed>()
 
-  function select(id: string) {
+  function setWidgets(list: readonly Definition[]) {
+    widgets.value = list
+    emit('update:widgets', list)
+  }
+
+  const editable = useEditableDocument<Definition | undefined>({
+    current: () => selected.value,
+    write(next) {
+      if (!next) return
+      setWidgets(widgets.value.map((widget) => (widget.id === selectedId.value ? next : widget)))
+      if (next.id === selectedId.value) return
+      selectedId.value = next.id
+      emit('update:selectedId', next.id)
+    },
+    check: (typed) => widgetProblem(typed, widgets.value, selectedId.value),
+  })
+
+  function select(id: string | undefined) {
     selectedId.value = id
+    emit('update:selectedId', id)
     node.value = undefined
-    past.value = []
-    future.value = []
+    hovered.value = undefined
+    variant.value = 'auto'
+    editable.history.clear()
   }
 
-  function selectNode(id: string | undefined) {
-    node.value = id
-  }
-
-  function write(next: Definition) {
-    widgets.value = widgets.value.map((widget) => (widget.id === selectedId.value ? next : widget))
-    selectedId.value = next.id
-  }
-
-  function openWidget(): Definition {
-    if (!selected.value) throw new Error('[curlytail] There’s no widget open to edit: select one first.')
-    return selected.value
-  }
+  // The app's own change (loaded, or saved elsewhere) is taken as it is: no undo step, and the open widget stays open.
+  watch(
+    () => props.widgets,
+    (list = []) => {
+      if (toRaw(list) === toRaw(widgets.value)) return
+      const before = selected.value
+      widgets.value = list
+      if (!selected.value) select(list[0]?.id)
+      else if (!sameWidget(before, selected.value)) editable.history.clear()
+    },
+  )
 
   function apply(edit: Edit) {
-    const current = openWidget()
-    const next = typeof edit === 'function' ? edited(current, edit) : edit
-    past.value = [...past.value, current]
-    future.value = []
-    write(next)
+    const current = selected.value
+    if (!current) throw new Error('[curlytail] There’s no widget open to edit: select one first.')
+    editable.apply(typeof edit === 'function' ? edited(current, edit) : edit)
   }
 
-  function undo() {
-    const previous = past.value.at(-1)
-    if (!previous) return
-    past.value = past.value.slice(0, -1)
-    future.value = [...future.value, openWidget()]
-    write(previous)
+  const docks = useDocks({ panels, storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
+
+  function jsonOpened(): Promise<JsonEditorExposed> {
+    return new Promise((resolve) => {
+      if (jsonBox.value) return resolve(jsonBox.value)
+      const stop = watch(jsonBox, (box) => {
+        if (!box) return
+        stop()
+        resolve(box)
+      })
+    })
   }
 
-  function redo() {
-    const following = future.value.at(-1)
-    if (!following) return
-    future.value = future.value.slice(0, -1)
-    past.value = [...past.value, openWidget()]
-    write(following)
+  // The JSON's editor loads with its panel the first time it opens, so it's waited for.
+  async function showInJson(id: string) {
+    docks.showPanel('json')
+    ;(await jsonOpened()).reveal(id)
   }
 
-  // The kit in a shallowRef: reactive() would wrap its blocks' components, which must never be made reactive.
-  return reactive({
-    kit: shallowRef(kit),
+  const { issues, shadowed } = useIssues(() => props.kit, widgets, selected)
+
+  const studio: Studio = reactive({
+    props: computed(() => props),
+    kit: computed(() => props.kit),
     widgets,
     selectedId,
     selected,
     node,
-    selectedNode,
+    selectedNode: computed(() => (selected.value && node.value ? findNode(selected.value.root, node.value) : undefined)),
+    hovered,
+    pointer,
+    canvas,
+    variant,
+    pinned,
     issues,
-    canUndo: computed(() => past.value.length > 0),
-    canRedo: computed(() => future.value.length > 0),
+    shadowed,
+    changed,
+    text: editable.text,
+    parseError: editable.parseError,
+    canUndo: editable.history.canUndo,
+    canRedo: editable.history.canRedo,
+    jsonBox,
+    // As useDocks made it, its refs unwrapped by the docks' own parts, not here.
+    docks: shallowRef(docks),
+    notify: useNotify(),
     select,
-    selectNode,
+    selectNode: (id: string | undefined) => (node.value = id),
     apply,
-    undo,
-    redo,
+    edit: editable.edit,
+    undo: editable.undo,
+    redo: editable.redo,
+    setWidgets,
+    setSamples: (samples: readonly unknown[]) => emit('update:samples', samples),
+    ...useWidgetList({ widgets, selectedId, setWidgets, select }),
+    shown: docks.shown,
+    showPanel: docks.showPanel,
+    togglePanel: docks.togglePanel,
+    showInJson,
   })
+  return studio
 }
 
 function edited(current: Definition, edit: (draft: Definition) => void): Definition {
