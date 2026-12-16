@@ -1,4 +1,5 @@
 import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode } from '@curlytail/core'
+import type { Client } from '@curlytail/sdk/client'
 import type { Component } from 'vue'
 import type { BaseColour, BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
 import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
@@ -188,4 +189,11 @@ export interface TemplateClient {
 export interface DraftStatus {
   label: string
   color: BaseColour
+}
+
+export type SyncClient = Pick<Client, 'drafts' | 'saveDrafts' | 'layouts' | 'saveLayouts' | 'theme' | 'saveTheme' | 'icons' | 'saveIcons'>
+
+export interface SyncOptions<Value> {
+  seed?: Value
+  delay?: number
 }
