@@ -12,6 +12,7 @@ nothing for any other path. A thrown `ServerError` (the sdk's, `@curlytail/sdk/s
 | `storage/`    | `s3Storage` (`s3.ts`), a Storage on any host; what keeps a Storage to a folder of another (`folder.ts`), and the keys every Storage takes (`keys.ts`) |
 | `store/`      | `createStore(storage)`: the libraries and what each keeps, as JSON files laid out in one place, changed one at a time                                 |
 | `routes/`     | What each route answers, each file a part of the API: what's published, health, a library's images and fonts                                          |
+| `auth/`       | The locks that work on any host, `bearerToken` and `basicAuth`, and what every auth shares                                                            |
 | `problems/`   | What's wrong with what a request sends, as a sentence a route answers 400 with                                                                        |
 | `types/`      | `Storage`, `Auth`, `Settings` and `Host`, what a host gives the handler; `Handler` and `Route`, what it answers with                                  |
 | `node/`       | The `./node` entry, everything Node: `toNodeMiddleware`, `curlytailServer`, `fileStorage` and `localOnly`                                             |

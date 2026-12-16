@@ -13,7 +13,11 @@ export interface Storage {
 
 export type Settings = Record<string, any>
 
-export type Auth = (request: Request, env: Settings) => boolean | Promise<boolean>
+export interface Auth {
+  (request: Request, env: Settings): boolean | Promise<boolean>
+  // What a refused request is asked to send (`WWW-Authenticate`), answered 401; without it, a 403.
+  asksFor?: string
+}
 
 /** What a host gives the handler for each request. */
 export interface Host {

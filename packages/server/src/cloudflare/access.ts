@@ -1,4 +1,5 @@
-import type { Auth, Settings } from '../types/index'
+import { type Setting, settingIn } from '../auth/setting'
+import type { Auth } from '../types/index'
 
 // Checked here as well as by Access in front, so Access set up wrong still leaves the studio locked.
 
@@ -18,8 +19,6 @@ interface Token {
   signed: Uint8Array<ArrayBuffer>
   signature: Uint8Array<ArrayBuffer>
 }
-
-type Setting = string | ((env: Settings) => string | undefined)
 
 const keptKeys = new Map<string, { readAt: number; keys: Map<string, CryptoKey> }>()
 
@@ -67,16 +66,14 @@ function claimsFit(claims: Token['claims'], team: string, audience: string): boo
   return !(typeof claims.nbf === 'number' && claims.nbf - CLOCK_LEEWAY_S > now)
 }
 
-const valueOf = (setting: Setting, env: Settings) => (typeof setting === 'function' ? setting(env) : setting)
-
 /**
  * Lets in a request carrying Access's token, signed by `teamDomain`'s keys, for `audience` (the application's AUD tag),
  * and in date. Either setting missing lets nobody in.
  */
 export function cloudflareAccess({ teamDomain, audience }: { teamDomain: Setting; audience: Setting }): Auth {
   return async (request, env) => {
-    const domain = valueOf(teamDomain, env)
-    const application = valueOf(audience, env)
+    const domain = settingIn(teamDomain, env)
+    const application = settingIn(audience, env)
     if (!domain || !application) return false
     const team = bareDomain(domain)
     const token = readToken(request.headers.get('cf-access-jwt-assertion') ?? '')
