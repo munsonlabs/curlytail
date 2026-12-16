@@ -12,7 +12,8 @@
  *
  * An app that needs its files made first has them made first: the feed publishes its library. A studio with a server
  * (`packages/server`, milestone 13 on) runs it too, for `/api/` and `/published/`: from milestone 14, the tree's own
- * `curlytailServer()` (`@curlytail/server/node`), else the tutorial's.
+ * `curlytailServer()` (`@curlytail/server/node`), else the tutorial's; from milestone 16, mounting the modules the tree
+ * lists.
  */
 import { existsSync, readdirSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
@@ -106,12 +107,21 @@ async function serveFeedInDev() {
   console.log(`\n▸ The feed, from ${tree}: ${FEED_SITE}, its kit served at ${FEED_SITE}/curlytail as it builds`)
 }
 
-/** The studio's server in its dev server: the tree's own `curlytailServer()` once it has one, else the tutorial's. */
+// Where a studio lists its modules' server parts (milestone 16 on): your repo's Pages Function, or the solution's list.
+const SERVER_MODULES = ['apps/studio/functions/[[path]]', 'apps/studio/server/modules']
+
+/** The modules the studio's server mounts, as the tree lists them; none before it has any. */
+async function serverModulesOf() {
+  const list = SERVER_MODULES.find((file) => existsSync(sourceIn(tree, file)))
+  return list ? (await loadFromTree(sourceIn(tree, list))).serverModules : []
+}
+
+/** The studio's server in its dev server: the tree's own `curlytailServer()` once it has one, with its modules, else the tutorial's. */
 async function studioServerFor() {
   if (!existsSync(sourceIn(tree, 'packages/server/src/index'))) return []
   if (!existsSync(sourceIn(tree, 'packages/server/src/node/index'))) return [studioServer(tree)]
   const { curlytailServer } = await loadFromTree('@curlytail/server/node')
-  return [curlytailServer({ folder: join(tutorial, '.live', tree, 'storage') })]
+  return [curlytailServer({ folder: join(tutorial, '.live', tree, 'storage'), modules: await serverModulesOf() })]
 }
 
 if (app.before) await runModule(sourceIn(tree, join(app.folder, app.before)))
