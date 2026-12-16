@@ -20,7 +20,7 @@ it('scrolls a tour’s step into view at once, not smoothly, for a reader who’
       return () => h('div')
     },
   })
-  mountInApp(() => h(Tour))
+  await mountInApp(() => h(Tour))
   await nextTick()
   tour!.start()
   await expect.poll(() => scrollIntoView.mock.calls[0]).toEqual([{ behavior: 'instant', block: 'center' }])

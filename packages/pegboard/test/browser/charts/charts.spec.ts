@@ -21,8 +21,8 @@ const QUARTERS: ChartItem[] = [
 ]
 
 /** Draws `chart` in a box `width` px wide, which the test can change. */
-function inBox(chart: () => ReturnType<typeof h>, width = ref(480)) {
-  mountInApp(() => h('div', { style: { width: `${width.value}px` } }, [chart()]))
+async function inBox(chart: () => ReturnType<typeof h>, width = ref(480)) {
+  await mountInApp(() => h('div', { style: { width: `${width.value}px` } }, [chart()]))
   return width
 }
 
@@ -43,19 +43,19 @@ const announced = () => document.querySelector('[aria-live="polite"]')?.textCont
 
 describe('BarChart', () => {
   it('draws a bar for each value, and one for each series in each category', async () => {
-    inBox(() =>
+    await inBox(() =>
       h('div', [h(BarChart, { label: 'Visits by day', items: DAYS }), h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS })]),
     )
     await expect.poll(() => document.querySelectorAll('.bar-chart-bar').length).toBe(DAYS.length + QUARTERS.length * CHANNELS.length)
   })
 
   it('stacks its series, each segment its own bar', async () => {
-    inBox(() => h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS, layout: 'stacked', orientation: 'horizontal' }))
+    await inBox(() => h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS, layout: 'stacked', orientation: 'horizontal' }))
     await expect.poll(() => document.querySelectorAll('.bar-chart-bar').length).toBe(6)
   })
 
   it('is an image named by its summary, with every value in a table for a screen reader', async () => {
-    inBox(() => h(BarChart, { label: 'Visits by day', items: DAYS }))
+    await inBox(() => h(BarChart, { label: 'Visits by day', items: DAYS }))
     await expect.element(page.getByRole('img', { name: 'Visits by day: a bar chart of 4 categories, from 90 to 340.' })).toBeInTheDocument()
     const table = page.getByRole('table', { name: 'Visits by day' })
     await expect.element(table).toBeInTheDocument()
@@ -64,7 +64,7 @@ describe('BarChart', () => {
   })
 
   it('shows a category’s values in a tooltip when it’s pointed at', async () => {
-    inBox(() => h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS }))
+    await inBox(() => h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS }))
     await expect.poll(() => document.querySelectorAll('.bar-chart-hit').length).toBe(2)
     await expect.poll(() => pointAtBar(1, () => tooltip()?.textContent)).toContain('Q2')
     expect(tooltip()?.textContent).toContain('50')
@@ -73,7 +73,7 @@ describe('BarChart', () => {
   })
 
   it('moves through its categories with the arrows once focused, saying each aloud', async () => {
-    inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(BarChart, { label: 'Visits by day', items: DAYS })]))
+    await inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(BarChart, { label: 'Visits by day', items: DAYS })]))
     await expect.poll(() => document.querySelectorAll('.bar-chart-bar').length).toBe(4)
     await pointAway()
     focusPlot()
@@ -89,7 +89,7 @@ describe('BarChart', () => {
   })
 
   it('soft, draws the largest category solid and the rest as tints with a solid end, the one pointed at solid too', async () => {
-    inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(BarChart, { label: 'Visits by day', items: DAYS, tone: 'soft' })]))
+    await inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(BarChart, { label: 'Visits by day', items: DAYS, tone: 'soft' })]))
     await userEvent.hover(document.querySelector('.away')!)
     const tones = () => [...document.querySelectorAll('.bar-chart-bar')].map((bar) => bar.getAttribute('data-tone'))
     await expect.poll(tones).toEqual(['soft', 'solid', 'soft', 'soft'])
@@ -98,7 +98,7 @@ describe('BarChart', () => {
   })
 
   it('soft, draws the category it’s told to solid, or none', async () => {
-    inBox(() =>
+    await inBox(() =>
       h('div', [
         h('p', { class: 'away' }, 'Away'),
         h(BarChart, { label: 'First', items: DAYS, tone: 'soft', highlight: 0 }),
@@ -111,7 +111,9 @@ describe('BarChart', () => {
   })
 
   it('has a legend for several series, and none for one', async () => {
-    inBox(() => h('div', [h(BarChart, { label: 'Visits', items: DAYS }), h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS })]))
+    await inBox(() =>
+      h('div', [h(BarChart, { label: 'Visits', items: DAYS }), h(BarChart, { label: 'By channel', items: QUARTERS, series: CHANNELS })]),
+    )
     const legends = page.getByRole('list', { name: 'Legend' })
     await expect.element(legends).toBeInTheDocument()
     expect(document.querySelectorAll('.chart-legend')).toHaveLength(1)
@@ -123,13 +125,13 @@ describe('BarChart', () => {
       { label: 'News', value: 2 },
       { label: 'Sport', value: 1 },
     ]
-    inBox(() => h(BarChart, { label: 'Stories by section', items: few, orientation: 'horizontal' }))
+    await inBox(() => h(BarChart, { label: 'Stories by section', items: few, orientation: 'horizontal' }))
     const ticks = () => [...document.querySelectorAll('.bar-chart-tick')].map((tick) => tick.textContent?.trim())
     await expect.poll(ticks).toEqual(['0', '1', '2'])
   })
 
   it('draws itself again when its box changes size', async () => {
-    const width = inBox(() => h(BarChart, { label: 'Visits by day', items: DAYS }))
+    const width = await inBox(() => h(BarChart, { label: 'Visits by day', items: DAYS }))
     const svg = () => document.querySelector('.bar-chart-svg')
     await expect.poll(() => svg()?.getAttribute('width')).toBe('480')
     width.value = 300
@@ -137,7 +139,9 @@ describe('BarChart', () => {
   })
 
   it('says it’s loading, or that there’s nothing, instead of drawing', async () => {
-    inBox(() => h('div', [h(BarChart, { label: 'Visits', loading: true }), h(BarChart, { label: 'Visits', items: [], empty: 'No visits yet.' })]))
+    await inBox(() =>
+      h('div', [h(BarChart, { label: 'Visits', loading: true }), h(BarChart, { label: 'Visits', items: [], empty: 'No visits yet.' })]),
+    )
     await expect.element(page.getByText('No visits yet.')).toBeVisible()
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull()
     expect(document.querySelector('.bar-chart-svg')).toBeNull()
@@ -158,14 +162,16 @@ describe('LineChart', () => {
 
   it('draws a line for each series, and a dot for a point standing alone', async () => {
     const items = [5, null, 7, 8].map((value, index) => ({ label: `${index}`, value }))
-    inBox(() => h('div', [h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES, area: true }), h(LineChart, { label: 'Orders', items })]))
+    await inBox(() =>
+      h('div', [h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES, area: true }), h(LineChart, { label: 'Orders', items })]),
+    )
     await expect.poll(() => document.querySelectorAll('.line-chart-line').length).toBe(3)
     expect(document.querySelectorAll('.line-chart-area')).toHaveLength(2)
     expect(document.querySelectorAll('.line-chart-dot')).toHaveLength(1)
   })
 
   it('follows the pointer with a crosshair and every series’ value there', async () => {
-    inBox(() => h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES }))
+    await inBox(() => h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES }))
     await expect.poll(() => document.querySelector('.line-chart-svg')).not.toBeNull()
     const svg = document.querySelector('.line-chart-svg')!
     const box = svg.getBoundingClientRect()
@@ -178,7 +184,7 @@ describe('LineChart', () => {
   })
 
   it('moves along its points with the arrows, and has a legend and a summary', async () => {
-    inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES })]))
+    await inBox(() => h('div', [h('p', { class: 'away' }, 'Away'), h(LineChart, { label: 'Devices', items: MONTHS, series: DEVICES })]))
     await expect
       .element(page.getByRole('img', { name: 'Devices: a line chart of 4 points, from 3 to 9. Series: Phone, Desktop.' }))
       .toBeInTheDocument()
@@ -194,7 +200,7 @@ describe('LineChart', () => {
 
   it('spaces numbers across by their value', async () => {
     const items = [0, 10, 100].map((label) => ({ label, value: label }))
-    inBox(() => h(LineChart, { label: 'Load', items }))
+    await inBox(() => h(LineChart, { label: 'Load', items }))
     await expect.poll(() => document.querySelector('.line-chart-line')?.getAttribute('d')).toBeTruthy()
     const xs = document
       .querySelector('.line-chart-line')!
@@ -207,7 +213,9 @@ describe('LineChart', () => {
 
 describe('Sparkline', () => {
   it('is left out for a screen reader unless it’s labelled, then says its first and last values', async () => {
-    inBox(() => h('div', [h(Sparkline, { values: [3, 5, 4] }), h(Sparkline, { values: [3, 5, 4, 8], label: 'Visits', dot: true, variant: 'area' })]))
+    await inBox(() =>
+      h('div', [h(Sparkline, { values: [3, 5, 4] }), h(Sparkline, { values: [3, 5, 4, 8], label: 'Visits', dot: true, variant: 'area' })]),
+    )
     await expect.element(page.getByRole('img', { name: 'Visits: from 3 to 8.' })).toBeInTheDocument()
     expect(page.getByRole('img').elements()).toHaveLength(1)
     await expect.poll(() => document.querySelectorAll('.sparkline-line').length).toBe(2)
@@ -216,7 +224,7 @@ describe('Sparkline', () => {
   })
 
   it('fills its box, drawn again as that changes', async () => {
-    const width = inBox(() => h(Sparkline, { values: [1, 2, 3] }), ref(200))
+    const width = await inBox(() => h(Sparkline, { values: [1, 2, 3] }), ref(200))
     const svg = () => document.querySelector('.sparkline-svg')
     await expect.poll(() => svg()?.getAttribute('width')).toBe('200')
     width.value = 120

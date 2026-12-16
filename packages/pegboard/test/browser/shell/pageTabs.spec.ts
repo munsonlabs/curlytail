@@ -42,7 +42,7 @@ const underTab = (name: string) => highlight().join() === tab(name).join()
 describe('PageTabs', () => {
   it('links each page, the open one marked and its highlight under it, sliding to another as it opens', async () => {
     const tabs = ref(TABS)
-    mountInApp(() => h(PageTabs, { items: tabs.value, label: 'News' }))
+    await mountInApp(() => h(PageTabs, { items: tabs.value, label: 'News' }))
     await expect.element(page.getByRole('navigation', { name: 'News' })).toBeVisible()
     await expect.element(page.getByRole('link', { name: 'Theme' })).toHaveAttribute('aria-current', 'page')
     await expect.element(page.getByRole('link', { name: 'Widgets 12' })).not.toHaveAttribute('aria-current')
@@ -52,17 +52,17 @@ describe('PageTabs', () => {
   })
 
   it('keeps a section’s tab on for a page nested under it, as vue-router’s links do', async () => {
-    const { unmount } = mountInApp(() => h(PageTabs, { items: SECTIONS, label: 'Studio' }), [sectionRouter('api')])
+    const { unmount } = await mountInApp(() => h(PageTabs, { items: SECTIONS, label: 'Studio' }), [sectionRouter('api')])
     await expect.element(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
     await expect.element(page.getByRole('link', { name: 'Libraries' })).not.toHaveAttribute('aria-current')
-    unmount()
-    mountInApp(() => h(PageTabs, { items: SECTIONS, label: 'Studio' }), [sectionRouter('settings')])
+    await unmount()
+    await mountInApp(() => h(PageTabs, { items: SECTIONS, label: 'Studio' }), [sectionRouter('settings')])
     await expect.element(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('folds to its icons, each still named, then to one menu showing the open page', async () => {
     const folded = ref<0 | 1 | 2>(1)
-    mountInApp(() => h(PageTabs, { items: TABS, label: 'News', folded: folded.value }))
+    await mountInApp(() => h(PageTabs, { items: TABS, label: 'News', folded: folded.value }))
     await expect.element(page.getByRole('link', { name: 'Widgets · 12' })).toBeVisible()
     expect(page.getByRole('link', { name: 'Theme' }).element().textContent?.trim()).toBe('')
     folded.value = 2

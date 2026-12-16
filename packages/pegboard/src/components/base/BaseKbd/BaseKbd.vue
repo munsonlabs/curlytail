@@ -8,9 +8,7 @@ const label = computed(() => keyLabel(props.value))
 </script>
 
 <template>
-  <kbd data-slot="base" class="base-kbd" :data-size="size" :data-variant="variant"
-    ><slot>{{ label }}</slot></kbd
-  >
+  <kbd data-slot="base" class="base-kbd" :data-size="size" :data-variant="variant"><slot>{{ label }}</slot></kbd>
 </template>
 
 <style scoped src="./styles/BaseKbd.css"></style>

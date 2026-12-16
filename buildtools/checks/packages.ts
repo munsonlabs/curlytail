@@ -17,8 +17,11 @@ interface PackageJson {
 function sourceEntries(pkg: PackageJson): string[] {
   const entries: string[] = []
   const collect = (value: unknown): void => {
-    if (typeof value === 'string') return void (/^\.\/(src|bin)\/[^*]+$/.test(value) && entries.push(value.slice(2)))
-    for (const [condition, inner] of Object.entries(value ?? {})) if (condition !== 'source' && condition !== 'curlytail-source') collect(inner)
+    if (typeof value === 'string') {
+      if (/^\.\/(src|bin)\/[^*]+$/.test(value)) entries.push(value.slice(2))
+      return
+    }
+    for (const [condition, inner] of Object.entries(value ?? {})) if (condition !== 'curlytail-source') collect(inner)
   }
   collect(pkg.exports)
   collect(pkg.bin)

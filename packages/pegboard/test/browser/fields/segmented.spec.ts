@@ -12,7 +12,7 @@ const ORDERS = [
 describe('EditorSegmented', () => {
   it('picks the item clicked', async () => {
     const order = ref('recent')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(EditorSegmented, { label: 'Order', items: ORDERS, modelValue: order.value, 'onUpdate:modelValue': (value: string) => (order.value = value) }),
     )
     await userEvent.click(page.getByRole('radio', { name: 'Name' }))
@@ -21,7 +21,7 @@ describe('EditorSegmented', () => {
   })
 
   it('is 28px tall unless it’s md, 32px, its items 26px', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(EditorSegmented, { label: 'Small', items: ORDERS, modelValue: 'recent' }),
       h(EditorSegmented, { label: 'Medium', items: ORDERS, modelValue: 'recent', size: 'md' }),
     ])

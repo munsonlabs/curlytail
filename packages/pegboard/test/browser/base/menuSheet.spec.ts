@@ -12,15 +12,15 @@ import { mountInApp } from '../mount'
 beforeEach(() => page.viewport(390, 844))
 afterEach(() => page.viewport(1280, 900))
 
-function mountMenu(items: BaseMenuItem[] | BaseMenuItem[][], props: Record<string, unknown> = {}) {
-  mountInApp(() => h(BaseDropdownMenu, { items, ...props }, () => h(BaseButton, { icon: 'i-lucide-ellipsis', 'aria-label': 'Story' })))
+async function mountMenu(items: BaseMenuItem[] | BaseMenuItem[][], props: Record<string, unknown> = {}) {
+  await mountInApp(() => h(BaseDropdownMenu, { items, ...props }, () => h(BaseButton, { icon: 'i-lucide-ellipsis', 'aria-label': 'Story' })))
   return page.getByRole('button', { name: 'Story' })
 }
 
 describe('BaseDropdownMenu, on a phone', () => {
   it('opens as a sheet named for its trigger, runs the item picked, and gives the focus back', async () => {
     const duplicate = vi.fn()
-    const trigger = mountMenu([
+    const trigger = await mountMenu([
       [{ label: 'Duplicate', icon: 'i-lucide-copy', description: 'A copy below it', onSelect: duplicate }],
       [{ label: 'Delete', color: 'error', disabled: true }],
     ])
@@ -38,7 +38,7 @@ describe('BaseDropdownMenu, on a phone', () => {
   })
 
   it('takes ui.sheet, never the dropdown’s ui.content, so a dropdown’s size stays off the sheet', async () => {
-    const trigger = mountMenu([{ label: 'Rename' }], { ui: { content: 'dropdown-only', sheet: 'sheet-only' } })
+    const trigger = await mountMenu([{ label: 'Rename' }], { ui: { content: 'dropdown-only', sheet: 'sheet-only' } })
     await trigger.click()
     await expect.element(page.getByRole('menu', { name: 'Story' })).toBeVisible()
     expect(document.querySelector('.base-menu-sheet.sheet-only')).not.toBeNull()
@@ -46,7 +46,7 @@ describe('BaseDropdownMenu, on a phone', () => {
   })
 
   it('focuses its first item, and ↑, ↓ and End move through the ones that can be picked', async () => {
-    mountMenu([{ label: 'Rename' }, { label: 'Move', disabled: true }, { label: 'Share' }])
+    await mountMenu([{ label: 'Rename' }, { label: 'Move', disabled: true }, { label: 'Share' }])
     const trigger = page.getByRole('button', { name: 'Story' })
     trigger.element().focus()
     await userEvent.keyboard('{Enter}')
@@ -65,7 +65,7 @@ describe('BaseDropdownMenu, on a phone', () => {
   it('ticks the checked radio, picks another, and lists a submenu’s items under its name', async () => {
     const size = ref('Small')
     const radio = (label: string): BaseMenuItem => ({ label, type: 'radio', checked: size.value === label, onSelect: () => (size.value = label) })
-    mountInApp(() =>
+    await mountInApp(() =>
       h(
         BaseDropdownMenu,
         { items: [[radio('Small'), radio('Large')], [{ label: 'Theme', children: [{ label: 'Dark', type: 'checkbox', checked: true }] }]] },
@@ -83,7 +83,7 @@ describe('BaseDropdownMenu, on a phone', () => {
   })
 
   it('stays open when an item’s onSelect cancels its event', async () => {
-    mountMenu([{ label: 'Pin', onSelect: (event: Event) => event.preventDefault() }])
+    await mountMenu([{ label: 'Pin', onSelect: (event: Event) => event.preventDefault() }])
     await page.getByRole('button', { name: 'Story' }).click()
     await cameToRest('.editor-sheet')
     await page.getByRole('menuitem', { name: 'Pin' }).click()
@@ -91,7 +91,7 @@ describe('BaseDropdownMenu, on a phone', () => {
   })
 
   it('stays a dropdown with `sheet: never`, for a small picker in a form', async () => {
-    mountMenu([{ label: 'Rename' }], { sheet: 'never' })
+    await mountMenu([{ label: 'Rename' }], { sheet: 'never' })
     await page.getByRole('button', { name: 'Story' }).click()
     await expect.element(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible()
     expect(document.querySelector('.editor-sheet')).toBeNull()
@@ -107,7 +107,7 @@ describe('Menus built on it, on a phone', () => {
       { value: 'acme', label: 'Acme', description: 'Pro plan' },
       { value: 'globex', label: 'Globex', description: 'Free plan' },
     ]
-    mountInApp(() =>
+    await mountInApp(() =>
       h(DashboardSwitcher, {
         items,
         actions: [{ label: 'New team', icon: 'i-lucide-plus', onSelect: create }],
@@ -130,7 +130,7 @@ describe('Menus built on it, on a phone', () => {
   })
 
   it('opens UserItem’s menu as a sheet named for the person', async () => {
-    mountInApp(() => h(UserItem, { name: 'Ada Lovelace', items: [[{ label: 'Sign out', icon: 'i-lucide-log-out' }]] }))
+    await mountInApp(() => h(UserItem, { name: 'Ada Lovelace', items: [[{ label: 'Sign out', icon: 'i-lucide-log-out' }]] }))
     await page.getByRole('button', { name: /Ada Lovelace/ }).click()
     await expect.element(page.getByRole('dialog', { name: 'Ada Lovelace' })).toBeVisible()
     await expect.element(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
@@ -148,7 +148,7 @@ describe('BaseDropdownMenu, on a wider screen', () => {
       avatar: { text: label[0] },
       onSelect: () => picked(label),
     })
-    mountInApp(() => h(BaseDropdownMenu, { items: [radio('Acme', true), radio('Globex')] }, () => h(BaseButton, { label: 'Team' })))
+    await mountInApp(() => h(BaseDropdownMenu, { items: [radio('Acme', true), radio('Globex')] }, () => h(BaseButton, { label: 'Team' })))
     await page.getByRole('button', { name: 'Team' }).click()
     await expect.element(page.getByRole('menuitemradio', { name: /Acme/ })).toHaveAttribute('aria-checked', 'true')
     expect(document.querySelectorAll('.base-menu .base-avatar')).toHaveLength(2)

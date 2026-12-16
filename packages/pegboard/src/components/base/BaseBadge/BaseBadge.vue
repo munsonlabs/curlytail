@@ -8,9 +8,7 @@ withDefaults(defineProps<BaseBadgeProps>(), { color: 'primary', variant: 'solid'
 <template>
   <span data-slot="base" :class="['base-badge', ui?.base]" :data-color="color" :data-variant="variant" :data-size="size">
     <BaseIcon v-if="icon" :name="icon" data-slot="leadingIcon" :class="['base-badge-icon', ui?.leadingIcon]" />
-    <slot
-      ><span v-if="label !== undefined" data-slot="label" :class="['base-badge-label', ui?.label]">{{ label }}</span></slot
-    >
+    <slot><span v-if="label !== undefined" data-slot="label" :class="['base-badge-label', ui?.label]">{{ label }}</span></slot>
   </span>
 </template>
 

@@ -8,9 +8,7 @@ withDefaults(defineProps<BaseCaptionProps>(), { as: 'p', size: 'sm' })
 <template>
   <component :is="as" data-slot="base" :class="['base-caption', ui?.base]" :data-size="size">
     <BaseIcon v-if="icon" :name="icon" data-slot="icon" :class="['base-caption-icon', ui?.icon]" />
-    <span data-slot="text" :class="['base-caption-text', ui?.text]"
-      ><slot>{{ text }}</slot></span
-    >
+    <span data-slot="text" :class="['base-caption-text', ui?.text]"><slot>{{ text }}</slot></span>
   </component>
 </template>
 

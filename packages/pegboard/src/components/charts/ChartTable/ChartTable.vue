@@ -12,9 +12,7 @@ const labels = useLabels()
   <VisuallyHidden as="div" data-slot="table">
     <table>
       <caption>
-        {{
-          caption
-        }}
+        {{ caption }}
       </caption>
       <thead>
         <tr>

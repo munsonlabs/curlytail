@@ -1,12 +1,12 @@
 import { render } from 'vitest-browser-vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { Widget } from '@curlytail/core'
 import { actionButton, card, header, mediaCard, product, shopKit, usingMediaCard } from '../components/fixtures'
 
 describe('components, in a browser', () => {
   it('draw each use with its props, laid out as the use, a Slot’s children inside, and a tap running what it was given', async () => {
     const { kit, shop } = shopKit()
-    const screen = render(Widget, { props: { kit, definitions: [header, actionButton, card], data: product } })
+    const screen = await render(Widget, { props: { kit, definitions: [header, actionButton, card], data: product } })
     const head = screen.container.querySelector<HTMLElement>('[data-node-id="head"]')!
     expect(getComputedStyle(head).display).toBe('flex')
     expect(head.innerText.split('\n').filter(Boolean)).toEqual(['Featured', 'Teapot', '£24'])
@@ -20,8 +20,8 @@ describe('a component’s variants, in a browser', () => {
     const { kit } = shopKit()
     const at = (width: number) =>
       render(Widget, { props: { kit, definitions: [mediaCard, usingMediaCard()], data: {} }, attrs: { style: `width: ${width}px` } })
-    const narrow = at(300).container.querySelector<HTMLElement>('[data-node-id="use"]')!
-    const wide = at(520).container.querySelector<HTMLElement>('[data-node-id="use"]')!
+    const narrow = (await at(300)).container.querySelector<HTMLElement>('[data-node-id="use"]')!
+    const wide = (await at(520)).container.querySelector<HTMLElement>('[data-node-id="use"]')!
     await expect.poll(() => wide.dataset.componentVariant).toBe('wide')
     expect(getComputedStyle(wide).flexDirection).toBe('row')
     expect(narrow.dataset.componentVariant).toBe('base')

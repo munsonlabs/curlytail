@@ -41,7 +41,7 @@ const box = (selector: string) => document.querySelector(selector)!.getBoundingC
 
 describe('DashboardNavbar along the top', () => {
   it('in the group, floating, is two pills above the sidebar and the page, from one side to the other', async () => {
-    mountTopBar()
+    await mountTopBar()
     await expect.poll(() => document.querySelector('.dashboard-navbar')?.getAttribute('data-placement')).toBe('top')
     expect(document.querySelectorAll('.dashboard-navbar .editor-pill')).toHaveLength(2)
     await expect.poll(() => box('.dashboard-navbar').bottom <= box('.dashboard-sidebar').top).toBe(true)
@@ -52,7 +52,7 @@ describe('DashboardNavbar along the top', () => {
   })
 
   it('in a panel’s header, is that panel’s head, with no pills', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: 'height: 320px' }, [
         h(DashboardGroup, { persistent: false }, () => [h(DashboardPanel, null, { header: () => h(DashboardNavbar, { title: 'Inbox' }) })]),
       ]),
@@ -63,21 +63,21 @@ describe('DashboardNavbar along the top', () => {
   })
 
   it('inset or flush, is a plain bar along the top, not pills', async () => {
-    mountTopBar({ variant: 'flush' })
+    await mountTopBar({ variant: 'flush' })
     await expect.poll(() => document.querySelector('.dashboard-group')?.hasAttribute('data-top-bar')).toBe(true)
     expect(document.querySelector('.dashboard-navbar .editor-pill')).toBeNull()
     expect(box('.dashboard-navbar').bottom).toBeLessThanOrEqual(box('.dashboard-sidebar').top)
   })
 
   it('folds the sidebar from its button', async () => {
-    mountTopBar()
+    await mountTopBar()
     await page.getByRole('button', { name: 'Collapse the sidebar' }).click()
     await expect.poll(() => document.querySelector('.dashboard-sidebar')?.hasAttribute('data-rail')).toBe(true)
   })
 
   it('draws who’s signed in as their avatar alone, their menu opening under it', async () => {
     const signOut = vi.fn()
-    mountTopBar({ signOut })
+    await mountTopBar({ signOut })
     const avatar = page.getByRole('button', { name: 'Ada Lovelace' })
     await expect.element(avatar).toBeVisible()
     expect(document.querySelector('.dashboard-navbar .user-item-text')).toBeNull()
@@ -90,7 +90,7 @@ describe('DashboardNavbar along the top', () => {
   })
 
   it('on a phone, keeps its end whole and shortens its title to fit beside it', async () => {
-    mountTopBar({ width: '360px', title: 'A very long name for the page that cannot fit along the top of a phone' })
+    await mountTopBar({ width: '360px', title: 'A very long name for the page that cannot fit along the top of a phone' })
     await expect.poll(() => document.querySelector('.dashboard-group')?.hasAttribute('data-narrow')).toBe(true)
     const group = box('.dashboard-group')
     const end = box('.dashboard-navbar-end')

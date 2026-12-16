@@ -13,10 +13,10 @@ const VERSIONS: SavedVersion[] = [
   { id: 'monday', at: Date.now() - 3 * 86400e3, label: 'Monday’s' },
 ]
 
-function mountHistory(props: Record<string, unknown> = {}) {
+async function mountHistory(props: Record<string, unknown> = {}) {
   const picked = ref<SavedVersion['id']>()
   const restored: SavedVersion['id'][] = []
-  mountInApp(() =>
+  await mountInApp(() =>
     h(
       VersionHistory,
       {
@@ -35,7 +35,7 @@ function mountHistory(props: Record<string, unknown> = {}) {
 
 describe('VersionHistory', () => {
   it('opens a version clicked, and restores it', async () => {
-    const { picked, restored } = mountHistory()
+    const { picked, restored } = await mountHistory()
     await page.getByRole('button', { name: /Yesterday’s/ }).click()
     expect(picked.value).toBe('yesterday')
     await expect.element(page.getByText('What Yesterday’s would change')).toBeVisible()
@@ -44,7 +44,7 @@ describe('VersionHistory', () => {
   })
 
   it('moves along the list with the keyboard, and picks with Enter', async () => {
-    const { picked } = mountHistory()
+    const { picked } = await mountHistory()
     await userEvent.keyboard('{Tab}')
     await expect.element(page.getByRole('button', { name: /Today’s/ })).toHaveFocus()
     await userEvent.keyboard('{End}{Enter}')
@@ -53,7 +53,7 @@ describe('VersionHistory', () => {
 
   it('puts the version picked under the list on a phone', async () => {
     await page.viewport(390, 844)
-    mountHistory({ picked: 'monday' })
+    await mountHistory({ picked: 'monday' })
     const list = page.getByRole('list', { name: 'Saved versions' }).element().getBoundingClientRect()
     const aside = page.getByRole('complementary').element().getBoundingClientRect()
     expect(aside.top).toBeGreaterThanOrEqual(list.bottom)

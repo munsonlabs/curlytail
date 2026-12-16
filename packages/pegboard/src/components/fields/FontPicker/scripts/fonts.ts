@@ -27,11 +27,7 @@ export const findFont = (items: FontItem[], value: string): FontItem | undefined
  * The items whose name has `query` in it, ignoring case and accents; all of them for no query.
  */
 export function searchFonts(items: FontItem[], query: string): FontItem[] {
-  const plain = (text: string) =>
-    text
-      .normalize('NFKD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
+  const plain = (text: string) => text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const wanted = plain(query.trim())
   return wanted ? items.filter((item) => plain(item.name).includes(wanted)) : items
 }

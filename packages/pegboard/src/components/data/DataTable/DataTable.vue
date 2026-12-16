@@ -102,9 +102,7 @@ function pressRow(row: Row, event: KeyboardEvent) {
   >
     <table data-slot="table" :class="['data-table-table', ui?.table]" :aria-busy="loading || undefined">
       <caption v-if="caption" data-slot="caption" :class="['data-table-caption', ui?.caption]">
-        {{
-          caption
-        }}
+        {{ caption }}
       </caption>
       <thead data-slot="head" :class="['data-table-head', ui?.head]">
         <tr>

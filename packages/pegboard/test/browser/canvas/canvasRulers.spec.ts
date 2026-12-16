@@ -11,9 +11,9 @@ interface Point {
 }
 
 /** Rulers over a 400 × 300 frame at the page's top-left, the canvas's 0,0 at 20,20 and drawn twice its size. */
-function mountRulers(start: Guide[] = []) {
+async function mountRulers(start: Guide[] = []) {
   const guides = ref(start)
-  mountInApp(() =>
+  await mountInApp(() =>
     h('div', { style: 'position: fixed; top: 0; left: 0; width: 400px; height: 300px' }, [
       h(CanvasRulers, { guides: guides.value, 'onUpdate:guides': (next: Guide[]) => (guides.value = next), scale: 2, origin: { x: 20, y: 20 } }),
     ]),
@@ -31,7 +31,7 @@ function drag(element: Element, from: Point, to: Point) {
 
 describe('CanvasRulers', () => {
   it('labels the ticks in the canvas’s units, from where its 0 is', async () => {
-    mountRulers()
+    await mountRulers()
     await expect.element(page.getByRole('button', { name: 'Ruler across the top: drag down for a guide' })).toBeVisible()
     const labels = () =>
       [...document.querySelectorAll('.canvas-rulers-ruler[data-side="top"] .canvas-rulers-label')].map((label) => label.textContent)
@@ -39,7 +39,7 @@ describe('CanvasRulers', () => {
   })
 
   it('makes a guide dragged out of a ruler, at the canvas’s position', async () => {
-    const guides = mountRulers()
+    const guides = await mountRulers()
     await expect.element(page.getByRole('button', { name: 'Ruler across the top: drag down for a guide' })).toBeVisible()
     drag(document.querySelector('.canvas-rulers-ruler[data-side="top"]')!, { x: 100, y: 10 }, { x: 100, y: 120 })
     await expect.poll(() => guides.value).toEqual([{ axis: 'y', at: 50 }])
@@ -53,7 +53,7 @@ describe('CanvasRulers', () => {
   })
 
   it('moves a guide dragged, and takes it away when it’s dragged back onto its ruler', async () => {
-    const guides = mountRulers([{ axis: 'y', at: 50 }])
+    const guides = await mountRulers([{ axis: 'y', at: 50 }])
     const guide = page.getByRole('separator', { name: 'Guide at y 50' })
     await expect.element(guide).toBeInTheDocument()
     drag(guide.element(), { x: 200, y: 120 }, { x: 200, y: 160 })
@@ -63,7 +63,7 @@ describe('CanvasRulers', () => {
   })
 
   it('moves a guide with the arrows and takes it away with Delete', async () => {
-    const guides = mountRulers([{ axis: 'x', at: 30 }])
+    const guides = await mountRulers([{ axis: 'x', at: 30 }])
     const guide = page.getByRole('separator', { name: 'Guide at x 30' })
     await expect.element(guide).toBeInTheDocument()
     guide.element().focus()

@@ -1,5 +1,5 @@
 import { render } from 'vitest-browser-vue'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { Widget, createKit, defineBlock } from '@curlytail/core'
 
@@ -26,7 +26,7 @@ describe('a kit’s own block, in a browser', () => {
     const guard = vi.fn(() => true)
     const app = { id: 'app', fields: { vote: { type: 'action' as const } }, setup: () => ({ vote }) }
     const kit = createKit({ sources: [app], blocks: [poll], guard })
-    const screen = render(Widget, {
+    const screen = await render(Widget, {
       props: { kit, definition: { version: 2, id: 'w', root: { id: 'poll', type: 'Poll', on: { vote: 'app.vote' } } } },
     })
     const button = screen.getByRole('button', { name: 'Yes' })

@@ -6,7 +6,7 @@ import { mountInApp } from '../../mount'
 
 describe('MaterialAppChrome', () => {
   it('keeps its navigation bar at the bottom of the screen, however little the app draws', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { 'data-testid': 'screen', style: 'display: flex; flex-direction: column; width: 360px; height: 640px' }, [
         h(MaterialAppChrome, null, () => h('p', 'A line')),
       ]),

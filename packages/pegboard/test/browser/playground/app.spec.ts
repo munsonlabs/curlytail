@@ -12,14 +12,14 @@ describe('The playground', () => {
   })
 
   it('opens on the front page, every part a card', async () => {
-    render(App)
+    await render(App)
     await expect.element(page.getByRole('heading', { level: 1, name: 'What an editor in Vue is made of' })).toBeVisible()
     await expect.element(page.getByRole('heading', { level: 2, name: 'Base' })).toBeVisible()
     await expect.element(page.getByRole('link', { name: /^Buttons and marks/ }).first()).toBeVisible()
   })
 
   it('opens a part from the list, in its titled frame, with its docs in tabs', async () => {
-    render(App)
+    await render(App)
     await parts().getByRole('link', { name: 'Number field' }).click()
     await expect.poll(() => location.hash).toBe('#/number-field')
     await expect.element(page.getByRole('heading', { level: 1, name: 'Number field' })).toBeVisible()
@@ -32,7 +32,7 @@ describe('The playground', () => {
   })
 
   it('folds a kind in the list, and finds a part with ⌘K', async () => {
-    render(App)
+    await render(App)
     const base = parts().getByRole('button', { name: /^Base/ })
     await base.click()
     await expect.element(base).toHaveAttribute('aria-expanded', 'false')
@@ -45,14 +45,14 @@ describe('The playground', () => {
   })
 
   it('gives the frame a theme of its own', async () => {
-    render(App)
+    await render(App)
     await parts().getByRole('link', { name: 'Tabs', exact: true }).click()
     await page.getByRole('button', { name: 'The demo’s theme: Dark' }).click()
     await expect.poll(() => document.querySelector('.demo-stage-canvas')?.classList.contains('dark')).toBe(true)
   })
 
   it('swaps the sheet for one live part in Props mode, its address saying so, and back', async () => {
-    render(App)
+    await render(App)
     await parts().getByRole('link', { name: 'Buttons and marks' }).click()
     const stage = page.getByRole('region', { name: 'Buttons and marks' })
     await expect.element(stage.getByText('Variants and colours').first()).toBeVisible()
@@ -80,7 +80,7 @@ describe('The playground', () => {
 
   it('opens Props mode from its address, and writes the live part as code once its props are set', async () => {
     history.replaceState(null, '', '#/base-buttons/props')
-    render(App)
+    await render(App)
     await expect.element(page.getByRole('tab', { name: 'Props' })).toHaveAttribute('aria-selected', 'true')
     await page.getByLabelText('label', { exact: true }).fill('Publish')
     await page.getByLabelText('variant', { exact: true }).click()
@@ -102,14 +102,14 @@ describe('The playground', () => {
 
   it('has no Props mode for a part without controls', async () => {
     history.replaceState(null, '', '#/number-field/props')
-    render(App)
+    await render(App)
     await expect.element(page.getByRole('heading', { level: 1, name: 'Number field' })).toBeVisible()
     await expect.element(page.getByRole('tab', { name: 'Props' })).not.toBeInTheDocument()
     await expect.element(page.getByText('Your props')).not.toBeInTheDocument()
   })
 
   it('opens a guide from the front page, its examples drawn live over their code', async () => {
-    render(App)
+    await render(App)
     await page
       .getByRole('navigation', { name: 'Guides' })
       .getByRole('link', { name: /^Start here/ })
@@ -125,7 +125,7 @@ describe('The playground', () => {
   })
 
   it('finds a guide with ⌘K, and draws a feature’s README as a guide', async () => {
-    render(App)
+    await render(App)
     await userEvent.keyboard('{Control>}k{/Control}')
     await userEvent.keyboard('Docks, in depth')
     await userEvent.keyboard('{Enter}')

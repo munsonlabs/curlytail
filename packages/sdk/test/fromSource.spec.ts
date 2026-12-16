@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { packagesFromSource } from '../../vite.source.ts'
 
 const resolvedTo = (name: string) => packagesFromSource.find(({ find }) => find.test(name))?.replacement

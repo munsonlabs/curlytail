@@ -24,9 +24,7 @@ function create() {
     </SpecimenRow>
     <SpecimenRow label="The pages, by name and id (an id taken already is refused)">
       <ul class="name-id-demo-pages">
-        <li v-for="page in pages" :key="page.id" class="name-id-demo-page">
-          {{ page.name }}<code class="name-id-demo-id">{{ page.id }}</code>
-        </li>
+        <li v-for="page in pages" :key="page.id" class="name-id-demo-page">{{ page.name }}<code class="name-id-demo-id">{{ page.id }}</code></li>
       </ul>
     </SpecimenRow>
   </SpecimenSheet>

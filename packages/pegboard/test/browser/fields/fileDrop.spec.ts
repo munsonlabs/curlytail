@@ -10,7 +10,7 @@ describe('FileDrop, chosen', () => {
   it('takes a file chosen with its button, and none while it’s busy', async () => {
     const busy = ref(false)
     const files = vi.fn()
-    mountInApp(() => h(FileDrop, { accept: '.json', busy: busy.value, onFiles: files }))
+    await mountInApp(() => h(FileDrop, { accept: '.json', busy: busy.value, onFiles: files }))
     const input = document.querySelector('.file-drop-input')!
     await expect.element(page.getByRole('button', { name: 'Choose…' })).toBeVisible()
     await userEvent.upload(input, json('library.json'))

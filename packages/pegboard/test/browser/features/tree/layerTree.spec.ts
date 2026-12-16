@@ -5,7 +5,7 @@ import { LayerTree, moveNode, treeRows } from '@/features/tree'
 import { mountInApp } from '../../mount'
 import type { PlainNode, TreeId, TreeMove } from '@/features/tree'
 
-function mountTree() {
+async function mountTree() {
   const nodes = ref<PlainNode[]>([
     {
       id: 'page',
@@ -18,7 +18,7 @@ function mountTree() {
     },
   ])
   const selected = ref<TreeId>()
-  mountInApp(() =>
+  await mountInApp(() =>
     h('div', { style: 'width: 240px' }, [
       h(LayerTree, {
         nodes: nodes.value,
@@ -37,7 +37,7 @@ const rowOf = (id: string) => page.elementLocator(document.querySelector(`[data-
 
 describe('LayerTree, a row dragged', () => {
   it('moves before the row it’s let go at the top of', async () => {
-    const { order, selected } = mountTree()
+    const { order, selected } = await mountTree()
     await expect.element(page.getByText('Footer')).toBeVisible()
     await userEvent.dragAndDrop(rowOf('footer'), rowOf('header'), { targetPosition: { x: 60, y: 2 }, steps: 10 })
     await expect.poll(order).toEqual(['0page', '1footer', '1header', '2logo', '1hero'])
@@ -45,14 +45,14 @@ describe('LayerTree, a row dragged', () => {
   })
 
   it('moves inside a row that takes children, let go over its middle', async () => {
-    const { order } = mountTree()
+    const { order } = await mountTree()
     await expect.element(page.getByText('Hero')).toBeVisible()
     await userEvent.dragAndDrop(rowOf('hero'), rowOf('header'), { steps: 10 })
     await expect.poll(order).toEqual(['0page', '1header', '2logo', '2hero', '1footer'])
   })
 
   it('stays where it was let go inside itself', async () => {
-    const { order } = mountTree()
+    const { order } = await mountTree()
     await expect.element(page.getByText('Logo')).toBeVisible()
     await userEvent.dragAndDrop(rowOf('header'), rowOf('logo'), { steps: 10 })
     expect(order()).toEqual(['0page', '1header', '2logo', '1hero', '1footer'])
@@ -61,7 +61,7 @@ describe('LayerTree, a row dragged', () => {
 
 describe('LayerTree, with the keys', () => {
   it('steps to a row with the arrows and moves it with Alt', async () => {
-    const { order, selected } = mountTree()
+    const { order, selected } = await mountTree()
     await rowOf('hero').click()
     await userEvent.keyboard('{ArrowDown}')
     expect(selected.value).toBe('footer')

@@ -15,7 +15,7 @@ const ITEMS = [
 describe('DashboardSwitcher', () => {
   it('opens its list from the keyboard, the current ticked, and picks another with the arrows', async () => {
     const current = ref('acme')
-    mountInApp(() =>
+    await mountInApp(() =>
       h(DashboardSwitcher, { items: ITEMS, modelValue: current.value, 'onUpdate:modelValue': (value?: string) => (current.value = value!) }),
     )
     const trigger = page.getByRole('button', { name: 'Acme' })
@@ -31,7 +31,7 @@ describe('DashboardSwitcher', () => {
   })
 
   it('folded in a rail, is its logo alone, named, its list opening beside the rail', async () => {
-    mountInApp(() =>
+    await mountInApp(() =>
       h('div', { style: 'width: 900px; height: 400px' }, [
         h(DashboardGroup, { persistent: false }, () => [
           h(

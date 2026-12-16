@@ -38,8 +38,9 @@ function bucketStorage(bucket: R2Bucket): Storage {
     return keys
   }
 
-  const put = async (key: string, value: string | Uint8Array, contentType: string) =>
-    void (await bucket.put(checkedKey(key), value, { httpMetadata: { contentType } }))
+  const put = async (key: string, value: string | Uint8Array, contentType: string) => {
+    await bucket.put(checkedKey(key), value, { httpMetadata: { contentType } })
+  }
 
   return {
     read: async (key) => (await bucket.get(checkedKey(key)))?.text(),

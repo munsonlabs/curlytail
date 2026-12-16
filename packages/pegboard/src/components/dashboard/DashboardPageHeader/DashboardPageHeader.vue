@@ -11,10 +11,7 @@ const slots = defineSlots<DashboardPageHeaderSlots>()
       <component :is="as" data-slot="title" :class="['dashboard-page-header-title', ui?.title]">
         <slot name="title">{{ title }}</slot>
         <template v-if="titleMuted || slots.muted">
-          {{ ' '
-          }}<span data-slot="muted" :class="['dashboard-page-header-muted', ui?.muted]"
-            ><slot name="muted">{{ titleMuted }}</slot></span
-          >
+          {{ ' ' }}<span data-slot="muted" :class="['dashboard-page-header-muted', ui?.muted]"><slot name="muted">{{ titleMuted }}</slot></span>
         </template>
       </component>
       <p v-if="description || slots.description" data-slot="description" :class="['dashboard-page-header-description', ui?.description]">

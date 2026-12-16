@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { render } from 'vitest-browser-vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 describe('core in a browser', () => {
   it('runs its browser specs in a real browser, not happy-dom', () => {
@@ -8,7 +8,7 @@ describe('core in a browser', () => {
   })
 
   it('draws a Vue component and lays it out', async () => {
-    const screen = render({ render: () => h('p', { style: 'width: 120px' }, 'Hello') })
+    const screen = await render({ render: () => h('p', { style: 'width: 120px' }, 'Hello') })
     await expect.element(screen.getByText('Hello')).toBeVisible()
     expect(screen.container.querySelector('p')!.getBoundingClientRect().width).toBe(120)
   })

@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe('BaseIcon', () => {
   it('draws a name written either way, 1em square, unseen by a screen reader', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(BaseIcon, { name: 'i-lucide-moon', id: 'dashed' }),
       h(BaseIcon, { name: 'lucide:moon', id: 'colon', style: 'font-size: 20px' }),
     ])
@@ -27,14 +27,14 @@ describe('BaseIcon', () => {
     expect(drawn('colon').getBoundingClientRect()).toMatchObject({ width: 20, height: 20 })
   })
 
-  it('draws pegboard’s own icons on their first frame', () => {
-    mountInApp(() => h(BaseIcon, { name: 'i-lucide-undo-2', id: 'undo' }))
+  it('draws pegboard’s own icons on their first frame', async () => {
+    await mountInApp(() => h(BaseIcon, { name: 'i-lucide-undo-2', id: 'undo' }))
     expect(drawn('undo').tagName.toLowerCase()).toBe('svg')
     expect(drawn('undo').querySelector('path')).not.toBeNull()
   })
 
   it('swaps one of pegboard’s icons for an override, while it’s drawn, and back', async () => {
-    mountInApp(() => h(BaseIcon, { name: 'i-lucide-moon', id: 'moon' }))
+    await mountInApp(() => h(BaseIcon, { name: 'i-lucide-moon', id: 'moon' }))
     const pegboards = drawn('moon').innerHTML
     override('moon', svg('swapped'), { library: 'lucide' })
     await expect.poll(() => drawn('moon').querySelector('[data-swapped]')).not.toBeNull()
@@ -43,7 +43,7 @@ describe('BaseIcon', () => {
   })
 
   it('draws an app’s own library, and finds a hyphenated one once it’s registered', async () => {
-    mountInApp(() => [h(BaseIcon, { name: 'i-brand-mark', id: 'mark' }), h(BaseIcon, { name: 'i-simple-icons-github', id: 'github' })])
+    await mountInApp(() => [h(BaseIcon, { name: 'i-brand-mark', id: 'mark' }), h(BaseIcon, { name: 'i-simple-icons-github', id: 'github' })])
     void register('brand', { icons: { mark: svg('brand') } })
     void register('simple-icons', { resolveSync: ({ name }) => ({ tag: 'span', html: svg(name) }) })
     await expect.poll(() => drawn('mark').querySelector('[data-brand]')).not.toBeNull()
@@ -51,7 +51,7 @@ describe('BaseIcon', () => {
   })
 
   it('adds Lucide icons beside pegboard’s, keeping its own', async () => {
-    mountInApp(() => [h(BaseIcon, { name: 'i-lucide-rocket', id: 'rocket' }), h(BaseIcon, { name: 'i-lucide-moon', id: 'moon' })])
+    await mountInApp(() => [h(BaseIcon, { name: 'i-lucide-rocket', id: 'rocket' }), h(BaseIcon, { name: 'i-lucide-moon', id: 'moon' })])
     addLucideIcons({ rocket: svg('rocket') })
     await expect.poll(() => drawn('rocket').querySelector('[data-rocket]')).not.toBeNull()
     expect(drawn('moon').querySelector('path')).not.toBeNull()
@@ -59,7 +59,7 @@ describe('BaseIcon', () => {
 
   it('draws an empty square for a name nobody registered, and fetches nothing', async () => {
     const fetched = vi.spyOn(window, 'fetch')
-    mountInApp(() => [h(BaseIcon, { name: 'i-lucide-not-bundled', id: 'unbundled' }), h(BaseIcon, { name: 'i-nowhere-thing', id: 'nowhere' })])
+    await mountInApp(() => [h(BaseIcon, { name: 'i-lucide-not-bundled', id: 'unbundled' }), h(BaseIcon, { name: 'i-nowhere-thing', id: 'nowhere' })])
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(fetched).not.toHaveBeenCalled()
     for (const id of ['unbundled', 'nowhere']) {

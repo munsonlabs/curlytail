@@ -30,7 +30,7 @@ afterEach(() => {
 describe('BaseApp', () => {
   it('resets its own parts and leaves the app’s elements outside it as they are', async () => {
     document.body.append(appsOwnList)
-    mountInApp(() => h('ul', 'Pegboard’s list'))
+    await mountInApp(() => h('ul', 'Pegboard’s list'))
     await expect.element(page.getByText('Pegboard’s list')).toBeInTheDocument()
 
     const inside = getComputedStyle(page.getByText('Pegboard’s list').element())
@@ -43,14 +43,14 @@ describe('BaseApp', () => {
 
   it('resets in Tailwind’s base layer, below the utilities of a Tailwind app that declared its layers first', async () => {
     document.head.prepend(tailwindsLayers)
-    mountInApp(() => h('button', { class: 'p-3px' }, 'Padded'))
+    await mountInApp(() => h('button', { class: 'p-3px' }, 'Padded'))
     await expect.element(page.getByRole('button', { name: 'Padded' })).toBeInTheDocument()
     expect(getComputedStyle(page.getByRole('button', { name: 'Padded' }).element()).paddingTop).toBe('3px')
   })
 
   it('leaves an app’s own menus, popovers, schemes and rings outside it as they are', async () => {
     document.body.append(appsOwnMenu)
-    mountInApp(() => h(BaseDropdownMenu, { open: true, items: [{ label: 'Duplicate' }] }, () => h('button', 'Actions')))
+    await mountInApp(() => h(BaseDropdownMenu, { open: true, items: [{ label: 'Duplicate' }] }, () => h('button', 'Actions')))
     await expect.element(page.getByRole('menuitem', { name: 'Duplicate' })).toBeVisible()
 
     const ours = getComputedStyle(page.getByRole('menu', { name: 'Actions' }).element())
@@ -66,7 +66,7 @@ describe('BaseApp', () => {
   })
 
   it('opens a popover, a menu and the toasts inside its root', async () => {
-    mountInApp(() => [
+    await mountInApp(() => [
       h(BasePopover, { open: true }, { content: () => h('p', 'The picker') }),
       h(BaseDropdownMenu, { open: true, items: [{ label: 'Duplicate' }] }, () => h('button', 'Actions')),
     ])
@@ -81,20 +81,20 @@ describe('BaseApp', () => {
 
   it('gives the page the element they open in, for another kit’s overlays', async () => {
     let given: HTMLElement | undefined
-    render({ render: () => h(BaseApp, null, { default: ({ portal }: { portal?: HTMLElement }) => ((given = portal), h('p', 'The page')) }) })
+    await render({ render: () => h(BaseApp, null, { default: ({ portal }: { portal?: HTMLElement }) => ((given = portal), h('p', 'The page')) }) })
     await expect.element(page.getByText('The page')).toBeVisible()
     await expect.poll(() => given).toBe(document.querySelector('.editor-app-portals'))
   })
 
   it('takes a class for its root and for where its parts open', async () => {
-    render({ render: () => h(BaseApp, { ui: { root: 'page-root', portals: 'page-portals' } }, () => h('p', 'The page')) })
+    await render({ render: () => h(BaseApp, { ui: { root: 'page-root', portals: 'page-portals' } }, () => h('p', 'The page')) })
     await expect.element(page.getByText('The page')).toBeVisible()
     expect(page.getByText('The page').element().closest('.page-root')).not.toBeNull()
     expect(document.querySelector('.page-portals')?.matches('.editor-app-portals')).toBe(true)
   })
 
   it('leaves them to open at the end of the page without one', async () => {
-    render({ render: () => h(BasePopover, { open: true }, { content: () => h('p', 'On its own') }) })
+    await render({ render: () => h(BasePopover, { open: true }, { content: () => h('p', 'On its own') }) })
     await expect.element(page.getByText('On its own')).toBeVisible()
     expect(page.getByText('On its own').element().closest('.editor-app')).toBeNull()
   })
@@ -107,7 +107,7 @@ describe('BaseApp', () => {
         return () => h('p', `Adds ${props.title}`)
       },
     })
-    render({ render: () => [h(BaseApp, null, () => h(Adds, { title: 'First' })), h(BaseApp, null, () => h(Adds, { title: 'Second' }))] })
+    await render({ render: () => [h(BaseApp, null, () => h(Adds, { title: 'First' })), h(BaseApp, null, () => h(Adds, { title: 'Second' }))] })
     await expect.element(page.getByText('First', { exact: true })).toBeVisible()
     await expect.element(page.getByText('Second', { exact: true })).toBeVisible()
     const [first, second] = document.querySelectorAll('.editor-app')
@@ -121,7 +121,7 @@ describe('BaseApp', () => {
       const labels = useLabels()
       return () => h('p', `Says ${labels.value.close}`)
     })
-    render({ render: () => [h(BaseApp, { labels: { close: 'Fermer' } }, () => h(Says)), h(Says)] })
+    await render({ render: () => [h(BaseApp, { labels: { close: 'Fermer' } }, () => h(Says)), h(Says)] })
     await expect.element(page.getByText('Says Fermer')).toBeVisible()
     await expect.element(page.getByText('Says Close')).toBeVisible()
   })
@@ -132,7 +132,7 @@ describe('BaseApp', () => {
       { id: 'layers', label: 'Calques', size: 50 },
       { id: 'canvas', size: 50 },
     ]
-    render({
+    await render({
       render: () =>
         h(BaseApp, { labels }, () => [
           h('div', { style: 'height: 10rem' }, h(BaseSplitPanes, { panes })),

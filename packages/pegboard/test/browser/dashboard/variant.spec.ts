@@ -42,7 +42,7 @@ const tables = () => [...document.querySelectorAll('.data-table')].map((table) =
 
 describe('A dashboard’s variant', () => {
   it('is floating unless it says otherwise, every part of it floating, the cards and tiles in a panel subtle', async () => {
-    mountDashboard()
+    await mountDashboard()
     await expect.poll(() => variantOf('.dashboard-group')).toBe('floating')
     for (const part of ['.dashboard-sidebar', '.dashboard-panel', '.dashboard-navbar', '.dashboard-toolbar']) {
       expect(variantOf(part), part).toBe('floating')
@@ -52,11 +52,11 @@ describe('A dashboard’s variant', () => {
   })
 
   it('draws a toolbar in a page’s panel as a plain row, and puts its ends in pills on the stage', async () => {
-    mountDashboard()
+    await mountDashboard()
     await expect.poll(() => variantOf('.dashboard-toolbar')).toBe('floating')
     expect(document.querySelector('.dashboard-toolbar')!.getAttribute('data-placement')).toBe('panel')
     expect(document.querySelector('.dashboard-toolbar .editor-pill')).toBeNull()
-    mountInApp(() =>
+    await mountInApp(() =>
       h(DashboardGroup, { persistent: false }, () =>
         h(DashboardToolbar, { class: 'on-stage' }, { default: () => h('button', 'This week'), right: () => h('button', 'Export') }),
       ),
@@ -66,12 +66,12 @@ describe('A dashboard’s variant', () => {
   })
 
   it('draws a table in a card with no frame of its own, unless it’s given one', async () => {
-    mountDashboard()
+    await mountDashboard()
     await expect.poll(tables).toEqual(['none', 'outline'])
   })
 
   it('is flush when it says so: outlined cards, and a toolbar with no pills', async () => {
-    mountDashboard({ variant: 'flush' })
+    await mountDashboard({ variant: 'flush' })
     await expect.poll(() => variantOf('.dashboard-panel')).toBe('flush')
     expect(variantOf('.dashboard-navbar')).toBe('flush')
     expect(variantOf('.stat-tile')).toBe('outline')
@@ -80,13 +80,13 @@ describe('A dashboard’s variant', () => {
   })
 
   it('lets the sidebar sit its own way, the panels the group’s', async () => {
-    mountDashboard({ variant: 'floating' }, { variant: 'inset' })
+    await mountDashboard({ variant: 'floating' }, { variant: 'inset' })
     await expect.poll(() => variantOf('.dashboard-sidebar')).toBe('inset')
     expect(variantOf('.dashboard-panel')).toBe('floating')
   })
 
   it('leaves a card outside a dashboard outlined', async () => {
-    mountInApp(() => [h(Card, { title: 'Alone' }, () => 'Body'), h(StatTile, { label: 'Readers', value: '12' })])
+    await mountInApp(() => [h(Card, { title: 'Alone' }, () => 'Body'), h(StatTile, { label: 'Readers', value: '12' })])
     await expect.poll(cards).toEqual(['outline'])
     expect(variantOf('.stat-tile')).toBe('outline')
   })

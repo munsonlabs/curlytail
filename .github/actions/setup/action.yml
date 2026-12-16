@@ -16,7 +16,7 @@ runs:
   using: composite
   steps:
     # Installs the project's dependencies too, and caches npm's downloads.
-    - uses: voidzero-dev/setup-vp@v1.19.0
+    - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
       with:
         node-version-file: .node-version
         cache: true

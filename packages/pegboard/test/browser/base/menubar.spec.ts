@@ -4,7 +4,7 @@ import { h } from 'vue'
 import BaseMenubar from '@/components/base/BaseMenubar/BaseMenubar.vue'
 import { mountInApp } from '../mount'
 
-function mountMenubar() {
+async function mountMenubar() {
   const opened = vi.fn()
   const ticked = vi.fn()
   const menus = [
@@ -15,13 +15,13 @@ function mountMenubar() {
     { label: 'Edit', items: [{ label: 'Undo' }, { label: 'Redo', disabled: true }] },
     { label: 'View', items: [{ label: 'Rulers', type: 'checkbox' as const, checked: false, onUpdateChecked: ticked }] },
   ]
-  mountInApp(() => h(BaseMenubar, { menus }))
+  await mountInApp(() => h(BaseMenubar, { menus }))
   return { opened, ticked }
 }
 
 describe('BaseMenubar', () => {
   it('opens a menu from its name, in groups, and runs the item picked', async () => {
-    const { opened } = mountMenubar()
+    const { opened } = await mountMenubar()
     await page.getByRole('menuitem', { name: 'File' }).click()
     await expect.element(page.getByRole('menu')).toBeVisible()
     expect(document.querySelectorAll('[role="menu"] [role="group"]')).toHaveLength(2)
@@ -31,7 +31,7 @@ describe('BaseMenubar', () => {
   })
 
   it('goes along the bar with the arrows, opening each menu in turn', async () => {
-    mountMenubar()
+    await mountMenubar()
     await page.getByRole('menuitem', { name: 'File' }).click()
     await expect.element(page.getByRole('menuitem', { name: /Open/ })).toBeVisible()
     await userEvent.keyboard('{ArrowRight}')
@@ -42,7 +42,7 @@ describe('BaseMenubar', () => {
   })
 
   it('opens a submenu with →, and ticks a checkbox', async () => {
-    const { opened, ticked } = mountMenubar()
+    const { opened, ticked } = await mountMenubar()
     await page.getByRole('menuitem', { name: 'File' }).click()
     await expect.element(page.getByRole('menu')).toBeVisible()
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}')
