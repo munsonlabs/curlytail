@@ -3,6 +3,9 @@ import type { BlockSpec } from '@curlytail/core'
 
 export const spec = {
   type: 'Quote',
+  label: 'Pull quote',
+  icon: 'i-lucide-quote',
+  group: 'Stories',
   container: false,
   props: {
     words: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' },

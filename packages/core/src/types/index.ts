@@ -172,6 +172,9 @@ export interface PropSpec {
 
 export interface BlockSpec {
   type: string
+  label?: string
+  icon?: string
+  group?: string
   container?: boolean
   clickable?: boolean
   repeats?: boolean

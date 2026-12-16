@@ -1,0 +1,52 @@
+import { h } from 'vue'
+import { render } from 'vitest-browser-vue'
+import { createKit, defineBlock } from '@curlytail/core'
+import type { Definition } from '@curlytail/core'
+import { CurlytailStudio } from '@curlytail/editor'
+import { visualEditing } from '@curlytail/inspector'
+import { BaseApp } from '@curlytail/pegboard'
+
+const Plain = { render: () => h('div', { class: 'advert' }, 'Advert') }
+
+export const kit = createKit({
+  sources: [
+    { id: 'story', fields: { headline: { type: 'string' } }, setup: ({ data }) => ({ headline: (data.value as { headline: string }).headline }) },
+  ],
+  blocks: [defineBlock({ type: 'Advert', label: 'Advert slot', icon: 'i-lucide-megaphone', group: 'Ads', props: {}, component: Plain })],
+})
+
+export const story = (): Definition => ({
+  version: 2,
+  id: 'story',
+  root: {
+    id: 'card',
+    type: 'Stack',
+    children: [
+      { id: 'title', type: 'Text', bind: { text: 'story.headline' } },
+      { id: 'box', type: 'Card', children: [{ id: 'kicker', type: 'Text', slot: 'header', props: { text: 'News' } }] },
+      { id: 'summary', type: 'Text', props: { text: 'Words' } },
+    ],
+  },
+  variants: [{ id: 'compact' }],
+})
+
+export async function mountInspector(widgets: Definition[] = [story()]) {
+  const mounted = { widgets: widgets as readonly Definition[] }
+  await render({
+    render: () =>
+      h(BaseApp, null, () =>
+        h(CurlytailStudio, {
+          kit,
+          widgets,
+          samples: [{ headline: 'Rail strike called off' }],
+          tour: false,
+          plugins: [visualEditing()],
+          'onUpdate:widgets': (next: readonly Definition[]) => (mounted.widgets = next),
+        }),
+      ),
+  })
+  return mounted
+}
+
+export const rowOf = (id: string) => document.querySelector<HTMLElement>(`[data-tree-id="${id}"]`)!
+export const drawn = (id: string) => document.querySelector<HTMLElement>(`[data-frame-focused] [data-node-id="${id}"]`)!

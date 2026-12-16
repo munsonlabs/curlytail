@@ -34,8 +34,14 @@ describe('defineBlock', () => {
   })
 
   it('refuses a key a block hasn’t, in a sentence naming it, there and at createKit', () => {
-    expect(() => defineBlock(promo({ slot: {} }))).toThrow('[curlytail] block "Promo" has "slot", which a block hasn\'t (it has type, component')
+    expect(() => defineBlock(promo({ slot: {} }))).toThrow('[curlytail] block "Promo" has "slot", which a block hasn\'t (it has type, label')
     expect(() => createKit({ blocks: [promo({ slotRules: {} })] })).toThrow('block "Promo" has "slotRules"')
+  })
+
+  it('keeps the words an editor shows it by, and refuses them when they aren’t words', () => {
+    const named = promo({ label: 'Promotion', icon: 'i-lucide-megaphone', group: 'Ads' })
+    expect(createKit({ blocks: [named] }).blocks.Promo).toMatchObject({ label: 'Promotion', icon: 'i-lucide-megaphone', group: 'Ads' })
+    expect(() => defineBlock(promo({ group: 3 } as never))).toThrow('[curlytail] block "Promo" has a group that isn\'t words')
   })
 
   it('refuses a slot without a name, and a slot rule that isn’t one', () => {

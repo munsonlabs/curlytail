@@ -1,21 +1,34 @@
 # @curlytail/inspector
 
-Visual editing for Curlytail widgets: the widget as data, edited by pure functions that know a pinned variant.
+Visual editing for Curlytail widgets, as a plugin for `<CurlytailStudio>`: the widget as data, edited by pure,
+variant-aware functions, its layers, and every block to add.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | The model, no Vue: nodes added (`addBeside`, `addNode`, `newNode`, `placeFor`), duplicated, wrapped in a Stack, deleted, moved (`moveNode`, `moveTo`, `moveBy`, in and out) and put in a slot; fields set fixed or bound (`setField`, `bindProp`, `resetField`, `setStyleWhen`, `setHidden`), with what a variant draws (`effectiveNode`); where a block fits (`fitsIn`, `fitsAt`, `slotsFor`); a drag's landing and drop (`itemPosition`, `dropItem`); a new block bound to the data that fits it (`suggestBindings`, `withSuggestedBindings`), with an app's own field names (`checkFieldHints`); and each block's icon and what a node shows (`iconFor`, `hintFor`) |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `visualEditing({ fieldHints })`, the plugin; and the model, no Vue: nodes added (`addBeside`, `addNode`, `newNode`, `placeFor`, `insertBlock`), duplicated, wrapped in a Stack, deleted, moved (`moveNode`, `moveTo`, `moveBy`, in and out) and put in a slot; fields set fixed or bound (`setField`, `bindProp`, `resetField`, `setStyleWhen`, `setHidden`), with what a variant draws (`effectiveNode`); where a block fits (`fitsIn`, `fitsAt`, `slotsFor`); a drag's landing and drop (`itemPosition`, `dropItem`, `dropEffect`); a new block bound to the data that fits it (`suggestBindings`, `withSuggestedBindings`), with an app's own field names (`checkFieldHints`); and each block's name, icon and what a node shows (`labelFor`, `iconFor`, `hintFor`, `addableBlocks`) |
 
 ```ts
-import { addBeside, setField } from '@curlytail/inspector'
+import { visualEditing } from '@curlytail/inspector'
 
-const { definition, id } = addBeside(kit, widget, 'title', 'Text', 'after')
-const pinned = setField(definition, 'compact', id, 'props', 'variant', 'caption')
+const plugins = [visualEditing({ fieldHints: { Repeat: { items: ['stories'] } } })] // <CurlytailStudio :plugins="plugins" … />
 ```
 
-Every edit is given a definition and returns a new one, never changing what it was given: an editor hands it to the
+What it adds:
+
+- **Layers** and **Insert**, panels on the left (`L`, `I`), Layers as tall as its rows. Layers is every node of the open
+  widget, pegboard's `LayerTree`, each row its block's name and icon and what it shows (a bound path, or its words), the
+  slot of its container it's in, and on the row pointed at Duplicate and Delete (in a pinned variant, Hide); + in its
+  head adds a block by what's selected; a row is dragged before, after or into another. Insert is every block to add,
+  pegboard's `InsertPanel`: the built-ins by kind, the kit's own in the `group`s they name with their `label` and `icon`
+  (else This kit), the library's components, and its other widgets as Widget blocks once the kit has one; a click adds
+  one by what's selected, and one dragged drops on a layer or on the canvas, where pegboard's `DropIndicator` shows.
+  Each is bound as it's added to the data in scope that fits it (a Text the headline). Anything dragged lands by one
+  rule, `itemPosition`, and drops by one, `dropItem`, on the list and the canvas alike; both scroll as a drag nears
+  their edge.
+
+Every edit is given a definition and returns a new one, never changing what it was given: a part hands it to the
 studio's `apply`, and undo follows. One that can't be made returns the definition it was given, the same object.
 
 **In a variant** (its id given), an edit lands in its `overrides`, as core draws a variant: a prop or a binding
