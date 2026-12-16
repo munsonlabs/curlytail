@@ -179,6 +179,7 @@ const pickedLabel = computed(() =>
               :data="frame.data"
               :variant="frame.variant"
               :scheme="frame.scheme"
+              :theme="studio.theme"
               @variant="(id) => (studio.drawnWith[frame.key] = id)"
             />
             <template #meta>

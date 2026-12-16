@@ -6,5 +6,7 @@ export const iconBlock: Block = { ...iconSpec, component: Icon }
 
 export const iconButtonBlock: Block = { ...iconButtonSpec, component: IconButton }
 
-export { WIDGET_ICONS } from './iconLibrary'
+export { iconLibraryFor, WIDGET_ICONS } from './iconLibrary'
+export { cleanSvg } from './sanitizeSvg'
+export { ICON_SETS } from './sets'
 export { withIcons } from '../../theme/icons'

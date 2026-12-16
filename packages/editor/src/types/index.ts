@@ -1,4 +1,4 @@
-import type { Definition, Kit, Problem, Scheme, SchemePreference, TreeNode } from '@curlytail/core'
+import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode } from '@curlytail/core'
 import type { Component } from 'vue'
 import type { BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
 import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
@@ -6,6 +6,7 @@ import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
 import type { LoggedCall } from '../canvas/useReader'
+import type { ThemeScope } from '../state/useLook'
 
 export interface StudioProps {
   kit: Kit
@@ -14,6 +15,8 @@ export interface StudioProps {
   samples?: readonly unknown[]
   context?: Record<string, unknown>
   plugins?: readonly StudioPlugin[]
+  vars?: TokenValues
+  icons?: IconSet
 }
 
 export type PartName = 'bottomBar' | 'top' | 'toolbarStart' | 'toolbar' | 'overlays' | 'themeTools'
@@ -57,6 +60,8 @@ export interface StudioEmit {
   (event: 'update:widgets', widgets: readonly Definition[]): void
   (event: 'update:selectedId', id: string | undefined): void
   (event: 'update:samples', samples: readonly unknown[]): void
+  (event: 'update:vars', vars: TokenValues): void
+  (event: 'update:icons', icons: IconSet): void
 }
 
 export interface StudioSetup {
@@ -89,6 +94,11 @@ export type { FrameMode, LoggedCall }
 export interface Studio {
   readonly props: StudioProps
   readonly kit: Kit
+  readonly vars: TokenValues
+  setVars(vars: TokenValues): void
+  readonly icons: IconSet
+  setIcons(icons: IconSet): void
+  themeScope: ThemeScope
   readonly widgets: readonly Definition[]
   readonly selectedId: string | undefined
   readonly selected: Definition | undefined
@@ -106,6 +116,9 @@ export interface Studio {
   width: number
   scheme: SchemePreference
   frameMode: FrameMode
+  // The kit's theme the canvas draws with (its first when none is picked), of `themes`, those it can pick.
+  theme: string | undefined
+  readonly themes: { label: string; value: string }[]
   readonly frames: Frame[]
   drawnWith: Record<string, string>
   zoom: Zoom
@@ -138,7 +151,7 @@ export interface Studio {
   resetDocks(): void
   select(id: string | undefined): void
   selectNode(id: string | undefined): void
-  apply(edit: Edit): void
+  apply(edit: Edit, options?: { record?: boolean }): void
   edit(text: string): void
   undo(): void
   redo(): void

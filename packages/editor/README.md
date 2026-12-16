@@ -5,9 +5,9 @@ it, and undo.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `<CurlytailStudio>`, a kit's widgets to edit (`v-model:widgets`, `v-model:selected-id`), drawn with its `samples` (`v-model:samples`) for a reader of its `context`, grown by its `plugins`; `definePlugin`; `createStudio`, the state its parts and plugins share, `provideStudio` and `useStudio`; `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`, for an app laying out a page of its own around one state; and the types of a studio, its props and an edit |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `<CurlytailStudio>`, a kit's widgets to edit (`v-model:widgets`, `v-model:selected-id`), drawn with its `samples` (`v-model:samples`) for a reader of its `context`, in the library's look and icon set (`v-model:vars`, `v-model:icons`), grown by its `plugins`; `definePlugin`; `createStudio`, the state its parts and plugins share, `provideStudio` and `useStudio`; `<StudioCanvas>`, `<PropsPanel>` and `<JsonPanel>`, for an app laying out a page of its own around one state; and the types of a studio, its props and an edit |
 
 Every part reads the one state and changes the widget only through `apply`, or the JSON through `edit`. The canvas
 draws the open widget in one frame, on the sample picked of those its match takes, at the width picked (a pinned variant's, where its
@@ -29,7 +29,7 @@ a panel and the zoom. The bars fold a step at a time as the window narrows (`com
 says what each step folds), never onto a second row. The panels are in
 [`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side, each under a head that drags it to
 the other side, among another's tabs or (Props) floating by the picked block, resized at their inner edge, opened from
-their button or key (`P`, `J`) and remembered in the browser; a side grows out of the button of the panel opened on it, and shrinks back into it
+their button or key (`P`, `T`, `G`, `J`) and remembered in the browser; a side grows out of the button of the panel opened on it, and shrinks back into it
 (pegboard's `spawnFrom` and `returnTo`, a fade for a reader who'd rather less motion), and a panel dragged is its icon
 and label. The canvas is always the whole window under them, its dots the only ones and the
 whole of it panning; the frames are centred, fitted and wrapped in what the docked panels leave, and the bottom bar is
@@ -55,15 +55,23 @@ pressed or typed for a moment and focus is in no field, unless the studio's `tou
 Everything a plugin, or a part drawn in the studio, may lean on, in one place (`useStudio()`); anything else may
 change.
 
-| Reads                                                                                  | Writes                                                                                |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `selected`, `selectedId`, `widgets`, `kit`, `props` (the studio's: `samples`…)         | `apply(edit)`: the open widget, with undo and the JSON following; `select(id)`        |
-| `node` (the node picked), `selectedNode`, `hovered`, `pointer`, `canvas` (its element) | `node`, `pointer` (`'select'` or `'try'`)                                             |
-| `variant`, `pinned` (the variant edits go to)                                          | `variant` (`'auto'`, `'base'` or a variant's id)                                      |
-| `issues`, `shadowed`, `text`, `parseError`                                             | `edit(text)`: JSON typed, applied when it's a widget                                  |
-| `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                  |
-| `changed` (ids marked in the widget menu)                                              | `changed`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
+| Reads                                                                                          | Writes                                                                                |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `selected`, `selectedId`, `widgets`, `kit`, `props` (the studio's: `samples`…)                 | `apply(edit)`: the open widget, with undo and the JSON following; `select(id)`        |
+| `node` (the node picked), `selectedNode`, `hovered`, `pointer`, `canvas` (its element)         | `node`, `pointer` (`'select'` or `'try'`)                                             |
+| `variant`, `pinned` (the variant edits go to)                                                  | `variant` (`'auto'`, `'base'` or a variant's id)                                      |
+| `theme`, `themes` (the kit's themes the canvas can draw with, none a light one's dark partner) | `theme` (a theme's id; its first when none)                                           |
+| `issues`, `shadowed`, `text`, `parseError`                                                     | `edit(text)`: JSON typed, applied when it's a widget                                  |
+| `shown(id)` (whether a panel's showing), `notify(title)`                                       | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                  |
+| `changed` (ids marked in the widget menu)                                                      | `changed`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
-Names shared between packages: the panel ids `props` and `json`; `data-panel-button`, each panel's button; `data-tour`, what the tour points at; `data-node-id`, the node of the widget being edited,
+The library's look is the Theme tab's: its tokens for every widget (`v-model:vars`), or one widget's own `vars` over
+them, a colour light and dark apart, a font offered the library's own families first (a plugin's `fonts` service); its
+icon set is the Icons tab's: a pinned set, the kit's own or an address, the library's own SVGs (cleaned before they're
+kept) and names mapped. An icon's name is picked from the library's own and those its widgets draw, and an image from
+the library's own through a plugin's `images` service.
+
+Names shared between packages: the panel ids `props`, `theme`, `icons` and `json`; the services `fonts`
+(`families()`) and `images` (`images()`, `read()`, `add(files)`, `remove(file)`); `data-panel-button`, each panel's button; `data-tour`, what the tour points at; `data-node-id`, the node of the widget being edited,
 which the canvas picks by; `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each
 draws.

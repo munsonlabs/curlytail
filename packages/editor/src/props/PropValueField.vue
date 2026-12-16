@@ -2,9 +2,11 @@
 import type { PropSpec } from '@curlytail/core'
 import { BaseBadge, BaseInput, BaseSelect, BaseSwitch, InspectorRow, NumberField } from '@curlytail/pegboard'
 import '../editorIcons'
+import IconPicker from '../icons/IconPicker.vue'
+import ImagePicker from '../images/ImagePicker.vue'
 import { fieldValue } from './propsEdit'
 
-const props = defineProps<{ name: string; prop: PropSpec; value?: unknown; bound?: string }>()
+const props = defineProps<{ name: string; prop: PropSpec; value?: unknown; bound?: string; picker?: 'icon' | 'image' }>()
 const emit = defineEmits<{ change: [value: unknown] }>()
 
 const changeText = (event: Event) => emit('change', fieldValue(props.prop.type, (event.target as HTMLInputElement).value))
@@ -61,7 +63,16 @@ const placeholder = () => String(props.prop.default ?? '')
         :placeholder="placeholder()"
         @update:model-value="changeNumber"
       />
-      <BaseInput v-else :id="id" size="xs" variant="soft" :model-value="String(value ?? '')" :placeholder="placeholder()" @change="changeText" />
+      <IconPicker
+        v-else-if="picker === 'icon'"
+        :model-value="String(value ?? '')"
+        :placeholder="placeholder()"
+        @change="emit('change', $event || undefined)"
+      />
+      <div v-else class="prop-field-text">
+        <ImagePicker v-if="picker === 'image'" :model-value="String(value ?? '')" @change="emit('change', $event || undefined)" />
+        <BaseInput :id="id" size="xs" variant="soft" :model-value="String(value ?? '')" :placeholder="placeholder()" @change="changeText" />
+      </div>
     </template>
   </InspectorRow>
 </template>
@@ -72,6 +83,13 @@ const placeholder = () => String(props.prop.default ?? '')
   flex-direction: column;
   gap: 0.25rem;
   align-items: flex-start;
+  min-width: 0;
+}
+
+.prop-field-text {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
   min-width: 0;
 }
 
