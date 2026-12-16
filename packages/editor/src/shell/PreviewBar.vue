@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorChoice, EditorPill } from '@curlytail/pegboard'
+import type { BaseMenuItem } from '@curlytail/pegboard'
+import ActionsPopover from '../canvas/ActionsPopover.vue'
+import ContextPopover from '../canvas/ContextPopover.vue'
+import { POINTERS } from '../canvas/options'
+import { useStudio } from '../state/createStudio'
+import FramesPopover from './FramesPopover.vue'
+import SamplePopover from './SamplePopover.vue'
+
+const studio = useStudio()
+const pointer = computed({ get: () => studio.pointer, set: (value: string | number) => (studio.pointer = value as typeof studio.pointer) })
+const panels = computed(() => studio.docks.panelList.value)
+const panelsFolded = computed(() => studio.bottomCompact >= 1)
+const zoomFolded = computed(() => studio.bottomCompact >= 2)
+const zoomLabel = computed(() => `${Math.round(studio.scale * 100)}%`)
+const panelItems = computed((): BaseMenuItem[][] => [
+  panels.value.map((panel) => ({
+    label: panel.label,
+    icon: panel.icon,
+    type: 'checkbox',
+    checked: editor.shown(panel.id),
+    kbds: panel.key ? [panel.key] : undefined,
+    onSelect: (event: Event) => {
+      event.preventDefault()
+      editor.togglePanel(panel.id)
+    },
+  })),
+  ...(zoomFolded.value ? [[{ label: `Zoom: ${zoomLabel.value}`, icon: 'i-lucide-zoom-in', children: editor.zoomMenu }]] : []),
+])
+const anyShown = computed(() => panels.value.some((panel) => editor.shown(panel.id)))
+</script>
+
+<template>
+  <EditorPill class="preview-bar" data-bottom-bar role="toolbar" aria-label="Canvas">
+    <EditorChoice v-model="pointer" :items="POINTERS" label="Pointer" />
+    <BaseSeparator orientation="vertical" />
+    <ActionsPopover />
+    <FramesPopover />
+    <SamplePopover />
+    <ContextPopover v-if="studio.readerContext" :context="studio.context" />
+    <BaseSeparator orientation="vertical" />
+    <BaseDropdownMenu v-if="panelsFolded" :items="panelItems" :content="{ side: 'top', sideOffset: 10 }">
+      <BaseTooltip text="Panels">
+        <BaseButton
+          class="preview-bar-panels"
+          icon="i-lucide-panels-top-left"
+          trailing-icon="i-lucide-chevron-up"
+          color="neutral"
+          :variant="anyShown ? 'soft' : 'ghost'"
+          aria-label="Panels"
+        />
+      </BaseTooltip>
+    </BaseDropdownMenu>
+    <template v-else>
+      <BaseTooltip v-for="panel in panels" :key="panel.id" :text="panel.label" :kbds="panel.key ? [panel.key] : undefined">
+        <BaseButton
+          :data-panel-button="panel.id"
+          :icon="panel.icon"
+          color="neutral"
+          :variant="studio.shown(panel.id) ? 'soft' : 'ghost'"
+          :aria-label="panel.label"
+          :aria-pressed="editor.shown(panel.id)"
+          @click="editor.togglePanel(panel.id)"
+        />
+      </BaseTooltip>
+    </template>
+    <template v-if="!zoomFolded">
+      <BaseSeparator orientation="vertical" />
+      <BaseDropdownMenu :items="studio.zoomMenu" :content="{ side: 'top', align: 'end', sideOffset: 10 }">
+        <BaseButton class="studio-zoom" :label="zoomLabel" color="neutral" variant="ghost" aria-label="Zoom" />
+      </BaseDropdownMenu>
+    </template>
+  </EditorPill>
+</template>

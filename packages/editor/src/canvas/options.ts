@@ -17,7 +17,7 @@ export type FrameMode = 'one' | 'samples' | 'edges' | 'widths' | 'schemes'
 
 export const FRAME_MODES: { label: string; value: FrameMode; icon: string }[] = [
   { label: 'One', value: 'one', icon: 'i-lucide-square' },
-  { label: 'Samples', value: 'samples', icon: 'i-lucide-database' },
+  { label: 'Samples', value: 'samples', icon: 'i-lucide-gallery-horizontal' },
   { label: 'Edge cases', value: 'edges', icon: 'i-lucide-triangle-alert' },
   { label: 'Widths', value: 'widths', icon: 'i-lucide-columns-3' },
   { label: 'Light and dark', value: 'schemes', icon: 'i-lucide-sun-moon' },
