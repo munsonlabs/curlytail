@@ -21,11 +21,16 @@ its node and showing it in the JSON. The widget's menu opens another, moves it e
 tried, or deletes it (undone from the toast that says so).
 
 Its parts are drawn with [`@curlytail/pegboard`](../pegboard), on its tokens, light and dark: the app imports
-`@curlytail/pegboard/style.css` once and wraps the page in its `BaseApp`. Laid out as pegboard's editor recipe is: a
-floating `EditorPill` in the top corner, the canvas in a `StageFrame` whose tools pick its frames, width, scheme and
-zoom, each frame a `CanvasFrame` and a `SelectionFrame` round the picked block, and the panels in [`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side,
-filling its height, each under a head that drags it to the other side, among another's tabs or (Props) floating by the
-picked block, resized at their edges and remembered in the browser, and on a phone one at a time in a sheet.
+`@curlytail/pegboard/style.css` once and wraps the page in its `BaseApp`. Laid out as pegboard's editor recipe is: the
+canvas fills the studio, each frame a `CanvasFrame` and a `SelectionFrame` round the picked block, with floating
+`EditorPill`s round it: the widget top left, its width and light or dark in the middle, undo, the issues, the page's
+theme and ⋯ top right, and along the bottom Select or Try, the actions, the frames, the sample, who's reading, a button
+a panel and the zoom. The bars fold a step at a time as the window narrows (`compact`, `bottomCompact`; `src/shell/`
+says what each step folds), never onto a second row. The panels are in
+[`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side, each under a head that drags it to
+the other side, among another's tabs or (Props) floating by the picked block, resized at their inner edge, opened from
+their button or key (`P`, `J`) and remembered in the browser; with under 520px of canvas left beside them they float
+over it rather than squeeze it, and on a phone they come up one at a time in a sheet.
 
 ## What plugins rely on
 
@@ -41,6 +46,6 @@ change.
 | `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                  |
 | `changed` (ids marked in the widget menu)                                              | `changed`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
-Names shared between packages: the panel ids `props` and `json`; `data-node-id`, the node of the widget being edited,
+Names shared between packages: the panel ids `props` and `json`; `data-panel-button`, each panel's button; `data-node-id`, the node of the widget being edited,
 which the canvas picks by; `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each
 draws.

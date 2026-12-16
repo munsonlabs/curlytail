@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, markRaw, useTemplateRef, watch } from 'vue'
+import { computed, markRaw, toRef, useTemplateRef, watch } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
-import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorChoice, EditorPill, StageFrame } from '@curlytail/pegboard'
-import type { BaseMenuItem } from '@curlytail/pegboard'
+import { useFitLevel, useShortcuts } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
 import StudioCanvas from './canvas/StudioCanvas.vue'
-import ActionsPopover from './canvas/ActionsPopover.vue'
-import ContextPopover from './canvas/ContextPopover.vue'
-import { FRAME_MODES, POINTERS, SCHEMES, WIDTHS } from './canvas/options'
-import IssuesButton from './json/IssuesButton.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
+import IdentityBar from './shell/IdentityBar.vue'
+import PreviewBar from './shell/PreviewBar.vue'
+import ToolBar from './shell/ToolBar.vue'
+import TryHint from './shell/TryHint.vue'
+import ViewportBar from './shell/ViewportBar.vue'
 import { createStudio, provideStudio } from './state/createStudio'
 import './editorIcons'
 
@@ -37,12 +37,13 @@ const PANELS: DockPanel[] = [
     label: 'Props',
     icon: 'i-lucide-sliders-horizontal',
     side: 'end',
+    key: 'p',
     open: true,
     fit: true,
     float: false,
     component: markRaw(PropsPanel),
   },
-  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', open: true, component: markRaw(JsonPanel) },
+  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, component: markRaw(JsonPanel) },
 ]
 
 const studio = createStudio(props, { emit, panels: PANELS })
@@ -52,191 +53,86 @@ watch(
   (id) => id !== undefined && id !== studio.selectedId && studio.select(id),
 )
 
-const choice = <Value extends string | number>(read: () => Value, write: (value: Value) => void) =>
-  computed({ get: read, set: (value: string | number) => write(value as Value) })
-const width = choice(
-  () => studio.width,
-  (value) => (studio.width = value),
-)
-const scheme = choice(
-  () => studio.scheme,
-  (value) => (studio.scheme = value),
-)
-const frameMode = choice(
-  () => studio.frameMode,
-  (value) => (studio.frameMode = value),
-)
-const pointer = choice(
-  () => studio.pointer,
-  (value) => (studio.pointer = value),
-)
-const widthItems = WIDTHS.map((each) => ({ ...each, tip: `${each.label}, ${each.value}px` }))
-const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
+useShortcuts(() => PANELS.map((panel) => ({ keys: [panel.key!], run: () => studio.togglePanel(panel.id), group: 'Panels', label: panel.label! })))
 
-function removeOpen() {
-  const before = studio.widgets
-  const removed = studio.selected
-  if (!removed) return
-  studio.removeWidget()
-  studio.notify.undoable(`Deleted “${nameOf(removed)}”`, () => {
-    studio.setWidgets(before)
-    studio.select(removed.id)
-  })
-}
-
-const widgetItems = computed((): BaseMenuItem[][] => {
-  const at = studio.widgets.findIndex((widget) => widget.id === studio.selectedId)
-  return [
-    studio.widgets.map((widget) => ({
-      label: nameOf(widget),
-      description: studio.changed.includes(widget.id) ? 'Changed' : undefined,
-      type: 'checkbox',
-      checked: widget.id === studio.selectedId,
-      onSelect: () => studio.select(widget.id),
-    })),
-    [
-      { label: 'Move earlier', icon: 'i-lucide-arrow-up', disabled: at <= 0, onSelect: () => studio.moveWidget(-1) },
-      {
-        label: 'Move later',
-        icon: 'i-lucide-arrow-down',
-        disabled: at < 0 || at === studio.widgets.length - 1,
-        onSelect: () => studio.moveWidget(1),
-      },
-      { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen },
-    ],
-  ]
-})
+const root = useTemplateRef<HTMLElement>('root')
+useFitLevel({ levels: 9, root: () => root.value, selector: '[data-top-bar]', level: toRef(studio, 'compact') })
+useFitLevel({ levels: 2, root: () => root.value, selector: '[data-bottom-bar]', level: toRef(studio, 'bottomCompact') })
 
 const docks = studio.docks
 const clearOf = (taken: string) => (parseFloat(taken) ? `calc(${taken} + 0.75rem)` : '0px')
-const stageInset = computed(() => ({ insetInlineStart: clearOf(docks.inset.value.start), insetInlineEnd: clearOf(docks.inset.value.end) }))
+// A panel floating beside what's picked takes room at the end too, so the frames and the bar under them move clear of
+// it; with a panel docked there already, the room's too narrow to give, and it floats over them.
+const floating = computed(() => (docks.openOn('end') ? undefined : docks.floatingOpen.value.map((panel) => docks.panelWidth(panel))[0]))
+const insets = computed(() => ({
+  insetInlineStart: clearOf(docks.inset.value.start),
+  insetInlineEnd: floating.value ? `calc(${clearOf(docks.inset.value.end)} + ${floating.value} + 1.5rem)` : clearOf(docks.inset.value.end),
+}))
 
-const work = useTemplateRef<HTMLElement>('work')
-const drawn = (selector: string) => work.value?.querySelector(`.studio-canvas ${selector}`) ?? undefined
+const drawn = (selector: string) => studio.canvas?.querySelector(`[data-frame-focused] ${selector}`) ?? undefined
 const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify(studio.node)}]`) : undefined) ?? drawn('[data-widget]')
 </script>
 
 <template>
-  <div class="studio">
-    <EditorPill class="studio-bar" role="toolbar" aria-label="Widget">
-      <BaseDropdownMenu :items="widgetItems" :content="{ align: 'start' }">
-        <BaseButton
-          class="studio-widgets"
-          :label="nameOf(studio.selected)"
-          trailing-icon="i-lucide-chevrons-up-down"
-          color="neutral"
-          variant="ghost"
-        />
-      </BaseDropdownMenu>
-      <BaseSeparator orientation="vertical" />
-      <BaseTooltip text="Undo">
-        <BaseButton
-          class="studio-undo"
-          icon="i-lucide-undo-2"
-          color="neutral"
-          variant="ghost"
-          aria-label="Undo"
-          :disabled="!studio.canUndo"
-          @click="studio.undo"
-        />
-      </BaseTooltip>
-      <BaseTooltip text="Redo">
-        <BaseButton
-          class="studio-redo"
-          icon="i-lucide-redo-2"
-          color="neutral"
-          variant="ghost"
-          aria-label="Redo"
-          :disabled="!studio.canRedo"
-          @click="studio.redo"
-        />
-      </BaseTooltip>
-      <IssuesButton />
-      <BaseSeparator orientation="vertical" />
-      <BaseTooltip v-for="panel in PANELS" :key="panel.id" :text="panel.label">
-        <BaseButton
-          :icon="panel.icon"
-          :color="studio.shown(panel.id) ? 'primary' : 'neutral'"
-          variant="ghost"
-          :aria-label="panel.label"
-          :aria-pressed="studio.shown(panel.id)"
-          @click="studio.togglePanel(panel.id)"
-        />
-      </BaseTooltip>
-    </EditorPill>
-    <div ref="work" class="studio-work">
-      <StageFrame as="main" class="studio-stage" :style="stageInset">
-        <template #tools>
-          <EditorChoice v-model="frameMode" :items="FRAME_MODES" label="Frames" as="menu" />
-          <BaseSeparator orientation="vertical" />
-          <EditorChoice v-model="width" :items="widthItems" label="Width" />
-          <BaseSeparator orientation="vertical" />
-          <EditorChoice v-model="scheme" :items="SCHEMES" label="Light or dark" />
-          <BaseSeparator orientation="vertical" />
-          <BaseDropdownMenu :items="studio.zoomMenu" :content="{ align: 'end' }">
-            <BaseButton class="studio-zoom" :label="`${Math.round(studio.scale * 100)}%`" color="neutral" variant="ghost" aria-label="Zoom" />
-          </BaseDropdownMenu>
-        </template>
-        <StudioCanvas />
-        <template #foot>
-          <EditorChoice v-model="pointer" :items="POINTERS" label="Pointer" />
-          <BaseSeparator orientation="vertical" />
-          <ContextPopover v-if="studio.readerContext" :context="studio.context" />
-          <ActionsPopover />
-        </template>
-      </StageFrame>
-      <DockSide v-for="side in SIDES" :key="side" :docks="docks" :side="side" class="studio-dock" :class="`studio-dock-${side}`">
-        <template #group="{ group }">
-          <DockGroup v-slot="{ panel }" :docks="docks" :group="group">
-            <div class="studio-panel"><component :is="panel.component" /></div>
-          </DockGroup>
-        </template>
-      </DockSide>
-      <DockFloating v-for="panel in docks.floatingOpen.value" :key="panel.id" :docks="docks" :panel="panel" :anchor="pickedElement">
-        <DockGroup :docks="docks" :group="{ active: panel, panels: [panel] }">
-          <template #actions><DockPlaceButton :id="panel.id" :docks="docks" /></template>
+  <div ref="root" class="studio editor-stage">
+    <div class="studio-canvas-room" :style="insets">
+      <StudioCanvas />
+      <TryHint />
+    </div>
+    <DockSide v-for="side in SIDES" :key="side" :docks="docks" :side="side" class="studio-dock" :class="`studio-dock-${side}`">
+      <template #group="{ group }">
+        <DockGroup v-slot="{ panel }" :docks="docks" :group="group">
           <div class="studio-panel"><component :is="panel.component" /></div>
         </DockGroup>
-      </DockFloating>
-    </div>
+      </template>
+    </DockSide>
+    <DockFloating v-for="panel in docks.floatingOpen.value" :key="panel.id" :docks="docks" :panel="panel" :anchor="pickedElement" :bottom="52">
+      <DockGroup :docks="docks" :group="{ active: panel, panels: [panel] }">
+        <template #actions><DockPlaceButton :id="panel.id" :docks="docks" /></template>
+        <div class="studio-panel"><component :is="panel.component" /></div>
+      </DockGroup>
+    </DockFloating>
     <DockSheet v-slot="{ panel }" :docks="docks">
       <div class="studio-panel"><component :is="panel.component" /></div>
     </DockSheet>
     <DockDropZones :docks="docks" />
+    <div class="studio-top" :class="{ 'studio-top-packed': studio.compact >= 7 }">
+      <IdentityBar />
+      <ViewportBar />
+      <ToolBar />
+    </div>
+    <div class="studio-bottom" :style="insets">
+      <PreviewBar />
+    </div>
   </div>
 </template>
 
 <style scoped>
 .studio {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  height: 100dvh;
-  padding: 0.75rem;
-}
-
-.studio-bar {
-  align-self: flex-start;
-}
-
-.studio-work {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-.studio-stage,
-.studio-dock {
+.studio-canvas-room {
   position: absolute;
   inset-block: 0;
+  display: flex;
+  transition: inset-inline-end 0.3s var(--editor-ease);
+}
+
+.studio-dock {
+  position: absolute;
+  inset-block: 3.75rem 0.75rem;
+  max-width: calc(100vw - 1.5rem);
 }
 
 .studio-dock-start {
-  inset-inline-start: 0;
+  inset-inline-start: 0.75rem;
 }
 
 .studio-dock-end {
-  inset-inline-end: 0;
+  inset-inline-end: 0.75rem;
 }
 
 .studio-panel {
@@ -245,5 +141,48 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
+}
+
+.studio-top {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
+  align-items: start;
+  pointer-events: none;
+}
+
+.studio-top > * {
+  min-width: 0;
+  pointer-events: auto;
+}
+
+/* Short of room, the middle stops being centred: what's left goes to the toolbar, and a bar it squeezes folds more. */
+.studio-top-packed {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+
+.studio-top > :last-child {
+  justify-self: end;
+}
+
+.studio-top > :first-child {
+  justify-self: start;
+}
+
+.studio-bottom {
+  position: absolute;
+  bottom: 0.75rem;
+  transition: inset-inline-end var(--editor-duration-slow) var(--editor-ease);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  pointer-events: none;
+}
+
+.studio-bottom > * {
+  pointer-events: auto;
 }
 </style>
