@@ -10,6 +10,7 @@ import { useReader } from '../canvas/useReader'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import { widgetProblem } from '../json/widgetProblem'
 import type { Edit, Pointer, Studio, StudioProps, StudioSetup, VariantChoice } from '../types'
+import { usePlugins } from '../plugins/usePlugins'
 import { useIssues } from './useIssues'
 import { useModel } from './useModel'
 import { useWidgetList } from './useWidgetList'
@@ -91,7 +92,11 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     editable.apply(typeof edit === 'function' ? edited(current, edit) : edit)
   }
 
-  const docks = useDocks({ panels, storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
+  const plugins = usePlugins(
+    () => props.plugins ?? [],
+    () => studio,
+  )
+  const docks = useDocks({ panels: () => [...plugins.fromPlugins('panels'), ...panels], storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
 
   function jsonOpened(): Promise<JsonEditorExposed> {
     return new Promise((resolve) => {
@@ -146,6 +151,10 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     // As useDocks made it, its refs unwrapped by the docks' own parts, not here.
     docks: shallowRef(docks),
     notify: useNotify(),
+    open: { palette: false, shortcuts: false },
+    tour: undefined,
+    ...plugins,
+    resetDocks: docks.resetDocks,
     select,
     selectNode: (id: string | undefined) => (node.value = id),
     apply,
@@ -160,6 +169,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     togglePanel: docks.togglePanel,
     showInJson,
   })
+  for (const plugin of props.plugins ?? []) plugin.setup?.(studio)
   return studio
 }
 

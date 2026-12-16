@@ -22,7 +22,7 @@ export function usePreview({ selected, samples, variant, pinnedVariant }: Previe
   const focusedSample = shallowRef<unknown>()
   const drawnWith = ref<Record<string, string>>({})
   const pageScheme = usePageScheme()
-  const { zoom, scale, fitScale, menu: zoomMenu } = useZoom()
+  const { zoom, scale, fitScale, menu: zoomMenu, shortcuts: zoomShortcuts } = useZoom()
 
   const previews = computed(() => {
     if (!selected.value) return []
@@ -49,5 +49,5 @@ export function usePreview({ selected, samples, variant, pinnedVariant }: Previe
     }),
   )
 
-  return { width, scheme, frameMode, previews, sample, focusSample, frames, drawnWith, zoom, scale, fitScale, zoomMenu }
+  return { width, scheme, frameMode, previews, sample, focusSample, frames, drawnWith, zoom, scale, fitScale, zoomMenu, zoomShortcuts }
 }

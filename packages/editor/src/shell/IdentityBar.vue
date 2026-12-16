@@ -41,6 +41,8 @@ function removeOpen() {
   })
 }
 
+const fromPlugins = computed(() => studio.fromPlugins('widgetMenu').map((item) => ({ ...item, disabled: item.disabled || !studio.selected })))
+
 const more = computed((): BaseMenuItem[][] => {
   const at = studio.widgets.findIndex((widget) => widget.id === studio.selectedId)
   return [
@@ -53,13 +55,14 @@ const more = computed((): BaseMenuItem[][] => {
         onSelect: () => studio.moveWidget(1),
       },
     ],
+    ...(fromPlugins.value.length ? [fromPlugins.value] : []),
     [{ label: 'Delete this widget', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen }],
   ]
 })
 </script>
 
 <template>
-  <EditorPill class="identity-bar" data-top-bar role="toolbar" aria-label="Widget">
+  <EditorPill class="identity-bar" data-top-bar data-tour="identity" role="toolbar" aria-label="Widget">
     <BasePopover v-model:open="open" :content="{ align: 'start', sideOffset: 8, collisionPadding: 12 }">
       <BaseButton
         class="identity-bar-name"
