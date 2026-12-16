@@ -4,12 +4,14 @@ import { draftingStore } from './drafting'
 import { jsonFiles } from './json'
 import { libraryStore } from './libraries'
 import { previewStore } from './preview'
+import { trashStore } from './trash'
 
 export function createStore(storage: Storage) {
   const files = jsonFiles(storage)
-  const library = libraryStore(files)
+  const libraries = libraryStore(files)
   const preview = previewStore(files)
   const drafting = draftingStore(files, library)
+  const trash = trashStore(files)
   const oneAtATime = changeQueue()
 
   return {
@@ -26,7 +28,9 @@ export function createStore(storage: Storage) {
     history: drafting.history,
     historyEntry: drafting.historyEntry,
     create: oneAtATime(library.create),
-    remove: oneAtATime(library.remove),
+    remove: oneAtATime(trash.trash),
+    trashed: oneAtATime(trash.trashed),
+    restore: oneAtATime(trash.restore),
     saveKind: oneAtATime(drafting.saveKind),
     saveDrafts: oneAtATime((id: string, widgets: unknown[], revision?: number) => drafting.saveKind(id, 'drafts', widgets, revision)),
     saveTheme: oneAtATime((id: string, vars: Record<string, unknown>, revision?: number) => drafting.saveKind(id, 'theme', vars, revision)),

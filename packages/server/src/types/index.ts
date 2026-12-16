@@ -42,6 +42,11 @@ export interface Library {
   createdAt: string
 }
 
+export interface TrashedLibrary extends Library {
+  deletedAt: string
+  keptUntil: string
+}
+
 export type Kind = 'drafts' | 'theme' | 'layouts'
 
 export type Revisions = Record<Kind, number>

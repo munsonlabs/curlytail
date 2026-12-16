@@ -44,6 +44,18 @@ describe('a library', () => {
     await expect(store.create({ id: 'news' })).rejects.toMatchObject({ status: 409, message: 'There\'s already a library "news".' })
   })
 
+  it('is made with who it’s shared with in the same change, so it’s never there unshared', async () => {
+    const storage = memoryStorage()
+    const store = createStore(storage)
+    const written: string[] = []
+    const write = storage.write
+    storage.write = async (key, text) => (written.push(key), write(key, text))
+    const shares = { shares: [{ who: 'ada@example.com', role: 'publisher' as const }] }
+    await Promise.all([store.create({ id: 'news' }, shares), store.saveSharing('sport', shares)])
+    expect(written.filter((key) => !key.startsWith('.'))).toEqual(['libraries.json', 'libraries/news/access.json', 'libraries/sport/access.json'])
+    expect(await store.sharing('news')).toEqual(shares)
+  })
+
   it('keeps what it’s edited with, each as it was saved, and what it has never saved as where it starts', async () => {
     const store = createStore(memoryStorage())
     await store.create({ id: 'news' })
@@ -59,16 +71,17 @@ describe('a library', () => {
     expect(await store.theme('news')).toEqual({ '--w-accent': 'teal' })
   })
 
-  it('reads a file that’s broken as where it starts', async () => {
+  it('throws a sentence for a file that’s broken, and saves nothing over it', async () => {
     const storage = memoryStorage()
     const store = createStore(storage)
     await storage.write('libraries/news/drafts.json', '[{ "id": "card"')
     await storage.write('libraries.json', 'not json')
-    expect(await store.drafts('news')).toEqual([])
-    expect(await store.libraries()).toEqual([])
+    await expect(store.drafts('news')).rejects.toThrow("[curlytail] libraries/news/drafts.json isn't JSON")
+    await expect(store.create({ id: 'sport' })).rejects.toThrow("[curlytail] libraries.json isn't JSON")
+    expect(storage.files.get('libraries.json')).toBe('not json')
   })
 
-  it('goes with its folder and everything kept in it, its webviews’ too, and nothing of another’s', async () => {
+  it('goes to the trash with its folder and everything kept in it, its webviews’ too, and nothing of another’s', async () => {
     const storage = memoryStorage()
     const store = createStore(storage)
     for (const id of ['news', 'newsroom']) await store.create({ id })
@@ -78,6 +91,7 @@ describe('a library', () => {
     await store.saveDrafts('newsroom', [{ id: 'other' }])
     await store.remove('news')
     expect(await storage.list('libraries/news')).toEqual([])
+    expect(await storage.list('trash/news/libraries/news')).toContain('trash/news/libraries/news/parts/player/drafts.json')
     expect(await storage.list('libraries/newsroom')).toContain('libraries/newsroom/drafts.json')
     expect((await store.libraries()).map(({ id }) => id)).toEqual(['newsroom'])
     await expect(store.remove('news')).rejects.toMatchObject({ status: 404 })
