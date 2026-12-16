@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
@@ -11,6 +12,7 @@ import { Widget } from '@curlytail/core'
 import { shareModules } from '@curlytail/core/shared'
 
 const FEED = fileURLToPath(new URL('..', import.meta.url))
+const REPO = fileURLToPath(new URL('../../../../..', import.meta.url))
 let dist = ''
 const installed = (path: string) => readFileSync(join(dist, 'curlytail', path), 'utf8')
 
@@ -18,6 +20,13 @@ const filesUnder = (folder: string) =>
   readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(folder, join(entry.parentPath, entry.name)).split(sep).join('/'))
+
+function builtFrom(folder: string, args: string[]) {
+  const { status, stderr } = spawnSync(join(REPO, 'node_modules', '.bin', 'vp'), ['build', ...args], { cwd: folder, encoding: 'utf8' })
+  if (status !== 0) throw new Error(stderr)
+  const built = join(FEED, 'dist')
+  return Object.fromEntries(filesUnder(built).map((path) => [path, readFileSync(join(built, path), 'utf8')]))
+}
 
 beforeAll(async () => {
   dist = mkdtempSync(join(tmpdir(), 'stories-feed-'))
@@ -60,4 +69,11 @@ describe('the feed’s build', () => {
     await build({ root: FEED, configFile: join(FEED, 'vite.config.ts'), logLevel: 'silent', publicDir: false, build: { outDir: dist } })
     expect(JSON.parse(installed('app.json')).version).toBe(version)
   }, 60_000)
+
+  it('writes the same dist/, install included, built from the repo’s root with its config as from its own folder', () => {
+    const fromItsFolder = builtFrom(FEED, [])
+    const fromTheRoot = builtFrom(REPO, ['--config', join(FEED, 'vite.config.ts')])
+    expect(Object.keys(fromTheRoot)).toContain('curlytail/app.json')
+    expect(fromTheRoot).toEqual(fromItsFolder)
+  }, 120_000)
 })
