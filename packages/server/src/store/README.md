@@ -30,6 +30,7 @@ it:
 
 ```
 libraries.json                    every library: its id, name and when it was made
+settings.json                     the studio's own settings: its addresses and branding
 libraries/<id>/                   what a library keeps while it's edited: drafts.json, layouts.json, theme.json,
                                   icons.json, samples.json, images.json, fonts.json, and preview/, the files its
                                   phone preview reads
@@ -51,6 +52,7 @@ trash/<library>/                  a library deleted in the last 30 days: its lib
 | `json.ts`        | `jsonFiles`: JSON by key, a missing or broken file read as its fallback, and the names just under a folder                                                   |
 | `places.ts`      | Where each thing is kept: a library's folder and its files, a webview's under its library's, and what it published                                           |
 | `libraries.ts`   | The libraries, made (an id that's a folder's name, never one the server keeps or one taken), and what each keeps; a webview is there whenever its library is |
+| `settings.ts`    | The studio's own settings, `{}` before any are saved                                                                                                         |
 | `trash.ts`       | A deleted library, kept in `trash/<id>/` for `KEPT_FOR_DAYS` (30) and brought back from it; those kept longer go whenever the trash is read or added to      |
 | `uploads.ts`     | An upload checked, its ending, its size and its first bytes, and the name it's kept under, with its fingerprint                                              |
 | `images.ts`      | A library's images, newest first, each published as it's saved at `published/<library>/images/<file>`                                                        |

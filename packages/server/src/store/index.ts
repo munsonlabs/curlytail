@@ -6,6 +6,7 @@ import { imageStore } from './images'
 import { jsonFiles } from './json'
 import { libraryStore } from './libraries'
 import { previewStore } from './preview'
+import { settingsStore } from './settings'
 import { trashStore } from './trash'
 
 export function createStore(storage: Storage) {
@@ -16,10 +17,13 @@ export function createStore(storage: Storage) {
   const trash = trashStore(files)
   const images = imageStore(files)
   const fonts = fontStore(files)
+  const studio = settingsStore(files)
   const oneAtATime = changeQueue()
 
   return {
     libraries: library.libraries,
+    list: library.list,
+    settings: studio.settings,
     has: library.has,
     parts: library.parts,
     drafts: library.drafts,
@@ -48,6 +52,7 @@ export function createStore(storage: Storage) {
     saveIcons: oneAtATime(library.saveIcons),
     saveSamples: oneAtATime(library.saveSamples),
     savePreview: oneAtATime(preview.savePreview),
+    saveSettings: oneAtATime(studio.saveSettings),
     addImage: oneAtATime(images.addImage),
     removeImage: oneAtATime(images.removeImage),
     saveFonts: oneAtATime(fonts.saveFonts),

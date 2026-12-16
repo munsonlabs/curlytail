@@ -72,6 +72,11 @@ site's form or text `POST` without asking first, and this way it can't change an
   one of the studio's own `origins`; a preflight from another gets nothing it may do.
 - A route that throws a `ServerError(message, status)` answers that status with `{ error: message }`; any other error
   is logged and answers 500 with a sentence, never its stack.
+- Its routes, every path the sdk's `PATHS`: the libraries (list, `summary`, create, delete to the trash, the trash,
+  restore), what each keeps while it's edited (drafts, layouts and look with their revisions, a save from an older one
+  answered 409 in a sentence; icons, samples, history, preview files), its images and fonts, the studio's settings and
+  branding (checked, a problem answered 400 in a sentence), and what's published: the studio's files, a library's
+  images, fonts and preview files. Each is given the store kept for its request's Storage.
 - `routes()` lists each `{ method, path }` as registered, a path ending in `*` taking anything under it. Each path is
   written once, in the sdk's `PATHS` (`@curlytail/sdk/api`), which the client shares, and the sdk's `SERVER_ROUTES`
   lists every route as data; a test fails when it and `routes()` differ. `ServerError` is the sdk's too

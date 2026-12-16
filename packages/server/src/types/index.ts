@@ -55,6 +55,10 @@ export interface Library {
   createdAt: string
 }
 
+export interface ListedLibrary extends Library {
+  widgets: number
+}
+
 export interface TrashedLibrary extends Library {
   deletedAt: string
   keptUntil: string

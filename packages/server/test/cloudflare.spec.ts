@@ -59,7 +59,7 @@ describe('the studio’s Function on Pages', () => {
   })
 
   it('answers an API path it doesn’t have with a 404, once signed in', async () => {
-    expect((await ask('/api/libraries', studio(), signedIn)).status).toBe(404)
+    expect((await ask('/api/nothing', studio(), signedIn)).status).toBe(404)
   })
 })
 
