@@ -129,6 +129,7 @@ export interface ComponentProp {
   type: ComponentPropType
   default?: unknown
   options?: readonly string[]
+  required?: boolean
   description?: string
 }
 
@@ -138,6 +139,7 @@ export interface PropSpec {
   options?: readonly string[]
   accepts?: readonly FieldType[]
   renamedFrom?: string
+  required?: boolean
 }
 
 export interface BlockSpec {

@@ -31,7 +31,12 @@ const drawnProps = computed(() => {
 // A component's own nodes are marked nested, so an editor selects its use; a Slot's children are the widget's again.
 const nested = !!injectComponent()
 const ids = computed(() => {
-  if (props.host) return { 'data-node-id': props.host['data-node-id'], 'data-nested-node-id': props.host['data-nested-node-id'] ?? props.node.id }
+  if (props.host)
+    return {
+      'data-node-id': props.host['data-node-id'],
+      'data-nested-node-id': props.host['data-nested-node-id'] ?? props.node.id,
+      'data-component-variant': props.host['data-component-variant'],
+    }
   return nested ? { 'data-nested-node-id': props.node.id } : { 'data-node-id': props.node.id }
 })
 

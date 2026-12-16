@@ -1,7 +1,7 @@
 import { render } from 'vitest-browser-vue'
 import { describe, expect, it } from 'vitest'
 import { Widget } from '@curlytail/core'
-import { actionButton, card, header, product, shopKit } from '../components/fixtures'
+import { actionButton, card, header, mediaCard, product, shopKit, usingMediaCard } from '../components/fixtures'
 
 describe('components, in a browser', () => {
   it('draw each use with its props, laid out as the use, a Slot’s children inside, and a tap running what it was given', async () => {
@@ -12,5 +12,19 @@ describe('components, in a browser', () => {
     expect(head.innerText.split('\n').filter(Boolean)).toEqual(['Featured', 'Teapot', '£24'])
     await screen.getByRole('button', { name: 'Buy' }).click()
     expect(shop.add).toHaveBeenCalledWith(product.related)
+  })
+})
+
+describe('a component’s variants, in a browser', () => {
+  it('are picked by the width of the use’s own root, not the page’s', async () => {
+    const { kit } = shopKit()
+    const at = (width: number) =>
+      render(Widget, { props: { kit, definitions: [mediaCard, usingMediaCard()], data: {} }, attrs: { style: `width: ${width}px` } })
+    const narrow = at(300).container.querySelector<HTMLElement>('[data-node-id="use"]')!
+    const wide = at(520).container.querySelector<HTMLElement>('[data-node-id="use"]')!
+    await expect.poll(() => wide.dataset.componentVariant).toBe('wide')
+    expect(getComputedStyle(wide).flexDirection).toBe('row')
+    expect(narrow.dataset.componentVariant).toBe('base')
+    expect(getComputedStyle(narrow).flexDirection).toBe('column')
   })
 })

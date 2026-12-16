@@ -64,3 +64,37 @@ export const card: Definition = {
     ],
   },
 }
+
+// A card with its media and body in slots, media first when a use asks, side by side when it's wide.
+export const mediaCard: Definition = {
+  version: 2,
+  kind: 'component',
+  id: 'media-card',
+  props: { mediaFirst: { type: 'boolean', default: false } },
+  root: {
+    id: 'card',
+    type: 'Stack',
+    children: [
+      { id: 'body', type: 'Stack', children: [{ id: 'body-slot', type: 'Slot', props: { name: 'body' } }] },
+      { id: 'media', type: 'Stack', children: [{ id: 'media-slot', type: 'Slot', props: { name: 'media' } }] },
+    ],
+  },
+  variants: [
+    { id: 'media-first', when: { if: 'props.mediaFirst' }, overrides: { card: { order: ['media', 'body'] } } },
+    { id: 'wide', when: { minWidth: 460 }, overrides: { card: { props: { direction: 'row' } } } },
+  ],
+}
+
+export const usingMediaCard = (props: Record<string, unknown> = {}): Definition => ({
+  version: 2,
+  id: 'story',
+  root: {
+    id: 'use',
+    type: 'media-card',
+    props,
+    children: [
+      { id: 'title', type: 'Text', slot: 'body', props: { text: 'Title' } },
+      { id: 'picture', type: 'Text', slot: 'media', props: { text: 'Picture' } },
+    ],
+  },
+})

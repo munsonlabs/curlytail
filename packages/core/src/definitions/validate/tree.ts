@@ -5,7 +5,7 @@ import { scopeOf } from '../valuesInScope'
 import { childSlotProblems } from './childSlots'
 import { ifProblems } from './conditions'
 import { eventProblems } from './events'
-import { bindProblems, propProblems } from './props'
+import { bindProblems, propProblems, requiredProblems } from './props'
 
 // Each node's problems in the order a reader would fix them: its id, its block, then what it says to that block.
 export function validateTree(kit: Kit, definition: Definition): Problem[] {
@@ -21,7 +21,7 @@ export function validateTree(kit: Kit, definition: Definition): Problem[] {
       return
     }
     const typeOf = scopeOf(kit, definition, node.id)
-    problems.push(...propProblems(node, block))
+    problems.push(...propProblems(node, block), ...requiredProblems(node, block))
     bindProblems(node, block, typeOf).forEach(at)
     eventProblems(node, block, typeOf).forEach(at)
     if (hasTest(node.if)) ifProblems(node.if, 'condition', typeOf).forEach(at)
