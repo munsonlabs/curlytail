@@ -36,7 +36,9 @@ name: a preview of the studio keeps to its own folder of the previews' bucket th
 `createStore(storage)` keeps the libraries and what each keeps while it's edited (drafts, layouts, look, icons,
 samples, preview files) as JSON files laid out in one place, a library one folder, over any Storage. Its changes run
 one at a time, so two at once can't read a file and write over each other; a missing or broken file reads as where it
-starts.
+starts. Each of drafts, look and layouts has a revision: a save made from an older copy than the server's is refused
+with a 409 in a sentence, never written over someone's work, and every save snapshots all three into the library's
+history, its newest 50 kept, any of them restored as a snapshot of its own.
 
 ## The handler
 
