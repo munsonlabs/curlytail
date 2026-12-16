@@ -41,3 +41,15 @@
   display: flex;
   justify-content: flex-end;
 }
+/* More actions in the head than fit scroll beside the title, which stays whole. */
+:where(.editor-sheet-header) > :where(.base-dialog-heading) {
+  flex: none;
+  max-width: 50%;
+}
+:where(.editor-sheet-header) > :where(.base-drawer-actions) {
+  flex: 1;
+  justify-content: safe flex-end;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
