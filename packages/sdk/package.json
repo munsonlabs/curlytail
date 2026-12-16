@@ -30,6 +30,11 @@
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
     },
+    "./client": {
+      "curlytail-source": "./src/client/index.ts",
+      "import": "./dist/client.mjs",
+      "types": "./dist/client.d.mts"
+    },
     "./login": {
       "curlytail-source": "./src/login/index.ts",
       "import": "./dist/login.mjs",

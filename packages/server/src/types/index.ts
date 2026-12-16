@@ -1,4 +1,3 @@
-import type { Face } from '@curlytail/sdk/api'
 import type { Store } from '../store/index'
 
 // A key is a path of names (`libraries/news/drafts.json`); a folder is a key with others under it.
@@ -49,51 +48,15 @@ export interface Handler {
   routes(): Route[]
 }
 
-export interface Library {
-  id: string
-  name: string
-  createdAt: string
-}
-
-export interface ListedLibrary extends Library {
-  widgets: number
-}
-
-export interface TrashedLibrary extends Library {
-  deletedAt: string
-  keptUntil: string
-}
-
-export type Kind = 'drafts' | 'theme' | 'layouts'
-
-export type Revisions = Record<Kind, number>
-
-export interface Snapshot {
-  drafts: unknown[]
-  theme: Record<string, unknown>
-  layouts: unknown[] | null
-}
-
-export interface HistoryEntry {
-  id: string
-  at: string
-  updatedAt?: string
-  restoredFrom?: string
-}
-
-export interface KeptImage {
-  file: string
-  name: string
-  size: number
-}
-
-export interface Image extends KeptImage {
-  url: string
-}
-
-// `url`, a stylesheet the app has of its own; `css`, where the one made from `faces` is published.
-export interface Fonts {
-  url?: string
-  faces?: Face[]
-  css?: string
-}
+export type {
+  DraftedKind as Kind,
+  Fonts,
+  HistoryEntry,
+  Image,
+  KeptImage,
+  Library,
+  ListedLibrary,
+  Revisions,
+  Snapshot,
+  TrashedLibrary,
+} from '@curlytail/sdk/api'
