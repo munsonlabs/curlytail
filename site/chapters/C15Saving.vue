@@ -663,6 +663,11 @@ const questions = [
         <li>Every lock is one shape, and the handler alone decides 401 or 403.</li>
       </ul>
     </Callout>
+    <p>
+      The studio keeps its work now, but it’s still one page, and every feature you’d add would grow it. Making it an app
+      of pages built of modules, each a feature a studio can leave out, with a half in the page and a half in the server,
+      is <a href="#/chapter/studio">chapter 16</a>.
+    </p>
   </Step>
 
   <FileTree :files="files" />

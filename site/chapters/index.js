@@ -158,6 +158,19 @@ export const PARTS = [
       },
     ],
   },
+  {
+    title: 'The whole studio',
+    chapters: [
+      {
+        slug: 'studio',
+        milestone: 16,
+        title: 'The studio app',
+        summary: 'The kit grown, the editor grown up, and the studio an app of modules: a module’s two halves, the host, createStudioApp.',
+        minutes: 60,
+        page: defineAsyncComponent(() => import('./C16Studio.vue')),
+      },
+    ],
+  },
 ]
 
 export const CHAPTERS = PARTS.flatMap((part) => part.chapters.map((chapter) => ({ ...chapter, part: part.title })))

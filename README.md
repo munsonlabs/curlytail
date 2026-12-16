@@ -67,7 +67,10 @@ the loop as you work on it: the feed in Vite's dev server, `curlytail()` serving
 rebuilding it as you save, beside the studio. The feed's dev install is built into its own `node_modules/.curlytail/`,
 so run it or your repo's own dev command, not both. From milestone 15 the server keeps libraries as well (drafts with
 their revisions, history, the trash, images), in the same `.live/` folder, over `fileStorage`; its API is the sdk's
-(`packages/sdk`: `@curlytail/sdk/api`, `/server`, `/client`, `/login`), which the tests and the apps read from source too.
+(`packages/sdk`: `@curlytail/sdk/api`, `/server`, `/client`, `/login`), which the tests and the apps read from source too. From
+milestone 16 the studio is `@curlytail/studio`'s `createStudioApp`, built of modules, and its server mounts the
+modules' server parts your tree lists: `apps/studio/functions/[[path]].ts`'s `serverModules`, as your repo keeps them,
+or `apps/studio/server/modules.js`, the solution's.
 
 The feed draws what's published: `npm run app feed` first runs its `publish.ts`, which writes the kit's widgets into the
 feed's `public/published/` (each widget's file, then `index.json`), and the feed loads them a widget at a time. A kit
@@ -86,6 +89,7 @@ chapter's code and its solution must agree: when you change one, change the othe
 
 1. Write its solution, `solutions/mNN/`: the previous milestone's files, plus what this chapter adds.
 2. Write its finish line, `tests/mNN.spec.js`, importing Curlytail only by its package names (`@curlytail/core`,
-   `@curlytail/core/editing`, `@curlytail/editor`, `@curlytail/server`, `@curlytail/sdk/client`), and `npm run test:solutions`.
+   `@curlytail/core/editing`, `@curlytail/editor`, `@curlytail/server`, `@curlytail/sdk/client`, `@curlytail/studio`),
+   and `npm run test:solutions`.
 3. Write its page, `site/chapters/CNNName.vue`, from the parts in `site/components/` (Step, CodeBlock, Callout, TryIt,
    YourTurn, FinishLine, SolutionPeek, CompareReal, CheckYourself), and give it its `page` in `site/chapters/index.js`.
