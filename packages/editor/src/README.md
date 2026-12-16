@@ -20,4 +20,5 @@ own README.
 | `commands/` | ⌘K's commands and the keys, and the sheet that lists them                                                               |
 | `tour/`     | The guided tour                                                                                                         |
 | `page/`     | The frame a studio's pages share, a module's too: a page, the mark, a widget as a card, loading and failing, a phone    |
+| `sync/`     | A library's drafts, layouts, look and icons kept in step with the server                                                |
 | `json/`     | The open widget as JSON to type into, and what's wrong with it, under it and in the toolbar                             |
