@@ -62,14 +62,15 @@ export function libraryWorkspace({
     context: app.context,
     samples: own.samples,
     feeds: own.feeds,
-    readSamples: () => read,
     setSamples: own.setSamples,
-    sampleKey: app.sampleKey ?? ((sample) => (sample as { id?: unknown } | undefined)?.id),
+    setFeeds: own.setFeeds,
+    resetSamples: own.resetSamples,
+    ownSamples: own.ownSamples,
+    sampleKey: app.sampleKey ?? sampleId,
     kitSamples,
-    layoutSamples: [],
-    // An app's library follows no other library's look: a webview's follows its library's.
-    look: ref({}),
-    readLook: async () => {},
+    // An app's library is part of no other, so draws under no other's look.
+    ownerLook: ref({}),
+    readOwnerLook: async () => {},
     savePreview: previewSaver({ app, client, library, samples: () => own.samples.value, whenRead: own.whenRead }),
     extensionsRead: kitted.extensionsRead,
     get kit() {

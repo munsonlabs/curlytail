@@ -1,27 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { TokenValues } from '@curlytail/core'
-import { tokenVars } from '@curlytail/core/editing'
-import { BaseCaption, BaseSwitch, EditorSegmented, TokensEditor } from '@curlytail/pegboard'
+import { BaseCaption, BaseSwitch, EditorSegmented } from '@curlytail/pegboard'
 import type { TokenFont } from '@curlytail/pegboard'
 import PluginSlot from '../plugins/PluginSlot.vue'
 import { useStudio } from '../state/createStudio'
 import type { ThemeScope } from '../state/useLook'
-import { tokenGroups, tokenKindOf, tokensOf } from './tokenGroups'
+import ThemeTokens from './ThemeTokens.vue'
 
-const studio = useStudio()
+const editor = useEditor()
 const SCOPES = [
   { value: 'library', label: 'All widgets', icon: 'i-lucide-library' },
   { value: 'widget', label: 'This widget', icon: 'i-lucide-square' },
 ]
 const scope = computed({ get: () => studio.themeScope, set: (value: string | number) => (studio.themeScope = value as ThemeScope) })
-const kit = computed(() => studio.props.kit)
-const tokens = computed(() => tokensOf(kit.value))
-const groups = computed(() => tokenGroups(kit.value))
-const base = computed((): TokenValues =>
-  tokenVars({ ...Object.fromEntries(tokens.value.map((token) => [token.name, token.default ?? ''])), ...kit.value.themes[0]?.values }),
-)
-const keyOf = (name: string) => `--w-${name}`
 const fonts = computed(() => studio.service<{ families(): TokenFont[] }>('fonts')?.families() ?? [])
 
 const values = computed(() => (studio.themeScope === 'library' ? studio.vars : (studio.selected?.vars ?? {})))
@@ -62,16 +54,11 @@ function change(next: TokenValues, options?: { record?: boolean }) {
       size="xs"
       @update:model-value="setFixed(!!$event)"
     />
-    <TokensEditor
+    <ThemeTokens
+      :kit="editor.props.kit"
       :model-value="values"
-      :tokens="tokens"
-      :base="base"
-      :key-of="keyOf"
-      :groups="groups"
-      :kind-of="tokenKindOf"
       :fonts="fonts"
-      light-dark
-      :scope="studio.themeScope === 'library' ? 'every widget' : (studio.selected?.name ?? 'this widget')"
+      :scope="editor.themeScope === 'library' ? 'every widget' : (editor.selected?.name ?? 'this widget')"
       @update:model-value="change"
     />
   </section>
