@@ -22,7 +22,11 @@ export const SERVER_ROUTES: RouteGroup[] = [
     about: 'The studio’s libraries: each a set of widgets an app loads.',
     routes: [
       { method: 'GET', path: PATHS.libraries, does: 'Every library, with how many widgets it has.' },
-      { method: 'GET', path: PATHS.librarySummaries, does: 'Every library at once, with its drafts, the samples it keeps and its look.' },
+      {
+        method: 'GET',
+        path: PATHS.librarySummaries,
+        does: 'Every library at once, with its drafts, the samples it keeps, its look and what each module says of it.',
+      },
       { method: 'POST', path: PATHS.libraries, does: 'Makes a library, empty.', body: { id: 'news', name: 'News' } },
       {
         method: 'DELETE',
