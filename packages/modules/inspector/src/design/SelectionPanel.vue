@@ -77,7 +77,7 @@ const selected = computed({ get: () => studio.node, set: (id: TreeId | undefined
         @click="toggleHidden((offscreen as { id: string }).id)"
       />
     </div>
-    <NodeSections :kit="kit" :definition="studio.selected" :node-id="node.id" :variant="studio.pinned" @change="studio.apply" />
+    <NodeSections :kit="kit" :definition="studio.selected" :node-id="node.id" :variant="studio.pinned" :vars="studio.vars" @change="studio.apply" />
   </div>
 </template>
 

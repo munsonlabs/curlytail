@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { BlockSpec, TreeNode } from '@curlytail/core'
-import { AlignGrid, BaseButton, BaseInput, BaseSwitch, EditorSection, EditorSegmented, InspectorRow } from '@curlytail/pegboard'
+import type { BlockSpec, Kit, TreeNode } from '@curlytail/core'
+import { AlignGrid, BaseButton, BaseSwitch, EditorSection, EditorSegmented, InspectorRow, StepSlider } from '@curlytail/pegboard'
 import type { Alignment } from '@curlytail/pegboard'
 import { fromGrid, gridOf, propOf } from './layoutProps'
 import type { NodeEdits } from './nodeEdits'
+import { tokensFor } from './styleTokens'
 
-const props = defineProps<{ node: TreeNode; spec: BlockSpec; names: readonly string[]; edit: NodeEdits; changed?: string }>()
+const props = defineProps<{ node: TreeNode; spec: BlockSpec; names: readonly string[]; edit: NodeEdits; kit: Kit; changed?: string }>()
 const open = defineModel<boolean>('open', { default: true })
 
 const has = (name: string) => props.names.includes(name)
@@ -45,16 +46,12 @@ const stretched = computed(() => value('align') === 'stretch')
       </div>
     </InspectorRow>
     <InspectorRow v-if="has('gap')" label="Gap">
-      <template #default="{ id }">
-        <BaseInput
-          :id="id"
-          size="xs"
-          variant="soft"
-          :model-value="String(node.props?.gap ?? '')"
-          :placeholder="String(spec.props.gap?.default ?? '')"
-          @change="set('gap', ($event.target as HTMLInputElement).value || undefined)"
-        />
-      </template>
+      <StepSlider
+        :model-value="String(value('gap') ?? '')"
+        :steps="tokensFor('gap', kit)"
+        label="Gap"
+        @update:model-value="(next) => set('gap', next)"
+      />
     </InspectorRow>
     <InspectorRow v-if="has('wrap')" label="Wrap">
       <template #default="{ id }">
