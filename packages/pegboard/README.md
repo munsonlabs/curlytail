@@ -165,9 +165,9 @@ field made later is dense in it too:
 }
 ```
 
-A script that waits on a move (a list closing, a toast sliding away) reads `DURATION_FAST` and `DURATION_SLOW`
-(`src/utils/durations.ts`), the same as `--editor-duration-fast` and `--editor-duration-slow`: an app that changes
-those changes how parts move, not how long they wait.
+A script that waits on a move (a toast sliding away) reads `DURATION_SLOW` (`src/utils/durations.ts`), the same as
+`--editor-duration-slow`: an app that changes it changes how parts move, not how long they wait. What can wait on the
+move itself does: a combobox empties its search once its list has gone, however long its closing took.
 
 The theme (`usePageScheme`, `useThemeMenu`, `ThemeButton`) is light or dark: VueUse's `useColorMode` (`dark` on
 `<html>`, kept under `vueuse-color-scheme`), made the first time a part asks, so a page that never offers a theme

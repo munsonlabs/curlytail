@@ -109,19 +109,18 @@ describe('BaseCombobox', () => {
 
   it('empties what was typed once its list has closed, not while it closes', async () => {
     const search = ref('')
-    await mountInApp(() =>
-      h(BaseCombobox, {
-        items: FONTS,
-        searchTerm: search.value,
-        'onUpdate:searchTerm': (next: string) => (search.value = next),
-        'aria-label': 'Font',
-      }),
-    )
+    let listShownWhenEmptied: boolean | undefined
+    const typed = (next: string) => {
+      if (!next) listShownWhenEmptied = document.querySelector('[role="listbox"]') !== null
+      search.value = next
+    }
+    await mountInApp(() => h(BaseCombobox, { items: FONTS, searchTerm: search.value, 'onUpdate:searchTerm': typed, 'aria-label': 'Font' }))
     await page.getByRole('button', { name: 'Font' }).click()
     await page.getByRole('combobox').fill('in')
     await userEvent.keyboard('{Escape}')
-    expect(search.value).toBe('in')
+    await expect.element(page.getByRole('listbox')).not.toBeInTheDocument()
     await expect.poll(() => search.value).toBe('')
+    expect(listShownWhenEmptied).toBe(false)
   })
 
   it('says when nothing matches, and shows a value no option has as it is', async () => {
