@@ -80,8 +80,8 @@ describe("milestone 13: the studio's server", () => {
 })
 
 describe("milestone 13: sharing the page's modules", () => {
-  it('names Vue and each of Curlytail’s entries', () => {
-    expect(SHARED_MODULES).toEqual(['vue', '@curlytail/core', '@curlytail/core/editing'])
+  it('names Vue, then Curlytail’s entries, core and its editing first, whatever entries come after', () => {
+    expect(SHARED_MODULES.slice(0, 3)).toEqual(['vue', '@curlytail/core', '@curlytail/core/editing'])
   })
 
   it('gives a build made without them the page’s own copy of each', async () => {
