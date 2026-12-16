@@ -1,8 +1,11 @@
+// A key is a path of names (`libraries/news/drafts.json`); a folder is a key with others under it.
 export interface Storage {
-  answers(): Promise<boolean>
-  /** null when there's no such file */
-  read(key: string): Promise<BodyInit | null>
-  write(key: string, json: string): Promise<void>
+  read(key: string): Promise<string | undefined>
+  readBytes(key: string): Promise<Uint8Array | undefined>
+  write(key: string, text: string): Promise<void>
+  writeBytes(key: string, bytes: Uint8Array, type?: string): Promise<void>
+  list(folder: string): Promise<string[]>
+  remove(key: string): Promise<void>
 }
 
 export type Settings = Record<string, any>

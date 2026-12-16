@@ -18,7 +18,7 @@ export function publishedRoutes(router: Router) {
     const problem = nameProblem(name)
     if (problem) return json({ error: problem }, 404)
     const file = await storage.read(`published/${name}`)
-    if (file === null) return json({ error: `Nothing is published as ${name}.` }, 404)
+    if (file === undefined) return nothingPublishedAt(request)
     return new Response(file, { headers: { 'Content-Type': 'application/json', 'Cache-Control': cacheFor(name) } })
   })
 

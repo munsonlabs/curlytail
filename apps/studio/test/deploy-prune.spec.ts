@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { previewFolder, r2Storage } from '@curlytail/server/cloudflare'
+import { inFolder } from '@curlytail/server'
+import { type R2Bucket, previewFolder, r2Storage } from '@curlytail/server/cloudflare'
 import { deletePreviewFolder } from '../../../buildtools/deploy/cloudflare/r2.ts'
 import { pruneStudio } from '../../../buildtools/deploy/cloudflare/studio.ts'
 
@@ -55,8 +56,8 @@ function cloudflare({ previews = [] as Preview[], buckets = {} as Record<string,
 
 async function publishedAt(host: string, names: string[]) {
   const keys: string[] = []
-  const bucket = { head: async () => null, get: async () => null, put: async (key: string) => keys.push(key) }
-  const storage = r2Storage(bucket, previewFolder(new Request(`https://${host}/api/published/`), { STUDIO_PREVIEW: 'true' }))
+  const bucket = { put: async (key: string) => keys.push(key) } as unknown as R2Bucket
+  const storage = inFolder(r2Storage(bucket), previewFolder(new Request(`https://${host}/api/published/`), { STUDIO_PREVIEW: 'true' }))
   for (const name of names) await storage.write(`published/${name}`, '{}')
   return keys
 }

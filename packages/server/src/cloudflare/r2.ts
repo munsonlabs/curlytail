@@ -1,28 +1,60 @@
+import { checkedKey, keysUnder } from '../storage/keys'
 import type { Storage } from '../types/index'
 
-/** The few R2 bucket methods the storage uses. */
-export interface R2Bucket {
-  head(key: string): Promise<unknown>
-  get(key: string): Promise<{ body: BodyInit } | null>
-  put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>
+export interface R2Object {
+  text(): Promise<string>
+  arrayBuffer(): Promise<ArrayBuffer>
 }
 
-/** `folder` is a preview's, under `studios/`. */
-export function r2Storage(bucket: R2Bucket | undefined, folder?: string): Storage {
-  const inFolder = (key: string) => (folder ? `studios/${folder}/${key}` : key)
-  const noBucket = () => Promise.reject(new Error("[curlytail] The studio has no R2 bucket bound as LIBRARIES (in the Pages project's settings)."))
+export interface R2Listing {
+  objects: { key: string }[]
+  truncated: boolean
+  cursor?: string
+}
+
+export interface R2Bucket {
+  get(key: string): Promise<R2Object | null>
+  put(key: string, value: string | Uint8Array, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>
+  list(options: { prefix: string; cursor?: string }): Promise<R2Listing>
+  delete(keys: string[]): Promise<void>
+}
+
+// R2 deletes at most this many keys in one call.
+const DELETED_AT_ONCE = 1000
+
+const unbound = () => Promise.reject(new Error('[curlytail] No R2 bucket is bound to the Worker for the studio to keep its libraries in.'))
+
+const NO_BUCKET: Storage = { read: unbound, readBytes: unbound, write: unbound, writeBytes: unbound, list: unbound, remove: unbound }
+
+function bucketStorage(bucket: R2Bucket): Storage {
+  async function list(folder: string): Promise<string[]> {
+    const keys: string[] = []
+    let cursor: string | undefined
+    do {
+      const page = await bucket.list({ prefix: keysUnder(folder), cursor })
+      keys.push(...page.objects.map((object) => object.key))
+      cursor = page.truncated ? page.cursor : undefined
+    } while (cursor)
+    return keys
+  }
+
+  const put = async (key: string, value: string | Uint8Array, contentType: string) =>
+    void (await bucket.put(checkedKey(key), value, { httpMetadata: { contentType } }))
+
   return {
-    async answers() {
-      if (!bucket) return false
-      return bucket
-        .head(inFolder('published/'))
-        .then(() => true)
-        .catch(() => false)
+    read: async (key) => (await bucket.get(checkedKey(key)))?.text(),
+    async readBytes(key) {
+      const object = await bucket.get(checkedKey(key))
+      return object ? new Uint8Array(await object.arrayBuffer()) : undefined
     },
-    read: async (key) => (bucket ? ((await bucket.get(inFolder(key)))?.body ?? null) : noBucket()),
-    write: async (key, json) => {
-      if (!bucket) return noBucket()
-      await bucket.put(inFolder(key), json, { httpMetadata: { contentType: 'application/json' } })
+    write: (key, text) => put(key, text, 'application/json'),
+    writeBytes: (key, bytes, type = 'application/octet-stream') => put(key, bytes, type),
+    list,
+    async remove(key) {
+      const keys = [checkedKey(key), ...(await list(key))]
+      for (let start = 0; start < keys.length; start += DELETED_AT_ONCE) await bucket.delete(keys.slice(start, start + DELETED_AT_ONCE))
     },
   }
 }
+
+export const r2Storage = (bucket: R2Bucket | undefined): Storage => (bucket ? bucketStorage(bucket) : NO_BUCKET)

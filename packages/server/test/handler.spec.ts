@@ -1,12 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { ServerError, createHandler } from '../src/index'
-
-/** A Storage in memory, as any host could give the server. */
-function memoryStorage() {
-  const files = new Map()
-  return { files, answers: async () => true, read: async (key) => files.get(key) ?? null, write: async (key, json) => void files.set(key, json) }
-}
+import { memoryStorage } from './memoryStorage'
 
 /** An auth that lets in requests carrying the made-up header. */
 const byHeader = (request) => request.headers.get('x-editor') === 'yes'
@@ -114,8 +109,8 @@ describe('CORS on the API', () => {
 
 describe('errors', () => {
   function failingWith(error: Error) {
-    const storage = { ...memoryStorage(), answers: async () => Promise.reject(error) }
-    return serverOver(storage)('/api/health', { headers: asEditor })
+    const storage = { ...memoryStorage(), read: async () => Promise.reject(error) }
+    return serverOver(storage)('/published/sample.json')
   }
 
   it('answers a thrown ServerError with its status and its message', async () => {
