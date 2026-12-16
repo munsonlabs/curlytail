@@ -1,6 +1,7 @@
 export { clone, findNode, parentOf, pathTo } from './definitions/tree'
 export { parseAction, parsePath, readPath } from './definitions/paths'
 export { CONDITION_OPS, matchDefinition } from './definitions/match'
+export { shadowedWidgets } from './definitions/shadowed'
 export { hasErrors, validateDefinition } from './definitions/validate'
 export { valuesInScope } from './definitions/valuesInScope'
 export { SIZES, widthToSize } from './definitions/sizes'

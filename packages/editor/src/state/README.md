@@ -1,9 +1,19 @@
 # editor/src/state
 
-`createStudio.ts`: `createStudio({ kit, widgets, selectedId })`, the state every part reads. `selected` and
-`selectedNode` are worked out from ids, never stored, so they're never stale; `issues` is `validateDefinition`'s,
-again whenever the widget changes. `select` opens another widget with nothing picked and nothing to undo; `selectNode`
-picks a node. `apply` is the one way the open widget changes: it takes the next widget, or a function given a copy
-(`clone`) to change, keeps the one it replaced for `undo`, clears what `redo` would take, and writes it in a new list,
-following its id. An edit with no widget open throws a sentence. `provideStudio` shares a studio with the parts below,
-and `useStudio` finds it.
+`createStudio.ts`: `createStudio(props, { emit, panels })`, the state every part and plugin reads, made from
+`<CurlytailStudio>`'s props (or the same as options) and told back through `emit` as its `v-model`s. The open widget is
+a document of jsonpad's (`useEditableDocument`): `apply` takes the next widget, or a function given a copy (`clone`) to
+change, and `edit` takes JSON typed, applied whenever it parses and is a widget (`json/widgetProblem.ts` says why not,
+in `parseError`), a burst of typing one undo step; `text` follows the widget, except while it's being typed. Widgets the
+app passes in are taken as they are, with no undo step, and the open one stays open (undo forgotten only when it's
+changed), else the first opens. `select` opens another with nothing picked and nothing to undo. `selected` and
+`selectedNode` are worked out from ids, never stored. `pinned` is the variant `variant` names when the open widget has
+it. The panels are pegboard's docks (`useDocks`), kept in this browser, `shown`, `showPanel` and `togglePanel` theirs;
+`showInJson` opens the JSON and selects a node's id in it, waiting for its editor to load. `provideStudio` shares a
+studio with the parts below, and `useStudio` finds it.
+
+| File               | What it is                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createStudio.ts`  | The state, `provideStudio` and `useStudio`                                                                                                                                      |
+| `useIssues.ts`     | The open widget's issues, `validateDefinition`'s with components, with a warning first when an earlier widget takes all the same data (`shadowedWidgets`), so it's never picked |
+| `useWidgetList.ts` | `moveWidget`, the open widget earlier or later in the order widgets are tried, and `removeWidget`, which deletes it and opens its neighbour, the next or else the one before it |

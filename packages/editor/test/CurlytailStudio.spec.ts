@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
-import { BaseDropdownMenu, BaseSelect } from '@curlytail/pegboard'
+import { BaseDropdownMenu, BaseSelect, useToaster } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import { JsonEditor } from '@munsonlabs/jsonpad'
 import { card, kit, opened, quote, samples } from './fixtures'
@@ -15,8 +15,8 @@ const choose = (wrapper: ReturnType<typeof mountStudio>, holder: string, value: 
 /** The widget as JSON, in jsonpad's editor once it's loaded: its text, and typing into it as its `v-model` does. */
 const jsonOf = (wrapper: ReturnType<typeof mountStudio>) => vi.waitFor(() => wrapper.getComponent(JsonEditor))
 const openWidget = async (wrapper: ReturnType<typeof mountStudio>, label: string) => {
-  const { items } = wrapper.getComponent(BaseDropdownMenu).props() as { items: BaseMenuItem[] }
-  items.find((item) => item.label === label)!.onSelect!(new Event('select'))
+  const { items } = wrapper.getComponent(BaseDropdownMenu).props() as { items: BaseMenuItem[][] }
+  items.flat().find((item) => item.label === label)!.onSelect!(new Event('select'))
   await nextTick()
 }
 
@@ -27,12 +27,9 @@ describe('<CurlytailStudio>', () => {
     wrapper.unmount()
   })
 
-  it('docks its panels at the side, each under a head naming it, the issues counted in theirs', async () => {
+  it('docks its panels at the side, each under a head naming it', () => {
     const wrapper = mountStudio()
-    expect(wrapper.findAll('[data-dock-side="end"] .dock-group-title').map((title) => title.text())).toEqual(['Props', 'Issues', 'JSON'])
-    expect(wrapper.find('.issues-count').exists()).toBe(false)
-    await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
-    expect(wrapper.get('.issues-count').text()).toBe('1')
+    expect(wrapper.findAll('[data-dock-side="end"] .dock-group-title').map((title) => title.text())).toEqual(['Props', 'JSON'])
     wrapper.unmount()
   })
 
@@ -86,21 +83,45 @@ describe('<CurlytailStudio>', () => {
     const wrapper = mountStudio()
     const json = await jsonOf(wrapper)
     expect(JSON.parse((json.props() as { modelValue: string }).modelValue)).toEqual(card)
-    await json.setValue('{ "id": "card"')
-    expect(wrapper.get('.json-panel-error').text()).toContain('Not JSON yet')
+    await json.setValue(JSON.stringify({ id: 'card' }))
+    expect(wrapper.get('.json-panel-error').text()).toBe('A widget needs a root')
+    expect(wrapper.get('.json-panel-state').text()).toBe('Not applied')
     await json.setValue(JSON.stringify({ ...card, root: { id: 'card', type: 'Text', props: { text: 'Typed' } } }))
     expect(wrapper.get('.studio-canvas').text()).toBe('Typed')
     expect(wrapper.find('.json-panel-error').exists()).toBe(false)
+    expect(wrapper.get('.json-panel-state').text()).toBe('Applies as you type')
     wrapper.unmount()
   })
 
-  it('lists the issues, and picks the node one is at', async () => {
+  it('lists the issues under the JSON, and picks the node one is at', async () => {
     const wrapper = mountStudio()
-    expect(wrapper.get('.issues-list').text()).toContain('None')
+    expect(wrapper.get('.json-panel-issues').text()).toContain('None')
     await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram' } }))
-    expect(wrapper.get('.issue-row').text()).toContain('Unknown block "Hologram"')
-    await wrapper.get('.issue-row-node').trigger('click')
+    const issue = wrapper.get('.json-panel-issues .issue-list-item')
+    expect(issue.text()).toBe('#odd Unknown block "Hologram"')
+    await issue.trigger('click')
     expect(wrapper.get('.props-panel-title').text()).toBe('Hologram · odd')
+    wrapper.unmount()
+  })
+
+  it('counts the issues in the toolbar, errors and warnings apart', async () => {
+    const wrapper = mountStudio()
+    expect(wrapper.get('.issues-button').attributes('aria-label')).toBe('No issues')
+    await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram', props: { colour: 'red' } } }))
+    expect(wrapper.get('.issues-button').attributes('aria-label')).toBe('1 error, 0 warnings')
+    expect(wrapper.get('.issues-button').text()).toBe('1')
+    wrapper.unmount()
+  })
+
+  it('deletes the open widget from its menu, opening its neighbour, and can put it back', async () => {
+    const wrapper = mountStudio()
+    await openWidget(wrapper, 'Delete')
+    expect(lastWidgets(wrapper).map((widget) => widget.id)).toEqual(['quote'])
+    expect(wrapper.get('.studio-canvas').text()).toBe('Quoted')
+    useToaster().toasts.value.at(-1)!.actions![0]!.onClick!(new MouseEvent('click'))
+    await nextTick()
+    expect(lastWidgets(wrapper).map((widget) => widget.id)).toEqual(['card', 'quote'])
+    expect(wrapper.get('.studio-canvas [data-node-id="title"]').text()).toBe('Rail strike called off')
     wrapper.unmount()
   })
 

@@ -1,11 +1,12 @@
 # editor/src/json
 
 `JsonPanel.vue` shows the open widget as JSON in jsonpad's `JsonEditor` (`@munsonlabs/jsonpad`, CodeMirror, loaded with
-the first JSON shown), its issues underlined at their nodes, filling its panel, in a pegboard `BaseFormField` that says
-why what's typed isn't a widget: each edit that's a widget is applied, one that isn't says why and the last good widget
-stays drawn. jsonpad reads Nuxt UI's colour variables, which the panel sets to pegboard's. When the widget changes from
-elsewhere (a prop, undo, another widget), the text follows, unless it already says the same widget. `jsonText.ts`:
-`jsonOf`, a widget as the panel shows it, and `definitionFrom`, text as a widget or why it isn't one.
-`IssuesList.vue` lists the open widget's issues, which `IssuesCount.vue` counts in its panel's head, each an
-`IssueRow.vue`: a `BaseBadge` saying error or warning, the message, and its node, when it has one, as a link-like
-`BaseButton` that picks it.
+the first JSON shown), its issues underlined at their nodes, filling its panel. What's typed is the studio's `edit`:
+applied whenever it's a widget, and otherwise said in a pegboard `BaseFormField`'s error, the last good widget staying
+drawn; the Issues under it (an `EditorSection`) say which, Applies as you type or Not applied, over pegboard's
+`IssueList`, where picking one picks its node and selects its id in the JSON. jsonpad reads Nuxt UI's colour
+variables, which the panel sets to pegboard's. The editor's handle (`reveal`) is the studio's `jsonBox`.
+`IssuesButton.vue` is the toolbar's count of them, coloured by the worst, saying how many errors and how many warnings
+in its tooltip and name, and opening the same list in a popover, where picking one shows it in the JSON panel
+(`showInJson`). `listedIssues.ts`: issues as `IssueList` lists them, each at `#nodeId`, and the node one picked is at.
+`widgetProblem.ts`: why JSON typed isn't a widget, or takes another widget's id.
