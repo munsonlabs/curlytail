@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
-import { useTimeoutFn } from '@vueuse/core'
 import {
   ComboboxAnchor,
   ComboboxContent,
@@ -21,7 +20,6 @@ import BaseInput from '../BaseInput/BaseInput.vue'
 import { useFieldSize, useFormField } from '../../../composables/useFormField'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
 import { usePortalTarget } from '../../../composables/usePortalTarget'
-import { DURATION_FAST } from '../../../utils/durations'
 import { filterGroups, labelFor, optionsIn, selectGroups } from '../../../utils/selectItems'
 import type { BaseSelectValue } from '../../../types/base'
 import type { BaseComboboxProps } from './scripts/BaseCombobox.types'
@@ -79,9 +77,11 @@ const searchPlaceholder = computed(() => (typeof props.searchInput === 'object' 
 const createLabel = computed(() => fillLabel(labels.value.comboboxCreate, { term: searchTerm.value }))
 const content = computed(() => ({ side: 'bottom' as const, sideOffset: 8, collisionPadding: 8, ...props.content }))
 
-// What's typed is emptied once the list has closed, so it doesn't change as it goes.
-const emptying = useTimeoutFn(() => (searchTerm.value = ''), DURATION_FAST, { immediate: false })
-watch(open, (isOpen) => (isOpen ? emptying.stop() : emptying.start()))
+// What's typed is emptied once the list has gone, its closing played out, so it doesn't change as it goes; a list
+// opened again as it closes stays, and keeps it.
+function emptyOnceGone() {
+  if (!open.value) searchTerm.value = ''
+}
 
 const root = ref<{ highlightFirstItem?: () => void }>()
 // Its items change as what's typed is added to them: the first is the one Enter picks.
@@ -189,6 +189,7 @@ function leaveFocus(event: Event) {
           data-slot="focusScope"
           :class="['base-combobox-focus-scope', ui?.focusScope]"
           @unmount-auto-focus="leaveFocus"
+          @vue:unmounted="emptyOnceGone"
         >
           <ComboboxInput v-if="searchInput" v-model="searchTerm" :display-value="() => searchTerm" :aria-controls="listboxId" as-child>
             <BaseInput
