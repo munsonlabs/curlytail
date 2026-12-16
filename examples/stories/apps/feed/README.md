@@ -12,7 +12,7 @@ A news feed that draws its stories with a published Curlytail library, loading a
 ## Running it
 
 ```bash
-npm run dev               # publishes, then serves the feed on 5320
+npm run dev               # publishes, then serves the feed on 5320, its kit installed at /curlytail/ and rebuilt as you save
 npm run build             # the feed in dist/, the kit installed in dist/curlytail/
 npm run preview           # serves dist/ on 5321: a studio loads http://localhost:5321/curlytail
 npm run publish-library   # publishes again: reload, and a widget whose JSON changed draws as it is now
@@ -23,13 +23,22 @@ Open the network tab and reload: `index.json`, then one file for each kind of st
 video, which no widget matches. Edit a widget's JSON in `stories-kit`, publish again, and only that widget's file has a
 new name.
 
+## With the studio
+
+`npm run dev` installs the kit at `/curlytail/` too, rebuilt with each save to the kit, `app.json`'s version changing
+with it. The studio's own `npm run dev` opens it there, so from the repo's root this is the whole loop:
+
+```bash
+vp run --filter studio-app --filter stories-feed --parallel --log labeled dev
+```
+
 ## Deployed, with its kit installed beside it
 
 It's the `app` site in `buildtools/deploy/sites.ts`, at `curlytail-app.pages.dev`. Its build is given `VITE_PUBLISHED`,
 the studio's `/published/stories/`, so the feed reads what the studio publishes rather than what `publish.ts` wrote;
 unset, as in `npm run dev`, it reads its own `/published/` (`src/publishedBase.ts`).
 
-`vp build` builds the feed, then installs the kit beside it, at `/curlytail/`, with `installApp` from `@curlytail/builds/vite`
+`vp build` builds the feed, then installs the kit beside it, at `/curlytail/`, with `curlytail()` from `@curlytail/builds/vite`
 (`vite.config.ts`):
 
 | File                         | What it is                                                                                                                                    |

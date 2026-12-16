@@ -1,2 +1,2 @@
-export { installApp } from './installApp'
-export type { InstallOptions } from './installApp'
+export { curlytail } from './curlytail'
+export type { CurlytailOptions } from '../types/index'
