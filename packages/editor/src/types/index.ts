@@ -80,6 +80,8 @@ export interface Studio {
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   changed: string[]
+  compact: number
+  bottomCompact: number
   readonly text: string
   readonly parseError: string
   readonly canUndo: boolean

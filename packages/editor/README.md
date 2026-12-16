@@ -21,11 +21,20 @@ its node (and, under the JSON, showing it there). The widget's menu opens anothe
 tried, or deletes it (undone from the toast that says so).
 
 Its parts are drawn with [`@curlytail/pegboard`](../pegboard), on its tokens, light and dark: the app imports
-`@curlytail/pegboard/style.css` once and wraps the page in its `BaseApp`. Laid out as pegboard's editor recipe is: a
-floating `EditorPill` in the top corner, the canvas in a `StageFrame` whose tools pick its frames, width, scheme and
-zoom, each frame a `CanvasFrame` and a `SelectionFrame` round the picked block, and the panels in [`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side,
-filling its height, each under a head that drags it to the other side, among another's tabs or (Props) floating by the
-picked block, resized at their edges and remembered in the browser, and on a phone one at a time in a sheet.
+`@curlytail/pegboard/style.css` once and wraps the page in its `BaseApp`. Laid out as pegboard's editor recipe is: the
+canvas fills the studio, each frame a `CanvasFrame` and a `SelectionFrame` round the picked block, with floating
+`EditorPill`s round it: the widget top left, its width and light or dark in the middle, undo, the issues, the page's
+theme and ⋯ top right, and along the bottom Select or Try, the actions, the frames, the sample, who's reading, a button
+a panel and the zoom. The bars fold a step at a time as the window narrows (`compact`, `bottomCompact`; `src/shell/`
+says what each step folds), never onto a second row. The panels are in
+[`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side, each under a head that drags it to
+the other side, among another's tabs or (Props) floating by the picked block, resized at their inner edge, opened from
+their button or key (`P`, `J`) and remembered in the browser; a side grows out of the button of the panel opened on it, and shrinks back into it
+(pegboard's `spawnFrom` and `returnTo`, a fade for a reader who'd rather less motion), and a panel dragged is its icon
+and label. The canvas is always the whole window under them, its dots the only ones and the
+whole of it panning; the frames are centred, fitted and wrapped in what the docked panels leave, and the bottom bar is
+centred on the window. With under 520px left beside them, the panels are over the canvas and leave it all; on a phone
+they come up one at a time in a sheet.
 
 ## What plugins rely on
 
@@ -41,6 +50,6 @@ change.
 | `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                  |
 | `changed` (ids marked in the widget menu)                                              | `changed`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
-Names shared between packages: the panel ids `props` and `json`; `data-node-id`, the node of the widget being edited,
+Names shared between packages: the panel ids `props` and `json`; `data-panel-button`, each panel's button; `data-node-id`, the node of the widget being edited,
 which the canvas picks by; `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each
 draws.

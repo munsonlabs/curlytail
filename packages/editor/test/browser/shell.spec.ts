@@ -1,0 +1,124 @@
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { page, userEvent } from 'vite-plus/test/browser'
+import { card, kit, quote, samples } from '../fixtures'
+import { mountStudio } from './mountStudio'
+
+const topBars = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-top-bar]')]
+    .map((bar) => bar.getBoundingClientRect())
+    .toSorted((one, other) => one.left - other.left)
+const span = (rect: DOMRect) => `${rect.left.toFixed(2)}–${rect.right.toFixed(2)} at ${rect.top.toFixed(2)}`
+// Why the top's bars aren't side by side, their tops level to the pixel (a browser may place them a fraction apart) and
+// all within the top's room, with where each is, so a failure says; '' when they are.
+const offRow = () => {
+  const bars = topBars()
+  const room = document.querySelector('.studio-top')!.getBoundingClientRect()
+  const problems = [
+    ...(bars.length < 2 ? ['fewer than two bars'] : []),
+    ...bars.flatMap((bar, at) => (at > 0 && bar.left < bars[at - 1]!.right ? [`bar ${at} overlaps the one before`] : [])),
+    ...bars.flatMap((bar, at) => (Math.abs(bar.top - bars[0]!.top) >= 1 ? [`bar ${at} is on another row`] : [])),
+    ...bars.flatMap((bar, at) => (bar.left < room.left - 0.5 || bar.right > room.right + 0.5 ? [`bar ${at} is outside the top`] : [])),
+  ]
+  if (!problems.length) return ''
+  return `${problems.join(', ')}; bars ${bars.map(span).join(', ')}; the top ${span(room)}`
+}
+const jsonButton = () => document.querySelector<HTMLElement>('[data-panel-button="json"]')
+
+afterEach(() => page.viewport(1280, 800))
+
+describe('the shell, in a browser', () => {
+  it('folds its bars a step at a time as the window narrows, never onto a second row', async () => {
+    await page.viewport(1280, 800)
+    mountStudio({ kit, widgets: [card, quote], samples })
+    await expect.element(page.getByRole('button', { name: 'Light or dark: Dark' })).toBeVisible()
+    await expect.poll(offRow).toBe('')
+    const named = (start: string) => document.querySelectorAll(`[data-top-bar] [aria-label^="${start}"]`).length
+    for (const width of [900, 700, 560, 460, 390, 360, 320]) {
+      await page.viewport(width, 800)
+      // The studio folds again a frame after the window narrows, which a loaded runner can hold off for seconds.
+      await expect.poll(offRow, { message: `at ${width}px`, timeout: 15_000 }).toBe('')
+      // The three width buttons and the three for light or dark are a menu or two by then, or in ⋯.
+      if (width > 460) continue
+      expect(named('Width')).toBeLessThanOrEqual(1)
+      expect(named('Light or dark:')).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('opens and closes a panel from its button and its key', async () => {
+    mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    await userEvent.keyboard('j')
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    jsonButton()!.click()
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('draws the canvas over the whole window, its dots the only ones, the frames centred clear of a docked panel', async () => {
+    await page.viewport(1280, 800)
+    const { screen } = mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    const dotted = () =>
+      [...screen.container.querySelectorAll<HTMLElement>('*')].filter((element) =>
+        getComputedStyle(element).backgroundImage.includes('radial-gradient'),
+      )
+    expect(dotted().map((element) => element.className)).toEqual([expect.stringContaining('studio-canvas')])
+    const canvas = screen.container.querySelector<HTMLElement>('.studio-canvas')!.getBoundingClientRect()
+    expect([canvas.left, canvas.top, canvas.width, canvas.height]).toEqual([0, 0, 1280, 800])
+    const json = document.querySelector('[data-dock-side="end"]')!.getBoundingClientRect()
+    const centreOf = () => {
+      const frame = document.querySelector('[data-frame-focused]')!.getBoundingClientRect()
+      return frame.left + frame.width / 2
+    }
+    await expect.poll(() => Math.abs(centreOf() - json.left / 2)).toBeLessThan(24)
+    const bar = document.querySelector('[data-bottom-bar]')!.getBoundingClientRect()
+    expect(Math.abs(bar.left + bar.width / 2 - 640)).toBeLessThan(2)
+  })
+
+  it('floats its panels over the canvas when they’d leave it less than 520px, the frames centred on the window', async () => {
+    await page.viewport(820, 800)
+    mountStudio({ kit, widgets: [card], samples })
+    const frame = () => document.querySelector('[data-frame-focused]')!.getBoundingClientRect()
+    await expect.poll(() => Math.abs(frame().left + frame().width / 2 - 410)).toBeLessThan(24)
+  })
+
+  it('on a phone, brings up one panel at a time in a sheet, and keeps the layout for a wider screen', async () => {
+    await page.viewport(390, 800)
+    mountStudio({ kit, widgets: [card], samples })
+    expect(document.querySelector('[data-dock-side]')).toBeNull()
+    jsonButton()!.click()
+    await expect.element(page.getByRole('textbox', { name: 'The widget as JSON' })).toBeVisible()
+    await page.viewport(1280, 800)
+    await expect.poll(() => document.querySelectorAll('[data-dock-side="end"] .dock-group-title').length).toBe(2)
+  })
+
+  it('remembers where its panels are, and which are open, in this browser', async () => {
+    const first = mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    jsonButton()!.click()
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    await first.screen.unmount()
+    mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('centres one frame that fits both ways in what the panels leave, with nothing to scroll, and scrolls to every edge of one zoomed past it', async () => {
+    await page.viewport(1280, 800)
+    const { screen } = mountStudio({ kit, widgets: [card], samples })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    const canvas = screen.container.querySelector<HTMLElement>('.studio-canvas')!
+    const frame = () => document.querySelector('[data-frame-focused]')!.getBoundingClientRect()
+    const json = document.querySelector('[data-dock-side="end"]')!.getBoundingClientRect()
+    await expect.poll(() => Math.abs(frame().left + frame().width / 2 - json.left / 2)).toBeLessThan(24)
+    const middle = (80 + 800 - 112) / 2
+    expect(Math.abs(frame().top + frame().height / 2 - middle)).toBeLessThan(24)
+    expect(canvas.scrollHeight).toBeLessThanOrEqual(canvas.clientHeight)
+    expect(canvas.scrollWidth).toBeLessThanOrEqual(canvas.clientWidth)
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -300, ctrlKey: true, cancelable: true, bubbles: true, clientX: 300, clientY: 300 }))
+    await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('300%')
+    await expect.poll(() => canvas.scrollWidth > canvas.clientWidth).toBe(true)
+    canvas.scrollTo({ left: 0, top: 0 })
+    await expect.poll(() => frame().left >= 0 && frame().top >= 0).toBe(true)
+    canvas.scrollTo({ left: canvas.scrollWidth, top: canvas.scrollHeight })
+    await expect.poll(() => frame().right <= 1280 && frame().bottom <= 800).toBe(true)
+  })
+})

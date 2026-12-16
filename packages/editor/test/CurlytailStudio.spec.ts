@@ -3,8 +3,8 @@ import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
-import { BaseDropdownMenu, BaseSelect, useToaster } from '@curlytail/pegboard'
-import type { BaseMenuItem } from '@curlytail/pegboard'
+import { BaseCommandPalette, BaseDropdownMenu, BaseSelect, useToaster } from '@curlytail/pegboard'
+import type { BaseMenuItem, BasePaletteGroup } from '@curlytail/pegboard'
 import { JsonEditor } from '@munsonlabs/jsonpad'
 import { card, kit, opened, quote, samples } from './fixtures'
 
@@ -16,8 +16,11 @@ const choose = (wrapper: ReturnType<typeof mountStudio>, holder: string, value: 
 const jsonOf = (wrapper: ReturnType<typeof mountStudio>) => vi.waitFor(() => wrapper.getComponent(JsonEditor))
 const focusedFrame = (wrapper: ReturnType<typeof mountStudio>) => wrapper.get('[data-frame-focused] .canvas-frame-paper')
 const openWidget = async (wrapper: ReturnType<typeof mountStudio>, label: string) => {
-  const { items } = wrapper.getComponent(BaseDropdownMenu).props() as { items: BaseMenuItem[][] }
-  items.flat().find((item) => item.label === label)!.onSelect!(new Event('select'))
+  await wrapper.get('.identity-bar-name').trigger('click')
+  await nextTick()
+  const menus = wrapper.findAllComponents(BaseDropdownMenu).flatMap((menu) => (menu.props() as { items: BaseMenuItem[][] }).items.flat())
+  const palette = (wrapper.getComponent(BaseCommandPalette).props() as { groups: BasePaletteGroup[] }).groups.flatMap((group) => group.items ?? [])
+  ;[...menus, ...palette].find((item) => item.label === label)!.onSelect!(new Event('select'))
   await nextTick()
 }
 
@@ -150,7 +153,7 @@ describe('<CurlytailStudio>', () => {
 
   it('deletes the open widget from its menu, opening its neighbour, and can put it back', async () => {
     const wrapper = mountStudio()
-    await openWidget(wrapper, 'Delete')
+    await openWidget(wrapper, 'Delete this widget')
     expect(lastWidgets(wrapper).map((widget) => widget.id)).toEqual(['quote'])
     expect(focusedFrame(wrapper).text()).toBe('Quoted')
     useToaster().toasts.value.at(-1)!.actions![0]!.onClick!(new MouseEvent('click'))

@@ -1,13 +1,15 @@
 # editor/src/canvas
 
-`StudioCanvas.vue` is the studio's `canvas`: the open widget drawn with `<Widget>` as an app does, in a frame for each
+`StudioCanvas.vue` is the studio's `canvas`, the whole window under the panels and bars, the one dotted stage and the
+one that scrolls: the open widget drawn with `<Widget>` as an app does, in a frame for each
 of `studio.frames` (one, on the sample picked, until the Frames popover draws several), side by side, wrapping into centred rows as wide as the canvas shows at its zoom (at 100% while it fits, so fitting and the rows never chase each other; never narrower than the widest frame), each pegboard's `CanvasFrame` (its tag naming it, a Widths frame “Narrow · 280px”, then only what isn't as picked: a width other than the one chosen, the variant it draws in the warning colour, and its scheme,
 the focused one drawn out, a quieter one's label focusing it), marked `data-frame-focused` and `data-frame-variant`
 (the variant pinned, else the one its rules drew, which the widget says); or what its slot draws instead. No widget (“Start one from the widget menu, top left.”), or
 no sample its match takes, is said in a `BaseEmpty`, the second with a button adding a sample it takes
 (`sampleFromMatch.ts`, made from its tests). Zoomed by pegboard's `useCanvasView` (the zoom given the frames as `--canvas-scale`, so each frame's tag stays the same size on screen) (⌘ and the wheel, or a pinch, about
 the point under the pointer once they're bigger than the canvas; Space and drag to pan). What fits what the docks leave is centred both ways and doesn't scroll; what doesn't scrolls just far enough to reach each edge, with room under the top bars, over the bottom one and at the sides, its dots following the zoom;
-any other change of widget, frames or zoom brings the frames back to the middle. On a phone it opens zoomed out, one
+any other change of widget, frames, zoom or docked panels brings the frames back to the middle of what the docked panels
+leave (the room they take left out of the fit, too). On a phone it opens zoomed out, one
 frame across the screen. While the studio's `pointer` is `try`, a click is a reader's tap: the kit's guard asks first, as in an app, and what the widget asks of the app is
 logged (`useReader.ts`). While it's `select`, a click on the canvas round the frames (not a control there, nor a pan) picks nothing again, and it hears a click in the capture phase, before any block: `pickedNode.ts` finds the nearest element with a
 `data-node-id` (and the `data-widget` it's in), the click is stopped there so no action runs, and that node is picked,

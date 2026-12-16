@@ -43,6 +43,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     () => props.context,
   )
   const changed = ref<string[]>([])
+  const compact = ref(0)
+  const bottomCompact = ref(0)
   const jsonBox = shallowRef<JsonEditorExposed>()
 
   function setWidgets(list: readonly Definition[]) {
@@ -134,6 +136,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     issues,
     shadowed,
     changed,
+    compact,
+    bottomCompact,
     text: editable.text,
     parseError: editable.parseError,
     canUndo: editable.history.canUndo,

@@ -12,14 +12,13 @@ const studio = useStudio()
 const canvas = useTemplateRef<HTMLElement>('canvas')
 const frames = useTemplateRef<HTMLElement>('frames')
 
-let pinched = false
-const { grid, space, panning } = useCanvasView(canvas, frames, {
-  scale: () => studio.scale,
-  zoom: (value) => {
-    pinched = true
-    studio.zoom = value
-  },
-  fit: (value) => (studio.fitScale = value),
+// The canvas is the whole window, under the docked panels: what they cover is left out of where the frames are
+// centred, fitted and wrapped.
+const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+const reserved = computed(() => {
+  const { start, end } = studio.docks.inset.value
+  const px = (taken: string) => (parseFloat(taken) ? (parseFloat(taken) + 0.75) * remPx() : 0)
+  return { start: px(start), end: px(end) }
 })
 
 // Room round the frames, on screen whatever the zoom: under the top bars, over the bottom one, and clear of the docks.
@@ -31,9 +30,20 @@ const contentStyle = computed(() => {
     '--canvas-scale': studio.scale,
     paddingTop: onScreen(ROOM.top),
     paddingBottom: onScreen(ROOM.bottom),
-    paddingInlineStart: onScreen(ROOM.side),
-    paddingInlineEnd: onScreen(ROOM.side),
+    paddingInlineStart: onScreen(ROOM.side + reserved.value.start),
+    paddingInlineEnd: onScreen(ROOM.side + reserved.value.end),
   }
+})
+
+let pinched = false
+const { grid, space, panning } = useCanvasView(canvas, frames, {
+  padding: () => ({ x: 160 + reserved.value.start + reserved.value.end, y: 200 }),
+  scale: () => studio.scale,
+  zoom: (value) => {
+    pinched = true
+    studio.zoom = value
+  },
+  fit: (value) => (studio.fitScale = value),
 })
 
 const MARGIN = 32
@@ -42,18 +52,24 @@ async function centre() {
   const view = canvas.value
   const drawn = frames.value?.getBoundingClientRect()
   if (!view || !drawn) return
-  const box = view.getBoundingClientRect()
+  const whole = view.getBoundingClientRect()
+  const box = {
+    left: whole.left + reserved.value.start,
+    width: whole.width - reserved.value.start - reserved.value.end,
+    top: whole.top,
+    height: whole.height,
+  }
   const left = drawn.width + MARGIN * 2 > box.width ? drawn.left - box.left - MARGIN : drawn.left + drawn.width / 2 - (box.left + box.width / 2)
   view.scrollBy({ left, top: drawn.top - box.top - Math.min(box.height / 6, MARGIN * 3) })
 }
-watch([() => studio.selectedId, () => studio.frameMode, () => studio.scale], () => {
+watch([() => studio.selectedId, () => studio.frameMode, () => studio.scale, reserved], () => {
   if (!pinched) void centre()
   pinched = false
 })
 // A phone's screen is narrower than a frame and its paper: it opens zoomed out, one frame across it.
 const PHONE = 768
 function fitAcross(view: HTMLElement) {
-  const across = (view.clientWidth - MARGIN * 2) / (studio.width + MARGIN)
+  const across = (view.clientWidth - reserved.value.start - reserved.value.end - MARGIN * 2) / (studio.width + MARGIN)
   if (view.clientWidth < PHONE && across < 1) studio.zoom = Math.max(0.25, Math.floor(across * 20) / 20)
 }
 onMounted(() => {
@@ -84,6 +100,7 @@ const hover = (event: MouseEvent) => (studio.hovered = pickedNode(event.target)?
 // the rows, and the rows what fits, round and round. A row is never narrower than the widest frame and its padding.
 const rows = computed(() => ({
   '--studio-canvas-row-scale': studio.zoom === 'fit' ? 1 : studio.scale,
+  '--studio-canvas-reserved': `${reserved.value.start + reserved.value.end}px`,
   '--studio-canvas-widest': `${Math.max(0, ...studio.frames.map((frame) => frame.width)) + 32}px`,
 }))
 
@@ -225,6 +242,6 @@ const pickedLabel = computed(() =>
   align-items: flex-start;
   justify-content: center;
   /* Less the room fitting leaves round what it fits (pegboard's fitScale), so a fit keeps every row whole. */
-  max-width: max(calc((100cqw - 160px) / var(--studio-canvas-row-scale)), var(--studio-canvas-widest));
+  max-width: max(calc((100cqw - 160px - var(--studio-canvas-reserved)) / var(--studio-canvas-row-scale)), var(--studio-canvas-widest));
 }
 </style>

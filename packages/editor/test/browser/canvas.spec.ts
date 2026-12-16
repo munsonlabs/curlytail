@@ -19,9 +19,19 @@ describe('the canvas, in a browser', () => {
     mountStudio({ kit, widgets: [quote, card], samples })
     await expect.poll(() => frames().map(label)).toEqual(['Sample 1'])
     await page.getByRole('button', { name: 'Sample', exact: true }).click()
+    await expect.element(page.getByText('Draw it with')).toBeVisible()
+    expect(document.querySelector('.sample-popover')?.textContent).not.toContain('Which widget draws each')
     await page.getByRole('button', { name: 'Rail strike called off' }).click()
     await expect.poll(() => frames().map(label)).toEqual(['Rail strike called off'])
+    await expect.element(page.getByRole('button', { name: 'Rail strike called off' })).toHaveAttribute('aria-pressed', 'true')
     expect(frames()[0]!.dataset.frameFocused).toBe('true')
+  })
+
+  it('offers in the Sample popover only the samples the widget takes', async () => {
+    mountStudio({ kit, widgets: [card, quote], samples })
+    await page.getByRole('button', { name: 'Sample', exact: true }).click()
+    await expect.element(page.getByText('Draw it with')).toBeVisible()
+    expect([...document.querySelectorAll('.sample-popover button')].map((button) => button.textContent?.trim())).toEqual(['Rail strike called off'])
   })
 
   it('draws the widget on every sample it takes as Samples, each at the width picked, and one again as One', async () => {
