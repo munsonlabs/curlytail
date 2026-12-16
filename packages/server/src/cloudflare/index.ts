@@ -1,3 +1,4 @@
+import { locked } from '../answers'
 import { createHandler } from '../handler'
 import type { Auth, Settings } from '../types/index'
 import { cloudflareAccess } from './access'
@@ -22,6 +23,8 @@ export function cloudflarePages({
   bucket = 'LIBRARIES',
 }: { auth?: Auth; bucket?: string } = {}) {
   const handle = createHandler({ auth })
+  // _routes.json sends only the server's paths here; should it send more, the page is as locked as the API.
+  const lockedPage = (env: Settings, next: () => Promise<Response>) => async (request: Request) => ((await auth(request, env)) ? next() : locked())
   return ({ request, env, next }: PagesContext) =>
-    handle(request, { storage: r2Storage(env[bucket], previewFolder(request, env)), env, page: () => next() })
+    handle(request, { storage: r2Storage(env[bucket], previewFolder(request, env)), env, page: lockedPage(env, next) })
 }
