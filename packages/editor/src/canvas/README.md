@@ -8,8 +8,7 @@ the focused one drawn out, a quieter one's label focusing it), marked `data-fram
 no sample its match takes, is said in a `BaseEmpty`, the second with a button adding a sample it takes
 (`sampleFromMatch.ts`, made from its tests). Zoomed by pegboard's `useCanvasView` (the zoom given the frames as `--canvas-scale`, so each frame's tag stays the same size on screen) (⌘ and the wheel, or a pinch, about
 the point under the pointer once they're bigger than the canvas; Space and drag to pan). What fits what the docks leave is centred both ways and doesn't scroll; what doesn't scrolls just far enough to reach each edge, with room under the top bars, over the bottom one and at the sides, its dots following the zoom;
-any other change of widget, frames, zoom or docked panels brings the frames back to the middle of what the docked panels
-leave (the room they take left out of the fit, too). On a phone it opens zoomed out, one
+any other change of widget, frames, zoom or docked panels brings the frames back to the middle of what the docked panels leave, and a card floating beside what's picked when none is docked at the end (the room they take left out of the fit, too). On a phone it opens zoomed out, one
 frame across the screen. While the studio's `pointer` is `try`, a click is a reader's tap: the kit's guard asks first, as in an app, and what the widget asks of the app is
 logged (`useReader.ts`). While it's `select`, a click on the canvas round the frames (not a control there, nor a pan) picks nothing again, and it hears a click in the capture phase, before any block: `pickedNode.ts` finds the nearest element with a
 `data-node-id` (and the `data-widget` it's in), the click is stopped there so no action runs, and that node is picked,

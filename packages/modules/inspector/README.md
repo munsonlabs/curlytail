@@ -1,7 +1,7 @@
 # @curlytail/inspector
 
 Visual editing for Curlytail widgets, as a plugin for `<CurlytailStudio>`: the widget as data, edited by pure,
-variant-aware functions, its layers, and every block to add.
+variant-aware functions, its layers, every block to add, and the Design panel for what's selected.
 
 ## Entries
 
@@ -27,6 +27,12 @@ What it adds:
   Each is bound as it's added to the data in scope that fits it (a Text the headline). Anything dragged lands by one
   rule, `itemPosition`, and drops by one, `dropItem`, on the list and the canvas alike; both scroll as a drag nears
   their edge.
+
+- **Design**, a tab of the right panel (`D`), floating by what's selected and opened as an element is, in the place of
+  the studio's Props, under one head of its own: its block and id (the kit's description its tooltip), + to add inside or after it, ⋯ to ask the AI, duplicate, wrap, move, select its container,
+  copy it as JSON, show it in the JSON, delete or (in a pinned variant) hide it, or open Theme or the JSON, the path to it from the root (pegboard's `SelectionPath`, a crumb picked to
+  select it), and its sections: Content (each prop fixed or bound to the data in scope), Layout, Action (one of the
+  kit's actions in scope, and what it passes) and Show when. With nothing selected, the widget's settings (its `state`).
 
 Every edit is given a definition and returns a new one, never changing what it was given: a part hands it to the
 studio's `apply`, and undo follows. One that can't be made returns the definition it was given, the same object.

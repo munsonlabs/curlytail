@@ -1,4 +1,5 @@
 import { h } from 'vue'
+import { expect } from 'vite-plus/test'
 import { render } from 'vitest-browser-vue'
 import { createKit, defineBlock } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
@@ -10,7 +11,11 @@ const Plain = { render: () => h('div', { class: 'advert' }, 'Advert') }
 
 export const kit = createKit({
   sources: [
-    { id: 'story', fields: { headline: { type: 'string' } }, setup: ({ data }) => ({ headline: (data.value as { headline: string }).headline }) },
+    {
+      id: 'story',
+      fields: { headline: { type: 'string' }, open: { type: 'action' } },
+      setup: ({ data }) => ({ headline: (data.value as { headline: string }).headline, open: () => {} }),
+    },
   ],
   blocks: [
     defineBlock({
@@ -55,6 +60,8 @@ export async function mountInspector(widgets: Definition[] = [story()]) {
         }),
       ),
   })
+  // The panels are loaded as they're drawn, the first time more slowly.
+  await expect.poll(() => document.querySelector('[data-tree-id]'), { timeout: 20_000 }).toBeTruthy()
   return mounted
 }
 

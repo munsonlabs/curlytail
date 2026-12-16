@@ -139,4 +139,17 @@ describe('the shell, in a browser', () => {
     canvas.scrollTo({ left: canvas.scrollWidth, top: canvas.scrollHeight })
     await expect.poll(() => frame().right <= 1280 && frame().bottom <= 800).toBe(true)
   })
+
+  it('moves the frames clear of a card floating beside what’s picked, with no panel docked at the end', async () => {
+    await page.viewport(1280, 800)
+    await mountEditor({ kit, widgets: [card], samples })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    jsonButton()!.click()
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    document.querySelector<HTMLElement>('[data-frame-focused] [data-node-id="summary"]')!.click()
+    const floating = () => document.querySelector('[data-dock-floating="props"]')?.getBoundingClientRect()
+    await expect.poll(() => floating()?.width).toBeGreaterThan(0)
+    const paper = () => document.querySelector('[data-frame-focused] .canvas-frame-paper')!.getBoundingClientRect()
+    await expect.poll(() => paper().right <= floating()!.left).toBe(true)
+  })
 })

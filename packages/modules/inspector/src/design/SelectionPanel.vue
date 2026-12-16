@@ -1,0 +1,136 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { findNode, pathTo } from '@curlytail/core/editing'
+import { BaseButton, BaseDropdownMenu, BaseIcon, BaseTooltip } from '@curlytail/pegboard'
+import { SelectionPath } from '@curlytail/pegboard/tree'
+import type { TreeId } from '@curlytail/pegboard/tree'
+import { iconFor, labelFor } from '../model/blocks'
+import { useSelectedNode } from '../editing/useSelectedNode'
+import DesignHead from './DesignHead.vue'
+import NodeSections from './NodeSections.vue'
+
+const NOTHING_FITS = 'Nothing more fits here: this part of its container is full, or takes nothing else'
+
+const { studio, kit, node, spec, hidden, toggleHidden, addItems, canAdd, moreItems } = useSelectedNode()
+
+const path = computed(() =>
+  studio.selected && studio.node
+    ? pathTo(studio.selected.root, studio.node).map((id) => {
+        const type = findNode(studio.selected!.root, id)!.type
+        return { id, label: labelFor(type, kit.value), icon: iconFor(type, kit.value) }
+      })
+    : [],
+)
+// Why what's selected isn't on the canvas, when it isn't: hidden in the pinned variant, itself or inside what's hidden,
+// or not drawn for this data.
+type Offscreen = { kind: 'hidden'; id: string; self: boolean } | { kind: 'data' }
+const offscreen = ref<Offscreen>()
+const drawn = (id: string) => studio.canvas?.querySelector(`[data-node-id="${CSS.escape(id)}"]`)
+watch(
+  () => [studio.node, studio.selected, studio.variant, studio.sample, studio.frameMode],
+  async () => {
+    await nextTick()
+    if (!studio.selected || !studio.node || drawn(studio.node)) return void (offscreen.value = undefined)
+    const hider = pathTo(studio.selected.root, studio.node).find((id) => hidden.value.has(id))
+    offscreen.value = hider ? { kind: 'hidden', id: hider, self: hider === studio.node } : { kind: 'data' }
+  },
+  { immediate: true, flush: 'post' },
+)
+
+const selected = computed({ get: () => studio.node, set: (id: TreeId | undefined) => studio.selectNode(id === undefined ? undefined : String(id)) })
+</script>
+
+<template>
+  <div v-if="node && studio.selected" class="selection-panel">
+    <DesignHead :icon="iconFor(node.type, kit)">
+      <BaseTooltip :text="spec?.description ?? `A ${node.type}${spec?.container ? ', which holds others' : ''}`">
+        <span class="selection-panel-type">{{ labelFor(node.type, kit) }}</span>
+      </BaseTooltip>
+      <code class="selection-panel-id">#{{ node.id }}</code>
+      <template #actions>
+        <BaseDropdownMenu v-if="!studio.pinned" :items="addItems" :content="{ align: 'end' }" :disabled="!canAdd">
+          <BaseTooltip :text="canAdd ? (spec?.container ? 'Add inside' : 'Add after') : NOTHING_FITS">
+            <BaseButton icon="i-lucide-plus" size="xs" color="neutral" variant="ghost" aria-label="Add" :disabled="!canAdd" />
+          </BaseTooltip>
+        </BaseDropdownMenu>
+        <BaseDropdownMenu :items="moreItems" :content="{ align: 'end' }">
+          <BaseTooltip text="Move, duplicate, delete">
+            <BaseButton icon="i-lucide-ellipsis" size="xs" color="neutral" variant="ghost" aria-label="Move, duplicate, delete" />
+          </BaseTooltip>
+        </BaseDropdownMenu>
+      </template>
+    </DesignHead>
+    <SelectionPath v-if="path.length > 1" v-model="selected" :path="path" class="selection-panel-path" />
+    <p v-if="studio.pinned" class="selection-panel-variant">Editing <strong>{{ studio.pinned }}</strong>: changes go to the variant.</p>
+    <div v-if="offscreen" class="selection-panel-offscreen">
+      <BaseIcon name="i-lucide-eye-off" class="selection-panel-offscreen-icon" />
+      <span v-if="offscreen.kind === 'hidden'" class="selection-panel-offscreen-text">
+        {{ offscreen.self ? 'Hidden' : `Inside #${offscreen.id}, which is hidden` }} in {{ studio.pinned }}.
+      </span>
+      <span v-else class="selection-panel-offscreen-text">Not shown for this data: its <em>Show when</em>, or an empty value, hides it.</span>
+      <BaseButton
+        v-if="offscreen.kind === 'hidden'"
+        label="Show"
+        size="xs"
+        color="warning"
+        variant="soft"
+        @click="toggleHidden((offscreen as { id: string }).id)"
+      />
+    </div>
+    <NodeSections :kit="kit" :definition="studio.selected" :node-id="node.id" :variant="studio.pinned" @change="studio.apply" />
+  </div>
+</template>
+
+<style scoped>
+.selection-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.selection-panel-type {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.selection-panel-id {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--editor-text-dimmed);
+  font-family: var(--editor-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selection-panel-variant,
+.selection-panel-offscreen {
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--editor-border);
+  background-color: color-mix(in oklab, var(--editor-warning) 10%, transparent);
+  color: var(--editor-warning);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.selection-panel-offscreen {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.selection-panel-offscreen-icon {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.selection-panel-offscreen-text {
+  flex: 1;
+}
+
+.selection-panel-path {
+  padding: 0 0.75rem 0.375rem;
+}
+</style>
