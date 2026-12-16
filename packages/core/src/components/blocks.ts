@@ -5,6 +5,7 @@ import { applyVariant, BASE_VARIANT } from '../definitions/variants'
 import { useRenderer } from '../render/renderer'
 import { useWidth } from '../render/useWidth'
 import WidgetNode from '../render/WidgetNode.vue'
+import { tokenVars } from '../theme/tokens'
 import type { Block, Definition, Kit } from '../types'
 import { injectComponent, provideComponent } from './context'
 import { blocksWithComponents, componentSpec, isComponent, MAX_COMPONENT_DEPTH, propSpecs, SLOT_SPEC, slotName } from './define'
@@ -27,7 +28,10 @@ function componentView(component: Definition): Component {
       const drawn = useComponentVariant(component, () => locals.value)
       return () => {
         if (!drawable) return null
-        const host = drawn.variants ? { ...attrs, 'data-component-variant': drawn.active.value } : attrs
+        const vars = tokenVars(drawn.definition.value.vars)
+        const look = Object.keys(vars).length ? { style: [vars, attrs.style] } : {}
+        const variant = drawn.variants ? { 'data-component-variant': drawn.active.value } : {}
+        const host = { ...attrs, ...look, ...variant }
         return h(WidgetNode, { ref: drawn.root, node: drawn.definition.value.root, locals: locals.value, host })
       }
     },

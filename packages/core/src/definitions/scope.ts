@@ -13,6 +13,9 @@ export const RESERVED_SOURCES: Readonly<Record<string, string>> = {
   fetch: 'is what a widget fetches',
 }
 
+// `state.toggle.open` flips `open`, so no state can be called it.
+export const STATE_TOGGLE = 'toggle'
+
 export const repeatPosition = (index: number, count: number): RepeatPosition => ({
   index,
   number: index + 1,

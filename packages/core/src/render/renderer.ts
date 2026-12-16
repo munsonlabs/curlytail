@@ -1,6 +1,7 @@
-import { effectScope, inject, provide } from 'vue'
+import { effectScope, inject, provide, reactive } from 'vue'
 import type { InjectionKey, Ref } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths'
+import { STATE_TOGGLE } from '../definitions/scope'
 import { sourcesIn } from '../kit/sources'
 import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, TreeNode } from '../types'
 import { fetchesIn } from './fetching'
@@ -28,6 +29,7 @@ export interface RendererOptions {
   context: () => unknown
   widget: () => string
   fetches: () => Definition['fetch']
+  state: () => Definition['state']
 }
 
 const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
@@ -36,7 +38,7 @@ const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
 export const NO_LOCALS: Locals = Object.freeze({})
 
 // Made in a component's setup, its scope is the component's, so it stops when the widget unmounts.
-export function createRenderer({ kit, data, index, context, widget, fetches }: RendererOptions): Renderer {
+export function createRenderer({ kit, data, index, context, widget, fetches, state }: RendererOptions): Renderer {
   const scope = effectScope()
   const source = sourcesIn(
     scope,
@@ -45,8 +47,20 @@ export function createRenderer({ kit, data, index, context, widget, fetches }: R
   )
   const fetched = fetchesIn(scope, (name) => fetches()?.[name], { kit, data, context })
 
-  const sourceValue = (id: string, keys: readonly string[]): unknown =>
-    id === 'fetch' ? (keys.length ? readPath(fetched(keys[0]!), keys.slice(1)) : undefined) : readPath(source(id), keys)
+  // Made with the renderer, so each widget drawn has its own, starting from what its definition says.
+  const changed = reactive(new Map<string, unknown>())
+  const stateValue = (name: string): unknown => (changed.has(name) ? changed.get(name) : state()?.[name])
+  const toggle = (name: string) => () => changed.set(name, !stateValue(name))
+  function stateRead([first, name]: readonly string[]): unknown {
+    if (first === STATE_TOGGLE) return name ? toggle(name) : undefined
+    return first ? stateValue(first) : undefined
+  }
+
+  function sourceValue(id: string, keys: readonly string[]): unknown {
+    if (id === 'state') return stateRead(keys)
+    if (id === 'fetch') return keys.length ? readPath(fetched(keys[0]!), keys.slice(1)) : undefined
+    return readPath(source(id), keys)
+  }
 
   // hasOwn, not `locals[id]`: an item can be 0, "" or null and still be the item, and `toString` is no local.
   function readValue(path: string, locals: Locals = NO_LOCALS): unknown {

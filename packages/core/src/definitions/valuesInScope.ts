@@ -1,6 +1,7 @@
 import { isComponent, PROP_ACCEPTS } from '../components/define'
 import type { Definition, FieldSpec, Kit, TreeNode, ValueInScope, ValueType } from '../types'
 import { parsePath, withoutNot } from './paths'
+import { STATE_TOGGLE } from './scope'
 
 // What `repeatPosition` gives each item, typed for an editor.
 const REPEAT_FIELDS: Record<string, FieldSpec> = {
@@ -68,12 +69,25 @@ function fetchedValues(definition: Definition): ValueInScope[] {
   ])
 }
 
-// In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props or a widget's fetches, then where the item sits.
+function stateValues(definition: Definition): ValueInScope[] {
+  const state: unknown = definition.state
+  if (isComponent(definition) || typeof state !== 'object' || state === null) return []
+  return Object.entries(state).flatMap(([name, initial]) => {
+    const type = typeof initial
+    if (type !== 'boolean' && type !== 'number' && type !== 'string') return []
+    const value: ValueInScope = { path: `state.${name}`, type, group: 'state' }
+    if (type !== 'boolean') return [value]
+    return [value, { path: `state.${STATE_TOGGLE}.${name}`, type: 'action' as const, group: 'state', description: `Flips ${name}` }]
+  })
+}
+
+// In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props or a widget's fetches and state, then where the item sits.
 export function valuesInScope(kit: Kit, definition: Definition, nodeId: string): ValueInScope[] {
   const sources = [
     ...Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields)),
     ...propValues(definition),
     ...fetchedValues(definition),
+    ...stateValues(definition),
   ]
   const repeat = innermostRepeat(kit, definition.root, nodeId)
   if (!repeat) return sources
