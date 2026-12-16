@@ -1,0 +1,53 @@
+# @curlytail/builds
+
+An app's build, installed beside its pages: `app.json`, the one file a studio reads an app by, and `defineApp`, its
+studio entry checked.
+
+An app's install is a folder its site serves, with `app.json` at its top: anything may write it, and this is all a
+studio reads. The studio loads `<address>/app.json`, then the studio entry it names, with the studio's own Vue and
+Curlytail (`@curlytail/core/shared`). So the app and the studio deploy apart, and the studio edits an app's widgets
+with the kit the app has now. No module host runs it yet: the stories feed's build installs with its plugin
+(`./vite`), and the studio's page reads `app.json` with `readAppJson` (`apps/studio/src/install/`).
+
+## Entries
+
+| Entry    | What it is                                                                                                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`      | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })` |
+| `./app`  | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                         |
+| `./vite` | `installApp({ id, name, entry, alias })`, Vite's plugin installing the app beside its pages as it's built: its studio entry built without Vue or Curlytail, and `app.json`, into `dist/curlytail/`  |
+
+## The `app.json` format
+
+```json
+{
+  "format": 1,
+  "id": "news",
+  "name": "News",
+  "version": "be063c4c9239",
+  "label": "5.20.0",
+  "base": "be063c4c9239/",
+  "studio": "https://studio.example.com",
+  "files": ["studio/index.js", "studio/style.css"],
+  "webviews": { "page": "../webviews/page/" },
+  "preview": "/news.html?library={library}"
+}
+```
+
+| Field      | What it is                                                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `format`   | This format's number, `1`. A newer one is refused in a sentence (deploy the studio again); an older one is read: format 0 said none, and listed `webviews` as ids, each page at `<base>webviews/<id>/` |
+| `id`       | The app's id, letters, digits and dashes: what's published for it is kept under it                                                                                                                     |
+| `name`     | Its name, for people; its id when it has none                                                                                                                                                          |
+| `version`  | The build: a hash of its files, so it changes whenever they do, and a studio never draws with an old copy                                                                                              |
+| `label`    | What people call the build (its tag), shown beside the version, never compared. Optional                                                                                                               |
+| `base`     | Where the build's files are, from `app.json`: a folder of its own, so a new build never changes an old one's. Optional: beside `app.json`                                                              |
+| `studio`   | The studio its libraries are published from, for the pages. Optional                                                                                                                                   |
+| `files`    | The build's files, from `base`: `studio/index.js`, the studio entry, and `studio/style.css` when it has styles                                                                                         |
+| `webviews` | Each webview's page, by id, from `app.json`. Optional                                                                                                                                                  |
+| `preview`  | The site's page that shows a library, from its root or whole. `previewPage` fills `{library}`, `{feed}` (`all` when none is picked), `{origin}` (the site's) and `{studio}`. Optional                  |
+
+`studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets })`. It imports
+Vue and Curlytail by name and gets the studio's own, so they're left out of its build.
+
+`test/appJson.spec.ts` reads installs written by hand to this format, so it holds without the plugin.

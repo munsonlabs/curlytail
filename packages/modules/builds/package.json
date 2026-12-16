@@ -1,0 +1,55 @@
+{
+  "name": "@curlytail/builds",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An app's build, installed beside its pages: app.json, the one file a studio reads an app by, and defineApp, its studio entry checked.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/modules/builds"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./app": {
+      "curlytail-source": "./src/app.ts",
+      "import": "./dist/app.mjs",
+      "types": "./dist/app.d.mts"
+    },
+    "./vite": {
+      "curlytail-source": "./src/vite/index.ts",
+      "import": "./dist/vite.mjs",
+      "types": "./dist/vite.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "6.0.11"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "@curlytail/core": "*",
+    "vite": "*",
+    "vue": ">=3"
+  }
+}

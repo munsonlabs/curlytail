@@ -12,6 +12,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@curlytail/builds": "*",
     "@curlytail/core": "*",
     "@curlytail/editor": "*",
     "@curlytail/pegboard": "*",

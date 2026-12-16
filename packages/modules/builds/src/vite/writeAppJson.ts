@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
+import { APP_JSON_FORMAT } from '../appJson'
 
-export const APP_JSON_FORMAT = 1
-
-export interface AppJson {
+export interface WrittenAppJson {
   format: number
   id: string
   name: string
@@ -23,7 +22,7 @@ async function versionOf(folder: string, files: string[]): Promise<string> {
   return hash.digest('hex').slice(0, 12)
 }
 
-export async function writeAppJson(folder: string, { id, name }: { id: string; name: string }): Promise<AppJson> {
+export async function writeAppJson(folder: string, { id, name }: { id: string; name: string }): Promise<WrittenAppJson> {
   const files = (await filesUnder(folder)).filter((path) => path !== 'app.json').sort()
   const appJson = { format: APP_JSON_FORMAT, id, name, version: await versionOf(folder, files), files }
   await writeFile(join(folder, 'app.json'), `${JSON.stringify(appJson, null, 2)}\n`)

@@ -22,6 +22,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@curlytail/builds": "*",
     "@curlytail/core": "*"
   },
   "devDependencies": {

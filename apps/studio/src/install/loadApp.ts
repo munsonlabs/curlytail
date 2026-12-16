@@ -1,8 +1,9 @@
+import { readAppJson } from '@curlytail/builds'
+import type { AppJson } from '@curlytail/builds'
 import { shareModules } from '@curlytail/core/shared'
-import type { AppJson, Loaded, LoadedApp, StudioEntry } from '../types'
+import type { Loaded, LoadedApp, StudioEntry } from '../types'
 import { addStylesheet } from './addStylesheet'
 import { importEntry } from './importEntry'
-import { readAppJson } from './readAppJson'
 
 const ENTRY = 'studio/index.js'
 const STYLESHEET = 'studio/style.css'
