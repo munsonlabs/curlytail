@@ -16,6 +16,11 @@
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
+    "./node": {
+      "curlytail-source": "./src/node/index.ts",
+      "import": "./dist/node.mjs",
+      "types": "./dist/node.d.mts"
+    },
     "./cloudflare": {
       "curlytail-source": "./src/cloudflare/index.ts",
       "import": "./dist/cloudflare.mjs",
