@@ -8,6 +8,7 @@ import { POINTERS } from '../canvas/options'
 import { useStudio } from '../state/createStudio'
 import FramesPopover from './FramesPopover.vue'
 import SamplePopover from './SamplePopover.vue'
+import PluginSlot from '../plugins/PluginSlot.vue'
 
 const studio = useStudio()
 const pointer = computed({ get: () => studio.pointer, set: (value: string | number) => (studio.pointer = value as typeof studio.pointer) })
@@ -33,7 +34,8 @@ const anyShown = computed(() => panels.value.some((panel) => studio.shown(panel.
 </script>
 
 <template>
-  <EditorPill class="preview-bar" data-bottom-bar role="toolbar" aria-label="Canvas">
+  <EditorPill class="preview-bar" data-bottom-bar data-tour="preview" role="toolbar" aria-label="Canvas">
+    <PluginSlot part="bottomBar" />
     <EditorChoice v-model="pointer" :items="POINTERS" label="Pointer" />
     <BaseSeparator orientation="vertical" />
     <ActionsPopover />

@@ -1,5 +1,7 @@
 import type { Definition, Kit, Problem, Scheme, SchemePreference, TreeNode } from '@curlytail/core'
-import type { BaseMenuItem, Notify, Zoom } from '@curlytail/pegboard'
+import type { Component } from 'vue'
+import type { BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
+import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
@@ -11,6 +13,44 @@ export interface StudioProps {
   selectedId?: string
   samples?: readonly unknown[]
   context?: Record<string, unknown>
+  plugins?: readonly StudioPlugin[]
+}
+
+export type PartName = 'bottomBar' | 'top' | 'toolbarStart' | 'toolbar' | 'overlays' | 'themeTools'
+
+export type PluginPart = Component | PluginPartWith
+
+export interface PluginPartWith {
+  component: Component
+  props?: Record<string, unknown> | ((studio: Studio) => Record<string, unknown>)
+  show?: (studio: Studio) => boolean
+  menu?: (studio: Studio) => BaseMenuItem
+}
+
+export interface PluginGifts {
+  panels: DockPanel
+  widgetMenu: BaseMenuItem
+  commands: PaletteGroup
+  shortcuts: ShortcutGroup
+  tour: GuidedTourStep
+}
+
+export interface ShownPart {
+  key: string
+  component: Component
+  props: Record<string, unknown>
+  menu?: (studio: Studio) => BaseMenuItem
+}
+
+export interface StudioPlugin extends Partial<Record<PartName, PluginPart[]>> {
+  name: string
+  panels?: DockPanel[]
+  widgetMenu?: (studio: Studio) => BaseMenuItem[]
+  commands?: (studio: Studio) => PaletteGroup[]
+  shortcuts?: ShortcutGroup[]
+  tour?: (studio: Studio) => GuidedTourStep[]
+  setup?: (studio: Studio) => void
+  provides?: Record<string, unknown>
 }
 
 export interface StudioEmit {
@@ -71,6 +111,7 @@ export interface Studio {
   readonly scale: number
   fitScale: number
   readonly zoomMenu: BaseMenuItem[][]
+  readonly zoomShortcuts: Shortcut[]
   readonly context: Record<string, unknown>
   readonly readerContext: Record<string, unknown> | undefined
   readonly readerKit: Kit
@@ -88,6 +129,12 @@ export interface Studio {
   jsonBox: JsonEditorExposed | undefined
   readonly docks: Docks
   readonly notify: Notify
+  readonly open: { palette: boolean; shortcuts: boolean }
+  tour: GuidedTour | undefined
+  service<Service = unknown>(name: string): Service | undefined
+  shownParts(part: PartName): ShownPart[]
+  fromPlugins<Key extends keyof PluginGifts>(key: Key): PluginGifts[Key][]
+  resetDocks(): void
   select(id: string | undefined): void
   selectNode(id: string | undefined): void
   apply(edit: Edit): void

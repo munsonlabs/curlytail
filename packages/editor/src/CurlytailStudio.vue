@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, markRaw, toRef, useTemplateRef, watch } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
-import { useFitLevel, useShortcuts } from '@curlytail/pegboard'
+import { CommandPalette, ShortcutsSheet, useFitLevel, useShortcuts } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
+import { TourCard } from '@curlytail/pegboard/tour'
+import { paletteGroups } from './commands/paletteGroups'
+import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
+import PluginSlot from './plugins/PluginSlot.vue'
 import StudioCanvas from './canvas/StudioCanvas.vue'
 import JsonPanel from './json/JsonPanel.vue'
 import PropsPanel from './props/PropsPanel.vue'
@@ -13,16 +17,28 @@ import ToolBar from './shell/ToolBar.vue'
 import TryHint from './shell/TryHint.vue'
 import ViewportBar from './shell/ViewportBar.vue'
 import { createStudio, provideStudio } from './state/createStudio'
+import { useStudioTour } from './tour/useStudioTour'
+import type { StudioPlugin } from './types'
 import './editorIcons'
 
 defineOptions({ name: 'CurlytailStudio' })
 
 const props = withDefaults(
-  defineProps<{ kit: Kit; widgets: readonly Definition[]; samples?: readonly unknown[]; selectedId?: string; context?: Record<string, unknown> }>(),
+  defineProps<{
+    kit: Kit
+    widgets: readonly Definition[]
+    samples?: readonly unknown[]
+    selectedId?: string
+    context?: Record<string, unknown>
+    plugins?: readonly StudioPlugin[]
+    tour?: boolean
+  }>(),
   {
     samples: () => [],
     selectedId: undefined,
     context: undefined,
+    plugins: () => [],
+    tour: true,
   },
 )
 const emit = defineEmits<{
@@ -53,7 +69,10 @@ watch(
   (id) => id !== undefined && id !== studio.selectedId && studio.select(id),
 )
 
-useShortcuts(() => PANELS.map((panel) => ({ keys: [panel.key!], run: () => studio.togglePanel(panel.id), group: 'Panels', label: panel.label! })))
+useShortcuts(() => studioShortcuts(studio))
+const commands = computed(() => paletteGroups(studio))
+const shortcuts = computed(() => shortcutSheet(studio))
+studio.tour = useStudioTour(studio, { autoStart: props.tour })
 
 const root = useTemplateRef<HTMLElement>('root')
 useFitLevel({ levels: 9, root: () => root.value, selector: '[data-top-bar]', level: toRef(studio, 'compact') })
@@ -98,12 +117,19 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
     <DockDropZones :docks="docks" />
     <div class="studio-top" :class="{ 'studio-top-packed': studio.compact >= 7 }">
       <IdentityBar />
-      <ViewportBar />
+      <div class="studio-top-middle">
+        <ViewportBar />
+        <PluginSlot part="top" />
+      </div>
       <ToolBar />
     </div>
     <div class="studio-bottom" :style="insets">
       <PreviewBar />
     </div>
+    <PluginSlot part="overlays" />
+    <CommandPalette v-model:open="studio.open.palette" :groups="commands" placeholder="Find a widget, or run a command…" />
+    <ShortcutsSheet v-model:open="studio.open.shortcuts" :groups="shortcuts" />
+    <TourCard v-if="studio.tour" :tour="studio.tour" finish-label="Start editing" />
   </div>
 </template>
 
@@ -169,6 +195,12 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
 
 .studio-top > :first-child {
   justify-self: start;
+}
+
+.studio-top-middle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: start;
 }
 
 .studio-bottom {
