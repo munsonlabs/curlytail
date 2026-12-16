@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+import type { RouterHistory } from 'vue-router'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
 import type { SentHeaders } from '@curlytail/sdk/client'
 
@@ -18,4 +19,9 @@ export interface HostOptions {
   feedUrl?: string
   samplesHeaders?: Record<string, string>
   router?: StudioRouter
+}
+
+export interface StudioAppOptions extends Omit<HostOptions, 'router'> {
+  base?: string
+  history?: RouterHistory
 }
