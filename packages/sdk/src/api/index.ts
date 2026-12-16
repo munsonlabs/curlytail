@@ -18,3 +18,16 @@ export {
   keptSamples,
   mergeSamples,
 } from './samples'
+export type {
+  DraftedKind,
+  Fonts,
+  HistoryEntry,
+  Image,
+  KeptImage,
+  Library,
+  LibrarySummary,
+  ListedLibrary,
+  Revisions,
+  Snapshot,
+  TrashedLibrary,
+} from '../types/index'
