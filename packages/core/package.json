@@ -41,6 +41,9 @@
     "typecheck": "vue-tsc --noEmit",
     "check": "vp check"
   },
+  "dependencies": {
+    "dompurify": "3.5.1"
+  },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
     "@vue/test-utils": "2.6.0",

@@ -1,6 +1,9 @@
 # core/src/blocks
 
-The pieces widgets are built from. `builtin/` holds the built-ins, one SFC each.
+The pieces widgets are built from. `builtin/` holds the built-ins, one SFC each. `purify.ts` loads DOMPurify apart, the
+first time something has markup to clean (`purify()` starts it and answers it once it's in, reactively, so what drew
+without it draws again), so a page whose text is plain never downloads it; each user makes an instance of its own, so
+a hook on Curlytail's leaves the app's DOMPurify as it was.
 
 - A block's spec is written once, in the plain `<script>` of its SFC: `export const spec = { type, container, props }`,
   each prop with its type and default. Its `<script setup>` takes its Vue props from it with
