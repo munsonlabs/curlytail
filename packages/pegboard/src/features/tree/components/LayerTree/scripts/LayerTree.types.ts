@@ -1,4 +1,4 @@
-import type { DropPosition } from '../../../../../types/drag'
+import type { DragItem, DropPosition } from '../../../../../types/drag'
 import type { TreeId, TreeMove, TreeStep } from '../../../../../types/tree'
 
 export interface TreeKeyAction {
@@ -11,7 +11,7 @@ export interface TreeKeyAction {
 export interface TreeLanding {
   id: TreeId
   position: DropPosition
-  place: TreeMove
+  place?: TreeMove
 }
 
 export interface TreeRename {
@@ -38,6 +38,8 @@ export interface LayerTreeProps<Node> {
   canNest?: (node: Node) => boolean
   canMove?: (node: Node) => boolean
   renamable?: boolean
+  itemOf?: (node: Node) => DragItem | undefined
+  landingOf?: (item: DragItem, node: Node, fraction: number) => DropPosition | undefined
   label?: string
   ui?: LayerTreeUi
 }
