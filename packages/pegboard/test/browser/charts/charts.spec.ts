@@ -231,3 +231,28 @@ describe('Sparkline', () => {
     await expect.poll(() => svg()?.getAttribute('width')).toBe('120')
   })
 })
+
+describe('every chart', () => {
+  it('draws at its size as soon as it’s mounted, not once a busy browser gets round to saying what that is', async () => {
+    const Observer = window.ResizeObserver
+    window.ResizeObserver = class extends Observer {
+      constructor(callback: ResizeObserverCallback) {
+        super((entries, observer) => setTimeout(() => callback(entries, observer), 5000))
+      }
+    }
+    try {
+      await inBox(() =>
+        h('div', [
+          h(BarChart, { label: 'Visits by day', items: DAYS }),
+          h(LineChart, { label: 'Visits by day', items: DAYS }),
+          h(Sparkline, { values: [3, 5, 4] }),
+        ]),
+      )
+      await expect.poll(() => document.querySelectorAll('.bar-chart-bar').length).toBe(DAYS.length)
+      expect(document.querySelectorAll('.line-chart-line')).toHaveLength(1)
+      expect(document.querySelector('.sparkline-svg')?.getAttribute('width')).toBe('480')
+    } finally {
+      window.ResizeObserver = Observer
+    }
+  })
+})

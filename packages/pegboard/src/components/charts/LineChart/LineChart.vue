@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId, useTemplateRef } from 'vue'
-import { useElementSize } from '@vueuse/core'
 import ChartFrame from '../ChartFrame/ChartFrame.vue'
+import { useBoxSize } from '../../../composables/useBoxSize'
 import { useChartCursor } from '../../../composables/useChartCursor'
 import { useLabels } from '../../../composables/useLabels'
 import { chartSummary, formatChartValue, readingsAt, resolveSeries, seriesColour } from '../../../utils/chartData'
@@ -27,7 +27,7 @@ const summary = computed(
 
 const gradientId = useId()
 const frame = useTemplateRef('frame')
-const { width, height } = useElementSize(() => frame.value?.plot)
+const { width, height } = useBoxSize(() => frame.value?.plot)
 const drawn = computed(() => {
   if (!width.value || !height.value || !props.items.length) return null
   return lineLayout({

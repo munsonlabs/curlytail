@@ -24,7 +24,7 @@ export const docs: ComponentDocs = {
     '--bar-chart-soft-tint': 'How much of its colour a `soft` bar is: `22%`.',
   },
   howItWorks: [
-    'Plain SVG, drawn to its box’s size as that changes (VueUse’s `useElementSize`), its ticks round numbers from zero past the largest value, its bars at most 24px thick with a 4px corner on their data end and square on the baseline.',
+    'Plain SVG, drawn to its box’s size as soon as it’s mounted and again as that changes (`useBoxSize`), its ticks round numbers from zero past the largest value, its bars at most 24px thick with a 4px corner on their data end and square on the baseline.',
     'Pointing at a category, or focusing the chart and pressing the arrows (Home and End for the ends, Escape to put it away), washes its band and shows every series’ value there in a tooltip, said aloud too.',
     'It’s an image to a screen reader, named by a summary (its label, how many categories, the least and greatest values), with a table of every value hidden beside it.',
     'Soft, a bar’s tint alone would read under 3:1 on the surface, so the solid strip along its data end marks its value against the surface beyond it, at the 3:1 every series colour has there (`test/styles/contrast.spec.ts`).',
