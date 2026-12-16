@@ -39,7 +39,7 @@ describe('the studio as an app, in a browser', () => {
     unmount = mountStudio('/libraries/news/notes', { modules: [notes], app: { id: 'stories', kit } })
     await expect.element(page.getByRole('heading', { name: 'Notes' })).toBeVisible()
     const tabs = page.getByRole('navigation', { name: 'News' }).getByRole('link')
-    await expect.poll(() => tabs.elements().map((tab) => tab.textContent?.trim())).toEqual(['Drafts', 'Notes'])
+    await expect.poll(() => tabs.elements().map((tab) => tab.textContent?.trim())).toEqual(['Widgets', 'Drafts', 'Notes'])
     await expect.element(page.getByRole('link', { name: 'Notes' })).toHaveAttribute('aria-current', 'page')
     await page.getByRole('button', { name: 'News' }).click()
     await expect.element(page.getByRole('menuitem', { name: 'Export' })).toBeVisible()

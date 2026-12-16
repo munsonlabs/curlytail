@@ -4,10 +4,16 @@ export interface LibraryTab {
   id: string
   label: string
   icon: string
-  to: { name: string; params: { library: string } }
+  to: { name: string; params: { library?: string } }
   count?: number
   order: number
 }
+
+const tabTo = (name: string, library?: string) => ({ name, params: library ? { library } : {} })
+
+export const studioTabs = (libraryCount: number): LibraryTab[] => [
+  { id: 'home', label: 'Libraries', icon: 'i-lucide-library', to: tabTo('home'), count: libraryCount, order: 10 },
+]
 
 const pagesWith = (modules: readonly StudioModule[], key: 'tab' | 'menu', host: Host, library: string) =>
   modules
@@ -18,21 +24,21 @@ const pagesWith = (modules: readonly StudioModule[], key: 'tab' | 'menu', host: 
     })
 
 export function libraryTabs(modules: readonly StudioModule[], host: Host, library: string): LibraryTab[] {
-  return pagesWith(modules, 'tab', host, library)
-    .map(({ page, entry }) => ({
-      id: page.name,
-      label: entry.label,
-      icon: entry.icon,
-      to: { name: page.name, params: { library } },
-      count: entry.count?.(host, library) ?? 0,
-      order: entry.order ?? 50,
-    }))
-    .toSorted((a, b) => a.order - b.order)
+  const own: LibraryTab[] = [{ id: 'dashboard', label: 'Widgets', icon: 'i-lucide-layout-grid', to: tabTo('dashboard', library), order: 10 }]
+  const fromModules = pagesWith(modules, 'tab', host, library).map(({ page, entry }) => ({
+    id: page.name,
+    label: entry.label,
+    icon: entry.icon,
+    to: tabTo(page.name, library),
+    count: entry.count?.(host, library) ?? 0,
+    order: entry.order ?? 50,
+  }))
+  return [...own, ...fromModules].toSorted((a, b) => a.order - b.order)
 }
 
 export const libraryMenu = (modules: readonly StudioModule[], host: Host, library: string) =>
   pagesWith(modules, 'menu', host, library).map(({ page, entry }) => ({
     label: entry.label,
     icon: entry.icon,
-    to: { name: page.name, params: { library } },
+    to: tabTo(page.name, library),
   }))
