@@ -58,7 +58,8 @@ npm run app local                     # from milestone 14: the feed's dev server
 
 From milestone 13 the studio has a server (`packages/server`), which `npm run app` runs in the studio's dev server for
 `/api/` and `/published/`, keeping what's published in `.live/`. `npm run app live` builds the feed as it's deployed
-(`node scripts/build.js <tree> <folder>`: its `install/installApp` added to the build, `VITE_PUBLISHED` the studio's
+(`node scripts/build.js <tree> <folder>`: through the feed's own `vite.config.ts` when it has one, else its
+`install/installApp` added to a build of the tutorial's, `VITE_PUBLISHED` the studio's
 `/published/stories/`), serves it, and starts the studio built with `VITE_APP_ADDRESS`, the feed's install. From
 milestone 14 the install is the builds module's `curlytail()` (`@curlytail/builds/vite`), which `npm run app live` builds
 with, and the studio's server runs as your own `curlytailServer()` (`@curlytail/server/node`). `npm run app local` runs
