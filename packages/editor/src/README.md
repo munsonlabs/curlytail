@@ -2,7 +2,7 @@
 
 `index.ts` is the entry; `CurlytailStudio.vue` makes the state, shares it with its parts and lays them out as
 pegboard's editor recipe does: a pill in the top corner to open a widget, undo, count its issues (`json/IssuesButton.vue`) and show or hide each panel, the canvas
-on its stage, and the panels (Props and JSON) in pegboard's docks, the studio's `docks` keeping where each is: `DockSide` down the side,
+on its stage, with Select or Try, who's reading and the actions log under it, and the panels (Props and JSON) in pegboard's docks, the studio's `docks` keeping where each is: `DockSide` down the side,
 each in a `DockGroup` whose head names it, Props in a `DockFloating` by the picked block when floated, `DockDropZones`
 while one's dragged, and on a phone `DockSheet`. The widget's name opens its menu: another widget, Move earlier and
 later, and Delete, said in a toast that undoes it.
