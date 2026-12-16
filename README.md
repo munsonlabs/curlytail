@@ -53,12 +53,18 @@ npm run app feed                      # your feed, in workspace/
 npm run app feed -- --solution        # the newest solution's feed
 npm run app studio -- --solution 12   # milestone 12's studio
 npm run app live                      # from milestone 13: the feed built with its kit installed, on 5311, and the studio
+npm run app local                     # from milestone 14: the feed's dev server on 5311, its kit rebuilt as you save
 ```
 
 From milestone 13 the studio has a server (`packages/server`), which `npm run app` runs in the studio's dev server for
 `/api/` and `/published/`, keeping what's published in `.live/`. `npm run app live` builds the feed as it's deployed
 (`node scripts/build.js <tree> <folder>`: its `install/installApp` added to the build, `VITE_PUBLISHED` the studio's
-`/published/stories/`), serves it, and starts the studio built with `VITE_APP_ADDRESS`, the feed's install.
+`/published/stories/`), serves it, and starts the studio built with `VITE_APP_ADDRESS`, the feed's install. From
+milestone 14 the install is the builds module's `curlytail()` (`@curlytail/builds/vite`), which `npm run app live` builds
+with, and the studio's server runs as your own `curlytailServer()` (`@curlytail/server/node`). `npm run app local` runs
+the loop as you work on it: the feed in Vite's dev server, `curlytail()` serving its install at `/curlytail/` and
+rebuilding it as you save, beside the studio. The feed's dev install is built into its own `node_modules/.curlytail/`,
+so run it or your repo's own dev command, not both.
 
 The feed draws what's published: `npm run app feed` first runs its `publish.ts`, which writes the kit's widgets into the
 feed's `public/published/` (each widget's file, then `index.json`), and the feed loads them a widget at a time. A kit
