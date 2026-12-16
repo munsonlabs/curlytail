@@ -1,3 +1,4 @@
+import { isRecord } from '../definitions/isRecord'
 import { walk } from '../definitions/tree'
 import type { BlockSpec, ComponentPropType, Definition, FieldType, PropSpec, SlotRule, TreeNode } from '../types'
 
@@ -19,17 +20,35 @@ export const PROP_ACCEPTS: Record<ComponentPropType, readonly FieldType[]> = {
   action: ['action'],
 }
 
+// Whether a value is one a prop of `type` holds, as a use's value or a default must be.
+export function fitsPropType(type: ComponentPropType, value: unknown, options?: readonly string[]): boolean {
+  if (type === 'enum') return !!options?.includes(value as string)
+  if (type === 'list') return Array.isArray(value)
+  if (type === 'object') return isRecord(value)
+  return typeof value === type
+}
+
+export const article = (type: string): string => (/^[aeiou]/.test(type) ? 'an' : 'a')
+
+export const typeWords = (type: ComponentPropType): string => (type === 'enum' ? 'one of its options' : `${article(type)} ${type}`)
+
 export function propSpecs(component: Definition): Record<string, PropSpec> {
   const specs: Record<string, PropSpec> = {}
   for (const [name, declared] of Object.entries(component.props ?? {})) {
     const accepts = PROP_ACCEPTS[declared?.type]
     if (!accepts) continue
-    specs[name] = { type: declared.type, default: declared.default ?? null, accepts, ...(declared.options && { options: declared.options }) }
+    specs[name] = {
+      type: declared.type,
+      default: declared.default ?? null,
+      accepts,
+      ...(declared.options && { options: declared.options }),
+      ...(declared.required && { required: true }),
+    }
   }
   return specs
 }
 
-export const slotName = (node: TreeNode): string => (typeof node.props?.name === 'string' ? node.props.name.trim() : '')
+export const slotName = (node: Pick<TreeNode, 'props'>): string => (typeof node.props?.name === 'string' ? node.props.name.trim() : '')
 
 export const SLOT_SPEC: BlockSpec = {
   type: SLOT_TYPE,

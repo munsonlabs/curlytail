@@ -1,10 +1,23 @@
+import { fitsPropType } from '../../components/componentSpec'
+import { article, typeWords } from './typeWords'
 import type { Block, Problem, PropSpec, TreeNode } from '../../types'
 import type { TypeOf } from '../valuesInScope'
 import { outOfScope } from './outOfScope'
 
 function valueProblem(prop: PropSpec, value: unknown): string | undefined {
-  if (prop.type === 'enum') return prop.options?.includes(value as string) ? undefined : `is one of ${prop.options?.join(', ')}`
-  return typeof value === prop.type ? undefined : `is a ${prop.type}`
+  if (prop.type === 'action') return 'is an action: bind it to one'
+  if (fitsPropType(prop.type, value, prop.options)) return undefined
+  return prop.type === 'enum' ? `is one of ${prop.options?.join(', ')}` : `is ${typeWords(prop.type)}`
+}
+
+const given = (node: TreeNode, name: string): boolean =>
+  (!!node.props && Object.hasOwn(node.props, name)) || (!!node.bind && Object.hasOwn(node.bind, name))
+
+// A component's use must give each prop it says it needs.
+export function requiredProblems(node: TreeNode, block: Block): Problem[] {
+  return Object.entries(block.props)
+    .filter(([name, prop]) => prop.required && !given(node, name))
+    .map(([name]) => ({ nodeId: node.id, message: `${node.type} needs "${name}"` }))
 }
 
 // One the block hasn't got is never passed on, so the widget draws as if it weren't there: a warning, not an error.
