@@ -5,8 +5,11 @@ inputs:
   playwright:
     description: Playwright browser(s) to download for the browser tests (e.g. `chromium`, `webkit`), or `false`.
     default: 'false'
+  task-cache-name:
+    description: Which of a job's runners this is, when a matrix splits it, so each keeps a task cache of its own.
+    default: ''
   task-cache:
-    description: Whether to restore vp's task cache for this job (`vp run --cache` steps replay what nothing has changed since).
+    description: Whether to keep vp's task cache for this job (`vp run --cache` steps replay what nothing has changed since).
     default: 'true'
   registry-url:
     description: The registry to sign in to with `NODE_AUTH_TOKEN` when a step publishes, or empty.
@@ -25,12 +28,11 @@ runs:
     # After the install, which can rewrite node_modules. Each job keeps its own cache: a run restores the newest for this
     # job, system and architecture, and saves a new entry once the job succeeds (GitHub's are immutable).
     - if: inputs.task-cache == 'true'
-      id: task-cache
-      uses: actions/cache/restore@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: node_modules/.vite/task-cache
-        key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+        key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}${{ inputs.task-cache-name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}${{ inputs.task-cache-name }}-
 
     - if: inputs.playwright != 'false'
       run: vp exec playwright install --with-deps ${{ inputs.playwright }}

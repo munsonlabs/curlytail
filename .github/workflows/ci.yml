@@ -20,16 +20,32 @@ jobs:
       - run: vp check
 
   # Every package's tests, a package's test/browser/ specs in real Chromium. Pegboard's screenshots aren't among them
-  # (npm run test:shots, on the machine their baselines were drawn on).
+  # (npm run test:shots, on the machine their baselines were drawn on). Split across runners, pegboard, core and the
+  # editor, the modules and the rest each a runner of its own, one package at a time on each: a runner's few cores
+  # shared by several packages' browsers miss a test's waits.
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON((github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && '["chromium", "webkit"]' || '["chromium"]') }}
+        shard:
+          - { name: pegboard, filter: '--filter @curlytail/pegboard' }
+          - { name: core-editor, filter: '--filter @curlytail/core --filter @curlytail/editor' }
+          - { name: modules, filter: "--filter './packages/modules/*'" }
+          - {
+              name: rest,
+              filter: "--filter !@curlytail/pegboard --filter !@curlytail/core --filter !@curlytail/editor --filter '!./packages/modules/*' --filter !curlytail",
+            }
+    name: test (${{ matrix.shard.name }}, ${{ matrix.browser }})
     steps:
       - uses: actions/checkout@v7
       - id: setup
         uses: ./.github/actions/setup
         with:
           playwright: chromium
-      - run: vp run -r --cache test -- --browser.name=chromium
+          task-cache-name: -${{ matrix.shard.name }}
+      - run: vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=chromium
       - if: success()
         uses: actions/cache/save@v6
         with:
@@ -40,13 +56,26 @@ jobs:
   test-webkit:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - { name: pegboard, filter: '--filter @curlytail/pegboard' }
+          - { name: core-editor, filter: '--filter @curlytail/core --filter @curlytail/editor' }
+          - { name: modules, filter: "--filter './packages/modules/*'" }
+          - {
+              name: rest,
+              filter: "--filter !@curlytail/pegboard --filter !@curlytail/core --filter !@curlytail/editor --filter '!./packages/modules/*' --filter !curlytail",
+            }
+    name: test-webkit (${{ matrix.shard.name }})
     steps:
       - uses: actions/checkout@v7
       - id: setup
         uses: ./.github/actions/setup
         with:
           playwright: webkit
-      - run: vp run -r --cache test -- --browser.name=webkit
+          task-cache-name: -${{ matrix.shard.name }}
+      - run: vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=webkit
       - if: success()
         uses: actions/cache/save@v6
         with:
