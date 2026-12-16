@@ -9,11 +9,11 @@ whole server, with the libraries' routes, each module's, and Node.
 
 ## Entries
 
-| Entry          | What it is                                                                                                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins })`, the server's routes as a `fetch` handler; `ServerError`; `inFolder`; `s3Storage`; knows no host |
-| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`                        |
-| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`                          |
+| Entry          | What it is                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins })`, the server's routes as a `fetch` handler; `bearerToken`, `basicAuth`; `ServerError`; `inFolder`; `s3Storage`; knows no host |
+| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`                                                    |
+| `./cloudflare` | `cloudflarePages()`, the server as a Pages Function over R2 behind Access; `cloudflareAccess`; `r2Storage`                                                      |
 
 ## Storage
 
@@ -42,6 +42,25 @@ history, its newest 50 kept, any of them restored as a snapshot of its own. A li
 their ending, their size and how their bytes start, and published as they're saved under a name with their fingerprint,
 so an app caches them for good; its fonts get a stylesheet made from their faces. A deleted library goes to the trash, what it published with it, kept for
 30 days and brought back as it was; nothing runs on a timer, as what's older goes whenever the trash is read or added to.
+
+## Locks
+
+The handler is given an **auth**: whether a request may in, asked of every request but those for `/published/`, which
+any app reads with no login. Each is a function of the request and its host's `env`, so every lock is the same shape:
+
+- `bearerToken(token)`: `Authorization: Bearer <token>`, for scripts.
+- `basicAuth(password)`: the browser's own login box, any user's name and this password.
+- `cloudflareAccess({ teamDomain, audience })` (`./cloudflare`): a request that came through Cloudflare Access, its
+  token checked here rather than trusted. The deployed studio's.
+- `localOnly` (`./node`): a request addressed to this machine. The dev server's.
+
+A secret is given as itself or as a function reading it from `env` (`bearerToken((env) => env.STUDIO_TOKEN)`), as a
+Worker gets its secrets with each request; unset, it lets nobody in. Tokens are compared as SHA-256 digests, every byte,
+so a wrong one takes as long to refuse whatever its length or how much of it is right. A refused request is answered
+401 asking for what the lock wants (`WWW-Authenticate`), which makes a browser show its login box, or 403 by a lock
+there's nothing to send to (Access, `localOnly`). A `POST` must say it's JSON (415 if not): a browser sends another
+site's form or text `POST` without asking first, and this way it can't change anything. On the other side,
+`serverHeaders()` (`@curlytail/sdk/login`) reads what a script sends from its environment.
 
 ## The handler
 
