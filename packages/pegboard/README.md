@@ -360,16 +360,17 @@ Docks, the layer tree, dragging, devices and the tour are features, entries of t
 
 ### Canvas (`components/canvas`)
 
-| Part                                                          | What it is                                                                                              |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `useCanvasView`                                               | Pinch or ⌘-wheel to zoom about the point under the pointer, Space and drag to pan, the scale that fits. |
-| `useZoom`, `ZOOMS`                                            | How big a canvas draws, stepped, with its shortcuts and buttons.                                        |
-| `useFitLevel`, `overlapping`, `offEdge`                       | How far floating bars fold up to fit the window.                                                        |
-| `SelectionFrame`                                              | The selection's outline with handles, its label and size.                                               |
-| `CanvasRulers`, `rulerTicks`, `guidesAfterDrag`, `RULER_SIZE` | Rulers and the guides dragged out of them.                                                              |
-| `snap`, `snapRect`                                            | A value or a rect pulled onto guides and other rects.                                                   |
-| `CanvasHint`                                                  | A line over the canvas saying where an edit goes now.                                                   |
-| `drawWhenNear`, `useNear`                                     | Drawing what's near the screen first, the rest when the page is idle.                                   |
+| Part                                                          | What it is                                                                                                 |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `useCanvasView`                                               | Pinch or ⌘-wheel to zoom about the point under the pointer, Space and drag to pan, the scale that fits.    |
+| `useZoom`, `ZOOMS`                                            | How big a canvas draws, stepped, with its shortcuts and buttons.                                           |
+| `useFitLevel`, `overlapping`, `offEdge`                       | How far floating bars fold up to fit the window.                                                           |
+| `SelectionFrame`                                              | The selection's outline with handles, its label and size.                                                  |
+| `CanvasRulers`, `rulerTicks`, `guidesAfterDrag`, `RULER_SIZE` | Rulers and the guides dragged out of them.                                                                 |
+| `snap`, `snapRect`                                            | A value or a rect pulled onto guides and other rects.                                                      |
+| `CanvasFrame`                                                 | One frame on a canvas, its tag over it, light or dark whatever the page's, the one being edited drawn out. |
+| `CanvasHint`                                                  | A line over the canvas saying where an edit goes now.                                                      |
+| `drawWhenNear`, `useNear`                                     | Drawing what's near the screen first, the rest when the page is idle.                                      |
 
 ### AI (`components/ai`)
 
