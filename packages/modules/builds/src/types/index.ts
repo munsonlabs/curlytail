@@ -21,6 +21,7 @@ export interface App {
   kit: Kit
   samples?: unknown[]
   widgets?: Definition[]
+  inspector?: { fieldHints?: Record<string, Record<string, string[]>> }
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
   previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
   branding?: { name?: string; logo?: string; paw?: string }

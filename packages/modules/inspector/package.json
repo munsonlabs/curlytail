@@ -2,7 +2,7 @@
   "name": "@curlytail/inspector",
   "version": "0.0.0",
   "private": true,
-  "description": "Visual editing for Curlytail widgets, as a plugin for the studio: the widget as data, edited by pure, variant-aware functions; its layers and every block to add.",
+  "description": "Visual editing for Curlytail widgets, as a module of the studio: layers, every block to add, a Design panel for what's selected, its styles and states, and editing on the canvas.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,6 +20,11 @@
       "curlytail-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
     }
   },
   "scripts": {
@@ -44,6 +49,7 @@
   },
   "curlytail": {
     "uses": [
+      "ai",
       "fieldHints"
     ],
     "provides": [

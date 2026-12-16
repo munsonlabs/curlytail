@@ -3,7 +3,7 @@ import type { App } from './types/index'
 export type { App } from './types/index'
 
 const APP_ID = /^[a-z0-9][a-z0-9-]{0,62}$/
-const KEYS = ['id', 'name', 'kit', 'samples', 'widgets', 'samplesFrom', 'previewFiles', 'branding']
+const KEYS = ['id', 'name', 'kit', 'samples', 'widgets', 'inspector', 'samplesFrom', 'previewFiles', 'branding']
 const BRANDING_KEYS = ['name', 'logo', 'paw']
 const LISTS = ['samples', 'widgets'] as const
 
@@ -17,6 +17,7 @@ function appProblem(app: unknown): string | undefined {
   if (typeof app.id !== 'string' || !APP_ID.test(app.id)) return 'the app needs an id, in lowercase letters, digits and dashes (stories)'
   if (app.name !== undefined && typeof app.name !== 'string') return "the app's name is a string"
   if (!isKit(app.kit)) return 'the app needs its kit, made with createKit'
+  if (app.inspector !== undefined && !isObject(app.inspector)) return "the app's inspector is its options for visual editing: { fieldHints }"
   if (app.samplesFrom !== undefined && typeof app.samplesFrom !== 'function')
     return "the app's samplesFrom is a function, a feed's samples from its JSON: (json) => json.items"
   if (app.previewFiles !== undefined && typeof app.previewFiles !== 'function')

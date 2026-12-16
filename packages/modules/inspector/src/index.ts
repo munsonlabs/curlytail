@@ -1,6 +1,6 @@
 export { addBeside, addNode, duplicateNode, newNode, moveNode, placeFor, removeNode, setSlot, wrapInStack } from './model/nodes'
 export { bindProp, effectiveNode, hiddenIn, isOverridden, overridable, resetField, setField, setHidden, setStyleWhen } from './model/fields'
-export { canOutdent, childrenIn, indentNode, moveBy, moveTo, outdentNode } from './model/order'
+export { canOutdent, childrenIn, indentNode, moveBy, moveTo, nodesIn, outdentNode } from './model/order'
 export { fitsAt, fitsIn, slotsFor } from './model/fits'
 export { dropEffect, dropItem, insertBlock, itemPosition } from './model/drop'
 export { suggestBindings, withSuggestedBindings } from './model/bindings'
