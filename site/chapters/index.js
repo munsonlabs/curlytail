@@ -140,6 +140,14 @@ export const PARTS = [
         minutes: 40,
         page: defineAsyncComponent(() => import('./C13Live.vue')),
       },
+      {
+        slug: 'local',
+        milestone: 14,
+        title: 'Working locally',
+        summary: 'The server in Node, the install a module, and one command: the kit served as you save it, the studio beside it.',
+        minutes: 40,
+        page: defineAsyncComponent(() => import('./C14Local.vue')),
+      },
     ],
   },
 ]

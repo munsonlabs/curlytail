@@ -473,6 +473,11 @@ const questions = [
         <code>/published/</code> doesn’t.
       </p>
     </Callout>
+    <p>
+      One thing is still slow: change the kit, and <code>npm run app live</code> must build the feed again before the
+      studio sees it. Making the loop run as you work, from your own repo, with the server in Node and the install a
+      module any app can add, is <a href="#/chapter/local">chapter 14</a>.
+    </p>
   </Step>
 
   <FileTree :files="files" />
