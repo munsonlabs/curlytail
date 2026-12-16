@@ -1,11 +1,9 @@
 import { DOMWrapper, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { beforeEach, describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
 import { card, kit, samples } from './fixtures'
-
-beforeEach(() => localStorage.clear())
 
 const twoWays: Definition = {
   ...card,
