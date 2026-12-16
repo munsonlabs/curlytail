@@ -53,6 +53,23 @@ jobs:
           path: node_modules/.vite/task-cache
           key: ${{ steps.setup.outputs.task-cache-key }}
 
+  # The whole loop: the stories feed's and the studio's dev servers, a widget of the feed's kit edited in the studio,
+  # published through its server, and drawn by the feed, in Chromium (apps/studio/test/loop/).
+  loop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./.github/actions/setup
+        with:
+          playwright: chromium
+      - run: vp run --cache studio-app#test:loop
+      - if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
+
   build:
     runs-on: ubuntu-latest
     steps:

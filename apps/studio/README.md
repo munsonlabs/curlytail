@@ -24,6 +24,7 @@ the page moves to any static host as it is, and the server to any host the packa
 npm run dev          # the page and the server, on 5197: /api/ and /published/ answered from files in server/data/
 npm run cloudflare   # the page and the Function, as Pages runs them (wrangler pages dev, with a local R2), on 8788
 npm test             # its built-in app loaded from a made-up install (test/fixtures/), and the deploy's refusals and Access lock (the server's own are the package's)
+npm run test:loop    # the whole loop in Chromium: the stories feed's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
 ```
 
 Every library is edited with the app built into the studio, installed at `VITE_APP_ADDRESS` (the folder holding its
@@ -39,7 +40,7 @@ A built feed is `http://localhost:5321/curlytail` (`npm run build && npm run pre
 is built with `VITE_APP_ADDRESS`, the live stories app's install (`https://curlytail-app.pages.dev/curlytail`).
 
 `npm run dev` is the whole studio on one address: the server runs inside Vite's dev server, over files in
-`server/data/` (git ignores it; delete it to start again): its libraries, what each keeps while it's edited, and
+`server/data/`, or the folder `STUDIO_DATA` names (git ignores it; delete it to start again): its libraries, what each keeps while it's edited, and
 what's published. Addressed as `localhost` or `127.0.0.1`, the API needs no login, as the machine is yours; from any
 other host it's refused (a 403). Deployed, nothing of this runs: Access guards the Function.
 
