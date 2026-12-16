@@ -64,6 +64,7 @@ export default { plugins: [vue(), curlytail({ id: 'news', name: 'News', entry: '
 - `vite build` writes the install into the site's build at `at`, minified.
 
 Either way the studio entry is built with the app's aliases, Vue and Curlytail left out of it: each import of one is a
-lookup on the page that loads it (`@curlytail/core/shared`), by each name it had as it was built.
+lookup on the page that loads it (`@curlytail/core/shared`), by the names the bundler wrote for it: none is read from
+the module as it builds, and one the page's copy lacks throws a sentence where it's used.
 
 `test/appJson.spec.ts` reads installs written by hand to this format, so it holds without the plugin.
