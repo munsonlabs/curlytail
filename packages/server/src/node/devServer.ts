@@ -1,0 +1,22 @@
+import { createHandler } from '../handler'
+import type { Auth } from '../types/index'
+import { fileStorage } from './fileStorage'
+import { localOnly } from './localOnly'
+import { type NodeMiddleware, toNodeMiddleware } from './middleware'
+
+// The little of a Vite plugin the server needs, so the package needn't depend on Vite.
+export interface DevServerPlugin {
+  name: string
+  apply: 'serve'
+  configureServer(server: { middlewares: { use(middleware: NodeMiddleware): unknown } }): void
+}
+
+export function curlytailServer({ folder, auth = localOnly, origins }: { folder: string; auth?: Auth; origins?: string[] }): DevServerPlugin {
+  return {
+    name: 'curlytail:server',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(toNodeMiddleware(createHandler({ auth, origins }), fileStorage(folder)))
+    },
+  }
+}
