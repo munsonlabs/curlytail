@@ -10,8 +10,9 @@ nothing for any other path. A thrown `ServerError` (`serverError.ts`) answers it
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `routes/`     | What each route answers: `published.ts`, reading and publishing; `health.ts`, whether the server and its storage answer        |
 | `types/`      | `Storage`, `Auth`, `Settings` and `Host`, what a host gives the handler; `Handler` and `Route`, what it answers with           |
+| `node/`       | The `./node` entry, everything Node: `toNodeMiddleware`, `curlytailServer`, `fileStorage` and `localOnly`                      |
 | `cloudflare/` | The `./cloudflare` entry, everything Cloudflare: `cloudflarePages`, `cloudflareAccess` (`access.ts`) and `r2Storage` (`r2.ts`) |
 
-Another host is a folder beside `cloudflare/`, its own entry, giving the handler its Storage and auth, and serving the
+Another host is a folder beside `node/` and `cloudflare/`, its own entry, giving the handler its Storage and auth, and serving the
 page where the handler answers nothing; a Storage
 that works on any host (`s3Storage`, #56) goes in a `storage/` folder of its own.
