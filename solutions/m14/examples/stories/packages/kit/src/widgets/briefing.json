@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "id": "briefing",
+  "name": "Briefing",
+  "match": [{ "path": "type", "op": "equals", "value": "briefing" }],
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "children": [
+      { "id": "title", "type": "Text", "slot": "header", "props": { "variant": "title" }, "bind": { "text": "story.title" } },
+      {
+        "id": "items",
+        "type": "Repeat",
+        "props": { "limit": 5 },
+        "bind": { "items": "story.items" },
+        "children": [{ "id": "item", "type": "Text", "bind": { "text": "item.title" } }]
+      }
+    ]
+  }
+}
