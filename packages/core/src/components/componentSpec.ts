@@ -28,10 +28,6 @@ export function fitsPropType(type: ComponentPropType, value: unknown, options?: 
   return typeof value === type
 }
 
-export const article = (type: string): string => (/^[aeiou]/.test(type) ? 'an' : 'a')
-
-export const typeWords = (type: ComponentPropType): string => (type === 'enum' ? 'one of its options' : `${article(type)} ${type}`)
-
 export function propSpecs(component: Definition): Record<string, PropSpec> {
   const specs: Record<string, PropSpec> = {}
   for (const [name, declared] of Object.entries(component.props ?? {})) {
@@ -68,7 +64,14 @@ function slotsOf(component: Definition): Record<string, SlotRule> | undefined {
 
 export function componentSpec(component: Definition): BlockSpec {
   const slots = slotsOf(component)
-  return { type: component.id, container: !!slots, clickable: true, props: propSpecs(component), ...(slots && { slots }) }
+  return {
+    type: component.id,
+    ...(component.name && { label: component.name }),
+    container: !!slots,
+    clickable: true,
+    props: propSpecs(component),
+    ...(slots && { slots }),
+  }
 }
 
 // What's there first: a component never takes a block's name, and of two with one id, the first is the one.

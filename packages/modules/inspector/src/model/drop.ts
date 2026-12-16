@@ -2,7 +2,7 @@ import type { Definition, Kit } from '@curlytail/core'
 import { findNode, parentOf } from '@curlytail/core/editing'
 import { withSuggestedBindings } from './bindings'
 import { fitsAt } from './fits'
-import { addNode, isInside, moveNode, newNode } from './nodes'
+import { addNode, isInside, moveNode, newNode, placeFor } from './nodes'
 import { childrenIn, reorderInVariant } from './order'
 import type { DraggedItem, Edited, FieldHints, Position } from '../types'
 
@@ -103,4 +103,20 @@ export function dropItem(
   if (item.block) return inserted(kit, definition, item.block, to, position, item.props, slot, fieldHints)
   if (!item.node) return { definition, id: to }
   return { definition: dropped(definition, variant, item.node, to, position, slot), id: item.node }
+}
+
+// By what's selected: inside a container, else after it, where its slot takes the block.
+export function insertBlock(
+  kit: Kit,
+  definition: Definition,
+  selected: string | undefined,
+  type: string,
+  props?: Record<string, unknown>,
+  fieldHints?: FieldHints,
+): Edited | undefined {
+  const place = placeFor(kit, definition, selected, type)
+  if (!place) return undefined
+  const node = newNode(kit, definition, type, props)
+  const added = addNode(definition, place.parent, place.slot ? { ...node, slot: place.slot } : node, place.index)
+  return { definition: withSuggestedBindings(kit, added, node.id, fieldHints), id: node.id }
 }

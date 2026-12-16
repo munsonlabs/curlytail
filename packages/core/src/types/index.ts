@@ -175,6 +175,11 @@ export interface PropSpec {
 
 export interface BlockSpec {
   type: string
+  label?: string
+  // What it is, in a sentence an editor shows beside its label.
+  description?: string
+  icon?: string
+  group?: string
   container?: boolean
   clickable?: boolean
   repeats?: boolean

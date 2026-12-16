@@ -2,7 +2,7 @@
   "name": "@curlytail/inspector",
   "version": "0.0.0",
   "private": true,
-  "description": "Visual editing for Curlytail widgets: the widget as data, edited by pure, variant-aware functions.",
+  "description": "Visual editing for Curlytail widgets, as a plugin for the studio: the widget as data, edited by pure, variant-aware functions; its layers and every block to add.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,17 +26,27 @@
     "dev": "vp pack --watch",
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "vue-tsc --noEmit",
-    "check": "vp check"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@curlytail/core": "*"
+    "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },
   "peerDependencies": {
-    "vue": ">=3"
+    "vue": "^3.5.0"
+  },
+  "curlytail": {
+    "uses": [
+      "fieldHints"
+    ],
+    "provides": [
+      "fieldHints"
+    ]
   }
 }
