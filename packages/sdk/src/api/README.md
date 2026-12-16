@@ -14,3 +14,6 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | `fonts.ts`   | A library's own fonts: a face guessed from a file's name, checked, and the stylesheet made from them                              |
 | `images.ts`  | A library's own images: the kinds kept, and an image's name                                                                       |
 | `files.ts`   | `fileEnding`, how a file's name ends                                                                                              |
+
+It also exports, as types, what the server's routes answer with (`../types/`): a library as listed, summed up or
+trashed, an image, a library's fonts, a snapshot and its history.
