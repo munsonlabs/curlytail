@@ -1,7 +1,23 @@
+import { isRecord } from '../definitions/isRecord'
 import { NAME_PATTERN, NAME_RULE } from '../definitions/scope'
 import type { Block } from '../types'
 
-const BLOCK_KEYS = ['type', 'component', 'container', 'clickable', 'repeats', 'slots', 'props', 'events', 'tokens', 'inspector']
+const BLOCK_KEYS = [
+  'type',
+  'label',
+  'description',
+  'icon',
+  'group',
+  'component',
+  'container',
+  'clickable',
+  'repeats',
+  'slots',
+  'props',
+  'events',
+  'tokens',
+  'inspector',
+]
 
 const PROP_TYPES = ['string', 'number', 'boolean', 'enum']
 
@@ -9,8 +25,6 @@ const PROP_TYPES = ['string', 'number', 'boolean', 'enum']
 const EVENT_NAME = /^[a-z][a-zA-Z0-9]*$/
 
 type Loose = Record<string, unknown>
-
-const isRecord = (value: unknown): value is Loose => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ')
 
@@ -66,6 +80,8 @@ function blockProblem(block: Loose): string | undefined {
   const unknown = Object.keys(block).filter((key) => !BLOCK_KEYS.includes(key))
   if (unknown.length) return `has ${quoted(unknown)}, which a block hasn't (it has ${BLOCK_KEYS.join(', ')})`
   if (!block.component) return 'needs a component'
+  const words = (['label', 'description', 'icon', 'group'] as const).find((key) => block[key] !== undefined && typeof block[key] !== 'string')
+  if (words) return `has a ${words} that isn't words: what an editor shows it by`
   if (block.container !== undefined && typeof block.container !== 'boolean') return 'says whether it holds children with container: true or false'
   if (block.tokens !== undefined && !Array.isArray(block.tokens)) return 'has its tokens as a list: [{ name, default }]'
   return propsProblem(block.props) ?? slotsProblem(block.slots) ?? eventsProblem(block.events)

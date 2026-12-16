@@ -1,4 +1,5 @@
-import type { TreeNode } from '@curlytail/core'
+import type { Definition, Kit, TreeNode } from '@curlytail/core'
+import { isComponent } from '@curlytail/core/editing'
 
 const ICONS: Record<string, string> = {
   Stack: 'i-lucide-rows-3',
@@ -20,7 +21,30 @@ const ICONS: Record<string, string> = {
 export const isBuiltIn = (type: string): boolean => Object.hasOwn(ICONS, type)
 
 // A block's type is PascalCase; a component's is its id, kebab-case.
-export const iconFor = (type: string): string => ICONS[type] ?? (/^[a-z]/.test(type) ? 'i-lucide-puzzle' : 'i-lucide-box')
+export const iconFor = (type: string, kit?: Kit): string =>
+  kit?.blocks[type]?.icon ?? ICONS[type] ?? (/^[a-z]/.test(type) ? 'i-lucide-puzzle' : 'i-lucide-box')
+
+export const labelFor = (type: string, kit?: Kit): string => kit?.blocks[type]?.label ?? type
+
+export interface AddableBlock {
+  type: string
+  label: string
+  icon: string
+  group?: string
+  description?: string
+}
+
+// A Slot only in a component, and never the component being edited: it can't use itself.
+export const addableBlocks = (kit: Kit, definition: Definition | undefined): AddableBlock[] =>
+  Object.keys(kit.blocks)
+    .filter((type) => (type === 'Slot' ? isComponent(definition) : type !== definition?.id))
+    .map((type) => ({
+      type,
+      label: labelFor(type, kit),
+      icon: iconFor(type, kit),
+      group: kit.blocks[type]!.group,
+      description: kit.blocks[type]!.description,
+    }))
 
 export function hintFor(node: TreeNode): string | undefined {
   const bind = node.bind ?? {}

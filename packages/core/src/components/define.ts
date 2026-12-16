@@ -67,7 +67,14 @@ function slotsOf(component: Definition): Record<string, SlotRule> | undefined {
 
 export function componentSpec(component: Definition): BlockSpec {
   const slots = slotsOf(component)
-  return { type: component.id, container: !!slots, clickable: true, props: propSpecs(component), ...(slots && { slots }) }
+  return {
+    type: component.id,
+    ...(component.name && { label: component.name }),
+    container: !!slots,
+    clickable: true,
+    props: propSpecs(component),
+    ...(slots && { slots }),
+  }
 }
 
 // What's there first: a component never takes a block's name, and of two with one id, the first is the one.
