@@ -47,7 +47,10 @@ with the kit the app has now. No module host runs it yet: the stories feed insta
 | `webviews` | Each webview's page, by id, from `app.json`. Optional                                                                                                                                                  |
 | `preview`  | The site's page that shows a library, from its root or whole. `previewPage` fills `{library}`, `{feed}` (`all` when none is picked), `{origin}` (the site's) and `{studio}`. Optional                  |
 
-`studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets })`. It imports
+`studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets, samplesFrom,
+previewFiles, branding })`: `samplesFrom(json, url)` a feed's samples from its JSON, `previewFiles({ library, samples })`
+the files the app's page reads as a site of its own, made from a library's samples, and `branding` the studio's
+`{ name, logo, paw }` (each mark an SVG) where its settings give none. It imports
 Vue and Curlytail by name and gets the studio's own, so they're left out of its build.
 
 ## The plugin

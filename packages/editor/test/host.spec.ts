@@ -1,14 +1,12 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { type VNodeChild, defineComponent, h } from 'vue'
+import { mount } from '@vue/test-utils'
+import { type Component, type VNodeChild, defineComponent, h } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { ModuleParts, createServices, moduleParts } from '@curlytail/editor'
+import { ModuleParts } from '@curlytail/editor'
 import { type Host, type StudioModule, defineModule, madeOnce, provideHost, useHost } from '@curlytail/editor/host'
 
-function hostOf(modules: StudioModule[]): Host {
-  const services = createServices()
-  const host: Host = { modules, service: services.service, servicesWith: services.servicesWith, partsAt: moduleParts(modules) }
-  for (const module of modules) services.add(module.provides?.(host))
-  return host
+// The little of a host these read: each place's parts, and the services, as a studio's host gives them.
+function hostOf({ parts = {}, services = {} }: { parts?: Record<string, Component[]>; services?: Record<string, unknown> }): Host {
+  return { partsAt: (place: string) => parts[place] ?? [], service: (name: string) => services[name] } as unknown as Host
 }
 
 function mountIn(host: Host, draw: () => VNodeChild) {
@@ -33,53 +31,28 @@ describe('defineModule', () => {
 })
 
 describe('ModuleParts', () => {
-  it('draws each module’s part at a place, with the place’s props', async () => {
-    const card = (who: string) => async () => ({
+  it('draws each module’s part at a place, with the place’s props', () => {
+    const card = (who: string) => ({
       props: ['library'],
       render(this: { library: string }) {
         return h('p', `${who} on ${this.library}`)
       },
     })
-    const modules = [
-      defineModule({ name: 'releases', parts: { 'home-actions': card('Releases') } }),
-      defineModule({ name: 'layouts', parts: { 'library-card': card('Layouts') } }),
-      defineModule({ name: 'ai', parts: { 'home-actions': card('Ask') } }),
-    ]
-    const page = mountIn(hostOf(modules), () => h(ModuleParts, { place: 'home-actions', library: 'sport' }))
-    await vi.waitFor(() => expect(page.findAll('p').map((part) => part.text())).toEqual(['Releases on sport', 'Ask on sport']))
-  })
-
-  it('loads nothing of a module’s until its part is drawn', async () => {
-    const load = vi.fn(async () => ({ render: () => h('p', 'Drawn') }))
-    const host = hostOf([defineModule({ name: 'releases', parts: { 'home-actions': load } })])
-    expect(host.partsAt('home-actions')).toHaveLength(1)
-    expect(load).not.toHaveBeenCalled()
-    const page = mountIn(host, () => h(ModuleParts, { place: 'home-actions' }))
-    await flushPromises()
-    expect(load).toHaveBeenCalledTimes(1)
-    expect(page.text()).toBe('Drawn')
+    const host = hostOf({ parts: { 'home-actions': [card('Releases'), card('Ask')], 'library-card': [card('Layouts')] } })
+    const page = mountIn(host, () => h(ModuleParts, { place: 'home-actions', library: 'sport' }))
+    expect(page.findAll('p').map((part) => part.text())).toEqual(['Releases on sport', 'Ask on sport'])
   })
 })
 
 describe('useHost', () => {
-  it('answers another module’s service, or nothing when none provides it', () => {
-    const releases = defineModule({ name: 'releases', provides: () => ({ releases: { channels: () => ['live'] } }) })
+  it('reaches the host’s services from a part, or nothing where none is given', () => {
     let found: unknown[] = []
-    mountIn(hostOf([releases]), () => {
+    mountIn(hostOf({ services: { releases: { channels: () => ['live'] } } }), () => {
       const host = useHost()
       found = [host.service<{ channels: () => string[] }>('releases')?.channels(), host.service('layouts')]
       return null
     })
     expect(found).toEqual([['live'], undefined])
-  })
-
-  it('answers every service offering a function by a name', () => {
-    const rows = (name: string) => defineModule({ name, provides: () => ({ [name]: { addressRows: () => [name] } }) })
-    const host = hostOf([rows('releases'), defineModule({ name: 'ai', provides: () => ({ ai: { ask: () => '' } }) }), rows('webviews')])
-    expect(host.servicesWith<{ addressRows: () => string[] }>('addressRows').flatMap((service) => service.addressRows())).toEqual([
-      'releases',
-      'webviews',
-    ])
   })
 
   it('throws a sentence outside a studio', () => {

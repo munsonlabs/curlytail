@@ -1,5 +1,7 @@
-import type { Component } from 'vue'
-import type { RouteGroup } from '@curlytail/sdk/api'
+import type { Component, Ref } from 'vue'
+import type { Definition, Kit, TokenValues } from '@curlytail/core'
+import type { Channel, Feed, Fonts, Image, ListedLibrary, RouteGroup } from '@curlytail/sdk/api'
+import type { Client, FetchSamplesOptions } from '@curlytail/sdk/client'
 import type { StudioPlugin } from './index'
 
 export type Loader = () => Promise<Component | { default: Component }>
@@ -23,6 +25,7 @@ export interface ModulePage {
 
 export interface PluginContext extends Host {
   library: string
+  workspace?: LibraryWorkspace
 }
 
 export interface StudioModule {
@@ -42,9 +45,136 @@ export interface Services {
   add(provided?: Record<string, unknown>): void
 }
 
+export type GoTo = string | { name: string; params?: Record<string, string>; query?: Record<string, string> }
+
 export interface Host {
   modules: readonly StudioModule[]
+  client: Client
+  libraries: Ref<ListedLibrary[]>
+  refreshLibraries(): Promise<ListedLibrary[]>
+  libraryName(id: string): string
+  origin(): string
+  app: Ref<HostApp | undefined>
+  appOf(library?: string): HostApp | undefined
+  appWaiting(library?: string): boolean
+  appProblemOf(library?: string): string
+  readApp(): Promise<void>
+  kitFor(library: string, kit: Kit): KitFor
+  workspaceFor(library: string): LibraryWorkspace | undefined
+  settings: StudioSettings
   service: Services['service']
   servicesWith: Services['servicesWith']
+  branding: Branding
+  fonts: LibraryFonts
+  images: LibraryImages
+  feedFor(library?: string, channel?: Channel, feed?: string): string | undefined
+  phoneFor(library?: string): Phone | undefined
   partsAt(place: string): Component[]
+  partsReady(place: string): boolean
+  go(to: GoTo): Promise<void>
+  openLibrary(): string | undefined
+  pluginsFor(context: PluginContext): StudioPlugin[]
+}
+
+export type SampleKey = (sample: unknown) => unknown
+
+export interface LoadedFeed extends Feed {
+  list?: unknown[]
+  error?: string
+}
+
+export interface HostApp {
+  id?: string
+  name?: string
+  kit: Kit
+  samples?: unknown[]
+  widgets?: Definition[]
+  layouts?: unknown[]
+  context?: Record<string, unknown>
+  sampleKey?: SampleKey
+  samplesFrom?: FetchSamplesOptions['from']
+  preview?: string
+  previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
+  branding?: { name?: string; logo?: string; paw?: string }
+}
+
+export interface AppService {
+  load?(): Promise<void>
+  appOf?(library: string): HostApp | null | undefined
+  problemOf?(library: string): string | undefined
+}
+
+export interface KitFor {
+  kit: Ref<Kit>
+  extensionsRead: Promise<void>
+}
+
+export interface LibraryWorkspace {
+  kit: Kit
+  library: string
+  app?: HostApp
+  client?: Client
+  widgets: Definition[]
+  layouts: unknown[]
+  context?: Record<string, unknown>
+  samples: Ref<unknown[]>
+  feeds?: Ref<LoadedFeed[]>
+  readSamples?: () => Promise<void>
+  setSamples: (list: unknown[]) => Promise<void>
+  sampleKey: SampleKey
+  kitSamples: readonly unknown[]
+  layoutSamples: readonly unknown[]
+  look: Ref<TokenValues>
+  readLook: () => Promise<void>
+  savePreview?: () => Promise<void>
+  extensionsRead?: Promise<void>
+  owner?: string
+  title?: string
+  group?: { label: string; to: unknown }
+  switcher?: () => unknown[]
+  keptParts?: Record<string, Definition>
+  page?: { url?: string; label?: string; icon?: string }
+}
+
+export interface StudioSettings {
+  values: Record<string, unknown>
+  read: Ref<boolean>
+  // Why they couldn't be read, when they couldn't: nothing's saved then, as it would write the rest over.
+  readProblem: Ref<string | undefined>
+  part<Part = unknown>(name: string): Part | undefined
+  savePart(name: string, value: unknown): Promise<Record<string, unknown>>
+  addressOf(name: string): string | undefined
+  feedAddress(): string | undefined
+}
+
+export interface Branding {
+  name: Ref<string>
+  mark: Ref<Component | null | undefined>
+  paw: Ref<Component | null | undefined>
+}
+
+export interface LibraryFonts {
+  fontsOf(library: string): Fonts | undefined
+  familiesOf(library: string): string[]
+  stylesheetsOf(library: string): string[]
+  readFonts(library: string): Promise<void>
+}
+
+export interface LibraryImagesOf {
+  images(): Image[]
+  read(): Promise<void>
+  add(files: File[]): Promise<void>
+  remove(file: string): Promise<void>
+}
+
+export interface LibraryImages {
+  of(library: string): LibraryImagesOf
+}
+
+export interface Phone {
+  at(channel?: Channel, feed?: string): string | undefined
+  channels: Record<string, unknown>
+  feeds: { id: string; label?: string; url: string }[]
+  label: string
+  icon: string
 }
