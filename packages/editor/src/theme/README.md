@@ -6,7 +6,8 @@ under it, each token in pegboard's `TokensEditor` (a field for its kind, a colou
 token reset taken out so the theme's shows through, a drag one undo step). A widget's own goes through `apply`, so it
 undoes; the library's is the app's to keep.
 
-| File             | What it is                                                                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ThemeTab.vue`   | The tab: whose theme, the tokens over the kit's first theme, and the font families offered first, the library's own from whichever plugin provides `fonts` (`families()`)                                     |
-| `tokenGroups.ts` | Every token a widget reads, Curlytail's and the kit's own, a font with the stack it falls back to; their groups, the kit's own first; and the field each gets, a colour's, a font's for the font tokens alone |
+| File              | What it is                                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ThemeTab.vue`    | The tab: whose theme, its tokens, and the font families offered first, the library's own from whichever plugin provides `fonts` (`families()`)                                                                |
+| `ThemeTokens.vue` | A look's tokens in `TokensEditor`, over the kit's first theme, each in its group with its field: the tab's, and a studio's Theme page's                                                                       |
+| `tokenGroups.ts`  | Every token a widget reads, Curlytail's and the kit's own, a font with the stack it falls back to; their groups, the kit's own first; and the field each gets, a colour's, a font's for the font tokens alone |
