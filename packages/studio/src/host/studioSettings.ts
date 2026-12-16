@@ -32,5 +32,6 @@ export function studioSettings(client: Pick<Client, 'settings' | 'saveSettings'>
     savePart,
     addressOf,
     feedAddress: () => addressOf('feed') ?? feedUrl,
+    builtFeed: feedUrl,
   }
 }

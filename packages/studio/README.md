@@ -47,6 +47,12 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   fonts: its app's own stylesheet, and font files uploaded, each family offered first in font fields and put on the
   text or the headings in a click. Its Samples page reads its feeds again each time the library opens (one that fails
   says why) and keeps pasted samples beside them, or alone; **Use the kit's** forgets them.
+- Settings (`/settings`): the studio's branding (its name, the home page's welcome, its accent, recolouring the
+  chrome, and its logo and paw), each module's `settings` part (given `name`, to save its part under), the addresses it
+  opens what's published at, the libraries deleted in the last 30 days with Restore, and the API page (`/settings/api`),
+  every route the server answers, its own and each module's, with a request to copy. A library's Settings tab is there
+  when a module puts a `library-settings` part on it. A library deleted from its card on home goes with Undo on the
+  toast.
 - The editor page opens `<CurlytailStudio>` on the library's drafts, look and icon set (`useDrafts`,
   `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
   and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is
@@ -71,8 +77,9 @@ page and part reaches with `useHost()`:
   before its app is in.
 - `settings`, the studio's own by part: `part(name)` and `savePart(name, value)`, a module's own under its name;
   `addressOf(name)` and `feedAddress()`.
-- `branding`: `name`, `mark` and `paw`, the settings', else the app's, else what it's given, else Curlytail's; a mark
-  `null` while it isn't known which, drawn as the one this browser drew last.
+- `branding`: `name`, `mark` and `paw`, the settings', else what it's given, else the app's, else Curlytail's; a mark
+  `null` while it isn't known which, drawn as the one this browser drew last; `accent` and `welcome`, the settings'
+  alone; `appBranding`, the app's own.
 - `fonts` and `images`, each library's uploads: `fonts.familiesOf(library)`, `stylesheetsOf(library)` (linked while it's
   open), `madeStylesheet(library)`, `saveFonts`, `addFonts` and `removeFont`; `images.of(library)`, its pictures listed
   (`images()`, `read()`), added (`add(files)`) and removed (`remove(file)`).

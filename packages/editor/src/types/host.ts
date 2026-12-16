@@ -148,12 +148,25 @@ export interface StudioSettings {
   savePart(name: string, value: unknown): Promise<Record<string, unknown>>
   addressOf(name: string): string | undefined
   feedAddress(): string | undefined
+  builtFeed?: string
+}
+
+export interface BrandingParts {
+  name?: string
+  heading?: string
+  line?: string
+  logo?: string
+  paw?: string
+  accent?: string
 }
 
 export interface Branding {
   name: Ref<string>
   mark: Ref<Component | null | undefined>
   paw: Ref<Component | null | undefined>
+  accent: Ref<string | undefined>
+  welcome: Ref<{ heading: string; line: string }>
+  appBranding: Ref<BrandingParts>
 }
 
 export interface LibraryFonts {

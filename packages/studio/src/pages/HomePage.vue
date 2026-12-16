@@ -17,11 +17,11 @@ import type { LibrarySummary } from '@curlytail/sdk/api'
 import LibraryCard from '../components/LibraryCard.vue'
 import NewLibraryModal from '../components/NewLibraryModal.vue'
 import { coverOf } from './cover'
-import { welcomeAt } from './welcome'
+import { welcomeFor } from './welcome'
 
 const host = useHost()
 const { libraries } = host
-const welcome = welcomeAt(new Date().getHours())
+const welcome = computed(() => welcomeFor(host.branding.welcome.value, new Date().getHours()))
 
 const summaries = ref<Record<string, LibrarySummary>>({})
 const listed = ref(false)
