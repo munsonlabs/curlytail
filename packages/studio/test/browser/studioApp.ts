@@ -98,12 +98,15 @@ export function serve(
   return libraries
 }
 
-export function mountStudio(at: string, { modules = [], app }: { modules?: StudioModule[]; app?: HostApp | (() => Promise<HostApp>) } = {}) {
+export function mountStudio(
+  at: string,
+  { modules = [], app, feedUrl }: { modules?: StudioModule[]; app?: HostApp | (() => Promise<HostApp>); feedUrl?: string } = {},
+) {
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
   history.replace(at)
-  const studio = createStudioApp({ modules, app, history })
+  const studio = createStudioApp({ modules, app, history, feedUrl })
   studio.mount(host)
   return () => {
     studio.unmount()

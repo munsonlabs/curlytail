@@ -1,8 +1,19 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
-import { BaseButton, BaseDropdownMenu, type BaseMenuItem, EditorPill, PageTabs, ThemeButton, glideName, useFitLevel } from '@curlytail/pegboard'
+import { computed, ref, useTemplateRef } from 'vue'
+import {
+  BaseButton,
+  BaseDropdownMenu,
+  type BaseMenuItem,
+  EditorPill,
+  PageTabs,
+  ThemeButton,
+  glideName,
+  useFitLevel,
+  useThemeMenu,
+} from '@curlytail/pegboard'
 import { AppMark } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import FeedButton from '../feed/FeedButton.vue'
 import { libraryMenu, libraryTabs, studioTabs } from '../router/libraryTabs'
 
 const props = defineProps<{ library?: string; setActions: (element: HTMLElement | null) => void }>()
@@ -23,10 +34,18 @@ const switcher = computed<BaseMenuItem[][]>(() => [
   [{ label: 'All libraries', icon: 'i-lucide-layout-grid', to: { name: 'home' } }],
 ])
 
+const phone = computed(() => host.phoneFor(props.library))
+const feedOpen = ref(false)
+const theme = useThemeMenu()
+const moreItems = computed<BaseMenuItem[]>(() => [
+  ...(phone.value ? [{ label: `${phone.value.label}, on a phone`, icon: phone.value.icon, onSelect: () => (feedOpen.value = true) }] : []),
+  theme.item.value,
+])
+
 const head = useTemplateRef<HTMLElement>('head')
 // Short of room, a step at a time: 1 the tabs their icons, 2 the tabs one menu, 3 the page's actions their icons, 4
-// the library's name shorter.
-const { level: folded } = useFitLevel({ levels: 4, root: () => head.value, selector: '[data-head-bar]' })
+// the library's name shorter, 5 the phone and light or dark one menu.
+const { level: folded } = useFitLevel({ levels: 5, root: () => head.value, selector: '[data-head-bar]' })
 </script>
 
 <template>
@@ -57,7 +76,11 @@ const { level: folded } = useFitLevel({ levels: 4, root: () => head.value, selec
       data-head-bar
     />
     <EditorPill class="app-head-actions" :style="glideName('app-actions')" data-head-bar>
-      <ThemeButton />
+      <FeedButton v-if="phone" v-model:open="feedOpen" :phone="phone" :folded="folded >= 5" />
+      <ThemeButton v-if="folded < 5" />
+      <BaseDropdownMenu v-else :items="moreItems" :content="{ align: 'end' }">
+        <BaseButton icon="i-lucide-ellipsis" size="sm" color="neutral" variant="ghost" aria-label="More" />
+      </BaseDropdownMenu>
       <div
         :ref="(element) => setActions(element as HTMLElement | null)"
         class="app-head-page-actions"
