@@ -27,9 +27,16 @@ npm test             # the page, with a made-up app (test/fixtures/), and the de
 ```
 
 The studio edits an app's widgets with the app's own kit, so it opens an app first: type the address its build installed
-it at, the folder holding its `app.json` (the stories app's is `<its address>/curlytail`), and **Load**. Locally, build
-and serve the stories app (`cd examples/stories/apps/feed && npm run build && npm run preview`) and load
-`http://localhost:5321/curlytail`; it's remembered. Deployed, the studio is built with `VITE_APP_ADDRESS`, the live
+it at, the folder holding its `app.json` (the stories app's is `<its address>/curlytail`), and **Load**. In `npm run dev`
+it opens the stories feed's dev install, `http://localhost:5320/curlytail`, while none is remembered (`VITE_APP_ADDRESS`
+names another), so the whole loop is one command from the repo's root:
+
+```bash
+vp run --filter studio-app --filter stories-feed --parallel --log labeled dev
+```
+
+A built feed is `http://localhost:5321/curlytail` (`npm run build && npm run preview` in the feed); an address typed is
+remembered. Deployed, the studio is built with `VITE_APP_ADDRESS`, the live
 stories app's install (`https://curlytail-app.pages.dev/curlytail`), which it opens while none is remembered.
 
 `npm run dev` is the whole studio on one address: the server runs inside Vite's dev server, over files in

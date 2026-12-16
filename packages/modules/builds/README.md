@@ -6,16 +6,16 @@ studio entry checked.
 An app's install is a folder its site serves, with `app.json` at its top: anything may write it, and this is all a
 studio reads. The studio loads `<address>/app.json`, then the studio entry it names, with the studio's own Vue and
 Curlytail (`@curlytail/core/shared`). So the app and the studio deploy apart, and the studio edits an app's widgets
-with the kit the app has now. No module host runs it yet: the stories feed's build installs with its plugin
+with the kit the app has now. No module host runs it yet: the stories feed installs with its plugin
 (`./vite`), and the studio's page reads `app.json` with `readAppJson` (`apps/studio/src/install/`).
 
 ## Entries
 
-| Entry    | What it is                                                                                                                                                                                          |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`      | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })` |
-| `./app`  | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                         |
-| `./vite` | `installApp({ id, name, entry, alias })`, Vite's plugin installing the app beside its pages as it's built: its studio entry built without Vue or Curlytail, and `app.json`, into `dist/curlytail/`  |
+| Entry    | What it is                                                                                                                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`      | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                              |
+| `./app`  | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                      |
+| `./vite` | `curlytail({ id, name, entry, at, preview })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`; options it can't use stop it with a sentence |
 
 ## The `app.json` format
 
@@ -49,5 +49,21 @@ with the kit the app has now. No module host runs it yet: the stories feed's bui
 
 `studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets })`. It imports
 Vue and Curlytail by name and gets the studio's own, so they're left out of its build.
+
+## The plugin
+
+```ts
+import { curlytail } from '@curlytail/builds/vite'
+
+export default { plugins: [vue(), curlytail({ id: 'news', name: 'News', entry: './src/studio.ts' })] }
+```
+
+- `vite dev` serves the app's pages as always, and the install at `at`: the studio entry, built with a Vite of the
+  plugin's own into `node_modules/.curlytail/<id>/` and again whenever it or what it imports changes, then `app.json`,
+  whose version changes with it. Any origin may read it, and nothing caches it.
+- `vite build` writes the install into the site's build at `at`, minified.
+
+Either way the studio entry is built with the app's aliases, Vue and Curlytail left out of it: each import of one is a
+lookup on the page that loads it (`@curlytail/core/shared`), by each name it had as it was built.
 
 `test/appJson.spec.ts` reads installs written by hand to this format, so it holds without the plugin.

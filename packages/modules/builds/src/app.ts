@@ -1,8 +1,8 @@
+import { APP_ID } from './appId'
 import type { App } from './types/index'
 
 export type { App } from './types/index'
 
-const APP_ID = /^[a-z0-9][a-z0-9-]{0,62}$/
 const KEYS = ['id', 'name', 'kit', 'samples', 'widgets']
 const LISTS = ['samples', 'widgets'] as const
 
@@ -21,7 +21,7 @@ function appProblem(app: unknown): string | undefined {
   return undefined
 }
 
-// It imports nothing, so a studio entry built with it carries these few lines and no more.
+// It imports nothing but the rule for an app's id, so a studio entry built with it carries these few lines and no more.
 export function defineApp<T extends App>(app: T): T & { name: string } {
   const problem = appProblem(app)
   if (problem) throw new Error(`[curlytail] defineApp: ${problem}.`)
