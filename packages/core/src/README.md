@@ -12,6 +12,7 @@ a widget, with its own README.
 | `kit/`         | What an app plugs in: a kit of sources, blocks, a guard and a track, and `provideKit`                                                  |
 | `definitions/` | Working with a definition as data: its tree, paths and the names they read, tests, variants, ids, reading it, and what's wrong with it |
 | `formats/`     | A widget's versions: the steps that bring an older one up, and the versions read and written                                           |
+| `components/`  | Components: JSON pieces widgets reuse as blocks, given props, and the kit that draws them (`withComponents`)                           |
 | `blocks/`      | The blocks widgets are built from                                                                                                      |
 | `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                                   |
 | `library/`     | Publishing and loading: a library of widgets, an index and a hashed file per widget, and the loader that fetches only what's needed    |
