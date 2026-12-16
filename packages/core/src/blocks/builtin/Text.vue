@@ -9,12 +9,14 @@ export const spec = {
     text: { type: 'string', default: 'Text', accepts: ['string', 'number'] },
     variant: { type: 'enum', options: ['title', 'subtitle', 'body', 'caption'], default: 'body' },
     lines: { type: 'number', default: 0 },
+    html: { type: 'boolean', default: false },
   },
 } satisfies BlockSpec
 </script>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { sanitizeHtml } from './html'
 import { blockProps, isBlank, toText } from './shared'
 
 defineOptions({ name: 'CurlytailText' })
@@ -22,6 +24,7 @@ const props = defineProps(blockProps(spec))
 
 const tag = computed(() => (props.variant === 'title' ? 'h3' : props.variant === 'subtitle' ? 'h4' : 'p'))
 const lines = computed(() => Number(props.lines) || 0)
+const content = computed(() => (props.html ? { innerHTML: sanitizeHtml(toText(props.text)) } : { textContent: toText(props.text) }))
 </script>
 
 <template>
@@ -31,9 +34,8 @@ const lines = computed(() => Number(props.lines) || 0)
     class="w-text"
     :class="[`is-${toText(props.variant)}`, { 'is-clamped': lines > 0 }]"
     :style="lines > 0 ? { WebkitLineClamp: lines } : undefined"
-  >
-    {{ toText(props.text) }}
-  </component>
+    v-bind="content"
+  />
 </template>
 
 <style>
