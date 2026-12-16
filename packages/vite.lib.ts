@@ -8,7 +8,9 @@ const basePack = Array.isArray(base.pack) ? {} : (base.pack ?? {})
 export function curlytailLibrary(entry: Record<string, string>, { neverBundle = [] }: { neverBundle?: (string | RegExp)[] } = {}) {
   return {
     ...base,
-    test: { ...base.test, alias: packagesFromSource },
+    // A spec's first test pays for importing what it mounts (the editor's, a whole studio), which under load passes 5s.
+    // A poll that points or types each try waits on the browser, which under load can take longer than the 1s default.
+    test: { ...base.test, alias: packagesFromSource, testTimeout: 15_000, expect: { poll: { timeout: 5000 } } },
     pack: {
       ...basePack,
       entry,

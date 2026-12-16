@@ -21,7 +21,7 @@ export default defineConfig({
       verify: {
         command: [
           'vp check',
-          'vp run -r --cache test',
+          'vp run -r --cache --concurrency-limit 1 test',
           'vp run --cache studio-app#test:loop',
           'vp run -r --cache build',
           'node buildtools/checks/size.ts',
