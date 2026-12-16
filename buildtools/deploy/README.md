@@ -10,7 +10,7 @@ comes from the command; every setting and secret from the environment, never a f
 | `vp run deploy studio`                  | Makes the bucket and Pages project, locks the address with Access, deploys to Pages, then checks from outside that the lock holds. |
 | `vp run deploy studio --branch feat/x`  | The same for that branch's preview studio, beside the live one.                                                                    |
 | `vp run deploy sites [site]`            | Builds each static site in `sites.ts`, or the one named, and deploys it to Pages as this branch (`--branch` for another).          |
-| `vp run deploy prune --branch feat/x`   | Deletes the branch's previews of the studio and of every site. Never what's live.                                                  |
+| `vp run deploy prune --branch feat/x`   | Deletes what the branch's preview studio published, then its previews of the studio and of every site. Never what's live.          |
 | `vp run deploy prune studio` or `sites` | Only the one.                                                                                                                      |
 
 The command knows nothing of where it deploys: that's the provider, a folder exporting what `cli.ts`'s `Provider`
@@ -29,19 +29,24 @@ Cloudflare's, which needs nothing installed, still runs on a bare Node in Prune 
 The studio deploys to Pages as the sites do, and shares their Pages code (`cloudflare/pages.ts`); it adds its bucket,
 its Access lock and the project's settings. A preview studio is a Pages preview, at its branch's address, in the
 previews bucket (a folder each, named for that address), never the live one's; one lock covers every preview. The
-Branch workflow deploys each branch's, and Prune previews deletes it when the branch is deleted.
+Branch workflow deploys each branch's, and Prune previews deletes it when the branch is deleted: first what it
+published, its folder in the previews bucket (`studios/<folder>/`, the first part of the alias Pages gave its previews,
+read from them before they go, as the server's `previewFolder` reads its address), then the previews, saying how many
+of each. It takes only the previews bucket, never the live one, refuses a folder that's empty or named `main`, and
+needs nothing more than the deploy's token (its **Workers R2 Storage** Edit covers the bucket's files).
 
 In `cloudflare/`:
 
-| File        | What's in it                                                                                                                                                                      |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`  | The provider: its settings, and what each command runs.                                                                                                                           |
-| `studio.ts` | Deploying the studio to Pages, its bucket, lock and settings, checked from outside; and pruning a preview.                                                                        |
-| `pages.ts`  | Pages for the studio and the sites: a project, its settings, deploying, a branch's previews; and the sites.                                                                       |
-| `which.ts`  | Which studio a command is for: its project, environment, bucket and lock, the project's settings, and what its page is built with (`VITE_APP_ADDRESS`, the `app` site's install). |
-| `api.ts`    | Cloudflare's API for one account, and the bucket.                                                                                                                                 |
-| `access.ts` | The Access lock: the team, the service token, locking a studio and unlocking it.                                                                                                  |
-| `checks.ts` | The checks from outside: the studio's up, the API asks for a login, a service token gets in and publishes.                                                                        |
+| File        | What's in it                                                                                                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`  | The provider: its settings, and what each command runs.                                                                                                                            |
+| `studio.ts` | Deploying the studio to Pages, its bucket, lock and settings, checked from outside; and pruning a preview.                                                                         |
+| `pages.ts`  | Pages for the studio and the sites: a project, its settings, deploying, a branch's previews; and the sites.                                                                        |
+| `which.ts`  | Which studio a command is for: its project, environment, bucket and lock, the project's settings, and what its page is built with (`VITE_APP_ADDRESS`, the `app` site's install).  |
+| `api.ts`    | Cloudflare's API for one account, and the bucket.                                                                                                                                  |
+| `r2.ts`     | The previews bucket's files, through R2's API: the folder a preview published to, from its alias, and deleting it (untried against a real account, tested with the API in memory). |
+| `access.ts` | The Access lock: the team, the service token, locking a studio and unlocking it.                                                                                                   |
+| `checks.ts` | The checks from outside: the studio's up, the API asks for a login, a service token gets in and publishes.                                                                         |
 
 `sites.ts` lists the static sites: pegboard's playground, and `app`, the stories example's feed
 (`examples/stories/apps/feed`) at `curlytail-app.pages.dev`, its kit installed beside it at `/curlytail/` for a studio
