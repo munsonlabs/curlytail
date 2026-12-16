@@ -12,7 +12,7 @@ whole server, with the libraries' routes, each module's, and Node.
 | Entry          | What it is                                                                                                                                                                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
-| `./node`       | `curlytailServer({ folder })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                                                      |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                                             |
 | `./cloudflare` | `cloudflarePages({ modules, folder })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate; `studioStorage`; `cloudflareAccess`; `r2Storage`                                                            |
 
 ## Storage

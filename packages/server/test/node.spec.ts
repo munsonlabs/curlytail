@@ -8,6 +8,7 @@ import { createServer as createViteServer } from 'vite-plus'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { createHandler } from '../src/index'
 import { curlytailServer, fileStorage, toNodeMiddleware } from '../src/node/index'
+import type { ServerModule } from '../src/types/index'
 
 interface Answer {
   status: number
@@ -84,12 +85,12 @@ describe('the server as Node middleware', () => {
 })
 
 describe('the server in Vite’s dev server', () => {
-  async function devServer(folder: string) {
+  async function devServer(folder: string, modules: ServerModule[] = []) {
     const server = await createViteServer({
       root: folder,
       configFile: false,
       logLevel: 'silent',
-      plugins: [curlytailServer({ folder: join(folder, 'data') })],
+      plugins: [curlytailServer({ folder: join(folder, 'data'), modules })],
       // Vite's own host check let through, so any refusal is the server's.
       server: { port: 0, host: '127.0.0.1', allowedHosts: true, hmr: false, watch: null },
       optimizeDeps: { noDiscovery: true },
@@ -120,5 +121,11 @@ describe('the server in Vite’s dev server', () => {
     expect(fromElsewhere.status).toBe(403)
     expect(JSON.parse(fromElsewhere.text).error).toContain('locked')
     expect((await ask(port, '/api/published/sample.json', { host: '192.168.1.20', method: 'PUT', body: '{}' })).status).toBe(403)
+  })
+
+  it('answers each module’s routes under /api/<name>/', async () => {
+    const notes: ServerModule = { name: 'notes', routes: (router) => router.get('/', async () => Response.json({ notes: ['first'] })) }
+    const port = await devServer(aFolder(), [notes])
+    expect(JSON.parse((await ask(port, '/api/notes/')).text)).toEqual({ notes: ['first'] })
   })
 })
