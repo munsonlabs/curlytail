@@ -2,7 +2,9 @@ import './theme/styles.css'
 
 export { default as Widget } from './render/Widget.vue'
 export { builtinBlocks } from './blocks/builtin'
+export { createRegionBlock } from './blocks/region'
 export { createKit, extendKit } from './kit/createKit'
+export { defineBlock } from './kit/defineBlock'
 export { defineSource } from './kit/defineSource'
 export { provideKit } from './kit/provide'
 export { tokens } from './theme/tokens'
@@ -14,6 +16,8 @@ export type {
   ActionBinding,
   ActionEvent,
   Block,
+  BlockEvent,
+  BlockInspector,
   BlockSpec,
   ComposableSource,
   Condition,
@@ -38,6 +42,7 @@ export type {
   Problem,
   PropSpec,
   Publication,
+  RegionOptions,
   Size,
   SizeRange,
   SlotRule,
@@ -45,6 +50,7 @@ export type {
   SourceSetup,
   SourceSpec,
   Scheme,
+  SimpleStyle,
   SchemePreference,
   SkippedWidget,
   Test,

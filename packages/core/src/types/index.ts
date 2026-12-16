@@ -5,7 +5,7 @@ export interface TreeNode {
   type: string
   props?: Record<string, unknown>
   bind?: Record<string, string>
-  on?: { click?: ActionBinding }
+  on?: Record<string, ActionBinding>
   if?: Test
   slot?: string
   children?: TreeNode[]
@@ -131,16 +131,35 @@ export interface PropSpec {
 
 export interface BlockSpec {
   type: string
-  container: boolean
+  container?: boolean
   clickable?: boolean
   repeats?: boolean
   slots?: Record<string, SlotRule>
   props: Record<string, PropSpec>
+  events?: Record<string, BlockEvent>
+  tokens?: readonly Token[]
+  inspector?: BlockInspector
+}
+
+// The styles Simple mode can offer a block: text colour, fill, text size, weight, corners, shadow, and the spacing box.
+export type SimpleStyle = 'color' | 'background' | 'font-size' | 'font-weight' | 'border-radius' | 'box-shadow' | 'spacing'
+
+// How an editor offers the block: in Simple mode, only these props and these styles (each left out, its own choice).
+export interface BlockInspector {
+  simple?: { props?: readonly string[]; style?: readonly SimpleStyle[] }
+}
+
+export interface BlockEvent {
+  description?: string
 }
 
 export interface SlotRule {
   accepts?: readonly string[]
   max?: number
+}
+
+export interface RegionOptions extends SlotRule {
+  type?: string
 }
 
 export type Locals = Readonly<Record<string, unknown>>

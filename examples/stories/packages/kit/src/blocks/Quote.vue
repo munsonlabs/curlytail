@@ -8,6 +8,7 @@ export const spec = {
     words: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' },
     by: { type: 'string', default: '', accepts: ['string'] },
   },
+  tokens: [{ name: 'quote-size', default: 'var(--w-title-size)', description: 'How big a quote’s words are' }],
 } satisfies BlockSpec
 </script>
 
@@ -39,7 +40,7 @@ defineProps<{ words?: string | null; by?: string | null }>()
 .quote-words {
   margin: 0;
   font-family: var(--w-title-font);
-  font-size: var(--w-title-size);
+  font-size: var(--w-quote-size);
   font-weight: var(--w-title-weight);
   line-height: var(--w-title-line-height);
 }

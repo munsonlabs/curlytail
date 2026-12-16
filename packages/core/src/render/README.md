@@ -24,6 +24,6 @@ A node with an `on.click` runs its action when tapped (`renderer.ts`, `clickHand
 handed its own item's; with no `arg` the action is
 called with nothing at all, never the click event. The kit's `guard` is asked first, with the action, its argument's
 value, the node's id and the widget's data, index and context: `false`, or a promise of `false`, stops it. Then the
-kit's `track` hears it, `blocked` or not, and the action runs if it may. The click goes no further, so a Save button
+kit's `track` hears it, `blocked` or not, and the action runs if it may. A block's own events (its spec's `events`) run the same way (`eventHandlers`): what the node's `on` binds each to runs past the guard and is heard by the track, given what the block emitted when the binding names no `arg`. The click goes no further, so a Save button
 inside a tappable card only saves. `trackViews.ts` tells the `track` once when the outermost widget is half on screen
 (a widget drawn inside another is part of its view), watching nothing for a kit without one.

@@ -8,7 +8,7 @@ import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 const props = defineProps<{ node: TreeNode; locals: Locals }>()
-const { kit, readValue, clickHandler } = useRenderer()
+const { kit, readValue, clickHandler, eventHandlers } = useRenderer()
 const read = (path: string): unknown => readValue(path, props.locals)
 
 const block = computed(() => kit().blocks[props.node.type])
@@ -27,6 +27,7 @@ const drawnProps = computed(() => {
 })
 
 const onClick = computed(() => clickHandler(props.node, props.locals))
+const onEvents = computed(() => (block.value ? eventHandlers(props.node, props.locals, block.value) : {}))
 
 // An inner Repeat's item goes over an outer one's: `item` is always what the nearest list is of.
 const itemLocals = (item: unknown, index: number, count: number): Locals => ({ ...props.locals, item, repeat: repeatPosition(index, count) })
@@ -36,7 +37,7 @@ const slotted = computed(() => (block.value?.container && !block.value.repeats ?
 </script>
 
 <template>
-  <component :is="block.component" v-if="block && shown" v-bind="drawnProps" :data-node-id="node.id" :onClick="onClick">
+  <component :is="block.component" v-if="block && shown" v-bind="drawnProps" :data-node-id="node.id" :onClick="onClick" v-on="onEvents">
     <template v-if="block.repeats" #default="{ item, index, count }">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" :locals="itemLocals(item, index, count)" />
     </template>
