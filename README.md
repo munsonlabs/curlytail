@@ -81,6 +81,8 @@ on what it reads:
 
 - `vp check`: format, lint and types.
 - Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
+- The whole loop in Chromium (`apps/studio/test/loop/`): the feed's and the studio's dev servers on free ports, a
+  widget of the feed's kit edited in the studio, published through its server, and drawn by the feed.
 - `npm run build`, with core's and pegboard's sizes against their budgets; every package's `dist` kept as one artifact.
 - `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
   `docs/modules.md`), every package's type check, and `node buildtools/checks/audit.ts` (no high or critical advisory but those

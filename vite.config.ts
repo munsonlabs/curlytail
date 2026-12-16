@@ -22,6 +22,7 @@ export default defineConfig({
         command: [
           'vp check',
           'vp run -r --cache test',
+          'vp run --cache studio-app#test:loop',
           'vp run -r --cache build',
           'node buildtools/checks/size.ts',
           'vp run --cache @curlytail/pegboard#size',
