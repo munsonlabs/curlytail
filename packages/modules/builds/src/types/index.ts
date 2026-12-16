@@ -29,3 +29,11 @@ export interface PreviewFor {
   studio: string
   feed?: string
 }
+
+export interface CurlytailOptions {
+  id: string
+  name?: string
+  entry: string
+  at?: string
+  preview?: string
+}

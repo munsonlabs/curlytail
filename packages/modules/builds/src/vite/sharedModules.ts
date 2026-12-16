@@ -1,3 +1,4 @@
+import vue from '@vitejs/plugin-vue'
 import { createServer } from 'vite'
 import type { InlineConfig, Plugin } from 'vite'
 
@@ -14,6 +15,7 @@ export async function readShared(config: InlineConfig): Promise<Shared> {
   const server = await createServer({
     ...config,
     configFile: false,
+    plugins: [vue()],
     logLevel: 'silent',
     appType: 'custom',
     server: { middlewareMode: true, hmr: false, ws: false },
