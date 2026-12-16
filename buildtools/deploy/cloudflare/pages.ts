@@ -4,7 +4,7 @@ import { cross, done, required, step, stop, tick } from '../../script.ts'
 import { type ChosenSite, buildSite, chosenSites } from '../sites.ts'
 import { type Call, type Login, cloudflareApi } from './api.ts'
 
-interface Deployment {
+export interface Deployment {
   id: string
   url: string
   aliases?: string[]
@@ -58,12 +58,17 @@ export function deployToPages(
   })
 }
 
-/** Answers how many; a project never deployed has none. */
-export async function deletePreviews(call: Call, project: string, branch: string): Promise<number> {
-  const previews = await previewsOf(call, project, branch).catch((error: Error) => {
+/** As `previewsOf`, and none for a project never deployed. */
+async function previewsOrNone(call: Call, project: string, branch: string): Promise<Deployment[]> {
+  return previewsOf(call, project, branch).catch((error: Error) => {
     if (/not found|8000007/i.test(error.message)) return []
     throw error
   })
+}
+
+/** Answers how many. */
+export async function deletePreviews(call: Call, project: string, branch: string): Promise<number> {
+  const previews = await previewsOrNone(call, project, branch)
   // force: the branch's newest deployment holds its alias, which Cloudflare otherwise refuses to delete.
   for (const preview of previews) {
     await call('DELETE', `/pages/projects/${project}/deployments/${preview.id}?force=true`)

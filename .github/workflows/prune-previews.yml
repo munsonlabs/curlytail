@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  # Deletes the branch's previews of the studio on Pages; what they published stays in the bucket. Never
-  # the live studio: the CLI refuses it.
+  # Deletes what the branch's preview studio published (its folder in the previews bucket), then its previews on
+  # Pages, with the deploy's token (its Workers R2 Storage Edit covers the files). Never the live studio: the CLI refuses it.
   studio:
     if: >-
       github.event_name == 'workflow_dispatch' ||
