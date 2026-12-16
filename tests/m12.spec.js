@@ -128,7 +128,7 @@ describe('milestone 12: <CurlytailStudio>', () => {
     await json.type('{ "id": "card"')
     expect(wrapper.get('.json-panel-error').text()).not.toBe('')
     await json.type(JSON.stringify({ ...card, root: { id: 'card', type: 'Text', props: { text: 'Typed' } } }))
-    expect(wrapper.get('.studio-canvas').text()).toBe('Typed')
+    expect(wrapper.get('.studio-canvas [data-widget]').text()).toBe('Typed')
     expect(wrapper.find('.json-panel-error').exists()).toBe(false)
     wrapper.unmount()
   })
