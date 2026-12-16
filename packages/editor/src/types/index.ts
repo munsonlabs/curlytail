@@ -143,7 +143,7 @@ export interface Studio {
   jsonBox: JsonEditorExposed | undefined
   readonly docks: Docks
   readonly notify: Notify
-  readonly open: { palette: boolean; shortcuts: boolean }
+  readonly open: { palette: boolean; shortcuts: boolean; variants: boolean }
   tour: GuidedTour | undefined
   service<Service = unknown>(name: string): Service | undefined
   shownParts(part: PartName): ShownPart[]
