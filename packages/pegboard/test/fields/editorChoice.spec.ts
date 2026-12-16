@@ -78,6 +78,19 @@ describe('EditorChoice', () => {
   })
 })
 
+describe('an item turned', () => {
+  const TURNED = [...OPTIONS.slice(0, 2), { value: 'side', label: 'On its side', icon: 'i-phone', turned: true }]
+
+  it('marks its button turned, and its menu row, and no other', () => {
+    const buttons = mount(EditorChoice, { props: { items: TURNED, label: 'Device', modelValue: 'side' }, global: { stubs } })
+    expect(buttons.findAll('button').map((b) => b.classes('editor-choice-turned'))).toEqual([false, false, true])
+    const menu = mount(EditorChoice, { props: { items: TURNED, label: 'Device', modelValue: 'side', as: 'menu' }, global: { stubs } })
+    expect(menu.get('button').classes('editor-choice-turned')).toBe(true)
+    const items = JSON.parse(menu.get('[data-items]').attributes('data-items')!)
+    expect(items.map((i: { class?: string }) => i.class ?? null)).toEqual([null, null, 'editor-choice-turned'])
+  })
+})
+
 describe('EditorChoicesMenu', () => {
   it('puts each choice in a group of its own, its chosen one checked, a pick going to its own choose', async () => {
     const { default: EditorChoicesMenu } = await import('@/components/fields/EditorChoice/EditorChoicesMenu.vue')
