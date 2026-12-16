@@ -35,7 +35,7 @@ describe('the editing entry', () => {
 
 describe('the layout entry', () => {
   it('has what an app calls to place items in layouts, and none of what the other entries have', () => {
-    expect(Object.keys(layout).sort()).toEqual(['SCREENS'])
+    expect(Object.keys(layout).sort()).toEqual(['SCREENS', 'pickLayout', 'useContextReader'])
     expect(Object.keys(layout).filter((name) => name in app || name in editing)).toEqual([])
   })
 })

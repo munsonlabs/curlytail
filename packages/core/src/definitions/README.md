@@ -15,7 +15,7 @@ the reader it's given: a node's `if` reads through the widget's sources, `condit
 op it doesn't know, or a test with no path, never holds. A definition's `match` is a list of tests on the raw data,
 every one of which must hold (none takes anything): it's read before a widget is drawn, so before its sources exist.
 `definitionMatches` says whether one's `match` holds for some data (an index entry's too), and `matchDefinition(data, definitions)` answers the first whose `match` holds, never a component, or nothing; order is the only tie-break,
-so the narrowest goes first. `shadowed.ts`: `shadowedWidgets` names each definition never picked, because an earlier
+so the narrowest goes first. `shadowed.ts`: `shadowedBy` names each of a list picked by first match (a widget, a layout) that's never picked, because an earlier one's tests are all among its own, with that earlier one; `shadowedWidgets` names each definition never picked, because an earlier
 one's tests are all among its own, with that earlier one; a component shadows nothing. `testProblems.ts`: what's wrong with a test, in words every check shares: `testShapeProblem` (a list alone, an `any`
 and `all` together, an empty group, something that isn't a test), `singleTests` (each path or condition inside any and
 all), `testPath` (a test's path, if it has one) and `conditionProblem` (an op it doesn't know, a missing value or list).
@@ -40,7 +40,7 @@ when it doesn't say) and its `max`, and `default` for where a child naming no `s
 `valuesInScope.ts`: what a node can read. `valuesInScope(kit, definition, nodeId)` lists each value, `{ path, type,
 group, description?, open? }`, as an editor lists them: inside a Repeat, the innermost one's `item` (typed by its list
 field's `item`, or open when it says nothing of them) and its fields first, then the kit's sources' fields, a
-component's `props.*` (each the type a use binds it as, an object or a list open), a widget's `state.*`, each as it starts, and `state.toggle.*` for each on-or-off one, an action, then `repeat.*`. `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
+component's `props.*` (each the type a use binds it as, an object or a list open), a widget's `state.*`, each as it starts, and `state.toggle.*` for each on-or-off one, an action, then `repeat.*`; `sourceValues` lists the kit's sources' alone, all a page with no item reads. `typeIn` answers a path's type among values listed the first time it's asked; `scopeOf` answers `typeOf(path)`: a path's type there, `any` under an `open` one, `boolean` for a negated
 one, or nothing when it's out of scope. `parts.ts`: `mapParts(kit, definition, change)`, the one walk over every part that sets a block's props, each node and
 each variant's override of one (found by the node's id), `change` given each with its block's spec; a new node only where
 it or a child changed, and the very definition back when nothing did. `renames.ts`: `renamedProps`, each prop a block
