@@ -33,7 +33,8 @@ export function studioEntryConfig({ root, entry, alias, outDir, mode }: StudioEn
       minify: mode === 'production',
       cssCodeSplit: false,
       lib: { entry, formats: ['es'], fileName: () => 'index.js', cssFileName: 'style' },
-      rollupOptions: { output: { chunkFileNames: 'chunks/[name]-[hash].js' } },
+      // The app's folder, not the shell's: the paths the build writes into it are from there, wherever it's run.
+      rollupOptions: { cwd: root, output: { chunkFileNames: 'chunks/[name]-[hash].js' } },
     },
   }
 }
