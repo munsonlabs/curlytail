@@ -40,6 +40,12 @@ const bars: GuidedTourStep[] = [
     tips: ['V selects, H tries'],
   },
   {
+    target: tourTarget('panel-button-theme'),
+    side: 'top',
+    title: 'Theme',
+    body: 'The kit’s design tokens: colours, type, space and shape, in the Theme panel (T). A widget overrides one there, and every block follows.',
+  },
+  {
     target: tourTarget('issues'),
     side: 'bottom',
     title: 'Always valid',
@@ -66,8 +72,7 @@ export function useStudioTour(studio: Studio, { autoStart }: { autoStart: boolea
     autoStart,
     onStart: () => {
       picked = studio.selectedNode?.id
-      studio.open.palette = false
-      studio.open.shortcuts = false
+      for (const dialog of Object.keys(studio.open) as (keyof typeof studio.open)[]) studio.open[dialog] = false
     },
     // A plugin's step may pick something to show it; what the person had picked is theirs again after.
     onEnd: () => studio.selectNode(picked),

@@ -16,6 +16,7 @@
     "@curlytail/builds": "*",
     "@curlytail/core": "*",
     "@curlytail/editor": "*",
+    "@curlytail/inspector": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/server": "*",
     "@curlytail/studio": "*",

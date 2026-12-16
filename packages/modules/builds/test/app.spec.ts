@@ -8,6 +8,9 @@ describe('an app, as its studio entry gives it', () => {
   it('is returned as given, its name its id when it has none', () => {
     expect(defineApp({ id: 'news', kit, samples: [] })).toEqual({ id: 'news', name: 'news', kit, samples: [] })
     expect(defineApp({ id: 'news', name: 'News', kit }).name).toBe('News')
+    expect(defineApp({ id: 'news', kit, inspector: { fieldHints: { Repeat: { items: ['stories'] } } } }).inspector).toEqual({
+      fieldHints: { Repeat: { items: ['stories'] } },
+    })
   })
 
   it('takes what a studio reads of it: its feed’s samples, its page’s files and its branding', () => {
@@ -30,13 +33,14 @@ describe('an app, as its studio entry gives it', () => {
     expect(() => defineApp({ id: 'news', kit, samples: {} } as never)).toThrow("the app's samples is a list.")
     expect(() => defineApp({ id: 'news', kit, widgets: 'all' } as never)).toThrow("the app's widgets is a list.")
     expect(() => defineApp({ id: 'news', kit, name: 7 } as never)).toThrow("the app's name is a string.")
+    expect(() => defineApp({ id: 'news', kit, inspector: [] } as never)).toThrow("the app's inspector is its options for visual editing")
     expect(() => defineApp({ id: 'news', kit, samplesFrom: 'items' } as never)).toThrow("the app's samplesFrom is a function")
     expect(() => defineApp({ id: 'news', kit, previewFiles: {} } as never)).toThrow("the app's previewFiles is a function")
     expect(() => defineApp({ id: 'news', kit, branding: 'Herald' } as never)).toThrow("the app's branding is its name and marks")
     expect(() => defineApp({ id: 'news', kit, branding: { colour: 'red' } } as never)).toThrow(`the app's branding has no "colour"`)
     expect(() => defineApp({ id: 'news', kit, branding: { logo: 7 } } as never)).toThrow("the app's branding's logo is text.")
     expect(() => defineApp({ id: 'news', kit, sample: [] } as never)).toThrow(
-      `the app has no "sample": it's { id, name, kit, samples, widgets, samplesFrom, previewFiles, branding }.`,
+      `the app has no "sample": it's { id, name, kit, samples, widgets, inspector, samplesFrom, previewFiles, branding }.`,
     )
   })
 

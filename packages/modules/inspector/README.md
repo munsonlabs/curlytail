@@ -1,13 +1,15 @@
 # @curlytail/inspector
 
-Visual editing for Curlytail widgets, as a plugin for `<CurlytailStudio>`: the widget as data, edited by pure,
-variant-aware functions, its layers, every block to add, and the Design panel for what's selected.
+Visual editing for Curlytail widgets, a module of the studio: the widget as data, edited by pure, variant-aware
+functions; its layers, every block to add, the Design panel for what's selected, and editing on the canvas. Left out,
+the studio is a JSON editor with its Props card.
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `visualEditing({ fieldHints })`, the plugin; and the model, no Vue: nodes added (`addBeside`, `addNode`, `newNode`, `placeFor`, `insertBlock`), duplicated, wrapped in a Stack, deleted, moved (`moveNode`, `moveTo`, `moveBy`, in and out) and put in a slot; fields set fixed or bound (`setField`, `bindProp`, `resetField`, `setStyleWhen`, `setHidden`), with what a variant draws (`effectiveNode`); where a block fits (`fitsIn`, `fitsAt`, `slotsFor`); a drag's landing and drop (`itemPosition`, `dropItem`, `dropEffect`); a new block bound to the data that fits it (`suggestBindings`, `withSuggestedBindings`), with an app's own field names (`checkFieldHints`); and each block's name, icon and what a node shows (`labelFor`, `iconFor`, `hintFor`, `addableBlocks`) |
+| Entry      | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./studio` | The module (`defineModule`): the plugin for the open library, with its app's field hints (`inspector.fieldHints` in its studio entry)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `.`        | `visualEditing({ fieldHints })`, the plugin for `<CurlytailStudio>`; and the model, no Vue: nodes added (`addBeside`, `addNode`, `newNode`, `placeFor`, `insertBlock`), duplicated, wrapped in a Stack, deleted, moved (`moveNode`, `moveTo`, `moveBy`, in and out) and put in a slot; fields set fixed or bound (`setField`, `bindProp`, `resetField`, `setStyleWhen`, `setHidden`), with what a variant draws (`effectiveNode`); where a block fits (`fitsIn`, `fitsAt`, `slotsFor`); a drag's landing and drop (`itemPosition`, `dropItem`, `dropEffect`); a new block bound to the data that fits it (`suggestBindings`, `withSuggestedBindings`), with an app's own field names (`checkFieldHints`); and each block's name, icon and what a node shows (`labelFor`, `iconFor`, `hintFor`, `addableBlocks`) |
 
 ```ts
 import { visualEditing } from '@curlytail/inspector'
@@ -36,9 +38,19 @@ What it adds:
   theme's colours, its Hover, Pressed and Focus edited as states and drawn on the canvas as they're edited) and Style
   when (`styleWhen`, each rule's condition an `IfField`). With nothing selected, the widget's settings (its `state`).
 
+- **On the canvas**, with Select (the studio's own, `V`; Try, `H`, leaves a click to the widget): a click picks an
+  element, a node inside a component picking its use, and opens Design; the element pointed at is outlined; any
+  element drags, a line or a box showing where it lands; a right-click (a finger held, on a phone) opens what can be
+  done with it (ask the AI, only when a plugin provides `ai`; duplicate, wrap in a Stack, move, select its container,
+  copy as JSON, show in the JSON, delete or hide in a variant); and ⌘D, ⌘↑ ⌘↓, Delete and Escape act on it. ⌘K lists
+  every element to select and every block to add by what's selected.
+
 Every edit is given a definition and returns a new one, never changing what it was given: a part hands it to the
 studio's `apply`, and undo follows. One that can't be made returns the definition it was given, the same object.
 
 **In a variant** (its id given), an edit lands in its `overrides`, as core draws a variant: a prop or a binding
 changed, a node hidden or reordered among its siblings. Structure is the base's, the same in every variant, so a move
 to another parent, a new block, and a change to a node's styles, action or rule are refused there.
+
+Its `tour` (`tour.ts`) adds four steps to the studio's, shown on a node of the open widget: click anything to edit it,
+drag to move, Layers, and Select or Try.
