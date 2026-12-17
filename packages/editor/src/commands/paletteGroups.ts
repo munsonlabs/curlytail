@@ -23,6 +23,9 @@ export function paletteGroups(studio: Studio): PaletteGroup[] {
 
 function studioCommands(studio: Studio) {
   return [
+    { label: 'New widget…', icon: 'i-lucide-plus', onSelect: () => (studio.open.newWidget = true) },
+    { label: 'Import…', icon: 'i-lucide-import', onSelect: () => (studio.open.import = true) },
+    { label: 'Export…', icon: 'i-lucide-download', onSelect: () => (studio.open.export = true) },
     { label: 'Undo', icon: 'i-lucide-undo-2', kbds: ['meta', 'z'], disabled: !studio.canUndo, onSelect: studio.undo },
     { label: 'Redo', icon: 'i-lucide-redo-2', kbds: ['shift', 'meta', 'z'], disabled: !studio.canRedo, onSelect: studio.redo },
     ...studio.docks.panelList.value.map((panel) => ({

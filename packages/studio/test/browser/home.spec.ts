@@ -92,4 +92,15 @@ describe('home and a library’s overview, in a browser', () => {
     await expect.element(page.getByText('Rail strike called off')).toBeVisible()
     await expect.element(page.getByText('Full time')).toBeVisible()
   })
+
+  it('makes a new widget from the overview, saved with the library’s drafts, and opens the editor on it', async () => {
+    const [news] = serve()
+    unmount = mountStudio('/libraries/news', { app: stories })
+    await expect.element(page.getByText('Rail strike called off')).toBeVisible()
+    await page.getByRole('button', { name: 'New', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Name' }).fill('Scores')
+    await page.getByRole('button', { name: 'Create' }).click()
+    await expect.poll(() => news!.drafts.map((draft) => draft.id)).toEqual(['card', 'scores'])
+    await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Scores')
+  })
 })
