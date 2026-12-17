@@ -30,6 +30,11 @@
       "source": "./src/stream.ts",
       "import": "./dist/stream.mjs",
       "types": "./dist/stream.d.mts"
+    },
+    "./asking": {
+      "source": "./src/asking.ts",
+      "import": "./dist/asking.mjs",
+      "types": "./dist/asking.d.mts"
     }
   },
   "publishConfig": {
