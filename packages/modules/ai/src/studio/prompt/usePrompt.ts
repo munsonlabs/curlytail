@@ -32,7 +32,7 @@ const isEmpty = (definition: Definition) => !definition.root.children?.length
 // Changing the open widget: a quick command when the prompt is one, else the AI, each answer held to the kit and asked
 // again until it fits. What it changed is applied at once and waits to be kept or discarded.
 export function usePrompt({ kit, definition, variant, apply, call, log, guide }: PromptOptions) {
-  const asking = useGenerated<Definition>({ call, log })
+  const asking = useGenerated<{ before: Definition; after: Definition }>({ call, log })
   const { result, review, keep } = asking
 
   // Any other change (an edit, an undo) keeps the one being reviewed. Raw, as the editor hands back its own reactive copy.

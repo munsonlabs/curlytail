@@ -9,15 +9,32 @@ export interface WidgetChanges {
   widget: boolean
 }
 
+// What the kit couldn't draw, said by new widgets: what it is, and a block that would, asked for in words.
+export interface MissingBlock {
+  what: string
+  block: string
+}
+
 export interface RunEntry extends PromptThreadEntry {
-  // What it asked for: a change to the open widget, so far.
-  mode: 'change'
-  // What it was about: the widget's name.
+  // What it asked for: a change to the open widget, new widgets, a new layout, or a change to the open layout.
+  mode: 'change' | 'widgets' | 'layout' | 'layout-change'
+  // What it was about: the widget's or the layout's name.
   about?: string
   steps: PromptThreadStep[]
-  changes?: WidgetChanges
+  // What it changed, while it waits to be kept or discarded.
+  changes?: unknown
+  missing?: MissingBlock[]
   decision?: 'kept' | 'discarded'
 }
+
+// What a thread says a run was.
+export const runLabel = ({ mode, about }: RunEntry) =>
+  ({
+    change: `Changing ${about ?? 'this widget'}`,
+    widgets: 'New widgets',
+    layout: 'A layout',
+    'layout-change': `Changing ${about ?? 'this layout'}`,
+  })[mode]
 
 export interface Run {
   entry: RunEntry

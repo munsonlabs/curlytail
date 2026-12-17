@@ -20,7 +20,7 @@ const KEYS = [
   'ai',
 ]
 const BRANDING_KEYS = ['name', 'logo', 'paw']
-const AI_KEYS = ['guide']
+const AI_KEYS = ['guide', 'suggestions']
 const WEBVIEW_KEYS = ['id', 'name', 'description', 'icon', 'kit', 'samples', 'widgets', 'layouts', 'parts', 'context']
 const LISTS = ['samples', 'widgets', 'layouts'] as const
 
@@ -66,11 +66,17 @@ function brandingProblem(branding: unknown): string | undefined {
   return undefined
 }
 
-// The app's words for the AI: `guide`, its examples for the rules by name (`{ bindPath: 'story.title' }`).
+const isSuggestion = (each: unknown) =>
+  isObject(each) && typeof each.id === 'string' && typeof each.title === 'string' && typeof each.prompt === 'string'
+
+// The app's words for the AI: `guide`, its examples for the rules by name (`{ bindPath: 'story.title' }`), and
+// `suggestions`, what its ask boxes offer to start from.
 function aiProblem(ai: unknown): string | undefined {
-  if (!isObject(ai)) return "the app's ai is its words for the AI: { guide }"
+  if (!isObject(ai)) return "the app's ai is its words for the AI: { guide, suggestions }"
   const unknown = Object.keys(ai).find((key) => !AI_KEYS.includes(key))
   if (unknown) return `the app's ai has no "${unknown}": it's { ${AI_KEYS.join(', ')} }`
+  if (ai.suggestions !== undefined && !(Array.isArray(ai.suggestions) && ai.suggestions.every(isSuggestion)))
+    return "the app's ai.suggestions are a list, each { id, title, prompt }"
   const { guide } = ai
   if (guide === undefined) return undefined
   if (!isObject(guide)) return "the app's ai.guide is its examples for the AI by name: { bindPath: 'story.title' }"

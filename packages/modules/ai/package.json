@@ -53,6 +53,8 @@
     "@munsonlabs/sitereader": "*"
   },
   "devDependencies": {
+    "@curlytail/extensions": "*",
+    "@curlytail/layouts": "*",
     "@curlytail/server": "*",
     "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
@@ -63,6 +65,9 @@
     "vue": ">=3"
   },
   "curlytail": {
+    "uses": [
+      "layouts"
+    ],
     "provides": [
       "ai"
     ]

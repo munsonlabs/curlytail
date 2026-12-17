@@ -10,12 +10,6 @@ export interface Result {
   note?: string
 }
 
-// What a change waiting to be kept or discarded was, and what it was before.
-export interface Review<Value> {
-  before: Value
-  after: Value
-}
-
 interface Asking<Answer, Passed> {
   // What the first try is said as, and what each try asks of: which model, say.
   asking: string
@@ -29,10 +23,11 @@ interface Asking<Answer, Passed> {
 // What asking the AI and checking its answer share wherever it's asked: whether it's running, how the last went, the
 // change waiting to be kept or discarded, and `attempt`, which asks until an answer fits (`askUntilItFits`) and stops
 // when it's stopped.
-export function useGenerated<Value>({ call, log }: { call: () => AiCall | undefined; log: RunLog }) {
+export function useGenerated<Waiting>({ call, log }: { call: () => AiCall | undefined; log: RunLog }) {
   const running = ref(false)
   const result = shallowRef<Result>()
-  const review = shallowRef<Review<Value>>()
+  // What's waiting to be kept or discarded, as the asker needs to put it back.
+  const review = shallowRef<Waiting>()
   let controller: AbortController | undefined
   // While it asks, or an answer waits to be kept, the page is held: leaving would lose it.
   let letGo: (() => void) | undefined

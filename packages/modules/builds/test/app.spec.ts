@@ -31,11 +31,15 @@ describe('an app, as its studio entry gives it', () => {
   })
 
   it('takes its words for the AI, and says what’s wrong with them', () => {
-    const ai = { guide: { bindPath: 'story.title' } }
+    const scores = { id: 'scores', title: 'Live scores', prompt: 'A card for live scores' }
+    const ai = { guide: { bindPath: 'story.title' }, suggestions: [scores] }
     expect(defineApp({ id: 'news', kit, ai }).ai).toEqual(ai)
     const wrong = (ai: unknown) => () => defineApp({ id: 'news', kit, ai } as never)
     expect(wrong([])).toThrow("the app's ai is its words for the AI")
     expect(wrong({ rules: '' })).toThrow(`the app's ai has no "rules"`)
+    expect(wrong({ suggestions: [{ id: 'scores', title: 'Live scores' }] })).toThrow(
+      "the app's ai.suggestions are a list, each { id, title, prompt }.",
+    )
     expect(wrong({ guide: 'story.title' })).toThrow("the app's ai.guide is its examples for the AI by name")
     expect(wrong({ guide: { bindPath: 7 } })).toThrow("the app's ai.guide's bindPath is text.")
   })
