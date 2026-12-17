@@ -307,6 +307,7 @@ build.
 | `EditorToolbarToggles`, `EditorToolbarSeparator` | A toolbar's toggles, one or several pressed; a line between its groups.                          |
 | `CopyButton`                                     | A button that copies, and says so in place.                                                      |
 | `Entrance`                                       | How the top of a page comes in: a mark popping in, words rising after it; still for less motion. |
+| `MarkTrail`                                      | An app's mark (a paw) walking faintly behind what it's in, so it stands off the page.            |
 
 ### Fields (`components/fields`)
 
@@ -387,6 +388,7 @@ Docks, the layer tree, dragging, devices and the tour are features, entries of t
 | `AiMark`            | The AI's mark: a sparkle, white on its teal.                                               |
 | `AiOrb`             | The AI there with you: a ring in its teal, turning quickly while it thinks.                |
 | `PromptField`       | A request to the AI, as a card or inside a surface.                                        |
+| `PromptStarters`    | What to start from under it: a card each, its icon tinted, its title and a line.           |
 | `PromptSuggestions` | Things to ask, as pills under it.                                                          |
 | `PromptThread`      | What's been asked and how each went: its steps as they go, how long it took, and its note. |
 | `AiRing`            | A hairline around a request that turns to the AI's colours while it's focused.             |

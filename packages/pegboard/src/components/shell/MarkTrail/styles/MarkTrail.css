@@ -1,0 +1,27 @@
+:where(.mark-trail) {
+  position: absolute;
+  inset: var(--mark-trail-inset, -3rem -7rem);
+  z-index: -1;
+  pointer-events: none;
+}
+:where(.mark-trail-print) {
+  position: absolute;
+  color: var(--editor-text);
+  opacity: var(--mark-trail-opacity, 0.05);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.mark-trail[data-walking] .mark-trail-print) {
+    animation: mark-trail-step 2.8s ease-in-out infinite;
+    animation-delay: calc(var(--mark-trail-step) * 0.45s);
+  }
+}
+@keyframes mark-trail-step {
+  0%,
+  60%,
+  100% {
+    opacity: var(--mark-trail-opacity, 0.05);
+  }
+  15% {
+    opacity: 0.16;
+  }
+}

@@ -31,3 +31,15 @@ export interface PromptThreadEntry {
   /** Whether a picture went with the request. */
   image?: boolean
 }
+
+/** Something to start from under a request: its title, a line on it, and its icon in its colour, or a site's own icon. */
+export interface PromptStarter {
+  id: string
+  title: string
+  description?: string
+  icon?: string
+  /** A colour its icon's tile is tinted with: `#4f7bff`. */
+  color?: string
+  /** A site it's about, whose own icon it shows. */
+  site?: string
+}

@@ -139,6 +139,7 @@ export interface Labels {
   promptFieldLabel: string
   promptFieldPlaceholder: string
   promptFieldSend: string
+  promptStartersLabel: string
   promptSuggestionsLabel: string
   promptThread: string
   /** `{time}` is how long it's been thinking: `12s`. */
