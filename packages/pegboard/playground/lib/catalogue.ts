@@ -542,6 +542,19 @@ export const CATALOGUE = [
         { controls: { of: 'StatusDot', values: { color: 'success', halo: true, label: 'Live' } } },
       ),
       entry(
+        'status-row',
+        'Status row',
+        'StatusRow',
+        'One thing in a list and how it is: its dot, its name and a badge, where it is, what it has now or why it failed, and what can be done to it.',
+        'feedback/StatusRowDemo',
+        {
+          controls: {
+            of: 'StatusRow',
+            values: { title: 'Production', badge: 'In use', detail: 'https://app.example.com/curlytail', note: 'News 5.20.0', color: 'success' },
+          },
+        },
+      ),
+      entry(
         'issues',
         'Issues',
         'IssueList',
