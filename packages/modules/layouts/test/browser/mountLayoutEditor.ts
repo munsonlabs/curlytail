@@ -1,6 +1,6 @@
-import { computed, h, reactive } from 'vue'
+import { h, reactive } from 'vue'
 import { render } from 'vitest-browser-vue'
-import { createKit } from '@curlytail/core'
+import { createKit, defineContextSource } from '@curlytail/core'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
 import { LayoutEditor } from '@curlytail/layouts'
 import { BaseApp } from '@curlytail/pegboard'
@@ -12,11 +12,7 @@ export const kit = createKit({
       fields: { headline: { type: 'string' }, urgent: { type: 'boolean' } },
       setup: ({ data }) => ({ headline: (data.value as { headline?: string }).headline, urgent: !!(data.value as { urgent?: boolean }).urgent }),
     },
-    {
-      id: 'app',
-      fields: { isActive: { type: 'boolean' } },
-      setup: ({ context }) => ({ isActive: computed(() => !!(context as { isActive?: boolean }).isActive) }),
-    },
+    defineContextSource({ fields: { isActive: { type: 'boolean' } } }),
   ],
 })
 

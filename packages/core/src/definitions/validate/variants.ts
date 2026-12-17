@@ -3,10 +3,11 @@ import { hasTest } from '../match'
 import { SIZES } from '../sizes'
 import { findNode } from '../tree'
 import { applyVariant, BASE_VARIANT } from '../variants'
-import { scopeOf } from '../valuesInScope'
+import { scopeUnder } from '../valuesInScope'
 import type { TypeOf } from '../valuesInScope'
 import { ifProblems } from './conditions'
-import { validateTree } from './tree'
+import { noticingOpenPaths, openPathWarning } from './openPaths'
+import { treeProblems } from './tree'
 
 const isSize = (size: unknown): boolean => SIZES.some((range) => range.size === size)
 
@@ -19,7 +20,7 @@ function ruleProblems(rule: VariantRule | undefined, typeOf: TypeOf): string[] {
   return problems
 }
 
-const isName = (group: unknown): boolean => typeof group === 'string' && /^\S+$/.test(group)
+const isGroupName = (group: unknown): boolean => typeof group === 'string' && /^\S+$/.test(group)
 
 function overrideProblems(definition: Definition, nodeId: string, override: NodeOverride): string[] {
   const node = findNode(definition.root, nodeId)
@@ -35,8 +36,10 @@ function ownProblems(kit: Kit, definition: Definition, variant: Variant, taken: 
   else if (taken.has(variant.id)) at(`Two variants share the id "${variant.id}"`)
   else if (/\s/.test(variant.id)) at(`"${variant.id}" has a space: a widget names the variants it draws separated by them`)
   taken.add(variant.id)
-  if (variant.group !== undefined && !isName(variant.group)) at('A variant’s group is a name, with no spaces')
-  ruleProblems(variant.when, scopeOf(kit, definition, definition.root.id)).forEach((message) => at(message))
+  if (variant.group !== undefined && !isGroupName(variant.group)) at('A variant’s group is a name, with no spaces')
+  const { typeOf, undeclared } = noticingOpenPaths(kit, scopeUnder(kit, definition, null))
+  ruleProblems(variant.when, typeOf).forEach((message) => at(message))
+  for (const path of undeclared()) problems.push({ variant: variant.id, message: openPathWarning(path), severity: 'warning' })
   for (const [nodeId, override] of Object.entries(variant.overrides ?? {}))
     overrideProblems(definition, nodeId, override).forEach((message) => at(message, nodeId))
   return problems

@@ -35,7 +35,7 @@ describe('the layout editor’s panels, in a browser', () => {
     await expect.poll(() => document.querySelector<HTMLElement>('[data-band="0"]')?.style.background).toContain('light-dark')
   })
 
-  it('reads the app’s context for a variant’s rule, and offers a Used when rule its sources', async () => {
+  it('reads the app’s context for a variant’s rule, and offers a Used when rule the app’s context alone', async () => {
     const state = await mountLayoutEditor({ ...home(), variants: [{ id: 'members', label: 'Members', when: { if: 'app.isActive' } }] })
     await page.getByRole('radio', { name: 'Full' }).click()
     await expect.element(page.getByText('Members', { exact: true }).first()).toBeVisible()
@@ -46,7 +46,7 @@ describe('the layout editor’s panels, in a browser', () => {
     await page.getByRole('button', { name: 'Slots', exact: true }).first().click()
     await page.getByRole('button', { name: 'Always: add a rule' }).first().click()
     await expect.poll(() => state.layout.match?.length).toBe(1)
-    expect(['story.headline', 'story.urgent', 'app.isActive']).toContain((state.layout.match![0] as { path: string }).path)
+    expect((state.layout.match![0] as { path: string }).path).toBe('app.isActive')
   })
 
   it('lists the layout’s issues, each picking its slot, and updates them as the layout changes', async () => {

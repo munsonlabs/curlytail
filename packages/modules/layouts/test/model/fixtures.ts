@@ -1,8 +1,8 @@
-import { createKit } from '@curlytail/core'
+import { createKit, defineContextSource } from '@curlytail/core'
 import type { LayoutDefinition } from '@curlytail/core'
 
 export const kit = createKit({
-  sources: [{ id: 'app', fields: { isActive: { type: 'boolean' }, edition: { type: 'string' } }, setup: () => ({}) }],
+  sources: [defineContextSource({ fields: { isActive: { type: 'boolean' }, edition: { type: 'string' } } })],
 })
 
 export const definitions = [

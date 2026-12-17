@@ -5,7 +5,8 @@ import { parsePath, readPath } from '../definitions/paths'
 import { sourcesIn } from '../kit/sources'
 import type { Kit } from '../types'
 
-// A page has no item: its sources are set up with none, so what they read is the app's context. Called in a component's setup.
+// A page has no item: only the kit's open sources, the app's context, answer it, each set up with none. Called in a
+// component's setup.
 export function useContextReader(kit: MaybeRefOrGetter<Kit | undefined>, context?: MaybeRefOrGetter<unknown>): ValueReader {
   const scope = effectScope()
   onScopeDispose(() => scope.stop())
@@ -14,7 +15,7 @@ export function useContextReader(kit: MaybeRefOrGetter<Kit | undefined>, context
     const currentContext = toValue(context)
     return sourcesIn(
       scope,
-      (id) => currentKit?.sources[id],
+      (id) => (currentKit?.sources[id]?.open ? currentKit.sources[id] : undefined),
       () => ({ data: shallowRef(undefined), index: shallowRef(0), context: currentContext }),
     )
   })

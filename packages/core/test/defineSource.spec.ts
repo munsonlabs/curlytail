@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { computed, nextTick, ref } from 'vue'
-import { createKit, defineSource } from '@curlytail/core'
+import { createKit, defineContextSource, defineSource } from '@curlytail/core'
+import { validateDefinition } from '@curlytail/core/editing'
 
 interface Story {
   title: string
@@ -46,5 +47,30 @@ describe('defineSource', () => {
   it('is how createKit checks a plain source, its composable made its setup', () => {
     const kit = createKit({ sources: [{ id: 'story', use: (props) => ({ seen: props.item }) }] })
     expect(kit.sources.story.setup(setupWith('it'))).toEqual({ seen: 'it' })
+  })
+})
+
+describe('defineContextSource', () => {
+  it('makes a source of the app’s context, open, its fields declared, app by default', () => {
+    const app = defineContextSource({ fields: { subscriber: { type: 'boolean' } } })
+    expect([app.id, app.open, app.fields]).toEqual(['app', true, { subscriber: { type: 'boolean' } }])
+    expect(app.setup({ data: ref({ title: 'Item' }), index: ref(0), context: { subscriber: true } })).toEqual({ subscriber: true })
+    expect(defineContextSource({ id: 'reader', label: 'Reader' })).toMatchObject({ id: 'reader', label: 'Reader', open: true, fields: {} })
+  })
+
+  it('reads a path its fields don’t declare in a widget, warning of it, as one may be misspelt', () => {
+    const kit = createKit({ sources: [defineContextSource({ fields: { subscriber: { type: 'boolean' } } })] })
+    const widget = { version: 2, id: 'w', root: { id: 'note', type: 'Text', if: 'app.subscribed', bind: { text: 'app.greeting' } } }
+    expect(validateDefinition(kit, widget)).toEqual([
+      { nodeId: 'note', message: '"app.greeting" isn\'t declared in the kit: check the spelling, or declare it', severity: 'warning' },
+      { nodeId: 'note', message: '"app.subscribed" isn\'t declared in the kit: check the spelling, or declare it', severity: 'warning' },
+    ])
+    expect(validateDefinition(kit, { ...widget, root: { ...widget.root, if: 'app.subscriber', bind: {} } })).toEqual([])
+  })
+
+  it('says a source’s open is true or false', () => {
+    expect(() => defineSource({ id: 'app', open: 'yes', setup: () => ({}) } as never)).toThrow(
+      '[curlytail] defineSource "app": is open (true) or not',
+    )
   })
 })

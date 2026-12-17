@@ -239,6 +239,8 @@ export type FieldType = 'string' | 'number' | 'boolean' | 'list' | 'object' | 'a
 export interface FieldSpec {
   type: FieldType
   description?: string
+  // The values it can be, for an editor to offer as a choice (a context's `edition`).
+  options?: readonly string[]
   item?: FieldSpec
   fields?: Record<string, FieldSpec>
   open?: boolean
@@ -262,6 +264,13 @@ export interface SourceSetup<Data = unknown> {
 
 interface SourceBase {
   id: string
+  label?: string
+  fields?: Record<string, FieldSpec>
+  open?: boolean
+}
+
+export interface ContextSourceOptions {
+  id?: string
   label?: string
   fields?: Record<string, FieldSpec>
 }

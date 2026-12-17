@@ -16,6 +16,7 @@ describe('the main entry', () => {
         'createRegionBlock',
         'darkTheme',
         'defineBlock',
+        'defineContextSource',
         'defineSource',
         'defineTheme',
         'extendKit',
