@@ -32,13 +32,14 @@ const site: SiteRead = await readSite('https://example.com', signal)
 
 `@munsonlabs/sitereader/names` is the part that fetches nothing, for a page as well as Node: website addresses in text.
 
-| Export (`/names`)     | Does                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| `siteIn(text)`        | The website a request names, as an address to fetch: a full one, or a bare host with a well-known ending. |
-| `typedSite(text)`     | What someone typed in an address field, as a host (`example.com`), or none until it is one.               |
-| `siteName(address)`   | A site's host, to name it by: `example.com` for `https://www.example.com/news`.                           |
-| `siteDomain(address)` | The domain a site's addresses share: `example.com` for `app.example.com`, `example.co.uk` for its `www.`. |
-| `sameSite(a, b)`      | Whether two addresses are one site's: its website and its app's feed, say.                                |
+| Export (`/names`)         | Does                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `siteIn(text)`            | The website a request names, as an address to fetch: a full one, or a bare host with a well-known ending.        |
+| `typedSite(text)`         | What someone typed in an address field, as a host (`example.com`), or none until it is one.                      |
+| `webAddressProblem(text)` | What's wrong with an http or https address typed in a field, in a sentence, or nothing (nor for an empty field). |
+| `siteName(address)`       | A site's host, to name it by: `example.com` for `https://www.example.com/news`.                                  |
+| `siteDomain(address)`     | The domain a site's addresses share: `example.com` for `app.example.com`, `example.co.uk` for its `www.`.        |
+| `sameSite(a, b)`          | Whether two addresses are one site's: its website and its app's feed, say.                                       |
 
 Pictures, and a site that turns away a plain request, need Playwright's Chromium (`npx playwright install chromium`); without
 it a site is read from its markup. For Node 20 and up.

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { sameSite, siteDomain, siteIn, siteName, typedSite } from '../src/names'
+import { sameSite, siteDomain, siteIn, siteName, typedSite, webAddressProblem } from '../src/names'
 
 describe('siteIn', () => {
   it('finds a full address, without what the sentence puts after it', () => {
@@ -42,5 +42,21 @@ describe('typedSite', () => {
   it('is the host of an address as typed', () => {
     expect(typedSite('https://www.example.com/news')).toBe('example.com')
     expect(typedSite('a card for scores')).toBeUndefined()
+  })
+})
+
+describe('webAddressProblem', () => {
+  it('is nothing for an http or https address, or nothing typed', () => {
+    expect([webAddressProblem(' https://app.example.com/curlytail '), webAddressProblem('http://localhost:5320'), webAddressProblem('')]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ])
+  })
+
+  it('says what’s wrong with anything else, in a sentence', () => {
+    expect(webAddressProblem('example.com')).toBe('Not an address: it starts https://')
+    expect(webAddressProblem('https://example .com')).toBe('Not an address: it starts https://')
+    expect(webAddressProblem('ftp://example.com')).toBe('An http or https address.')
   })
 })
