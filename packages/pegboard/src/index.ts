@@ -118,6 +118,7 @@ export { default as TokensEditor } from './components/panels/TokensEditor/Tokens
 
 export { default as CanvasFrame } from './components/canvas/CanvasFrame/CanvasFrame.vue'
 export { default as CanvasHint } from './components/canvas/CanvasHint/CanvasHint.vue'
+export { default as CanvasPlaceholder } from './components/canvas/CanvasPlaceholder/CanvasPlaceholder.vue'
 export { default as CanvasRulers } from './components/canvas/CanvasRulers/CanvasRulers.vue'
 export { guidesAfterDrag, RULER_SIZE, rulerTicks } from './components/canvas/CanvasRulers/scripts/rulers'
 export { default as SelectionFrame } from './components/canvas/SelectionFrame/SelectionFrame.vue'
@@ -286,6 +287,7 @@ export type * from './components/panels/VersionHistory/scripts/VersionHistory.ty
 export type * from './types/canvas'
 export type * from './components/canvas/CanvasFrame/scripts/CanvasFrame.types'
 export type * from './components/canvas/CanvasHint/scripts/CanvasHint.types'
+export type * from './components/canvas/CanvasPlaceholder/scripts/CanvasPlaceholder.types'
 export type * from './components/canvas/CanvasRulers/scripts/CanvasRulers.types'
 export type * from './components/canvas/SelectionFrame/scripts/SelectionFrame.types'
 export type * from './types/ai'
