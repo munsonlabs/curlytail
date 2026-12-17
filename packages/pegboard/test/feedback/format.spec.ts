@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { effectScope, nextTick, ref } from 'vue'
+import { formatBytes } from '@/utils/formatBytes'
 import { formatDuration } from '@/utils/formatDuration'
 import { useElapsed } from '@/composables/useElapsed'
 import { formatWhen } from '@/utils/formatWhen'
@@ -49,5 +50,11 @@ describe('formatDuration and useElapsed', () => {
     scope.stop()
     expect(vi.getTimerCount()).toBe(0)
     vi.useRealTimers()
+  })
+})
+
+describe('formatBytes', () => {
+  it('counts bytes, then kilobytes, megabytes and gigabytes, to a tenth', () => {
+    expect([912, 2970, 1.4 * 1024 * 1024, 3 * 1024 ** 3, -1].map(formatBytes)).toEqual(['912 B', '2.9 KB', '1.4 MB', '3.0 GB', '0 B'])
   })
 })
