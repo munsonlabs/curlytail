@@ -1,4 +1,5 @@
 import type { Definition, Kit, KitManifest } from '@curlytail/core'
+import type { AppService, HostApp } from '@curlytail/editor/host'
 
 export interface AppJson {
   format: number
@@ -119,4 +120,37 @@ export interface BuildsService {
   appsOf(context: { store: object }, library: string): Promise<LibraryApps>
   libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
   kitAt(app: InstalledApp): Promise<KitManifest | undefined>
+}
+
+export interface StudioEntry extends HostApp {
+  kit: Kit
+}
+
+export interface LoadedApp extends HostApp {
+  id: string
+  name: string
+  address: string
+  version: string
+  label?: string
+}
+
+export interface BuildsAppService extends Required<AppService> {
+  following: boolean
+  appsOf(library: string): LibraryApps
+  addressOf(library: string): string | undefined
+  appAt(address: string, options?: { retry?: boolean }): Promise<LoadedApp | undefined>
+  appOf(library: string): LoadedApp | null | undefined
+  problemOf(library: string): string | undefined
+  offeredAddress(): string
+  setApps(library: string, apps: LibraryApps): Promise<ReadLibraryApps>
+  setAddress(library: string, address: string): Promise<ReadLibraryApps>
+  libraryApps(library: string): Promise<ReadLibraryApps>
+}
+
+export interface FollowInstalls {
+  loaded(): { address: string; version?: string }[]
+  versionAt(address: string): Promise<string | undefined>
+  canReload(): boolean
+  reload(): void
+  every?: number
 }
