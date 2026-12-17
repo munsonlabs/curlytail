@@ -49,14 +49,14 @@ component's from its source, and the built entries import theirs (`dist/parts.cs
 
 It's `src/styles/index.css`, which imports the rest of `src/styles/` in the order they cascade, a file each:
 
-| File          | What's in it                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `schemes.css` | The colours and lifts each scheme declares again (`.light`, `.dark`), and the hairline shadows.                               |
-| `tokens.css`  | The tokens the same in every scheme: type, corners, speeds, layers, the size scale, dense.                                    |
-| `reset.css`   | The page reset inside `BaseApp`'s root (in the `base` layer), its scheme for pegboard's parts, and the page's on `<html>`.    |
-| `shared.css`  | The classes parts and apps share: `.editor-label`, `.editor-fields`, `.editor-stage`, `.editor-bar`, `.editor-directional`, … |
-| `motion.css`  | The keyframes the base parts come and go by, a page change's timing, and less motion when asked.                              |
-| `states.css`  | What scripts put on any element: a name you drag (`scrub`), a lifted drag, a tour's step.                                     |
+| File          | What's in it                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemes.css` | The colours and lifts each scheme declares again (`.light`, `.dark`), and the hairline shadows.                                               |
+| `tokens.css`  | The tokens the same in every scheme: type, corners, speeds, layers, the size scale, dense.                                                    |
+| `reset.css`   | The page reset inside `BaseApp`'s root (in the `base` layer), its scheme for pegboard's parts, and the page's on `<html>`.                    |
+| `shared.css`  | The classes parts and apps share: `.editor-label`, `.editor-fields`, `.editor-stage`, `.editor-page`, `.editor-bar`, `.editor-directional`, … |
+| `motion.css`  | The keyframes the base parts come and go by, a page change's timing, and less motion when asked.                                              |
+| `states.css`  | What scripts put on any element: a name you drag (`scrub`), a lifted drag, a tour's step.                                                     |
 
 - **Tokens**: one semantic set, light and dark (`--editor-*`, below): a stage, the surface on it, a field a
   step off the surface, a hairline border, three greys of text, ink and blue; corners, shadows, sizes, speeds and
@@ -112,6 +112,7 @@ page is dark:
 | Token                                                                     | What it is                                                                                                               |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `--editor-stage`, `--editor-dot`                                          | The canvas behind everything, and its dots.                                                                              |
+| `--editor-page`, `--editor-page-line`                                     | An app's own pages (a home, a list), lighter than the stage, and their faint grid (`.editor-page`).                      |
 | `--editor-surface`                                                        | A bar's, a panel's, a menu's, a popover's, a dialog's, a card's background; an outline field's.                          |
 | `--editor-field`, `--editor-field-hover`                                  | A step off the surface: a field, a hovered row, a soft button; and a step further, hovered.                              |
 | `--editor-border`, `--editor-border-strong`                               | The hairline round and between things; the stronger one round an outline control.                                        |
@@ -145,6 +146,7 @@ The same in every scheme:
 | `--editor-disabled-opacity`                                                           | How faint a disabled control is.                                                                                                                                                                                               |
 | `--editor-checker`                                                                    | The checks a colour with transparency is drawn over.                                                                                                                                                                           |
 | `--editor-stage-grid`, `--editor-stage-dot-size`                                      | How far apart the stage's dots are (18px), and how big each is (`.editor-stage`).                                                                                                                                              |
+| `--editor-page-grid`                                                                  | How far apart the page's grid lines are (3rem, `.editor-page`).                                                                                                                                                                |
 | `--editor-duration-fast`, `--editor-duration`, `--editor-duration-slow`               | How long things move: what pops open (100ms), a hover's colour (150ms), what slides or fades (200ms).                                                                                                                          |
 | `--editor-ease`, `-ease-out`, `-ease-in-out`, `-spring`, `-bounce`                    | How they move.                                                                                                                                                                                                                 |
 | `--editor-z-raised`, `-floating`, `-drag`, `-overlay`, `-popover`, `-alert`, `-toast` | What stacks over what: a hint over the canvas (10), a floating panel (20), a drop line over the page (40), dialogs and drawers (50), what opens from a trigger (50, so in a dialog too), a failed save (60), the toasts (100). |

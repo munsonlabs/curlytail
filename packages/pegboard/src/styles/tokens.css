@@ -12,6 +12,8 @@
   /* The stage's dots (`.editor-stage`): how far apart, and how big each is. */
   --editor-stage-grid: 18px;
   --editor-stage-dot-size: 0.8px;
+  /* The page's faint grid (`.editor-page`): how far apart its lines are. */
+  --editor-page-grid: 3rem;
 
   /* The shadow under what opens over the page (a popover, a menu, a select's list, a modal); `--editor-shadow-overlay`
      is it with a hairline round it. */
