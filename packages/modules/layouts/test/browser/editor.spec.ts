@@ -41,8 +41,10 @@ describe('the layout editor, in a browser', () => {
     await expect.poll(() => state.layout.sections[0]!.slots[0]!.span?.lg).toBe(6)
 
     await userEvent.keyboard('{Escape}')
+    await expect.element(page.getByRole('button', { name: 'Delete the slot' })).not.toBeInTheDocument()
     await userEvent.dragAndDrop(page.elementLocator(cellOf('side')), page.elementLocator(cellOf('lead')), {
-      targetPosition: { x: 4, y: 20 },
+      // Inside its rounded corner, where a point is on it.
+      targetPosition: { x: 12, y: 12 },
       steps: 10,
     })
     await expect.poll(() => order(state.layout)).toEqual(['side', 'lead'])
@@ -77,5 +79,37 @@ describe('the layout editor, in a browser', () => {
     await expect.poll(() => order(state.layout)).toEqual(['lead', 'side'])
     await userEvent.keyboard('{Shift>}{Meta>}z{/Meta}{/Shift}')
     await expect.poll(() => order(state.layout)).toEqual(['lead'])
+  })
+
+  it('draws each item on a card, and marks where a repeating section repeats', async () => {
+    await mountLayoutEditor()
+    await expect.poll(() => document.querySelectorAll('.layout-canvas-card').length).toBeGreaterThan(0)
+    expect(document.body.textContent).not.toContain('No widget draws this item')
+    const first = document.querySelector('.layout-canvas-frame [data-pass="0"]')!
+    expect(getComputedStyle(first, '::after').content).toContain('repeats')
+  })
+
+  it('draws the canvas over the whole window, its dots the only ones, the variant’s hint pinned under the bars as it scrolls', async () => {
+    await page.viewport(1280, 800)
+    await mountLayoutEditor({ ...home(), variants: [{ id: 'members', label: 'Members', when: { if: 'app.isActive' } }] })
+    await page.getByRole('radio', { name: 'Full' }).click()
+    await expect.poll(() => document.querySelector('.layout-editor-hint')?.textContent).toContain('Members')
+    const dotted = [...document.querySelectorAll<HTMLElement>('.layout-editor *, .layout-editor')].filter((element) =>
+      getComputedStyle(element).backgroundImage.includes('radial-gradient'),
+    )
+    expect(dotted.map((element) => element.className)).toEqual([expect.stringContaining('layout-editor-room')])
+    const room = document.querySelector<HTMLElement>('.layout-editor-room')!
+    expect([room.getBoundingClientRect().left, room.getBoundingClientRect().width]).toEqual([0, 1280])
+    expect(room.contains(document.querySelector('.layout-editor-hint'))).toBe(false)
+    const hint = () => document.querySelector('.layout-editor-hint')!.getBoundingClientRect().top
+    const before = hint()
+    room.scrollTop = 200
+    expect(hint()).toBe(before)
+    const tag = document.querySelector('.layout-canvas .canvas-frame-tag')!.getBoundingClientRect()
+    room.scrollTop = 0
+    await expect
+      .poll(() => document.querySelector('.layout-canvas .canvas-frame-tag')!.getBoundingClientRect().top)
+      .toBeGreaterThan(document.querySelector('.layout-editor-hint')!.getBoundingClientRect().bottom)
+    expect(tag).toBeTruthy()
   })
 })

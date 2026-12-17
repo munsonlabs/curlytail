@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent } from 'vue'
 import { BaseAlert, BaseCaption } from '@curlytail/pegboard'
 import type { JsonIssue } from '@munsonlabs/jsonpad'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
+import LayoutIssues from './LayoutIssues.vue'
 
 // CodeMirror loads with the first JSON shown, not with the page.
 const JsonEditor = defineAsyncComponent(() => import('@munsonlabs/jsonpad').then((jsonpad) => jsonpad.JsonEditor))
@@ -29,6 +30,7 @@ const underlined = computed((): JsonIssue[] =>
       />
     </div>
     <BaseAlert v-if="editor.parseError" color="error" variant="soft" icon="i-lucide-circle-alert" :title="editor.parseError" />
+    <LayoutIssues />
   </div>
 </template>
 

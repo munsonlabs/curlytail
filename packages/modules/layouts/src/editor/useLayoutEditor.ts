@@ -133,6 +133,7 @@ export function createLayoutEditor(props: LayoutEditorProps, { write, panels }: 
     // As useDocks made it, its refs unwrapped by the docks' own parts, not here.
     docks: shallowRef(docks),
     compact: 0,
+    variantsOpen: false,
     canvas: undefined as HTMLElement | undefined,
     resize,
     move,
