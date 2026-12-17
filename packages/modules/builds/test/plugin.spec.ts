@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build, createLogger, createServer, runnerImport } from 'vite'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { curlytail, type CurlytailOptions } from '@curlytail/builds/vite'
+import { curlytail, sharedFromThePage, type CurlytailOptions } from '@curlytail/builds/vite'
 import { shareModules } from '@curlytail/core/shared'
 import { packagesFromSource } from '../../../vite.source.ts'
 
@@ -248,5 +248,27 @@ describe('the curlytail() plugin', () => {
     expect(() => sharing.missing()).toThrow(
       "[curlytail] The page's @curlytail/core/editing has no notInCore: this was built for another version of it.",
     )
+  }, 60_000)
+})
+
+describe('a build a Curlytail page loads, with sharedFromThePage()', () => {
+  it('leaves Vue and Curlytail out, asking the page for each, even where an alias would run one from source', async () => {
+    const root = anApp()
+    writeFileSync(
+      join(root, 'extension.ts'),
+      SHARING.replace("import { defineApp } from '@curlytail/builds/app'\n", '').replace(/export default .*\n/, ''),
+    )
+    await build({
+      ...config(root),
+      plugins: [sharedFromThePage()],
+      build: { outDir: 'dist', lib: { entry: './extension.ts', formats: ['es'], fileName: () => 'extension.js' } },
+    })
+    const built = join(root, 'dist', 'extension.js')
+    const code = readFileSync(built, 'utf8')
+    for (const id of ['vue', '@curlytail/core', '@curlytail/core/editing']) expect(code).toContain(`globalThis.__curlytail.load("${id}")`)
+    expect(code).not.toContain('__v_skip')
+    shareModules()
+    const extension = await import(/* @vite-ignore */ pathToFileURL(built).href)
+    expect([extension.kitId(), extension.copied()]).toEqual(['news', { count: 1 }])
   }, 60_000)
 })
