@@ -63,7 +63,7 @@ Publishing takes its turn in the store's queue (`oneAtATime`), so two at once ne
 ## Webviews
 
 A release has the library's webviews too, where the studio has the webviews module: `webviews`, by id, each
-`{ publication, layouts }` made with its own kit in its own look, with the library's icons and extensions. Each is
+`{ publication, layouts }` made with its own kit in its library's look under its own (as its drafts draw), with the library's icons and extensions. Each is
 written under the release's folder (`versions/<n>/webviews/<id>/`) before the library's index, and checked against what
 the installed build's page of it can draw (`webviews/<id>/kit.json`), refused in a sentence naming it (`The player
 webview in build 5.20.0 (a1b2c3d) can't draw …`). Pointed at a channel, each gets an index of its own,
