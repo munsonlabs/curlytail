@@ -4,7 +4,7 @@ export type StyleField = 'style' | 'hover' | 'pressed' | 'focus'
 
 export type NodeField = 'props' | 'bind' | 'on' | StyleField
 
-export type Field = NodeField | 'if'
+export type Field = NodeField | 'if' | 'styleWhen'
 
 export type Position = 'before' | 'after' | 'inside'
 

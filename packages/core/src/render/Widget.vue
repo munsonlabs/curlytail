@@ -5,7 +5,7 @@ import { provideComponent } from '../components/context'
 import { matchDefinition } from '../definitions/match'
 import { readDefinition } from '../definitions/read'
 import { matchVariant } from '../definitions/variantRules'
-import { applyVariant, BASE_VARIANT, findVariant } from '../definitions/variants'
+import { applyVariant, BASE_VARIANT, findVariant, variantIds } from '../definitions/variants'
 import { injectContext, injectKit } from '../kit/provide'
 import { resolveScheme, themeForScheme, usePreferredScheme } from '../theme/scheme'
 import { themeVars } from '../theme/themeVars'
@@ -74,10 +74,14 @@ const context = () => props.context ?? providedContext
 // Only read while a definition is drawn: with none there's no element to view and no node to tap.
 const widget = () => definition.value?.id ?? ''
 
+const device = usePreferredScheme()
+const scheme = computed(() => resolveScheme(props.scheme, device.value))
+
 // A widget drawn inside another is part of the outer one's view, so only the outermost is tracked.
 const outermost = !parent
 const renderer = createRenderer({
   nested: !outermost,
+  scheme: () => scheme.value,
   kit: () => kit.value,
   data,
   index,
@@ -91,20 +95,19 @@ provideRenderer(renderer)
 const element = ref<HTMLElement>()
 const width = useWidth(element)
 
-// A pin the widget hasn't got falls back to the rules, so an app can pin one name across widgets that may lack it.
+// Pinned, one id or one of each group's; those the widget hasn't got left out, so an app can pin one name across widgets
+// that may lack it, and none left falling back to the rules.
 const active = computed(() => {
   const drawn = definition.value
   if (!drawn || props.variant === BASE_VARIANT) return BASE_VARIANT
-  const pinned = findVariant(drawn, props.variant)
-  if (pinned) return pinned.id
-  return matchVariant(drawn, { width: width.value, readValue: renderer.readValue }) ?? BASE_VARIANT
+  const pinned = variantIds(props.variant).filter((id) => findVariant(drawn, id))
+  if (pinned.length) return pinned.join(' ')
+  return matchVariant(drawn, { width: width.value, scheme: scheme.value, readValue: renderer.readValue }) ?? BASE_VARIANT
 })
 watch(active, (id) => emit('variant', id), { immediate: true })
 
 const resolved = computed(() => definition.value && applyVariant(definition.value, active.value))
 
-const device = usePreferredScheme()
-const scheme = computed(() => resolveScheme(props.scheme, device.value))
 const theme = computed(() => themeForScheme(kit.value, props.theme, scheme.value))
 // Last wins: the kit's own tokens' defaults and its theme, then the widget's vars, which applyVariant put the variant's over.
 const look = computed(() => ({ ...themeVars(kit.value, theme.value, scheme.value), ...tokenVars(resolved.value?.vars) }))

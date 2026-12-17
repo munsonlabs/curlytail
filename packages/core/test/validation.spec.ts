@@ -139,6 +139,27 @@ describe('a variant’s problems', () => {
     ])
   })
 
+  it('say a group that isn’t a name, a scheme that isn’t light or dark, and an id with a space', () => {
+    const grouped: Variant = { id: 'big', group: 'size group' }
+    const dim: Variant = { id: 'dim', when: { scheme: 'sepia' as 'dark' } }
+    expect(messages(titled(grouped, dim, { id: 'two words' }))).toEqual([
+      'A variant’s group is a name, with no spaces',
+      'Unknown scheme "sepia": a rule tests "light" or "dark"',
+      '"two words" has a space: a widget names the variants it draws separated by them',
+    ])
+  })
+
+  it('say a style override on a node that doesn’t exist, and a style it can’t set', () => {
+    const styled: Variant = { id: 'loud', overrides: { ghost: { style: { color: 'red' } }, title: { hover: { 'font-size': '20px' } } } }
+    expect(validateDefinition(kit, titled(styled))).toEqual([
+      { variant: 'loud', nodeId: 'ghost', message: "Overrides a node that doesn't exist" },
+      ...validateDefinition(kit, widget(stack({ ...text('title'), hover: { 'font-size': '20px' } }, text('by')))).map((problem) => ({
+        ...problem,
+        variant: 'loud',
+      })),
+    ])
+  })
+
   it('leave out what the base already says', () => {
     const problems = validateDefinition(kit, widget(stack({ id: 'x', type: 'Hologram' }), { variants: [{ id: 'quiet' }] }))
     expect(problems).toEqual([{ nodeId: 'x', message: 'Unknown block "Hologram"' }])

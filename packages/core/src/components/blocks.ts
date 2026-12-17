@@ -40,7 +40,7 @@ function componentView(component: Definition): Component {
 
 // Picked for each use, by its props and the width of its own root, never the widget's.
 function useComponentVariant(component: Definition, locals: () => Record<string, unknown>) {
-  const { readValue } = useRenderer()
+  const { readValue, scheme } = useRenderer()
   const variants = !!component.variants?.length
   const root = ref<ComponentPublicInstance>()
   // Its root may draw nothing (its `if`), leaving a comment, which has no width.
@@ -50,7 +50,8 @@ function useComponentVariant(component: Definition, locals: () => Record<string,
   const width = ref<number>()
   watch(measured, (now) => requestAnimationFrame(() => (width.value = now)))
   const active = computed(
-    () => (variants && matchVariant(component, { width: width.value, readValue: (path) => readValue(path, locals()) })) || BASE_VARIANT,
+    () =>
+      (variants && matchVariant(component, { width: width.value, scheme: scheme(), readValue: (path) => readValue(path, locals()) })) || BASE_VARIANT,
   )
   const definition = computed(() => applyVariant(component, active.value))
   return { variants, root, active, definition }

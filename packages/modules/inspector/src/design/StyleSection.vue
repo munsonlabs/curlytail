@@ -20,12 +20,11 @@ import type { NodeEdits } from './nodeEdits'
 import { styleState } from './styleState'
 import { boxChange, canScrub, isBoxSide, isColour, stepStyle, startingValue, STYLE_GROUPS, styleRows, swatchFor, tokensFor } from './styleTokens'
 
-const props = defineProps<{ node: TreeNode; edit: NodeEdits; kit: Kit; vars?: TokenValues }>()
+const props = defineProps<{ node: TreeNode; edit: NodeEdits; kit: Kit; vars?: TokenValues; changed?: string }>()
 const open = defineModel<boolean>('open', { default: true })
 
 const field = computed(() => styleState.value)
 const inState = computed(() => field.value !== 'style')
-const editable = computed(() => props.edit.editable('style'))
 watch(
   () => props.node.id,
   () => (styleState.value = 'style'),
@@ -87,80 +86,77 @@ const scrubTo = (property: string, steps: number, _change: ScrubChange) => {
 </script>
 
 <template>
-  <EditorSection v-model:open="open" label="Style">
-    <template v-if="editable" #actions>
+  <EditorSection v-model:open="open" label="Style" :changed="changed">
+    <template #actions>
       <BaseDropdownMenu :items="addItems" :content="{ align: 'end' }">
         <BaseTooltip text="Add a style: values are offered the theme's tokens first">
           <BaseButton icon="i-lucide-plus" size="xs" color="neutral" variant="ghost" aria-label="Add a style" />
         </BaseTooltip>
       </BaseDropdownMenu>
     </template>
-    <p v-if="!editable" class="style-section-note">The base’s, in every variant: change it on the base.</p>
-    <template v-else>
-      <EditorSegmented :model-value="field" :items="states" label="Which styles" fill @update:model-value="pickState" />
-      <BoxSides
-        v-if="!inState"
-        :model-value="node.style as Record<string, string | undefined> | undefined"
-        :items="tokensFor('padding', kit)"
-        @update:model-value="(next) => edit.setAll('style', boxChange(node.style, next))"
-      />
-      <p v-if="inState && !rows.length" class="style-section-note">
-        Nothing changes on {{ field }} yet: add a colour, a shadow or a scale with +, and the canvas shows it.
-      </p>
-      <InspectorRow
-        v-for="[property, value] in rows"
-        :key="`${field}.${property}`"
-        :label="property"
-        :name="property"
-        :data-style="property"
-        code
-        :scrubbable="canScrub(property, value)"
-        @scrub-start="scrubbedFrom = value"
-        @scrub="(steps, change) => scrubTo(property, steps, change)"
+    <EditorSegmented :model-value="field" :items="states" label="Which styles" fill @update:model-value="pickState" />
+    <BoxSides
+      v-if="!inState"
+      :model-value="node.style as Record<string, string | undefined> | undefined"
+      :items="tokensFor('padding', kit)"
+      @update:model-value="(next) => edit.setAll('style', boxChange(node.style, next))"
+    />
+    <p v-if="inState && !rows.length" class="style-section-note">
+      Nothing changes on {{ field }} yet: add a colour, a shadow or a scale with +, and the canvas shows it.
+    </p>
+    <InspectorRow
+      v-for="[property, value] in rows"
+      :key="`${field}.${property}`"
+      :label="property"
+      :name="property"
+      :data-style="property"
+      code
+      :scrubbable="canScrub(property, value)"
+      @scrub-start="scrubbedFrom = value"
+      @scrub="(steps, change) => scrubTo(property, steps, change)"
+    >
+      <SuggestInput
+        :model-value="value"
+        :items="tokensFor(property, kit)"
+        :swatch="isColour(property) ? colourOf : undefined"
+        :placeholder="tokensFor(property, kit)[0]"
+        :aria-label="property"
+        size="xs"
+        variant="soft"
+        @change="set(property, $event.trim())"
       >
-        <SuggestInput
-          :model-value="value"
-          :items="tokensFor(property, kit)"
-          :swatch="isColour(property) ? colourOf : undefined"
-          :placeholder="tokensFor(property, kit)[0]"
-          :aria-label="property"
-          size="xs"
-          variant="soft"
-          @change="set(property, $event.trim())"
-        >
-          <template v-if="isColour(property)" #leading>
-            <ColourSwatch
-              :model-value="String(value)"
-              :swatches="tokensFor(property, kit)"
-              :colour-of="colourOf"
-              :label="`${property} colour`"
-              @update:model-value="(next) => set(property, next)"
-            />
-          </template>
-        </SuggestInput>
-        <template #actions>
-          <BaseButton
-            icon="i-lucide-minus"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            :aria-label="`Remove ${property}`"
-            @click="set(property, undefined)"
+        <template v-if="isColour(property)" #leading>
+          <ColourSwatch
+            :model-value="String(value)"
+            :swatches="tokensFor(property, kit)"
+            :colour-of="colourOf"
+            :label="`${property} colour`"
+            @update:model-value="(next) => set(property, next)"
           />
         </template>
-      </InspectorRow>
-      <form @submit.prevent="addTyped">
-        <BaseInput
-          v-model="typed"
-          :placeholder="inState ? 'A property it may change…' : 'Any CSS property…'"
+      </SuggestInput>
+      <template #actions>
+        <BaseButton
+          icon="i-lucide-minus"
           size="xs"
+          color="neutral"
           variant="ghost"
-          icon="i-lucide-plus"
-          aria-label="Add a CSS property"
+          :aria-label="`Remove ${property}`"
+          @click="set(property, undefined)"
         />
-        <p v-if="typedNote" class="style-section-note">{{ typedNote }}</p>
-      </form>
-    </template>
+      </template>
+    </InspectorRow>
+    <form @submit.prevent="addTyped">
+      <BaseInput
+        v-model="typed"
+        :placeholder="inState ? 'A property it may change…' : 'Any CSS property…'"
+        size="xs"
+        variant="ghost"
+        icon="i-lucide-plus"
+        aria-label="Add a CSS property"
+      />
+      <p v-if="typedNote" class="style-section-note">{{ typedNote }}</p>
+    </form>
   </EditorSection>
 </template>
 

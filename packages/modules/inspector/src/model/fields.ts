@@ -5,7 +5,7 @@ import type { Field, NodeField } from '../types'
 type Keyed = Record<string, unknown>
 
 // What a variant can change of a node, as core draws a variant; the rest is the base's in every variant.
-const OVERRIDDEN = ['props', 'bind'] as const
+const OVERRIDDEN = ['props', 'bind', 'style', 'hover', 'pressed', 'focus'] as const
 
 type OverriddenField = (typeof OVERRIDDEN)[number]
 
@@ -34,10 +34,13 @@ export function effectiveNode(definition: Definition, variant: string | undefine
     const over = fieldsOf(override)[field]
     if (over) fieldsOf(drawn)[field] = merged(fieldsOf(node)[field], over)
   }
+  if (override.styleWhen === null) delete drawn.styleWhen
+  else if (override.styleWhen) drawn.styleWhen = override.styleWhen
   return drawn
 }
 
 export function isOverridden(definition: Definition, variant: string | undefined, id: string, field: Field, key?: string): boolean {
+  if (field === 'styleWhen') return overrideOf(definition, variant, id)?.styleWhen !== undefined
   if (!overridable(field)) return false
   const values = overrideOf(definition, variant, id)?.[field]
   return key === undefined ? values !== undefined : values?.[key] !== undefined
@@ -54,7 +57,7 @@ function tidyOverride(next: Definition, variant: string, id: string): void {
   const found = next.variants?.find((each) => each.id === variant)
   const override = found?.overrides?.[id]
   if (!found?.overrides || !override) return
-  for (const field of OVERRIDDEN) if (override[field] && !Object.keys(override[field]).length) delete override[field]
+  for (const field of OVERRIDDEN) if (override[field] && !Object.keys(override[field]!).length) delete override[field]
   if (!Object.keys(override).length) delete found.overrides[id]
   if (!Object.keys(found.overrides).length) delete found.overrides
 }
@@ -62,9 +65,10 @@ function tidyOverride(next: Definition, variant: string, id: string): void {
 function setInVariant(definition: Definition, variant: string, id: string, field: OverriddenField, key: string, value: unknown): Definition {
   const next = clone(definition)
   const values = (variantOverride(next, variant, id)[field] ??= {}) as Keyed
-  // A binding taken away in a variant is a `null` over the base's; a prop can only be changed, never taken away.
+  const inBase = fieldsOf(findNode(definition.root, id) ?? { id, type: '' })[field]?.[key] !== undefined
+  // What the base has, taken away in a variant, is a `null` over it; a prop can only be changed, never taken away.
   if (value !== undefined) values[key] = value
-  else if (field === 'bind') values[key] = null
+  else if (field !== 'props' && inBase) values[key] = null
   else delete values[key]
   tidyOverride(next, variant, id)
   return next
@@ -100,10 +104,10 @@ export function setField(
 }
 
 export function resetField(definition: Definition, variant: string | undefined, id: string, field: Field, key?: string): Definition {
-  if (!variant || !overridable(field) || !overrideOf(definition, variant, id)?.[field]) return definition
+  if (!variant || !(overridable(field) || field === 'styleWhen') || overrideOf(definition, variant, id)?.[field] === undefined) return definition
   const next = clone(definition)
   const override = variantOverride(next, variant, id)
-  if (key === undefined) delete override[field]
+  if (key === undefined || field === 'styleWhen') delete override[field]
   else delete override[field]![key]
   tidyOverride(next, variant, id)
   return next
@@ -113,8 +117,17 @@ export function resetField(definition: Definition, variant: string | undefined, 
 export const bindProp = (definition: Definition, variant: string | undefined, id: string, prop: string, path: string | undefined): Definition =>
   setField(definition, variant, id, 'bind', prop, path || undefined)
 
-export function setStyleWhen(definition: Definition, id: string, rules: readonly StyleRule[] | undefined): Definition {
+// In a variant, its rules in place of the base's, none at all a `null` over them.
+export function setStyleWhen(definition: Definition, variant: string | undefined, id: string, rules: readonly StyleRule[] | undefined): Definition {
   const next = clone(definition)
+  if (variant) {
+    const override = variantOverride(next, variant, id)
+    if (rules?.length) override.styleWhen = [...rules]
+    else if (findNode(definition.root, id)?.styleWhen) override.styleWhen = null
+    else delete override.styleWhen
+    tidyOverride(next, variant, id)
+    return next
+  }
   const node = findNode(next.root, id)
   if (!node) return definition
   if (rules?.length) node.styleWhen = [...rules]

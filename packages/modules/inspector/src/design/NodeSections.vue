@@ -21,8 +21,9 @@ const spec = computed(() => (node.value ? props.kit.blocks[node.value.type] : un
 const values = computed(() => valuesInScope(props.kit, props.definition, props.nodeId))
 const edit = computed(() => nodeEdits(props.definition, props.variant, props.nodeId, (next) => emit('change', next)))
 const layoutNames = computed(() => layoutPropsOf(spec.value))
+const STYLE_FIELDS = ['style', 'hover', 'pressed', 'focus'] as const
 const opened = reactive({ content: true, layout: true, action: true, if: false, style: true, styleWhen: false })
-const setRules = (rules: StyleRule[]) => !props.variant && emit('change', setStyleWhen(props.definition, props.nodeId, rules))
+const setRules = (rules: StyleRule[]) => emit('change', setStyleWhen(props.definition, props.variant, props.nodeId, rules))
 
 // The section's dot, naming the variant, when the variant changes something in it.
 const changedIn = computed(() => {
@@ -32,6 +33,7 @@ const changedIn = computed(() => {
   return {
     content: mark(props_.filter((name) => !layoutNames.value.includes(name)).some(overridden)),
     layout: mark(layoutNames.value.some(overridden)),
+    style: mark(STYLE_FIELDS.some((field) => edit.value.overridden(field))),
   }
 })
 </script>
@@ -75,14 +77,14 @@ const changedIn = computed(() => {
       <p v-if="!edit.editable('if')" class="node-sections-note">The base’s, in every variant: hide it in this one from its menu instead.</p>
       <IfField v-else :model-value="node.if" :values="values" @update:model-value="edit.set('if', undefined, $event)" />
     </EditorSection>
-    <StyleSection v-model:open="opened.style" :node="node" :edit="edit" :kit="kit" :vars="vars" />
+    <StyleSection v-model:open="opened.style" :node="node" :edit="edit" :kit="kit" :vars="vars" :changed="changedIn.style" />
     <StyleWhenSection
       v-model:open="opened.styleWhen"
       :node="node"
       :values="values"
       :kit="kit"
       :vars="vars"
-      :read-only="!!variant"
+      :changed="variant && edit.overridden('styleWhen') ? variant : undefined"
       @change="setRules"
     />
   </div>

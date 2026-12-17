@@ -1,11 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Size, Test, Variant } from '@curlytail/core'
+import type { Scheme, Size, Test, Variant } from '@curlytail/core'
 import { SIZES, valuesInScope } from '@curlytail/core/editing'
-import { BaseBadge, BaseButton, BaseCaption, BaseCheckbox, BaseEmpty, BaseInput, EditorSection, InspectorRow, NumberField } from '@curlytail/pegboard'
+import {
+  BaseBadge,
+  BaseButton,
+  BaseCaption,
+  BaseCheckbox,
+  BaseEmpty,
+  BaseInput,
+  EditorSection,
+  EditorSegmented,
+  InspectorRow,
+  NumberField,
+  SuggestInput,
+} from '@curlytail/pegboard'
 import IfField from '../match/IfField.vue'
 import { useStudio } from '../state/createStudio'
-import { addVariant, hasRule, moveVariant, removeVariant, renameVariant, setRule } from './variantEdits'
+import { addVariant, groupsOf, hasRule, moveVariant, removeVariant, renameVariant, setGroup, setRule } from './variantEdits'
 
 const studio = useStudio()
 const variants = computed(() => studio.selected?.variants ?? [])
@@ -27,6 +39,13 @@ function toggleSize(variant: Variant, size: Size, on: boolean) {
   rule(variant.id, { size: on ? [...sizes, size] : sizes.filter((each) => each !== size) })
 }
 const widthOf = (value: string | number) => (value === '' ? undefined : Number(value))
+const groups = computed(() => groupsOf(variants.value))
+const SCHEME_CHOICES = [
+  { value: 'any', label: 'Either' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
+const schemeOf = (picked: string) => (picked === 'light' || picked === 'dark' ? (picked as Scheme) : undefined)
 function rename(variant: Variant, next: string) {
   studio.apply((draft) => renameVariant(draft, variant.id, next.trim()))
   if (studio.variant === variant.id) studio.variant = next.trim()
@@ -48,6 +67,7 @@ const remove = (id: string) => {
     />
     <EditorSection v-for="(variant, at) in variants" :key="variant.id" :label="variant.id" class="variants-panel-variant" :data-variant="variant.id">
       <template #actions>
+        <BaseBadge v-if="variant.group" :label="variant.group" color="neutral" variant="outline" size="sm" />
         <BaseBadge v-if="!hasRule(variant)" label="Only when pinned" color="neutral" variant="soft" size="sm" />
         <BaseButton
           :label="studio.pinned === variant.id ? 'Editing' : 'Edit'"
@@ -88,6 +108,17 @@ const remove = (id: string) => {
             />
           </template>
         </InspectorRow>
+        <InspectorRow label="Group">
+          <SuggestInput
+            :model-value="variant.group ?? ''"
+            :items="groups"
+            placeholder="Its own"
+            aria-label="Group"
+            size="xs"
+            variant="soft"
+            @change="studio.apply((draft) => setGroup(draft, variant.id, $event.trim()))"
+          />
+        </InspectorRow>
         <InspectorRow label="Its size" top>
           <div class="variants-panel-sizes">
             <BaseCheckbox
@@ -115,13 +146,24 @@ const remove = (id: string) => {
             />
           </div>
         </InspectorRow>
+        <InspectorRow label="Scheme">
+          <EditorSegmented
+            :model-value="variant.when?.scheme ?? 'any'"
+            :items="SCHEME_CHOICES"
+            label="Scheme"
+            fill
+            @update:model-value="rule(variant.id, { scheme: schemeOf($event) })"
+          />
+        </InspectorRow>
         <InspectorRow label="The data" top>
           <IfField :model-value="variant.when?.if" :values="inScope" @update:model-value="rule(variant.id, { if: $event as Test | undefined })" />
         </InspectorRow>
       </div>
     </EditorSection>
     <BaseButton class="variants-panel-add" label="Add a variant" icon="i-lucide-plus" size="xs" color="neutral" variant="soft" @click="add" />
-    <BaseCaption text="Tried in order: the first whose rules all hold draws. One with none draws only while it’s pinned." />
+    <BaseCaption
+      text="Tried in order: the first whose rules all hold draws, one from each group, those in none a group of their own. One with no rules draws only while it’s pinned."
+    />
   </section>
 </template>
 

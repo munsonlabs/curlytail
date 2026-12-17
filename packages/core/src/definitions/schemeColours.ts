@@ -20,5 +20,5 @@ export function schemeWarnings(kit: Kit, definition: Definition): Problem[] {
       message: `Sets ${name} itself, so it won't change in dark mode. Leave it to the theme, give it a dark value with light-dark(), or mark the widget's colours as fixed.`,
     }))
   }
-  return [...warn(definition.vars), ...(definition.variants ?? []).flatMap((variant) => warn(variant.vars, variant.id))]
+  return [...warn(definition.vars), ...(definition.variants ?? []).flatMap((variant) => (variant.when?.scheme ? [] : warn(variant.vars, variant.id)))]
 }
