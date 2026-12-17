@@ -6,9 +6,10 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `<LayoutEditor>`, the editor; and the model, no Vue: slots added, removed, renamed and their fields set (`addSlot`, `removeSlot`, `renameSlot`, `setSlotField`, `setAt` for a size at one breakpoint), as a variant draws them (`effectiveSlot`, `isOverridden`); their order and section (`orderIn`, `moveSlot`, `moveToSection`, `moveSection`); sections added, repeated and their band set (`addSection`, `setRepeat`, `sectionStyle`, `setSectionStyle`, `removeSectionStyle`); variants (`addVariant`, `patchVariant`, `removeVariant`); which pages it's for and its full widths (`withMatchTest`, `setFullWidth`); the widgets a slot takes the items of (`addFillWidget`, `setFillOnly`, `removeFillWidget`, `fillWidgetsOf`, `fillWidgetLabel`); and what a band is offered (`bandColours`, `textColours`, `swatchOf`, `PADDINGS`, `CORNERS`, `stepOf`) |
+| Entry      | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./studio` | The module (`defineModule`): a library's Layouts page and the layout editor on one of its layouts, and `layouts`, a service (`LayoutCard`, `usedWhen`) for another module's page that shows a library's layouts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `.`        | `<LayoutEditor>`, the editor; and the model, no Vue: slots added, removed, renamed and their fields set (`addSlot`, `removeSlot`, `renameSlot`, `setSlotField`, `setAt` for a size at one breakpoint), as a variant draws them (`effectiveSlot`, `isOverridden`); their order and section (`orderIn`, `moveSlot`, `moveToSection`, `moveSection`); sections added, repeated and their band set (`addSection`, `setRepeat`, `sectionStyle`, `setSectionStyle`, `removeSectionStyle`); variants (`addVariant`, `patchVariant`, `removeVariant`); which pages it's for and its full widths (`withMatchTest`, `setFullWidth`); the widgets a slot takes the items of (`addFillWidget`, `setFillOnly`, `removeFillWidget`, `fillWidgetsOf`, `fillWidgetLabel`); and what a band is offered (`bandColours`, `textColours`, `swatchOf`, `PADDINGS`, `CORNERS`, `stepOf`) |
 
 ```vue
 <LayoutEditor v-model:layout="layout" :kit="kit" :samples="samples" :definitions="widgets" :context="context">
@@ -17,6 +18,27 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
   <template #trailing="{ layout, apply, compact }"><!-- top right, after undo and redo: Publish, say --></template>
 </LayoutEditor>
 ```
+
+## In the studio
+
+`./studio` is the module, as the deployed studio lists it:
+
+- **Layouts**, a tab of every library (`/libraries/<library>/layouts`): each layout a card, its slots drawn small, its
+  name opening it, which pages it's for in words, how many variants it has, and, with more than one, its number in the
+  order they're tried, Try it earlier and Try it later. A page is drawn with the first layout whose match holds, so one
+  that never would be, an earlier one's tests all among its own, is marked Never used, saying which takes its pages.
+  Delete asks twice. **New layout** names one, its id following its name and refused in a sentence when it's taken; a
+  lead and the rest, brought in through `admitLayout` as anything from outside is, saved with `useLayouts`, then
+  opened. **Apply template** adds what the library hasn't got of its app's layouts. A module's `layouts-ask` part, given
+  `library` and `v-model:layouts`, goes above the cards (asking the AI for one, say).
+- **The editor** (`/layouts/<library>/<layout>`, filling the window): `<LayoutEditor>` on the layout, saved as it
+  changes, drawn with the library's kit in its look, its samples, its drafts and its app's context. The mark top left
+  goes back to every layout; a module's `layout-top` part goes beside the width (given `library`, `layout`, `layouts`,
+  `widgets`, `apply` and `compact`), and `layout-trailing` top right (given `library`, `beforePublish`, which saves,
+  and `compact`): Publish, when the module that publishes is there. This module publishes nothing.
+- **`layouts`**, a service, `{ LayoutCard, usedWhen }`: a layout's card (`layout`, `to`, `number`, `total`,
+  `shadowedBy`, and `editable` false where it's only shown) and which pages one is for in a line, for another module's
+  page that shows a library's layouts as the Layouts page does.
 
 ## The editor
 
