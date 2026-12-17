@@ -62,6 +62,7 @@ export interface Definition {
   variants?: Variant[]
   fetch?: Record<string, FetchSpec>
   state?: StateValues
+  requires?: string[]
 }
 
 export interface FetchSpec {
@@ -145,7 +146,14 @@ export interface ReadDefinition {
 export interface Formats {
   definition: { read: number; write: number }
   layout: { read: number; write: number }
+  features: readonly string[]
 }
+
+export type FeatureKind = 'definition' | 'layout'
+
+export type Feature =
+  | { id: string; kind: 'definition'; describe: string; usedBy: (definition: Definition) => boolean }
+  | { id: string; kind: 'layout'; describe: string; usedBy: (layout: LayoutDefinition) => boolean }
 
 export interface Problem {
   message: string
@@ -459,7 +467,7 @@ export interface KitManifest {
   sources: Record<string, { fields: Record<string, FieldSpec> }>
   tokens: Token[]
   readers: Record<string, { label: string }>
-  formats: { definition: number }
+  formats: { definition: number; features?: string[] }
 }
 
 export interface BuiltApp {
@@ -524,6 +532,7 @@ export interface LayoutDefinition {
   sections: LayoutSection[]
   widths?: Record<string, 'full'>
   variants?: LayoutVariant[]
+  requires?: string[]
 }
 
 export type SlotOverride = Partial<Omit<LayoutSlot, 'id'>>

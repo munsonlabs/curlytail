@@ -58,7 +58,7 @@ that reads a widget reads it through it: `<Widget>`, `validateDefinition`, `load
 `validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
 written: checked as it's read, its shape, its `version` (one from a newer Curlytail refused in words that say so), its
 `match`, its tree and each variant, through `validate/` (its own README).
-`hasErrors` says whether any is an error; a warning never blocks. `fetch.ts`: a widget's own data from URLs. Each of its `fetch` entries is a
+`hasErrors` says whether any is an error, and `errorsOnly` keeps those; a warning never blocks. `fetch.ts`: a widget's own data from URLs. Each of its `fetch` entries is a
 `url` with `{{paths}}` into the data filled in, encoded (`fetchUrl`), or one the data holds, `bind: { url }`, used as it
 is (`fetchSpecUrl`); only a whole http, https or data URL is fetched (`isFetchable`), again every `every` seconds, no
 fewer than `MIN_EVERY` (5), through a kit's `reader` when it names one. `fetchProblems` says what's wrong with one: its

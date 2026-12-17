@@ -17,7 +17,7 @@ export function kitManifest(kit: Kit): KitManifest {
     sources: Object.fromEntries(Object.entries(kit.sources).map(([id, source]) => [id, { fields: asJson(source.fields ?? {}) }])),
     tokens: asJson(kit.tokens),
     readers: Object.fromEntries(Object.entries(kit.readers).map(([name, reader]) => [name, { label: reader.label ?? name }])),
-    formats: { definition: FORMATS.definition.read },
+    formats: { definition: FORMATS.definition.read, features: [...FORMATS.features] },
   }
 }
 
