@@ -1,0 +1,96 @@
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { page, userEvent } from 'vite-plus/test/browser'
+import type { Definition } from '@curlytail/core'
+import { mountStudio, serve } from './studioApp'
+
+let unmount: (() => void) | undefined
+afterEach(() => {
+  unmount?.()
+  vi.unstubAllGlobals()
+})
+
+const titleOf = (drafts: Definition[]) => drafts[0]!.root.children![0]!.props!.text
+const louder = () => ({ edits: [{ op: 'set', node: 'title', path: 'props.text', value: 'HARBOUR REOPENS' }], note: 'Made the title louder.' })
+
+async function ask(text: string) {
+  await page.getByRole('button', { name: 'Ask AI' }).click()
+  await page.getByRole('textbox', { name: 'Prompt' }).fill(text)
+  await page.getByRole('button', { name: /^Generate/ }).click()
+}
+
+describe('the AI in the editor, in a browser', () => {
+  it('asks to change the open widget and applies the answer the kit passes, one step to undo', async () => {
+    const news = serve({ '/api/generate': louder })
+    unmount = mountStudio('/edit/news/card')
+    await ask('A louder title')
+    await expect.element(page.getByText('Made the title louder.')).toBeVisible()
+    await expect.element(page.getByText('1 changed.')).toBeVisible()
+    await expect.poll(() => titleOf(news.drafts)).toBe('HARBOUR REOPENS')
+    await page.getByRole('button', { name: 'Keep' }).click()
+    await expect.element(page.getByText('Kept')).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await page.getByRole('button', { name: 'Undo', exact: true }).click()
+    await expect.poll(() => titleOf(news.drafts)).toBe('Harbour reopens')
+  })
+
+  it('says why an answer the kit refused three times failed, and applies none of it', async () => {
+    const generate = vi.fn((_body: Record<string, unknown>) => ({
+      edits: [{ op: 'set', node: 'nowhere', path: 'props.text', value: 'x' }],
+      note: 'Done.',
+    }))
+    const news = serve({ '/api/generate': generate })
+    unmount = mountStudio('/edit/news/card')
+    await ask('A louder title')
+    await expect.element(page.getByText(/^Gave up after 3 tries:/)).toBeVisible()
+    expect(generate).toHaveBeenCalledTimes(3)
+    expect(generate.mock.calls[1]![0]).toMatchObject({ attempt: { issues: ['Edit 1 (set): no node "nowhere"'] } })
+    expect(titleOf(news.drafts)).toBe('Harbour reopens')
+    // Given back, to change and send again.
+    await expect.element(page.getByRole('textbox', { name: 'Prompt' })).toHaveValue('A louder title')
+  })
+
+  it('makes a quick command without any AI, and with none connected offers connecting one in Settings', async () => {
+    const news = serve()
+    unmount = mountStudio('/edit/news/card')
+    await page.getByRole('button', { name: 'Ask AI' }).click()
+    await expect.element(page.getByText('No AI is connected: quick commands work, anything else needs one.')).toBeVisible()
+    await page.getByRole('textbox', { name: 'Prompt' }).fill('accent #b91c1c')
+    await page.getByRole('button', { name: /^Generate/ }).click()
+    await expect.element(page.getByText('Done, without asking the AI.')).toBeVisible()
+    await expect.poll(() => news.drafts[0]!.vars).toEqual({ '--w-accent': '#b91c1c' })
+    await page.getByRole('button', { name: 'Connect one in Settings' }).click()
+    await expect.element(page.getByRole('textbox', { name: 'Token' })).toBeVisible()
+    await expect.element(page.getByText('Its server runs no AI: connect one on your machine.')).toBeVisible()
+  })
+
+  it('opens with ⌘J ready to type, and closes with Escape', async () => {
+    serve({ '/api/generate': louder })
+    unmount = mountStudio('/edit/news/card')
+    await expect.element(page.getByRole('button', { name: 'Ask AI' })).toBeVisible()
+    await userEvent.keyboard('{ControlOrMeta>}j{/ControlOrMeta}')
+    await expect.element(page.getByRole('textbox', { name: 'Prompt' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(page.getByRole('textbox', { name: 'Prompt' })).not.toBeInTheDocument()
+  })
+
+  it('matches a website’s look from the theme answer, onto the library’s theme, its fonts kept with it', async () => {
+    const font = { name: 'Serif 400 normal.woff2', family: 'Serif', weight: '400', style: 'normal', data: 'AAAA' }
+    const theme = vi.fn((_body: Record<string, unknown>) => ({
+      vars: { '--w-accent': '#0a7d55', '--w-font': 'Serif, serif' },
+      note: 'Its green and its serif.',
+      fonts: [font],
+    }))
+    const news = serve({ '/api/theme': theme })
+    unmount = mountStudio('/edit/news/card')
+    await page.getByRole('button', { name: 'Theme', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Website to match' }).fill('example.com')
+    await page.getByRole('button', { name: 'Match' }).click()
+    await expect.element(page.getByText('Its green and its serif. Copied its font file.')).toBeVisible()
+    expect(theme.mock.calls[0]![0]).toMatchObject({
+      url: 'https://example.com',
+      tokens: expect.arrayContaining([{ name: '--w-accent', description: 'Buttons and links' }]),
+    })
+    await expect.poll(() => news.vars).toEqual({ '--w-accent': '#0a7d55', '--w-font': 'Serif, serif' })
+    expect(news.fonts).toEqual([font])
+  })
+})

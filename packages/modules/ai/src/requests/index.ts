@@ -1,5 +1,6 @@
 export { type Attempt, type AskingUntilItFits, MAX_ATTEMPTS, askUntilItFits, askingLabel } from './asking'
 export { createEditSchema, createWidgetsSchema } from './editSchema'
+export { EDIT_OPS, type Edit, type EditIssue, applyEdits } from './edits'
 export { checkedGuide } from './guide'
 export { type Look, pixelsOf } from './sizes'
 export { narrowAdvice } from './narrow'

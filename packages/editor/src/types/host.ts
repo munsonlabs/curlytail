@@ -1,7 +1,7 @@
 import type { Component, Ref } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
 import type { Channel, Feed, FeedAddress, Fonts, Image, ListedLibrary, RouteGroup } from '@curlytail/sdk/api'
-import type { Client, FetchSamplesOptions } from '@curlytail/sdk/client'
+import type { Client, FetchSamplesOptions, FontUpload } from '@curlytail/sdk/client'
 import type { StudioPlugin } from './index'
 
 export type Loader = () => Promise<Component | { default: Component }>
@@ -177,7 +177,8 @@ export interface LibraryFonts {
   madeStylesheet(library: string): string | undefined
   readFonts(library: string): Promise<void>
   saveFonts(library: string, change: Fonts): Promise<void>
-  addFonts(library: string, files: File[]): Promise<void>
+  // Files picked, or a site's own font files as the AI copied them.
+  addFonts(library: string, files: readonly (File | FontUpload)[]): Promise<void>
   removeFont(library: string, file: string): Promise<void>
 }
 
