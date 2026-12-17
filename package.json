@@ -9,7 +9,8 @@
     "packages/modules/*",
     "apps/*",
     "examples/*/packages/*",
-    "examples/*/apps/*"
+    "examples/*/apps/*",
+    "examples/*/extensions/*"
   ],
   "type": "module",
   "scripts": {

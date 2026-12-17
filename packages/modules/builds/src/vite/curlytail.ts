@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path'
-import type { Alias, Plugin, ResolvedConfig } from 'vite'
+import type { Plugin, ResolvedConfig } from 'vite'
 import { isLocalStudio } from '../localStudio'
 import type { CurlytailOptions } from '../types/index'
 import { buildInstall } from './buildInstall'
@@ -7,9 +7,7 @@ import { buildLabel } from './buildLabel'
 import { devInstall } from './devInstall'
 import { optionsProblem } from './options'
 import { serveFolder } from './serveFolder'
-
-// Not Vite's own, nor one to an address: the parts are built and read in Node, where neither means anything.
-const resolvesInNode = (alias: Alias) => !String(alias.find).includes('@vite/') && !/^[a-z]+:\/\//i.test(alias.replacement)
+import { resolvesInNode } from './sharedFromThePage'
 
 export function curlytail(options: CurlytailOptions): Plugin {
   const problem = optionsProblem(options)
