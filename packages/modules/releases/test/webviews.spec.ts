@@ -38,6 +38,23 @@ describe('a library’s webviews, released with it', () => {
     expect(studio.files.has('published/news/index.player.preview.json')).toBe(false)
   })
 
+  it('draw in their library’s look under their own, as their drafts do, the library’s changes going out with the next release', async () => {
+    const studio = studioWith()
+    const { client, releases } = clientsOver(studio)
+    await client.createLibrary('news')
+    const player = { kit, widgets: [quote], vars: { accent: 'teal' } }
+    const playerLive = async (release: number) => {
+      await releases.deploy('news', 'live', release)
+      return JSON.parse(studio.files.get('published/news/index.player.json')!).vars
+    }
+
+    await releases.publish('news', { widgets: [card()], vars: { accent: 'crimson', paper: 'ivory' }, webviews: { player } })
+    expect(await playerLive(1)).toEqual({ accent: 'teal', paper: 'ivory' })
+
+    await releases.publish('news', { widgets: [card()], vars: { accent: 'crimson', paper: 'slate' }, webviews: { player } })
+    expect(await playerLive(2)).toEqual({ accent: 'teal', paper: 'slate' })
+  })
+
   it('are checked against what the build installed can draw on each webview’s page, refused in a sentence naming it', async () => {
     const studio = studioOverApp()
     studio.site.install('a1b2c3d4e5', { kit: kitManifest(kit), webviews: { player: withoutQuote }, label: '5.20.0' })
