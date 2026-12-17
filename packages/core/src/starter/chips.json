@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "chips",
+  "name": "Chips",
+  "description": "A row of badges, one an item of a list, each item’s text; their tone the same for all",
+  "props": {
+    "items": {
+      "type": "list",
+      "description": "The chips: items, each with a text",
+      "example": [
+        {
+          "text": "Breaking"
+        },
+        {
+          "text": "Live"
+        },
+        {
+          "text": "Exclusive"
+        }
+      ]
+    },
+    "tone": {
+      "type": "enum",
+      "options": ["accent", "neutral", "alert"],
+      "default": "neutral"
+    }
+  },
+  "root": {
+    "id": "chips",
+    "type": "Repeat",
+    "props": {
+      "direction": "row",
+      "gap": "var(--w-space-1)"
+    },
+    "bind": {
+      "items": "props.items"
+    },
+    "style": {
+      "flex-wrap": "wrap"
+    },
+    "children": [
+      {
+        "id": "chip",
+        "type": "Badge",
+        "bind": {
+          "text": "item.text",
+          "tone": "props.tone"
+        }
+      }
+    ]
+  }
+}

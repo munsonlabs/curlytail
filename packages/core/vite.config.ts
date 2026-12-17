@@ -6,5 +6,9 @@ export default curlytailLibrary({
   layout: 'src/layout.ts',
   icon: 'src/blocks/icon/index.ts',
   extensions: 'src/extensions/index.ts',
+  video: 'src/blocks/video/index.ts',
+  embeds: 'src/blocks/embeds/index.ts',
+  forms: 'src/blocks/forms/index.ts',
+  starter: 'src/starter/index.ts',
   shared: 'src/shared.ts',
 })
