@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { r2Storage } from '../src/cloudflare/index'
+import { LEASE_MS, r2Storage } from '../src/cloudflare/index'
 import { type Storage, inFolder, s3Storage } from '../src/index'
 import { fileStorage } from '../src/node/index'
 import { within } from '../src/storage/folder'
@@ -114,6 +114,14 @@ describe('storage in a folder', () => {
     expect(await shared.list('')).toEqual(['libraries/news/drafts.json'])
   })
 
+  it('locks a key under its folder, where the storage can lock', async () => {
+    const bucket = fakeR2Bucket()
+    const letGo = await inFolder(r2Storage(bucket), 'feat-x').lock!('.change-lock')
+    expect([...bucket.objects.keys()]).toEqual(['studios/feat-x/.change-lock'])
+    await letGo()
+    expect(inFolder(memoryStorage(), 'feat-x').lock).toBeUndefined()
+  })
+
   it('cannot read or write outside its folder, by .. or any other way', async () => {
     const folder = aFolder()
     const shared = fileStorage(folder)
@@ -163,6 +171,36 @@ describe('storage in an R2 bucket', () => {
     await r2Storage(bucket).write('libraries/news/drafts.json', '[]')
     expect(bucket.objects.get('published/news/fonts/inter.woff2')?.type).toBe('font/woff2')
     expect(bucket.objects.get('libraries/news/drafts.json')?.type).toBe('application/json')
+  })
+
+  it('holds a lease on a key for one Worker at a time, the next taking it once it’s let go', async () => {
+    const bucket = fakeR2Bucket()
+    const [one, another] = [r2Storage(bucket), r2Storage(bucket)]
+    const order: string[] = []
+    const letGo = await one.lock!('.change-lock')
+    const waiting = another.lock!('.change-lock').then((next) => (order.push('another'), next))
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    order.push('one')
+    await letGo()
+    await (
+      await waiting
+    )()
+    expect(order).toEqual(['one', 'another'])
+  })
+
+  it('takes over a lease older than a minute, as its Worker is gone, and never lets go of one taken over since', async () => {
+    const bucket = fakeR2Bucket()
+    const [gone, next] = [r2Storage(bucket), r2Storage(bucket)]
+    const letGoLate = await gone.lock!('.change-lock')
+    const lease = JSON.parse(new TextDecoder().decode(bucket.objects.get('.change-lock')!.body))
+    expect(lease.until - Date.now()).toBeGreaterThan(LEASE_MS - 1000)
+    const started = { ...bucket.objects.get('.change-lock')!, body: new TextEncoder().encode(JSON.stringify({ until: Date.now() - 1 })) }
+    bucket.objects.set('.change-lock', started)
+    const letGo = await next.lock!('.change-lock')
+    await letGoLate()
+    expect(JSON.parse(new TextDecoder().decode(bucket.objects.get('.change-lock')!.body)).until).toBeGreaterThan(Date.now())
+    await letGo()
+    expect(JSON.parse(new TextDecoder().decode(bucket.objects.get('.change-lock')!.body)).until).toBe(0)
   })
 
   it('says in a sentence that no bucket is bound, whatever it’s asked', async () => {

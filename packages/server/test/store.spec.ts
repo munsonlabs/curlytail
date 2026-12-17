@@ -3,8 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vite-plus/test'
+import { r2Storage } from '../src/cloudflare/index'
 import { fileStorage } from '../src/node/index'
+import { CHANGE_LOCK } from '../src/store/changeQueue'
 import { createStore } from '../src/store/index'
+import { fakeR2Bucket } from './fakeR2Bucket'
 import { memoryStorage } from './memoryStorage'
 
 const folders: string[] = []
@@ -22,6 +25,21 @@ describe('the store’s changes', () => {
     const store = createStore(storage)
     await Promise.all(['news', 'sport', 'weather'].map((id) => store.create({ id })))
     expect(JSON.parse((await storage.read('libraries.json'))!).map(({ id }: { id: string }) => id)).toEqual(['news', 'sport', 'weather'])
+  })
+
+  it('take turns across Workers sharing a bucket: two stores over it creating libraries at once both land', async () => {
+    const bucket = fakeR2Bucket()
+    const [one, another] = [createStore(r2Storage(bucket)), createStore(r2Storage(bucket))]
+    await Promise.all([one.create({ id: 'news' }), another.create({ id: 'sport' }), one.create({ id: 'weather' })])
+    expect((await one.libraries()).map(({ id }) => id).sort()).toEqual(['news', 'sport', 'weather'])
+  })
+
+  it('let go of the lease even when a change throws', async () => {
+    const bucket = fakeR2Bucket()
+    const store = createStore(r2Storage(bucket))
+    await expect(store.create({ id: 'Bad Id' })).rejects.toMatchObject({ status: 400 })
+    expect(JSON.parse(new TextDecoder().decode(bucket.objects.get(CHANGE_LOCK)!.body))).toEqual({ until: 0 })
+    await expect(store.create({ id: 'news' })).resolves.toMatchObject({ id: 'news' })
   })
 
   it('carry on after one fails', async () => {
