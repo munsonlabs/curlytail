@@ -321,6 +321,7 @@ build.
 | `AlignGrid`, `StepSlider`, `BoxSides`              | Where something sits on a 3×3; a value along named steps; margin and padding, a side each.                               |
 | `ShadowEditor`, `GradientEditor`                   | A `box-shadow`, a layer each; a gradient, its stops dragged along a bar.                                                 |
 | `ColourSwatch`, `ColourField`                      | A colour's swatch, or a field showing it, that opens a picker: swatches, recents, a pad.                                 |
+| `LightDarkField`                                   | A colour for light and dark: one, or split into a `light-dark()` pair, each half picked on its own.                      |
 | `FontPicker`                                       | A font family picked from a list, each font shown in itself.                                                             |
 | `IconPicker`, `IconTile`, `searchIcons`            | An icon picked from a grid searched by name and tag.                                                                     |
 | `ImagePicker`, `ImageTile`                         | An image's address picked from a grid of them, or uploaded.                                                              |
@@ -339,15 +340,16 @@ build.
 
 ### Feedback (`components/feedback`)
 
-| Part                                         | What it is                                                                   |
-| -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `useNotify`, `useCopy`                       | Toasts: done, failed, undoable; and copying said with one.                   |
-| `formatWhen`, `formatDuration`, `useElapsed` | When something happened; how long it took, ticking while it runs.            |
-| `EditorSkeleton`, `CardGridSkeleton`         | A page's shape while it loads, so nothing moves when it arrives.             |
-| `LoadError`                                  | Why a page has nothing to show, with Try again.                              |
-| `StatusDot`                                  | How something is, as a dot in its colour: a halo round it, or breathing.     |
-| `IssueList`                                  | Errors and warnings, each picked to show where it is.                        |
-| `useSynced`, `SaveProblem`                   | A value saved a moment after each change, and what to say when a save fails. |
+| Part                                                    | What it is                                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `useNotify`, `useCopy`                                  | Toasts: done, failed, undoable; and copying said with one.                                                  |
+| `formatWhen`, `formatDuration`, `useElapsed`            | When something happened; how long it took, ticking while it runs.                                           |
+| `lightDarkParts`, `toggleLightDark`, `setLightDarkHalf` | CSS's `light-dark(light, dark)`: its halves, one colour split into both or back to one, and a half changed. |
+| `EditorSkeleton`, `CardGridSkeleton`                    | A page's shape while it loads, so nothing moves when it arrives.                                            |
+| `LoadError`                                             | Why a page has nothing to show, with Try again.                                                             |
+| `StatusDot`                                             | How something is, as a dot in its colour: a halo round it, or breathing.                                    |
+| `IssueList`                                             | Errors and warnings, each picked to show where it is.                                                       |
+| `useSynced`, `SaveProblem`                              | A value saved a moment after each change, and what to say when a save fails.                                |
 
 ### Panels (`components/panels`)
 
