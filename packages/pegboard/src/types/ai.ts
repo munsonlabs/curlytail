@@ -5,3 +5,29 @@ export interface SuggestionItem {
   text: string
   icon: string
 }
+
+/** One step of an answer: what the AI is doing (`active`), did, or couldn't. `live` says how it's getting on while it's active. */
+export interface PromptThreadStep {
+  label: string
+  state: 'active' | 'done' | 'failed'
+  detail?: string
+  live?: string
+}
+
+/** One request in a thread and how its answer went: running, done, failed or stopped, with its steps and a note. */
+export interface PromptThreadEntry {
+  id: string | number
+  prompt: string
+  status: 'running' | 'done' | 'failed' | 'stopped'
+  /** When it was asked, and when it ended, in milliseconds. */
+  at: number
+  endedAt?: number
+  /** What it was, over its answer: `New widgets`, `Changing Card`. */
+  label?: string
+  steps?: readonly PromptThreadStep[]
+  note?: string
+  /** What it changed, after its note, quieter. */
+  summary?: string
+  /** Whether a picture went with the request. */
+  image?: boolean
+}
