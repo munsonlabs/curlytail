@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "media-card",
+  "name": "Media card",
+  "description": "A card: an image on top, a small eyebrow line, a title and a summary, then what it’s given",
+  "props": {
+    "image": {
+      "type": "string",
+      "description": "The image on top",
+      "example": "https://example.com/rail.jpg"
+    },
+    "imageAlt": {
+      "type": "string",
+      "description": "What the image shows"
+    },
+    "eyebrow": {
+      "type": "string",
+      "description": "A small line over the title: a category, a section",
+      "example": "Transport"
+    },
+    "title": {
+      "type": "string",
+      "default": "Title",
+      "example": "Rail strike called off after late-night talks"
+    },
+    "summary": {
+      "type": "string",
+      "description": "A line or two under the title",
+      "example": "Unions accepted a revised offer just after 2am."
+    }
+  },
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "children": [
+      {
+        "id": "image",
+        "type": "Image",
+        "slot": "media",
+        "if": "props.image",
+        "bind": {
+          "src": "props.image",
+          "alt": "props.imageAlt"
+        }
+      },
+      {
+        "id": "eyebrow",
+        "type": "Text",
+        "if": "props.eyebrow",
+        "props": {
+          "variant": "caption"
+        },
+        "bind": {
+          "text": "props.eyebrow"
+        }
+      },
+      {
+        "id": "title",
+        "type": "Text",
+        "props": {
+          "variant": "title",
+          "lines": 3
+        },
+        "bind": {
+          "text": "props.title"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "Text",
+        "if": "props.summary",
+        "props": {
+          "variant": "body",
+          "lines": 3
+        },
+        "bind": {
+          "text": "props.summary"
+        }
+      },
+      {
+        "id": "content",
+        "type": "Slot"
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "meta-row",
+  "name": "Meta row",
+  "description": "A row with what it’s given at the start (a date, a byline) and, in its end slot, at the end (share, save)",
+  "props": {},
+  "root": {
+    "id": "row",
+    "type": "Stack",
+    "props": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "gap": "var(--w-space-2)"
+    },
+    "children": [
+      {
+        "id": "start",
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "var(--w-space-2)"
+        },
+        "style": {
+          "min-width": "0"
+        },
+        "children": [
+          {
+            "id": "start-slot",
+            "type": "Slot"
+          }
+        ]
+      },
+      {
+        "id": "end",
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "var(--w-space-1)"
+        },
+        "style": {
+          "flex": "none"
+        },
+        "children": [
+          {
+            "id": "end-slot",
+            "type": "Slot",
+            "props": {
+              "name": "end"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

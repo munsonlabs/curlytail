@@ -17,4 +17,5 @@ a widget, with its own README.
 | `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                                                                                      |
 | `layouts/`     | Layouts: a page of items on a grid of sections and slots, at each screen, and which items go where                                                        |
 | `extensions/`  | Kit extensions: blocks a library brings, built apart from the app; `index.ts` is the `./extensions` entry, with nothing of Vue                            |
+| `starter/`     | JSON components of Curlytail's own blocks and tokens any kit can start from, the `./starter` entry                                                        |
 | `library/`     | Publishing and loading: a library of widgets, an index and a hashed file per widget, and the loader that fetches only what's needed                       |
