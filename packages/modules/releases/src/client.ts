@@ -1,0 +1,138 @@
+import type { Definition, IconSet, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
+import { createPublication } from '@curlytail/core/editing'
+import type { Channel } from '@curlytail/sdk/api'
+import type { Client } from '@curlytail/sdk/client'
+import { releasePaths } from './paths'
+import type { ChannelIndex, Channels, DescribedRelease, Deployment, Release, Revisions, WidgetVersion } from './types/index'
+
+export type { Channels, DescribedRelease, Deployment, Release, WidgetVersion } from './types/index'
+
+export interface Published {
+  releases: DescribedRelease[]
+  channels: Channels
+  deployments: Deployment[]
+}
+
+export interface ToPublish {
+  widgets: Definition[]
+  note?: string
+  layouts?: readonly LayoutDefinition[] | null
+  vars?: TokenValues
+  icons?: IconSet
+}
+
+// What's on a channel, as an app gets it; empty when nothing's there.
+export interface OnChannelNow {
+  release?: number
+  widgets: Definition[]
+  layouts: LayoutDefinition[]
+  vars: TokenValues
+  icons: IconSet | Record<string, never>
+}
+
+// A release made the drafts again. Undo puts back the widgets, look, layouts and icons it replaced, but not the
+// extensions it took off the library's list.
+export interface Restored {
+  widgets: Definition[]
+  extensionsTakenOff: string[]
+  undo(): Promise<void>
+}
+
+// What Undo saves back: the drafts, their look, layouts and icons as they were.
+interface DraftsSnapshot {
+  widgets: unknown[]
+  vars: Record<string, unknown>
+  layouts: unknown[] | null
+  icons: Record<string, unknown>
+}
+
+interface ReleasesClientOptions {
+  // Asked as each release is made: a library's kit gains its own blocks once they're read.
+  kit: () => Kit
+  // The build of the app the page was opened with, which the server refuses if another is installed now.
+  build?: () => string | undefined
+}
+
+export function releasesClient(client: Client, { kit, build }: ReleasesClientOptions) {
+  const { api, readShared, readPublished, once } = client.requests
+  const { sawAll } = client.revisions
+
+  async function publishNow(library: string, { widgets, note, layouts, vars, icons }: ToPublish): Promise<Release> {
+    const publication = createPublication(kit(), widgets, { publishedAt: new Date(), vars, icons })
+    const editedWith = build?.()
+    const body = { publication, ...(note && { note }), ...(layouts?.length && { layouts }), ...(editedWith && { build: editedWith }) }
+    return (await api<{ release: Release }>('POST', releasePaths.releases(library), body)).release
+  }
+
+  const read = <Kept>(library: string, file: string) => readPublished<Kept>(releasePaths.published(library, file))
+
+  // By each widget's file: a bundle names them from its own folder. One that can't be read leaves each to its file.
+  async function bundled(library: string, index: ChannelIndex): Promise<Map<string, Definition>> {
+    if (!index.bundle) return new Map()
+    const folder = index.bundle.file.replace(/[^/]*$/, '')
+    const widgets = await read<Record<string, Definition>>(library, index.bundle.file).catch(() => ({}))
+    return new Map(Object.entries(widgets).map(([file, widget]) => [folder + file, widget]))
+  }
+
+  async function onChannel(library: string, channel: Channel): Promise<OnChannelNow> {
+    const index = await readPublished<ChannelIndex>(releasePaths.channelIndex(library, channel)).catch(() => undefined)
+    if (!index) return { widgets: [], layouts: [], vars: {}, icons: {} }
+    const inBundle = await bundled(library, index)
+    const widgets = await Promise.all(index.widgets.map(async (entry) => inBundle.get(entry.file) ?? read<Definition>(library, entry.file)))
+    const layouts = index.layouts ? await read<LayoutDefinition[]>(library, index.layouts) : []
+    return { release: index.release, widgets, layouts, vars: index.vars ?? {}, icons: index.icons ?? {} }
+  }
+
+  async function putBack<Answer>(path: string, library: string, body?: unknown): Promise<Answer> {
+    const answer = await api<Answer & { revisions: Revisions }>('POST', path, body)
+    sawAll(library, answer)
+    return answer
+  }
+
+  async function draftsSnapshot(library: string): Promise<DraftsSnapshot> {
+    const [widgets, vars, layouts, icons] = await Promise.all([
+      client.drafts(library),
+      client.theme(library),
+      client.layouts(library),
+      client.icons(library),
+    ])
+    return { widgets, vars, layouts, icons }
+  }
+
+  async function saveDraftsSnapshot(library: string, { widgets, vars, layouts, icons }: DraftsSnapshot) {
+    await client.saveDrafts(library, widgets)
+    await client.saveTheme(library, vars)
+    // None saved means the template's were shown, and a library can't go back to none: the release's stay.
+    if (layouts) await client.saveLayouts(library, layouts)
+    await client.saveIcons(library, icons)
+  }
+
+  // What it replaces is read just before, for Undo; saved from the revisions the restore answered, so a save since is
+  // refused rather than lost.
+  async function restore(library: string, release: number): Promise<Restored> {
+    const before = await draftsSnapshot(library)
+    const answer = await putBack<Omit<Restored, 'undo'>>(releasePaths.restore(library, release), library)
+    return { ...answer, undo: () => saveDraftsSnapshot(library, before) }
+  }
+
+  return {
+    releases: (library: string) => readShared<Published>(releasePaths.releases(library)),
+    // Pressed twice, it's one release.
+    publish: (library: string, toPublish: ToPublish) => once(`publish ${library}`, () => publishNow(library, toPublish)),
+    deploy: (library: string, channel: Channel, release: number) =>
+      once(`deploy ${library} ${channel} ${release}`, () =>
+        api<{ channels: Channels; note?: string }>('POST', releasePaths.channel(library, channel), { release }),
+      ),
+    restore,
+    versions: async (library: string, widget: string) =>
+      (await api<{ versions: WidgetVersion[] }>('GET', releasePaths.versions(library, widget))).versions,
+    version: async (library: string, widget: string, version: number) =>
+      (await api<{ definition: Definition }>('GET', releasePaths.version(library, widget, version))).definition,
+    rollback: (library: string, widget: string, version: number) => putBack(releasePaths.rollback(library, widget), library, { version }),
+    onChannel,
+    channelUrl: (library: string, channel: Channel) =>
+      `${client.base || globalThis.location?.origin || ''}${releasePaths.channelIndex(library, channel)}`,
+  }
+}
+
+export type ReleasesClient = ReturnType<typeof releasesClient>

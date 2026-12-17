@@ -39,11 +39,20 @@ export function createRequests({ base = '', headers = {} }: RequestsOptions = {}
   const api = async <Answer = any>(method: string, path: string, body?: unknown): Promise<Answer> =>
     (await send(method, path, body)).json().catch(() => ({}) as Answer)
 
+  // What's published is public: read as an app reads it, with no login, which a server on another address only
+  // answers for anyone.
+  async function readPublic<Answer = unknown>(path: string): Promise<Answer> {
+    const response = await reach(path)
+    if (!response.ok) throw await refusal(response)
+    return jsonOf<Answer>(response, path)
+  }
+
   const bytes = async (method: string, path: string, body?: unknown) => new Uint8Array(await (await send(method, path, body)).arrayBuffer())
 
   // A page asks for the same thing from two places as it opens; while one's on its way, the other joins it.
   const reading = inFlight()
-  const readShared = <Answer = any>(path: string) => reading(path, () => api<Answer>('GET', path))
+  const readShared = <Answer = unknown>(path: string) => reading(path, () => api<Answer>('GET', path))
+  const readPublished = <Answer = unknown>(path: string) => reading(`published ${path}`, () => readPublic<Answer>(path))
 
   // A button pressed twice makes one change.
   const once = inFlight()
@@ -52,7 +61,7 @@ export function createRequests({ base = '', headers = {} }: RequestsOptions = {}
   const raw = (path: string, init: RequestInit = {}) =>
     fetch(at(path), { ...init, headers: { ...sent(), ...(init.headers as Record<string, string>) } })
 
-  return { api, bytes, readShared, once, raw }
+  return { api, bytes, readShared, readPublished, once, raw }
 }
 
 export type Requests = ReturnType<typeof createRequests>

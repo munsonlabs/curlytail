@@ -2,6 +2,7 @@ import { bodyOf, knownLibrary, ServerError } from '@curlytail/sdk/server'
 import type {
   BuildsService,
   BuildToCheck,
+  ChannelName,
   ExtensionsService,
   InstalledApp,
   PublishBody,
@@ -11,8 +12,12 @@ import type {
 } from '../types/index'
 import { versionName } from '../versions'
 import { releaseProblem } from './buildCheck'
+import { channelCheck } from './channelCheck'
+import { CHANNELS, deploying } from './deploying'
 import { describedReleases } from './described'
 import { drawnBy, publishProblem } from './publication'
+import { puttingBack } from './puttingBack'
+import { releaseReading } from './releaseReading'
 import { releaseStore } from './releases'
 
 type Build = BuildToCheck & { app: InstalledApp }
@@ -45,14 +50,32 @@ async function checkedBuild(modules: ServerModuleContext, context: ReleasesRoute
   return build
 }
 
+function wholeNumber(value: unknown, what: string): number {
+  const number = Number(value)
+  if (!Number.isInteger(number) || number < 1) throw new ServerError(`${what} is a number from 1 up.`)
+  return number
+}
+
+const known = (context: ReleasesRouteContext) => knownLibrary(context, { webviews: false })
+
+function releasesIn(store: ReleasesRouteContext['store']) {
+  const own = releaseStore(store)
+  return { ...own, ...deploying(store), ...releaseReading(store), ...puttingBack(store, own.releases) }
+}
+
 export function releasesRoutes(router: ReleasesRouter, modules: ServerModuleContext) {
   router.get('/:library', async (_request, context) => {
-    const library = await knownLibrary(context, { webviews: false })
-    return Response.json({ releases: describedReleases(await releaseStore(context.store).releases(library)) })
+    const library = await known(context)
+    const releases = releasesOf(context.store)
+    return Response.json({
+      releases: describedReleases(await releases.releases(library)),
+      channels: await releases.channels(library),
+      deployments: await releases.deployments(library),
+    })
   })
 
   router.post('/:library', async (request, context) => {
-    const library = await knownLibrary(context, { webviews: false })
+    const library = await known(context)
     const body = await bodyOf(request)
     const problem = publishProblem(body)
     if (problem) throw new ServerError(problem)
@@ -62,5 +85,45 @@ export function releasesRoutes(router: ReleasesRouter, modules: ServerModuleCont
     const publish = context.store.oneAtATime(releaseStore(context.store).publish)
     const release = await publish(library, { note: sent.note, publication: sent.publication, layouts: sent.layouts, ...made })
     return Response.json({ release }, { status: 201 })
+  })
+
+  // Checked again as it goes, as the app installed may have changed since it was published.
+  router.post('/:library/channels/:channel', async (request, context) => {
+    const library = await known(context)
+    const channel = context.params.channel as ChannelName
+    if (!CHANNELS.includes(channel)) throw new ServerError(`No channel "${channel}": there's ${CHANNELS.join(' and ')}.`, 404)
+    const number = wholeNumber(((await bodyOf(request)) as { release?: unknown }).release, 'The release')
+    const releases = releasesOf(context.store)
+    const drawn = await releases.releaseOf(library, number)
+    const { error, note } = await channelCheck(modules, context, { library, number, channel, drawn })
+    if (error) throw new ServerError(error, 409)
+    await context.store.oneAtATime(releases.deploy)(library, channel, number)
+    return Response.json({ channels: await releases.channels(library), ...(note && { note }) })
+  })
+
+  router.post('/:library/:release/restore', async (_request, context) => {
+    const library = await known(context)
+    const widgets = await releasesOf(context.store).restore(library, wholeNumber(context.params.release, 'The release'))
+    return Response.json({ widgets, revisions: await context.store.revisions(library) })
+  })
+
+  router.get('/:library/widgets/:widget/versions', async (_request, context) => {
+    const library = await known(context)
+    const releases = releasesOf(context.store)
+    const live = (await releases.channels(library)).live?.release
+    return Response.json({ versions: await releases.versionsOf(library, context.params.widget!, live) })
+  })
+
+  router.get('/:library/widgets/:widget/versions/:version', async (_request, context) => {
+    const library = await known(context)
+    const number = wholeNumber(context.params.version, 'The version')
+    return Response.json(await releasesIn(context.store).version(library, context.params.widget!, number))
+  })
+
+  router.post('/:library/widgets/:widget/rollback', async (request, context) => {
+    const library = await known(context)
+    const number = wholeNumber(((await bodyOf(request)) as { version?: unknown }).version, 'The version')
+    const widgets = await releasesIn(context.store).rollback(library, context.params.widget!, number)
+    return Response.json({ widgets, revisions: await context.store.revisions(library) })
   })
 }
