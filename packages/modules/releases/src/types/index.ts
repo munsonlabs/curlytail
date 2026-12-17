@@ -52,6 +52,44 @@ export interface Drawn {
   layouts: LayoutDefinition[]
 }
 
+// What a release draws, and the build it was made for, to check it against another.
+export interface ReleaseDrawn extends Drawn {
+  build?: string
+  buildLabel?: string
+}
+
+export type ChannelName = 'live' | 'preview'
+
+// A channel's index: a release's, its paths from the library's folder, saying which release and when it went there.
+export interface ChannelIndex extends LibraryIndex {
+  release: number
+  deployedAt: string
+  build?: string
+  buildLabel?: string
+}
+
+export interface OnChannel {
+  release: number
+  deployedAt: string
+  build?: string
+  buildLabel?: string
+}
+
+export type Channels = Partial<Record<ChannelName, OnChannel>>
+
+export interface Deployment {
+  channel: ChannelName
+  release: number
+  deployedAt: string
+}
+
+export interface WidgetVersion {
+  version: number
+  release: number
+  publishedAt: string
+  live?: boolean
+}
+
 export interface BuildToCheck {
   kit?: KitManifest
   version: string
@@ -66,12 +104,20 @@ export interface KeptJson {
 
 type Change = <Args extends unknown[], Result>(change: (...args: Args) => Promise<Result>) => (...args: Args) => Promise<Result>
 
+export type Revisions = Record<'drafts' | 'theme' | 'layouts', number>
+
 // The little of the server's module store this module reads, so it needn't import a host.
 export interface ReleasesStore {
   has(id: string): Promise<boolean>
   oneAtATime: Change
   library(id: string): KeptJson
   published(id: string): KeptJson
+  drafts(id: string): Promise<unknown[]>
+  revisions(id: string): Promise<Revisions>
+  saveDrafts(id: string, widgets: unknown[]): Promise<number>
+  saveTheme(id: string, vars: Record<string, unknown>): Promise<number>
+  saveLayouts(id: string, layouts: unknown[]): Promise<number>
+  saveIcons(id: string, icons: Record<string, unknown>): Promise<void>
 }
 
 export interface ReleasesRouteContext {
@@ -99,6 +145,7 @@ export interface InstalledApp {
 }
 
 export interface BuildsService {
+  appsOf(context: { store: object }, library: string): Promise<{ apps: { name: string }[] }>
   libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
   kitAt(app: InstalledApp): Promise<KitManifest | undefined>
 }

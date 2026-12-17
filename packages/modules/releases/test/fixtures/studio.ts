@@ -85,7 +85,10 @@ export function studioWith(modules: ServerModule[] = []) {
     send('POST', `/api/releases/${library}`, publishing(widgets, more))
   // What an app reads under /published/, as the server answers it.
   const fetchPublished = async (url: string | URL) => (await handler.fetch(new Request(new URL(url, 'https://studio.example.com')), { storage }))!
-  return { files, send, publish, publishing, fetchPublished }
+  // The studio's own client, its requests answered by this server.
+  const asked = async (url: string | URL, init?: RequestInit) =>
+    (await handler.fetch(new Request(new URL(url, 'https://studio.example.com'), init), { storage }))!
+  return { files, send, publish, publishing, fetchPublished, asked }
 }
 
 export function studioOverApp(site = appSite()) {

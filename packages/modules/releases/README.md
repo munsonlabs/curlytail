@@ -2,7 +2,8 @@
 
 Publishing a library, a module of the studio. Each publish is a release that never changes, checked first against the
 build the library's app has installed, and recording what it carries, each part hashed, so a list can say what changed
-since the one before.
+since the one before. A channel (Live, Preview) points at one, and apps read what's on it: going back is pointing the
+channel at an earlier release.
 
 ## Using it
 
@@ -16,9 +17,10 @@ export const serverModules = [releases]
 
 ## Entries
 
-| Entry      | What it is                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `./server` | Its server part, `releasesServer()` (the default export made with it): a library's releases at `/api/releases/<library>` |
+| Entry      | What it is                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./server` | Its server part, `releasesServer()` (the default export made with it): a library's releases, channels and deploys at `/api/releases/<library>`, and its summary, where each channel points                                                                                                                                                                                   |
+| `./client` | `releasesClient(client, { kit, build })`, over the studio's client: publishing (the publication made with `kit()`, saying the `build` the page opened with), the releases, channels and deploys, pointing a channel at a release, restoring one, a widget's versions and rollback, what's on a channel as an app gets it (`onChannel`) and where apps load it (`channelUrl`) |
 
 ## A release
 
@@ -49,3 +51,36 @@ Refused, each in a sentence:
   recorded. Without the module, publishing works and records no build.
 
 Publishing takes its turn in the store's queue (`oneAtATime`), so two at once never take one number.
+
+## Channels
+
+A channel's index is what an app loads: `published/<library>/index.json` for Live, `index.preview.json` for Preview.
+`POST /api/releases/<library>/channels/<channel>` with `{ release }` points it at a release: the release's index, its
+paths from the library's folder (`versions/<n>/…`), saying which release (`release`), when (`deployedAt`) and the build
+it was made for, and, while its widgets come to no more than `MOST_INLINE` (200,000 characters of JSON), each widget's
+`definition` in it, so an app draws its first screen after one request; a larger library's stay files of their own,
+loaded as they're drawn. Pointing a channel back at an earlier release is a rollback: nothing else is written. Every
+deploy is recorded newest first in the module's `deployments.json`, and the answer is `{ channels, note }`.
+
+It's checked again as it goes, with the `builds` module there, since the app installed may have changed since it was
+published: Live with every app the library names, as each shows readers what's live, Preview with the one it's edited
+with. A release on the build it was made for goes as it is; on another that still draws it, it goes with a `note`
+saying so; on one that can't, it's refused, saying what it can't draw and to install the build it was made for there,
+or publish again (409).
+
+`GET /api/releases/<library>` answers `{ releases, channels, deployments }`: `channels` each `{ release, deployedAt,
+build, buildLabel }` where there's a release on it. The library's summary (`summary`) is `{ channels }`, for its card
+on home.
+
+## Going back
+
+- `POST /api/releases/<library>/<n>/restore` makes release `n` the drafts again: its widgets, its look, its layouts and
+  its icon set, saved as any edit is, with a revision each, and answers `{ widgets, revisions }`. What apps load
+  doesn't change.
+- `GET /api/releases/<library>/widgets/<widget>/versions` lists a widget's versions newest first, each content it was
+  published with numbered in order, with the release it was first in and `live` on the one Live has;
+  `…/versions/<n>` answers one with its `definition`; `POST …/rollback` with `{ version }` puts it back in its place
+  among the drafts (at the end, for one deleted since), answering `{ widgets, revisions }`.
+
+Pointing a channel and publishing take their turn in the store's queue; putting back saves through the store's own
+saves, which take theirs.

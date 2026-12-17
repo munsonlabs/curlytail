@@ -4,10 +4,15 @@ import type { Router } from '../router'
 
 const PUBLISHED_NAME = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.[a-z0-9]+)?\.json$/
 
-// A file named by its content's hash never changes, so it's kept for good; any other (the index) can, so it's asked for fresh.
+// A release's files never change, nor does one named by its content's hash, so they're kept for good; a channel's index
+// (`index.json`, `index.preview.json`) or any other can, so it's asked for fresh.
+const RELEASE_FILE = /^[a-z0-9-]+\/versions\/\d+\//
 const HASHED_NAME = /\.[a-z0-9]+\.json$/
+const CHANNEL_INDEX = /(?:^|\/)index(?:\.[a-z0-9-]+)*\.json$/
 
-const cacheFor = (name: string) => (HASHED_NAME.test(name) ? 'public, max-age=31536000, immutable' : 'no-cache')
+export const neverChanges = (name: string) => RELEASE_FILE.test(name) || (HASHED_NAME.test(name) && !CHANNEL_INDEX.test(name))
+
+const cacheFor = (name: string) => (neverChanges(name) ? 'public, max-age=31536000, immutable' : 'no-cache')
 
 export function nameProblem(name: string): string | undefined {
   if (!PUBLISHED_NAME.test(name))
