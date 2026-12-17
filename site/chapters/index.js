@@ -169,6 +169,14 @@ export const PARTS = [
         minutes: 60,
         page: defineAsyncComponent(() => import('./C16Studio.vue')),
       },
+      {
+        slug: 'layouts',
+        milestone: 17,
+        title: 'Inspector and layouts',
+        summary: 'A node’s looks and a widget’s state, items placed on a page by a layout, JSON brought in by admit, and the inspector’s model.',
+        minutes: 55,
+        page: defineAsyncComponent(() => import('./C17Layouts.vue')),
+      },
     ],
   },
 ]

@@ -629,9 +629,9 @@ const questions = [
       </ul>
     </Callout>
     <p>
-      That’s milestone 4, and the end of the tutorial. The studio is an app of modules, and the rest of your repo’s
-      milestones are modules too: releases, layouts, the inspector, webviews. Each is a package with two halves, listed
-      in <code>apps/studio</code> twice.
+      That’s milestone 4. The studio is an app of modules, and the rest of your repo’s milestones are modules too:
+      releases, layouts, the inspector, webviews. Each is a package with two halves, listed in <code>apps/studio</code>
+      twice. The first two, with what core learns for them, are <a href="#/chapter/layouts">chapter 17</a>.
     </p>
   </Step>
 
