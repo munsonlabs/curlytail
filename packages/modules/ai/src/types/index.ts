@@ -141,3 +141,8 @@ export interface MadeBlock {
   note?: string
   block: Record<string, unknown>
 }
+
+// The little of a studio's server its server part uses: a POST at a path under `/api/ai/`.
+export interface AiRouter {
+  post(path: string, answer: (request: Request) => Promise<Response>): void
+}

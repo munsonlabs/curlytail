@@ -15,6 +15,11 @@
       "curlytail-source": "./src/node/index.ts",
       "import": "./dist/node.mjs",
       "types": "./dist/node.d.mts"
+    },
+    "./server": {
+      "curlytail-source": "./src/server.ts",
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
     }
   },
   "scripts": {
@@ -31,6 +36,7 @@
     "@munsonlabs/sitereader": "*"
   },
   "devDependencies": {
+    "@curlytail/server": "*",
     "@munsonlabs/shipkit": "*",
     "vue": "3.5.42"
   },

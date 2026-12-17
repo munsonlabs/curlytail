@@ -3,11 +3,22 @@
 The AI, a module of the studio: widgets, layouts, a site's look and blocks of a library's own asked for in words, each
 answer held to the kit before it's kept, and asked again until it fits. Leave it out and everything is made by hand.
 
+## Using it
+
+A studio's server has its part when it's in the server's list of modules:
+
+```ts
+// The server's (apps/studio/functions/[[path]].ts)
+import ai from '@curlytail/ai/server'
+export const serverModules = [ai]
+```
+
 ## Entries
 
 | Entry        | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `./requests` | No Vue, no Node: what the AI is asked and its answers held to. `askUntilItFits`, the one loop the studio and a build ask with, `MAX_ATTEMPTS` tries each told what was wrong; `createEditSchema` and `createWidgetsSchema`, a model's answer with only the kit's blocks and props; `checkedGuide`, the app's examples for the rules (`ai.guide`); and advice said once of an answer that's otherwise right: `narrowAdvice`, `spacingAdvice`, `coverageAdvice`, `repetitionAdvice`, `splitAdvice`, with `kindField`, `pixelsOf` and `scoreLibrary`. Each kind of answer: new widgets (`newWidgetsRequest`, `checkNewWidgets`, `samplesToBuildFor`), a layout (`newLayoutRequest`, `checkNewLayout`, `checkChangedLayout`) and a block (`askForBlock`, `aiBlocksFiles`) |
+| `./server`   | Its server part, `aiServer()` (the default export made with it), safe in a Worker as it imports nothing of Node: `/api/ai/build` and `/api/ai/build/status`, handed to the Curlytail AI the request names (`ai: { url, token }`) with the caller's login; `AI_ROUTES`, those routes as data for the API page, and `NOT_LISTED`, the Curlytail AI's own                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `./node`     | The AI's routes in Node (`createAiApp`, `createAiMiddleware`, `aiRoutes`): `/api/widgets`, `/api/generate`, `/api/sample`, `/api/layout`, `/api/blocks` and `/api/theme`, answered by Claude Code on your login (`claude -p`), or Codex with `CURLYTAIL_AI=codex`, a model a job in one table (`MODELS`), progress as NDJSON and a line a request in the terminal; a website read with `@munsonlabs/sitereader`: its outline and look for new widgets and a layout, its CSS as the kit's tokens and its font files for `/api/theme`                                                                                                                                                                                                                                   |
 
 ## Asking and checking
@@ -44,3 +55,9 @@ it's asked for.
 file. Install Claude Code and sign in to it yourself, once (`claude`, then `/login`); `CURLYTAIL_AI=codex` asks the
 `codex` command instead, on its own login. Which model each job is asked of is `MODELS`, in `src/node/models.ts`;
 `CURLYTAIL_AI_MODEL` names one for every job.
+
+## In a Worker
+
+A studio on Cloudflare can't run a model: there's no `claude` there, nor anyone's login. So its server part only hands
+a build on, to the Curlytail AI the request names, running on a machine with Claude Code and reached through a tunnel;
+that builds, and saves back to the studio as whoever asked (`login`, their `Authorization`).
