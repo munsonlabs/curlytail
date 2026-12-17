@@ -62,4 +62,21 @@ describe('variants in the studio', () => {
     expect(wrapper.get('.variant-hint').text()).toContain('variant-1')
     wrapper.unmount()
   })
+
+  it('put one in a group, so it draws beside another group’s, and test the scheme', async () => {
+    const wrapper = mountStudio()
+    const variant = await panel(wrapper)
+    await variant('also-titled').get('[aria-label="Group"]').setValue('look')
+    await variant('also-titled').get('[aria-label="Group"]').trigger('blur')
+    await nextTick()
+    expect(lastWidgets(wrapper)[0]!.variants![1]!.group).toBe('look')
+    expect(drawnWith(wrapper)).toBe('titled also-titled')
+    await variant('quiet')
+      .findAll('button')
+      .find((button) => button.text() === 'Dark')!
+      .trigger('click')
+    expect(lastWidgets(wrapper)[0]!.variants![2]!.when).toEqual({ scheme: 'dark' })
+    expect(variant('also-titled').text()).toContain('look')
+    wrapper.unmount()
+  })
 })

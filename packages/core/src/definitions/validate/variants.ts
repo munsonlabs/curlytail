@@ -14,8 +14,12 @@ function ruleProblems(rule: VariantRule | undefined, typeOf: TypeOf): string[] {
   const problems = hasTest(rule?.if) ? ifProblems(rule.if, 'rule', typeOf) : []
   if (rule?.size !== undefined && !Array.isArray(rule.size)) problems.push('"when.size" is a list of sizes')
   else for (const size of rule?.size ?? []) if (!isSize(size)) problems.push(`Unknown size "${size}"`)
+  if (rule?.scheme !== undefined && rule.scheme !== 'light' && rule.scheme !== 'dark')
+    problems.push(`Unknown scheme "${String(rule.scheme)}": a rule tests "light" or "dark"`)
   return problems
 }
+
+const isName = (group: unknown): boolean => typeof group === 'string' && /^\S+$/.test(group)
 
 function overrideProblems(definition: Definition, nodeId: string, override: NodeOverride): string[] {
   const node = findNode(definition.root, nodeId)
@@ -29,7 +33,9 @@ function ownProblems(kit: Kit, definition: Definition, variant: Variant, taken: 
   const at = (message: string, nodeId?: string) => problems.push(nodeId ? { variant: variant.id, nodeId, message } : { variant: variant.id, message })
   if (variant.id === BASE_VARIANT) at(`"${BASE_VARIANT}" is the widget without a variant, so no variant can take it`)
   else if (taken.has(variant.id)) at(`Two variants share the id "${variant.id}"`)
+  else if (/\s/.test(variant.id)) at(`"${variant.id}" has a space: a widget names the variants it draws separated by them`)
   taken.add(variant.id)
+  if (variant.group !== undefined && !isName(variant.group)) at('A variant’s group is a name, with no spaces')
   ruleProblems(variant.when, scopeOf(kit, definition, definition.root.id)).forEach((message) => at(message))
   for (const [nodeId, override] of Object.entries(variant.overrides ?? {}))
     overrideProblems(definition, nodeId, override).forEach((message) => at(message, nodeId))

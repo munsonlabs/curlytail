@@ -90,17 +90,26 @@ export interface VariantRule {
   size?: Size[]
   minWidth?: number
   maxWidth?: number
+  scheme?: Scheme
 }
+
+export type StyleOverride = Record<string, string | number | null>
 
 export interface NodeOverride {
   hidden?: boolean
   order?: string[]
   props?: Record<string, unknown>
   bind?: Record<string, string | null>
+  style?: StyleOverride
+  hover?: StyleOverride
+  pressed?: StyleOverride
+  focus?: StyleOverride
+  styleWhen?: StyleRule[] | null
 }
 
 export interface Variant {
   id: string
+  group?: string
   when?: VariantRule
   overrides?: Record<string, NodeOverride>
   vars?: TokenValues

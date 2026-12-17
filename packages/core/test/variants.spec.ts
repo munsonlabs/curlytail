@@ -120,6 +120,80 @@ describe('a variant applied', () => {
   })
 })
 
+describe('a variant’s style changes', () => {
+  const styled = (): Definition => {
+    const definition = card()
+    definition.root.children![1] = {
+      ...definition.root.children![1]!,
+      style: { color: 'rgb(1, 2, 3)', 'font-weight': '700' },
+      hover: { color: 'rgb(9, 9, 9)' },
+      styleWhen: [{ if: 'story.isBreaking', style: { color: 'red' } }],
+    }
+    return definition
+  }
+  const title = (wrapper: VueWrapper) => wrapper.get('[data-node-id="title"]')
+
+  it('change a node’s style over the base’s, property by property, null taking one away', () => {
+    const quiet: Variant = { id: 'quiet', overrides: { title: { style: { color: 'rgb(4, 5, 6)', 'font-weight': null } } } }
+    const definition = { ...styled(), variants: [quiet] }
+    const style = title(draw(definition, { variant: 'quiet' })).attributes('style')
+    expect(style).toContain('color: rgb(4, 5, 6)')
+    expect(style).not.toContain('font-weight')
+  })
+
+  it('change its hover, pressed and focus, and its styleWhen, null taking them away', () => {
+    const calm: Variant = { id: 'calm', overrides: { title: { hover: { color: null }, focus: { color: 'blue' }, styleWhen: null } } }
+    const drawn = title(draw({ ...styled(), variants: [calm] }, { data: { ...story, breaking: true }, variant: 'calm' }))
+    expect(drawn.classes()).toEqual(['w-text', 'is-body', 'w-focus-color', 'w-stateful'])
+    expect(drawn.attributes('style')).toContain('color: rgb(1, 2, 3)')
+  })
+})
+
+describe('variants in groups', () => {
+  const sized: Variant = { id: 'big', group: 'size', when: { if: 'story.isBreaking' }, overrides: { kicker: { props: { text: 'Big' } } } }
+  const huge: Variant = { id: 'huge', group: 'size', when: { if: 'story.isBreaking' }, overrides: { kicker: { props: { text: 'Huge' } } } }
+  const loud: Variant = {
+    id: 'loud',
+    group: 'look',
+    when: { if: 'story.isBreaking' },
+    overrides: { kicker: { style: { color: 'red' } }, body: { hidden: true } },
+  }
+  const alone: Variant = { id: 'alone', when: { if: 'story.isBreaking' }, overrides: { title: { props: { text: 'Alone' }, bind: { text: null } } } }
+  const breaking = { ...story, breaking: true }
+
+  it('draw the first that holds in each group, the groups together, said separated by spaces', () => {
+    const wrapper = draw(card(sized, huge, loud, alone), { data: breaking })
+    expect(wrapper.get('[data-widget]').attributes('data-variant')).toBe('big loud alone')
+    expect(texts(wrapper)).toEqual(['Big', 'Alone'])
+    expect(wrapper.get('[data-node-id="kicker"]').attributes('style')).toContain('color: red')
+  })
+
+  it('apply in the definition’s order, a later one’s overrides over an earlier’s, however they’re pinned', () => {
+    const shout: Variant = { id: 'shout', group: 'look', overrides: { kicker: { props: { text: 'Shout' } } } }
+    expect(texts(draw(card(sized, shout), { variant: 'shout big' }))[0]).toBe('Shout')
+    expect(lastVariant(draw(card(sized, shout), { variant: 'shout big' }))).toBe('shout big')
+  })
+
+  it('pin only those the widget has, and fall back to the rules for none', () => {
+    expect(lastVariant(draw(card(sized, loud), { variant: 'big missing' }))).toBe('big')
+    expect(lastVariant(draw(card(sized, loud), { data: breaking, variant: 'missing' }))).toBe('big loud')
+  })
+})
+
+describe('a variant picked by the scheme', () => {
+  const dark: Variant = { id: 'night', when: { scheme: 'dark' }, overrides: { kicker: { props: { text: 'Night' } } } }
+
+  it('holds in the scheme it names, and follows when the scheme changes', async () => {
+    const scheme = ref<'light' | 'dark'>('light')
+    const wrapper = mount(() => h(Widget, { kit, definition: card(dark), data: story, scheme: scheme.value }))
+    expect(texts(wrapper)[0]).toBe('Transport')
+    scheme.value = 'dark'
+    await nextTick()
+    expect(texts(wrapper)[0]).toBe('Night')
+    expect(wrapper.get('[data-widget]').attributes('data-variant')).toBe('night')
+  })
+})
+
 describe('a variant picked', () => {
   const breaking: Variant = { id: 'breaking', when: { if: 'story.isBreaking' }, overrides: { kicker: { props: { text: 'Breaking' } } } }
 

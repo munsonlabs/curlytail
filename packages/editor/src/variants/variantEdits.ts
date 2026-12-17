@@ -25,10 +25,24 @@ export function moveVariant(draft: Definition, id: string, by: number): void {
   ;[list[at], list[to]] = [list[to]!, list[at]!]
 }
 
+// No spaces: a widget names the variants it draws, one of each group's, separated by them.
+const isName = (name: string) => !!name && !/\s/.test(name)
+
 export function renameVariant(draft: Definition, id: string, next: string): void {
   const variant = draft.variants?.find((each) => each.id === id)
-  if (variant && next && !draft.variants?.some((each) => each.id === next)) variant.id = next
+  if (variant && isName(next) && !draft.variants?.some((each) => each.id === next)) variant.id = next
 }
+
+export function setGroup(draft: Definition, id: string, group: string): void {
+  const variant = draft.variants?.find((each) => each.id === id)
+  if (!variant) return
+  if (isName(group)) variant.group = group
+  else if (!group) delete variant.group
+}
+
+export const groupsOf = (variants: readonly Variant[]): string[] => [
+  ...new Set(variants.flatMap((variant) => (variant.group ? [variant.group] : []))),
+]
 
 export function setRule(draft: Definition, id: string, part: Partial<VariantRule>): void {
   const variant = draft.variants?.find((each) => each.id === id)
