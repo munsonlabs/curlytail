@@ -3,9 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <title>A webview's page</title>
+    <!-- Served by the test run but framed, not run as a test: its dynamic imports go through a runner only a test has. -->
+    <script>
+      window.__vitest_browser_runner__ ??= { wrapDynamicImport: (load) => load() }
+    </script>
   </head>
   <body>
-    <main data-widget="clip-overlay"><h1 data-node-id="title">Tide turns</h1></main>
+    <div id="page"></div>
     <script type="module" src="./page.ts"></script>
   </body>
 </html>

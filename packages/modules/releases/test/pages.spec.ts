@@ -4,10 +4,10 @@ import { defineComponent, effectScope, h } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
 import { createClient } from '@curlytail/sdk/client'
-import { PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
+import { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
 import { releasesClient } from '@curlytail/releases/client'
 import { WebviewPart, createChannelLoader, driftOf, listenForPicking, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
-import { ADDRESS as APP, card, kit, studioOverApp } from './fixtures/studio'
+import { ADDRESS as APP, card, front, kit, studioOverApp } from './fixtures/studio'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -30,6 +30,14 @@ async function studioAndInstall(installed = { studio: 'https://studio.example.co
 }
 
 const inScope = <T>(run: () => T) => effectScope().run(run)!
+
+function framedBy() {
+  const posted: unknown[] = []
+  const parent = { postMessage: (message: unknown) => posted.push(message) }
+  vi.stubGlobal('parent', parent)
+  const tell = (data: unknown, source: unknown = parent) => dispatchEvent(new MessageEvent('message', { data, source: source as never }))
+  return { posted, tell }
+}
 
 describe('a channel loader', () => {
   it('reads a library’s channel from the studio at its address', async () => {
@@ -104,14 +112,6 @@ describe('the installed library', () => {
 })
 
 describe('a page the studio frames', () => {
-  function framedBy() {
-    const posted: unknown[] = []
-    const parent = { postMessage: (message: unknown) => posted.push(message) }
-    vi.stubGlobal('parent', parent)
-    const tell = (data: unknown) => dispatchEvent(new MessageEvent('message', { data, source: parent as never }))
-    return { posted, tell }
-  }
-
   function drawnWidget() {
     document.body.innerHTML = '<div data-widget="card"><button data-node-id="save">Save</button></div><p>Outside</p>'
     return { save: document.querySelector('button')!, outside: document.querySelector('p')! }
@@ -184,6 +184,49 @@ describe('a webview', () => {
     const page = mount(Page)
     await vi.waitFor(() => expect(page.text()).toContain('The header'))
     page.unmount()
+  })
+
+  it('on the drafts, draws what the studio framing it posts, and again at each edit, before anything’s published', async () => {
+    const { posted, tell } = framedBy()
+    const asked = vi.fn()
+    vi.stubGlobal('fetch', asked)
+    const Page = defineComponent(() => {
+      useWebview(kit, { webview: 'player', parts: { header: 'card' }, search: '?library=news&channel=drafts' })
+      return () => h(WebviewPart, { name: 'header' })
+    })
+    const page = mount(Page)
+    expect(posted).toContainEqual({ type: DRAFTS_READY, library: 'news.player' })
+    tell({ type: DRAFTS_MESSAGE, library: 'news.player', widgets: [card('As it’s edited')], vars: {} })
+    await vi.waitFor(() => expect(page.text()).toContain('As it’s edited'))
+    tell({ type: DRAFTS_MESSAGE, library: 'news.player', widgets: [card('Edited again')], vars: {} })
+    await vi.waitFor(() => expect(page.text()).toContain('Edited again'))
+    expect(asked).not.toHaveBeenCalled()
+    page.unmount()
+  })
+
+  it('on the drafts, lays out a layout part from the layouts posted with them', async () => {
+    const { tell } = framedBy()
+    const webview = inScope(() =>
+      useWebview(kit, { webview: 'player', parts: { front: { layout: 'front' } }, search: '?library=news&channel=drafts' }),
+    )
+    tell({ type: DRAFTS_MESSAGE, library: 'news.player', widgets: [card()], layouts: [front] })
+    await vi.waitFor(() => expect(webview.ready.value).toBe(true))
+    expect(webview.layout('front')?.id).toBe('front')
+  })
+
+  it('on the drafts, hears only the studio framing it and only for its own library, and has none when nothing frames it', async () => {
+    const { tell } = framedBy()
+    const webview = inScope(() => useWebview(kit, { webview: 'player', parts: { header: 'card' }, search: '?library=news&channel=drafts' }))
+    tell({ type: DRAFTS_MESSAGE, library: 'sport.player', widgets: [card('Another library')] })
+    tell({ type: DRAFTS_MESSAGE, library: 'news.player', widgets: [card('Another window')] }, window)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect([webview.ready.value, webview.definitions.value]).toEqual([false, []])
+
+    vi.unstubAllGlobals()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const alone = inScope(() => useWebview(kit, { webview: 'player', parts: { header: 'card' }, search: '?library=news&channel=drafts' }))
+    await vi.waitFor(() => expect(alone.ready.value).toBe(true))
+    expect(alone.failed.value).toBe(true)
   })
 
   it('says there’s no library when neither the page nor its address names one', () => {

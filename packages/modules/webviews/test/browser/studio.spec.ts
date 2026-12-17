@@ -1,6 +1,6 @@
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { createKit, type Definition } from '@curlytail/core'
 import { createHandler } from '@curlytail/server'
 import { createClient } from '@curlytail/sdk/client'
@@ -69,19 +69,33 @@ describe('webviews in the studio, in a browser', () => {
     expect((await studio.client.drafts('gazette.reels')).map((widget) => (widget as Definition).id)).toEqual(['card', 'clip-overlay'])
   })
 
-  it('previews the page in the editor’s Page panel from the install, tried, and a widget picked there opens', async () => {
+  it('previews the page in the editor’s Page panel from the install, tried on the drafts, and a widget picked there opens', async () => {
     const studio = await studioAt('/edit/gazette.reels/card')
     unmount = studio.unmount
     await studio.client.saveDrafts('gazette.reels', [card, overlay])
     await page.getByRole('button', { name: 'Page', exact: true }).click()
     const frame = page.getByTitle('The page')
     await expect.element(frame).toBeVisible()
-    expect(frame.element().getAttribute('src')).toBe(`${PAGE}?preview=&library=gazette`)
+    expect(frame.element().getAttribute('src')).toBe(`${PAGE}?preview=&library=gazette&channel=drafts`)
     // Picking is on once the page has asked and been told, a round trip a test, unlike a person, can click before.
     const picking = () => (frame.element() as HTMLIFrameElement).contentDocument?.documentElement.classList.contains('curlytail-picking')
     await expect.poll(picking).toBe(true)
     await page.frameLocator(frame).getByText('Tide turns').click()
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
+  })
+
+  it('redraws the page in the Page panel as a part of it is edited, before anything is published', async () => {
+    const studio = await studioAt('/edit/gazette.reels/clip-overlay')
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, overlay])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const drawn = page.frameLocator(page.getByTitle('The page'))
+    await expect.element(drawn.getByText('Tide turns')).toBeVisible()
+    await userEvent.fill(
+      page.getByRole('textbox', { name: 'The widget as JSON' }),
+      JSON.stringify({ ...overlay, root: { ...overlay.root, props: { text: 'The tide turned' } } }),
+    )
+    await expect.element(drawn.getByText('The tide turned')).toBeVisible()
   })
 
   it('won’t delete a widget its page draws', async () => {
