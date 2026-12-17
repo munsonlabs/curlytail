@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { Widget } from '@curlytail/core'
-import { BaseEmpty, BaseIcon, CanvasFrame, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
+import { BaseEmpty, BaseIcon, CanvasFrame, CanvasPlaceholder, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
 import { pickedNode } from './pickedNode'
+import { placeholderNote } from './placeholderNote'
 import { sampleFromMatch } from './sampleFromMatch'
 import { useStudio } from '../state/createStudio'
 
@@ -124,7 +125,15 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
               :variant="frame.variant"
               :scheme="frame.scheme"
               @variant="(id) => (studio.drawnWith[frame.key] = id)"
-            />
+            >
+              <template v-if="studio.pointer === 'select'" #placeholder="standIn">
+                <CanvasPlaceholder
+                  :label="standIn.block.label ?? standIn.block.type"
+                  :note="placeholderNote(standIn)"
+                  :tone="standIn.error === undefined ? 'neutral' : 'error'"
+                />
+              </template>
+            </Widget>
             <template #meta>
               {{ frame.width }}
               <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />

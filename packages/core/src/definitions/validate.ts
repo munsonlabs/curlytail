@@ -2,9 +2,11 @@ import { DEFINITION_VERSION } from '../formats/definitions'
 import { featureIssue, unknownFeatures } from '../formats/features'
 import { versionIssue } from '../formats/steps'
 import type { Definition, Kit, Problem } from '../types'
+import { accessibilityWarnings } from './accessibility'
 import { fetchProblems } from './fetch'
 import { validateMatch } from './matchProblems'
 import { readDefinition } from './read'
+import { retiredWarnings } from './retired'
 import { componentProblems } from './validate/component'
 import { shapeProblems } from './validate/shape'
 import { stateProblems } from './validate/state'
@@ -31,6 +33,8 @@ export function validateDefinition(kit: Kit, given: unknown): Problem[] {
     ...validateMatch(definition),
     ...fetchProblems(definition, kit),
     ...validateTree(kit, definition),
+    ...accessibilityWarnings(definition),
+    ...retiredWarnings(kit, definition),
   ]
   return [...problems, ...validateVariants(kit, definition, problems)]
 }

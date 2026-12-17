@@ -1,4 +1,5 @@
 import type { Definition, Kit, NodeOverride, Problem, Variant, VariantRule } from '../../types'
+import { accessibilityWarnings } from '../accessibility'
 import { hasTest } from '../match'
 import { SIZES } from '../sizes'
 import { findNode } from '../tree'
@@ -52,7 +53,8 @@ export function validateVariants(kit: Kit, definition: Definition, baseProblems:
   const known = new Set(baseProblems.map(problemKey))
   const taken = new Set<string>()
   return (definition.variants ?? []).flatMap((variant) => {
-    const drawn = validateTree(kit, applyVariant(definition, variant.id)).filter((problem) => !known.has(problemKey(problem)))
+    const applied = applyVariant(definition, variant.id)
+    const drawn = [...validateTree(kit, applied), ...accessibilityWarnings(applied)].filter((problem) => !known.has(problemKey(problem)))
     return [...ownProblems(kit, definition, variant, taken), ...drawn.map((problem) => ({ ...problem, variant: variant.id }))]
   })
 }

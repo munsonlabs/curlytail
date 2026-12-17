@@ -199,6 +199,16 @@ export interface BlockSpec {
   props: Record<string, PropSpec>
   events?: Record<string, BlockEvent>
   tokens?: readonly Token[]
+  retired?: boolean | string
+}
+
+export interface RetiredUse {
+  id: string
+  name: string
+  nodeId: string
+  type: string
+  block: string
+  replacement?: string
 }
 
 export interface BlockEvent {
@@ -226,6 +236,13 @@ export interface RepeatPosition {
 
 export interface Block extends BlockSpec {
   component: Component
+}
+
+export interface Placeholder {
+  node: TreeNode
+  block: Block
+  empty?: string
+  error?: unknown
 }
 
 export type FieldType = 'string' | 'number' | 'boolean' | 'list' | 'object' | 'action'
@@ -301,7 +318,15 @@ export interface ViewEvent {
   context: unknown
 }
 
-export type TrackEvent = ActionEvent | ViewEvent
+export interface FailureEvent {
+  type: 'error'
+  error: unknown
+  drawing: boolean
+  widget?: string
+  node?: string
+}
+
+export type TrackEvent = ActionEvent | ViewEvent | FailureEvent
 
 export type Guard = (action: GuardedAction) => boolean | void | Promise<boolean | void>
 

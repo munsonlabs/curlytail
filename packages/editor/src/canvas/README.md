@@ -12,7 +12,9 @@ frame across the screen. While the studio's `pointer` is `try`, a click is a rea
 logged (`useReader.ts`). While it's `select`, it hears a click in the capture phase, before any block: `pickedNode.ts` finds the nearest element with a
 `data-node-id` (and the `data-widget` it's in), the click is stopped there so no action runs, and that node is picked,
 its widget opened first when it isn't. The node under the pointer is the studio's `hovered`; the picked one is framed
-by pegboard's `SelectionFrame`, wherever the widget draws it.
+by pegboard's `SelectionFrame`, wherever the widget draws it. While selecting, a block that drew nothing or failed stands in pegboard's
+`CanvasPlaceholder` (`<Widget>`'s `placeholder` slot), named by its block's label, saying why
+(`placeholderNote.ts`), in red for one that failed, and picked as the block is; trying, there's none, as for a reader.
 
 | File                 | What it is                                                                                                                                                                                                                                                                                               |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,3 +31,4 @@ by pegboard's `SelectionFrame`, wherever the widget draws it.
 | `readTyped.ts`       | A value typed into it, as `true`, `false`, a number or the words                                                                                                                                                                                                                                         |
 | `ActionsPopover.vue` | The log in pegboard's `BarPopover`: what widgets asked of the app, newest first, each at its time, with Clear, a dot on it for what's new since it was last opened                                                                                                                                       |
 | `pickedNode.ts`      | The node a click landed on, and the widget it's in                                                                                                                                                                                                                                                       |
+| `placeholderNote.ts` | Why a block on the canvas drew nothing, in words: the field it read that was empty here, why it failed, or nothing given it                                                                                                                                                                              |

@@ -58,7 +58,13 @@ that reads a widget reads it through it: `<Widget>`, `validateDefinition`, `load
 `validate.ts`: `validateDefinition(kit, definition)` answers every problem in a definition, `[]` when it draws as
 written: checked as it's read, its shape, its `version` (one from a newer Curlytail refused in words that say so), its
 `match`, its tree and each variant, through `validate/` (its own README).
-`hasErrors` says whether any is an error, and `errorsOnly` keeps those; a warning never blocks. `fetch.ts`: a widget's own data from URLs. Each of its `fetch` entries is a
+`hasErrors` says whether any is an error, and `errorsOnly` keeps those; a warning never blocks. Two kinds are only ever
+warnings, as the widget still draws: `accessibility.ts`, `accessibilityWarnings`, an Image with no `alt` (an empty one is
+a choice, for decoration), an IconButton with no label of its own and an Icon tapped with none, a Button or a Link whose
+words are set empty, each at its node, in the base and in each variant's tree; and `retired.ts`, a block its kit has
+retired (its spec's `retired`, `true` or the type replacing it), `retiredWarnings` at each node using one, naming the
+replacement by its label ("the newer Card" when it keeps the name), and `retiredUses(kit, definitions)`, each use across
+a library's widgets and components with its widget's `id` and `name`, for a page listing what's left to move. `fetch.ts`: a widget's own data from URLs. Each of its `fetch` entries is a
 `url` with `{{paths}}` into the data filled in, encoded (`fetchUrl`), or one the data holds, `bind: { url }`, used as it
 is (`fetchSpecUrl`); only a whole http, https or data URL is fetched (`isFetchable`), again every `every` seconds, no
 fewer than `MIN_EVERY` (5), through a kit's `reader` when it names one. `fetchProblems` says what's wrong with one: its
@@ -67,4 +73,4 @@ is read under it, `fetch.scores.data`, `.loading` and `.failed`, put in scope by
 fetches nothing). `slug.ts`:
 `slug` turns a name into an id, `freeId` numbers it when it's taken. `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`, `parseAction`, `CONDITION_OPS`,
 `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`, `SIZES`, `widthToSize`,
-`slotNames`, `slotAccepts`, and `STATES`, `STATE_LABELS` and `STATE_PROPERTIES`; the rest is core's own.
+`slotNames`, `slotAccepts`, `retiredUses`, and `STATES`, `STATE_LABELS` and `STATE_PROPERTIES`; the rest is core's own.

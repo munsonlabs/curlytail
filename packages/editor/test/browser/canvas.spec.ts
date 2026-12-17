@@ -6,6 +6,10 @@ import { mountStudio } from './mountStudio'
 
 const frames = () => [...document.querySelectorAll<HTMLElement>('.studio-canvas-frame')]
 const drawnWidth = (frame: HTMLElement) => Math.round(frame.querySelector('[data-widget]')!.getBoundingClientRect().width)
+const pictured: Definition = {
+  ...card,
+  root: { ...card.root, children: [{ id: 'photo', type: 'Image', bind: { src: 'story.title', alt: 'story.title' } }] },
+}
 const adaptive: Definition = { ...card, variants: [{ id: 'tight', when: { size: ['narrow'] }, overrides: { summary: { hidden: true } } }] }
 
 describe('the canvas, in a browser', () => {
@@ -40,5 +44,14 @@ describe('the canvas, in a browser', () => {
         return Math.max(Math.abs(after.x - before.x), Math.abs(after.y - before.y))
       })
       .toBeLessThan(2)
+  })
+
+  it('stands a placeholder in for a block that drew nothing while picking, saying why, and none while trying', async () => {
+    await mountStudio({ kit, widgets: [pictured], samples: [{ type: 'article' }] })
+    const placeholder = page.getByText('story.title is empty here')
+    await expect.element(placeholder).toBeVisible()
+    expect(placeholder.element().closest('[data-node-id]')?.getAttribute('data-node-id')).toBe('photo')
+    await page.getByRole('button', { name: 'Pointer: Try' }).click()
+    await expect.element(placeholder).not.toBeInTheDocument()
   })
 })

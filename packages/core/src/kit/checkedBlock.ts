@@ -1,7 +1,21 @@
 import { NAME_PATTERN, NAME_RULE } from '../definitions/scope'
 import type { Block } from '../types'
 
-const BLOCK_KEYS = ['type', 'label', 'icon', 'group', 'component', 'container', 'clickable', 'repeats', 'slots', 'props', 'events', 'tokens']
+const BLOCK_KEYS = [
+  'type',
+  'label',
+  'icon',
+  'group',
+  'component',
+  'container',
+  'clickable',
+  'repeats',
+  'slots',
+  'props',
+  'events',
+  'tokens',
+  'retired',
+]
 
 const PROP_TYPES = ['string', 'number', 'boolean', 'enum']
 
@@ -70,6 +84,8 @@ function specProblem(block: Loose): string | undefined {
   if (words) return `has a ${words} that isn't words: what an editor shows it by`
   if (block.container !== undefined && typeof block.container !== 'boolean') return 'says whether it holds children with container: true or false'
   if (block.tokens !== undefined && !Array.isArray(block.tokens)) return 'has its tokens as a list: [{ name, default }]'
+  if (block.retired !== undefined && typeof block.retired !== 'boolean' && !(typeof block.retired === 'string' && NAME_PATTERN.test(block.retired)))
+    return 'says it’s retired with true, or the type of the block that replaces it'
   return propsProblem(block.props) ?? slotsProblem(block.slots) ?? eventsProblem(block.events)
 }
 
