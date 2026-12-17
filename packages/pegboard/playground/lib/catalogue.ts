@@ -657,6 +657,14 @@ export const CATALOGUE = [
         'A line over the canvas saying where edits go now, quiet or amber, with buttons to change it.',
         'canvas/CanvasHintDemo',
       ),
+      entry(
+        'canvas-placeholder',
+        'Canvas placeholder',
+        'CanvasPlaceholder',
+        'A dashed box standing where something drew nothing, naming it and saying why, in the ink of the frame it’s on; red for one that failed.',
+        'canvas/CanvasPlaceholderDemo',
+        { controls: { of: 'CanvasPlaceholder', values: { label: 'Image', note: 'story.image is empty here', icon: 'i-lucide-image' } } },
+      ),
     ],
   },
   {

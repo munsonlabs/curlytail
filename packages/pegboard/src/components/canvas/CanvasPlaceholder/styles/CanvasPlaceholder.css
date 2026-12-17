@@ -1,0 +1,39 @@
+:where(.canvas-placeholder) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px dashed color-mix(in oklab, currentColor 35%, transparent);
+  border-radius: var(--editor-radius-base);
+  background-color: color-mix(in oklab, currentColor 4%, transparent);
+  font-family: var(--editor-font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-align: start;
+}
+:where(.canvas-placeholder-label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  font-weight: 500;
+}
+:where(.canvas-placeholder-icon) {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+:where(.canvas-placeholder-note) {
+  overflow-wrap: anywhere;
+  opacity: 0.7;
+}
+:where(.canvas-placeholder[data-tone='error']) {
+  /* Mixed with the ink around it, so the red reads on a frame drawn in the other scheme from the page's. */
+  --canvas-placeholder-error: color-mix(in oklab, var(--editor-error) 70%, currentColor);
+  border-color: var(--canvas-placeholder-error);
+  background-color: color-mix(in oklab, var(--editor-error) 6%, transparent);
+}
+:where(.canvas-placeholder[data-tone='error'] .canvas-placeholder-label) {
+  color: var(--canvas-placeholder-error);
+}
