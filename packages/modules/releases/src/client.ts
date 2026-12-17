@@ -56,11 +56,11 @@ export function releasesClient(client: Client, { kit, build, extensions }: Relea
     const kept = await extensions?.(library)
     const shared = { publishedAt: new Date(), icons, ...(kept?.length && { extensions: kept }) }
     const publication = createPublication(kit(), widgets, { ...shared, vars })
-    // A webview publishes with its library's icons and extensions, in its own look.
+    // A webview publishes with its library's icons and extensions, in its library's look under its own, as its drafts draw.
     const parts = Object.entries(webviews).map(([id, webview]) => [
       id,
       {
-        publication: createPublication(webview.kit, webview.widgets, { ...shared, vars: webview.vars }),
+        publication: createPublication(webview.kit, webview.widgets, { ...shared, vars: { ...vars, ...webview.vars } }),
         ...(webview.layouts?.length && { layouts: webview.layouts }),
       },
     ])

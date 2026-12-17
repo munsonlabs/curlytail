@@ -45,6 +45,6 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
   webview's library is edited with (its kit, widgets, layouts, samples, context, look, `owner`, `title`, `group`,
   `switcher` and `keptParts`), made again for another build of its app; `pageLookOf(id)`, what its page draws its drafts with besides them (its library's look and icons, its layouts); and
   `releaseParts(library)`, what a release
-  takes of each, its drafts (else its own widgets) and layouts in its own look, or why it can't go: a part its page
+  takes of each, its drafts (else its own widgets) and layouts in its own look (a release puts it over its library's), or why it can't go: a part its page
   draws that its drafts haven't got. The releases module publishes them with the library, each checked against what
   the installed build's page of it can draw.
