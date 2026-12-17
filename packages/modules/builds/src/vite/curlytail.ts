@@ -37,7 +37,17 @@ export function curlytail(options: CurlytailOptions): Plugin {
       const warn = (line: string) => config.logger.error(`  curlytail: ${line}`, { timestamp: true })
       server.middlewares.use(serveFolder(at, folder))
       // Not awaited: the app's own pages are served while its install builds.
-      const running = devInstall({ root: config.root, entry: entry(), alias: alias(), folder, app, say, warn })
+      const running = devInstall({
+        root: config.root,
+        entry: entry(),
+        element: element(),
+        webviews: options.webviews,
+        alias: alias(),
+        folder,
+        app,
+        say,
+        warn,
+      })
       running.catch((error: Error) => warn(error.message))
       // A server in middleware mode has no HTTP server to close: closing it must stop the watcher, or Node never exits.
       const closeServer = server.close.bind(server)
@@ -60,6 +70,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
           root: config.root,
           entry: entry(),
           element: element(),
+          webviews: options.webviews,
           alias: alias(),
           install,
           app: { ...app, label },

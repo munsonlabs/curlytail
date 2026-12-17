@@ -1,0 +1,10 @@
+/* The dark theme's own background, so a part drawn on it shows no edge. */
+html {
+  color-scheme: light dark;
+  background: light-dark(#f4f4f5, #18181b);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

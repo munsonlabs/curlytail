@@ -1,9 +1,13 @@
 # feed/src
 
-`main.ts` mounts `App.vue`, with `main.css`, the page's own body, light or dark as the device is, unless the scheme select picks one. `App.vue` makes a library loader for
-`index.json` where `publishedBase.ts` says: `VITE_PUBLISHED`, a studio's `/published/stories/`, when the build's given
-it, else the feed's own `published/`, which `publish.ts` writes, asks it as it mounts to load the widget each sample story needs (`loadFor`), and draws each
-story with a `<Widget>` given what's loaded: it draws nothing until its widget is in. Why the index, or a widget, didn't load is said above the stories: a widget from a newer Curlytail is refused, never guessed at. A header button makes the reader a
-subscriber, which the kit's guard asks before opening a premium story, and a select picks the scheme. `reader.ts` is
-what the kit's sources and guard read from the app: the stories saved, whether the reader subscribes, and the story
-opened. `types/` lets TypeScript read `.vue` imports.
+`main.ts` mounts `App.vue`, with `main.css`, the page's own body, light or dark as the device is unless the scheme
+select picks one.
+
+| File            | What it is                                                                                                                                                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App.vue`       | The feed: Latest and Saved, Subscribe and the scheme; Latest laid out by the library's first layout whose rule holds for the reader (`pickLayout`, `<Layout>`, each story where its rules put it, a subscriber getting the band for subscribers), Saved and a library without one a column; why anything didn't load |
+| `library.ts`    | `useFeedLibrary()`: `useInstalledLibrary` reading the `stories` library live from the studio the install's `app.json` names, then its layouts, all of them; drift heard as `curlytail:drift`; `libraryAsked()`, which library and channel a `?preview` page asks for                                                 |
+| `install.ts`    | `INSTALL`, where the install is from the page; `storyPageAt(app.json, …)`, a story's page where the install has the story page; `tryingIt()`, a development build or `?preview`, the only pages that say drift                                                                                                       |
+| `reader.ts`     | `createReader(stories, open)`: the kit's context for the feed (`createContext`, opening a story through `open`), the tab, the stories it shows and how many are saved                                                                                                                                                |
+| `LazyStory.vue` | A story, its widget fetched once it's a screen or so from being seen, filling its place in the layout; drawn its own way when no widget takes it (the video)                                                                                                                                                         |
+| `types/`        | `.vue` imports read as components                                                                                                                                                                                                                                                                                    |

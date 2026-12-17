@@ -9,6 +9,7 @@ export interface AppJsonFields {
   preview?: string
   studio?: string
   label?: string
+  webviews?: Record<string, string>
 }
 
 export interface WrittenAppJson extends AppJsonFields {
@@ -33,7 +34,7 @@ export async function readBuild(folder: string): Promise<{ files: string[]; vers
 
 export async function writeAppJson(folder: string, fields: AppJsonFields, build?: { files: string[]; version: string; base?: string }) {
   const { files, version, base }: { files: string[]; version: string; base?: string } = build ?? (await readBuild(folder))
-  const { id, name, label, studio, preview } = fields
+  const { id, name, label, studio, preview, webviews } = fields
   const appJson: WrittenAppJson = {
     format: APP_JSON_FORMAT,
     id,
@@ -43,6 +44,7 @@ export async function writeAppJson(folder: string, fields: AppJsonFields, build?
     ...(base && { base }),
     ...(studio && { studio }),
     files,
+    ...(webviews && Object.keys(webviews).length > 0 && { webviews }),
     ...(preview && { preview }),
   }
   await writeFile(join(folder, 'app.json'), `${JSON.stringify(appJson, null, 2)}\n`)

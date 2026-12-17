@@ -143,7 +143,8 @@ draws from the last visit's index at once:
 - **Publish**, in the editor's toolbar and the layout editor's (`layout-trailing`): what's changed since what's live,
   widget by widget (changed, new, removed) and the theme, icons and layouts for every widget, and a note. Publishing
   checks every widget with the library's kit first (one with an error is named, and nothing goes), then makes the
-  next release of the drafts, their look, icons and layouts, and puts it on **Preview**, to try before readers get it;
+  next release of the drafts, their look, icons and layouts (as its Layouts page shows them: the template's, until it
+  saves its own), and puts it on **Preview**, to try before readers get it;
   **Make it live** on its toast points Live at it. A publish the server refuses says its sentence (a build that can't
   draw a block, a dev link).
 - **The editor**: widgets changed since what's live are marked in the widget menu; there **History…** (and History in
@@ -167,7 +168,7 @@ draws from the last visit's index at once:
   library, from there.
 - **A release's extensions**: with the extensions module there, a release names the library's kept copies
   (`extensions/<id>/`, its `keptPaths`), so an app loads the very code it went out with.
-- **`releases`**, the service: `clientFor(library)`, `published` (the open library's releases, channels and deploys)
+- **`releases`**, the service: `clientFor(library)`, `draftedLayouts(library)` (what it saved, else the template's), `published` (the open library's releases, channels and deploys)
   and `refreshPublished`, `useLive(library)` (what's live of it, the same for every page), `deploy`, `restore`,
   `discardable(draft, live)` and `liveLayouts(library)` (the layouts module's Discard changes uses them),
   `channelsOf(library)` (which the phone offers) and `channelUrl`.

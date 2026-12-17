@@ -20,8 +20,8 @@ const workspace = host.workspaceFor(props.library)!
 
 // A release carries the layouts too, so a change to them alone is one to publish.
 const layouts = ref<LayoutDefinition[]>()
-void host.client.layouts(props.library).then(
-  (list) => (layouts.value = (list ?? []) as LayoutDefinition[]),
+void releases.draftedLayouts(props.library).then(
+  (list) => (layouts.value = list),
   () => undefined,
 )
 const app = computed(() => ({ edited: host.appOf(props.library)?.version, made: live.release ? releases.published.channels.live?.build : undefined }))

@@ -39,7 +39,8 @@ then, in the studio at `http://localhost:5197`, **New library**, and on the page
 address: `http://localhost:5320/curlytail`, the stories feed's dev install (a built feed's is
 `http://localhost:5321/curlytail`, after `npm run build && npm run preview` in the feed). The library opens with that
 app's kit and samples (**Apply template** starts it with the app's widgets), and the page reloads onto each new build
-of it. Start the studio with `CURLYTAIL_APP=http://localhost:5320/curlytail` and a library naming none offers it in a
+of it. Called `stories`, published and made live, it's what the feed draws, read from this studio, which the feed's
+install names. Start the studio with `CURLYTAIL_APP=http://localhost:5320/curlytail` and a library naming none offers it in a
 click. A library naming none is edited with the app built in, when the studio's built with one: `VITE_APP_ADDRESS`,
 which `npm run dev` leaves empty, and the deploy sets to the live stories app's install
 (`https://curlytail-app.pages.dev/curlytail`).

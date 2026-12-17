@@ -1,15 +1,13 @@
 import { reactive } from 'vue'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
-import { type Host, madeOnce } from '@curlytail/editor/host'
+import { type ExtensionsContract, type Host, type WebviewParts, type WebviewsContract, madeOnce } from '@curlytail/editor/host'
 import type { Channel } from '@curlytail/sdk/api'
-import { type OnChannelNow, type Published, type ReleasesClient, type WebviewToPublish, releasesClient } from '../client'
+import { type OnChannelNow, type Published, type ReleasesClient, releasesClient } from '../client'
 import { discardable } from './changes'
 
 export interface PublishedOf extends Published {
   library?: string
 }
-
-export type WebviewParts = { parts: Record<string, WebviewToPublish>; problem?: undefined } | { parts?: undefined; problem: string }
 
 export interface Live extends OnChannelNow {
   read(): Promise<void>
@@ -25,10 +23,10 @@ export const deployedToast = (number: number, channel: Channel, note?: string) =
 export function releasesService(host: Host) {
   const clients = madeOnce()
   // Its kit as it's edited, and the build its app has loaded, which the server checks is still the one installed.
-  const extensions = () => host.service('extensions') as { keptPaths(library: string): Promise<string[]> } | undefined
+  const extensions = () => host.service<ExtensionsContract>('extensions')
   // A library's webviews, where a module gives it some, released with it: what each sends, or why it can't go.
   const webviewParts = async (library: string): Promise<WebviewParts> =>
-    (await (host.service('webviews') as { releaseParts(library: string): Promise<WebviewParts> } | undefined)?.releaseParts(library)) ?? { parts: {} }
+    (await host.service<WebviewsContract>('webviews')?.releaseParts(library)) ?? { parts: {} }
   const clientFor = (library: string): ReleasesClient =>
     clients(library, () =>
       releasesClient(host.client, {
@@ -71,9 +69,15 @@ export function releasesService(host: Host) {
     return note
   }
 
+  // As its Layouts page shows them: what it saved, else the template's it starts from until it saves any. Layouts that
+  // couldn't be read throw, so the template's are never published in their place.
+  const draftedLayouts = async (library: string): Promise<LayoutDefinition[]> =>
+    ((await host.client.layouts(library)) ?? host.workspaceFor(library)?.layouts ?? []) as LayoutDefinition[]
+
   return {
     clientFor,
     webviewParts,
+    draftedLayouts,
     published,
     refreshPublished,
     useChannel,
