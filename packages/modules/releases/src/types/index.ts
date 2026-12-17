@@ -146,8 +146,22 @@ export interface InstalledApp {
 
 export interface BuildsService {
   appsOf(context: { store: object }, library: string): Promise<{ apps: { name: string }[] }>
+  running(context: { store: object }, what: { address?: string; app?: string }): Promise<{ libraries: string[]; unread: string[] }>
   libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
   kitAt(app: InstalledApp): Promise<KitManifest | undefined>
+}
+
+export interface InstallCheckFound {
+  library: string
+  channel: ChannelName
+  release: number
+  problem?: string
+}
+
+export interface InstallChecked {
+  checked: InstallCheckFound[]
+  problems: InstallCheckFound[]
+  unread: string[]
 }
 
 // What this module asks of `extensions`, where it's there: one of a library's extensions still a dev link.

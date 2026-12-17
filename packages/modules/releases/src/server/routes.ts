@@ -15,6 +15,7 @@ import { releaseProblem } from './buildCheck'
 import { channelCheck } from './channelCheck'
 import { CHANNELS, deploying } from './deploying'
 import { describedReleases } from './described'
+import { installCheck } from './installCheck'
 import { drawnBy, publishProblem } from './publication'
 import { puttingBack } from './puttingBack'
 import { releaseReading } from './releaseReading'
@@ -64,9 +65,11 @@ function releasesIn(store: ReleasesRouteContext['store']) {
 }
 
 export function releasesRoutes(router: ReleasesRouter, modules: ServerModuleContext) {
+  router.post('/installs/check', async (request, context) => Response.json(await installCheck(modules, context, await bodyOf(request))))
+
   router.get('/:library', async (_request, context) => {
     const library = await known(context)
-    const releases = releasesOf(context.store)
+    const releases = releasesIn(context.store)
     return Response.json({
       releases: describedReleases(await releases.releases(library)),
       channels: await releases.channels(library),

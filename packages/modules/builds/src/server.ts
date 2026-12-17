@@ -4,7 +4,7 @@ import { buildsRoutes } from './server/routes'
 import { webReader } from './server/web'
 import type { BuildsRouter, BuildsServerOptions, BuildsService, OwnStore } from './types/index'
 
-export type { BuildsServerOptions, BuildsService, InstalledApp, LibraryApp, LibraryApps } from './types/index'
+export type { BuildsServerOptions, BuildsService, InstalledApp, LibraryApp, LibraryApps, Running, RunningWhat } from './types/index'
 
 export function buildsServer({ suggested, fetch }: BuildsServerOptions = {}) {
   const read = webReader(fetch)
@@ -14,6 +14,7 @@ export function buildsServer({ suggested, fetch }: BuildsServerOptions = {}) {
       builds: {
         appsOf: (context, library) => appsFor(context).appsOf(library),
         libraryApp: (context, library, which) => appsFor(context).installed(library, which),
+        running: (context, what) => appsFor(context).running(what),
         kitAt: (app) => kitAt(read, app),
       },
     }
