@@ -36,6 +36,7 @@
   },
   "dependencies": {
     "@curlytail/sdk": "*",
+    "@munsonlabs/lastgood": "*",
     "aws4fetch": "1.0.20"
   },
   "devDependencies": {
