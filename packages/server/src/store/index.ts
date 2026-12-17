@@ -21,6 +21,7 @@ export function createStore(storage: Storage) {
   const oneAtATime = changeQueue(storage)
 
   return {
+    oneAtATime,
     libraries: library.libraries,
     list: library.list,
     settings: studio.settings,

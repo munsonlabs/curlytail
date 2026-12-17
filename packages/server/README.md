@@ -100,8 +100,10 @@ site's form or text `POST` without asking first, and this way it can't change an
   the studio's page. A name that isn't lowercase letters, digits and dashes, one the server answers itself
   (`libraries`, `settings`, …), or two the same, throws a `[curlytail]` sentence.
 - Each route is answered with the store kept to the module (`moduleStore`): every library and what it keeps, to read;
-  its own part of the studio's settings; and JSON in its own folders, `libraries/<id>/modules/<name>/` (which go to
-  the trash and back with the library) and `modules/<name>/`. Another module's it can't name.
+  its own part of the studio's settings; JSON in its own folders, `libraries/<id>/modules/<name>/` (which go to
+  the trash and back with the library) and `modules/<name>/`, and in a library's published folder (`published(id)`); and
+  `oneAtATime`, the store's queue, so a change of its own takes its turn with every other, across Workers too. Another
+  module's it can't name.
 - It reaches another module only through `service(name)`, what that one `provides`, resolved once as the handler's
   made: nothing when no module provides it, as any module may be left out. A service that reads what its module keeps
   is `provides(own)`: its functions are given the caller's route context, and `own(context)` is the providing module's

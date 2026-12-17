@@ -1,0 +1,47 @@
+{
+  "name": "@curlytail/releases",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Publishing a library: each publish a release that never changes, checked against the app it's for, and what changed since the one before.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/modules/releases"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./server": {
+      "curlytail-source": "./src/server.ts",
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/sdk": "*"
+  },
+  "devDependencies": {
+    "@curlytail/builds": "*",
+    "@curlytail/server": "*",
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
+  },
+  "curlytail": {
+    "uses": [
+      "builds",
+      "extensions"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+import type { Definition, KitManifest, LayoutDefinition, LibraryIndex, Publication } from '@curlytail/core'
+
+// What a release carries besides its widgets, each as a hash: the same hash, the same of it.
+export interface ReleaseLook {
+  theme: string
+  icons: string
+  layouts: string
+  extensions: string
+}
+
+export interface ReleasedWidget {
+  id: string
+  hash: string
+}
+
+export interface Release {
+  number: number
+  publishedAt: string
+  note?: string
+  build?: string
+  buildLabel?: string
+  widgets: ReleasedWidget[]
+  layouts?: string[]
+  extensions?: string[]
+  look: ReleaseLook
+}
+
+export type LookPart = keyof ReleaseLook
+
+export interface ReleaseChanges {
+  added: { id: string; version: number }[]
+  changed: { id: string; version: number }[]
+  removed: { id: string }[]
+  parts: LookPart[]
+}
+
+// A release as the pages list it: each widget with its version, and what changed since the one before.
+export interface DescribedRelease extends Omit<Release, 'widgets' | 'look'> {
+  widgets: { id: string; version: number }[]
+  changes?: ReleaseChanges
+}
+
+export interface PublishBody {
+  note?: string
+  publication: Publication
+  layouts?: LayoutDefinition[]
+  build?: string
+}
+
+export interface Drawn {
+  widgets: Definition[]
+  layouts: LayoutDefinition[]
+}
+
+export interface BuildToCheck {
+  kit?: KitManifest
+  version: string
+}
+
+export interface KeptJson {
+  storage: { read(key: string): Promise<string | undefined>; write(key: string, text: string): Promise<void> }
+  readJson<Value>(key: string, fallback: Value): Promise<Value>
+  writeJson(key: string, value: unknown): Promise<void>
+  namesUnder(folder: string): Promise<string[]>
+}
+
+type Change = <Args extends unknown[], Result>(change: (...args: Args) => Promise<Result>) => (...args: Args) => Promise<Result>
+
+// The little of the server's module store this module reads, so it needn't import a host.
+export interface ReleasesStore {
+  has(id: string): Promise<boolean>
+  oneAtATime: Change
+  library(id: string): KeptJson
+  published(id: string): KeptJson
+}
+
+export interface ReleasesRouteContext {
+  params: Record<string, string>
+  store: ReleasesStore
+}
+
+export type ReleasesRouteAnswer = (request: Request, context: ReleasesRouteContext) => Promise<Response>
+
+export interface ReleasesRouter {
+  get(path: string, answer: ReleasesRouteAnswer): void
+  post(path: string, answer: ReleasesRouteAnswer): void
+}
+
+export interface ServerModuleContext {
+  service<Service = unknown>(name: string): Service | undefined
+}
+
+// What this module asks of `builds`, where it's there: a library's app as it's installed, and what its kit can draw.
+export interface InstalledApp {
+  name: string
+  address: string
+  version: string
+  appJson: { label?: string }
+}
+
+export interface BuildsService {
+  libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
+  kitAt(app: InstalledApp): Promise<KitManifest | undefined>
+}
+
+// What this module asks of `extensions`, where it's there: one of a library's extensions still a dev link.
+export interface ExtensionsService {
+  devLink(context: { store: object }, library: string): Promise<{ name: string } | undefined>
+}
+
+export type { LibraryIndex }

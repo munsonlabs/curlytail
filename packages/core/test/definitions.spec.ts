@@ -16,6 +16,7 @@ describe('the definitions entry', () => {
     expect(Object.keys(definitions).sort()).toEqual([
       'FORMATS',
       'buildIssues',
+      'hashText',
       'isComponent',
       'matchDefinition',
       'upgradeDefinition',
@@ -25,10 +26,11 @@ describe('the definitions entry', () => {
   })
 
   it('reads widgets as a server would: which one data is for, which are components, brought up to this version, what a build couldn’t draw', async () => {
-    const { buildIssues, isComponent, matchDefinition, upgradeDefinition, upgradeLayout } = await import('@curlytail/core/definitions')
+    const { buildIssues, hashText, isComponent, matchDefinition, upgradeDefinition, upgradeLayout } = await import('@curlytail/core/definitions')
     expect(matchDefinition({ type: 'quote' }, [badge, quote])?.id).toBe('quote')
     expect([quote, badge].map(isComponent)).toEqual([false, true])
     expect(upgradeDefinition(quote).value).toBe(quote)
+    expect(hashText(JSON.stringify(quote))).toBe(hashText(JSON.stringify({ ...quote })))
     expect(upgradeLayout({ version: 99, id: 'future', sections: [] }).problem).toContain('newer')
     const manifest: KitManifest = { version: 1, blocks: {}, sources: {}, tokens: [], readers: {}, formats: { definition: 2 } }
     expect(buildIssues([{ name: 'News 5.20', manifest }], [quote], []).map(({ build, part, message }) => ({ build, part, message }))).toEqual([
