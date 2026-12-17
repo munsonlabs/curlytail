@@ -1,6 +1,6 @@
-import type { Block, Definition, Kit, KitManifest } from '../types'
+import type { Block, Definition, Kit, KitManifest, MappedDefinition } from '../types'
 import { mapParts } from './parts'
-import type { MappedDefinition, Part } from './parts'
+import type { Part } from './parts'
 
 export type NameFor = (name: string) => string | null | undefined
 

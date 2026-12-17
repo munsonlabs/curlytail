@@ -1,9 +1,8 @@
 import { computed, effectScope, onScopeDispose, shallowRef, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
-import type { ValueReader } from '../definitions/match'
 import { parsePath, readPath } from '../definitions/paths'
 import { sourcesIn } from '../kit/sources'
-import type { Kit } from '../types'
+import type { Kit, ValueReader } from '../types'
 
 // A page has no item: only the kit's open sources, the app's context, answer it, each set up with none. Called in a
 // component's setup.

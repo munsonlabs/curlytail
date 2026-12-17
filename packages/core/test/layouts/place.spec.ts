@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { createKit } from '@curlytail/core'
 import type { Definition, FillWidget, ItemReader, LayoutDefinition, LayoutSlot, PlaceOptions } from '@curlytail/core'
 import { allSlots, drawnByFill, placeItems, sectionsOf, suitsVariant, useItemReader, variantRule } from '@curlytail/core/editing'
+// Whether a layout has full widths and which variant a slot draws, apart from placing.
 import { hasFullWidths, variantIn } from '../../src/layouts/place'
 
 interface Story {

@@ -1,8 +1,6 @@
 import { isComponent } from '../components/define'
-import type { AllTest, AnyTest, ConditionOp, Definition, Test } from '../types'
+import type { AllTest, AnyTest, ConditionOp, Definition, Test, ValueReader } from '../types'
 import { readDataPath, withoutNot } from './paths'
-
-export type ValueReader = (path: string) => unknown
 
 export const CONDITION_OPS: readonly ConditionOp[] = ['equals', 'in', 'includes', 'includesAny', 'exists']
 

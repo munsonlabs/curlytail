@@ -1,4 +1,4 @@
-import type { Kit, KitFetch } from '../types'
+import type { FetchAnswerOptions, Kit, KitFetch } from '../types'
 
 // The cards of one page asking for one URL within this many milliseconds share one request.
 const SHARED_FOR = 2_000
@@ -30,12 +30,6 @@ function fetchJson(fetchFile: KitFetch, url: string, headers: Record<string, str
   // A failure isn't shared: the next to ask asks again.
   answer.catch(() => answers.delete(key))
   return answer
-}
-
-export interface FetchAnswerOptions {
-  reader?: string
-  context?: unknown
-  data?: unknown
 }
 
 // No Vue, so Node can ask too: the JSON at a URL, with the reader's headers, read into the app's own shape.

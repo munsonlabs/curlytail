@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { Widget, createKit, defineSource } from '@curlytail/core'
 import type { Test, TreeNode } from '@curlytail/core'
 import { CONDITION_OPS } from '@curlytail/core/editing'
+// Each op on its own, with no widget round it, as no entry exports it.
 import { conditionHolds, hasTest, takesList } from '../src/definitions/match'
 
 const story = { type: 'article', title: 'Rail strike called off', tags: ['transport', 'strike'], image: 'rail.jpg', score: 0 }

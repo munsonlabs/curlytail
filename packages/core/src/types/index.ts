@@ -162,6 +162,21 @@ export interface Problem {
   variant?: string
 }
 
+export type ValueReader = (path: string) => unknown
+
+export interface MappedDefinition {
+  definition: Definition
+  changes: string[]
+}
+
+export type Featured<Kind extends FeatureKind> = Kind extends 'layout' ? LayoutDefinition : Definition
+
+export interface FetchAnswerOptions {
+  reader?: string
+  context?: unknown
+  data?: unknown
+}
+
 export interface ParsedPath {
   negate: boolean
   source: string

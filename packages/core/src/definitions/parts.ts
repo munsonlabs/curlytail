@@ -1,4 +1,4 @@
-import type { Block, Definition, Kit, NodeOverride, TreeNode, Variant } from '../types'
+import type { Block, Definition, Kit, MappedDefinition, NodeOverride, TreeNode, Variant } from '../types'
 
 export interface Part {
   props?: Record<string, unknown>
@@ -18,11 +18,6 @@ export interface ChangedPart<P extends Part> {
 }
 
 export type ChangePart = <P extends Part>(part: P, about: PartAbout) => ChangedPart<P>
-
-export interface MappedDefinition {
-  definition: Definition
-  changes: string[]
-}
 
 export const unknownProps = (spec: Block, values: Record<string, unknown> | undefined): string[] =>
   Object.keys(values ?? {}).filter((name) => !Object.hasOwn(spec.props, name))

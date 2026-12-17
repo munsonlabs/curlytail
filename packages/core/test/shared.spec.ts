@@ -16,6 +16,7 @@ describe('sharing the page’s modules', () => {
       'vue',
       '@curlytail/core',
       '@curlytail/core/editing',
+      '@curlytail/core/definitions',
       '@curlytail/core/layout',
       '@curlytail/core/icon',
       '@curlytail/core/extensions',
@@ -27,8 +28,8 @@ describe('sharing the page’s modules', () => {
     ])
   })
 
-  it('names every entry of core but the one that shares them, so a new entry is shared once it’s listed', () => {
-    const entries = Object.keys(manifest.exports).filter((entry) => entry !== './shared')
+  it('names every module entry of core but the one that shares them, so a new entry is shared once it’s listed', () => {
+    const entries = Object.keys(manifest.exports).filter((entry) => entry !== './shared' && !entry.endsWith('.css'))
     const names = entries.map((entry) => `@curlytail/core${entry.slice(1)}`)
     expect(SHARED_MODULES.filter((id) => id !== 'vue')).toEqual(names)
   })

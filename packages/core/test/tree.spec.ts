@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { reactive } from 'vue'
-import { clone, findNode, parentOf, pathTo } from '@curlytail/core/editing'
-import { walk } from '../src/definitions/tree'
+import { clone, findNode, parentOf, pathTo, walk } from '@curlytail/core/editing'
 import { productCard } from './fixtures'
 
 describe('walking a definition’s tree', () => {

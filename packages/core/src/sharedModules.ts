@@ -2,6 +2,7 @@ export const SHARED_MODULES = [
   'vue',
   '@curlytail/core',
   '@curlytail/core/editing',
+  '@curlytail/core/definitions',
   '@curlytail/core/layout',
   '@curlytail/core/icon',
   '@curlytail/core/extensions',

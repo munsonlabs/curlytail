@@ -1,4 +1,4 @@
-import type { Definition } from '../src/types'
+import type { Definition } from '@curlytail/core'
 
 export const productCard: Definition = {
   version: 2,

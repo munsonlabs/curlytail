@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick, ref } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, Test } from '@curlytail/core'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition, shadowedWidgets } from '@curlytail/core/editing'
+// A match's own sentences, for shapes no widget would pass the checks before them with.
 import { validateMatch } from '../src/definitions/matchProblems'
-import { shadowedWidgets } from '../src/definitions/shadowed'
 
 const widget = (id: string, match?: Test[]): Definition => ({ version: 2, id, match, root: { id: 'name', type: 'Text', props: { text: id } } })
 const isArticle: Test = { path: 'type', op: 'equals', value: 'article' }

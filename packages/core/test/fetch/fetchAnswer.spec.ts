@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
-import { fetchAnswer } from '../../src/render/fetchAnswer'
+import { fetchAnswer } from '@curlytail/core/editing'
 
 describe('fetchAnswer, in Node', () => {
   it('answers the JSON at a URL through the kit’s fetch, read by its reader', async () => {
