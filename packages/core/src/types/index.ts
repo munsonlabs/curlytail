@@ -483,6 +483,7 @@ export type SchemePreference = Scheme | 'auto'
 export interface LibraryOptions {
   publishedAt?: Date | string
   vars?: TokenValues
+  icons?: IconSet
   extensions?: readonly string[]
 }
 
@@ -492,6 +493,7 @@ export interface Library {
   kit?: string
   publishedAt?: string
   vars?: TokenValues
+  icons?: IconSet
   extensions?: string[]
   widgets: Definition[]
 }
@@ -523,6 +525,7 @@ export interface LibraryIndex {
   kit?: string
   publishedAt?: string
   vars?: TokenValues
+  icons?: IconSet
   extensions?: string[]
   checked?: string
   layouts?: string

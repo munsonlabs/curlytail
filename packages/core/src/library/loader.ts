@@ -1,5 +1,6 @@
 import { computed, shallowRef } from 'vue'
 import { definitionMatches } from '../definitions/match'
+import { withIcons } from '../theme/icons'
 import { withVars } from '../theme/withVars'
 import type {
   Definition,
@@ -82,7 +83,7 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
 
   // A <Widget> given this kit loads what it needs as it draws: the widget an item matches, and one a Widget block names.
   const library = { load, loadFor }
-  const themedKit = computed(() => ({ ...withVars(extended.value, vars.value), library }))
+  const themedKit = computed(() => ({ ...withIcons(withVars(extended.value, vars.value), index.value?.icons), library }))
 
   // The widgets drawn now are loaded from the next index before it takes over, so nothing goes blank as it does.
   async function adopt(next: LibraryIndex): Promise<boolean> {

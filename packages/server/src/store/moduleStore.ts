@@ -9,6 +9,7 @@ const madeOver = new WeakMap<object, { storage: Storage; store: Store }>()
 
 export function moduleStore(storage: Storage, store: Store, name: string) {
   const made = {
+    oneAtATime: store.oneAtATime,
     libraries: store.libraries,
     has: store.has,
     drafts: store.drafts,

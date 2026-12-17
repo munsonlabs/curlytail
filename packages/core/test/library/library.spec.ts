@@ -117,4 +117,12 @@ describe('createPublication', () => {
     expect(themed.index.widgets[0].file).toBe(plain.index.widgets[0].file)
     expect(plain.index).not.toHaveProperty('vars')
   })
+
+  it('puts the library’s icon set in the index, what’s well formed of it, and none for an empty one', () => {
+    expect(createPublication(kit, [mini], { icons: { base: 'lucide', custom: { star: '<svg/>', blank: ' ' } } }).index.icons).toEqual({
+      base: 'lucide',
+      custom: { star: '<svg/>' },
+    })
+    expect(createPublication(kit, [mini], { icons: {} }).index).not.toHaveProperty('icons')
+  })
 })

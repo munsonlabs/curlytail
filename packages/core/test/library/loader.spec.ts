@@ -131,6 +131,16 @@ describe('createLibraryLoader', () => {
     expect(plain.kit.value.themes).toBe(kit.themes)
   })
 
+  it('gives the kit with the library’s icon set, and the kit’s own with none', async () => {
+    const icons = { base: 'lucide', custom: { star: '<svg/>' } }
+    const iconed = loaderOf(createPublication(kit, [card], { icons }).files).library
+    await iconed.ready
+    expect(iconed.kit.value.icons).toEqual(icons)
+    const plain = loaderOf(createPublication(kit, [card]).files).library
+    await plain.ready
+    expect(plain.kit.value.icons).toBe(kit.icons)
+  })
+
   it('draws an item with the widget it loaded for it', async () => {
     const { library } = loaderOf(createPublication(kit, [card, offer]).files)
     await library.loadFor({ kind: 'offer' })
