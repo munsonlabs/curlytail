@@ -376,6 +376,7 @@ Docks, the layer tree, dragging, devices and the tour are features, entries of t
 | `snap`, `snapRect`                                            | A value or a rect pulled onto guides and other rects.                                                      |
 | `CanvasFrame`                                                 | One frame on a canvas, its tag over it, light or dark whatever the page's, the one being edited drawn out. |
 | `CanvasHint`                                                  | A line over the canvas saying where an edit goes now.                                                      |
+| `CanvasPlaceholder`                                           | A dashed box where something drew nothing, naming it and saying why, so it can be picked.                  |
 | `drawWhenNear`, `useNear`                                     | Drawing what's near the screen first, the rest when the page is idle.                                      |
 
 ### AI (`components/ai`)
