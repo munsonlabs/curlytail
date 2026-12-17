@@ -1,22 +1,24 @@
 import { effectScope, inject, provide, reactive } from 'vue'
-import type { InjectionKey, Ref } from 'vue'
+import type { InjectionKey, Ref, Slot } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths'
 import { STATE_TOGGLE } from '../definitions/scope'
 import { sourcesIn } from '../kit/sources'
-import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, Scheme, TreeNode } from '../types'
+import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, Placeholder, Scheme, TreeNode } from '../types'
 import { fetchesIn } from './fetching'
 
-export type ClickHandler = (event: MouseEvent) => void
+type ClickHandler = (event: Event) => void
 
-export type EventHandlers = Record<string, (carried?: unknown) => void>
+type EventHandlers = Record<string, (carried?: unknown) => void>
 
-export interface Renderer {
+interface Renderer {
   nested: boolean
   scheme: () => Scheme
   kit: () => Kit
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
   eventHandlers: (node: TreeNode, locals: Locals, block: Block) => EventHandlers
+  placeholder: () => Slot<Placeholder> | undefined
+  report: (error: unknown, at: { node?: TreeNode; drawing: boolean }) => void
 }
 
 // What an event carries, when its binding names no arg of its own.
@@ -24,7 +26,7 @@ interface Carried {
   value?: unknown
 }
 
-export interface RendererOptions {
+interface RendererOptions {
   nested: boolean
   scheme: () => Scheme
   kit: () => Kit
@@ -34,6 +36,7 @@ export interface RendererOptions {
   widget: () => string
   fetches: () => Definition['fetch']
   state: () => Definition['state']
+  placeholder: () => Slot<Placeholder> | undefined
 }
 
 const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
@@ -42,7 +45,7 @@ const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
 export const NO_LOCALS: Locals = Object.freeze({})
 
 // Made in a component's setup, its scope is the component's, so it stops when the widget unmounts.
-export function createRenderer({ nested, scheme, kit, data, index, context, widget, fetches, state }: RendererOptions): Renderer {
+export function createRenderer({ nested, scheme, kit, data, index, context, widget, fetches, state, placeholder }: RendererOptions): Renderer {
   const scope = effectScope()
   const source = sourcesIn(
     scope,
@@ -87,10 +90,11 @@ export function createRenderer({ nested, scheme, kit, data, index, context, widg
     const guarded: GuardedAction = { action, arg: value, node: node.id, data: data.value, index: index.value, context: context() }
     const settle = (allowed: boolean) => {
       kit().track?.({ type: 'action', widget: widget(), ...guarded, blocked: !allowed })
-      if (allowed) call()
+      if (allowed) void call().catch(failed)
     }
     const verdict = kit().guard?.(guarded)
-    if (verdict instanceof Promise) void verdict.then((answer) => settle(answer !== false))
+    // A guard that fails is said, and lets nothing through.
+    if (verdict instanceof Promise) void verdict.then((answer) => settle(answer !== false)).catch(failed)
     else settle(verdict !== false)
   }
 
@@ -114,7 +118,13 @@ export function createRenderer({ nested, scheme, kit, data, index, context, widg
     return Object.fromEntries(bound.map((event) => [event, handler(event)]))
   }
 
-  return { nested, scheme, kit, readValue, clickHandler, eventHandlers }
+  function report(error: unknown, { node, drawing }: { node?: TreeNode; drawing: boolean }): void {
+    const where = node ? `"${node.id}" in "${widget()}"` : `"${widget()}"`
+    console.error(`[curlytail] ${where} ${drawing ? 'couldn’t draw' : 'hit an error'}:`, error)
+    kit().track?.({ type: 'error', error, drawing, widget: widget(), ...(node && { node: node.id }) })
+  }
+
+  return { nested, scheme, kit, readValue, clickHandler, eventHandlers, placeholder, report }
 }
 
 export const provideRenderer = (renderer: Renderer): void => provide(RENDERER, renderer)

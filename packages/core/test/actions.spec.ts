@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { Widget, createKit, extendKit } from '@curlytail/core'
 import type { ActionBinding, KitOptions, TrackEvent, TreeNode } from '@curlytail/core'
-import { parseAction } from '@curlytail/core/editing'
 
 const story = { id: 's1', title: 'Rail strike called off' }
 
@@ -48,6 +47,18 @@ describe('a tap', () => {
     failed.mockRestore()
   })
 
+  it('tells the track and the console of an action that fails, thrown or rejected', async () => {
+    const failed = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const track = vi.fn()
+    const { kit, actions } = kitWithActions({ track })
+    actions.save.mockRejectedValueOnce(new Error('Offline'))
+    await drawn(kit, saveButton()).get('button').trigger('click')
+    await flushPromises()
+    expect(track).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', error: new Error('Offline'), drawing: false, node: 'save' }))
+    expect(failed).toHaveBeenCalled()
+    failed.mockRestore()
+  })
+
   it('stays with the clickable node it landed on, never running a clickable one’s around it', async () => {
     const { kit, actions } = kitWithActions()
     const wrapper = drawn(kit, { id: 'card', type: 'Box', on: { click: 'actions.open' }, children: [saveButton()] })
@@ -55,6 +66,28 @@ describe('a tap', () => {
     expect([actions.save.mock.calls.length, actions.open.mock.calls.length]).toEqual([1, 0])
     await wrapper.get('[data-node-id="card"]').trigger('click')
     expect(actions.open).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a tap on a block that isn’t a control of its own', () => {
+  const tappableCard: TreeNode = { id: 'card', type: 'Card', on: { click: 'actions.open' }, children: [saveButton()] }
+
+  it('makes it a button the keyboard reaches, run by Enter or Space', async () => {
+    const { kit, actions } = kitWithActions()
+    const card = drawn(kit, tappableCard).get('[data-node-id="card"]')
+    expect([card.attributes('role'), card.attributes('tabindex')]).toEqual(['button', '0'])
+    await card.trigger('keydown', { key: 'Enter' })
+    await card.trigger('keydown', { key: ' ' })
+    await card.trigger('keydown', { key: 'a' })
+    expect(actions.open).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves a button or a link as it is, and a key pressed on one inside to that one', async () => {
+    const { kit, actions } = kitWithActions()
+    const save = drawn(kit, tappableCard).get('button')
+    expect([save.attributes('role'), save.attributes('tabindex')]).toEqual([undefined, undefined])
+    await save.trigger('keydown', { key: 'Enter' })
+    expect(actions.open).not.toHaveBeenCalled()
   })
 })
 
@@ -86,6 +119,31 @@ describe('the kit’s guard', () => {
     await button.trigger('click')
     await flushPromises()
     expect(actions.save).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets nothing through when its promise fails, telling the track and the console why', async () => {
+    const failed = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const track = vi.fn()
+    const { kit, actions } = kitWithActions({ guard: () => Promise.reject(new Error('Signed out')), track })
+    await drawn(kit, saveButton()).get('button').trigger('click')
+    await flushPromises()
+    expect(actions.save).not.toHaveBeenCalled()
+    expect(track).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', error: new Error('Signed out'), drawing: false, node: 'save' }))
+    expect(failed).toHaveBeenCalled()
+    failed.mockRestore()
+  })
+
+  it('tells the track of an action that throws after its promise lets it through', async () => {
+    const failed = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const track = vi.fn()
+    const { kit, actions } = kitWithActions({ guard: async () => true, track })
+    actions.save.mockImplementationOnce(() => {
+      throw new Error('Full')
+    })
+    await drawn(kit, saveButton()).get('button').trigger('click')
+    await flushPromises()
+    expect(track).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', error: new Error('Full'), drawing: false, node: 'save' }))
+    failed.mockRestore()
   })
 
   it('is kept on the kit with the track, and on a kit extended from it', () => {

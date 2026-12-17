@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, getCurrentInstance, onErrorCaptured, ref, shallowRef, watch } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import { injectComponent } from '../components/context'
+import { SLOT_TYPE } from '../components/componentSpec'
 import { hasTest, ifHolds } from '../definitions/match'
-import { repeatPosition } from '../definitions/scope'
+import { repeatPosition } from '../definitions/repeatPosition'
 import { childrenBySlot } from '../definitions/slots'
 import { stateStyles } from '../definitions/states'
 import { nodeStyle } from '../definitions/styles'
-import type { Locals, TreeNode } from '../types'
+import type { Locals, Placeholder, TreeNode } from '../types'
+import { drewSomething } from './drawn'
+import { stoppedDrawing } from './failures'
 import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 // `host`: the attrs of the use a component's root is drawn for.
 const props = defineProps<{ node: TreeNode; locals: Locals; host?: Record<string, unknown> }>()
-const { nested: inNestedWidget, kit, readValue, clickHandler, eventHandlers } = useRenderer()
+const { nested: inNestedWidget, kit, readValue, clickHandler, eventHandlers, placeholder, report } = useRenderer()
 const read = (path: string): unknown => readValue(path, props.locals)
 
 const block = computed(() => kit().blocks[props.node.type])
@@ -71,17 +75,63 @@ const itemLocals = (item: unknown, index: number, count: number): Locals => ({ .
 
 // A repeating block's children are its items', so they go in no slot of their own.
 const slotted = computed(() => (block.value?.container && !block.value.repeats ? childrenBySlot(props.node.children ?? []) : {}))
+
+// A block that throws as it's set up or drawn stops only itself; changed, it's tried again.
+const failed = shallowRef<{ node: TreeNode; error: unknown }>()
+const failure = computed(() => (failed.value?.node === props.node ? failed.value : undefined))
+function fail(error: unknown): void {
+  failed.value = { node: props.node, error }
+  report(error, { node: props.node, drawing: true })
+}
+defineExpose({ fail })
+
+// An error in a node's own drawing reaches the node above it first, so that one says which failed.
+const WidgetNodeType = getCurrentInstance()!.type
+onErrorCaptured((error, instance, info) => {
+  if (!stoppedDrawing(info)) {
+    report(error, { node: props.node, drawing: false })
+    return false
+  }
+  const thrower = instance?.$
+  const failing = thrower?.type === WidgetNodeType ? (thrower.exposed as { fail: typeof fail }) : { fail }
+  failing.fail(error)
+  return false
+})
+
+// In an editor, a block that drew nothing stands in a placeholder beside it saying why, so it can be seen and picked; it
+// stays drawn, so the moment it has something the placeholder goes. A container's, a Slot's and a component's root's
+// nothing is its children's or its use's.
+const drawn = ref<ComponentPublicInstance>()
+const drewNothing = ref(false)
+const checkDrawn = (): void => void (drewNothing.value = !drewSomething(drawn.value?.$.subTree))
+const standsIn = computed(() => !!placeholder() && shown.value && !block.value?.container && props.node.type !== SLOT_TYPE && !props.host)
+const emptyPath = (): string | undefined => {
+  const isEmpty = (value: unknown) => value == null || value === '' || (Array.isArray(value) && !value.length)
+  return Object.entries(props.node.bind ?? {}).find(([name]) => isEmpty(drawnProps.value[name]))?.[1]
+}
+const standIn = computed((): Placeholder | undefined => {
+  if (!standsIn.value || !block.value) return undefined
+  if (failure.value) return { node: props.node, block: block.value, error: failure.value.error }
+  if (!drewNothing.value) return undefined
+  const empty = emptyPath()
+  return { node: props.node, block: block.value, ...(empty && { empty }) }
+})
+watch(standsIn, (on) => on && checkDrawn())
+const PlaceholderView = (given: { of: Placeholder }) => placeholder()?.(given.of)
 </script>
 
 <template>
   <component
     :is="block.component"
-    v-if="block && shown"
-    v-bind="{ ...drawnProps, ...ids }"
+    v-if="block && shown && !failure"
+    ref="drawn"
+    v-bind="{ ...drawnProps, ...ids, ...keyboardTap }"
     :class="classes"
     :style="style"
     :onClick="onClick"
     v-on="onEvents"
+    @vue:mounted="standsIn && checkDrawn()"
+    @vue:updated="standsIn && checkDrawn()"
   >
     <template v-if="block.repeats" #default="{ item, index, count }">
       <WidgetNode v-for="child in node.children ?? []" :key="child.id" :node="child" :locals="itemLocals(item, index, count)" />
@@ -90,4 +140,5 @@ const slotted = computed(() => (block.value?.container && !block.value.repeats ?
       <WidgetNode v-for="child in children" :key="child.id" :node="child" :locals="locals" />
     </template>
   </component>
+  <div v-if="standIn" data-placeholder v-bind="ids"><PlaceholderView :of="standIn" /></div>
 </template>

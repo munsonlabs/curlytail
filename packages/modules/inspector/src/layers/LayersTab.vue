@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { TreeNode } from '@curlytail/core'
-import { pathTo } from '@curlytail/core/editing'
+import { pathTo, retiredUses } from '@curlytail/core/editing'
 import { BaseBadge, BaseButton, BaseEmpty, BaseIcon, BaseTooltip } from '@curlytail/pegboard'
 import { LayerTree } from '@curlytail/pegboard/tree'
 import type { DragItem } from '@curlytail/pegboard/drag'
@@ -52,6 +52,11 @@ const toggleHidden = (id: string) =>
 const isHidden = (id: string) => hidden.value.has(id)
 // Inside what the variant hides, so hidden too: dimmed as it is.
 const isDimmed = (id: string) => !!definition.value && pathTo(definition.value.root, id).some((each) => hidden.value.has(each))
+const retired = computed(() => new Map(definition.value ? retiredUses(kit.value, [definition.value]).map((use) => [use.nodeId, use]) : []))
+const retiredNote = (id: string) => {
+  const use = retired.value.get(id)
+  return use && `Retired: use ${use.replacement ?? 'another block'}`
+}
 </script>
 
 <template>
@@ -86,6 +91,9 @@ const isDimmed = (id: string) => !!definition.value && pathTo(definition.value.r
         <span class="layers-tab-label" :data-hidden="isDimmed(String(row.id)) || undefined">
           <span class="layers-tab-name">{{ row.label }}</span>
           <span v-if="hintFor(asNode(node))" class="layers-tab-hint">{{ hintFor(asNode(node)) }}</span>
+          <BaseTooltip v-if="retiredNote(asNode(node).id)" :text="retiredNote(asNode(node).id)!">
+            <BaseBadge class="layers-tab-retired" label="Retired" size="sm" variant="soft" color="warning" />
+          </BaseTooltip>
           <BaseTooltip v-if="asNode(node).if" text="Shows only when its condition holds">
             <BaseIcon name="i-lucide-eye-off" class="layers-tab-conditional" aria-label="Shows only when its condition holds" />
           </BaseTooltip>
@@ -186,6 +194,7 @@ const isDimmed = (id: string) => !!definition.value && pathTo(definition.value.r
   font-size: 0.6875rem;
 }
 
+.layers-tab-retired,
 .layers-tab-conditional,
 .layers-tab-id,
 .layers-tab-hidden {

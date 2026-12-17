@@ -1,17 +1,19 @@
 import { withComponentSpecs } from '../components/specs'
-import { DEFINITION_VERSION } from '../formats/definitions'
-import { featureIssue, unknownFeatures } from '../formats/features'
-import { versionIssue } from '../formats/steps'
+import { DEFINITION_VERSION } from '../formats/definitionFormat'
+import { featureProblem, unknownFeatures } from '../formats/features'
+import { versionProblem } from '../formats/steps'
 import type { Definition, Kit, Problem } from '../types'
-import { fetchProblems } from './fetch'
-import { validateMatch } from './matchProblems'
+import { accessibilityWarnings } from './validate/accessibility'
+import { fetchProblems } from './validate/fetch'
+import { matchProblems } from './validate/conditions'
 import { readDefinition } from './read'
-import { schemeWarnings } from './schemeColours'
+import { retiredWarnings } from './validate/retired'
+import { schemeWarnings } from './validate/schemeColours'
 import { componentProblems } from './validate/component'
 import { shapeProblems } from './validate/shape'
-import { stateProblems } from './validate/state'
-import { validateTree } from './validate/tree'
-import { validateVariants } from './validate/variants'
+import { widgetStateProblems } from './validate/widgetState'
+import { treeProblems } from './validate/tree'
+import { variantProblems } from './validate/variants'
 
 function versionProblems(definition: Definition): Problem[] {
   const features = featureProblem(unknownFeatures(definition, 'definition'))
@@ -31,12 +33,14 @@ export function validateDefinition(given: Kit, widget: unknown, { definitions = 
     ...versionProblems(definition),
     ...componentProblems(definition),
     ...widgetStateProblems(definition),
-    ...validateMatch(definition),
+    ...matchProblems(definition),
     ...fetchProblems(definition, kit),
-    ...validateTree(kit, definition),
+    ...treeProblems(kit, definition),
+    ...accessibilityWarnings(definition),
+    ...retiredWarnings(kit, definition),
     ...schemeWarnings(kit, definition),
   ]
-  return [...problems, ...validateVariants(kit, definition, problems)]
+  return [...problems, ...variantProblems(kit, definition, problems)]
 }
 
 export const hasErrors = (problems: readonly Problem[]): boolean => problems.some((problem) => problem.severity !== 'warning')

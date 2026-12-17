@@ -1,4 +1,5 @@
 import type { Definition, Kit, NodeOverride, Problem, Variant, VariantRule } from '../../types'
+import { accessibilityWarnings } from './accessibility'
 import { hasTest } from '../match'
 import { SIZES } from '../sizes'
 import { findNode } from '../tree'
@@ -11,7 +12,7 @@ import { treeProblems } from './tree'
 
 const isSize = (size: unknown): boolean => SIZES.some((range) => range.size === size)
 
-function ruleProblems(rule: VariantRule | undefined, typeOf: TypeOf): string[] {
+function whenProblems(rule: VariantRule | undefined, typeOf: TypeOf): string[] {
   const problems = hasTest(rule?.if) ? ifProblems(rule.if, 'rule', typeOf) : []
   if (rule?.size !== undefined && !Array.isArray(rule.size)) problems.push('"when.size" is a list of sizes')
   else for (const size of rule?.size ?? []) if (!isSize(size)) problems.push(`Unknown size "${size}"`)
@@ -38,7 +39,7 @@ function ownProblems(kit: Kit, definition: Definition, variant: Variant, taken: 
   taken.add(variant.id)
   if (variant.group !== undefined && !isGroupName(variant.group)) at('A variant’s group is a name, with no spaces')
   const { typeOf, undeclared } = noticingOpenPaths(kit, scopeUnder(kit, definition, null))
-  ruleProblems(variant.when, typeOf).forEach((message) => at(message))
+  whenProblems(variant.when, typeOf).forEach((message) => at(message))
   for (const path of undeclared()) problems.push({ variant: variant.id, message: openPathWarning(path), severity: 'warning' })
   for (const [nodeId, override] of Object.entries(variant.overrides ?? {}))
     overrideProblems(definition, nodeId, override).forEach((message) => at(message, nodeId))
@@ -52,7 +53,8 @@ export function variantProblems(kit: Kit, definition: Definition, baseProblems: 
   const known = new Set(baseProblems.map(problemKey))
   const taken = new Set<string>()
   return (definition.variants ?? []).flatMap((variant) => {
-    const drawn = validateTree(kit, applyVariant(definition, variant.id)).filter((problem) => !known.has(problemKey(problem)))
+    const applied = applyVariant(definition, variant.id)
+    const drawn = [...treeProblems(kit, applied), ...accessibilityWarnings(applied)].filter((problem) => !known.has(problemKey(problem)))
     return [...ownProblems(kit, definition, variant, taken), ...drawn.map((problem) => ({ ...problem, variant: variant.id }))]
   })
 }
