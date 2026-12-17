@@ -2,21 +2,15 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget } from '@curlytail/core'
 import { matchDefinition, readDefinition, validateDefinition } from '@curlytail/core/editing'
-import { samples, storiesKit, widgets } from 'stories-kit'
+import { createContext, samples, storiesKit, widgets } from 'stories-kit'
 import type { StoriesContext, Story } from 'stories-kit'
 
 const story = (id: string) => samples.find((sample) => sample.id === id)!
 
 function readerContext(subscriber = false) {
-  const saved = new Set<string>()
   const opened: string[] = []
-  const context: StoriesContext = {
-    saved,
-    subscriber,
-    viewArticle: (id) => opened.push(id),
-    toggleSave: (id) => (saved.has(id) ? saved.delete(id) : saved.add(id)),
-  }
-  return { context, opened, saved }
+  const context = createContext({ subscriber, viewArticle: (id) => opened.push(id) })
+  return { context, opened, saved: context.saved }
 }
 
 const drawn = (data: Story, context: StoriesContext) => mount(Widget, { props: { kit: storiesKit, definitions: widgets, data, context } })
@@ -37,6 +31,10 @@ describe('the stories kit', () => {
       ['morning', 'briefing'],
       ['harbour', 'article-card'],
       ['king-tide', undefined],
+      ['cup-final', 'article-card'],
+      ['rates', 'article-card'],
+      ['festival', 'article-card'],
+      ['allotments', 'article-card'],
     ])
   })
 
@@ -55,6 +53,25 @@ describe('the stories kit', () => {
     const subscriber = readerContext(true)
     await drawn(story('harbour'), subscriber.context).get('[data-node-id="card"]').trigger('click')
     expect(subscriber.opened).toEqual(['harbour'])
+  })
+
+  it('gives a page that names nothing of its own stand-ins: saving works, opening does nothing', () => {
+    const context = createContext()
+    context.toggleSave('rail-strike')
+    expect([[...context.saved], context.subscriber]).toEqual([['rail-strike'], false])
+    expect(() => context.viewArticle('rail-strike')).not.toThrow()
+  })
+
+  it('tags a story with its section, and says Breaking, in red, when it is', () => {
+    const { context } = readerContext()
+    const tagOf = (id: string) => drawn(story(id), context).get('.section-tag[data-node-id="section"]')
+    expect([tagOf('harbour').text(), tagOf('harbour').classes('is-breaking')]).toEqual(['City', false])
+    expect([tagOf('rail-strike').text(), tagOf('rail-strike').classes('is-breaking')]).toEqual(['Breaking', true])
+  })
+
+  it('draws its icons from Lucide, and its own mark from the kit', () => {
+    expect(storiesKit.icons).toMatchObject({ base: 'lucide', custom: { 'stories-mark': expect.stringContaining('<svg') } })
+    expect(Object.keys(storiesKit.blocks)).toEqual(expect.arrayContaining(['Icon', 'SectionTag', 'Quote']))
   })
 
   it('says a premium story is for subscribers, and a briefing’s items one by one', () => {

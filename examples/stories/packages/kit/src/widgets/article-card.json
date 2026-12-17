@@ -8,21 +8,40 @@
     "type": "Card",
     "on": { "click": "actions.open" },
     "children": [
-      { "id": "section", "type": "Text", "slot": "header", "props": { "variant": "caption" }, "bind": { "text": "story.section" } },
-      { "id": "breaking", "type": "Text", "slot": "header", "if": "story.isBreaking", "props": { "text": "Breaking", "variant": "caption" } },
-      { "id": "premium", "type": "Text", "slot": "header", "if": "story.isPremium", "props": { "text": "Subscribers", "variant": "caption" } },
+      { "id": "image", "type": "Image", "slot": "media", "if": "story.image", "bind": { "src": "story.image", "alt": "story.title" } },
+      { "id": "section", "type": "SectionTag", "slot": "header", "bind": { "section": "story.section", "breaking": "story.isBreaking" } },
+      { "id": "premium", "type": "Badge", "slot": "header", "if": "story.isPremium", "props": { "text": "Subscribers", "tone": "neutral" } },
       { "id": "title", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "story.title" } },
       { "id": "summary", "type": "Text", "bind": { "text": "story.summary" } },
-      { "id": "time", "type": "Text", "slot": "footer", "props": { "variant": "caption" }, "bind": { "text": "story.ago" } },
+      {
+        "id": "when",
+        "type": "Stack",
+        "if": "story.ago",
+        "slot": "footer",
+        "props": { "direction": "row", "align": "center", "gap": "var(--w-space-1)" },
+        "style": { "color": "var(--w-muted)" },
+        "children": [
+          { "id": "clock", "type": "Icon", "props": { "name": "clock", "size": "var(--w-caption-size)" } },
+          { "id": "time", "type": "Text", "props": { "variant": "caption" }, "bind": { "text": "story.ago" } }
+        ]
+      },
       {
         "id": "save",
         "type": "Button",
         "slot": "footer",
-        "props": { "label": "Save" },
+        "props": { "label": "Save", "activeLabel": "Saved", "variant": "outline" },
         "bind": { "active": "story.isSaved" },
         "on": { "click": "actions.toggleSave" }
       }
     ]
   },
-  "variants": [{ "id": "narrow", "when": { "size": ["narrow"] }, "overrides": { "summary": { "hidden": true } } }]
+  "variants": [
+    { "id": "narrow", "when": { "size": ["narrow"] }, "overrides": { "summary": { "hidden": true } } },
+    {
+      "id": "breaking",
+      "group": "news",
+      "when": { "if": "story.isBreaking" },
+      "overrides": { "section": { "bind": { "section": null }, "props": { "section": "Breaking" } } }
+    }
+  ]
 }

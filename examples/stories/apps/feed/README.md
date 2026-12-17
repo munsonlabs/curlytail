@@ -44,12 +44,13 @@ unset, as in `npm run dev`, it reads its own `/published/` (`src/publishedBase.t
 (`vite.config.ts`). Its folder, page, `dist/` and the bundler's working folder are the config's own (`appFolder`, `packages/vite.app.ts`), so a script
 elsewhere builds the same with it: `vp build --config examples/stories/apps/feed/vite.config.ts` from the repo's root.
 
-| File                                   | What it is                                                                                                                                                                       |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `curlytail/app.json`                   | What's installed: `{ format: 1, id: 'stories', name: 'Stories', version, base, studio, files }`, its version a hash of its files, `base` their folder, `files` every one of them |
-| `curlytail/<version>/studio/index.js`  | The kit's studio entry (`stories-kit`'s `src/studio.ts`, `defineApp({ id, name, kit, samples, widgets })`), one ES module                                                        |
-| `curlytail/<version>/studio/style.css` | Its blocks' styles                                                                                                                                                               |
-| `curlytail/<version>/studio/kit.json`  | What its kit can draw, which the studio checks a release against                                                                                                                 |
+| File                                               | What it is                                                                                                                                                                       |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `curlytail/app.json`                               | What's installed: `{ format: 1, id: 'stories', name: 'Stories', version, base, studio, files }`, its version a hash of its files, `base` their folder, `files` every one of them |
+| `curlytail/<version>/studio/index.js`              | The kit's studio entry (`stories-kit`'s `src/studio.ts`, `defineApp({ id, name, kit, samples, widgets, layouts, context, webviews })`), one ES module                            |
+| `curlytail/<version>/studio/style.css`             | Its blocks' styles                                                                                                                                                               |
+| `curlytail/<version>/studio/kit.json`              | What its kit can draw, which the studio checks a release against                                                                                                                 |
+| `curlytail/<version>/webviews/story-page/kit.json` | What the story page's kit can draw, which the studio checks a release's story page against                                                                                       |
 
 The studio loads the kit from there: the kit is the app's, so it's released with the app, and the studio edits its
 widgets with whatever the app has now. The studio entry is built without Vue and Curlytail: each import of them asks

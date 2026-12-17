@@ -7,7 +7,16 @@
     "id": "card",
     "type": "Card",
     "children": [
-      { "id": "title", "type": "Text", "slot": "header", "props": { "variant": "title" }, "bind": { "text": "story.title" } },
+      {
+        "id": "heading",
+        "type": "Stack",
+        "slot": "header",
+        "props": { "direction": "row", "align": "center", "gap": "var(--w-space-2)" },
+        "children": [
+          { "id": "mark", "type": "Icon", "props": { "name": "stories-mark", "size": "var(--w-title-size)", "color": "var(--w-accent)" } },
+          { "id": "title", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "story.title" } }
+        ]
+      },
       {
         "id": "items",
         "type": "Repeat",
