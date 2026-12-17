@@ -22,4 +22,5 @@ own README.
 | `page/`     | The frame a studio's pages share, a module's too: a page, the mark, a widget as a card, loading and failing, a phone    |
 | `host/`     | A module's studio part (`defineModule`), the host's context (`useHost`), services and the parts drawn at a place        |
 | `sync/`     | A library's drafts, layouts, look and icons kept in step with the server                                                |
+| `library/`  | A new widget or component, blank or a copy; JSON imported through `admit`; the widgets exported                         |
 | `json/`     | The open widget as JSON to type into, and what's wrong with it, under it and in the toolbar                             |

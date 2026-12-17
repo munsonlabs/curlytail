@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import type { Definition } from '@curlytail/core'
+import { withImported } from '../library/imported'
 
 interface WidgetList {
   widgets: Ref<readonly Definition[]>
@@ -27,5 +28,17 @@ export function useWidgetList({ widgets, selectedId, setWidgets, select }: Widge
     select(list[Math.min(at, list.length - 1)]?.id)
   }
 
-  return { moveWidget, removeWidget }
+  // At the end: the widgets before it take the data they draw first.
+  function addWidget(widget: Definition) {
+    setWidgets([...widgets.value, widget])
+    select(widget.id)
+  }
+
+  function importWidgets(imported: readonly Definition[]) {
+    if (!imported.length) return
+    setWidgets(withImported(widgets.value, imported))
+    select(imported[0]!.id)
+  }
+
+  return { moveWidget, removeWidget, addWidget, importWidgets }
 }

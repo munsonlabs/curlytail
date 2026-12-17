@@ -140,7 +140,7 @@ export interface Studio {
   jsonBox: JsonEditorExposed | undefined
   readonly docks: Docks
   readonly notify: Notify
-  readonly open: { palette: boolean; shortcuts: boolean }
+  readonly open: { palette: boolean; shortcuts: boolean; newWidget: boolean; import: boolean; export: boolean }
   tour: GuidedTour | undefined
   service<Service = unknown>(name: string): Service | undefined
   shownParts(part: PartName): ShownPart[]
@@ -155,6 +155,8 @@ export interface Studio {
   setWidgets(widgets: readonly Definition[]): void
   setSamples(samples: readonly unknown[]): void
   moveWidget(by: number): void
+  addWidget(widget: Definition): void
+  importWidgets(widgets: readonly Definition[]): void
   removeWidget(): void
   shown(id: string): boolean
   showPanel(id: string): void

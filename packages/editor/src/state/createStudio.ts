@@ -164,7 +164,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     // As useDocks made it, its refs unwrapped by the docks' own parts, not here.
     docks: shallowRef(docks),
     notify: useNotify(),
-    open: { palette: false, shortcuts: false },
+    open: { palette: false, shortcuts: false, newWidget: false, import: false, export: false },
     tour: undefined,
     ...plugins,
     resetDocks: docks.resetDocks,

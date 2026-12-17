@@ -12,6 +12,9 @@ import StudioCanvas from './canvas/StudioCanvas.vue'
 import FetchPanel from './fetch/FetchPanel.vue'
 import IconsTab from './icons/IconsTab.vue'
 import JsonPanel from './json/JsonPanel.vue'
+import ExportModal from './library/ExportModal.vue'
+import ImportModal from './library/ImportModal.vue'
+import NewWidgetModal from './library/NewWidgetModal.vue'
 import PropsPanel from './props/PropsPanel.vue'
 import IdentityBar from './shell/IdentityBar.vue'
 import PreviewBar from './shell/PreviewBar.vue'
@@ -149,6 +152,9 @@ const pickedElement = () => (studio.node ? drawn(`[data-node-id=${JSON.stringify
     <PluginSlot part="overlays" />
     <CommandPalette v-model:open="studio.open.palette" :groups="commands" placeholder="Find a widget, or run a command…" />
     <ShortcutsSheet v-model:open="studio.open.shortcuts" :groups="shortcuts" />
+    <NewWidgetModal v-model:open="studio.open.newWidget" :widgets="studio.widgets" :samples="studio.samples" @create="studio.addWidget" />
+    <ImportModal v-model:open="studio.open.import" :kit="studio.kit" :widgets="studio.widgets" @import="studio.importWidgets" />
+    <ExportModal v-model:open="studio.open.export" :widgets="studio.widgets" :selected="studio.selected" />
     <TourCard v-if="studio.tour" :tour="studio.tour" finish-label="Start editing" />
   </div>
 </template>
