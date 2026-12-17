@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { drawn, mountInspector, rowOf } from './mountInspector'
+import { drawn, mountInspector, rowOf, story } from './mountInspector'
 
 const childIds = (widgets: readonly Definition[], id: string) => {
   const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
@@ -53,6 +53,15 @@ describe('Insert, in a browser', () => {
     await openInsert()
     await expect.element(page.getByText('Ads', { exact: true })).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Advert slot' })).toBeVisible()
+  })
+
+  it('adds another of the library’s widgets as a Widget block, drawn inside this one', async () => {
+    const teaser: Definition = { version: 2, id: 'teaser', name: 'Teaser', root: { id: 'line', type: 'Text', bind: { text: 'story.headline' } } }
+    const mounted = await mountInspector([story(), teaser])
+    await openInsert()
+    await page.getByRole('button', { name: 'Teaser' }).click()
+    await expect.poll(() => mounted.widgets[0]!.root.children!.find((child) => child.type === 'Widget')?.props).toEqual({ widget: 'teaser' })
+    await expect.poll(() => document.querySelector('[data-frame-focused] [data-widget="teaser"]')?.textContent).toBe('Rail strike called off')
   })
 
   it('drops a block dragged onto the canvas where the box shows, inside a container', async () => {

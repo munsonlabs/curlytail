@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { mountInspector, rowOf } from './mountInspector'
+import { mountInspector, rowOf, story } from './mountInspector'
 
 const nodeIn = (widgets: readonly Definition[], id: string) => {
   const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
@@ -25,6 +25,23 @@ describe('Design, in a browser', () => {
     await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toEqual({ text: 'story.headline' })
     await page.getByRole('button', { name: 'Unbind text' }).click()
     await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toBeUndefined()
+  })
+
+  it('picks the widget a Widget block draws from the library’s other widgets', async () => {
+    const teaser = (id: string, name: string): Definition => ({
+      version: 2,
+      id,
+      name,
+      root: { id: 'line', type: 'Text', bind: { text: 'story.headline' } },
+    })
+    const widget = story()
+    widget.root.children!.push({ id: 'inside', type: 'Widget', props: { widget: 'teaser' } })
+    const mounted = await mountInspector([widget, teaser('teaser', 'Teaser'), teaser('promo', 'Promo')])
+    await select('inside')
+    await page.getByRole('combobox', { name: 'Widget' }).click()
+    await expect.element(page.getByRole('option', { name: 'Teaser' })).toBeVisible()
+    await page.getByRole('option', { name: 'Promo' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'inside').props).toEqual({ widget: 'promo' })
   })
 
   it('shows the path to what’s selected, a crumb picked selecting it', async () => {

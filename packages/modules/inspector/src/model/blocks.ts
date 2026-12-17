@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   Divider: 'i-lucide-minus',
   Icon: 'i-lucide-smile',
   IconButton: 'i-lucide-circle-dot',
+  Widget: 'i-lucide-layout-template',
   Slot: 'i-lucide-square-dashed',
 }
 
@@ -50,6 +51,6 @@ export function hintFor(node: TreeNode): string | undefined {
   const bind = node.bind ?? {}
   const bound = bind.text ?? bind.label ?? bind.src ?? bind.items ?? Object.values(bind).find((path) => typeof path === 'string')
   if (bound) return bound
-  const text = node.props?.text ?? node.props?.label ?? node.props?.name
+  const text = node.props?.text ?? node.props?.label ?? node.props?.name ?? node.props?.widget
   return typeof text === 'string' && text ? `“${text}”` : undefined
 }

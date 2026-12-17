@@ -19,25 +19,23 @@ const BUILT_IN = [
 const itemOf = ({ type, label, icon }: AddableBlock): BlockItem => ({ key: type, type, label, icon, drag: { block: type } })
 
 // The built-ins by kind, the kit's own in the groups they name (else This kit), the library's components, and its other
-// widgets, each a Widget block drawing it, once the kit has one.
+// widgets, each a Widget block drawing it.
 export function insertGroups(kit: Kit, definition: Definition | undefined, widgets: readonly Definition[]): InsertGroup<BlockItem>[] {
   const all = addableBlocks(kit, definition)
   const builtIn = new Set(BUILT_IN.flatMap((group) => group.types))
   const components = new Set(widgets.filter(isComponent).map((component) => component.id))
   const own = all.filter((block) => !builtIn.has(block.type) && !components.has(block.type))
   const kitGroups = [...new Set(own.flatMap((block) => (block.group ? [block.group] : [])))]
-  const others = kit.blocks.Widget
-    ? widgets
-        .filter((widget) => !isComponent(widget) && widget.id !== definition?.id)
-        .map((widget) => ({
-          key: `widget:${widget.id}`,
-          type: 'Widget',
-          props: { widget: widget.id },
-          label: widget.name ?? widget.id,
-          icon: 'i-lucide-layout-template',
-          drag: { block: 'Widget', props: { widget: widget.id } },
-        }))
-    : []
+  const others = widgets
+    .filter((widget) => !isComponent(widget) && widget.id !== definition?.id)
+    .map((widget) => ({
+      key: `widget:${widget.id}`,
+      type: 'Widget',
+      props: { widget: widget.id },
+      label: widget.name ?? widget.id,
+      icon: 'i-lucide-layout-template',
+      drag: { block: 'Widget', props: { widget: widget.id } },
+    }))
   return [
     ...BUILT_IN.map((group) => ({
       label: group.label,

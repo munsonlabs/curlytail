@@ -25,6 +25,7 @@ describe('the built-in blocks', () => {
       'Link',
       'Spacer',
       'Divider',
+      'Widget',
     ])
     for (const [type, block] of Object.entries(builtinBlocks)) {
       expect(block.type).toBe(type)

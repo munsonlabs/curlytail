@@ -2,5 +2,5 @@
 
 `InsertTab.vue` is pegboard's `InsertPanel` with `insertGroups.ts`'s groups: the built-ins by kind (Layout, Content,
 Actions, Embed), the kit's own in the `group`s they name, else This kit, the library's components, and its other widgets,
-each a Widget block set to draw it, once the kit has one. A tile clicked adds its block by what's selected
+each a Widget block set to draw it. A tile clicked adds its block by what's selected
 (`useAddBlock`); dragged, it carries `{ block }`, which a layer or the canvas takes. Nothing's added in a variant.

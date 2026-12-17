@@ -19,6 +19,14 @@ children (a block whose spec `repeats`) its own and, for each item, `item` and `
 `repeatPosition`) over them, so a Repeat inside a Repeat reads its own item. The kit's sources are still the widget's,
 set up once however many items read them. A node's element is given its look: its `style` with each `styleWhen` rule that holds over it (`definitions/styles.ts`), and the classes and custom properties of its `hover`, `pressed` and `focus` (`definitions/states.ts`), which CSS applies, so a hover is the browser's and not a watched pointer; a component's root takes its use's over its own. A widget's own **state** is its renderer's: `state.open` reads what its definition's `state` starts it as until something changes it, and the action `state.toggle.open` flips it, past the guard like any action; each drawn widget has its own, which starts over when it's drawn again. A node with an `if` is drawn only while its test holds (`definitions/match.ts`), its paths read through the sources as a binding's are; hidden, none of its children are drawn either. A node of a type no block has draws nothing, and the rest still draws. Drawing never changes the definition.
 
+A widget can draw another inside it (`nesting.ts`): each `<Widget>` provides what a Widget block inside it draws with,
+its kit, its `definitions`, its data, context, theme and scheme, how deep it is and the widgets drawn around it, and its
+own component, handed down because the block importing it would be a cycle. A widget already drawn around it, directly
+or through others, draws nothing there, nor does one deeper than `MAX_DEPTH` (4) under the outermost: matching by data,
+the first that matches of the rest. A nested widget's nodes are marked `data-nested-node-id` (its renderer is
+`nested`), so an editor picks the Widget block they're drawn by, and its own are never a component's, though the block
+is in one. Only the outermost is tracked as a view.
+
 A path under `fetch` reads one of the widget's fetches (`fetching.ts`, `fetchesIn`), set up the first time a node reads it, inside the widget's scope: `data`, what its URL answered, `loading` while the first answer is out, and `failed` when the last didn't come. It asks again when its URL changes, and every `every` seconds while the widget is drawn, never after. `fetchAnswer.ts`, with no Vue, so Node can ask too: the JSON at a URL through the kit's `fetch` (else the browser's), with its reader's headers, read by its `read`; widgets asking for one URL with the same headers within two seconds share one request, kept by the fetch function that asked, so two apps' answers never mix, and a failure isn't kept.
 
 A node with an `on.click` runs its action when tapped (`renderer.ts`, `clickHandler`, given to the block's element as

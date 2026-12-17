@@ -43,6 +43,17 @@ describe('editing on the canvas, in a browser', () => {
     await expect.poll(selected).toBe('credit')
   })
 
+  it('picks a Widget block for a node of the widget it draws', async () => {
+    const teaser: Definition = { version: 2, id: 'teaser', root: { id: 'line', type: 'Text', bind: { text: 'story.headline' } } }
+    const widget = story()
+    widget.root.children!.push({ id: 'inside', type: 'Widget', props: { widget: 'teaser' } })
+    await mountInspector([widget, teaser])
+    const line = () => document.querySelector<HTMLElement>('[data-frame-focused] [data-nested-node-id="line"]')
+    await expect.poll(line).toBeTruthy()
+    await page.elementLocator(line()!).click()
+    await expect.poll(selected).toBe('inside')
+  })
+
   it('duplicates, wraps in a Stack, copies as JSON and deletes from the right-click menu', async () => {
     const mounted = await mountInspector()
     await expect.poll(() => drawn('summary')).toBeTruthy()

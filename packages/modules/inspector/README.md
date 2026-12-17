@@ -24,7 +24,7 @@ What it adds:
   slot of its container it's in, and on the row pointed at Duplicate and Delete (in a pinned variant, Hide); + in its
   head adds a block by what's selected; a row is dragged before, after or into another. Insert is every block to add,
   pegboard's `InsertPanel`: the built-ins by kind, the kit's own in the `group`s they name with their `label` and `icon`
-  (else This kit), the library's components, and its other widgets as Widget blocks once the kit has one; a click adds
+  (else This kit), the library's components, and its other widgets as Widget blocks, each drawn inside it; a click adds
   one by what's selected, and one dragged drops on a layer or on the canvas, where pegboard's `DropIndicator` shows.
   Each is bound as it's added to the data in scope that fits it (a Text the headline). Anything dragged lands by one
   rule, `itemPosition`, and drops by one, `dropItem`, on the list and the canvas alike; both scroll as a drag nears
@@ -39,7 +39,7 @@ What it adds:
   when (`styleWhen`, each rule's condition an `IfField`). With nothing selected, the widget's settings (its `state`).
 
 - **On the canvas**, with Select (the studio's own, `V`; Try, `H`, leaves a click to the widget): a click picks an
-  element, a node inside a component picking its use, and opens Design; the element pointed at is outlined; any
+  element, a node inside a component or a Widget block picking its use, and opens Design; the element pointed at is outlined; any
   element drags, a line or a box showing where it lands; a right-click (a finger held, on a phone) opens what can be
   done with it (ask the AI, only when a plugin provides `ai`; duplicate, wrap in a Stack, move, select its container,
   copy as JSON, show in the JSON, delete or hide in a variant); and ⌘D, ⌘↑ ⌘↓, Delete and Escape act on it. ⌘K lists

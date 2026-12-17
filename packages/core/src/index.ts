@@ -2,6 +2,7 @@ import './theme/styles.css'
 
 export { default as Widget } from './render/Widget.vue'
 export { builtinBlocks } from './blocks/builtin'
+export { default as NestedWidget } from './blocks/builtin/Widget.vue'
 export { createRegionBlock } from './blocks/region'
 export { createKit, extendKit } from './kit/createKit'
 export { defineBlock } from './kit/defineBlock'
