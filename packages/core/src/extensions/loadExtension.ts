@@ -23,6 +23,18 @@ export async function loadExtension(folder: string): Promise<unknown> {
   const manifest = manifestOf(await answer.json().catch(() => undefined))
   if (!manifest) throw new Error(`Its ${EXTENSION_MANIFEST} names no module`)
   if (globalThis.document) await Promise.all(manifest.styles.map((path) => addStyles(folder, new URL(path, folder).href)))
+  return importModule(new URL(manifest.entry, folder).href)
+}
+
+// A module from its address as it is, a dev link's say, the page's Vue and Curlytail shared with it first.
+export function importModule(url: string): Promise<unknown> {
   shareModules()
-  return import(/* @vite-ignore */ new URL(manifest.entry, folder).href)
+  return import(/* @vite-ignore */ url)
+}
+
+// An extension's styles are the whole page's: a studio that's opened one library's turns them off as it opens another's.
+export function showExtensionStyles(folders: readonly string[]): void {
+  if (!globalThis.document) return
+  const shown = new Set(folders)
+  for (const link of document.querySelectorAll<HTMLLinkElement>(`link[${STYLES_OF}]`)) link.disabled = !shown.has(link.getAttribute(STYLES_OF)!)
 }

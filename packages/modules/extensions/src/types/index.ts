@@ -18,11 +18,15 @@ export interface DevLink {
   name: string
   id: string
   dev: string
+  from?: undefined
   addedAt?: string
   addedBy?: string
 }
 
 export type LibraryExtension = KeptExtension | DevLink
+
+// One as the studio shows it: where it's loaded from, and the blocks it added or why it couldn't.
+export type ShownExtension = LibraryExtension & { url: string; added?: string[]; failed?: string }
 
 // What a kept copy says of itself, beside its files: its manifest, what it's called, and how much is in it.
 export interface KeptManifest extends ExtensionManifest {
