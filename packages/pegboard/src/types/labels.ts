@@ -252,6 +252,10 @@ export interface Labels {
   versionHistoryCurrent: string
   versionHistoryEmpty: string
   versionHistoryRestore: string
+  lineDiff: string
+  /** `{count}` is how many lines are folded. */
+  lineDiffFolded: string
+  lineDiffSame: string
   /** `{row}` is the row, by its label. */
   dataTableCollapseRow: string
   dataTableEmpty: string

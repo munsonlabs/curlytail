@@ -340,16 +340,17 @@ build.
 
 ### Feedback (`components/feedback`)
 
-| Part                                         | What it is                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `useNotify`, `useCopy`                       | Toasts: done, failed, undoable; and copying said with one.                                       |
-| `formatWhen`, `formatDuration`, `useElapsed` | When something happened; how long it took, ticking while it runs.                                |
-| `EditorSkeleton`, `CardGridSkeleton`         | A page's shape while it loads, so nothing moves when it arrives.                                 |
-| `LoadError`                                  | Why a page has nothing to show, with Try again.                                                  |
-| `StatusDot`                                  | How something is, as a dot in its colour: a halo round it, or breathing.                         |
-| `StatusRow`                                  | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions. |
-| `IssueList`                                  | Errors and warnings, each picked to show where it is.                                            |
-| `useSynced`, `SaveProblem`                   | A value saved a moment after each change, and what to say when a save fails.                     |
+| Part                                         | What it is                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `useNotify`, `useCopy`                       | Toasts: done, failed, undoable; and copying said with one.                                                    |
+| `formatWhen`, `formatDuration`, `useElapsed` | When something happened; how long it took, ticking while it runs.                                             |
+| `EditorSkeleton`, `CardGridSkeleton`         | A page's shape while it loads, so nothing moves when it arrives.                                              |
+| `LoadError`                                  | Why a page has nothing to show, with Try again.                                                               |
+| `StatusDot`                                  | How something is, as a dot in its colour: a halo round it, or breathing.                                      |
+| `StatusCard`                                 | How one step of something is, tinted its colour: its name by a dot, a big line, a line more, what to do next. |
+| `StatusRow`                                  | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.              |
+| `IssueList`                                  | Errors and warnings, each picked to show where it is.                                                         |
+| `useSynced`, `SaveProblem`                   | A value saved a moment after each change, and what to say when a save fails.                                  |
 
 ### Panels (`components/panels`)
 
@@ -427,6 +428,7 @@ beside it; `flush` is one surface cut by hairlines. A sidebar may have its own `
 | `PreviewCard`, `AddCard` | Something drawn small on a stage as a card (a widget, a layout), its name opening it, its status, actions and ⋯ menu; and the card that makes another. |
 | `StatTile`, `StatGrid`   | A number that matters, how it changed (a soft badge, said as a sentence), a chart under or beside it; a row of them, apart or joined in one panel.     |
 | `DescriptionList`        | Terms and their values, a row each or in columns.                                                                                                      |
+| `LineDiff`               | Two texts line by line, what's gone and what's new, the rest folded round each change.                                                                 |
 
 ### Charts (`components/charts`)
 
