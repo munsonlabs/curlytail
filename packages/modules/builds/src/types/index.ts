@@ -185,7 +185,12 @@ export interface LoadedApp extends HostApp {
   webviewPages?: Record<string, string>
 }
 
-export interface BuildsAppService extends Required<AppService> {
+// An app loaded in Node with no studio page open, its webviews with it for a release.
+export interface NodeApp extends LoadedApp {
+  webviews?: AppWebview[]
+}
+
+export interface BuildsAppService extends AppContract {
   following: boolean
   appsOf(library: string): LibraryApps
   addressOf(library: string): string | undefined

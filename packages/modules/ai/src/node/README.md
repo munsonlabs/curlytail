@@ -24,6 +24,7 @@ request that accepts NDJSON, `{ progress }` lines and then `{ answer }` or `{ er
 | `content.ts`       | What a request is made of: `userContent` (its pictures, then its sections), `createAnswerSchema`, `askWithKit`, `issuesSaid`                                                                                  |
 | `examples.ts`      | `examplesFor`: the rules' examples, the app's `ai.guide` over Curlytail's                                                                                                                                     |
 | `progress.ts`      | Steps as sentences, each sent once: `stepper`, `widgetSteps`, `oneSteps`                                                                                                                                      |
+| `building/`        | A whole library built with no studio page open: `createBuilder`, `buildRoutes` (`building/README.md`)                                                                                                         |
 | `activity.ts`      | A line a request in the terminal: what it asks for, each step, how it ended (`loggedRoutes`, `timed`)                                                                                                         |
 
 A try after the first is told what was wrong with the last (`attempt`: `{ answer, issues }`, as `askUntilItFits` makes

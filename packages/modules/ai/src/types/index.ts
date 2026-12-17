@@ -1,4 +1,6 @@
-import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
+import type { BlockSpec, Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
+import type { FeedAddress, KeptSamples } from '@curlytail/sdk/api'
+import type { Attempt } from '../requests/asking'
 
 // The app's examples for the AI's rules, by name (`{ bindPath: 'story.title' }`): its `ai.guide`.
 export type AiGuide = Record<string, string>
@@ -119,7 +121,9 @@ export interface BlockRequest {
   taken: string[]
   tokens: readonly string[]
   group: string
-  previous?: { code?: string; issues?: string[] }
+  // The block to change, sent on every try.
+  block?: { code: string }
+  attempt?: { answer: { code?: string }; issues: string[] }
 }
 
 export interface AskingForBlock {
@@ -127,7 +131,7 @@ export interface AskingForBlock {
   tryIt: (code: string) => Promise<BlockTried>
   prompt: string
   // A block to change, with `prompt` saying how.
-  previous?: { code: string }
+  block?: { code: string }
   // The kit's block types already.
   taken?: string[]
   onStep?: (step: string) => void
@@ -163,3 +167,84 @@ export interface AiAddress {
 }
 
 export type ConnectionStatus = 'off' | 'saved' | 'checking' | 'on' | 'error'
+
+// An app as a build loads it where it's installed: its kit, its samples and how it reads a feed, and its version.
+export interface BuildApp {
+  kit: Kit
+  version: string
+  samples?: readonly unknown[]
+  sampleKey?: SampleKey
+  samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
+  layoutSamples?: readonly unknown[]
+  ai?: { guide?: AiGuide }
+}
+
+export type Loaded<T> = ({ problem?: undefined } & T) | { problem: string }
+
+// What a build reads of a studio and saves to it, as whoever asked: the host makes it of its modules' clients.
+export interface BuildStudio {
+  libraries(): Promise<readonly { id: string }[]>
+  createLibrary(id: string, name?: string): Promise<unknown>
+  drafts(library: string): Promise<readonly unknown[]>
+  saveDrafts(library: string, widgets: unknown[]): Promise<unknown>
+  layouts(library: string): Promise<readonly unknown[] | null>
+  saveLayouts(library: string, layouts: unknown[]): Promise<unknown>
+  theme(library: string): Promise<TokenValues>
+  saveTheme(library: string, vars: TokenValues): Promise<unknown>
+  samples(library: string): Promise<KeptSamples>
+  saveSamples(library: string, samples: KeptSamples): Promise<unknown>
+  // Where the library's app is installed, the one it's edited with.
+  appAddress(library: string): Promise<string | undefined>
+  setAppAddress(library: string, address: string): Promise<unknown>
+  // The blocks its extensions add, as specs: here they can't be drawn, only checked against.
+  extensionBlocks(library: string): Promise<Record<string, BlockSpec>>
+  // As the studio publishes: its drafts, layouts, look and icons, and its webviews', the release put on Preview; or why
+  // nothing went.
+  publish(library: string, note: string): Promise<Loaded<{ number: number }>>
+  makeLive(library: string, release: number): Promise<unknown>
+}
+
+export interface BuildRequest {
+  prompt: string
+  library: string | { id: string; name?: string }
+  // Where the library's app is installed, else the one it names.
+  app?: string
+  feed?: string
+  feeds?: readonly (string | FeedAddress)[]
+  samples?: readonly unknown[]
+  publish?: boolean
+  live?: boolean
+  layout?: boolean
+  cover?: 'kit'
+  // The caller's Authorization, to save with: never kept.
+  login?: string
+}
+
+export type BuildPhase = 'site' | 'widgets' | 'layout' | 'publish' | 'live'
+
+export interface BuildStep {
+  at: string
+  text: string
+  phase?: BuildPhase
+  widgets?: string[]
+  layout?: string
+}
+
+export interface Built {
+  build: string
+  widgets: string[]
+  look: number
+  note?: string
+  layout?: string
+  release?: number
+}
+
+export interface BuildJob extends Partial<Built> {
+  job: string
+  status: 'running' | 'done' | 'failed'
+  library: string
+  startedAt: string
+  endedAt?: string
+  steps: BuildStep[]
+  error?: string
+}

@@ -21,9 +21,10 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
 
 ## Entries
 
-| Entry      | What it is                                                                                                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./studio` | Its studio part (`defineModule`): a library's Webviews tab, a webview's page whole on its overview and in the editor's Page panel, and `webviews`, a service: each library's webviews, what each is edited with, and what a release takes of them |
+| Entry      | What it is                                                                                                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./client` | With no studio page open: `webviewParts(client, owner, webviews)`, what a release of a library takes of each of its app's webviews, its drafts as saved (else its own) or why it can't go, as Publish sends them; `missingParts` and `webviewLibrary` |
+| `./studio` | Its studio part (`defineModule`): a library's Webviews tab, a webview's page whole on its overview and in the editor's Page panel, and `webviews`, a service: each library's webviews, what each is edited with, and what a release takes of them     |
 
 ## In the studio
 

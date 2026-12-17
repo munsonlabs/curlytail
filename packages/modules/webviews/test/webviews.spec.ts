@@ -2,9 +2,11 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { shallowRef } from 'vue'
 import { createKit, type Definition } from '@curlytail/core'
 import type { Host } from '@curlytail/editor/host'
-import { keptPartsOf, missingParts, pageDrafts, pageOf, webviewLibrary, webviewsService } from '../src/studio/webviews'
+import { pageDrafts, pageOf, webviewsService } from '../src/studio/webviews'
+import { missingParts, webviewLibrary } from '@curlytail/webviews/client'
+import webviewsModule, { type AppWebview, type WebviewsService } from '@curlytail/webviews/studio'
+import { pageDrafts } from '../src/studio/webviews'
 import { coverOf, statusOf } from '../src/studio/webviewCover'
-import type { AppWebview, WebviewsApp } from '../src/types/index'
 
 const kit = createKit({ id: 'reels' })
 const overlay: Definition = { version: 2, id: 'clip-overlay', name: 'Overlay', root: { id: 'title', type: 'Text', bind: { text: 'clip.title' } } }

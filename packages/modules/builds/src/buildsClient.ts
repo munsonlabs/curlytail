@@ -1,6 +1,6 @@
 import type { Client } from '@curlytail/sdk/client'
-import { buildsPaths } from '../paths'
-import type { EveryLibraryApps, LibraryApps, ReadLibraryApps } from '../types/index'
+import { buildsPaths } from './paths'
+import type { EveryLibraryApps, LibraryApps, ReadLibraryApps } from './types/index'
 
 export function buildsClient({ requests: { api } }: Client) {
   return {

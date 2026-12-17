@@ -2,3 +2,5 @@ export { type AiRoutesOptions, createAiApp, createAiMiddleware, routeNames } fro
 export { type AiId, type Ask, type Job, MODELS, currentAi, modelFor } from './models'
 export type { AiTools } from './tools'
 export { type Log, timed } from './activity'
+export { type Builder, type BuilderOptions, buildRoutes, createBuilder } from './building/builder'
+export type { BuildApp, BuildJob, BuildRequest, BuildStep, BuildStudio, Built } from '../types/index'
