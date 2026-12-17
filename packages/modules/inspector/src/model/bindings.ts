@@ -10,6 +10,11 @@ const HINTS: Record<string, Record<string, RegExp[]>> = {
   Link: { href: [/^(url|href|link)$/, /url|link/], text: [/^(title|headline)$/, /title|headline/] },
   Image: { src: [/^(image|photo|picture)$/, /image|photo|picture|thumb/], alt: [/^(title|headline|caption|alt)$/, /title|caption/] },
   Repeat: { items: [/^(items|list|entries)$/, /./] },
+  Time: { value: [/^(published|date|time|updated)$/, /published|date|time|updated/] },
+  Avatar: { src: [/^(avatar|photo|picture|image)$/, /avatar|photo|picture/], name: [/^(name|author|by)$/, /name|author/] },
+  Badge: { text: [/^(section|label|tag|category)$/, /section|label|tag|category/] },
+  Rating: { value: [/^(rating|stars|score)$/, /rating|stars|score/] },
+  Progress: { value: [/^(progress|percent|done)$/, /progress|percent/], label: [/^(label|title)$/] },
 }
 
 const lastKey = (path: string) => path.split('.').at(-1) ?? path

@@ -127,11 +127,11 @@ describe('withComponents', () => {
   })
 
   it('lets a kit’s block and the Slot win over a component of the same name, and the first of two with one id', () => {
-    const Badge = defineComponent({ setup: () => () => h('span', 'Badge') })
-    const kit = createKit({ blocks: [{ type: 'Badge', container: false, props: {}, component: Badge }] })
+    const Sticker = defineComponent({ setup: () => () => h('span', 'Sticker') })
+    const kit = createKit({ blocks: [{ type: 'Sticker', container: false, props: {}, component: Sticker }] })
     const named = (id: string): Definition => ({ ...header, id })
-    const blocks = withComponents(kit, [named('Badge'), named('Slot'), named('twice'), { ...named('twice'), props: {} }]).blocks
-    expect(blocks.Badge).toBe(kit.blocks.Badge)
+    const blocks = withComponents(kit, [named('Sticker'), named('Slot'), named('twice'), { ...named('twice'), props: {} }]).blocks
+    expect(blocks.Sticker).toBe(kit.blocks.Sticker)
     expect(blocks.Slot!.props).toEqual({ name: { type: 'string', default: '' } })
     expect(Object.keys(blocks.twice!.props)).toEqual(['title', 'kicker'])
   })

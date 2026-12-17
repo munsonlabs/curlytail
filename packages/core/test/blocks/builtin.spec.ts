@@ -6,8 +6,26 @@ import type { TreeNode } from '@curlytail/core'
 const draw = (root: TreeNode) => mount(Widget, { props: { kit: createKit(), definition: { version: 2, id: 'test', root } } })
 
 describe('the built-in blocks', () => {
-  it('are the ten, each with its type, whether it holds children, its props and its component', () => {
-    expect(Object.keys(builtinBlocks)).toEqual(['Stack', 'Box', 'Card', 'Repeat', 'Text', 'Image', 'Button', 'Link', 'Spacer', 'Divider'])
+  it('are each with its type, whether it holds children, its props and its component', () => {
+    expect(Object.keys(builtinBlocks)).toEqual([
+      'Stack',
+      'Box',
+      'Card',
+      'Grid',
+      'Carousel',
+      'Repeat',
+      'Text',
+      'Time',
+      'Image',
+      'Avatar',
+      'Badge',
+      'Rating',
+      'Progress',
+      'Button',
+      'Link',
+      'Spacer',
+      'Divider',
+    ])
     for (const [type, block] of Object.entries(builtinBlocks)) {
       expect(block.type).toBe(type)
       expect(typeof block.container).toBe('boolean')
