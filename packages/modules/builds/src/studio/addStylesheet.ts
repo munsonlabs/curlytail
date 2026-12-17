@@ -1,4 +1,4 @@
-/** Once it's on the page, so the entry's blocks draw styled from the start. */
+// Once it's on the page, so the entry's blocks draw styled from the start.
 export function addStylesheet(href: string): Promise<void> {
   if (document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`)) return Promise.resolve()
   return new Promise((resolve, reject) => {

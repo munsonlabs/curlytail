@@ -41,11 +41,15 @@ describe('the whole loop, in a browser', () => {
       until('the feed’s app.json', async () => (await fetch(`${feed}/curlytail/app.json`)).ok),
     )
 
-    await step('the studio makes a library from the kit it loads from the feed’s address', async () => {
+    await step('the studio makes a library, names the feed’s address as its app, and starts it with the template', async () => {
       await page.goto(studio)
       await page.getByRole('button', { name: 'New library' }).first().click(WAIT)
       await page.getByLabel('Name').fill('Stories')
       await page.getByRole('button', { name: 'Create' }).click()
+      await page.getByRole('heading', { name: 'This library names no app' }).waitFor(WAIT)
+      await page.getByRole('textbox', { name: 'Address' }).fill(`${feed}/curlytail`)
+      await page.getByRole('button', { name: 'Save' }).click()
+      await page.getByRole('button', { name: 'Apply template' }).first().click(WAIT)
       await page.getByText('Rail strike called off').first().waitFor(WAIT)
       expect(asked, 'the studio asked the feed for its kit').toContain(`${feed}/curlytail/studio/index.js`)
     })

@@ -29,6 +29,7 @@
     "@curlytail/editor": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
+    "@munsonlabs/sitereader": "*",
     "vue-router": "4.6.4"
   },
   "devDependencies": {

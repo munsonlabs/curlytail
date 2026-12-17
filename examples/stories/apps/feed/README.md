@@ -26,7 +26,9 @@ new name.
 ## With the studio
 
 `npm run dev` installs the kit at `/curlytail/` too, rebuilt with each save to the kit, `app.json`'s version changing
-with it. The studio's own `npm run dev` opens it there, so from the repo's root this is the whole loop:
+with it. A library in the studio's own `npm run dev` names it as its app (Settings → Apps, or the page saying it names
+none): `http://localhost:5320/curlytail`, and the studio reloads onto each new build. From the repo's root this is the
+whole loop:
 
 ```bash
 vp run --filter studio-app --filter stories-feed --parallel --log labeled dev

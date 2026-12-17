@@ -6,7 +6,8 @@ import { AppPage, lazy } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import BrandingSettings from '../components/BrandingSettings.vue'
 import DeletedLibraries from '../components/DeletedLibraries.vue'
-import { type AddressRow, addressProblem, addressRows } from './settings'
+import { webAddressProblem } from '@munsonlabs/sitereader/names'
+import { type AddressRow, addressRows } from './settings'
 
 const notify = useNotify()
 const { modules, servicesWith, settings } = useHost()
@@ -22,7 +23,7 @@ watch(saved, (kept) => (typed.value = Object.fromEntries(rows.value.map((row) =>
   immediate: true,
   deep: true,
 })
-const problems = computed(() => Object.fromEntries(rows.value.map((row) => [row.name, addressProblem(typed.value[row.name])])))
+const problems = computed(() => Object.fromEntries(rows.value.map((row) => [row.name, webAddressProblem(typed.value[row.name])])))
 const changed = computed(() => rows.value.some((row) => (typed.value[row.name] ?? '') !== (saved.value[row.name] ?? '')))
 const save = useAction(async () => {
   try {

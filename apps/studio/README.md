@@ -11,33 +11,38 @@ different modules.
 This app is the page and the glue: the studio and the server are the packages', and the page only ever asks its API, so
 the page moves to any static host as it is, and the server to any host the package runs on.
 
-| File                    | What it is                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html`, `src/`    | The studio's page (`src/README.md`): `createStudioApp` with `src/modules.ts`'s modules and its built-in app, the one installed at `VITE_APP_ADDRESS` (`src/install/`), every library edited with it. The icons the studio names are built in by the packages that name them; any other is fetched from `lucide-static`, and nothing from Iconify                                   |
-| `vite.config.ts`        | The dev server, with the server in it (`curlytailServer` from `@curlytail/server/node`, loaded by the dev server from source, as the server imports the sdk and a config's own imports read only what's built), its modules the Function's (builds offering `CURLYTAIL_APP`, when it's set, as a new library's app), keeping what's published in `server/data/`, which git ignores |
-| `functions/[[path]].ts` | Where Pages looks for the server: `serverModules` (builds, each library's apps), then `cloudflarePages({ modules })` from `@curlytail/server/cloudflare`                                                                                                                                                                                                                           |
-| `public/_routes.json`   | Which paths Pages sends the server: `/api/*` and `/published/*`; every other is a static file                                                                                                                                                                                                                                                                                      |
+| File                    | What it is                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`, `src/`    | The studio's page (`src/README.md`): `createStudioApp` with `src/modules.ts`'s modules, each library edited with the app it names (`@curlytail/builds`, Settings → Apps), and one built in for a library naming none when `VITE_APP_ADDRESS` names it. The icons the studio names are built in by the packages that name them; any other is fetched from `lucide-static`, and nothing from Iconify |
+| `vite.config.ts`        | The dev server, with the server in it (`curlytailServer` from `@curlytail/server/node`, loaded by the dev server from source, as the server imports the sdk and a config's own imports read only what's built), its modules the Function's (builds offering `CURLYTAIL_APP`, when it's set, as a new library's app), keeping what's published in `server/data/`, which git ignores                 |
+| `functions/[[path]].ts` | Where Pages looks for the server: `serverModules` (builds, each library's apps), then `cloudflarePages({ modules })` from `@curlytail/server/cloudflare`                                                                                                                                                                                                                                           |
+| `public/_routes.json`   | Which paths Pages sends the server: `/api/*` and `/published/*`; every other is a static file                                                                                                                                                                                                                                                                                                      |
 
 ## Running it
 
 ```bash
 npm run dev          # the page and the server, on 5197: /api/ and /published/ answered from files in server/data/
 npm run cloudflare   # the page and the Function, as Pages runs them (wrangler pages dev, with a local R2), on 8788
-npm test             # its built-in app loaded from a made-up install (test/fixtures/), and the deploy's refusals and Access lock (the server's own are the package's)
+npm test             # its modules, and the deploy's refusals and Access lock (the server's own are the package's)
 npm run test:loop    # the whole loop in Chromium: the stories feed's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
 ```
 
-Every library is edited with the app built into the studio, installed at `VITE_APP_ADDRESS` (the folder holding its
-`app.json`; the stories app's is `<its address>/curlytail`). In `npm run dev` it's the stories feed's dev install,
-`http://localhost:5320/curlytail`, unless `VITE_APP_ADDRESS` names another, so the whole loop is one command from the
-repo's root:
+Each library is edited with its own app, the one it names in **Settings → Apps**: the address of the folder holding
+the app's `app.json` (the stories app's is `<its address>/curlytail`). The studio and the app run apart, as they're
+deployed. So the whole loop is two dev servers, from the repo's root:
 
 ```bash
 vp run --filter studio-app --filter stories-feed --parallel --log labeled dev
 ```
 
-A built feed is `http://localhost:5321/curlytail` (`npm run build && npm run preview` in the feed). Deployed, the studio
-is built with `VITE_APP_ADDRESS`, the live stories app's install (`https://curlytail-app.pages.dev/curlytail`).
+then, in the studio at `http://localhost:5197`, **New library**, and on the page that says it names no app, its
+address: `http://localhost:5320/curlytail`, the stories feed's dev install (a built feed's is
+`http://localhost:5321/curlytail`, after `npm run build && npm run preview` in the feed). The library opens with that
+app's kit and samples (**Apply template** starts it with the app's widgets), and the page reloads onto each new build
+of it. Start the studio with `CURLYTAIL_APP=http://localhost:5320/curlytail` and a library naming none offers it in a
+click. A library naming none is edited with the app built in, when the studio's built with one: `VITE_APP_ADDRESS`,
+which `npm run dev` leaves empty, and the deploy sets to the live stories app's install
+(`https://curlytail-app.pages.dev/curlytail`).
 
 `npm run dev` is the whole studio on one address: the server runs inside Vite's dev server, over files in
 `server/data/`, or the folder `STUDIO_DATA` names (git ignores it; delete it to start again): its libraries, what each keeps while it's edited, and
@@ -54,7 +59,7 @@ From the repo's root, `vp run deploy studio` (`buildtools/deploy/`, whose README
 setting it's missing, finds the Zero Trust team, makes the R2 bucket and the Pages project (`curlytail`) when they're
 missing, locks the address with Access before anything is deployed to it (the editors' emails, the service token if
 there is one, `/published/*` let through), sets the project's bucket and what the server checks Access's token
-against, builds (with `VITE_APP_ADDRESS`, the stories app's install) and deploys with `wrangler pages deploy`, as the static sites are, then checks from outside: `/api/health` sends you to Access's
+against, builds (with `VITE_APP_ADDRESS`, the stories app's install, for a library naming no app) and deploys with `wrangler pages deploy`, as the static sites are, then checks from outside: `/api/health` sends you to Access's
 login and `/published/` doesn't; with the service token, `/api/health` answers, and a `deploy-check.json` published
 with it reads back from `/published/` with no login. Run again, it updates what's there.
 

@@ -2,17 +2,8 @@
   "name": "@curlytail/builds",
   "version": "0.0.0",
   "private": true,
-  "description": "Each library's app, read where it's installed: app.json, the one file a studio reads an app by, defineApp, its studio entry checked, and the server's part, a library's apps and the builds service.",
+  "description": "Each library's app, read where it's installed: app.json, the one file a studio reads an app by, defineApp, its studio entry checked, the server's part, a library's apps and the builds service, and the studio's, the app service loading each library's app from its address.",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/munsonlabs/curlytail.git",
-    "directory": "packages/modules/builds"
-  },
-  "files": [
-    "src",
-    "dist"
-  ],
   "type": "module",
   "types": "./dist/index.d.mts",
   "exports": {
@@ -31,6 +22,11 @@
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
     },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
+    },
     "./vite": {
       "curlytail-source": "./src/vite/index.ts",
       "import": "./dist/vite.mjs",
@@ -41,18 +37,22 @@
     "dev": "vp pack --watch",
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "vue-tsc --noEmit",
-    "check": "vp check"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
     "@munsonlabs/sitereader": "*",
-    "@vitejs/plugin-vue": "6.0.11"
+    "@vitejs/plugin-vue": "6.0.11",
+    "vue-router": "4.6.4"
   },
   "devDependencies": {
-    "@curlytail/core": "*",
     "@curlytail/server": "*",
+    "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },
   "peerDependencies": {
@@ -60,7 +60,11 @@
     "vue": "^3.5.0"
   },
   "curlytail": {
+    "uses": [
+      "sharing"
+    ],
     "provides": [
+      "app",
       "builds"
     ]
   }
