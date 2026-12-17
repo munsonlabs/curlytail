@@ -1,8 +1,10 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { type JsonHandler, type JsonHandlers, jsonMiddleware, jsonRoutes } from '@munsonlabs/ghostwriter'
 import { CALLS, type CallName } from '../calls'
 import { type Log, loggedRoutes } from './activity'
 import { generateBlock } from './blocks'
 import { generate } from './generate'
+import { currentAi } from './models'
 import { generateLayout } from './layout'
 import { makeSample } from './sample'
 import { extractTheme } from './theme'
@@ -54,8 +56,16 @@ const OPTIONS = { maxBodyBytes: 20 * 1024 * 1024, label: 'curlytail-ai' }
 // request closed early stopping it.
 export const createAiApp = (options?: AiRoutesOptions) => jsonRoutes(aiRoutes(options), OPTIONS)
 
-// The routes as Node middleware, `(req, res, next)`: in Vite's dev server, or a server that serves the studio too.
-export const createAiMiddleware = (options?: AiRoutesOptions) => jsonMiddleware(aiRoutes(options), OPTIONS)
+// The routes as Node middleware, `(req, res, next)`: in Vite's dev server, or a server that serves the studio too. It
+// answers `GET /api/ping` with which AI it asks, so the studio knows it has one of its own.
+export function createAiMiddleware(options?: AiRoutesOptions) {
+  const answer = jsonMiddleware(aiRoutes(options), OPTIONS)
+  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    if (req.method !== 'GET' || new URL(req.url ?? '/', 'http://localhost').pathname !== '/api/ping') return answer(req, res, next)
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify({ ok: true, ai: currentAi().id }))
+  }
+}
 
 // The routes a server answers, for its ping.
 export const routeNames = (options?: AiRoutesOptions) => Object.keys(aiRoutes(options))

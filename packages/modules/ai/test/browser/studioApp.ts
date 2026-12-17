@@ -1,0 +1,63 @@
+import { createMemoryHistory } from 'vue-router'
+import { vi } from 'vite-plus/test'
+import { createKit, type Definition, type TokenValues } from '@curlytail/core'
+import type { FontUpload } from '@curlytail/sdk/client'
+import { createStudioApp } from '@curlytail/studio'
+import ai from '@curlytail/ai/studio'
+
+export const card = (): Definition => ({
+  version: 2,
+  id: 'card',
+  name: 'Card',
+  root: { id: 'root', type: 'Stack', children: [{ id: 'title', type: 'Text', props: { text: 'Harbour reopens' } }] },
+})
+
+// What the AI answers, by its path (`/api/generate`), as a stand-in for a model; a path it hasn't got isn't there.
+export type Answers = Record<string, (body: Record<string, unknown>) => unknown>
+
+// The studio's server, as the studio asks it, over one library kept in memory, "news", and the AI's routes `answers`
+// has: with none, the studio's server runs no AI.
+export function serve(answers: Answers = {}) {
+  const news = { drafts: [card()], vars: {} as TokenValues, fonts: [] as FontUpload[], asked: [] as string[] }
+  const listed = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', widgets: 1 }]
+  const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
+    if (path === '/api/ping') return Object.keys(answers).length ? { ok: true, ai: 'claude' } : undefined
+    if (answers[path]) return (news.asked.push(path), answers[path](body))
+    if (path === '/api/settings') return { settings: {} }
+    if (path === '/api/libraries') return { libraries: listed }
+    if (path === '/api/libraries/summary')
+      return { libraries: listed.map((each) => ({ ...each, drafts: news.drafts, samples: [], look: { vars: {}, icons: {} }, modules: {} })) }
+    const [, , , id, kind, more] = path.split('/')
+    if (id !== 'news') return undefined
+    if (kind === 'drafts' && method === 'PUT') news.drafts = body.widgets as Definition[]
+    if (kind === 'drafts') return { widgets: news.drafts, revision: 1 }
+    if (kind === 'theme' && method === 'PUT') news.vars = body.vars as TokenValues
+    if (kind === 'theme') return { vars: news.vars, revision: 1 }
+    if (kind === 'fonts' && more === 'files') news.fonts.push(body as unknown as FontUpload)
+    if (kind === 'fonts') return { fonts: {} }
+    if (kind === 'layouts') return { layouts: [], revision: 1 }
+    if (kind === 'icons') return { icons: {} }
+    if (kind === 'samples') return { samples: {} }
+    return undefined
+  }
+  vi.stubGlobal('fetch', async (url: string | URL, init: RequestInit = {}) => {
+    const address = new URL(String(url), location.origin)
+    if (address.origin !== location.origin) return new Response('Gone', { status: 404 })
+    const answered = answer(init.method ?? 'GET', address.pathname, typeof init.body === 'string' ? JSON.parse(init.body) : {})
+    return answered === undefined ? Response.json({ error: 'No such thing.' }, { status: 404 }) : Response.json(answered)
+  })
+  return news
+}
+
+export function mountStudio(at: string) {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const history = createMemoryHistory()
+  history.replace(at)
+  const studio = createStudioApp({ modules: [ai], app: { id: 'stories', kit: createKit({ id: 'stories' }), samples: [{ title: 'A' }] }, history })
+  studio.mount(host)
+  return () => {
+    studio.unmount()
+    host.remove()
+  }
+}

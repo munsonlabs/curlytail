@@ -146,3 +146,20 @@ export interface MadeBlock {
 export interface AiRouter {
   post(path: string, answer: (request: Request) => Promise<Response>): void
 }
+
+// How a call to the AI goes: stopped with `signal`, told what it's doing as it goes with `onProgress`.
+export interface CallOptions {
+  signal?: AbortSignal
+  onProgress?: (fields: { step?: string }) => void
+}
+
+// One of the AI's calls (`CALLS`): a request in, its answer out, or a throw saying why not.
+export type AiCall = (request: unknown, options?: CallOptions) => Promise<any>
+
+// A Curlytail AI on someone's own machine, as Settings connects it: its address and the token it printed.
+export interface AiAddress {
+  url: string
+  token: string
+}
+
+export type ConnectionStatus = 'off' | 'saved' | 'checking' | 'on' | 'error'

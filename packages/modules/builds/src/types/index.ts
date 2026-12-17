@@ -30,6 +30,11 @@ export interface App {
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
   previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
   branding?: { name?: string; logo?: string; paw?: string }
+  ai?: AppAi
+}
+
+export interface AppAi {
+  guide?: Record<string, string>
 }
 
 // A whole page the app opens (a story page, a player), its parts widgets (by id) or layouts (`{ layout: id }`) by name.

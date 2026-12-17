@@ -17,8 +17,10 @@ const KEYS = [
   'samplesFrom',
   'previewFiles',
   'branding',
+  'ai',
 ]
 const BRANDING_KEYS = ['name', 'logo', 'paw']
+const AI_KEYS = ['guide']
 const WEBVIEW_KEYS = ['id', 'name', 'description', 'icon', 'kit', 'samples', 'widgets', 'layouts', 'parts', 'context']
 const LISTS = ['samples', 'widgets', 'layouts'] as const
 
@@ -44,6 +46,10 @@ function appProblem(app: unknown): string | undefined {
     const problem = brandingProblem(app.branding)
     if (problem) return problem
   }
+  if (app.ai !== undefined) {
+    const problem = aiProblem(app.ai)
+    if (problem) return problem
+  }
   const list = LISTS.find((key) => app[key] !== undefined && !Array.isArray(app[key]))
   if (list) return `the app's ${list} is a list`
   if (app.webviews !== undefined) return webviewsProblem(app.webviews)
@@ -57,6 +63,19 @@ function brandingProblem(branding: unknown): string | undefined {
   if (unknown) return `the app's branding has no "${unknown}": it's { ${BRANDING_KEYS.join(', ')} }`
   const notText = BRANDING_KEYS.find((key) => branding[key] !== undefined && typeof branding[key] !== 'string')
   if (notText) return `the app's branding's ${notText} is text`
+  return undefined
+}
+
+// The app's words for the AI: `guide`, its examples for the rules by name (`{ bindPath: 'story.title' }`).
+function aiProblem(ai: unknown): string | undefined {
+  if (!isObject(ai)) return "the app's ai is its words for the AI: { guide }"
+  const unknown = Object.keys(ai).find((key) => !AI_KEYS.includes(key))
+  if (unknown) return `the app's ai has no "${unknown}": it's { ${AI_KEYS.join(', ')} }`
+  const { guide } = ai
+  if (guide === undefined) return undefined
+  if (!isObject(guide)) return "the app's ai.guide is its examples for the AI by name: { bindPath: 'story.title' }"
+  const notText = Object.keys(guide).find((name) => typeof guide[name] !== 'string')
+  if (notText) return `the app's ai.guide's ${notText} is text`
   return undefined
 }
 

@@ -1,12 +1,14 @@
 // @vitest-environment node
 import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { type AddressInfo } from 'node:net'
+import { createServer } from 'node:http'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test'
 import { ACCEPT_PROGRESS } from '@munsonlabs/ghostwriter/client'
 import { faceProblem, FONT_FORMATS } from '@curlytail/sdk/api'
 import { kitTokens } from '@curlytail/core/editing'
 import type { Definition } from '@curlytail/core'
-import { MODELS, createAiApp, modelFor } from '@curlytail/ai/node'
+import { MODELS, createAiApp, createAiMiddleware, modelFor } from '@curlytail/ai/node'
 import { blockCodeProblems, checkNewLayout, checkNewWidgets, createEditSchema, newLayoutRequest, newWidgetsRequest } from '@curlytail/ai/requests'
 import { describeKit } from '@curlytail/sdk/checks'
 import { kit, ofType } from '../fixtures'
@@ -199,5 +201,20 @@ describe('the model each job is asked of', () => {
     ])
     process.env.CURLYTAIL_AI = 'gemini'
     expect(await (await post(createAiApp(), '/api/widgets', request())).json()).toEqual({ error: 'CURLYTAIL_AI is "gemini": it\'s claude or codex' })
+  })
+})
+
+describe('the AI’s routes as Node middleware', () => {
+  it('answer a ping with the AI they ask, and leave every other path to what comes next', async () => {
+    const middleware = createAiMiddleware()
+    const server = createServer((req, res) => middleware(req, res, () => res.writeHead(404).end('next')))
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const at = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    try {
+      expect(await (await fetch(`${at}/api/ping`)).json()).toEqual({ ok: true, ai: 'claude' })
+      expect(await (await fetch(`${at}/api/libraries`)).text()).toBe('next')
+    } finally {
+      server.close()
+    }
   })
 })
