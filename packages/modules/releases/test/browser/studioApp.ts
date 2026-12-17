@@ -1,6 +1,6 @@
 import { createMemoryHistory } from 'vue-router'
 import { vi } from 'vite-plus/test'
-import type { Definition } from '@curlytail/core'
+import type { Definition, LayoutDefinition } from '@curlytail/core'
 import type { StudioModule } from '@curlytail/editor/host'
 import { type ServerModule, createHandler } from '@curlytail/server'
 import { createClient } from '@curlytail/sdk/client'
@@ -27,12 +27,12 @@ export async function serve({ modules = [], widgets = [card()] }: { modules?: Se
   return { files, client, releases }
 }
 
-export function mountStudio(at: string, modules: StudioModule[]) {
+export function mountStudio(at: string, modules: StudioModule[], { layouts = [] }: { layouts?: LayoutDefinition[] } = {}) {
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
   history.replace(at)
-  const studio = createStudioApp({ modules, history, app: { kit, samples: [sample], widgets: [] } })
+  const studio = createStudioApp({ modules, history, app: { kit, samples: [sample], widgets: [], layouts } })
   studio.mount(host)
   return () => {
     studio.unmount()

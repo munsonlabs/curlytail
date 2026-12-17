@@ -45,11 +45,35 @@ describe('the feed’s build', () => {
       name: 'Stories',
       version: expect.stringMatching(/^[0-9a-f]{12}$/),
       base: `${version}/`,
+      webviews: { 'story-page': `${version}/webviews/story-page/` },
+      preview: '/?preview&library={library}',
     })
     expect(files).toEqual(filesUnder(join(dist, 'curlytail', base)).sort())
-    expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'studio/style.css', 'webviews/story-page/kit.json'])
+    expect(files).toEqual(
+      expect.arrayContaining([
+        'studio/index.js',
+        'studio/kit.json',
+        'studio/style.css',
+        'webviews/story-page/index.html',
+        'webviews/story-page/kit.json',
+        'element/build.js',
+        'element/build.css',
+      ]),
+    )
     expect(Object.keys(JSON.parse(installed('studio/kit.json')).blocks)).toEqual(expect.arrayContaining(['Quote', 'SectionTag', 'Icon']))
     expect(Object.keys(JSON.parse(installed('webviews/story-page/kit.json')).blocks)).toContain('PageSpot')
+  })
+
+  it('builds the story page into the install, its files from its own folder, told its install is three folders up', () => {
+    const page = installed('webviews/story-page/index.html')
+    const script = /src="\.\/([^"]+\.js)"/.exec(page)?.[1]
+    expect(script).toBeDefined()
+    expect(installed(`webviews/story-page/${script}`)).toMatch(/["'`]\.\.\/\.\.\/\.\.\/["'`]/)
+  })
+
+  it('has an embed page loading the element from the install, which loads the version app.json names', () => {
+    expect(readFileSync(join(dist, 'embed.html'), 'utf8')).toContain('<script type="module" src="/curlytail/element.js"')
+    expect(readFileSync(join(dist, 'curlytail', 'element.js'), 'utf8')).toContain("new URL('element/build.js', base)")
   })
 
   it('builds the kit’s studio entry without Vue or Curlytail, asking the page that loads it for its own', () => {

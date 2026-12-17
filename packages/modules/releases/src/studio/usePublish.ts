@@ -39,9 +39,9 @@ export function usePublish({ releases, client, library, kit }: PublishOptions) {
       edited?.widgets ?? (client.drafts(library) as Promise<Definition[]>),
       edited?.vars ?? (client.theme(library) as Promise<TokenValues>),
       edited?.icons ?? (client.icons(library) as Promise<IconSet>),
-      client.layouts(library).catch(() => null) as Promise<LayoutDefinition[] | null>,
+      releases.draftedLayouts(library),
     ])
-    return { widgets, vars, icons, layouts: layouts ?? [] }
+    return { widgets, vars, icons, layouts }
   }
 
   async function publish(note = '', edited?: Edited) {

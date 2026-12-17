@@ -1,14 +1,21 @@
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build } from 'vite'
-import type { Alias } from 'vite'
+import type { Alias, InlineConfig } from 'vite'
+import { writeKits } from './buildInstall'
+import { elementConfig } from './elementBuild'
+import { ELEMENT_SCRIPT } from './elementScript'
+import { type Kits, kitOf } from './kitOf'
 import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
+import { missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, writeAppJson } from './writeAppJson'
 
 export interface DevInstall {
   root: string
   entry: string
+  element?: string
+  webviews?: Record<string, string>
   alias: Alias[]
   folder: string
   app: AppJsonFields
@@ -21,21 +28,87 @@ interface Watcher {
   close(): Promise<void> | void
 }
 
-// Built once, then again on every change to it or what it imports, `app.json` written after each: its version changes with them.
-export async function devInstall({ root, entry, alias, folder, app, say, warn }: DevInstall): Promise<{ close(): Promise<void> }> {
+interface Part {
+  what: string
+  config: InlineConfig
+  readsKits?: boolean
+}
+
+// Settles once its first build is done, calling `built` after that one and every one after it.
+async function watchPart({ config }: Part, built: () => Promise<void>, failed: (error?: Error) => void): Promise<Watcher> {
+  const watcher = (await build({ ...config, build: { ...config.build, watch: {} } })) as unknown as Watcher
+  return new Promise((resolve) => {
+    let first = true
+    watcher.on('event', (event) => {
+      if (event.code === 'BUNDLE_END') void event.result?.close()
+      if (event.code === 'ERROR') failed(event.error)
+      if (event.code !== 'END' && !(first && event.code === 'ERROR')) return
+      void built().finally(() => {
+        if (first) resolve(watcher)
+        first = false
+      })
+    })
+  })
+}
+
+// Each part built once, then again on every change to it or what it imports; what its kits can draw worked out again with
+// the studio entry, and `app.json` written after each, one at a time: its version changes with them.
+export async function devInstall({
+  root,
+  entry,
+  element,
+  webviews = {},
+  alias,
+  folder,
+  app,
+  say,
+  warn,
+}: DevInstall): Promise<{ close(): Promise<void> }> {
   await rm(folder, { recursive: true, force: true })
   await mkdir(folder, { recursive: true })
   const shared = await readShared(root, alias)
-  const config = studioEntryConfig({ root, entry, alias, outDir: join(folder, 'studio'), mode: 'development' }, shared)
-  const watcher = (await build({ ...config, build: { ...config.build, watch: {} } })) as unknown as Watcher
-  watcher.on('event', (event) => {
-    if (event.code === 'BUNDLE_END') void event.result?.close()
-    if (event.code === 'ERROR') warn(`the studio entry didn't build: ${event.error?.message}`)
-    if (event.code !== 'END') return
-    writeAppJson(folder, app).then(
-      ({ version }) => say(`${app.name} ${version} installed`),
-      (error: Error) => warn(`app.json wasn't written: ${error.message}`),
-    )
-  })
-  return { close: async () => await watcher.close() }
+  const parts: Part[] = [
+    {
+      what: 'the studio entry',
+      config: studioEntryConfig({ root, entry, alias, outDir: join(folder, 'studio'), mode: 'development' }, shared),
+      readsKits: true,
+    },
+    ...Object.entries(webviews).map(([webview, page]) => ({
+      what: `the ${webview} webview`,
+      // A page is opened two folders inside the install while it's worked on: `<at>webviews/<id>/`.
+      config: webviewConfig({ page: join(root, page), outDir: join(folder, 'webviews', webview), install: '../../', mode: 'development' }),
+    })),
+    ...(element ? [{ what: 'the element', config: elementConfig({ root, module: element, alias, outDir: join(folder, 'element') }) }] : []),
+  ]
+  if (element) await writeFile(join(folder, 'element.js'), ELEMENT_SCRIPT)
+
+  let kits: Kits | undefined
+  let writing = Promise.resolve()
+  const written = (part: Part) =>
+    (writing = writing.then(async () => {
+      try {
+        if (part.readsKits || !kits) kits = await kitOf({ root, entry, alias })
+        const missing = missingWebview(webviews, kits.webviews)
+        if (missing) warn(missing)
+        await writeKits(folder, kits)
+        const { version } = await writeAppJson(folder, { ...app, webviews: pagesIn('', webviews) })
+        say(`${app.name} ${version} installed (${part.what} built)`)
+      } catch (error) {
+        warn(`${part.what} built, but app.json wasn't written: ${(error as Error).message}`)
+      }
+    }))
+  const watchers = await Promise.all(
+    parts.map((part) =>
+      watchPart(
+        part,
+        () => written(part),
+        (error) => warn(`${part.what} didn't build: ${error?.message}`),
+      ),
+    ),
+  )
+  return {
+    close: async () => {
+      await Promise.allSettled(watchers.map(async (watcher) => await watcher.close()))
+    },
+  }
 }

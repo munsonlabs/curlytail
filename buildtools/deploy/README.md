@@ -51,8 +51,8 @@ In `cloudflare/`:
 `sites.ts` lists the static sites: pegboard's playground, and `app`, the stories example's feed
 (`examples/stories/apps/feed`) at `curlytail-app.pages.dev`, its kit installed beside it at `/curlytail/` for a studio
 to load. Each names its package's folder, the command that builds it, what that writes, and its project on the host (on
-Pages, its address, `<project>.pages.dev`); `env`, set for its build (the app's `VITE_PUBLISHED`, the live studio's
-`/published/stories/`, where it reads its widgets); and `checks`, paths beside its first page that must answer once
+Pages, its address, `<project>.pages.dev`); `env`, set for its build (the app's `STUDIO`, the live studio, which its
+install's `app.json` names, so the feed and its story page read what's live there); and `checks`, paths beside its first page that must answer once
 it's deployed (the app's `curlytail/app.json` and its studio entry). `buildSite` builds one, for either provider. A new
 one is one entry there, and the command and workflows deploy and prune it from then on; `vp run deploy sites <name>`
 picks one.

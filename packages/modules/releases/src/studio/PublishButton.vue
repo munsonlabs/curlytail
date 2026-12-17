@@ -36,7 +36,11 @@ watch(open, async (opened) => {
   if (!opened) return
   void live.read().catch(() => undefined)
   void preview.read().catch(() => undefined)
-  layouts.value = ((await host.client.layouts(props.library).catch(() => null)) ?? []) as LayoutDefinition[]
+  try {
+    layouts.value = await props.releases.draftedLayouts(props.library)
+  } catch (error) {
+    notify.failed(error)
+  }
 })
 </script>
 
