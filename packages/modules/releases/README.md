@@ -17,10 +17,11 @@ export const serverModules = [releases]
 
 ## Entries
 
-| Entry      | What it is                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./server` | Its server part, `releasesServer()` (the default export made with it): a library's releases, channels and deploys at `/api/releases/<library>`, and its summary, where each channel points                                                                                                                                                                                   |
-| `./client` | `releasesClient(client, { kit, build })`, over the studio's client: publishing (the publication made with `kit()`, saying the `build` the page opened with), the releases, channels and deploys, pointing a channel at a release, restoring one, a widget's versions and rollback, what's on a channel as an app gets it (`onChannel`) and where apps load it (`channelUrl`) |
+| Entry        | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./server`   | Its server part, `releasesServer()` (the default export made with it): a library's releases, channels and deploys at `/api/releases/<library>`, and its summary, where each channel points                                                                                                                                                                                                                                                                                                                                            |
+| `./client`   | `releasesClient(client, { kit, build })`, over the studio's client: publishing (the publication made with `kit()`, saying the `build` the page opened with), the releases, channels and deploys, pointing a channel at a release, restoring one, a widget's versions and rollback, what's on a channel as an app gets it (`onChannel`) and where apps load it (`channelUrl`)                                                                                                                                                          |
+| `./channels` | What an app's page draws what's published with: `createChannelLoader(kit, { library, channel, webview, base })`, a library's channel from the studio at `base`; `useInstalledLibrary(kit, { install, library, fallback })`, the library from the studio the install beside the page names, drift said as `curlytail:drift`; `useWebview(kit, { webview, library, parts, context })` with `<WebviewPart>` and `<WebviewLayout>`, a webview's page; `listenForPicking(library)`, a page the studio frames picking what a click lands on |
 
 ## A release
 
@@ -84,3 +85,26 @@ on home.
 
 Pointing a channel and publishing take their turn in the store's queue; putting back saves through the store's own
 saves, which take theirs.
+
+## An app's page
+
+`./channels` is what a page reads what's published with, each through core's library loader, so a page opened again
+draws from the last visit's index at once:
+
+- **`createChannelLoader(kit, { library, channel, webview, base })`**: the library's channel (`live`, or `preview`),
+  or one of its webviews' (`index.<webview>.json`), from the studio at `base`.
+- **`useInstalledLibrary(kit, { install, library, fallback })`**: the library a page draws with, from the studio the
+  install beside the page names, `studio` in its `app.json` (read from `install`, `curlytail/`, unless something
+  already read it, kept as `window.curlytailApp`), not from the app's own config, so the studio an app reads from is
+  the one its install was made for. The library is `library()`'s answer, else `fallback`; a page the app's own tools
+  are on (`?preview`) may try another (`?library=`) or Preview (`?channel=preview`), and only a development build
+  another studio (`?published=`). It answers `kit`, `definitions`, `layouts`, `load`, `loadFor`, `loadLayouts`,
+  `ready` and `failed`. When what's live was made for another build than the one installed, it draws all the same and
+  says so: in the console, and as `curlytail:drift` on the window (`{ made, installed, library }`, `null` once it's
+  gone), for a page that shows it.
+- **`useWebview(kit, { webview, library, parts, context, base, install })`**: a webview's page, its `parts` by name
+  (a widget's id, or `{ layout: id }`), from the library the address asks for (`?library=`) on the channel it asks for,
+  from the studio its install names; `<WebviewPart name data>` and `<WebviewLayout name items>` draw one inside it.
+- **`listenForPicking(library)`**: framed by the studio, the page is told the pointer's mode (`curlytail:pointer`);
+  on `select`, a click doesn't act, and what it landed on, its widget and node, is posted to the studio
+  (`curlytail:pick`). Only the page framing it is heard, and only for its library. `useWebview` listens.

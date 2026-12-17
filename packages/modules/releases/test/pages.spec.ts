@@ -1,0 +1,162 @@
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { mount } from '@vue/test-utils'
+import { defineComponent, effectScope, h } from 'vue'
+import { createPublication } from '@curlytail/core/editing'
+import { createClient } from '@curlytail/sdk/client'
+import { PICK_MESSAGE, POINTER_MESSAGE } from '@curlytail/sdk/api'
+import { releasesClient } from '@curlytail/releases/client'
+import { WebviewPart, createChannelLoader, driftOf, listenForPicking, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
+import { ADDRESS as APP, card, kit, studioOverApp } from './fixtures/studio'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  delete globalThis.curlytailApp
+})
+
+// A studio with `news` published, release 1 made for build a1 (5.20.0) and live, and an install beside the page.
+async function studioAndInstall(installed = { studio: 'https://studio.example.com/', version: 'a1', label: '5.20.0' }) {
+  const studio = studioOverApp()
+  studio.site.install('a1', { label: '5.20.0' })
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) =>
+    url.toString() === `${APP}/app.json` ? Response.json(installed) : studio.asked(url, init),
+  )
+  const client = createClient({ base: 'https://studio.example.com' })
+  const releases = releasesClient(client, { kit: () => kit })
+  await studio.named('news')
+  await releases.publish('news', { widgets: [card('Live now')] })
+  await releases.deploy('news', 'live', 1)
+  return { studio, releases }
+}
+
+const inScope = <T>(run: () => T) => effectScope().run(run)!
+
+describe('a channel loader', () => {
+  it('reads a library’s channel from the studio at its address', async () => {
+    const { releases } = await studioAndInstall()
+    await releases.publish('news', { widgets: [card('Tried first')] })
+    await releases.deploy('news', 'preview', 2)
+    const fetchFile = (url: URL) => fetch(url)
+    const live = createChannelLoader(kit, { library: 'news', base: 'https://studio.example.com/', fetch: fetchFile })
+    const preview = createChannelLoader(kit, { library: 'news', channel: 'preview', base: 'https://studio.example.com', fetch: fetchFile })
+    expect((await live.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Live now' })
+    expect((await preview.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Tried first' })
+  })
+})
+
+describe('the installed library', () => {
+  it('loads the library from the studio the install’s app.json names', async () => {
+    await studioAndInstall()
+    const page = inScope(() => useInstalledLibrary(kit, { install: APP, library: () => 'news' }))
+    await page.ready
+    expect(globalThis.curlytailApp?.studio).toBe('https://studio.example.com/')
+    expect((await page.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Live now' })
+    expect(page.definitions.value.map((definition) => definition.id)).toEqual(['card'])
+  })
+
+  it('says so as `curlytail:drift` when what’s live was made for another version of the app than the one installed', async () => {
+    await studioAndInstall({ studio: 'https://studio.example.com', version: 'b2', label: '5.21.0' })
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const heard: CustomEvent[] = []
+    addEventListener('curlytail:drift', (event) => heard.push(event as CustomEvent), { once: true })
+    const page = inScope(() => useInstalledLibrary(kit, { install: APP, fallback: 'news' }))
+    await page.ready
+    await vi.waitFor(() => expect(heard).toHaveLength(1))
+    expect(heard[0]!.detail).toEqual({ made: '5.20.0', installed: '5.21.0', library: 'news' })
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining('made for app version 5.20.0; 5.21.0 is installed here'))
+  })
+
+  it('tells two builds called the same apart by their versions, and says nothing when they’re the same one', () => {
+    expect(driftOf({ version: 'a1b2c3d4e', label: 'dev' }, { build: 'f9e8d7c6b', buildLabel: 'dev' })).toEqual({
+      made: 'dev (f9e8d7c)',
+      installed: 'dev (a1b2c3d)',
+    })
+    expect(driftOf({ version: 'a1' }, { build: 'a1' })).toBeUndefined()
+  })
+
+  it('fails in a sentence when the install names no studio, or the app no library', async () => {
+    await studioAndInstall({ version: 'a1' } as never)
+    const page = inScope(() => useInstalledLibrary(kit, { install: APP, library: () => 'news' }))
+    await expect(page.ready).rejects.toThrow('No studio to read the library from')
+    globalThis.curlytailApp = { studio: 'https://studio.example.com' }
+    await expect(inScope(() => useInstalledLibrary(kit)).ready).rejects.toThrow('No library to draw')
+  })
+})
+
+describe('a page the studio frames', () => {
+  function framedBy() {
+    const posted: unknown[] = []
+    const parent = { postMessage: (message: unknown) => posted.push(message) }
+    vi.stubGlobal('parent', parent)
+    const tell = (data: unknown) => dispatchEvent(new MessageEvent('message', { data, source: parent as never }))
+    return { posted, tell }
+  }
+
+  function drawnWidget() {
+    document.body.innerHTML = '<div data-widget="card"><button data-node-id="save">Save</button></div><p>Outside</p>'
+    return { save: document.querySelector('button')!, outside: document.querySelector('p')! }
+  }
+
+  it('with the pointer on select, doesn’t act on a click but posts what it landed on', () => {
+    const { posted, tell } = framedBy()
+    const stop = listenForPicking('news.player')
+    const { save, outside } = drawnWidget()
+    const acted = vi.fn()
+    save.addEventListener('click', acted)
+    tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'select' })
+    save.click()
+    outside.click()
+    expect(acted).not.toHaveBeenCalled()
+    expect(posted).toEqual([{ type: PICK_MESSAGE, library: 'news.player', widget: 'card', node: 'save' }])
+    tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'interact' })
+    save.click()
+    expect(acted).toHaveBeenCalledOnce()
+    stop()
+  })
+
+  it('hears only its own library, and nothing when it isn’t framed', () => {
+    const { posted, tell } = framedBy()
+    const stop = listenForPicking('news.player')
+    const { save } = drawnWidget()
+    tell({ type: POINTER_MESSAGE, library: 'sport.player', mode: 'select' })
+    save.click()
+    expect(posted).toEqual([])
+    stop()
+    vi.unstubAllGlobals()
+    expect(listenForPicking('news.player')).toBeTypeOf('function')
+  })
+})
+
+describe('a webview', () => {
+  it('reads its parts from its own index on the channel and library the address asks for', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string | URL) => (asked.push(String(url)), new Response('{}', { status: 404 })))
+    const page = inScope(() =>
+      useWebview(kit, { webview: 'player', parts: { header: 'card' }, base: 'https://studio.example.com', search: '?library=news&channel=preview' }),
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await vi.waitFor(() => expect(page.ready.value).toBe(true))
+    expect(asked).toContain('https://studio.example.com/published/news/index.player.preview.json')
+    expect(page.failed.value).toBe(true)
+  })
+
+  it('draws a part by its name with the webview’s kit, inside a page that called useWebview', async () => {
+    const { files } = createPublication(kit, [card('The header')])
+    vi.stubGlobal('fetch', async (url: string | URL) => {
+      const path = new URL(String(url)).pathname.replace('/published/news/', '')
+      const file = path === 'index.player.json' ? files['index.json'] : files[path]
+      return file ? new Response(file) : new Response('{}', { status: 404 })
+    })
+    const Page = defineComponent(() => {
+      useWebview(kit, { webview: 'player', library: 'news', parts: { header: 'card' }, base: 'https://studio.example.com', search: '' })
+      return () => h(WebviewPart, { name: 'header' })
+    })
+    const page = mount(Page)
+    await vi.waitFor(() => expect(page.text()).toContain('The header'))
+    page.unmount()
+  })
+
+  it('says there’s no library when neither the page nor its address names one', () => {
+    const page = inScope(() => useWebview(kit, { webview: 'player', parts: {}, search: '' }))
+    expect([page.noLibrary, page.ready.value, page.part('header')]).toEqual([true, true, undefined])
+  })
+})
