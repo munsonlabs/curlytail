@@ -22,7 +22,8 @@
     "@curlytail/core": "*",
     "@curlytail/sdk": "*",
     "@munsonlabs/feedshape": "*",
-    "@munsonlabs/ghostwriter": "*"
+    "@munsonlabs/ghostwriter": "*",
+    "@munsonlabs/sitereader": "*"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

@@ -5,9 +5,9 @@ answer held to the kit before it's kept, and asked again until it fits. Leave it
 
 ## Entries
 
-| Entry        | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./requests` | No Vue, no Node: what the AI is asked and its answers held to. `askUntilItFits`, the one loop the studio and a build ask with, `MAX_ATTEMPTS` tries each told what was wrong; `createEditSchema` and `createWidgetsSchema`, a model's answer with only the kit's blocks and props; `checkedGuide`, the app's examples for the rules (`ai.guide`); and advice said once of an answer that's otherwise right: `narrowAdvice`, `spacingAdvice`, `coverageAdvice`, `repetitionAdvice`, `splitAdvice`, with `kindField`, `pixelsOf` and `scoreLibrary` |
+| Entry        | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./requests` | No Vue, no Node: what the AI is asked and its answers held to. `askUntilItFits`, the one loop the studio and a build ask with, `MAX_ATTEMPTS` tries each told what was wrong; `createEditSchema` and `createWidgetsSchema`, a model's answer with only the kit's blocks and props; `checkedGuide`, the app's examples for the rules (`ai.guide`); and advice said once of an answer that's otherwise right: `narrowAdvice`, `spacingAdvice`, `coverageAdvice`, `repetitionAdvice`, `splitAdvice`, with `kindField`, `pixelsOf` and `scoreLibrary`. Each kind of answer: new widgets (`newWidgetsRequest`, `checkNewWidgets`, `samplesToBuildFor`), a layout (`newLayoutRequest`, `checkNewLayout`, `checkChangedLayout`) and a block (`askForBlock`, `aiBlocksFiles`) |
 
 ## Asking and checking
 
@@ -18,3 +18,21 @@ everything (a component made in the same answer, a slot's rules, a prop's value)
 own checks too, and one that fails is asked again, told what was wrong, up to three times (`askUntilItFits`). The
 studio's prompt and a build with no studio open use the same loop and checks, so an answer gets the same tries wherever
 it's asked for.
+
+## Each kind of answer
+
+- **New widgets** come back whole, with any samples they need and the library's look when a site was asked for. Each is
+  admitted (`admit`) at the version the studio writes, as anything from outside it is, then held to the kit with the
+  library's components and the answer's own, to ids no other widget has, to the order widgets are picked in (one
+  before it mustn't take all its data), and to a sample drawing it. A whole library from a site's own feed is sent back
+  once with what would make it better: samples nothing draws, pieces worth a component, parts drawn twice, a widget
+  that doesn't read narrow, parts with no room between them.
+- **A layout** of the library's widgets is held to the kit (`validateLayout`) and to the library: a slot naming a widget
+  the library hasn't got, or a variant its widget hasn't, is refused and asked again rather than dropped, as dropping it
+  would leave the page short of what was asked for. One changed keeps its id, and what the studio says of it (its name,
+  the pages it's for, its variants, its widths).
+- **A block** is always a web component: one file of plain JavaScript defining its element, drawing in its shadow from
+  the tokens a block can rely on (`STABLE_TOKENS`), and exporting its block. A library loads it as any extension, with
+  no framework to match and nothing to build, and its shadow keeps it apart from the page. Its file is held to that as
+  text first (nothing imported or fetched, nothing of the page around it touched), then tried, and the block it exports
+  held to its spec: one block, `Ai…` and `ai-…`, in the AI blocks group, each prop with a default and what it's for.
