@@ -1,0 +1,39 @@
+{
+  "name": "@munsonlabs/mcpline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tools for an agent over the Model Context Protocol on stdio: JSON-RPC a line at a time, its tools listed and called, knowing nothing of what they do.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/third-party/mcpline"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "check": "vp check && vp run typecheck",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*"
+  }
+}
