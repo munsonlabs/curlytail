@@ -1,14 +1,23 @@
 // @vitest-environment node
 import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { type AddressInfo } from 'node:net'
+import { createServer } from 'node:http'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test'
 import { ACCEPT_PROGRESS } from '@munsonlabs/ghostwriter/client'
 import { faceProblem, FONT_FORMATS } from '@curlytail/sdk/api'
 import { kitTokens } from '@curlytail/core/editing'
 import type { Definition } from '@curlytail/core'
-import { MODELS, createAiApp, modelFor } from '@curlytail/ai/node'
-import { blockCodeProblems, checkNewLayout, checkNewWidgets, createEditSchema, newLayoutRequest, newWidgetsRequest } from '@curlytail/ai/requests'
-import { describeKit } from '@curlytail/sdk/checks'
+import { MODELS, createAiApp, createAiMiddleware, modelFor } from '@curlytail/ai/node'
+import {
+  blockCodeProblems,
+  checkNewLayout,
+  checkNewWidgets,
+  changeRequest,
+  newLayoutRequest,
+  newWidgetsRequest,
+  sampleRequest,
+} from '@curlytail/ai/requests'
 import { kit, ofType } from '../fixtures'
 import { linesOf, localSite, readerOfLocalSites, standIn, stubCommands } from './fakes'
 
@@ -59,9 +68,9 @@ describe('the AI’s routes, a stand-in answering for the model', () => {
   it('ask edits to a widget of a small model for a tweak and a large one for a build, told what was wrong with the last', async () => {
     const { ask, asked } = standIn(() => ({ edits: [{ op: 'set', node: 'name', path: 'props.lines', value: 2 }], note: 'Two lines' }))
     const app = createAiApp({ tools: { ask } })
-    const edit = editRequest({ prompt: 'Two lines at most', kind: 'tweak', kit, definition: seat, variant: 'base' })
-    await post(app, '/api/generate', edit)
-    await post(app, '/api/generate', { ...edit, kind: 'build', attempt: { answer: { edits: [] }, issues: ['Unknown node "nme"'] } })
+    const edit = changeRequest({ prompt: 'Two lines at most', kind: 'tweak', kit, definition: seat, variant: 'base' })
+    await post(app, '/api/change', edit)
+    await post(app, '/api/change', { ...edit, kind: 'build', attempt: { answer: { edits: [] }, problems: ['Unknown node "nme"'] } })
     expect([asked[0]!.model, asked[1]!.model]).toEqual([MODELS.tweak.claude.model, MODELS.build.claude.model])
     expect(JSON.stringify(asked[1]!.content)).toContain('- Unknown node \\"nme\\"')
   })
@@ -103,6 +112,22 @@ describe('the AI’s routes, a stand-in answering for the model', () => {
     })
     const unnamed = await post(app, '/api/theme', { tokens: [] })
     expect([unnamed.status, await unnamed.json()]).toEqual([400, { error: 'Say which site to match: its address, https://…' }])
+  })
+
+  it('ask a new block again as a new one, and a changed block again with the block it changes beside the last try', async () => {
+    const { ask, asked } = standIn(() => ({ name: 'dial', code: 'x', note: 'A dial' }))
+    const app = createAiApp({ tools: { ask } })
+    const held = { taken: [], tokens: ['accent'], group: 'AI blocks' }
+    const attempt = { answer: { code: 'the failed try' }, problems: ['It imports nothing'] }
+    const textOf = (index: number) => JSON.stringify(asked[index]!.content)
+    const retried = await linesOf(await post(app, '/api/blocks', { ...held, prompt: 'a dial', attempt }, ACCEPT_PROGRESS))
+    expect(retried[0]).toEqual({ progress: { step: 'Asking Claude for the block' } })
+    expect(textOf(0)).toContain('<previous>\\nthe failed try')
+    const changed = await linesOf(await post(app, '/api/blocks', { ...held, prompt: 'red', block: { code: 'the dial' }, attempt }, ACCEPT_PROGRESS))
+    expect(changed[0]).toEqual({ progress: { step: 'Asking Claude to change the block' } })
+    expect(textOf(1)).toContain('<previous>\\nthe dial')
+    expect(textOf(1)).toContain('the failed try')
+    expect(textOf(1)).toContain('<issues>\\n- It imports nothing')
   })
 })
 
@@ -205,5 +230,20 @@ describe('the model each job is asked of', () => {
     ])
     process.env.CURLYTAIL_AI = 'gemini'
     expect(await (await post(createAiApp(), '/api/widgets', request())).json()).toEqual({ error: 'CURLYTAIL_AI is "gemini": it\'s claude or codex' })
+  })
+})
+
+describe('the AI’s routes as Node middleware', () => {
+  it('answer a ping with the AI they ask, and leave every other path to what comes next', async () => {
+    const middleware = createAiMiddleware()
+    const server = createServer((req, res) => middleware(req, res, () => res.writeHead(404).end('next')))
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const at = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    try {
+      expect(await (await fetch(`${at}/api/ping`)).json()).toEqual({ ok: true, ai: 'claude' })
+      expect(await (await fetch(`${at}/api/libraries`)).text()).toBe('next')
+    } finally {
+      server.close()
+    }
   })
 })

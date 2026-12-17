@@ -18,6 +18,8 @@ export interface AskingUntilItFits<Answer, Passed> {
   // What's being asked for, said as the first try starts.
   asking: string
   onStep?: (step: string) => void
+  // Why a try didn't fit, where it's said apart from the steps (a thread marks the step failed): as a step otherwise.
+  onRefused?: (issues: string[]) => void
 }
 
 // The one loop the studio's prompt and a build with no studio open both ask with: each try told what was wrong with the
@@ -27,6 +29,7 @@ export function askUntilItFits<Answer, Passed>({
   check,
   asking,
   onStep = () => {},
+  onRefused = (issues) => onStep(`Didn’t fit: ${issues.join('; ')}`),
 }: AskingUntilItFits<Answer, Passed>): Promise<AskedUntilRight<Answer, Passed, string[]>> {
   return askUntilRight<Answer, Passed, string[], Attempt<Answer>>({
     ask: (attempt, tries) => {
@@ -35,7 +38,7 @@ export function askUntilItFits<Answer, Passed>({
     },
     check,
     retry: (answer, issues) => ({ answer, issues }),
-    refused: (issues) => onStep(`Didn’t fit: ${issues.join('; ')}`),
+    refused: onRefused,
     tries: MAX_ATTEMPTS,
   })
 }

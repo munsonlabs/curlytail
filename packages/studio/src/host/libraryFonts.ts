@@ -38,11 +38,23 @@ function fontsOf(client: FontsClient, library: string, origin: () => string): Li
         state.problem = (error as Error).message
       }
     },
-    saveFonts: async (library, change) => taken(library, await client.saveFonts(library, change)),
+    save: async (change) => taken(await client.saveFonts(library, change)),
     // One after another: the first the server refuses stops it, saying why.
-    async addFonts(library, files) {
-      for (const file of files) taken(library, await client.addFont(library, { name: file.name, data: await fileAsBase64(file) }))
+    async add(files) {
+      for (const file of files)
+        taken(await client.addFont(library, file instanceof File ? { name: file.name, data: await fileAsBase64(file) } : file))
     },
-    removeFont: async (library, file) => taken(library, await client.removeFont(library, file)),
+    remove: async (file) => taken(await client.removeFont(library, file)),
+  }
+}
+
+// A webview's are its library's.
+export function libraryFonts(client: FontsClient, { origin }: { origin: () => string }): LibraryFonts {
+  const once = madeOnce()
+  return {
+    of(library) {
+      const owner = ownerOf(library)
+      return once(owner, () => fontsOf(client, owner, origin))
+    },
   }
 }

@@ -137,16 +137,17 @@ if (found.problem || found.problems.length) throw new Error(found.problem ?? fou
 | `preview`  | The site's page that shows a library, from its root or whole. `previewPage` fills `{library}`, `{feed}` (`all` when none is picked), `{origin}` (the site's) and `{studio}`. Optional                  |
 
 `studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets, layouts, context,
-sampleKey, inspector, webviews, samplesFrom, previewFiles, branding })`: `widgets` and `layouts` what a new library
+sampleKey, inspector, webviews, samplesFrom, previewFiles, branding, ai })`: `widgets` and `layouts` what a new library
 starts with, `context` what its widgets and layouts read of the app while they're edited, `sampleKey` what tells two
-samples apart (their `id`, else), `inspector` the options for visual editing it reads (`fieldHints`, the app's own
-field names for the built-in blocks), `samplesFrom(json, url)` a feed's samples from its JSON, `previewFiles({ library, samples })`
-the files the app's page reads as a site of its own, made from a library's samples, `branding` the studio's
-`{ name, logo, paw }` (each mark an SVG) where its settings give none, and `webviews` the pages it opens whole, each
-`{ id, name, description, icon, kit, samples, widgets, layouts, parts, context }`, its `parts` the widgets (by id) or
-layouts (`{ layout: id }`) its page draws by name. A build writes what each webview's kit can draw beside its page,
-`webviews/<id>/kit.json`, which a release's parts for it are checked against (`kitAt(app, webview)`), and a library's app
-loaded from its address says where each page is (`webviewPages`, from `app.json`'s `webviews`). It imports
+samples apart (their `id`, else), `inspector` the options for visual editing it reads (`fieldHints`, the app's own field
+names for the built-in blocks), `samplesFrom(json, url)` a feed's samples from its JSON, `previewFiles({ library,
+samples })` the files the app's page reads as a site of its own, made from a library's samples, `branding` the studio's
+`{ name, logo, paw }` (each mark an SVG) where its settings give none, `ai` its words for the AI (`guide`, its
+examples for the rules by name), and `webviews` the pages it opens whole, each `{ id, name, description, icon, kit, samples, widgets, layouts, parts,
+context }`, its `parts` the widgets (by id) or layouts (`{ layout: id }`) its page draws by name. A build writes what each
+webview's kit can draw beside its page, `webviews/<id>/kit.json`, which a release's parts for it are checked against
+(`kitAt(app, webview)`), and a library's app loaded from its address says where each page is (`webviewPages`, from
+`app.json`'s `webviews`). It imports
 Vue and Curlytail by name and gets the studio's own, so they're left out of its build.
 
 ## The plugin

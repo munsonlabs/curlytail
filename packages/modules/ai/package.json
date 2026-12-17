@@ -20,6 +20,11 @@
       "curlytail-source": "./src/server.ts",
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
     }
   },
   "scripts": {
@@ -30,6 +35,8 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
     "@munsonlabs/feedshape": "*",
     "@munsonlabs/ghostwriter": "*",
@@ -37,10 +44,17 @@
   },
   "devDependencies": {
     "@curlytail/server": "*",
+    "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
-    "vue": "3.5.42"
+    "vue": "3.5.42",
+    "vue-router": "4.6.4"
   },
   "peerDependencies": {
     "vue": ">=3"
+  },
+  "curlytail": {
+    "provides": [
+      "ai"
+    ]
   }
 }

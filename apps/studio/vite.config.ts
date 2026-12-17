@@ -26,9 +26,27 @@ function studioServer(folder: string): Plugin {
   }
 }
 
+const THIS_MACHINE = ['localhost', '127.0.0.1', '[::1]']
+
+// The AI's routes (`/api/generate`, `/api/widgets`…) answered by Claude Code on the login of whoever runs the dev server,
+// or Codex with `CURLYTAIL_AI=codex`; only for this machine, as the server's own API is.
+function studioAi(): Plugin {
+  return {
+    name: 'studio:ai',
+    apply: 'serve',
+    async configureServer(server) {
+      const { createAiMiddleware } = (await server.ssrLoadModule('@curlytail/ai/node')) as typeof import('@curlytail/ai/node')
+      const ai = createAiMiddleware({ log: (line) => server.config.logger.info(line) })
+      server.middlewares.use((req, res, next) =>
+        THIS_MACHINE.includes(new URL(`http://${req.headers.host}`).hostname) ? ai(req, res, next) : next(),
+      )
+    },
+  }
+}
+
 export default mergeConfig(base, {
   ...appFolder(import.meta.url),
-  plugins: [studioServer(process.env.STUDIO_DATA || fileURLToPath(new URL('./server/data', import.meta.url)))],
+  plugins: [studioAi(), studioServer(process.env.STUDIO_DATA || fileURLToPath(new URL('./server/data', import.meta.url)))],
   resolve: { alias: packagesFromSource },
   test: { alias: packagesFromSource },
 })

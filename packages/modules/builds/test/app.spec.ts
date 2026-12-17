@@ -30,6 +30,16 @@ describe('an app, as its studio entry gives it', () => {
     expect(defineApp({ id: 'news', kit, samplesFrom, previewFiles, branding })).toMatchObject({ samplesFrom, previewFiles, branding })
   })
 
+  it('takes its words for the AI, and says what’s wrong with them', () => {
+    const ai = { guide: { bindPath: 'story.title' } }
+    expect(defineApp({ id: 'news', kit, ai }).ai).toEqual(ai)
+    const wrong = (ai: unknown) => () => defineApp({ id: 'news', kit, ai } as never)
+    expect(wrong([])).toThrow("the app's ai is its words for the AI")
+    expect(wrong({ rules: '' })).toThrow(`the app's ai has no "rules"`)
+    expect(wrong({ guide: 'story.title' })).toThrow("the app's ai.guide is its examples for the AI by name")
+    expect(wrong({ guide: { bindPath: 7 } })).toThrow("the app's ai.guide's bindPath is text.")
+  })
+
   it('needs an id and a kit, and says so in a sentence', () => {
     expect(() => defineApp({ kit } as never)).toThrow(
       '[curlytail] defineApp: the app needs an id, in lowercase letters, digits and dashes (stories).',
@@ -53,7 +63,7 @@ describe('an app, as its studio entry gives it', () => {
     expect(() => defineApp({ id: 'news', kit, branding: { colour: 'red' } } as never)).toThrow(`the app's branding has no "colour"`)
     expect(() => defineApp({ id: 'news', kit, branding: { logo: 7 } } as never)).toThrow("the app's branding's logo is text.")
     expect(() => defineApp({ id: 'news', kit, sample: [] } as never)).toThrow(
-      `the app has no "sample": it's { id, name, kit, samples, widgets, layouts, context, sampleKey, inspector, webviews, samplesFrom, previewFiles, branding }.`,
+      `the app has no "sample": it's { id, name, kit, samples, widgets, layouts, context, sampleKey, inspector, webviews, samplesFrom, previewFiles, branding, ai }.`,
     )
   })
 
