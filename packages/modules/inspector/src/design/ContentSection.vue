@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { BlockSpec, Kit, PropSpec, TreeNode, ValueInScope } from '@curlytail/core'
-import { IconPicker, ImagePicker } from '@curlytail/editor'
+import { isComponent } from '@curlytail/core/editing'
+import { IconPicker, ImagePicker, useStudio } from '@curlytail/editor'
 import {
   BaseButton,
   BaseCombobox,
@@ -39,6 +40,18 @@ const PICKERS: Record<string, 'icon' | 'image'> = {
   'Image.src': 'image',
 }
 const pickerOf = (name: string) => PICKERS[`${props.node.type}.${name}`]
+
+// A Widget block names another of the library's widgets, and one of its variants, from those there are.
+const studio = useStudio()
+function choicesOf(name: string): { label: string; value: string }[] | undefined {
+  if (props.node.type !== 'Widget') return undefined
+  const named = studio.widgets.find((widget) => widget.id === props.node.props?.widget)
+  if (name === 'variant') return named?.variants?.map((variant) => ({ label: variant.id, value: variant.id }))
+  if (name !== 'widget') return undefined
+  return studio.widgets
+    .filter((widget) => !isComponent(widget) && widget.id !== studio.selectedId)
+    .map((widget) => ({ label: widget.name ?? widget.id, value: widget.id }))
+}
 
 const binding = usePending(() => props.node.id)
 const revealed = usePending(() => props.node.id)
@@ -136,6 +149,16 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
             variant="soft"
             :items="[...(prop.options ?? [])]"
             :model-value="String(valueOf(name) ?? prop.default)"
+            @update:model-value="setFixed(name, $event)"
+          />
+          <BaseSelect
+            v-else-if="choicesOf(name)?.length"
+            :id="id"
+            size="xs"
+            variant="soft"
+            :items="choicesOf(name)"
+            :placeholder="name === 'widget' ? 'The one its data matches' : 'By its rules'"
+            :model-value="valueOf(name) as string | undefined"
             @update:model-value="setFixed(name, $event)"
           />
           <BaseInput v-else-if="BOUND_ONLY.includes(prop.type)" :id="id" size="xs" variant="soft" disabled placeholder="Bound only" />

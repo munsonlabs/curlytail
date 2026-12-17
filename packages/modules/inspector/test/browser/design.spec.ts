@@ -43,6 +43,23 @@ describe('Design, in a browser', () => {
     await expect.poll(() => nodeIn(mounted.widgets, 'summary').bind).toBeUndefined()
   })
 
+  it('picks the widget a Widget block draws from the library’s other widgets', async () => {
+    const teaser = (id: string, name: string): Definition => ({
+      version: 2,
+      id,
+      name,
+      root: { id: 'line', type: 'Text', bind: { text: 'story.headline' } },
+    })
+    const widget = story()
+    widget.root.children!.push({ id: 'inside', type: 'Widget', props: { widget: 'teaser' } })
+    const mounted = await mountInspector([widget, teaser('teaser', 'Teaser'), teaser('promo', 'Promo')])
+    await select('inside')
+    await page.getByRole('combobox', { name: 'Widget' }).click()
+    await expect.element(page.getByRole('option', { name: 'Teaser' })).toBeVisible()
+    await page.getByRole('option', { name: 'Promo' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'inside').props).toEqual({ widget: 'promo' })
+  })
+
   it('shows the path to what’s selected, a crumb picked selecting it', async () => {
     await mountInspector()
     await select('kicker')

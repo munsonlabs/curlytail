@@ -43,6 +43,25 @@ describe('editing on the canvas, in a browser', () => {
     await expect.poll(selected).toBe('credit')
   })
 
+  it('picks a Widget block for a node of the widget it draws', async () => {
+    const teaser: Definition = { version: 2, id: 'teaser', root: { id: 'line', type: 'Text', bind: { text: 'story.headline' } } }
+    const widget = story()
+    widget.root.children!.push({ id: 'inside', type: 'Widget', props: { widget: 'teaser' } })
+    await mountInspector([widget, teaser])
+    const line = () => document.querySelector<HTMLElement>('[data-frame-focused] [data-nested-node-id="line"]')
+    await expect.poll(line).toBeTruthy()
+    await page.elementLocator(line()!).click()
+    await expect.poll(selected).toBe('inside')
+  })
+
+  it('offers Show in the JSON only in Full, as Simple has no JSON panel', async () => {
+    await mountInspector(undefined, { mode: 'simple' })
+    await expect.poll(() => drawn('summary')).toBeTruthy()
+    await page.elementLocator(drawn('summary')).click({ button: 'right' })
+    await expect.element(page.getByRole('menuitem', { name: 'Copy as JSON' })).toBeVisible()
+    await expect.element(page.getByRole('menuitem', { name: 'Show in the JSON' })).not.toBeInTheDocument()
+  })
+
   it('duplicates, wraps in a Stack, copies as JSON and deletes from the right-click menu', async () => {
     const mounted = await mountInspector()
     await expect.poll(() => drawn('summary')).toBeTruthy()

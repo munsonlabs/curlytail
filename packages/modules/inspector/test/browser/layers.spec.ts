@@ -84,6 +84,16 @@ describe('Insert, in a browser', () => {
     expect(page.getByRole('button', { name: 'Advert slot' }).element().getAttribute('title')).toBe('A spot for an advert')
   })
 
+  it('adds another of the library’s widgets as a Widget block, drawn inside this one', async () => {
+    const teaser: Definition = { version: 2, id: 'teaser', name: 'Teaser', root: { id: 'line', type: 'Text', bind: { text: 'story.headline' } } }
+    const mounted = await mountInspector([story(), teaser])
+    await openInsert()
+    await expect.element(page.getByText('Drawn inside this one: bind its data in Content.')).toBeVisible()
+    await page.getByRole('button', { name: 'Teaser' }).click()
+    await expect.poll(() => mounted.widgets[0]!.root.children!.find((child) => child.type === 'Widget')?.props).toEqual({ widget: 'teaser' })
+    await expect.poll(() => document.querySelector('[data-frame-focused] [data-widget="teaser"]')?.textContent).toBe('Rail strike called off')
+  })
+
   it('drops a block dragged onto the canvas where the box shows, inside a container', async () => {
     const mounted = await mountInspector()
     await openInsert()

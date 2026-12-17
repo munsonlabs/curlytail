@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, toRef, watch } from 'vue'
+import { computed, getCurrentInstance, ref, toRef, watch } from 'vue'
 import { withComponents } from '../components/blocks'
+import { provideComponent } from '../components/context'
 import { matchDefinition } from '../definitions/match'
 import { readDefinition } from '../definitions/read'
 import { matchVariant } from '../definitions/variantRules'
@@ -10,7 +11,8 @@ import { resolveScheme, themeForScheme, usePreferredScheme } from '../theme/sche
 import { themeVars } from '../theme/themeVars'
 import { tokenVars } from '../theme/tokens'
 import type { Definition, Kit, SchemePreference } from '../types'
-import { createRenderer, insideWidget, NO_LOCALS, provideRenderer } from './renderer'
+import { drawsHere, injectNesting, provideNesting } from './nesting'
+import { createRenderer, NO_LOCALS, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
 import { useWidth } from './useWidth'
 import WidgetNode from './WidgetNode.vue'
@@ -45,22 +47,32 @@ defineSlots<{ fallback?(props: { data: unknown }): unknown }>()
 
 const providedKit = injectKit()
 const providedContext = injectContext()
-const kit = computed(() => {
+const parent = injectNesting()
+const givenKit = computed(() => {
   const found = props.kit ?? providedKit
   if (!found) throw new Error('[curlytail] <Widget> needs a kit: pass `kit`, or call provideKit() in a component above it.')
-  return withComponents(found, props.definitions)
+  return found
 })
+const kit = computed(() => withComponents(givenKit.value, props.definitions))
 
 function foundDefinition(): Definition | undefined {
   if (props.definition) return props.definition
   if (!props.definitions) throw new Error('[curlytail] <Widget> needs a `definition` to draw, or `definitions` to pick one from by its data.')
-  return matchDefinition(props.data, props.definitions)
+  // A library's index picks, so a broader widget loaded first never draws what a narrower one before it in the index
+  // matches: nothing's drawn until the one picked is loaded.
+  const library = givenKit.value.library
+  if (library) {
+    const picked = library.pick(props.data, { except: parent?.ancestors ?? [] })
+    return props.definitions.find((one) => one.id === picked)
+  }
+  // Inside another, the first that matches of those not drawn above it: one that is would draw nothing.
+  return matchDefinition(props.data, parent ? props.definitions.filter((each) => drawsHere(each.id, parent)) : props.definitions)
 }
 
 // Drawn as this Curlytail and its kit read it: what's published is never rewritten, only brought up as it's read.
 const definition = computed(() => {
   const found = foundDefinition()
-  return found && readDefinition(kit.value, found).definition
+  return found && drawsHere(found.id, parent) ? readDefinition(kit.value, found).definition : undefined
 })
 
 const data = toRef(() => props.data)
@@ -70,8 +82,9 @@ const context = () => props.context ?? providedContext
 const widget = () => definition.value?.id ?? ''
 
 // A widget drawn inside another is part of the outer one's view, so only the outermost is tracked.
-const outermost = !insideWidget()
+const outermost = !parent
 const renderer = createRenderer({
+  nested: !outermost,
   kit: () => kit.value,
   data,
   index,
@@ -102,6 +115,34 @@ const scheme = computed(() => resolveScheme(props.scheme, device.value))
 const theme = computed(() => themeForScheme(kit.value, props.theme, scheme.value))
 // Last wins: the kit's own tokens' defaults and its theme, then the widget's vars, which applyVariant put the variant's over.
 const look = computed(() => ({ ...themeVars(kit.value, theme.value, scheme.value), ...tokenVars(resolved.value?.vars) }))
+
+// Its own nodes are never a component's, even drawn by a Widget block inside one.
+provideComponent(undefined)
+provideNesting({
+  component: getCurrentInstance()!.type,
+  depth: parent ? parent.depth + 1 : 0,
+  get ancestors() {
+    return [...(parent?.ancestors ?? []), ...(definition.value ? [definition.value.id] : [])]
+  },
+  get kit() {
+    return givenKit.value
+  },
+  get definitions() {
+    return props.definitions
+  },
+  get data() {
+    return props.data
+  },
+  get context() {
+    return context()
+  },
+  get theme() {
+    return props.theme
+  },
+  get scheme() {
+    return scheme.value
+  },
+})
 
 if (outermost)
   trackViews({

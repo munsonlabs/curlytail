@@ -8,6 +8,7 @@ describe('the main entry', () => {
     expect(Object.keys(app).sort()).toEqual(
       [
         'LibraryError',
+        'NestedWidget',
         'Widget',
         'builtinBlocks',
         'createKit',

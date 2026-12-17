@@ -16,6 +16,7 @@ import Spacer, { spec as spacerSpec } from './Spacer.vue'
 import Stack, { spec as stackSpec } from './Stack.vue'
 import Text, { spec as textSpec } from './Text.vue'
 import Time, { spec as timeSpec } from './Time.vue'
+import NestedWidget, { spec as widgetSpec } from './NestedWidget.vue'
 
 /** Editors list them, and their CSS loads, in this order. */
 export const builtinBlocks: Record<string, Block> = {
@@ -36,4 +37,5 @@ export const builtinBlocks: Record<string, Block> = {
   Link: { ...linkSpec, component: Link },
   Spacer: { ...spacerSpec, component: Spacer },
   Divider: { ...dividerSpec, component: Divider },
+  Widget: { ...widgetSpec, component: NestedWidget },
 }

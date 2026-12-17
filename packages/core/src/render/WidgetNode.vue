@@ -12,7 +12,7 @@ import { useRenderer } from './renderer'
 defineOptions({ name: 'CurlytailWidgetNode' })
 // `host`: the attrs of the use a component's root is drawn for.
 const props = defineProps<{ node: TreeNode; locals: Locals; host?: Record<string, unknown> }>()
-const { kit, readValue, clickHandler, eventHandlers } = useRenderer()
+const { nested: inNestedWidget, kit, readValue, clickHandler, eventHandlers } = useRenderer()
 const read = (path: string): unknown => readValue(path, props.locals)
 
 const block = computed(() => kit().blocks[props.node.type])
@@ -30,8 +30,9 @@ const drawnProps = computed(() => {
   return drawn
 })
 
-// A component's own nodes are marked nested, so an editor selects its use; a Slot's children are the widget's again.
-const nested = !!injectComponent()
+// A component's own nodes, and a widget's drawn by a Widget block, are marked nested, so an editor selects their use; a
+// Slot's children are the widget's again.
+const nested = inNestedWidget || !!injectComponent()
 const ids = computed(() => {
   if (props.host)
     return {
