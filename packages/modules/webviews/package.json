@@ -4,17 +4,13 @@
   "private": true,
   "description": "Webviews, a module of the studio: each library's own copy of the pages its app opens whole, edited as libraries of their own, previewed where the app installs them and released with it.",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/munsonlabs/curlytail.git",
-    "directory": "packages/modules/webviews"
-  },
-  "files": [
-    "src",
-    "dist"
-  ],
   "type": "module",
   "exports": {
+    "./client": {
+      "curlytail-source": "./src/client.ts",
+      "import": "./dist/client.mjs",
+      "types": "./dist/client.d.mts"
+    },
     "./studio": {
       "curlytail-source": "./src/studio.ts",
       "import": "./dist/studio.mjs",

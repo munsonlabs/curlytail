@@ -1,10 +1,10 @@
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
+import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry } from '../installedApp'
 import type { AppJson, LoadedApp, Read, StudioEntry } from '../types/index'
 import { addStylesheet } from './addStylesheet'
 import { importEntry } from './importEntry'
 
-const ENTRY = 'studio/index.js'
 const STYLESHEET = 'studio/style.css'
 
 // Fresh each time, never the browser's copy: a new build of the app is what's installed now.
@@ -21,11 +21,11 @@ async function loadEntry(base: string, appJson: AppJson): Promise<Read<{ entry: 
   shareModules()
   try {
     if (appJson.files.includes(STYLESHEET)) await addStylesheet(`${base}${STYLESHEET}`)
-    const { default: entry } = await importEntry(`${base}${ENTRY}`)
-    if (!isEntry(entry)) return { problem: `${base}${ENTRY} has no kit: its default export is { kit, samples, widgets }.` }
+    const { default: entry } = await importEntry(`${base}${STUDIO_ENTRY}`)
+    if (!isEntry(entry)) return { problem: `${base}${STUDIO_ENTRY} has no kit: its default export is { kit, samples, widgets }.` }
     return { entry }
   } catch (error) {
-    return { problem: `${base}${ENTRY} didn't load: ${(error as Error).message}` }
+    return { problem: `${base}${STUDIO_ENTRY} didn't load: ${(error as Error).message}` }
   }
 }
 
@@ -33,13 +33,9 @@ export async function loadAppAt(address: string): Promise<Read<{ app: LoadedApp 
   const read = await readInstalled(address)
   if (read.problem !== undefined) return read
   const { appJson } = read
-  if (!appJson.files.includes(ENTRY)) return { problem: `${address}/app.json names no ${ENTRY}: build the app again with its studio entry.` }
-  const base = new URL(appJson.base ?? '', `${address}/`).href
-  const loaded = await loadEntry(base, appJson)
+  const problem = noStudioEntry(appJson, address)
+  if (problem) return { problem }
+  const loaded = await loadEntry(baseOf(address, appJson), appJson)
   if (loaded.problem !== undefined) return loaded
-  const { entry } = loaded
-  const { id, name, version, label } = appJson
-  const lists = { samples: entry.samples ?? [], widgets: entry.widgets ?? [] }
-  const webviewPages = Object.fromEntries(Object.entries(appJson.webviews).map(([webview, page]) => [webview, new URL(page, `${address}/`).href]))
-  return { app: { ...entry, ...lists, id, name: entry.name ?? name, address, version, ...(label && { label }), webviewPages } }
+  return { app: appFrom(loaded.entry, appJson, address) }
 }

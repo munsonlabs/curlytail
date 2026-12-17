@@ -6,7 +6,7 @@ import type { JsonHandler, JsonHandlers } from '@munsonlabs/ghostwriter'
 export type Log = (line: string) => void
 
 // Asked over and over while a build runs: said by the build itself, not each time it's asked.
-const QUIET = new Set(['/api/build/status'])
+const QUIET = new Set(['/api/build/status', '/api/ai/build/status'])
 const MOST = 80
 
 const clock = () => new Date().toTimeString().slice(0, 8)

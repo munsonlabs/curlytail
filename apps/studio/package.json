@@ -22,6 +22,7 @@
     "@curlytail/layouts": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/releases": "*",
+    "@curlytail/sdk": "*",
     "@curlytail/server": "*",
     "@curlytail/studio": "*",
     "@curlytail/webviews": "*",

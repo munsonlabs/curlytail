@@ -3,13 +3,12 @@ import { ownerOf, partOf } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import { readAppJson } from '../appJson'
 import { appsGiven, editedApp, trimmed } from '../appList'
+import { baseOf } from '../installedApp'
 import type { AppJson, BuildsStore, InstallReader, InstalledApp, LibraryApps, Running, RunningWhat } from '../types/index'
 
 const APPS_FILE = 'apps.json'
 
 const kitFile = (webview?: string) => (webview ? `webviews/${webview}/kit.json` : 'studio/kit.json')
-
-export const baseOf = (address: string, appJson: AppJson) => new URL(appJson.base ?? '', `${trimmed(address)}/`).href
 
 function keptApps(kept: unknown): LibraryApps {
   const read = appsGiven(kept)
