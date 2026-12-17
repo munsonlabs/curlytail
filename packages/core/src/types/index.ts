@@ -202,6 +202,26 @@ export interface BlockSpec {
   retired?: boolean | string
 }
 
+export interface IframeBlockOptions {
+  heightEvent?: string
+}
+
+export interface HtmlBlockOptions {
+  allowScripts?: boolean
+  loadScript?: (src: string) => Promise<unknown> | void
+}
+
+export type EmbedTweet = (element: HTMLElement, tweet: { id: string; theme: Scheme }) => (() => void) | void
+
+export interface TweetBlockOptions {
+  embed?: EmbedTweet
+}
+
+export interface SearchQuery {
+  query: string
+  sort?: string
+}
+
 export interface RetiredUse {
   id: string
   name: string

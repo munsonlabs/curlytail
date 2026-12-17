@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "date-tile",
+  "name": "Date tile",
+  "description": "A date as a tile: its month over its day, in the reader’s locale",
+  "props": {
+    "date": {
+      "type": "string",
+      "description": "The date: ISO text or a timestamp",
+      "example": "2026-11-07T19:30:00Z"
+    }
+  },
+  "root": {
+    "id": "tile",
+    "type": "Stack",
+    "if": "props.date",
+    "props": {
+      "align": "center",
+      "justify": "center",
+      "gap": "var(--w-space-0)"
+    },
+    "style": {
+      "width": "3rem",
+      "padding": "var(--w-space-1) 0",
+      "border": "1px solid var(--w-border)",
+      "border-radius": "var(--w-radius-sm)",
+      "flex": "none"
+    },
+    "children": [
+      {
+        "id": "month",
+        "type": "Time",
+        "props": {
+          "format": "month",
+          "variant": "caption"
+        },
+        "bind": {
+          "value": "props.date"
+        },
+        "style": {
+          "text-transform": "uppercase"
+        }
+      },
+      {
+        "id": "day",
+        "type": "Time",
+        "props": {
+          "format": "day",
+          "variant": "title"
+        },
+        "bind": {
+          "value": "props.date"
+        },
+        "style": {
+          "line-height": "1.1"
+        }
+      }
+    ]
+  }
+}

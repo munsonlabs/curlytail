@@ -10,6 +10,10 @@ const SHARED_LOADERS: Record<SharedModule, () => Promise<object>> = {
   '@curlytail/core/layout': () => import('@curlytail/core/layout'),
   '@curlytail/core/icon': () => import('@curlytail/core/icon'),
   '@curlytail/core/extensions': () => import('@curlytail/core/extensions'),
+  '@curlytail/core/video': () => import('@curlytail/core/video'),
+  '@curlytail/core/embeds': () => import('@curlytail/core/embeds'),
+  '@curlytail/core/forms': () => import('@curlytail/core/forms'),
+  '@curlytail/core/starter': () => import('@curlytail/core/starter'),
 }
 
 const loadShared = (id: string): Promise<object> =>

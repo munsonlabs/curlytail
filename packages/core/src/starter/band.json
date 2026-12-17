@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "band",
+  "name": "Band",
+  "description": "A band in the accent colour with a title, around what it’s given: a strip of cards, a carousel",
+  "props": {
+    "title": {
+      "type": "string",
+      "description": "Its heading",
+      "example": "Latest"
+    }
+  },
+  "root": {
+    "id": "band",
+    "type": "Stack",
+    "props": {
+      "gap": "var(--w-space-3)"
+    },
+    "style": {
+      "background": "var(--w-accent)",
+      "color": "var(--w-accent-contrast)",
+      "padding": "var(--w-space-3)",
+      "border-radius": "var(--w-radius-md)"
+    },
+    "children": [
+      {
+        "id": "band-title",
+        "type": "Text",
+        "if": "props.title",
+        "props": {
+          "variant": "subtitle"
+        },
+        "bind": {
+          "text": "props.title"
+        },
+        "style": {
+          "color": "inherit"
+        }
+      },
+      {
+        "id": "content",
+        "type": "Slot"
+      }
+    ]
+  }
+}

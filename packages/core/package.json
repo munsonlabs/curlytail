@@ -40,6 +40,26 @@
       "import": "./dist/extensions.mjs",
       "types": "./dist/extensions.d.mts"
     },
+    "./video": {
+      "curlytail-source": "./src/blocks/video/index.ts",
+      "import": "./dist/video.mjs",
+      "types": "./dist/video.d.mts"
+    },
+    "./embeds": {
+      "curlytail-source": "./src/blocks/embeds/index.ts",
+      "import": "./dist/embeds.mjs",
+      "types": "./dist/embeds.d.mts"
+    },
+    "./forms": {
+      "curlytail-source": "./src/blocks/forms/index.ts",
+      "import": "./dist/forms.mjs",
+      "types": "./dist/forms.d.mts"
+    },
+    "./starter": {
+      "curlytail-source": "./src/starter/index.ts",
+      "import": "./dist/starter.mjs",
+      "types": "./dist/starter.d.mts"
+    },
     "./shared": {
       "curlytail-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
@@ -63,15 +83,20 @@
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
     "@munsonlabs/sigil": "0.1.0",
+    "@munsonlabs/video-player": "0.3.6",
     "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },
   "peerDependencies": {
     "@munsonlabs/sigil": "^0.1.0",
+    "@munsonlabs/video-player": "^0.3.6",
     "vue": ">=3"
   },
   "peerDependenciesMeta": {
     "@munsonlabs/sigil": {
+      "optional": true
+    },
+    "@munsonlabs/video-player": {
       "optional": true
     }
   }

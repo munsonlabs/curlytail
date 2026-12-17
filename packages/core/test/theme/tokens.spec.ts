@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { tokens } from '@curlytail/core'
+import { createHtmlBlock, createIframeBlock, createTweetBlock } from '@curlytail/core/embeds'
+import { searchBlock } from '@curlytail/core/forms'
 import { iconButtonBlock } from '@curlytail/core/icon'
+import { videoBlock } from '@curlytail/core/video'
 import { tokenVars } from '@curlytail/core/editing'
 
 // Read from disk: Vitest blanks a CSS import, `?raw` included.
@@ -23,7 +26,8 @@ function declaredDefaults(): Record<string, string> {
 }
 
 // An optional block's own tokens are a kit's once it has the block.
-const tokenNames = new Set([...tokens, ...(iconButtonBlock.tokens ?? [])].map((token) => token.name))
+const optional = [iconButtonBlock, videoBlock, createIframeBlock(), createHtmlBlock(), createTweetBlock(), searchBlock]
+const tokenNames = new Set([...tokens, ...optional.flatMap((block) => block.tokens ?? [])].map((token) => token.name))
 const readTokens = (css: string) => [...css.matchAll(/var\(--w-([a-z0-9-]+)\s*[,)]/g)].map(([, name]) => name!)
 
 describe('the tokens', () => {
