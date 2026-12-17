@@ -39,11 +39,11 @@ async function readChanges() {
     client.drafts(props.library),
     client.theme(props.library),
     client.icons(props.library),
-    client.layouts(props.library).catch(() => null),
+    releases.draftedLayouts(props.library),
     live.read(),
     preview.read(),
   ])
-  drafted.value = { widgets, vars, icons, layouts: layouts ?? [] } as typeof drafted.value
+  drafted.value = { widgets, vars, icons, layouts } as typeof drafted.value
 }
 const publishedAs = computed(() => {
   const newest = releases.published.releases[0]?.number

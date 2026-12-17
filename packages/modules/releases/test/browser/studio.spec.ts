@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
 import releases from '@curlytail/releases/studio'
-import { card, extensionsWith, quote } from '../fixtures/studio'
+import { card, extensionsWith, front, quote } from '../fixtures/studio'
 import { mountStudio, serve } from './studioApp'
 
 let unmount: (() => void) | undefined
@@ -37,6 +37,15 @@ describe('releases in the studio, in a browser', () => {
     await expect.element(page.getByText('Release 2 is live')).toBeVisible()
     const { channels, releases: list } = await server.releases.releases('news')
     expect([channels.live?.release, list[0]?.note]).toEqual([2, 'A new quote'])
+  })
+
+  it('publishes the layouts a library shows, the template’s until it saves its own', async () => {
+    const server = await serve()
+    unmount = mountStudio('/edit/news/card', [releases], { layouts: [front] })
+    await page.getByRole('button', { name: 'Publish' }).click()
+    await page.getByRole('button', { name: 'Publish' }).last().click()
+    await expect.element(page.getByText('Published release 1, on Preview')).toBeVisible()
+    expect((await server.releases.onChannel('news', 'preview')).layouts.map((layout) => layout.id)).toEqual(['front'])
   })
 
   it('publishes a widget drawing one of the library’s own components', async () => {

@@ -6,13 +6,31 @@ import { packagesFromSource } from '../../../../packages/vite.source.ts'
 import { curlytail } from '../../../../packages/modules/builds/src/vite/index.ts'
 
 const kitAt = (path: string) => fileURLToPath(new URL(`../../packages/kit/src/${path}`, import.meta.url))
-const kitFromSource = { find: /^stories-kit$/, replacement: kitAt('index.ts') }
-const alias = [...packagesFromSource, kitFromSource]
+const kitFromSource = [
+  { find: /^stories-kit$/, replacement: kitAt('index.ts') },
+  { find: /^stories-kit\/story-page$/, replacement: kitAt('story-page/index.ts') },
+]
+const alias = [...packagesFromSource, ...kitFromSource]
+const folder = appFolder(import.meta.url)
+const page = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 
 export default {
   ...base,
-  ...appFolder(import.meta.url),
-  plugins: [...base.plugins!, curlytail({ id: 'stories', name: 'Stories', entry: kitAt('studio.ts') })],
+  ...folder,
+  plugins: [
+    ...base.plugins!,
+    curlytail({
+      id: 'stories',
+      name: 'Stories',
+      entry: kitAt('studio.ts'),
+      webviews: { 'story-page': '../story-page' },
+      // The feed itself is what a studio's phone shows of a library on this app.
+      preview: '/?preview&library={library}',
+      element: true,
+      devStudio: 'http://localhost:5197',
+    }),
+  ],
+  build: { ...folder.build, rollupOptions: { ...folder.build.rollupOptions, input: { feed: page('index.html'), embed: page('embed.html') } } },
   resolve: { ...base.resolve, alias },
   test: { ...base.test, alias },
 }

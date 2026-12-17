@@ -47,8 +47,8 @@ const siteWith = (root: string, options: CurlytailOptions) => ({
 
 const installedAt = (root: string, at = 'curlytail') => JSON.parse(readFileSync(join(root, 'dist', at, 'app.json'), 'utf8'))
 
-async function serving(root: string) {
-  const server = await createServer({ ...config(root), plugins: [curlytail({ id: 'news', entry: './studio.ts' })], server: { port: 0 } })
+async function serving(root: string, options: CurlytailOptions = { id: 'news', entry: './studio.ts' }) {
+  const server = await createServer({ ...config(root), plugins: [curlytail(options)], server: { port: 0 } })
   await server.listen()
   closing.push(() => server.close())
   const { port } = server.httpServer!.address() as AddressInfo
@@ -80,6 +80,9 @@ describe('the curlytail() plugin', () => {
       "at is the path it's installed at, from the site's root (/curlytail/).",
     )
     expect(() => curlytail({ id: 'news', entry: './studio.ts', preview: 'news.html' })).toThrow('preview is the page that shows a library')
+    expect(() => curlytail({ id: 'news', entry: './studio.ts', webviews: { 'Story page': './page' } })).toThrow(
+      "webviews are each webview's page by its id",
+    )
   })
 
   it('serves the install in vite dev, to any origin, its version changing as the app does', async () => {
@@ -88,7 +91,8 @@ describe('the curlytail() plugin', () => {
     const first = await versionOnceBuilt(ask)
     const answer = await ask('/curlytail/app.json')
     expect(answer.headers.get('access-control-allow-origin')).toBe('*')
-    expect(await answer.json()).toMatchObject({ format: 1, id: 'news', name: 'news', files: ['studio/index.js'] })
+    expect(await answer.json()).toMatchObject({ format: 1, id: 'news', name: 'news', files: ['studio/index.js', 'studio/kit.json'] })
+    expect(Object.keys((await (await ask('/curlytail/studio/kit.json')).json()).blocks)).toContain('Text')
     expect(await (await ask('/curlytail/studio/index.js')).text()).toContain('globalThis["__curlytail"].load("@curlytail/core")')
 
     writeFileSync(join(root, 'label.ts'), "export const label = 'News today'\n")
@@ -145,15 +149,43 @@ describe('the curlytail() plugin', () => {
 
   it('writes what each webview’s kit can draw beside the studio entry’s, for its parts to be checked against', async () => {
     const root = anApp()
-    const entry = `import { createKit } from '@curlytail/core'
-import { defineApp } from '@curlytail/builds/app'
-export default defineApp({ id: 'news', kit: createKit({ id: 'news' }), webviews: [{ id: 'story-page', kit: createKit({ id: 'story' }) }] })
-`
-    writeFileSync(join(root, 'webviews.ts'), entry)
     await build(siteWith(root, { id: 'news', entry: './webviews.ts' }))
     const { version, files } = installedAt(root)
     expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'webviews/story-page/kit.json'])
     expect(JSON.parse(readFileSync(join(root, 'dist', 'curlytail', version, 'webviews', 'story-page', 'kit.json'), 'utf8')).id).toBe('story')
+  }, 60_000)
+
+  it('builds each webview’s page into the install beside its kit, app.json saying where, the page told where its install is', async () => {
+    const root = anApp()
+    await build(siteWith(root, { id: 'news', entry: './webviews.ts', webviews: { 'story-page': './page' } }))
+    const { version, files, webviews } = installedAt(root)
+    expect(webviews).toEqual({ 'story-page': `${version}/webviews/story-page/` })
+    expect(files).toEqual(expect.arrayContaining(['webviews/story-page/index.html', 'webviews/story-page/kit.json']))
+    const page = join(root, 'dist', 'curlytail', version, 'webviews', 'story-page')
+    const script = files.find((file: string) => file.startsWith('webviews/story-page/') && file.endsWith('.js'))
+    expect(readFileSync(join(page, 'index.html'), 'utf8')).toContain(`src="./${script.slice('webviews/story-page/'.length)}"`)
+    expect(readFileSync(join(root, 'dist', 'curlytail', version, script), 'utf8')).toContain('../../../')
+  }, 60_000)
+
+  it('stops the build with why when it names a page for a webview the studio entry hasn’t', async () => {
+    const root = anApp()
+    await expect(build(siteWith(root, { id: 'news', entry: './studio.ts', webviews: { 'story-page': './page' } }))).rejects.toThrow(
+      "The studio entry has no story-page webview for the page curlytail()'s webviews names",
+    )
+  }, 60_000)
+
+  it('serves each webview’s page in vite dev, at its folder’s address, with what its kit can draw', async () => {
+    const root = anApp()
+    const ask = await serving(root, { id: 'news', entry: './webviews.ts', webviews: { 'story-page': './page' } })
+    await versionOnceBuilt(ask)
+    await vi.waitFor(async () => expect((await (await ask('/curlytail/app.json')).json()).files).toContain('webviews/story-page/index.html'), {
+      timeout: 30_000,
+      interval: 200,
+    })
+    expect((await (await ask('/curlytail/app.json')).json()).webviews).toEqual({ 'story-page': 'webviews/story-page/' })
+    const page = await ask('/curlytail/webviews/story-page/')
+    expect([page.headers.get('content-type'), await page.text()]).toEqual(['text/html', expect.stringContaining('<title>A page</title>')])
+    expect((await (await ask('/curlytail/webviews/story-page/kit.json')).json()).id).toBe('story')
   }, 60_000)
 
   it('stops the build with why when the studio entry can’t load', async () => {

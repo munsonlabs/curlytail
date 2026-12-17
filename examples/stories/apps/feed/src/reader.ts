@@ -1,14 +1,17 @@
-import type { StoriesContext, Story } from 'stories-kit'
-import { reactive, ref } from 'vue'
+import { createContext } from 'stories-kit'
+import type { Story } from 'stories-kit'
+import { computed, ref } from 'vue'
 
-export function createReader(stories: readonly Story[]) {
-  const opened = ref<Story>()
-  const saved = reactive(new Set<string>())
-  const context: StoriesContext = reactive({
-    saved,
-    subscriber: false,
-    viewArticle: (id: string) => (opened.value = stories.find((story) => story.id === id)),
-    toggleSave: (id: string) => (saved.has(id) ? saved.delete(id) : saved.add(id)),
+// What the kit's sources and guard read of the feed: the stories saved, whether the reader subscribes, and opening one.
+export function createReader(stories: readonly Story[], open: (story: Story) => void) {
+  const context = createContext({
+    viewArticle: (id) => {
+      const story = stories.find((each) => each.id === id)
+      if (story) open(story)
+    },
   })
-  return { context, opened }
+  const savedCount = computed(() => stories.filter((story) => context.saved.has(story.id)).length)
+  const tab = ref<'latest' | 'saved'>('latest')
+  const shown = computed(() => (tab.value === 'saved' ? stories.filter((story) => context.saved.has(story.id)) : stories))
+  return { context, tab, shown, savedCount }
 }

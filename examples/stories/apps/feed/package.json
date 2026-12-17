@@ -2,11 +2,10 @@
   "name": "stories-feed",
   "version": "0.0.0",
   "private": true,
-  "description": "A news feed that draws its stories with a published Curlytail library, loading a widget only when a story needs it.",
+  "description": "A news feed drawing what's live of its library from the studio its install names, laid out by the library's home layout, each story's widget loaded as it nears, a story opening on the story page installed beside it, and an embed page drawing widgets with no Vue of its own.",
   "type": "module",
   "scripts": {
-    "publish-library": "node publishThroughVite.ts",
-    "dev": "npm run publish-library && vp dev --port 5320 --strictPort",
+    "dev": "vp dev --port 5320 --strictPort",
     "build": "vp build",
     "preview": "vp preview --port 5321 --strictPort",
     "test": "vp test",
@@ -14,6 +13,7 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
+    "@curlytail/releases": "*",
     "stories-kit": "*",
     "vue": "3.5.42"
   },

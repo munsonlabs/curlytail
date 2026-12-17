@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Widgets on any page</title>
+    <!-- Another team's page, with no Vue and no build: the element from the stories app's install, as it's served. -->
+    <script type="module" src="/curlytail/element.js" vite-ignore></script>
+    <style>
+      /* The page's own styles, rough on purpose: none of them reaches inside a widget. */
+      body {
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font:
+          18px/1.6 Georgia,
+          serif;
+        color: #333;
+        background: #fffdf7;
+      }
+      p {
+        color: crimson;
+        font-size: 28px;
+      }
+      * {
+        letter-spacing: 0.05em;
+      }
+      curlytail-widget::part(widget) {
+        margin: 1.5rem 0;
+      }
+      curlytail-widget.on-brand::part(widget) {
+        --w-accent: #0a7c66;
+      }
+      curlytail-widget:not(:defined),
+      curlytail-layout:not(:defined) {
+        display: block;
+        min-height: 6rem;
+      }
+      .events {
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>An article on another team's site</h1>
+    <p>The page's own paragraphs are crimson. The widgets below aren't: their styles are their own.</p>
+
+    <!-- One widget by id, its data in the page as JSON. -->
+    <curlytail-widget id="quote" library="stories" widget="pull-quote">
+      <script type="application/json">
+        { "id": "mayor", "type": "quote", "quote": "We will not be building on the green belt.", "by": "The mayor" }
+      </script>
+    </curlytail-widget>
+
+    <p>More of the article.</p>
+
+    <!-- The widget its data matches, the data set from a script, in the page's accent. -->
+    <curlytail-widget id="story" library="stories" class="on-brand"></curlytail-widget>
+
+    <h2>The latest, laid out</h2>
+    <curlytail-layout id="latest" library="stories" layout="home">
+      <script type="application/json">
+        [
+          {
+            "id": "rail-strike",
+            "type": "article",
+            "breaking": true,
+            "section": "Transport",
+            "title": "Rail strike called off after late-night talks"
+          },
+          {
+            "id": "morning",
+            "type": "briefing",
+            "title": "Your morning briefing",
+            "items": [{ "title": "Rail strike off" }, { "title": "Sun all week" }]
+          },
+          { "id": "mayor", "type": "quote", "quote": "We will not be building on the green belt.", "by": "The mayor" },
+          { "id": "harbour", "type": "article", "section": "City", "title": "Harbour redevelopment clears its final hurdle" }
+        ]
+      </script>
+    </curlytail-layout>
+
+    <h2>What the widgets said</h2>
+    <ol class="events" id="events"></ol>
+
+    <script type="module" vite-ignore>
+      document.querySelector('#story').data = {
+        id: 'cup-final',
+        type: 'article',
+        section: 'Sport',
+        title: 'City through to the cup final on penalties',
+        summary: 'A late equaliser forced extra time before the shoot-out.',
+        published: new Date(Date.now() - 95 * 60_000).toISOString(),
+      }
+
+      // Every action, before it runs: the page opens stories its own way, so it stops the app's.
+      const events = document.querySelector('#events')
+      const say = (line) => events.append(Object.assign(document.createElement('li'), { textContent: line }))
+      document.addEventListener('curlytail-action', (event) => {
+        say(`${event.target.id}: ${event.detail.action} (the page handles it)`)
+        event.preventDefault()
+      })
+      document.addEventListener('curlytail-track', (event) => event.detail.type === 'error' && say(`${event.target.id}: couldn't draw`))
+    </script>
+  </body>
+</html>

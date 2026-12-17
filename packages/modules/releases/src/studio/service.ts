@@ -71,9 +71,14 @@ export function releasesService(host: Host) {
     return note
   }
 
+  // As its Layouts page shows them: what it saved, else the template's it starts from until it saves any.
+  const draftedLayouts = async (library: string): Promise<LayoutDefinition[]> =>
+    ((await host.client.layouts(library).catch(() => null)) ?? host.workspaceFor(library)?.layouts ?? []) as LayoutDefinition[]
+
   return {
     clientFor,
     webviewParts,
+    draftedLayouts,
     published,
     refreshPublished,
     useChannel,
