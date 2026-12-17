@@ -53,4 +53,18 @@ describe('createPublication', () => {
     expect(themed.index.widgets[0].file).toBe(plain.index.widgets[0].file)
     expect(plain.index).not.toHaveProperty('vars')
   })
+
+  it('leaves out the kit when it has no id, and vars when there are none', () => {
+    const { index } = createPublication(createKit(), [mini], { vars: {} })
+    expect(index).not.toHaveProperty('kit')
+    expect(index).not.toHaveProperty('vars')
+  })
+
+  it('puts the library’s icon set in the index, what’s well formed of it, and none for an empty one', () => {
+    expect(createPublication(kit, [mini], { icons: { base: 'lucide', custom: { star: '<svg/>', blank: ' ' } } }).index.icons).toEqual({
+      base: 'lucide',
+      custom: { star: '<svg/>' },
+    })
+    expect(createPublication(kit, [mini], { icons: {} }).index).not.toHaveProperty('icons')
+  })
 })

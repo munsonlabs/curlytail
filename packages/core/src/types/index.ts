@@ -488,17 +488,8 @@ export type SchemePreference = Scheme | 'auto'
 export interface LibraryOptions {
   publishedAt?: Date | string
   vars?: TokenValues
+  icons?: IconSet
   extensions?: readonly string[]
-}
-
-export interface Library {
-  format: 'blocks-library'
-  version: number
-  kit?: string
-  publishedAt?: string
-  vars?: TokenValues
-  extensions?: string[]
-  widgets: Definition[]
 }
 
 export interface SkippedWidget {
@@ -522,6 +513,7 @@ export interface LibraryIndex {
   kit?: string
   publishedAt?: string
   vars?: TokenValues
+  icons?: IconSet
   extensions?: string[]
   checked?: string
   layouts?: string
