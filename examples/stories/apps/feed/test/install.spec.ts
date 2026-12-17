@@ -47,8 +47,9 @@ describe('the feed’s build', () => {
       base: `${version}/`,
     })
     expect(files).toEqual(filesUnder(join(dist, 'curlytail', base)).sort())
-    expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'studio/style.css'])
-    expect(Object.keys(JSON.parse(installed('studio/kit.json')).blocks)).toContain('Quote')
+    expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'studio/style.css', 'webviews/story-page/kit.json'])
+    expect(Object.keys(JSON.parse(installed('studio/kit.json')).blocks)).toEqual(expect.arrayContaining(['Quote', 'SectionTag', 'Icon']))
+    expect(Object.keys(JSON.parse(installed('webviews/story-page/kit.json')).blocks)).toContain('PageSpot')
   })
 
   it('builds the kit’s studio entry without Vue or Curlytail, asking the page that loads it for its own', () => {

@@ -42,6 +42,10 @@ describe('the feed', () => {
       ['morning', 'briefing'],
       ['harbour', 'article-card'],
       ['king-tide', undefined],
+      ['cup-final', 'article-card'],
+      ['rates', 'article-card'],
+      ['festival', 'article-card'],
+      ['allotments', 'article-card'],
     ])
   })
 
