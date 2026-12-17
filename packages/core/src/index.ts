@@ -67,6 +67,7 @@ export type {
   LibraryOptions,
   LoadedLibrary,
   NodeOverride,
+  PickOptions,
   Placement,
   PlaceOptions,
   PlacingWidget,
@@ -108,4 +109,5 @@ export type {
   Variant,
   VariantRule,
   ViewEvent,
+  WidgetLoader,
 } from './types'

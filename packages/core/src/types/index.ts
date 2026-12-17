@@ -343,6 +343,15 @@ export interface KitOptions extends KitAdditions, KitHooks {
   iconSets?: Record<string, KitIconSet>
 }
 
+export interface WidgetLoader {
+  load(id: string): Promise<Definition | undefined>
+  loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined>
+}
+
+export interface PickOptions {
+  except?: readonly string[]
+}
+
 export interface Kit extends KitHooks {
   id?: string
   sources: Record<string, SetupSource>
@@ -353,6 +362,7 @@ export interface Kit extends KitHooks {
   fetch?: KitFetch
   icons?: IconSet
   iconSets: Record<string, KitIconSet>
+  library?: WidgetLoader
 }
 
 export interface IconSet {
@@ -512,9 +522,9 @@ export interface LibraryLoader {
   vars: ComputedRef<TokenValues>
   kit: ComputedRef<Kit>
   ready: Promise<LibraryIndex>
-  pick(data: unknown): string | undefined
+  pick(data: unknown, options?: PickOptions): string | undefined
   load(id: string): Promise<Definition | undefined>
-  loadFor(data: unknown): Promise<Definition | undefined>
+  loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined>
   refresh(): Promise<boolean>
 }
 

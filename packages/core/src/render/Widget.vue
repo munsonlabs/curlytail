@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, toRef, watch } from 'vue'
+import { computed, getCurrentInstance, ref, toRef, watch, watchEffect } from 'vue'
 import { withComponents } from '../components/blocks'
 import { provideComponent } from '../components/context'
 import { matchDefinition } from '../definitions/match'
@@ -11,7 +11,7 @@ import { resolveScheme, themeForScheme, usePreferredScheme } from '../theme/sche
 import { themeVars } from '../theme/themeVars'
 import { tokenVars } from '../theme/tokens'
 import type { Definition, Kit, SchemePreference } from '../types'
-import { drawsHere, injectNesting, provideNesting } from './nesting'
+import { drawsHere, injectNesting, MAX_DEPTH, provideNesting } from './nesting'
 import { createRenderer, NO_LOCALS, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
 import { useWidth } from './useWidth'
@@ -66,6 +66,13 @@ function foundDefinition(): Definition | undefined {
 const definition = computed(() => {
   const found = foundDefinition()
   return found && drawsHere(found.id, parent) ? readDefinition(kit.value, found).definition : undefined
+})
+
+// A library loader's kit loads the widget its data matches the first time it's drawn, never one drawn around it.
+watchEffect(() => {
+  const library = givenKit.value.library
+  if (!library || props.definition || !props.definitions || definition.value || (parent && parent.depth >= MAX_DEPTH)) return
+  library.loadFor(props.data, { except: parent?.ancestors ?? [] }).catch(() => undefined)
 })
 
 const data = toRef(() => props.data)

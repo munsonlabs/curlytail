@@ -18,6 +18,7 @@ export const samples: Story[] = [
     type: 'briefing',
     title: 'Your morning briefing',
     items: [{ title: 'Rail strike off' }, { title: 'Harbour scheme approved' }, { title: 'Sun all week' }],
+    highlight: { id: 'forecast', type: 'quote', quote: 'Not a cloud in sight until Sunday.', by: 'The forecaster' },
   },
   {
     id: 'harbour',

@@ -14,6 +14,7 @@ export interface Story {
   quote?: string
   by?: string
   items?: BriefingItem[]
+  highlight?: Story
 }
 
 export interface StoriesContext {
