@@ -1,6 +1,8 @@
+import { withComponentSpecs } from '../components/specs'
 import { readDefinition } from '../definitions/read'
 import { extensionsOf } from '../extensions/addresses'
 import { withRequires } from '../formats/features'
+import { kitStamp } from '../kit/kitManifest'
 import { errorsOnly, hasErrors, validateDefinition } from '../definitions/validate'
 import type { Definition, Kit, Library, LibraryIndex, LibraryOptions, LoadedLibrary, Problem, Publication, SkippedWidget } from '../types'
 import { hashText, hasVars, INDEX_FORMAT, INDEX_VERSION, LibraryError } from './format'
@@ -37,7 +39,11 @@ export function createPublication(kit: Kit, definitions: Definition[], options: 
       file,
     }
   })
-  const index: LibraryIndex = { format: INDEX_FORMAT, version: INDEX_VERSION, ...about, widgets }
+  // Stamped with the kit every widget passed against, so an app with that very kit needn't check them again. A widget
+  // using one of the library's own components passes with it, as it draws with it.
+  const checking = withComponentSpecs(kit, definitions)
+  const checked = definitions.every((definition) => !hasErrors(validateDefinition(checking, definition)))
+  const index: LibraryIndex = { format: INDEX_FORMAT, version: INDEX_VERSION, ...about, ...(checked && { checked: kitStamp(kit) }), widgets }
   files['index.json'] = JSON.stringify(index)
   return { index, files }
 }

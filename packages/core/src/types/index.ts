@@ -199,6 +199,8 @@ export interface BlockSpec {
   group?: string
   container?: boolean
   clickable?: boolean
+  // A control of its own, a button or a link, which the keyboard reaches already: any other block tapped is made one.
+  control?: boolean
   repeats?: boolean
   slots?: Record<string, SlotRule>
   props: Record<string, PropSpec>
@@ -440,6 +442,7 @@ export interface LibraryIndex {
   publishedAt?: string
   vars?: TokenValues
   extensions?: string[]
+  checked?: string
   widgets: IndexEntry[]
 }
 
@@ -487,9 +490,12 @@ export interface FetchedFile {
 
 export type FetchFile = (url: URL, init?: RequestInit) => Promise<FetchedFile>
 
+export type IndexCache = Pick<Storage, 'getItem' | 'setItem'>
+
 export interface LibraryLoaderOptions {
   fetch?: FetchFile
   loadExtension?: (folder: string) => Promise<unknown>
+  cache?: IndexCache
 }
 
 export interface LibraryLoader {
@@ -504,6 +510,7 @@ export interface LibraryLoader {
   pick(data: unknown): string | undefined
   load(id: string): Promise<Definition | undefined>
   loadFor(data: unknown): Promise<Definition | undefined>
+  refresh(): Promise<boolean>
 }
 
 export interface KitManifest {

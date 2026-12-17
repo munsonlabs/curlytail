@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { LibraryError, createKit } from '@curlytail/core'
+import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { createLibrary, createPublication, loadLibrary } from '@curlytail/core/editing'
+import { createPublication } from '@curlytail/core/editing'
 import { productCard } from '../fixtures'
 
 const kit = createKit({
@@ -30,6 +30,7 @@ describe('createPublication', () => {
       version: 1,
       kit: 'shop',
       publishedAt: '2026-10-10T09:00:00.000Z',
+      checked: kitStamp(kit),
       widgets: [
         { id: 'product-card', file: Object.keys(files)[0] },
         { id: 'mini', name: 'Mini', match: mini.match, file: Object.keys(files)[1] },
