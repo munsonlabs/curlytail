@@ -51,9 +51,14 @@ const more = computed((): BaseMenuItem[][] => {
       {
         label: 'Move later',
         icon: 'i-lucide-arrow-down',
-        disabled: at < 0 || at === studio.widgets.length - 1,
-        onSelect: () => studio.moveWidget(1),
+        disabled: at < 0 || at === editor.widgets.length - 1,
+        onSelect: () => editor.moveWidget(1),
       },
+    ],
+    [
+      { label: 'New widget…', icon: 'i-lucide-plus', onSelect: () => (studio.open.newWidget = true) },
+      { label: 'Import…', icon: 'i-lucide-import', onSelect: () => (studio.open.import = true) },
+      { label: 'Export…', icon: 'i-lucide-download', onSelect: () => (studio.open.export = true) },
     ],
     ...(fromPlugins.value.length ? [fromPlugins.value] : []),
     [{ label: 'Delete this widget', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen }],

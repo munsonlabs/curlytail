@@ -2,7 +2,17 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
-import { AppPage, DraftCard, LoadError, ModuleParts, libraryKit, missingFromTemplate, readLibraryLook, withTemplate } from '@curlytail/editor'
+import {
+  AppPage,
+  DraftCard,
+  LoadError,
+  ModuleParts,
+  NewWidgetModal,
+  libraryKit,
+  missingFromTemplate,
+  readLibraryLook,
+  withTemplate,
+} from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import {
   BaseBadge,
@@ -75,6 +85,19 @@ const applyTemplate = useAction(async () => {
   }
 })
 
+// Saved before the editor opens on it, as the editor reads the library's drafts.
+const adding = ref(false)
+const addDraft = useAction(async (definition: Definition) => {
+  const next = [...drafts.value, definition]
+  try {
+    await client.saveDrafts(library, next)
+    overview.value = { ...overview.value, drafts: next }
+    await router.push({ name: 'edit', params: { library, widget: definition.id } })
+  } catch (error) {
+    notify.failed(error)
+  }
+})
+
 const groups = computed(() => draftGroups(drafts.value))
 const widgetCount = computed(() => `${drafts.value.length} widget${drafts.value.length === 1 ? '' : 's'}`)
 const open = (definition: Definition) => router.push({ name: 'edit', params: { library, widget: definition.id } })
@@ -87,6 +110,16 @@ const reload = () => {
 <template>
   <AppPage>
     <template #actions>
+      <BaseButton
+        label="New"
+        icon="i-lucide-plus"
+        size="sm"
+        color="neutral"
+        variant="outline"
+        :disabled="!loaded"
+        :loading="addDraft.running"
+        @click="adding = true"
+      />
       <BaseButton label="Open the studio" icon="i-lucide-pencil-ruler" size="sm" color="neutral" :to="{ name: 'edit', params: { library } }" />
     </template>
 
@@ -169,6 +202,7 @@ const reload = () => {
         ]"
       />
     </template>
+    <NewWidgetModal v-model:open="adding" :widgets="drafts" :samples="workspace.samples.value" @create="addDraft.run" />
   </AppPage>
 </template>
 
