@@ -32,8 +32,9 @@ describe('the layout editor, in a browser', () => {
     await expect.poll(() => state.layout.sections[0]!.slots[0]!.span?.lg).toBe(6)
 
     await userEvent.keyboard('{Escape}')
+    await expect.element(page.getByRole('button', { name: 'Delete the slot' })).not.toBeInTheDocument()
     await userEvent.dragAndDrop(page.elementLocator(cellOf('side')), page.elementLocator(cellOf('lead')), {
-      targetPosition: { x: 4, y: 20 },
+      targetPosition: { x: 4, y: 4 },
       steps: 10,
     })
     await expect.poll(() => order(state.layout)).toEqual(['side', 'lead'])

@@ -6,7 +6,7 @@ import { CanvasFrame, SelectionFrame } from '@curlytail/pegboard'
 import { DragHandle, DropIndicator, indicatorFor, useDraggables, useDropTarget } from '@curlytail/pegboard/drag'
 import type { DropIndicatorShape } from '@curlytail/pegboard/drag'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
-import type { SizeField } from '../types'
+import type { FillEntry, SizeField } from '../types'
 import { slotCell, useSlotBox } from './slotBox'
 
 const editor = useLayoutEditor()
@@ -43,6 +43,8 @@ const css = computed(() =>
     hovered.value &&
       hovered.value !== editor.selected &&
       `.layout-canvas-frame [data-slot="${CSS.escape(hovered.value)}"] { outline: 1.5px solid color-mix(in oklab, var(--editor-primary) 70%, transparent); outline-offset: 2px; }`,
+    landing.value?.fill &&
+      `.layout-canvas-frame [data-slot="${CSS.escape(landing.value.fill)}"] { outline: 2px dashed var(--editor-primary); outline-offset: 2px; background: color-mix(in oklab, var(--editor-primary) 8%, transparent); }`,
   ]
     .filter(Boolean)
     .join('\n'),
@@ -88,6 +90,7 @@ function nudge(field: SizeField, step: number) {
 interface Landing {
   id?: string
   before?: boolean
+  fill?: string
   indicator?: DropIndicatorShape
 }
 useDraggables(frame, '[data-slot]', (cell) => ({ slot: cell.dataset.slot }))
@@ -106,10 +109,17 @@ function moveLanding(item: { slot?: unknown }, x: number, y: number): Landing | 
   }
   return { id: cell.dataset.slot, before, indicator: indicatorFor(inFrame, before ? 'before' : 'after', { axis: 'x', thickness: 4 }) }
 }
+function fillLanding(x: number, y: number): Landing | undefined {
+  const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>('.layout-canvas-frame [data-slot]')
+  return cell?.dataset.slot ? { fill: cell.dataset.slot } : undefined
+}
 const landing = useDropTarget<Landing>(frame, {
-  accepts: (item) => typeof item.slot === 'string',
-  find: ({ item, x, y }) => moveLanding(item, x, y),
-  drop: (where, { item }) => where.id && editor.move({ id: String(item.slot), to: where.id, before: !!where.before }),
+  accepts: (item) => typeof item.slot === 'string' || item.fill !== undefined,
+  find: ({ item, x, y }) => (item.fill !== undefined ? fillLanding(x, y) : moveLanding(item, x, y)),
+  drop: (where, { item }) => {
+    if (where.fill) editor.fill({ id: where.fill, entry: item.fill as FillEntry })
+    else if (where.id) editor.move({ id: String(item.slot), to: where.id, before: !!where.before })
+  },
 })
 </script>
 

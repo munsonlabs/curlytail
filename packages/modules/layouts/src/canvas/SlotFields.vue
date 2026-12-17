@@ -255,7 +255,7 @@ function remove() {
                 size="xs"
                 color="neutral"
                 variant="ghost"
-                :aria-label="`Stop taking ${entry.label}'s items`"
+                :aria-label="`Stop taking ${entry.label}’s items`"
                 @click="set('fill', removeFillWidget(slot.fill, entry.widget))"
               />
             </li>

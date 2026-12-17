@@ -13,7 +13,10 @@ import SlotPopover from './canvas/SlotPopover.vue'
 import VariantLine from './canvas/VariantLine.vue'
 import { createLayoutEditor, provideLayoutEditor } from './editor/useLayoutEditor'
 import type { LayoutEditorProps } from './editor/useLayoutEditor'
+import InsertTab from './panels/InsertTab.vue'
 import JsonPanel from './panels/JsonPanel.vue'
+import SlotsActions from './panels/SlotsActions.vue'
+import SlotsPanel from './panels/SlotsPanel.vue'
 import './layoutIcons'
 
 defineOptions({ name: 'LayoutEditor' })
@@ -25,34 +28,51 @@ defineSlots<{
   trailing?(props: { layout: LayoutDefinition; apply: (next: LayoutDefinition) => void; compact: boolean }): unknown
 }>()
 
-const JSON_PANEL: DockPanel = {
-  id: 'json',
-  label: 'JSON',
-  icon: 'i-lucide-braces',
-  side: 'end',
-  key: 'j',
-  width: '26rem',
-  component: markRaw(JsonPanel),
-}
+const PANELS: DockPanel[] = [
+  {
+    id: 'insert',
+    label: 'Insert',
+    icon: 'i-lucide-square-plus',
+    side: 'start',
+    group: 'build',
+    key: 'i',
+    open: true,
+    width: '20rem',
+    component: markRaw(InsertTab),
+  },
+  {
+    id: 'slots',
+    label: 'Slots',
+    icon: 'i-lucide-rows-3',
+    side: 'start',
+    group: 'build',
+    key: 's',
+    width: '22rem',
+    component: markRaw(SlotsPanel),
+    actions: markRaw(SlotsActions),
+  },
+  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', width: '26rem', component: markRaw(JsonPanel) },
+]
 // The JSON is Full's.
-const panelsFor = (simple: boolean): DockPanel[] => (simple ? [] : [JSON_PANEL])
+const panelsFor = (simple: boolean): DockPanel[] => PANELS.filter((panel) => !simple || panel.id !== 'json')
 
 const editor = createLayoutEditor(props, { write: (next) => emit('update:layout', next), panels: panelsFor })
 provideLayoutEditor(editor)
 const panels = computed(() => panelsFor(editor.simple))
+const docks = editor.docks
 const apply = (next: LayoutDefinition) => editor.apply(next)
 
 useShortcuts(() => [
   ...editor.history.shortcuts,
   { keys: ['escape'], run: () => (editor.selected = undefined), when: () => !!editor.selected, label: 'Select no slot' },
   { keys: ['delete'], also: [['backspace']], run: editor.removeSelected, when: () => !!editor.selected && !editor.editing, label: 'Delete the slot' },
+  ...panels.value.map((panel) => ({ keys: [panel.key!], run: () => docks.togglePanel(panel.id), label: `Show or hide ${panel.label}` })),
 ])
 
 // The bars along the top fold a step at a time until they fit side by side (the package's README says what each folds).
 const root = useTemplateRef<HTMLElement>('root')
 useFitLevel({ levels: 7, root: () => root.value, selector: '[data-top-bar]', level: toRef(editor, 'compact') })
 
-const docks = editor.docks
 const clearOf = (taken: string) => (parseFloat(taken) ? `calc(${taken} + 0.75rem)` : '0px')
 const insets = computed(() => ({ insetInlineStart: clearOf(docks.inset.value.start), insetInlineEnd: clearOf(docks.inset.value.end) }))
 </script>
@@ -60,8 +80,8 @@ const insets = computed(() => ({ insetInlineStart: clearOf(docks.inset.value.sta
 <template>
   <div ref="root" class="layout-editor editor-stage">
     <div class="layout-editor-room" :style="insets">
-      <LayoutCanvas />
       <div class="layout-editor-hint"><VariantLine /></div>
+      <LayoutCanvas />
     </div>
     <DockSide v-for="side in SIDES" :key="side" :docks="docks" :side="side" class="layout-editor-dock" :class="`layout-editor-dock-${side}`">
       <template #group="{ group }">
@@ -83,9 +103,9 @@ const insets = computed(() => ({ insetInlineStart: clearOf(docks.inset.value.sta
       <ToolBar><slot name="trailing" :layout="editor.layout" :apply="apply" :compact="editor.compact >= 5" /></ToolBar>
     </div>
     <div class="layout-editor-bottom" :style="insets">
-      <BottomBar v-if="!editor.simple || panels.length" :panels="panels" />
+      <BottomBar :panels="panels" />
     </div>
-    <SlotPopover :hidden="docks.sheet.value && !!docks.sheetPanel.value" />
+    <SlotPopover :hidden="editor.variantsOpen || (docks.sheet.value && !!docks.sheetPanel.value)" />
   </div>
 </template>
 
@@ -106,15 +126,12 @@ const insets = computed(() => ({ insetInlineStart: clearOf(docks.inset.value.sta
 }
 
 .layout-editor-hint {
-  position: absolute;
-  inset: 3.75rem 0 auto;
   display: flex;
   justify-content: center;
-  pointer-events: none;
 }
 
-.layout-editor-hint > * {
-  pointer-events: auto;
+.layout-editor-hint:not(:empty) {
+  margin-bottom: 0.75rem;
 }
 
 .layout-editor-dock {

@@ -40,9 +40,28 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
   `compact`, 2 light or dark cycles, 3 the width is a menu, 4 Simple or Full and the page's theme go into ⋯, 5
   `leading` and `trailing` are `compact` and the name shorter, 6 the width and light or dark are one menu, 7 undo and
   redo go into ⋯ (⌘Z and ⇧⌘Z still do them).
-- **The panels** dock as the widget editor's (`@curlytail/pegboard/docks`), remembered in this browser: the JSON (Full's,
-  `J`), applied whenever it parses and keeping its id, each problem `validateLayout` finds underlined at its slot. With
-  under 520px of canvas beside them they float over it; on a phone they come up one at a time in a sheet.
+- **The panels** dock as the widget editor's (`@curlytail/pegboard/docks`), remembered in this browser: Insert (`I`)
+  and Slots (`S`) as tabs on the left, the JSON (Full's, `J`) on the right. With under 520px of canvas beside them they
+  float over it; on a phone they come up one at a time in a sheet.
+  - **Insert** is pegboard's `InsertPanel`: Any item, then each widget, By its rules and each of its variants, found by
+    the widget's name or the variant's. Dragged onto a slot (outlined as it's over one), or clicked with one picked,
+    the slot takes the items that widget draws, in that variant (`fill.widgets`); several on one slot are any of them,
+    one added again changes its variant, and Any item takes any item again. In the slot's popover, a variant whose rule
+    reads the item has a filter: on, the slot takes only the items that variant suits (`only`); off, every item its
+    widget draws, drawn that way.
+  - **Slots**: in Full, first **Used when…**, which pages the layout is for, each rule an `IfField` over the kit's
+    sources as the app's context gives them (`sourceValues`), all of which must hold; then **Full width**, folded away
+    to start as it lists every widget, the widgets whose items take a row of their own wherever they fall (`widths`);
+    then each section, once or repeating (∞ or a number of times), moved up and down, a slot added to it, and its
+    **band**: a background and a text colour from the theme (those made to go behind things first), each one colour or
+    a `light-dark()` pair (pegboard's `LightDarkField`), padding and corners in steps; in a variant, the variant's over
+    the section's own. Under it its slots in the variant's order, each its size on this screen and what fills it, picked
+    to edit, moved up, down or to another section. + in its head adds a section. Last, the issues.
+  - **The JSON**, applied whenever it parses and keeping its id, each problem underlined at its slot, and the issues.
+  - **The issues**, what `validateLayout` finds as the layout changes, each picking its slot.
+- **Variants**, in Full, from the bottom bar: which draws (Automatic, the reader's context picking; the base; or one
+  pinned, whose overrides edits then go to), and each variant's name, its rule (`IfField`, the app's context) and
+  Delete; Add a variant pins the new one.
 - **Keys**: ⌘Z and ⇧⌘Z undo and redo, across the canvas, the popover and the JSON; Delete takes the selected slot out
   (in the base), and Escape lets it go.
 
