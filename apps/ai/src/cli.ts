@@ -1,0 +1,112 @@
+import { parseArgs } from 'node:util'
+import { type Tunnel, openTunnel } from '@munsonlabs/ghostwriter'
+import type { AiTools } from '@curlytail/ai/node'
+import { serveAi } from './serve'
+import { USAGE } from './usage'
+
+export interface Running {
+  out?: (line: string) => void
+  err?: (line: string) => void
+  tunnel?: typeof openTunnel
+  tools?: Partial<AiTools>
+  env?: Record<string, string | undefined>
+  // Stops what's running: `serve`'s server, as Ctrl+C would.
+  signal?: AbortSignal
+}
+
+const AIS = ['claude', 'codex']
+
+// What the person typed wrong, said in a sentence: the command ends with 1.
+class Mistyped extends Error {}
+
+function originOf(given: string, option: string): string {
+  if (!URL.canParse(given) || !/^https?:$/.test(new URL(given).protocol))
+    throw new Mistyped(`${option} is the studio's address, http or https: ${given} isn't one.`)
+  return new URL(given).origin
+}
+
+function portOf(given: string): number {
+  const port = Number(given)
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Mistyped(`--port is a number from 0 to 65535: ${given} isn't one.`)
+  return port
+}
+
+function chooseAi(env: Running['env'] & object, { ai, model }: { ai?: string; model?: string }) {
+  if (ai !== undefined && !AIS.includes(ai)) throw new Mistyped(`--ai is claude or codex: ${ai} isn't one.`)
+  if (ai) env.CURLYTAIL_AI = ai
+  if (model) env.CURLYTAIL_AI_MODEL = model
+  if (env.CURLYTAIL_AI && !AIS.includes(env.CURLYTAIL_AI)) throw new Mistyped(`CURLYTAIL_AI is claude or codex: ${env.CURLYTAIL_AI} isn't one.`)
+}
+
+const SERVE_OPTIONS = {
+  origin: { type: 'string', multiple: true },
+  studio: { type: 'string' },
+  port: { type: 'string', default: '4317' },
+  tunnel: { type: 'boolean' },
+  ai: { type: 'string' },
+  model: { type: 'string' },
+} as const
+
+async function serve(
+  args: string[],
+  { out, err, tunnel = openTunnel, tools, env, signal }: Required<Pick<Running, 'out' | 'err' | 'env'>> & Running,
+) {
+  const { values } = parseArgs({ args, options: SERVE_OPTIONS, strict: true })
+  chooseAi(env, values)
+  const studio = values.studio === undefined ? undefined : originOf(values.studio, '--studio')
+  const origins = [...new Set([...(values.origin ?? []).map((given) => originOf(given, '--origin')), ...(studio ? [studio] : [])])]
+  if (!origins.length) throw new Mistyped('Name the studio whose pages it answers: --origin https://studio.example.com. It answers no other site.')
+  const port = portOf(values.port)
+  const served = await serveAi({ port, token: env.CURLYTAIL_AI_TOKEN || undefined, origins, studio, log: out, tools }).catch(
+    (error: NodeJS.ErrnoException) => {
+      throw error.code === 'EADDRINUSE' ? new Mistyped(`Port ${port} is taken: stop what's on it, or pick another with --port.`) : error
+    },
+  )
+  let code = 0
+  const stopped = new Promise<number>((resolve) => served.server.once('close', () => resolve(code)))
+  signal?.addEventListener('abort', () => served.server.close())
+  let open: Tunnel | undefined
+  if (values.tunnel) {
+    out('Opening a tunnel…')
+    open = await tunnel(served.url, {
+      onFetch: () => out('No cloudflared here: fetching Cloudflare’s, through npx, the first time…'),
+      onStop: (exit) => {
+        err(`The tunnel stopped (${exit}): the studio can't reach this any more. Start it again for a new address.`)
+        code = 1
+        served.server.close()
+      },
+    }).catch((error: Error) => {
+      served.server.close()
+      throw new Mistyped(error.message)
+    })
+  }
+  const login = env.CURLYTAIL_AI === 'codex' ? 'Codex (ChatGPT)' : 'Claude Code'
+  out(`Curlytail AI is running on your ${login} login${env.CURLYTAIL_AI_MODEL ? `, asking ${env.CURLYTAIL_AI_MODEL} for everything` : ''}.
+
+  URL    ${open?.url ?? served.url}
+  Token  ${served.token}
+
+Paste both into the studio's Settings → AI. It answers only ${origins.join(' and ')}, and only while this runs.${
+    studio ? `\nIt builds libraries for ${studio} too: /api/ai/build there, naming this AI ("ai": { "url", "token" }).` : ''
+  }${open ? '\nIt’s reachable from the internet through a Cloudflare quick tunnel, a new address each run: keep the token to yourself.' : ''}
+
+What it's doing shows below. Stop with Ctrl+C.
+`)
+  return stopped
+}
+
+// The command's run: what it prints goes to `out` and `err`, and it resolves the exit code once it's done (`serve` once
+// its server stops).
+export async function run(argv: string[], running: Running = {}): Promise<number> {
+  const { out = console.log, err = console.error, env = process.env } = running
+  const [command, ...args] = argv
+  try {
+    if (command === 'serve') return await serve(args, { ...running, out, err, env })
+    out(USAGE)
+    return command === undefined || command === '--help' || command === 'help' ? 0 : 1
+  } catch (error) {
+    if (!(error instanceof Mistyped) && (error as NodeJS.ErrnoException).code !== 'ERR_PARSE_ARGS_UNKNOWN_OPTION') throw error
+    err((error as Error).message)
+    return 1
+  }
+}
