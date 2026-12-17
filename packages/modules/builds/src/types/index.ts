@@ -41,6 +41,9 @@ export interface CurlytailOptions {
   entry: string
   at?: string
   preview?: string
+  element?: boolean | string
+  devStudio?: string
+  label?: string
 }
 
 export interface LibraryApp {

@@ -1,13 +1,12 @@
 import { join, resolve } from 'node:path'
-import { build } from 'vite'
 import type { Alias, Plugin, ResolvedConfig } from 'vite'
+import { isLocalStudio } from '../localStudio'
 import type { CurlytailOptions } from '../types/index'
+import { buildInstall } from './buildInstall'
+import { buildLabel } from './buildLabel'
 import { devInstall } from './devInstall'
 import { optionsProblem } from './options'
 import { serveFolder } from './serveFolder'
-import { readShared } from './readShared'
-import { studioEntryConfig } from './studioEntry'
-import { writeAppJson } from './writeAppJson'
 
 // Not Vite's own, nor one to an address: the parts are built and read in Node, where neither means anything.
 const resolvesInNode = (alias: Alias) => !String(alias.find).includes('@vite/') && !/^[a-z]+:\/\//i.test(alias.replacement)
@@ -16,16 +15,14 @@ export function curlytail(options: CurlytailOptions): Plugin {
   const problem = optionsProblem(options)
   if (problem) throw new Error(`[curlytail] curlytail(): ${problem}.`)
   const at = options.at ?? '/curlytail/'
-  const app = { id: options.id, name: options.name ?? options.id, preview: options.preview }
+  // The studio its libraries are published from: `STUDIO` where a site's built for its host, else the one you work with.
+  const studio = (process.env.STUDIO?.trim() || options.devStudio)?.replace(/\/+$/, '')
+  const app = { id: options.id, name: options.name ?? options.id, preview: options.preview, studio }
   let config: ResolvedConfig
-  const entry = () => resolve(config.root, options.entry)
+  const pathOf = (path: string) => resolve(config.root, path)
+  const entry = () => pathOf(options.entry)
+  const element = () => (options.element === true ? entry() : options.element ? pathOf(options.element) : undefined)
   const alias = () => config.resolve.alias.filter(resolvesInNode)
-
-  async function installInto(folder: string) {
-    const shared = await readShared(config.root, alias())
-    await build(studioEntryConfig({ root: config.root, entry: entry(), alias: alias(), outDir: join(folder, 'studio'), mode: 'production' }, shared))
-    return writeAppJson(folder, app)
-  }
 
   return {
     name: 'curlytail',
@@ -57,8 +54,21 @@ export function curlytail(options: CurlytailOptions): Plugin {
       async handler() {
         // Only once a site's built: a dev server closing calls this too.
         if (config.command !== 'build' || config.mode === 'test') return
-        const { version } = await installInto(join(resolve(config.root, config.build.outDir), at))
-        this.info(`${app.name} ${version} installed at ${at}`)
+        const install = join(pathOf(config.build.outDir), at)
+        const label = buildLabel(config.root, options.label)
+        const built = await buildInstall({
+          root: config.root,
+          entry: entry(),
+          element: element(),
+          alias: alias(),
+          install,
+          app: { ...app, label },
+        }).catch((error: Error) => this.error(error.message))
+        if (isLocalStudio(studio))
+          this.warn(
+            `${at}app.json names ${studio}, a studio on this machine: readers can't reach it. Set STUDIO to the site's own, or name it as it's deployed (nameStudio).`,
+          )
+        this.info(`${app.name} ${built.version} installed at ${at}`)
       },
     },
   }
