@@ -1,0 +1,34 @@
+{
+  "name": "@curlytail/ai",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The AI, a module of the studio: widgets, layouts, a site's look and blocks of a library's own asked for in words, each answer held to the kit before it's kept, and asked again until it fits.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./requests": {
+      "curlytail-source": "./src/requests/index.ts",
+      "import": "./dist/requests.mjs",
+      "types": "./dist/requests.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/sdk": "*",
+    "@munsonlabs/feedshape": "*",
+    "@munsonlabs/ghostwriter": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}
