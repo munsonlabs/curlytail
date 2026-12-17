@@ -81,6 +81,24 @@ describe('createLibraryLoader', () => {
     expect(drawn.find('[data-widget]').exists()).toBe(false)
   })
 
+  it('skips a file that isn’t a widget under an index checked against this very kit, as no check ran on it', async () => {
+    const { index, files } = createPublication(kit, [card])
+    expect(index.checked).toBeDefined()
+    const { library } = loaderOf({ ...files, [index.widgets[0].file]: 'null' })
+    expect(await library.loadFor({ kind: 'product' })).toBeUndefined()
+    expect(library.skipped.value).toEqual([{ id: 'card', issues: [{ message: 'A widget is an object: { "version", "id", "root" }' }] }])
+  })
+
+  it('refuses an index whose entries aren’t each { id, file, match }, and matches nothing by a match that isn’t a list', async () => {
+    const { index, files } = createPublication(kit, [card])
+    const odd = { ...index, widgets: [{ ...index.widgets[0], match: 'kind' }] }
+    await expect(loaderOf({ ...files, 'index.json': JSON.stringify(odd) }).library.ready).rejects.toThrow(
+      'A library index lists each widget as { id, file, match }',
+    )
+    const drawn = mount(Widget, { props: { kit, definitions: [{ ...card, match: 'kind' as never }], data: { kind: 'product', title: 'Kept' } } })
+    expect(drawn.find('[data-widget]').exists()).toBe(false)
+  })
+
   it('asks again for a widget whose file didn’t load', async () => {
     const { index, files } = createPublication(kit, [card])
     const { [index.widgets[0].file]: cardFile, ...withoutCard } = files

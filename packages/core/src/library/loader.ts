@@ -10,9 +10,11 @@ const NO_VARS: TokenValues = Object.freeze({})
 
 const browserFetch: FetchFile = (url, init) => fetch(url, init)
 
+const sameJson = (one: unknown, other: unknown): boolean => JSON.stringify(one) === JSON.stringify(other)
+
 export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: LibraryLoaderOptions = {}): LibraryLoader {
   const base = new URL(indexUrl, globalThis.location?.href)
-  const { readJson, readIndex } = indexSource(base, options.fetch ?? browserFetch)
+  const { readJson, kept, readIndex } = indexSource(base, options.fetch ?? browserFetch, options)
   const extended = shallowRef(kit)
   const failed = shallowRef<readonly ExtensionFailure[]>([])
   const { loaded, skipped, loadEntry } = entryLoader({ kit: () => extended.value, base, readJson })
@@ -20,15 +22,20 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
   const error = shallowRef<Error>()
 
   // Only a library that names extensions loads what adds them, and its widgets are checked against the kit they make.
+  let extendedFor: readonly string[] = []
   async function extendFor(read: LibraryIndex): Promise<void> {
-    if (!read.extensions?.length) return
+    const wanted = read.extensions ?? []
+    if (sameJson(wanted, extendedFor)) return
     const { withExtensions } = await import('../extensions/withExtensions')
-    const result = await withExtensions(kit, read.extensions, { base, load: options.loadExtension })
+    const result = await withExtensions(kit, wanted, { base, load: options.loadExtension })
+    extendedFor = wanted
     extended.value = result.kit
     failed.value = result.failed
   }
 
-  const ready = readIndex().then(async (read) => {
+  const fromCache = kept()
+  const fromServer = readIndex()
+  const ready = (fromCache ? Promise.resolve(fromCache) : fromServer).then(async (read) => {
     await extendFor(read)
     return (index.value = read)
   })
@@ -43,9 +50,9 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
   const pick = (data: unknown): string | undefined => index.value?.widgets.find((entry) => definitionMatches(entry, data))?.id
 
   async function load(id: string): Promise<Definition | undefined> {
-    const { widgets } = await ready
-    const entry = widgets.find((widget) => widget.id === id)
-    return entry && loadEntry(entry)
+    const current = index.value ?? (await ready)
+    const entry = current.widgets.find((widget) => widget.id === id)
+    return entry && loadEntry(entry, current)
   }
 
   async function loadFor(data: unknown): Promise<Definition | undefined> {
@@ -54,5 +61,27 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
     return id === undefined ? undefined : load(id)
   }
 
-  return { index, error, skipped, failed, definitions, vars, kit: themedKit, ready, pick, load, loadFor }
+  // The widgets drawn now are loaded from the next index before it takes over, so nothing goes blank as it does.
+  async function adopt(next: LibraryIndex): Promise<boolean> {
+    const current = index.value
+    if (sameJson(next, current)) return false
+    const drawn = new Set(current?.widgets.filter((entry) => loaded.value.has(entry.file)).map((entry) => entry.id))
+    await extendFor(next)
+    await Promise.all(next.widgets.filter((entry) => drawn.has(entry.id)).map((entry) => loadEntry(entry, next)))
+    index.value = next
+    return true
+  }
+
+  async function refresh(): Promise<boolean> {
+    await ready
+    return adopt(await readIndex())
+  }
+
+  // One it can't take (from a newer Curlytail, say) leaves the kept one drawing, and `error` says why.
+  if (fromCache)
+    Promise.all([fromServer, ready])
+      .then(([next]) => adopt(next))
+      .catch((why: Error) => (error.value = why))
+
+  return { index, error, skipped, failed, definitions, vars, kit: themedKit, ready, pick, load, loadFor, refresh }
 }

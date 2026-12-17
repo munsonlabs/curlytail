@@ -43,7 +43,9 @@ export function ifHolds(test: Test, read: ValueReader): boolean {
   return bare === path ? holds : !holds
 }
 
-export const allHold = (tests: readonly Test[] | undefined, read: ValueReader): boolean => (tests ?? []).every((test) => ifHolds(test, read))
+// No tests hold for anything; tests that aren't a list, as a broken file's might be, hold for nothing.
+export const allHold = (tests: readonly Test[] | undefined, read: ValueReader): boolean =>
+  tests == null || (Array.isArray(tests) && tests.every((test) => ifHolds(test, read)))
 
 export const dataReader =
   (data: unknown): ValueReader =>
