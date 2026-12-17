@@ -39,8 +39,8 @@ export interface Loop {
 }
 
 /**
- * The stories feed's dev server and the studio's, each on a free port, the studio editing with the kit the feed
- * installs and keeping its files in a folder of the test's own; the feed reading what that studio publishes.
+ * The stories feed's dev server and the studio's, each on a free port, the studio keeping its files in a folder of the
+ * test's own; the feed reading what that studio publishes. The studio has no app built in: a library names the feed's.
  */
 export async function startLoop(): Promise<Loop> {
   const folder = mkdtempSync(join(tmpdir(), 'curlytail-loop-'))
@@ -49,7 +49,6 @@ export async function startLoop(): Promise<Loop> {
   const feed = `http://localhost:${feedPort}`
   const settings = {
     STUDIO_DATA: join(folder, 'data'),
-    VITE_APP_ADDRESS: `${feed}/curlytail`,
     VITE_PUBLISHED: `${studio}/published/stories/`,
   }
   const before = Object.fromEntries(Object.keys(settings).map((name) => [name, process.env[name]]))

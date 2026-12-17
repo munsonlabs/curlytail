@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** The app built into the studio, which every library is edited with: set by its deploy, and in development the stories feed's. */
+  // The app built into the studio, for a library that names none: set by its deploy, and in development only when it's given.
   readonly VITE_APP_ADDRESS?: string
 }
 

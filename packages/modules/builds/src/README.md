@@ -1,17 +1,19 @@
 # builds/src
 
 Each file at the top is an entry or what one exports: `index.ts` reads an install, `app.ts` is `defineApp` (importing
-nothing, as a studio entry carries it), `server.ts` is the server's part, and `vite/` is the `./vite` entry, everything
-Node.
+nothing, as a studio entry carries it), `server.ts` and `studio.ts` are the server's part and the studio's, and `vite/`
+is the `./vite` entry, everything Node.
 
-| File or folder   | What it holds                                                                                                                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `appJson.ts`     | `readAppJson`: `app.json` as this Curlytail reads it (format 0's webview ids made pages), or why not; `APP_JSON_FORMAT`                         |
-| `previewPage.ts` | `previewPage`: the page a phone preview opens for a library, its placeholders filled                                                            |
-| `appList.ts`     | A library's apps as a list: `appsGiven`, tidied or why not; `editedApp`, the one it's edited with; `trimmed`, an address without its last slash |
-| `paths.ts`       | Where the module answers, `/api/builds/`, for its server part and its client                                                                    |
-| `server.ts`      | `buildsServer({ suggested, fetch })`: its routes and the `builds` service                                                                       |
-| `server/`        | The server part's parts: each library's apps read and named, the routes, an address read                                                        |
-| `app.ts`         | `defineApp`: an app's studio entry checked, a sentence for its first wrong key                                                                  |
-| `types/`         | `AppJson`, `App`, `PreviewFor`, and `Read`, what's read or why not                                                                              |
-| `vite/`          | `curlytail`, the Vite plugin, and its parts: options, the studio entry's build, the dev install, serving it, and `app.json`                     |
+| File or folder   | What it holds                                                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appJson.ts`     | `readAppJson`: `app.json` as this Curlytail reads it (format 0's webview ids made pages), or why not; `APP_JSON_FORMAT`                                                                                       |
+| `previewPage.ts` | `previewPage`: the page a phone preview opens for a library, its placeholders filled                                                                                                                          |
+| `appList.ts`     | A library's apps as a list: `appsGiven`, tidied or why not; `editedApp`, the one it's edited with; `trimmed`, an address without its last slash; `withEditedAt`, `withApp` and `withoutApp`, the list changed |
+| `paths.ts`       | Where the module answers, `/api/builds/`, for its server part and its client                                                                                                                                  |
+| `server.ts`      | `buildsServer({ suggested, fetch })`: its routes and the `builds` service                                                                                                                                     |
+| `studio.ts`      | `buildsStudio({ followInstalls })`: its parts and the `app` service; `builtInApp`                                                                                                                             |
+| `studio/`        | The studio part's parts: an app loaded from its address, the `app` service, Settings → Apps, the overview's pills and `app-missing`                                                                           |
+| `server/`        | The server part's parts: each library's apps read and named, the routes, an address read                                                                                                                      |
+| `app.ts`         | `defineApp`: an app's studio entry checked, a sentence for its first wrong key                                                                                                                                |
+| `types/`         | `AppJson`, `App`, `PreviewFor`, and `Read`, what's read or why not                                                                                                                                            |
+| `vite/`          | `curlytail`, the Vite plugin, and its parts: options, the studio entry's build, the dev install, serving it, and `app.json`                                                                                   |

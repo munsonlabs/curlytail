@@ -1,5 +1,5 @@
 import { webAddressProblem } from '@munsonlabs/sitereader/names'
-import type { LibraryApps, Read } from './types/index'
+import type { LibraryApp, LibraryApps, Read } from './types/index'
 
 export const trimmed = (address: string) => address.replace(/\/+$/, '')
 
@@ -27,3 +27,23 @@ export function appsGiven(given: unknown): Read<{ named: LibraryApps }> {
   const edit = editedApp({ apps, edit: typeof given.edit === 'string' ? given.edit : undefined })?.name
   return { named: { apps, ...(edit && { edit }) } }
 }
+
+const named = (apps: readonly LibraryApp[]) => apps.map(({ name, address }) => ({ name, address }))
+
+export function withEditedAt(libraryApps: LibraryApps, address: string): LibraryApps {
+  const edited = editedApp(libraryApps)
+  if (!edited) return { apps: [{ name: FIRST_APP, address }], edit: FIRST_APP }
+  return { apps: named(libraryApps.apps.map((app) => (app === edited ? { ...app, address } : app))), edit: edited.name }
+}
+
+// In place of the one called `replacing` (renamed or moved), or added; the one it's edited with stays so, renamed.
+export function withApp({ apps, edit }: LibraryApps, app: LibraryApp, replacing?: string): LibraryApps {
+  const at = apps.findIndex((one) => one.name === replacing)
+  const next = at < 0 ? [...named(apps), app] : named(apps).with(at, app)
+  return { apps: next, edit: replacing !== undefined && replacing === edit ? app.name : (edit ?? app.name) }
+}
+
+export const withoutApp = ({ apps, edit }: LibraryApps, name: string): LibraryApps => ({
+  apps: named(apps.filter((app) => app.name !== name)),
+  ...(edit !== undefined && edit !== name && { edit }),
+})

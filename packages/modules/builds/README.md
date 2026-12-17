@@ -1,22 +1,38 @@
 # @curlytail/builds
 
 Each library's app, read where it's installed: `app.json`, the one file a studio reads an app by, `defineApp`, its
-studio entry checked, and the server's part, where each library's app is installed.
+studio entry checked, the server's part, where each library's app is installed, and the studio's, loading it from
+there.
 
 An app's install is a folder its site serves, with `app.json` at its top: anything may write it, and this is all a
 studio reads. The studio loads `<address>/app.json`, then the studio entry it names, with the studio's own Vue and
 Curlytail (`@curlytail/core/shared`). So the app and the studio deploy apart, and the studio edits an app's widgets
-with the kit the app has now. The stories feed installs with its plugin (`./vite`), and the studio's page reads
-`app.json` with `readAppJson` (`apps/studio/src/install/`).
+with the kit the app has now, and one studio has libraries for any number of apps. The stories feed installs with its
+plugin (`./vite`).
+
+## Using it
+
+A studio has it when it's in both its lists of modules, the pages' and the server's:
+
+```ts
+// The pages' (apps/studio/src/modules.ts)
+import { buildsStudio } from '@curlytail/builds/studio'
+export const studioModules = [buildsStudio({ followInstalls: import.meta.env.DEV })]
+
+// The server's (apps/studio/functions/[[path]].ts)
+import builds from '@curlytail/builds/server'
+export const serverModules = [builds]
+```
 
 ## Entries
 
-| Entry      | What it is                                                                                                                                                                                                                                                       |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`        | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                              |
-| `./app`    | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                      |
-| `./server` | Its server part, `buildsServer({ suggested, fetch })` (the default export with neither): each library's apps at `/api/builds/libraries/`, and `builds`, a service, for what's installed at a library's app and what its kit can draw, read live                  |
-| `./vite`   | `curlytail({ id, name, entry, at, preview })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`; options it can't use stop it with a sentence |
+| Entry      | What it is                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`        | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                                                                                                                   |
+| `./app`    | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                                                                                                           |
+| `./server` | Its server part, `buildsServer({ suggested, fetch })` (the default export with neither): each library's apps at `/api/builds/libraries/`, and `builds`, a service, for what's installed at a library's app and what its kit can draw, read live                                                                                                       |
+| `./studio` | Its studio part, `buildsStudio({ followInstalls })` (the default export without): each library's app loaded from its address, once an address (`app`, a service), Settings → Apps, what's installed on its overview, and why a library can't open without one; `builtInApp(address)`, an app for `createStudioApp`'s `app`, for a library naming none |
+| `./vite`   | `curlytail({ id, name, entry, at, preview })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`; options it can't use stop it with a sentence                                                                                      |
 
 ## A library's apps
 
@@ -26,8 +42,8 @@ library, so they go to the trash and back with it. A webview's library (`news.pl
 copied from an address: what's installed there is read each time it's asked, its `app.json` and, for a check, the kit
 its build lists.
 
-A studio's server has it when its modules list `@curlytail/builds/server` (its default export); a dev server can give
-`buildsServer({ suggested })` instead, to offer an app's dev install as a new library's.
+A dev server can give `buildsServer({ suggested })` in place of the default, to offer an app's dev install as a new
+library's.
 
 | Route                            | What it answers                                                                                                                                                                             |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,6 +57,25 @@ its apps (the one `which` names, else the one it's edited with) as `{ name, addr
 nothing when it names none, an address that can't be read a `ServerError` saying why; and `kitAt(app)`, what that
 build's kit can draw (`studio/kit.json` from its `base`, a `KitManifest`), nothing when its `app.json` lists none, and
 a `ServerError` when it lists one that can't be read, never nothing.
+
+## In the studio
+
+`buildsStudio()` provides `app`, the service the studio asks for a library's app. It reads every library's apps as
+the studio starts, and loads a library's from the address of the one it's edited with: `<address>/app.json`, fresh,
+then the studio entry from its `base`, with the studio's own Vue and Curlytail. An address is loaded once a page, so
+two libraries on one app load it once, and the app built in (`builtInApp`) shares it. The library opens with that
+app's kit, samples and widgets; a library naming none opens with the app built in, when the studio has one.
+
+- **Settings → Apps** (`library-settings`): each app, its address and what's installed there now, as the server reads
+  it (or why it can't), Edit with this, Edit and Remove, and Add an app. Changing the app a library opened with
+  reloads the page, as what's open was drawn with the other.
+- **The overview** (`library-pills`): a pill for what's installed at each app, to its Settings.
+- **No app** (`app-missing`): a library naming none, or whose app didn't load, says so and why, with its Apps to say
+  where it is; **Use** the address the server suggests (`CURLYTAIL_APP`, in development) or most libraries have, and
+  **Try again** for one that didn't load. Once it's named, the library opens, with no reload.
+- **`followInstalls`**: every 2 seconds, the version at each address the page loaded; once one's another (or one that
+  didn't load has one), the page reloads, once, as soon as that loses nothing (nothing held, typed or in a dialog).
+  For development, where an app's dev install is rebuilt on every change.
 
 ## The `app.json` format
 
