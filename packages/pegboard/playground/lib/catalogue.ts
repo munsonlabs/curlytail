@@ -815,6 +815,19 @@ export const CATALOGUE = [
         'Terms and their values (Owner, Created, Status), a row each or in columns, any value drawn by its slot.',
         'data/DescriptionListDemo',
       ),
+      entry(
+        'line-diff',
+        'Line diff',
+        'LineDiff',
+        'Two texts line by line: what’s gone, what’s new, and what’s the same folded round each change. A version against the draft.',
+        'data/LineDiffDemo',
+        {
+          controls: {
+            of: 'LineDiff',
+            values: { before: '{\n  "title": "Harbour reopens"\n}', after: '{\n  "title": "Harbour reopens after the storm"\n}' },
+          },
+        },
+      ),
     ],
   },
   {

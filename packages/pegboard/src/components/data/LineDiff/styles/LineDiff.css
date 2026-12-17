@@ -1,0 +1,40 @@
+:where(.line-diff) {
+  display: grid;
+  overflow: auto;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--editor-radius-base);
+  background: var(--editor-field);
+  font-family: var(--editor-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+:where(.line-diff-line) {
+  display: grid;
+  grid-template-columns: 1.5rem max-content;
+  text-decoration: none;
+  color: var(--editor-text);
+}
+:where(.line-diff-line[data-kind='added']) {
+  background: color-mix(in oklab, var(--editor-success) 14%, transparent);
+}
+:where(.line-diff-line[data-kind='removed']) {
+  background: color-mix(in oklab, var(--editor-error) 14%, transparent);
+}
+:where(.line-diff-sign) {
+  text-align: center;
+  user-select: none;
+  color: var(--editor-text-muted);
+}
+:where(.line-diff-text) {
+  padding-inline-end: 0.75rem;
+  white-space: pre;
+}
+:where(.line-diff-folded) {
+  padding-block: 0.125rem;
+  font-style: italic;
+  color: var(--editor-text-muted);
+}
+:where(.line-diff-same) {
+  font-size: 0.8125rem;
+  color: var(--editor-text-muted);
+}
