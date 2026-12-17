@@ -67,6 +67,7 @@ export { default as SuggestInput } from './components/fields/SuggestInput/Sugges
 
 export { default as ColourField } from './components/fields/ColourField/ColourField.vue'
 export { default as ColourSwatch } from './components/fields/ColourSwatch/ColourSwatch.vue'
+export { default as LightDarkField } from './components/fields/LightDarkField/LightDarkField.vue'
 
 export { default as FontPicker } from './components/fields/FontPicker/FontPicker.vue'
 export { default as IconPicker } from './components/fields/IconPicker/IconPicker.vue'
@@ -245,6 +246,7 @@ export type * from './components/fields/BoxSides/scripts/BoxSides.types'
 export type * from './components/fields/ColourField/scripts/ColourField.types'
 export type * from './components/fields/ColourSwatch/scripts/ColourPicker.types'
 export type * from './components/fields/ColourSwatch/scripts/ColourSwatch.types'
+export type * from './components/fields/LightDarkField/scripts/LightDarkField.types'
 export type * from './components/fields/EditorChoice/scripts/EditorChoice.types'
 export type * from './components/fields/EditorChoice/scripts/EditorChoicesMenu.types'
 export type * from './components/fields/EditorSection/scripts/EditorSection.types'

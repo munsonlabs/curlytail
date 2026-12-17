@@ -7,6 +7,7 @@ export const docs: ComponentDocs = {
     modelValue: "The colour (`v-model`): a colour itself, or a value such as a theme's token.",
     swatches: "The named colours to offer first, values such as a theme's tokens.",
     colourOf: 'Turns a value into a colour to draw: a token into its colour, say.',
+    textOf: "What a value says in the field: a token's name rather than `var(--w-surface)`, say; the value itself otherwise.",
     label: 'Names the field for a screen reader, and the sheet it opens on a phone (the `colour` label otherwise).',
     placeholder: "What's shown when there's no colour: what CSS uses then.",
     ui: 'Classes for its parts: `root` the field, `swatch` its colour, `text` its value.',
