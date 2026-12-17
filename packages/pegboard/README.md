@@ -348,6 +348,7 @@ build.
 | `EditorSkeleton`, `CardGridSkeleton`                    | A page's shape while it loads, so nothing moves when it arrives.                                            |
 | `LoadError`                                             | Why a page has nothing to show, with Try again.                                                             |
 | `StatusDot`                                             | How something is, as a dot in its colour: a halo round it, or breathing.                                    |
+| `StatusRow`                                             | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.            |
 | `IssueList`                                             | Errors and warnings, each picked to show where it is.                                                       |
 | `useSynced`, `SaveProblem`                              | A value saved a moment after each change, and what to say when a save fails.                                |
 
