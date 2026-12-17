@@ -3,3 +3,5 @@ export { type AiId, type Ask, type Job, MODELS, currentAi, modelFor } from './mo
 export type { AiTools } from './tools'
 export { type Log, timed } from './activity'
 export { BLOCK_EXAMPLE } from './blocks'
+export { type Builder, type BuilderOptions, buildRoutes, createBuilder } from './building/builder'
+export type { BuildApp, BuildJob, BuildRequest, BuildStep, BuildStudio, Built } from '../types/index'

@@ -6,7 +6,7 @@ import { editedApp, withEditedAt } from '../appList'
 import type { BuildsAppService, LibraryApps } from '../types/index'
 import { addressToOffer } from './offeredAddress'
 import { appAt, loaded } from './appAt'
-import { buildsClient } from './buildsClient'
+import { buildsClient } from '../buildsClient'
 import { followInstalls } from './followInstalls'
 import { readInstalled } from './loadApp'
 

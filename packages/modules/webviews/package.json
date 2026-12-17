@@ -15,6 +15,11 @@
   ],
   "type": "module",
   "exports": {
+    "./client": {
+      "curlytail-source": "./src/client.ts",
+      "import": "./dist/client.mjs",
+      "types": "./dist/client.d.mts"
+    },
     "./studio": {
       "curlytail-source": "./src/studio.ts",
       "import": "./dist/studio.mjs",
