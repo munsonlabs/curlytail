@@ -383,12 +383,14 @@ Docks, the layer tree, dragging, devices and the tour are features, entries of t
 
 ### AI (`components/ai`)
 
-| Part                | What it is                                                                     |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `AiMark`            | The AI's mark: a sparkle, white on its teal.                                   |
-| `PromptField`       | A request to the AI, as a card or inside a surface.                            |
-| `PromptSuggestions` | Things to ask, as pills under it.                                              |
-| `AiRing`            | A hairline around a request that turns to the AI's colours while it's focused. |
+| Part                | What it is                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `AiMark`            | The AI's mark: a sparkle, white on its teal.                                               |
+| `AiOrb`             | The AI there with you: a ring in its teal, turning quickly while it thinks.                |
+| `PromptField`       | A request to the AI, as a card or inside a surface.                                        |
+| `PromptSuggestions` | Things to ask, as pills under it.                                                          |
+| `PromptThread`      | What's been asked and how each went: its steps as they go, how long it took, and its note. |
+| `AiRing`            | A hairline around a request that turns to the AI's colours while it's focused.             |
 
 ### Dashboard (`components/dashboard`)
 

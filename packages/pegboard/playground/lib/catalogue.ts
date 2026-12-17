@@ -700,6 +700,13 @@ export const CATALOGUE = [
         },
       ),
       entry(
+        'prompt-thread',
+        'Prompt thread',
+        'PromptThread, AiOrb',
+        'What’s been asked of the AI and how each went, newest at the bottom: each request a bubble, and its answer beside the AI’s orb, turning quickly while it thinks, with what it was, how long it took, its steps as they go, a note on what it did or why it couldn’t, and what can be done with it.',
+        'ai/PromptThreadDemo',
+      ),
+      entry(
         'ai-mark',
         'AI mark',
         'AiMark',
