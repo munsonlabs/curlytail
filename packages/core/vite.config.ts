@@ -5,5 +5,6 @@ export default curlytailLibrary({
   editing: 'src/editing.ts',
   layout: 'src/layout.ts',
   icon: 'src/blocks/icon/index.ts',
+  extensions: 'src/extensions/index.ts',
   shared: 'src/shared.ts',
 })
