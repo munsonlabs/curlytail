@@ -11,6 +11,7 @@ describe('a block bound as it’s added', () => {
     expect(added('Text')).toEqual({ text: 'story.headline' })
     expect(added('Image')).toEqual({ src: 'story.image', alt: 'story.headline' })
     expect(added('Repeat')).toEqual({ items: 'story.tags' })
+    expect(added('Avatar')).toEqual({ src: 'story.image' })
   })
 
   it('reaches for the item inside a Repeat first', () => {

@@ -16,7 +16,9 @@ export const tokens: readonly Token[] = [
   token('accent-contrast', '#ffffff', 'Text on the accent colour'),
   token('border', '#e4e4e7', 'Dividers and outlines'),
   token('alert', '#dc2626', 'Warnings: breaking, low stock'),
+  token('alert-contrast', '#ffffff', 'Text on the alert colour'),
   token('success', '#16a34a'),
+  token('rating', '#f59e0b', 'A rating’s stars'),
 
   token('font', 'system-ui, sans-serif'),
   token('font-heading', 'inherit'),
@@ -76,6 +78,22 @@ export const tokens: readonly Token[] = [
   token('box-radius', varOf('radius-md')),
   token('box-shadow', varOf('shadow-none')),
   token('box-border', 'none', 'A border shorthand, like 1px solid var(--w-border)'),
+  token('avatar-sm', '24px'),
+  token('avatar-md', '36px'),
+  token('avatar-lg', '48px'),
+  token('badge-padding', `2px ${varOf('space-2')}`),
+  token('badge-radius', varOf('radius-full')),
+  token('progress-height', '6px'),
+  token('carousel-item-width', '80%', 'A slide’s width: under 100% and the next one peeks in'),
+  token('carousel-gap', varOf('gap')),
+  token('carousel-inset', '0px', 'How far in from its edges a carousel starts and stops'),
+  token('carousel-arrow-size', '2rem'),
+  token('carousel-controls-height', '2.5rem', 'The bar under a carousel, for its dots and arrows'),
+  token('carousel-controls-bg', 'transparent'),
+  token('carousel-dot-size', '8px'),
+  token('carousel-dot-gap', '6px'),
+  token('carousel-dot', `color-mix(in srgb, ${varOf('muted')} 25%, transparent)`),
+  token('carousel-dot-current', varOf('muted')),
 ]
 
 export const kitTokens = (kit: Kit): Token[] => [...tokens, ...kit.tokens]

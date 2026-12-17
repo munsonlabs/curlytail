@@ -27,3 +27,12 @@ export function safeAddress(value: unknown, schemes: readonly string[] = LINK_SC
   const scheme = address.replace(/[\s\p{Cc}]/gu, '').match(SCHEME)?.[1]
   return !scheme || schemes.includes(scheme.toLowerCase()) ? address : undefined
 }
+
+export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value))
+
+// As many columns as fit `minWidth` when it's given, else `columns` of them, each never wider than the grid.
+export function gridColumns(columns: unknown, minWidth: unknown): string {
+  const min = toText(minWidth).trim()
+  if (min) return `repeat(auto-fill, minmax(min(${min}, 100%), 1fr))`
+  return `repeat(${Math.max(1, Math.round(Number(columns) || 1))}, minmax(0, 1fr))`
+}
