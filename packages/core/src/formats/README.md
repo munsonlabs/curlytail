@@ -6,6 +6,12 @@ the one it's given, and a `describe` sentence. Nothing published is ever rewritt
 through the steps as it reads it (`readDefinition`, `../definitions/read.ts`), so a widget published before a step still
 draws. One from a newer Curlytail isn't guessed at: it's left as it is, and validation refuses it with a sentence.
 
+**A feature is a field an older reader would ignore and draw wrong**, where adding it changes no version (a layout's
+full-width items, a section's band). What's published says the features it uses (`requires`); a reader refuses one
+naming a feature it doesn't know, with a sentence, rather than misdraw it; and an app's build says the ones it knows (its
+manifest's `formats.features`), so a release is never sent to a build that doesn't. A field an older reader can ignore
+and still draw right is neither a step nor a feature.
+
 **A reader ships before its writer.** A step raises the version read (`FORMATS.definition.read`), but an editor goes on
 writing the one before (`FORMATS.definition.write`) until the apps out there read the new one, so publishing never
 sends an app a widget it can't read.
@@ -17,4 +23,6 @@ sends an app a widget it can't read.
 | `definitions.ts`     | `DEFINITION_VERSION`, the newest read, worked out from the steps, and `upgradeDefinition(definition, { to })`, up to it or to the version written.                                                                                                                                                                                                   |
 | `layoutSteps.ts`     | A layout's format: `LAYOUT_STEPS` (none yet), from `FIRST_LAYOUT_VERSION` (1), and `WRITE_LAYOUT_VERSION`.                                                                                                                                                                                                                                           |
 | `layouts.ts`         | `LAYOUT_VERSION`, the newest layout read, worked out from its steps, and `upgradeLayout(layout, { to })`, up to it or to the version written.                                                                                                                                                                                                        |
-| `index.ts`           | `FORMATS`: for a definition and a layout, the version read and the version written.                                                                                                                                                                                                                                                                  |
+| `featureList.ts`     | `FEATURES`, each `{ id, kind, describe, usedBy(value) }`, `kind` a `definition` or a `layout`: only ever appended, as a build names the ones it knows by id, and `test/formats/features.spec.ts` pins them in order.                                                                                                                                 |
+| `features.ts`        | `KNOWN_FEATURES`, this Curlytail's by id; `featuresUsed(value, kind)`; `unknownFeatures(value, kind, known)`, those it says it `requires` (else uses) that `known` hasn't; `withRequires(value, kind)`, the value saying the ones it uses, for publishing; `featureIssue`, validation's sentence.                                                    |
+| `index.ts`           | `FORMATS`: for a definition and a layout, the version read and the version written, and `features`, the ones known.                                                                                                                                                                                                                                  |

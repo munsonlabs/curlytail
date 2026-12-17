@@ -1,5 +1,6 @@
 import { readDefinition } from '../definitions/read'
-import { hasErrors, validateDefinition } from '../definitions/validate'
+import { withRequires } from '../formats/features'
+import { errorsOnly, hasErrors, validateDefinition } from '../definitions/validate'
 import type { Definition, Kit, Library, LibraryIndex, LibraryOptions, LoadedLibrary, Problem, Publication, SkippedWidget } from '../types'
 import { hashText, hasVars, INDEX_FORMAT, INDEX_VERSION, LibraryError } from './format'
 
@@ -23,7 +24,7 @@ export function createPublication(kit: Kit, definitions: Definition[], options: 
   const { format: _format, version: _version, widgets: _widgets, ...about } = createLibrary(kit, definitions, options)
   const files: Record<string, string> = {}
   const widgets = definitions.map((definition) => {
-    const text = JSON.stringify(definition)
+    const text = JSON.stringify(withRequires(definition, 'definition'))
     const file = `widgets/${definition.id}.${hashText(text)}.json`
     files[file] = text
     return {
@@ -62,8 +63,6 @@ function libraryFrom(input: unknown): Json & { widgets: unknown[] } {
     throw new LibraryError(`Library version ${String(library.version)} is newer than this version of Curlytail understands (${LIBRARY_VERSION})`)
   return library as Json & { widgets: unknown[] }
 }
-
-export const errorsOnly = (problems: readonly Problem[]): Problem[] => problems.filter((problem) => problem.severity !== 'warning')
 
 function skippedWidget(entry: unknown, place: number, issues: Problem[]): SkippedWidget {
   const { id, name } = isRecord(entry) ? entry : {}
