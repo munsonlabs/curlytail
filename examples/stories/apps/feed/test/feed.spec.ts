@@ -84,6 +84,15 @@ describe('the feed', () => {
     expect(page.get('[data-story="mayor"] .quote-words').text()).toBe('We will not be building on the green belt.')
   })
 
+  it('draws a briefing’s highlight inside it with the widget its data matches, loaded as it’s drawn', async () => {
+    const [articleCard, pullQuote, briefing] = widgets
+    const { page, asked } = await opened(published([articleCard!, briefing!, pullQuote!]))
+    expect(page.get('[data-story="morning"] [data-widget="briefing"] [data-widget="pull-quote"] .quote-words').text()).toBe(
+      'Not a cloud in sight until Sunday.',
+    )
+    expect(asked.filter((name) => name.includes('pull-quote'))).toHaveLength(1)
+  })
+
   it('says why it drew nothing for a widget from a newer Curlytail, and draws the rest', async () => {
     const [articleCard, pullQuote, briefing] = widgets
     const newer = { ...pullQuote!, version: 3, root: { id: 'quote', type: 'Quote', bind: { words: 'story.quote', by: 'story.by' } } }

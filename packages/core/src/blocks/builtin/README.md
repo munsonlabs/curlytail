@@ -52,7 +52,8 @@ The Widget block draws another of the library's widgets inside this one (`../../
 context, theme and scheme of the one around it: the one its `widget` names, else the first its `data` matches that
 isn't drawn around it, with its `data` (an object, bound), else what the widget around it draws, in its `variant` when
 it has it. It draws nothing with no library around it, for a widget the library hasn't got, or for one it would draw
-inside itself. The main entry exports it as `NestedWidget`, for a kit's own block that draws each of its items with
+inside itself. Drawn with a library loader's kit (its `library`), it loads the widget it names the first time it's
+drawn, and the `<Widget>` inside it the widget its data matches, each drawn once it's in. The main entry exports it as `NestedWidget`, for a kit's own block that draws each of its items with
 the library's widgets (`h(NestedWidget, { data: item })`).
 
 A Text with `html` draws a few inline tags of its text (`b`, `strong`, `i`, `em`, `u`, `s`, `sub`, `sup`, `small`,

@@ -14,7 +14,8 @@
         "props": { "limit": 5 },
         "bind": { "items": "story.items" },
         "children": [{ "id": "item", "type": "Text", "bind": { "text": "item.title" } }]
-      }
+      },
+      { "id": "highlight", "type": "Widget", "bind": { "data": "story.highlight" } }
     ]
   }
 }
