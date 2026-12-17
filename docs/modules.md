@@ -4,6 +4,7 @@ Written by `node buildtools/checks/modules.ts --write`: what each package uses a
 
 | Package               | Uses                                     | Provides              |
 | --------------------- | ---------------------------------------- | --------------------- |
+| @curlytail/ai         | —                                        | —                     |
 | @curlytail/builds     | —                                        | app, builds           |
 | @curlytail/extensions | —                                        | extensions            |
 | @curlytail/inspector  | ai (nothing provides it yet), fieldHints | fieldHints            |
