@@ -10,6 +10,11 @@
       "curlytail-source": "./src/requests/index.ts",
       "import": "./dist/requests.mjs",
       "types": "./dist/requests.d.mts"
+    },
+    "./node": {
+      "curlytail-source": "./src/node/index.ts",
+      "import": "./dist/node.mjs",
+      "types": "./dist/node.d.mts"
     }
   },
   "scripts": {
