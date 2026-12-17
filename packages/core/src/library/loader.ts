@@ -6,6 +6,7 @@ import type {
   ExtensionFailure,
   FetchFile,
   Kit,
+  LayoutDefinition,
   LibraryIndex,
   LibraryLoader,
   LibraryLoaderOptions,
@@ -15,6 +16,7 @@ import type {
 import { entryLoader } from './entryLoader'
 import { hasVars } from './format'
 import { indexSource } from './indexSource'
+import { layoutLoader } from './layoutLoader'
 
 const NO_VARS: TokenValues = Object.freeze({})
 
@@ -28,6 +30,7 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
   const extended = shallowRef(kit)
   const failed = shallowRef<readonly ExtensionFailure[]>([])
   const { loaded, skipped, loadEntry } = entryLoader({ kit: () => extended.value, base, readJson })
+  const layoutSource = layoutLoader(base, readJson)
   const index = shallowRef<LibraryIndex>()
   const error = shallowRef<Error>()
 
@@ -66,6 +69,11 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
     return entry && loadEntry(entry, current)
   }
 
+  async function loadLayouts(): Promise<readonly LayoutDefinition[]> {
+    const read = await ready
+    return layoutSource.loadLayouts(index.value ?? read)
+  }
+
   async function loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined> {
     await ready
     const id = pick(data, options)
@@ -82,7 +90,10 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
     if (sameJson(next, current)) return false
     const drawn = new Set(current?.widgets.filter((entry) => loaded.value.has(entry.file)).map((entry) => entry.id))
     await extendFor(next)
-    await Promise.all(next.widgets.filter((entry) => drawn.has(entry.id)).map((entry) => loadEntry(entry, next)))
+    await Promise.all([
+      ...next.widgets.filter((entry) => drawn.has(entry.id)).map((entry) => loadEntry(entry, next)),
+      ...(layoutSource.wasAsked() ? [layoutSource.loadLayouts(next)] : []),
+    ])
     index.value = next
     return true
   }
@@ -98,5 +109,6 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
       .then(([next]) => adopt(next))
       .catch((why: Error) => (error.value = why))
 
-  return { index, error, skipped, failed, definitions, vars, kit: themedKit, ready, pick, load, loadFor, refresh }
+  const { layouts } = layoutSource
+  return { index, error, skipped, failed, definitions, layouts, vars, kit: themedKit, ready, pick, load, loadFor, loadLayouts, refresh }
 }

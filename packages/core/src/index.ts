@@ -33,6 +33,7 @@ export type {
   ConditionOp,
   Definition,
   EmbedTweet,
+  ElementOptions,
   ExtendedKit,
   ExtensionFailure,
   ExtensionsOptions,
