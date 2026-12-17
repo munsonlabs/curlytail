@@ -34,7 +34,6 @@ export interface Loop {
   studio: string
   feed: string
   folder: string
-  feedServer: ViteDevServer
   close(): Promise<void>
 }
 
@@ -68,7 +67,7 @@ export async function startLoop(): Promise<Loop> {
     const studioServer = await serve(STUDIO, studioPort, join(folder, 'studio-cache'))
     servers.push(studioServer)
     await studioServer.listen()
-    return { studio, feed, folder, feedServer, close }
+    return { studio, feed, folder, close }
   } catch (error) {
     await close()
     throw error

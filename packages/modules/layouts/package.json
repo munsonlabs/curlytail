@@ -51,6 +51,9 @@
     "vue": ">=3"
   },
   "curlytail": {
+    "uses": [
+      "releases"
+    ],
     "provides": [
       "layouts"
     ]
