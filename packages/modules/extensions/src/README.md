@@ -1,6 +1,6 @@
 # extensions/src
 
-Each file at the top is an entry or what one exports: `server.ts` is the server's part, `client.ts` its client.
+Each file at the top is an entry or what one exports: `server.ts` is the server's part, `client.ts` its client, `studio.ts` and `studio/` the studio's part.
 
 | File or folder | What it holds                                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------- |

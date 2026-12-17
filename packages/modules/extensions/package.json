@@ -15,6 +15,11 @@
       "curlytail-source": "./src/client.ts",
       "import": "./dist/client.mjs",
       "types": "./dist/client.d.mts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
     }
   },
   "scripts": {
@@ -25,12 +30,17 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
-    "@munsonlabs/sitereader": "*"
+    "@munsonlabs/sitereader": "*",
+    "vue-router": "4.6.4"
   },
   "devDependencies": {
+    "@curlytail/inspector": "*",
     "@curlytail/releases": "*",
     "@curlytail/server": "*",
+    "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
     "vue": "3.5.42"
   },

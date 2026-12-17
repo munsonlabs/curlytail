@@ -2,8 +2,9 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { createKit, createLibraryLoader, Widget } from '@curlytail/core'
-import type { Definition, Kit, Publication } from '@curlytail/core'
-import { createPublication, withExtensions } from '@curlytail/core/editing'
+import type { Definition, Kit } from '@curlytail/core'
+import { createPublication, showExtensionStyles, withExtensions, withModules } from '@curlytail/core/editing'
+import { servedFiles } from '../fixtures'
 
 const Chart = defineComponent({ props: { title: { type: String, default: '' } }, setup: (props) => () => h('figure', props.title) })
 const chartBlock = { type: 'AcmeChart', container: false, props: { title: { type: 'string' as const, default: '' } }, component: Chart }
@@ -38,6 +39,28 @@ describe('adding extensions to a kit', () => {
     const result = await withExtensions(kit, [GONE, CHART], { load })
     expect(result.failed).toEqual([{ url: GONE, problem: 'It answered 404' }])
     expect(result.added.map((each) => each.url)).toEqual([CHART])
+  })
+
+  it('adds a dev server’s module as it is, after what else is added, one that fails left out with why', async () => {
+    const DEV = 'http://localhost:5211/src/index.ts'
+    const loaded = vi.fn(async (url: string) => (url === DEV ? { blocks: [chartBlock] } : Promise.reject(new Error('It answered 404'))))
+    const { kit: extended, added, failed } = await withModules(kit, [DEV, 'http://localhost:5211/gone.ts'], loaded)
+    expect([added, failed]).toEqual([[{ url: DEV, blocks: ['AcmeChart'] }], [{ url: 'http://localhost:5211/gone.ts', problem: 'It answered 404' }]])
+    expect(extended.blocks.AcmeChart?.component).toBe(Chart)
+  })
+
+  it('turns off the stylesheets of every extension but those named, as a studio opens another library', () => {
+    const links = [CHART, GONE].map((folder) => {
+      const link = document.createElement('link')
+      link.setAttribute('data-curlytail-extension', folder)
+      document.head.append(link)
+      return link
+    })
+    showExtensionStyles([CHART])
+    expect(links.map((link) => link.disabled)).toEqual([false, true])
+    showExtensionStyles([])
+    expect(links.map((link) => link.disabled)).toEqual([true, true])
+    links.forEach((link) => link.remove())
   })
 
   it("loads a kept copy from the library's own folder", async () => {
