@@ -5,19 +5,19 @@ import { Widget, builtinBlocks, createKit, extendKit, provideKit } from '@curlyt
 import type { Block, Definition, Kit } from '@curlytail/core'
 
 const badge = (text: string): Block => ({
-  type: 'Badge',
+  type: 'Sticker',
   container: false,
   props: {},
   component: defineComponent({ setup: () => () => h('span', { class: 'badge' }, text) }),
 })
 
-const badged: Definition = { version: 2, id: 'badged', root: { id: 'badge', type: 'Badge' } }
+const badged: Definition = { version: 2, id: 'badged', root: { id: 'badge', type: 'Sticker' } }
 const story = { id: 'story', setup: () => ({}) }
 
 describe('createKit', () => {
   it('keeps the built-in blocks, and a kit’s own beside them', () => {
     const kit = createKit({ blocks: [badge('New')] })
-    expect(Object.keys(kit.blocks)).toEqual([...Object.keys(builtinBlocks), 'Badge'])
+    expect(Object.keys(kit.blocks)).toEqual([...Object.keys(builtinBlocks), 'Sticker'])
     expect(mount(Widget, { props: { kit, definition: badged } }).text()).toBe('New')
   })
 
@@ -30,8 +30,8 @@ describe('createKit', () => {
 
   it('refuses a block reusing a built-in’s name, one twice, and one with no component', () => {
     expect(() => createKit({ blocks: [{ ...badge('x'), type: 'Text' }] })).toThrow('[curlytail] "Text" is a built-in block')
-    expect(() => createKit({ blocks: [badge('a'), badge('b')] })).toThrow('[curlytail] two blocks share the type "Badge"')
-    expect(() => createKit({ blocks: [{ type: 'Badge' } as Block] })).toThrow('[curlytail] block "Badge" needs a component')
+    expect(() => createKit({ blocks: [badge('a'), badge('b')] })).toThrow('[curlytail] two blocks share the type "Sticker"')
+    expect(() => createKit({ blocks: [{ type: 'Sticker' } as Block] })).toThrow('[curlytail] block "Sticker" needs a component')
   })
 
   it('says what a source is missing, in a sentence', () => {
@@ -94,15 +94,15 @@ describe('extendKit', () => {
     const kit = createKit({ sources: [story] })
     const extended = extendKit(kit, { sources: [{ id: 'reader', setup: () => ({}) }], blocks: [badge('Added')] })
     expect(Object.keys(extended.sources)).toEqual(['story', 'reader'])
-    expect(extended.blocks.Badge).toBeDefined()
+    expect(extended.blocks.Sticker).toBeDefined()
     expect(Object.keys(kit.sources)).toEqual(['story'])
-    expect(kit.blocks.Badge).toBeUndefined()
+    expect(kit.blocks.Sticker).toBeUndefined()
   })
 
   it('refuses what the kit already has, as createKit does', () => {
     const kit = createKit({ sources: [story], blocks: [badge('One')] })
     expect(() => extendKit(kit, { sources: [story] })).toThrow('two sources share the id "story"')
-    expect(() => extendKit(kit, { blocks: [badge('Two')] })).toThrow('two blocks share the type "Badge"')
+    expect(() => extendKit(kit, { blocks: [badge('Two')] })).toThrow('two blocks share the type "Sticker"')
     expect(() => extendKit(kit, { blocks: [{ ...badge('x'), type: 'Stack' }] })).toThrow('"Stack" is a built-in block')
   })
 })

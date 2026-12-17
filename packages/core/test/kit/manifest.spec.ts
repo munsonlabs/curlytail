@@ -9,7 +9,7 @@ import { manifestKit } from '../../src/kit/manifestKit'
 
 const Stub = defineComponent({ render: () => null })
 const badge = (props = {}) => ({
-  type: 'Badge',
+  type: 'Sticker',
   props: { label: { type: 'string' as const, default: '', accepts: ['string' as const] }, ...props },
   component: Stub,
 })
@@ -31,12 +31,12 @@ const card: Definition = {
     type: 'Stack',
     children: [
       { id: 'title', type: 'Text', bind: { text: 'product.title' } },
-      { id: 'tag', type: 'Badge', props: { label: 'New' } },
+      { id: 'tag', type: 'Sticker', props: { label: 'New' } },
     ],
   },
 }
 
-// What a build made before Badge had a tone would have kept.
+// What a build made before Sticker had a tone would have kept.
 const olderBuild = (): KitManifest => kitManifest(kitOf())
 const messages = (manifest: KitManifest, definition: Definition) => manifestIssues(manifest, definition).map((problem) => problem.message)
 
@@ -45,7 +45,7 @@ describe('a kit’s manifest', () => {
     const manifest = kitManifest(kitOf())
     expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest)
     expect(manifest).toMatchObject({ version: 1, id: 'shop', readers: { feed: { label: 'A feed' } }, formats: { definition: 2 } })
-    expect(manifest.blocks.Badge).toEqual({ type: 'Badge', props: { label: { type: 'string', default: '', accepts: ['string'] } } })
+    expect(manifest.blocks.Sticker).toEqual({ type: 'Sticker', props: { label: { type: 'string', default: '', accepts: ['string'] } } })
     expect(manifest.sources.product).toEqual({ fields: { title: { type: 'string' } } })
   })
 
@@ -67,7 +67,7 @@ describe('a kit’s manifest', () => {
       root: { id: 'h', type: 'Text', bind: { text: 'props.title' } },
     }
     const kit = manifestKit(olderBuild(), [header])
-    expect(Object.keys(kit.blocks)).toEqual(expect.arrayContaining(['Text', 'Badge', 'Slot', 'header']))
+    expect(Object.keys(kit.blocks)).toEqual(expect.arrayContaining(['Text', 'Sticker', 'Slot', 'header']))
     expect(validateDefinition(kit, { ...card, root: { id: 'use', type: 'header', props: { title: 'Hi' } } })).toEqual([])
   })
 })
@@ -78,12 +78,12 @@ describe('what a build couldn’t draw', () => {
   })
 
   it('is a block the build hasn’t got, and a prop it doesn’t know, set or in a variant', () => {
-    const toned = { ...card, root: { ...card.root, children: [{ id: 'tag', type: 'Badge', props: { label: 'New', tone: 'loud' } }] } }
-    expect(messages(olderBuild(), toned)).toEqual(['Badge has no prop "tone"'])
+    const toned = { ...card, root: { ...card.root, children: [{ id: 'tag', type: 'Sticker', props: { label: 'New', tone: 'loud' } }] } }
+    expect(messages(olderBuild(), toned)).toEqual(['Sticker has no prop "tone"'])
     const inVariant = { ...card, variants: [{ id: 'loud', overrides: { tag: { props: { tone: 'loud' } } } }] }
-    expect(messages(olderBuild(), inVariant)).toEqual(['Badge has no prop "tone"'])
-    const { Badge: _badge, ...withoutBadge } = olderBuild().blocks
-    expect(messages({ ...olderBuild(), blocks: withoutBadge }, card)).toEqual(['Unknown block "Badge"'])
+    expect(messages(olderBuild(), inVariant)).toEqual(['Sticker has no prop "tone"'])
+    const { Sticker: _sticker, ...withoutSticker } = olderBuild().blocks
+    expect(messages({ ...olderBuild(), blocks: withoutSticker }, card)).toEqual(['Unknown block "Sticker"'])
   })
 
   it('is a fetch through a reader the build hasn’t got', () => {

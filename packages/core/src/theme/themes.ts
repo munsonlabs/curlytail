@@ -32,6 +32,7 @@ export const darkTheme = defineTheme({
     'accent-contrast': '#1c1917',
     border: '#3f3f46',
     alert: '#f87171',
+    'alert-contrast': '#1c1917',
     success: '#4ade80',
   },
 })

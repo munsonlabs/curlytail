@@ -10,8 +10,8 @@ export interface BlockItem extends InsertItem {
 }
 
 const BUILT_IN = [
-  { label: 'Layout', types: ['Stack', 'Box', 'Card', 'Repeat', 'Region'] },
-  { label: 'Content', types: ['Text', 'Image', 'Icon', 'Divider', 'Spacer'] },
+  { label: 'Layout', types: ['Stack', 'Box', 'Card', 'Grid', 'Carousel', 'Repeat', 'Region'] },
+  { label: 'Content', types: ['Text', 'Time', 'Image', 'Avatar', 'Icon', 'Badge', 'Rating', 'Progress', 'Divider', 'Spacer'] },
   { label: 'Actions', types: ['Button', 'Link', 'IconButton'] },
   { label: 'Embed', types: ['Widget', 'Slot'] },
 ]
