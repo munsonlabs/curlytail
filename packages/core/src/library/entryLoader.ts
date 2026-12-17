@@ -1,8 +1,7 @@
 import { shallowRef } from 'vue'
 import { readDefinition } from '../definitions/read'
-import { hasErrors, validateDefinition } from '../definitions/validate'
+import { errorsOnly, hasErrors, validateDefinition } from '../definitions/validate'
 import type { Definition, IndexEntry, Kit, SkippedWidget } from '../types'
-import { errorsOnly } from './library'
 
 interface EntryLoaderOptions {
   kit: Kit

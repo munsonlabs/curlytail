@@ -1,4 +1,5 @@
 import { LAYOUT_VERSION } from '../formats/layouts'
+import { featureIssue, unknownFeatures } from '../formats/features'
 import { versionIssue } from '../formats/steps'
 import type { Kit, LayoutCheckOptions, LayoutDefinition, LayoutProblem, LayoutSection, LayoutVariant, SectionOverride, SlotOverride } from '../types'
 import { SECTION_FIELDS, SLOT_FIELDS } from './resolve'
@@ -25,6 +26,8 @@ const isRepeat = (repeat: unknown): boolean => repeat === undefined || repeat ==
 function layoutProblems(layout: LayoutDefinition, columns: number): string[] {
   const problems: string[] = []
   if (layout.version !== LAYOUT_VERSION) problems.push(versionIssue('layout', layout.version, LAYOUT_VERSION))
+  const features = featureIssue(unknownFeatures(layout, 'layout'))
+  if (features) problems.push(features)
   if (!Number.isInteger(columns) || columns < 1 || columns > 24) problems.push('Columns must be a whole number from 1 to 24')
   if (layout.widths !== undefined && !isFullWidths(layout.widths))
     problems.push('Widths name widgets whose items take a row of their own, as { "<widget>": "full" }')
