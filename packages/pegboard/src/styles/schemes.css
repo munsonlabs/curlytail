@@ -1,13 +1,15 @@
 /*
- * The colours: a stage, the surface on it (bars, panels, menus, cards), a field a step off the surface (and a hovered
- * row, a soft button), a hairline border, three steps of text, ink, and blue for what's selected; and how far a surface
- * is lifted off the stage (`--editor-lift` under a bar, `-lg` under what floats). Each scheme declares them all again,
- * so a part marked `.dark` inside a light page is dark.
+ * The colours: a stage, a page (lighter, an app's own pages rather than a canvas), the surface on them (bars, panels,
+ * menus, cards), a field a step off the surface (and a hovered row, a soft button), a hairline border, three steps of
+ * text, ink, and blue for what's selected; and how far a surface is lifted off the stage (`--editor-lift` under a bar,
+ * `-lg` under what floats). Each scheme declares them all again, so a part marked `.dark` inside a light page is dark.
  */
 :root,
 .light {
   --editor-stage: #ebebeb;
   --editor-dot: #cdcdcd;
+  --editor-page: #f7f7f7;
+  --editor-page-line: rgb(0 0 0 / 0.01);
   --editor-surface: #ffffff;
   --editor-field: #f3f3f3;
   --editor-field-hover: #ececec;
@@ -53,6 +55,8 @@
 .dark {
   --editor-stage: #000000;
   --editor-dot: #1c1c1c;
+  --editor-page: #0a0a0a;
+  --editor-page-line: rgb(255 255 255 / 0.01);
   --editor-surface: #111111;
   --editor-field: #1f1f1f;
   --editor-field-hover: #242424;
