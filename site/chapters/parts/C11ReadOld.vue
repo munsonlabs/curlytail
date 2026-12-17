@@ -5,7 +5,7 @@ import { oldWidget, readPublished, story, versionsKit } from '../../demo/c11Vers
 import PhoneFrame from '../../components/PhoneFrame.vue'
 
 /**
- * Chapter 11's live demo: a widget published before its kit's Badge renamed `text` to `label`, beside what
+ * Chapter 11's live demo: a widget published before its kit's Sticker renamed `text` to `label`, beside what
  * `readDefinition` makes of it, and drawn by `<Widget>`, which reads it the same way.
  */
 const pretty = (value) => JSON.stringify(value, null, 2)
@@ -41,7 +41,7 @@ onErrorCaptured((error) => {
     <header class="c11-head">
       <span class="c11-badge">Live</span>
       <strong>Try it: an old widget, read today</strong>
-      <span class="c11-hint">The kit’s Badge renamed <code>text</code> to <code>label</code>. Edit the old widget, or say it’s from a newer Curlytail.</span>
+      <span class="c11-hint">The kit’s Sticker renamed <code>text</code> to <code>label</code>. Edit the old widget, or say it’s from a newer Curlytail.</span>
       <button type="button" class="c11-button" @click="setVersion(published.version === 3 ? 2 : 3)">
         {{ published.version === 3 ? 'Back to version 2' : 'Make it version 3' }}
       </button>

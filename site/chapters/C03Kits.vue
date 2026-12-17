@@ -154,7 +154,7 @@ provideRenderer(
   }),
 )`
 
-const usage = `const kit = createKit({ sources: [storySource], blocks: [imageBlock, badgeBlock] })
+const usage = `const kit = createKit({ sources: [storySource], blocks: [imageBlock, stickerBlock] })
 
 // One definition, any number of stories: each widget sets its sources up with its own.
 <Widget v-for="story in stories" :key="story.id" :kit="kit" :definition="storyCard" :data="story" />`
@@ -308,7 +308,7 @@ const questions = [
     :definition="demoCard"
     :data="demoStories[0]"
     title="Try it: a kit with blocks of its own"
-    hint="The kit has a story source, and Image and Badge blocks of its own. Edit the data, or bind story.ago."
+    hint="The kit has a story source, and Image and Sticker blocks of its own. Edit the data, or bind story.ago."
   />
 
   <FileTree :files="files" />

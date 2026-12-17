@@ -179,6 +179,19 @@ export const PARTS = [
       },
     ],
   },
+  {
+    title: 'Finishing core',
+    chapters: [
+      {
+        slug: 'core',
+        milestone: 18,
+        title: 'Core, complete',
+        summary: 'Variants in groups with a scheme rule and style overrides, a widget inside another, format features, and a block that fails stopping only itself.',
+        minutes: 55,
+        page: defineAsyncComponent(() => import('./C18Core.vue')),
+      },
+    ],
+  },
 ]
 
 export const CHAPTERS = PARTS.flatMap((part) => part.chapters.map((chapter) => ({ ...chapter, part: part.title })))

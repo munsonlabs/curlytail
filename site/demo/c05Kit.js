@@ -43,7 +43,7 @@ const breakingCard = {
     type: 'Stack',
     props: { gap: '8px' },
     children: [
-      { id: 'flag', type: 'Badge', props: { label: 'Breaking', tone: 'alert' } },
+      { id: 'flag', type: 'Sticker', props: { label: 'Breaking', tone: 'alert' } },
       { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', bind: { text: 'story.summary' } },
     ],
@@ -73,8 +73,8 @@ const storyCard = {
     props: { gap: '10px' },
     children: [
       { id: 'image', type: 'Image', if: 'story.image', bind: { src: 'story.image', alt: 'story.title' } },
-      { id: 'section', type: 'Badge', if: '!story.isAnalysis', bind: { label: 'story.section' } },
-      { id: 'analysis', type: 'Badge', if: 'story.isAnalysis', props: { label: 'Analysis', tone: 'calm' } },
+      { id: 'section', type: 'Sticker', if: '!story.isAnalysis', bind: { label: 'story.section' } },
+      { id: 'analysis', type: 'Sticker', if: 'story.isAnalysis', props: { label: 'Analysis', tone: 'calm' } },
       { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', bind: { text: 'story.summary' } },
     ],

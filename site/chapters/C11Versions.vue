@@ -19,8 +19,8 @@ const lines = (path, from = 1, to = undefined) =>
     .slice(from - 1, to)
     .join('\n')
 
-const lastSpring = `{ "id": "new", "type": "Badge", "props": { "text": "New" } }`
-const today = `{ type: 'Badge', props: { label: { type: 'string', default: '', accepts: ['string'] } }, component: Badge }`
+const lastSpring = `{ "id": "new", "type": "Sticker", "props": { "text": "New" } }`
+const today = `{ type: 'Sticker', props: { label: { type: 'string', default: '', accepts: ['string'] } }, component: Sticker }`
 
 const steps = lines('packages/core/src/formats/steps.ts')
 const aStep = `// Not in your repo: what a step would look like, if Stack's gap became a number of pixels.
@@ -36,9 +36,9 @@ const formatsIndex = lines('packages/core/src/formats/index.ts')
 const renamedKit = `const kit = createKit({
   blocks: [
     {
-      type: 'Badge',
+      type: 'Sticker',
       props: { label: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' } },
-      component: Badge,
+      component: Sticker,
     },
   ],
 })`
@@ -152,14 +152,14 @@ const questions = [
   <Callout kind="problem">
     <p>
       A widget published today will be read for years: by today’s app, by an app installed last spring that nobody has
-      updated, by next year’s. Last spring the kit’s Badge block took <code>text</code>; today it takes <code>label</code>.
-      Every widget published before that still says <code>text</code>, and today’s app would draw an empty badge. Curlytail’s
+      updated, by next year’s. Last spring the kit’s Sticker block took <code>text</code>; today it takes <code>label</code>.
+      Every widget published before that still says <code>text</code>, and today’s app would draw an empty sticker. Curlytail’s
       own format will change too. And you can’t go back and fix what’s published: it’s in caches, in old releases, in
       apps’ hands.
     </p>
   </Callout>
   <CodeBlock :code="lastSpring" lang="json" file="published last spring" :numbers="false" />
-  <CodeBlock :code="today" file="the kit’s Badge, today" :numbers="false" />
+  <CodeBlock :code="today" file="the kit’s Sticker, today" :numbers="false" />
 
   <p>
     So <strong>nothing published is ever rewritten</strong>. Every widget says its <code>version</code>, and every reader

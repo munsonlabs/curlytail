@@ -10,6 +10,12 @@ export function sourceIn(tree, path) {
   return existsSync(at(`${path}.ts`)) ? at(`${path}.ts`) : at(`${path}.js`)
 }
 
+/** Where a tree's studio imports an app's entry: the builds module's, else (before #117) apps/studio's. */
+function studioImportEntry(tree) {
+  const inModule = sourceIn(tree, 'packages/modules/builds/src/studio/importEntry')
+  return existsSync(inModule) ? inModule : sourceIn(tree, 'apps/studio/src/install/importEntry')
+}
+
 /**
  * Curlytail's package names, pointing into a tree laid out as the real repo is (`workspace`, or a milestone's solution,
  * `solutions/m03`): `@curlytail/core` its `packages/core/src/index`, `@curlytail/core/editing`,
@@ -19,7 +25,7 @@ export function sourceIn(tree, path) {
  * what the server and its client share and the client itself (from 15), `@curlytail/builds` and its entries, the app's
  * install once it's a module, `@curlytail/editor/host`, what a module adds to a studio, `@curlytail/studio`, the studio
  * as an app, and the notes module's two parts, `@curlytail/notes/studio` and `/server` (from 16), the inspector's model,
- * `@curlytail/inspector` (from 17), and the stories
+ * `@curlytail/inspector` (from 17), core's optional and server entries (from 18), and the stories
  * example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
@@ -30,6 +36,14 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/core\/style\.css$/, replacement: at('packages/core/src/theme/styles.css') },
     { find: /^@curlytail\/core\/shared$/, replacement: sourceIn(tree, 'packages/core/src/shared') },
     { find: /^@curlytail\/core\/layout$/, replacement: sourceIn(tree, 'packages/core/src/layout') },
+    { find: /^@curlytail\/core\/definitions$/, replacement: sourceIn(tree, 'packages/core/src/definitions') },
+    { find: /^@curlytail\/core\/extensions$/, replacement: sourceIn(tree, 'packages/core/src/extensions/index') },
+    { find: /^@curlytail\/core\/element$/, replacement: sourceIn(tree, 'packages/core/src/element/index') },
+    { find: /^@curlytail\/core\/embeds$/, replacement: sourceIn(tree, 'packages/core/src/blocks/embeds/index') },
+    { find: /^@curlytail\/core\/forms$/, replacement: sourceIn(tree, 'packages/core/src/blocks/forms/index') },
+    { find: /^@curlytail\/core\/starter$/, replacement: sourceIn(tree, 'packages/core/src/starter/index') },
+    { find: /^@curlytail\/core\/video$/, replacement: sourceIn(tree, 'packages/core/src/blocks/video/index') },
+    { find: /^@curlytail\/core\/icon$/, replacement: sourceIn(tree, 'packages/core/src/blocks/icon/index') },
     { find: /^@curlytail\/core$/, replacement: sourceIn(tree, 'packages/core/src/index') },
     { find: /^@curlytail\/editor\/host$/, replacement: sourceIn(tree, 'packages/editor/src/host/index') },
     { find: /^@curlytail\/editor$/, replacement: sourceIn(tree, 'packages/editor/src/index') },
@@ -53,5 +67,7 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/notes\/studio$/, replacement: sourceIn(tree, 'packages/modules/notes/src/studio') },
     { find: /^@curlytail\/notes\/server$/, replacement: sourceIn(tree, 'packages/modules/notes/src/server') },
     { find: /^stories-kit$/, replacement: sourceIn(tree, 'examples/stories/packages/kit/src/index') },
+    // The studio's importEntry moved into the builds module (#117); older trees keep it in apps/studio.
+    { find: /^#studio\/importEntry$/, replacement: studioImportEntry(tree) },
   ]
 }

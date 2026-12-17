@@ -5,10 +5,10 @@ import { createKit, createLibraryLoader, Widget } from '@curlytail/core'
 import { createPublication, FORMATS, loadLibrary, readDefinition, validateDefinition } from '@curlytail/core/editing'
 
 // A kit's own block whose prop was `text` and is now `label`: widgets written before still say `text`.
-const Badge = defineComponent({ props: { label: { type: String, default: '' } }, setup: (props) => () => h('span', { class: 'badge' }, props.label) })
+const Sticker = defineComponent({ props: { label: { type: String, default: '' } }, setup: (props) => () => h('span', { class: 'badge' }, props.label) })
 const kit = createKit({
   sources: [{ id: 'story', fields: { section: { type: 'string' } }, setup: ({ data }) => ({ section: data.value.section }) }],
-  blocks: [{ type: 'Badge', props: { label: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' } }, component: Badge }],
+  blocks: [{ type: 'Sticker', props: { label: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' } }, component: Sticker }],
 })
 
 const written = {
@@ -18,8 +18,8 @@ const written = {
     id: 'row',
     type: 'Stack',
     children: [
-      { id: 'new', type: 'Badge', props: { text: 'New' } },
-      { id: 'section', type: 'Badge', bind: { text: 'story.section' } },
+      { id: 'new', type: 'Sticker', props: { text: 'New' } },
+      { id: 'section', type: 'Sticker', bind: { text: 'story.section' } },
     ],
   },
   variants: [{ id: 'quiet', overrides: { new: { props: { text: 'Fresh' } } } }],
@@ -40,7 +40,7 @@ describe('milestone 11: reading a definition', () => {
     const { definition, changes } = readDefinition(kit, written)
     expect(definition.root.children.map((node) => node.props ?? node.bind)).toEqual([{ label: 'New' }, { label: 'story.section' }])
     expect(definition.variants[0].overrides.new.props).toEqual({ label: 'Fresh' })
-    expect(changes).toEqual([`Badge's "text" is "label"`, `Badge's "text" is "label"`, `Badge's "text" is "label" in variant "quiet"`])
+    expect(changes).toEqual([`Sticker's "text" is "label"`, `Sticker's "text" is "label"`, `Sticker's "text" is "label" in variant "quiet"`])
   })
 
   it('never changes the definition it was given, and reading what it gave changes nothing more', () => {
@@ -53,7 +53,7 @@ describe('milestone 11: reading a definition', () => {
   })
 
   it('gives back the very definition when there is nothing to bring up', () => {
-    const current = { version: 2, id: 'w', root: { id: 'b', type: 'Badge', props: { label: 'New' } } }
+    const current = { version: 2, id: 'w', root: { id: 'b', type: 'Sticker', props: { label: 'New' } } }
     expect(readDefinition(kit, current).definition).toBe(current)
   })
 
