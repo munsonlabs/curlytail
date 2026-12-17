@@ -69,12 +69,18 @@ describe('what’s published', () => {
     expect((await put('/api/published/card.k3.x9.json'))?.status).toBe(400)
   })
 
-  it('answers the index never cached and a file named by its hash cached for good, both readable from any address', async () => {
+  it('answers a channel’s index never cached, and a release’s files and one named by its hash cached for good, all readable from any address', async () => {
     const ask = serverOver()
     const put = (path) => ask(path, { headers: asEditor, method: 'PUT', body: '{}' })
-    await put('/api/published/stories/index.json')
-    await put('/api/published/stories/widgets/card.k3x9a.json')
-    await put('/api/published/stories/notes.json')
+    const names = [
+      'index.json',
+      'index.preview.json',
+      'widgets/card.k3x9a.json',
+      'notes.json',
+      'versions/3/index.json',
+      'versions/3/layouts.k3x9a.json',
+    ]
+    for (const name of names) await put(`/api/published/stories/${name}`)
     const headers = async (path) => {
       const answer = await ask(path, { headers: { origin: 'https://app.example.com' } })
       return [answer?.headers.get('Cache-Control'), answer?.headers.get('Access-Control-Allow-Origin')]
@@ -83,6 +89,9 @@ describe('what’s published', () => {
     expect(await headers('/published/stories/index.json')).toEqual(['no-cache', '*'])
     expect(await headers('/published/stories/widgets/card.k3x9a.json')).toEqual(['public, max-age=31536000, immutable', '*'])
     expect(await headers('/published/stories/notes.json')).toEqual(['no-cache', '*'])
+    expect(await headers('/published/stories/index.preview.json')).toEqual(['no-cache', '*'])
+    expect(await headers('/published/stories/versions/3/index.json')).toEqual(['public, max-age=31536000, immutable', '*'])
+    expect(await headers('/published/stories/versions/3/layouts.k3x9a.json')).toEqual(['public, max-age=31536000, immutable', '*'])
     expect((await ask('/published/missing.json'))?.headers.get('Access-Control-Allow-Origin')).toBe('*')
   })
 })

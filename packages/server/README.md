@@ -99,7 +99,8 @@ site's form or text `POST` without asking first, and this way it can't change an
   answers under `/published/`, open. A path under `/api/` no module or route answers is a 404 from the server, never
   the studio's page. A name that isn't lowercase letters, digits and dashes, one the server answers itself
   (`libraries`, `settings`, …), or two the same, throws a `[curlytail]` sentence.
-- Each route is answered with the store kept to the module (`moduleStore`): every library and what it keeps, to read;
+- Each route is answered with the store kept to the module (`moduleStore`): every library and what it keeps, to read,
+  and its drafts, look, layouts and icons to save as the server's own routes do, a revision each;
   its own part of the studio's settings; JSON in its own folders, `libraries/<id>/modules/<name>/` (which go to
   the trash and back with the library) and `modules/<name>/`, and in a library's published folder (`published(id)`); and
   `oneAtATime`, the store's queue, so a change of its own takes its turn with every other, across Workers too. Another

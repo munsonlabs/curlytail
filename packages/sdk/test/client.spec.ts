@@ -131,6 +131,20 @@ describe('a module’s own client', () => {
     expect(await releases.publish('news')).toEqual({ release: { id: 'r2' } })
   })
 
+  it('reads what’s published with no login, as an app does, so a server on another address answers it', async () => {
+    const { fetch, sent } = serving([200, { release: 3, widgets: [] }], [404, {}])
+    const { requests } = createClient({ base: 'https://api.example.com', headers: { Authorization: 'Bearer s3cret' } })
+    const [first, second] = await Promise.all([
+      requests.readPublished('/published/news/index.json'),
+      requests.readPublished('/published/news/index.json'),
+    ])
+    expect(first).toEqual({ release: 3, widgets: [] })
+    expect(second).toBe(first)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(sent(0)).toMatchObject({ url: 'https://api.example.com/published/news/index.json', headers: undefined })
+    await expect(requests.readPublished('/published/sport/index.json')).rejects.toMatchObject({ status: 404 })
+  })
+
   it('shares the revisions, so a save of its own and the client’s go on from each other', async () => {
     const { sent } = serving([200, { widgets: [], revision: 9 }], [200, { revision: 10 }])
     const { revisions, saveDrafts } = createClient()
