@@ -238,6 +238,14 @@ export interface SearchQuery {
   sort?: string
 }
 
+export interface ElementOptions {
+  kit: Kit
+  context?: unknown
+  indexFor: (where: { library: string; channel: string }) => string
+  stylesheet: string
+  tag?: string
+}
+
 export interface RetiredUse {
   id: string
   name: string
@@ -436,6 +444,8 @@ export interface ReaderAsked {
 
 export interface Reader {
   label?: string
+  /** Where it reads from, as `https://api.example.com`: an address elsewhere is refused before `headers` is asked. */
+  origins?: readonly string[]
   headers?: (asked: ReaderAsked) => Record<string, string> | undefined
   read?: (answer: unknown, asked: ReaderAsked) => unknown
 }
@@ -499,6 +509,7 @@ export interface LibraryIndex {
   vars?: TokenValues
   extensions?: string[]
   checked?: string
+  layouts?: string
   widgets: IndexEntry[]
 }
 
@@ -557,15 +568,17 @@ export interface LibraryLoaderOptions {
 export interface LibraryLoader {
   index: Readonly<ShallowRef<LibraryIndex | undefined>>
   error: Readonly<ShallowRef<Error | undefined>>
-  skipped: Readonly<ShallowRef<readonly SkippedWidget[]>>
+  skipped: ComputedRef<readonly SkippedWidget[]>
   failed: Readonly<ShallowRef<readonly ExtensionFailure[]>>
   definitions: ComputedRef<Definition[]>
+  layouts: Readonly<ShallowRef<readonly LayoutDefinition[]>>
   vars: ComputedRef<TokenValues>
   kit: ComputedRef<Kit>
   ready: Promise<LibraryIndex>
   pick(data: unknown, options?: PickOptions): string | undefined
   load(id: string): Promise<Definition | undefined>
   loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined>
+  loadLayouts(): Promise<readonly LayoutDefinition[]>
   refresh(): Promise<boolean>
 }
 

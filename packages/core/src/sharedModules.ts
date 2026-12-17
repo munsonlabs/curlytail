@@ -9,6 +9,7 @@ export const SHARED_MODULES = [
   '@curlytail/core/embeds',
   '@curlytail/core/forms',
   '@curlytail/core/starter',
+  '@curlytail/core/element',
 ] as const
 
 export type SharedModule = (typeof SHARED_MODULES)[number]

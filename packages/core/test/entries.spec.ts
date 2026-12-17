@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import * as app from '@curlytail/core'
 import * as editing from '@curlytail/core/editing'
+import * as element from '@curlytail/core/element'
 import * as embeds from '@curlytail/core/embeds'
 import * as forms from '@curlytail/core/forms'
 import * as layout from '@curlytail/core/layout'
@@ -43,6 +44,13 @@ describe('the layout entry', () => {
   it('has what an app calls to place items in layouts, and none of what the other entries have', () => {
     expect(Object.keys(layout).sort()).toEqual(['Layout', 'SCREENS', 'pickLayout', 'useContextReader'])
     expect(Object.keys(layout).filter((name) => name in app || name in editing)).toEqual([])
+  })
+})
+
+describe('the element entry', () => {
+  it('has what defines the custom elements, and none of what the other entries have', () => {
+    expect(Object.keys(element).sort()).toEqual(['defineLayoutElement', 'defineWidgetElement'])
+    expect(Object.keys(element).filter((name) => name in app || name in editing)).toEqual([])
   })
 })
 

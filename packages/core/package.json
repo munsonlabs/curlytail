@@ -59,6 +59,11 @@
       "import": "./dist/starter.mjs",
       "types": "./dist/starter.d.mts"
     },
+    "./element": {
+      "curlytail-source": "./src/element/index.ts",
+      "import": "./dist/element.mjs",
+      "types": "./dist/element.d.mts"
+    },
     "./shared": {
       "curlytail-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
