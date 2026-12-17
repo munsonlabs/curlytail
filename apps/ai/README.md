@@ -1,0 +1,51 @@
+# apps/ai
+
+`@curlytail/ai-cli`, the `curlytail-ai` command: the Curlytail AI on your own Claude Code login (or Codex's), for a
+studio hosted elsewhere, and building its libraries.
+
+```sh
+curlytail-ai serve --origin https://studio.example.com
+```
+
+It prints an address and a token: paste both into the studio's **Settings → AI**. A studio's pages then ask it for new
+widgets, edits, a sample, a site's look, a layout or a block: each request brings what it needs (the kit described,
+the answer's schema, the samples), and this answers it with the AI module's routes (`@curlytail/ai/node`), running
+`claude -p` on your login. No API key, and nothing of the app is copied here.
+
+- It listens on **127.0.0.1 only**, so nothing else on the network reaches it, and wants **its token on every request**,
+  as any page you visit can reach 127.0.0.1: the token is what says a request is the studio's.
+- It answers **only the `--origin` given** (the studio's pages), and refuses one with none: another site's page
+  couldn't run a model on your login, even with the token. `--origin` is required.
+- The token is made as it starts and printed; `CURLYTAIL_AI_TOKEN` keeps one between runs. Never as an argument, where
+  the shell's history and the process list show it.
+
+| Option            | Does                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--origin <site>` | The studio whose pages it answers, any number; required unless `--studio` names it                                                                            |
+| `--studio <site>` | Builds whole libraries for that studio too (`/api/build`, which the studio's `/api/ai/build` hands it), saving as whoever asked, else as this machine (below) |
+| `--port <n>`      | Where it listens, 4317 (what Settings → AI suggests)                                                                                                          |
+| `--tunnel`        | Reachable from the internet through a Cloudflare quick tunnel (no account, a new address each run): it prints that address, and stops if the tunnel drops     |
+| `--ai codex`      | Codex on your ChatGPT login instead (`CURLYTAIL_AI=codex`); `--model` asks one model for every job (`CURLYTAIL_AI_MODEL`)                                     |
+
+`GET /api/ping` answers its version, the AI it asks and its routes. While it runs it says what it's doing, a timed line
+each: the first time a studio reaches it, each request, its steps, and how it ended.
+
+## Building for a studio
+
+A deployed studio's server runs no model: its `/api/ai/build` hands the build to the Curlytail AI the request names
+(`"ai": { "url", "token" }`, this, reached through `--tunnel`), with the caller's login. Started with `--studio`, this
+builds it: the library's app loaded where it's installed (`kitFromApp`), widgets and a layout asked for and checked as
+the page does, saved to the studio and released when asked (`createBuilder`, in `@curlytail/ai/node`). It saves as the
+login the request brings, else as this machine: `CURLYTAIL_TOKEN`, `CURLYTAIL_PASSWORD`, or an Access service token's
+`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`, from its environment.
+
+## In the studio's dev server
+
+`curlytailAiPlugin()` (`src/vite.ts`) is the same AI in `apps/studio`'s dev server, for the studio it serves: its routes,
+`/api/ai/build` building there, only for this machine. Node runs a Vite config's imports as they are, so it imports
+only Node's and loads the rest through the dev server, at its first request.
+
+## In the repo
+
+`bin/curlytail-ai.js` runs `src/cli.ts` through Vite, so a change runs with nothing built:
+`npx curlytail-ai serve --origin http://localhost:5197`. `npm test` runs its tests, with no model: a stand-in answers.
