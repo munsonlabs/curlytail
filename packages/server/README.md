@@ -13,7 +13,7 @@ whole server, with the libraries' routes, each module's, and Node.
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
 | `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                                             |
-| `./cloudflare` | `cloudflarePages({ modules, folder })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate; `studioStorage`; `cloudflareAccess`; `r2Storage`                                                            |
+| `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`      |
 
 ## Storage
 
@@ -120,6 +120,13 @@ In Node the process lasts, so one Storage serves every request. `curlytailServer
 runs it in the dev server, over `fileStorage(folder)`, the files in a folder on disk. Its auth is `localOnly` unless
 it's given another: a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
 to any other host is refused.
+
+On Cloudflare, what's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
+`throughCache`), so readers keep their widgets when the studio can't answer: a file that never changes (a release's,
+one named by its hash: sent `immutable`) is served from the edge once it's there, never reading the bucket; any other,
+a channel's index first, is read fresh every time while the bucket answers, its last good answer kept a week and served
+only when reading fails (an error, or a 5xx), `no-cache` and saying it's a kept copy (`X-Served-From`). A 404 is never
+kept, nor anything under `/api/`.
 
 `apps/studio` runs it in `npm run dev` (its `vite.config.ts`). Deployed, it runs as Cloudflare: its `functions/[[path]].ts` is `export const onRequest = cloudflarePages()`, and its
 `public/_routes.json` sends the Function only `/api/*` and `/published/*`, the page served as static files.
