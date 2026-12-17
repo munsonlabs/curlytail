@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { ServerError, type ServerModule, createHandler } from '../src/index'
+import { type ModuleStore, ServerError, type ServerModule, createHandler } from '../src/index'
 import { memoryStorage } from './memoryStorage'
 
 const byHeader = (request: Request) => request.headers.get('x-editor') === 'yes'
@@ -71,6 +71,31 @@ describe('a module on the server', () => {
     expect(await (await send('PUT', '/api/pins/news', [])).json()).toEqual({ notes: 1 })
     expect(await (await send('GET', '/api/notes/news/pinned')).json()).toMatchObject({ releases: 'none' })
     expect(await (await serverWith([pins]).send('PUT', '/api/pins/news', [])).json()).toEqual({})
+  })
+
+  it('gives a service its own module’s store for the request it’s asked in, never the caller’s', async () => {
+    const counter: ServerModule = {
+      name: 'counter',
+      provides: (own) => ({ counter: { count: async (context: { store: ModuleStore }) => own(context).studio.readJson('count.json', 0) } }),
+      routes(router) {
+        router.put('/', async (request, { store }) => {
+          await store.studio.writeJson('count.json', await request.json())
+          return Response.json({ kept: true })
+        })
+      },
+    }
+    const reader: ServerModule = {
+      name: 'reader',
+      routes(router, { service }) {
+        router.get('/', async (_request, context) =>
+          Response.json({ count: await service<{ count(context: { store: ModuleStore }): Promise<number> }>('counter')?.count(context) }),
+        )
+      },
+    }
+    const { storage, send } = serverWith([reader, counter])
+    await send('PUT', '/api/counter/', 3)
+    expect(await (await send('GET', '/api/reader/')).json()).toEqual({ count: 3 })
+    expect([...storage.files.keys()]).toEqual(['modules/counter/count.json'])
   })
 
   it('publishes open, beside what the server publishes', async () => {

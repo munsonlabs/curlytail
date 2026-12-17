@@ -4,8 +4,11 @@ import { jsonFiles } from './json'
 import { moduleLibraryFolder, moduleStudioFolder, publishedFolder } from './places'
 import type { Store } from './index'
 
+// What each module's store was made over, so a service can be given its own for the request it's asked in.
+const madeOver = new WeakMap<object, { storage: Storage; store: Store }>()
+
 export function moduleStore(storage: Storage, store: Store, name: string) {
-  return {
+  const made = {
     libraries: store.libraries,
     has: store.has,
     drafts: store.drafts,
@@ -18,6 +21,14 @@ export function moduleStore(storage: Storage, store: Store, name: string) {
     studio: jsonFiles(within(storage, moduleStudioFolder(name))),
     published: (id: string) => jsonFiles(within(storage, publishedFolder(id))),
   }
+  madeOver.set(made, { storage, store })
+  return made
+}
+
+export function sameRequestStore(given: ModuleStore, name: string): ModuleStore {
+  const over = madeOver.get(given)
+  if (!over) throw new Error(`[curlytail] The "${name}" service is given the context its caller's route was answered with.`)
+  return moduleStore(over.storage, over.store, name)
 }
 
 export type ModuleStore = ReturnType<typeof moduleStore>

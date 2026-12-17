@@ -39,7 +39,7 @@ describe('the studio as it’s deployed', () => {
     expect(builtInApp('')).toBeUndefined()
   })
 
-  it('lists the same modules in its pages and its server, the inspector and layouts its pages’ alone, having no server part', () => {
-    expect([studioModules.map((module) => module.name), serverModules.map((module) => module.name)]).toEqual([['inspector', 'layouts'], []])
+  it('lists the modules its pages and its server have: the inspector and layouts the pages’ alone, builds the server’s until its pages have it', () => {
+    expect([studioModules.map((module) => module.name), serverModules.map((module) => module.name)]).toEqual([['inspector', 'layouts'], ['builds']])
   })
 })

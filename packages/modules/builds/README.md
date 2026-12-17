@@ -1,21 +1,46 @@
 # @curlytail/builds
 
-An app's build, installed beside its pages: `app.json`, the one file a studio reads an app by, and `defineApp`, its
-studio entry checked.
+Each library's app, read where it's installed: `app.json`, the one file a studio reads an app by, `defineApp`, its
+studio entry checked, and the server's part, where each library's app is installed.
 
 An app's install is a folder its site serves, with `app.json` at its top: anything may write it, and this is all a
 studio reads. The studio loads `<address>/app.json`, then the studio entry it names, with the studio's own Vue and
 Curlytail (`@curlytail/core/shared`). So the app and the studio deploy apart, and the studio edits an app's widgets
-with the kit the app has now. No module host runs it yet: the stories feed installs with its plugin
-(`./vite`), and the studio's page reads `app.json` with `readAppJson` (`apps/studio/src/install/`).
+with the kit the app has now. The stories feed installs with its plugin (`./vite`), and the studio's page reads
+`app.json` with `readAppJson` (`apps/studio/src/install/`).
 
 ## Entries
 
-| Entry    | What it is                                                                                                                                                                                                                                                       |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`      | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                              |
-| `./app`  | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                      |
-| `./vite` | `curlytail({ id, name, entry, at, preview })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`; options it can't use stop it with a sentence |
+| Entry      | What it is                                                                                                                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`        | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                              |
+| `./app`    | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                      |
+| `./server` | Its server part, `buildsServer({ suggested, fetch })` (the default export with neither): each library's apps at `/api/builds/libraries/`, and `builds`, a service, for what's installed at a library's app and what its kit can draw, read live                  |
+| `./vite`   | `curlytail({ id, name, entry, at, preview })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`; options it can't use stop it with a sentence |
+
+## A library's apps
+
+A library names its apps, any number, each where it's installed (Production, Staging, a developer's), and which it's
+edited with (`edit`, else its first): `{ apps: [{ name, address }], edit }`, kept in the module's folder of the
+library, so they go to the trash and back with it. A webview's library (`news.player`) has its library's. Nothing is
+copied from an address: what's installed there is read each time it's asked, its `app.json` and, for a check, the kit
+its build lists.
+
+A studio's server has it when its modules list `@curlytail/builds/server` (its default export); a dev server can give
+`buildsServer({ suggested })` instead, to offer an app's dev install as a new library's.
+
+| Route                            | What it answers                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/builds/libraries`      | Every library's apps, `{ apps: { <library>: { apps, edit } }, suggested }`: `suggested` where a new library's app is offered, when the server's given one (`CURLYTAIL_APP`, in development) |
+| `GET /api/builds/libraries/<id>` | A library's apps, each with what's installed at it now (`installed: { version, base, appJson }`) or why it couldn't be read (`problem`)                                                     |
+| `PUT /api/builds/libraries/<id>` | Names its apps (`{ apps: [] }` forgets them), answering as `GET`. An app with no name, an address that isn't http(s), two of one name, or a webview's library is refused in a sentence      |
+
+`builds`, the service, is for another module's route (a release checked against what's installed), each function given
+that route's context: `appsOf(context, library)`; `libraryApp(context, library, which?)`, what's installed at one of
+its apps (the one `which` names, else the one it's edited with) as `{ name, address, version, base, appJson }`, or
+nothing when it names none, an address that can't be read a `ServerError` saying why; and `kitAt(app)`, what that
+build's kit can draw (`studio/kit.json` from its `base`, a `KitManifest`), nothing when its `app.json` lists none, and
+a `ServerError` when it lists one that can't be read, never nothing.
 
 ## The `app.json` format
 
