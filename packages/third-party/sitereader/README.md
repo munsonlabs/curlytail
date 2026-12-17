@@ -41,13 +41,21 @@ const site: SiteRead = await readSite('https://example.com', signal)
 | `siteDomain(address)`     | The domain a site's addresses share: `example.com` for `app.example.com`, `example.co.uk` for its `www.`.        |
 | `sameSite(a, b)`          | Whether two addresses are one site's: its website and its app's feed, say.                                       |
 
+`@munsonlabs/sitereader/hosts` looks nothing up and needs nothing but `fetch`, so it runs in a Worker as well as Node:
+hosts told apart by how they're written.
+
+| Export (`/hosts`)                                   | Does                                                                                                                                                                                                                                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `isPrivateHost(hostname)`                           | Whether a URL's host is this machine, its network, or no site's (`localhost`, `*.local`, `*.internal`, a private or reserved IP), however its numbers were written (`2130706433` is `127.0.0.1`).                                                                              |
+| `fetchPublicHost(url, { signal, headers, refuse })` | An address's answer, never from a private host, each redirect checked the same and three followed at most; `refuse(url)` gives another reason to refuse one, asked of each hop. A public name that looks up to a private address isn't seen: that's the host's network rules'. |
+
 Pictures, and a site that turns away a plain request, need Playwright's Chromium (`npx playwright install chromium`); without
 it a site is read from its markup. For Node 20 and up.
 
 ## TypeScript
 
 Sitereader is written in TypeScript, and each entry ships its declarations beside it (`dist/index.d.mts`,
-`dist/names.d.mts`, in its `exports`' `types`), with the types its functions take and give:
+`dist/names.d.mts`, `dist/hosts.d.mts`, in its `exports`' `types`), with the types its functions take and give:
 
 ```ts
 import { pageCss, type CssSummary, type FontFaceFile, type PageWithCss } from '@munsonlabs/sitereader'

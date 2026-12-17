@@ -25,6 +25,11 @@
       "source": "./src/names.ts",
       "import": "./dist/names.mjs",
       "types": "./dist/names.d.mts"
+    },
+    "./hosts": {
+      "source": "./src/hosts.ts",
+      "import": "./dist/hosts.mjs",
+      "types": "./dist/hosts.d.mts"
     }
   },
   "publishConfig": {
