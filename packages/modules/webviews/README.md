@@ -33,13 +33,18 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
   its overview, a library of its own: named for both (`News · Reels`), its library's look under its own, its library's
   extensions' blocks in its kit.
 - **Its page**: where the library's app installs it (`app.json`'s `webviews`, `webviewPages`), tried with `?preview`
-  on the library's channel (`?library=…&channel=…`), on a phone, a tablet or a desktop, scaled to fit: on a webview's
+  on the drafts or a channel (`?library=…&channel=…`), on a phone, a tablet or a desktop, scaled to fit: on a webview's
   overview (`library-overview`), and in the editor's **Page** panel (P), where, with the pointer on Select, a click on
-  the page opens the widget it lands on with its node picked (`listenForPicking` on the page's side).
+  the page opens the widget it lands on with its node picked (`listenForPicking` on the page's side). On **Drafts**,
+  the first it's shown on, the page draws what's being edited before anything is published: the studio posts it the
+  drafts (`postDrafts`) when it says it's ready and at each edit, in its library's look under its own, with its
+  layouts (`useWebview` on `?channel=drafts`, on the page's side). The Page panel posts the editor's own as they're edited; the overview,
+  those it draws.
 - **Kept parts**: the widgets its page draws by name can't be deleted in the editor (`keptParts`).
 - **`webviews`**, the service: `list(library)`, the library's webviews; `webviewOf(id)`; `workspaceFor(id)`, what a
   webview's library is edited with (its kit, widgets, layouts, samples, context, look, `owner`, `title`, `group`,
-  `switcher` and `keptParts`), made again for another build of its app; and `releaseParts(library)`, what a release
+  `switcher` and `keptParts`), made again for another build of its app; `pageLookOf(id)`, what its page draws its drafts with besides them (its library's look and icons, its layouts); and
+  `releaseParts(library)`, what a release
   takes of each, its drafts (else its own widgets) and layouts in its own look, or why it can't go: a part its page
   draws that its drafts haven't got. The releases module publishes them with the library, each checked against what
   the installed build's page of it can draw.

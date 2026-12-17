@@ -1,5 +1,6 @@
 import { type InjectionKey, type Ref, computed, inject, onScopeDispose, provide, ref, shallowRef } from 'vue'
 import type { Definition, Kit, LayoutDefinition, LibraryLoader } from '@curlytail/core'
+import { createDraftsLoader } from './drafts'
 import { installAt, studioAsked } from './installed'
 import { createChannelLoader } from './loaders'
 import { listenForPicking } from './picking'
@@ -42,15 +43,28 @@ export async function webviewStudio({ install, search = '', base = '' }: Pick<We
   return app?.studio?.replace(/\/+$/, '') ?? base
 }
 
+// The drafts need no studio to read from: the one framing the page posts them.
+function loaderFor(kit: Kit, library: string, webview: string, where: Pick<WebviewOptions, 'install' | 'search' | 'base'>) {
+  const channel = new URLSearchParams(where.search).get('channel')
+  if (channel === 'drafts') {
+    const drafts = createDraftsLoader(kit, { library: `${library}.${webview}` })
+    onScopeDispose(drafts.stop)
+    return Promise.resolve(drafts)
+  }
+  return webviewStudio(where).then((studio) =>
+    createChannelLoader(kit, { library, webview, channel: channel === 'preview' ? 'preview' : 'live', base: studio }),
+  )
+}
+
 // A webview's page: its parts from the library the address asks for (`?library=`, else `library`), on the channel it
-// asks for (`?channel=preview`, else Live), each loaded at once. Framed by the studio, a click can pick what it lands on.
+// asks for (`?channel=preview`, or `drafts` as the studio framing it posts them, else Live), each loaded at once. Framed
+// by the studio, a click can pick what it lands on.
 export function useWebview(
   kit: Kit,
   { webview, library, parts, context, base = '', install, search = globalThis.location?.search ?? '' }: WebviewOptions,
 ): WebviewPage {
   const asked = new URLSearchParams(search)
   const shown = asked.get('library') ?? library
-  const channel = asked.get('channel') === 'preview' ? 'preview' : 'live'
   const loader = shallowRef<LibraryLoader>()
   const ready = ref(!shown)
   const failed = ref(!shown)
@@ -58,9 +72,8 @@ export function useWebview(
     onScopeDispose(listenForPicking(`${shown}.${webview}`))
     const widgetIds = Object.values(parts).filter((part): part is string => !isLayoutPart(part))
     const hasLayouts = Object.values(parts).some(isLayoutPart)
-    void webviewStudio({ install, search, base })
-      .then((studio) => {
-        const made = createChannelLoader(kit, { library: shown, webview, channel, base: studio })
+    void loaderFor(kit, shown, webview, { install, search, base })
+      .then((made) => {
         loader.value = made
         return Promise.all([...widgetIds.map((id) => made.load(id)), hasLayouts && made.loadLayouts()])
       })

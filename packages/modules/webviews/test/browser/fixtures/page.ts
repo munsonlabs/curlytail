@@ -1,3 +1,10 @@
-import { listenForPicking } from '@curlytail/releases/channels'
+import { createApp, h } from 'vue'
+import { createKit } from '@curlytail/core'
+import { WebviewPart, useWebview } from '@curlytail/releases/channels'
 
-listenForPicking(`${new URLSearchParams(location.search).get('library')}.reels`)
+createApp({
+  setup() {
+    useWebview(createKit({ id: 'reels' }), { webview: 'reels', parts: { overlay: 'clip-overlay' } })
+    return () => h('main', h(WebviewPart, { name: 'overlay' }))
+  },
+}).mount('#page')

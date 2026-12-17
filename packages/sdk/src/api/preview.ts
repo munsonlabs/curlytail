@@ -1,13 +1,20 @@
+import type { Channel } from './api'
+
 export const DRAFTS_MESSAGE = 'curlytail:drafts'
 export const DRAFTS_READY = 'curlytail:drafts-ready'
 export const POINTER_MESSAGE = 'curlytail:pointer'
 export const PICK_MESSAGE = 'curlytail:pick'
 export const POINTER_READY = 'curlytail:pointer-ready'
 
+// A page the studio frames can be on its drafts: drawn from what the studio posts it, never from a release.
+export type PageChannel = Channel | 'drafts'
+
 export interface DraftsMessage {
   library: string
   widgets: unknown[]
   vars?: Record<string, string>
+  icons?: Record<string, unknown>
+  layouts?: unknown[]
 }
 
 interface Frame {
@@ -15,6 +22,7 @@ interface Frame {
 }
 
 // Through JSON, so a reactive proxy is sent as the plain data it holds, which postMessage can copy.
-export function postDrafts(frame: Frame | null | undefined, origin: string, { library, widgets, vars }: DraftsMessage) {
-  frame?.postMessage(JSON.parse(JSON.stringify({ type: DRAFTS_MESSAGE, library, widgets, vars: vars ?? {} })), origin)
+export function postDrafts(frame: Frame | null | undefined, origin: string, { library, widgets, vars, icons, layouts }: DraftsMessage) {
+  const message = { type: DRAFTS_MESSAGE, library, widgets, vars: vars ?? {}, icons: icons ?? {}, layouts: layouts ?? [] }
+  frame?.postMessage(JSON.parse(JSON.stringify(message)), origin)
 }

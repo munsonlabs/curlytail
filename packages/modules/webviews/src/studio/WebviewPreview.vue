@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { SCREENS } from '@curlytail/core/layout'
-import { type Channel, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
+import { DRAFTS_READY, type DraftsMessage, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY, type PageChannel, postDrafts } from '@curlytail/sdk/api'
 import { BaseButton, BaseTooltip, EditorSegmented, StageFrame } from '@curlytail/pegboard'
 
 // The webview's whole page as a reader gets it, framed at a phone's, a tablet's or a desktop's width and scaled to fit;
-// in `select`, a click on it picks the widget it lands on.
+// on the drafts, posted them as they change; in `select`, a click on it picks the widget it lands on.
 const props = withDefaults(
-  defineProps<{ at: (channel: Channel) => string | undefined; library: string; channels?: Partial<Record<Channel, boolean>>; pointer?: string }>(),
-  { channels: () => ({}), pointer: 'try' },
+  defineProps<{
+    at: (channel: PageChannel) => string | undefined
+    library: string
+    channels?: Partial<Record<PageChannel, boolean>>
+    drafts?: DraftsMessage
+    pointer?: string
+    // Off where what holds it says what it is already: the Page panel.
+    titled?: boolean
+  }>(),
+  { channels: () => ({}), drafts: undefined, pointer: 'try', titled: true },
 )
 const emit = defineEmits<{ pick: [picked: { widget: string; node: string }] }>()
 
@@ -16,12 +24,13 @@ const HEIGHTS: Record<string, number> = { phone: 844, tablet: 1100, desktop: 800
 const ICONS: Record<string, string> = { phone: 'i-lucide-smartphone', tablet: 'i-lucide-tablet', desktop: 'i-lucide-monitor' }
 const screens = SCREENS.map((screen) => ({ value: screen.id, label: screen.label, icon: ICONS[screen.id] }))
 const screen = ref('phone')
-const channel = ref<Channel>(props.channels.preview ? 'preview' : 'live')
-const channelItems = computed(() =>
-  (['preview', 'live'] as const)
-    .filter((each) => props.channels[each])
-    .map((each) => ({ value: each, label: each === 'live' ? 'Live' : 'Preview', icon: each === 'live' ? 'i-lucide-radio' : 'i-lucide-eye' })),
-)
+const CHANNELS = [
+  { value: 'drafts', label: 'Drafts', icon: 'i-lucide-pencil' },
+  { value: 'preview', label: 'Preview', icon: 'i-lucide-eye' },
+  { value: 'live', label: 'Live', icon: 'i-lucide-radio' },
+] as const
+const channelItems = computed(() => CHANNELS.filter((each) => props.channels[each.value]))
+const channel = ref<PageChannel>(channelItems.value[0]?.value ?? 'live')
 
 const stage = useTemplateRef<HTMLElement>('stage')
 const room = ref(Infinity)
@@ -37,9 +46,14 @@ const page = useTemplateRef<HTMLIFrameElement>('page')
 const origin = computed(() => (src.value ? new URL(src.value).origin : '*'))
 const tellPointer = () => page.value?.contentWindow?.postMessage({ type: POINTER_MESSAGE, library: props.library, mode: props.pointer }, origin.value)
 watch(() => props.pointer, tellPointer)
+function sendDrafts() {
+  if (channel.value === 'drafts' && props.drafts) postDrafts(page.value?.contentWindow, origin.value, props.drafts)
+}
+watch(() => props.drafts, sendDrafts, { deep: true })
 function heard(event: MessageEvent) {
   if (event.source !== page.value?.contentWindow || event.data?.library !== props.library) return
   if (event.data.type === POINTER_READY) tellPointer()
+  if (event.data.type === DRAFTS_READY) sendDrafts()
   if (event.data.type === PICK_MESSAGE) emit('pick', { widget: String(event.data.widget), node: String(event.data.node) })
 }
 onMounted(() => {
@@ -53,11 +67,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <StageFrame label="The page" icon="i-lucide-app-window" :ui="{ body: 'webview-preview-stage' }">
+  <StageFrame :label="titled ? 'The page' : undefined" :icon="titled ? 'i-lucide-app-window' : undefined" :ui="{ body: 'webview-preview-stage' }">
     <template #tools>
       <EditorSegmented v-if="channelItems.length > 1" v-model="channel" :items="channelItems" label="Which release" size="sm" />
-      <EditorSegmented v-model="screen" :items="screens" label="Screen" size="sm" />
-      <BaseTooltip text="Open it on its own">
+      <EditorSegmented v-model="screen" :items="screens" label="Screen" size="sm" icons-only />
+      <BaseTooltip v-if="channel !== 'drafts'" text="Open it on its own">
         <BaseButton
           icon="i-lucide-external-link"
           size="xs"

@@ -39,7 +39,8 @@ export default defineModule({
     return webviewPage({
       library: host.library,
       at: (channel) => pageOf(webview, channel),
-      channels: () => ({ live: true, ...channelsOf(host, webview.owner) }),
+      channels: () => ({ drafts: true, live: true, ...channelsOf(host, webview.owner) }),
+      pageLook: () => webviewsOf(host).pageLookOf(host.library),
     })
   },
 })
