@@ -1,14 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BaseButton, BaseCaption, BaseInput, BasePopover, BaseSwitch, BaseTooltip, InspectorRow } from '@curlytail/pegboard'
+import type { FieldSpec, Kit } from '@curlytail/core'
+import { BaseButton, BaseCaption, BaseInput, BasePopover, BaseSelect, BaseSwitch, BaseTooltip, InspectorRow } from '@curlytail/pegboard'
 import { readTyped } from './readTyped'
 
-const props = defineProps<{ context: Record<string, unknown> }>()
+const props = defineProps<{ context: Record<string, unknown>; kit?: Kit }>()
 
+interface Declared extends FieldSpec {
+  source: string
+  name: string
+}
+// The kit's context sources' fields, each with its own control; then any other plain value the context holds.
+const declared = computed((): Declared[] =>
+  Object.entries(props.kit?.sources ?? {})
+    .filter(([, source]) => source.open)
+    .flatMap(([source, spec]) => Object.entries(spec.fields ?? {}).map(([name, field]) => ({ ...field, source, name }))),
+)
 const isPlain = (value: unknown) => value === null || ['string', 'number', 'boolean'].includes(typeof value)
-const names = computed(() => Object.keys(props.context).filter((name) => isPlain(props.context[name])))
+const names = computed(() =>
+  Object.keys(props.context).filter((name) => isPlain(props.context[name]) && !declared.value.some((field) => field.name === name)),
+)
 const set = (name: string, value: unknown) => (props.context[name] = value)
 const typed = (event: Event) => readTyped((event.target as HTMLInputElement).value)
+const isSet = (value: unknown) => value !== undefined && value !== null && value !== '' && value !== false
+const setCount = computed(() => [...declared.value.map((field) => field.name), ...names.value].filter((name) => isSet(props.context[name])).length)
 
 const newName = ref('')
 const newValue = ref('')
@@ -24,12 +39,55 @@ function add() {
 <template>
   <BasePopover :content="{ side: 'top', sideOffset: 8 }">
     <BaseTooltip text="Who’s reading: the app’s context">
-      <BaseButton class="context-popover-button" icon="i-lucide-user-cog" color="neutral" variant="ghost" aria-label="Who’s reading" />
+      <BaseButton
+        class="context-popover-button"
+        icon="i-lucide-user-cog"
+        :label="setCount ? String(setCount) : undefined"
+        :color="setCount ? 'warning' : 'neutral'"
+        :variant="setCount ? 'soft' : 'ghost'"
+        aria-label="Who’s reading"
+      />
     </BaseTooltip>
     <template #content>
       <div class="context-popover">
-        <BaseCaption text="Who the canvas draws for: the app’s context, as widgets read it. Change a value to see what that reader gets." />
+        <BaseCaption text="What the preview’s reader is, as widgets and layouts read it." />
         <div class="context-popover-rows">
+          <InspectorRow
+            v-for="field in declared"
+            :key="`${field.source}.${field.name}`"
+            :label="`${field.source}.${field.name}`"
+            :title="field.description"
+            code
+            :data-context="field.name"
+          >
+            <template #default="{ id }">
+              <BaseSwitch
+                v-if="field.type === 'boolean'"
+                :id="id"
+                size="sm"
+                :model-value="!!context[field.name]"
+                @update:model-value="set(field.name, $event)"
+              />
+              <BaseSelect
+                v-else-if="field.options"
+                size="xs"
+                variant="soft"
+                :items="[...field.options]"
+                placeholder="unset"
+                :model-value="context[field.name] as string | undefined"
+                :aria-label="`${field.source}.${field.name}`"
+                @update:model-value="set(field.name, $event)"
+              />
+              <BaseInput
+                v-else
+                :id="id"
+                size="xs"
+                variant="soft"
+                :model-value="String(context[field.name] ?? '')"
+                @change="set(field.name, typed($event))"
+              />
+            </template>
+          </InspectorRow>
           <InspectorRow v-for="name in names" :key="name" :label="name" code :data-context="name">
             <template #default="{ id }">
               <BaseSwitch

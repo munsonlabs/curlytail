@@ -1,4 +1,4 @@
-import { defineSource } from '@curlytail/core'
+import { defineContextSource, defineSource } from '@curlytail/core'
 import { computed } from 'vue'
 import { timeAgo } from './timeAgo'
 import type { StoriesContext, Story } from './types'
@@ -45,4 +45,9 @@ export const actionsSource = defineSource<Story>({
     open: () => appOf(context)?.viewArticle(data.value.id),
     toggleSave: () => appOf(context)?.toggleSave(data.value.id),
   }),
+})
+
+export const appSource = defineContextSource({
+  label: 'App',
+  fields: { subscriber: { type: 'boolean', description: 'The reader subscribes' } },
 })

@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
-import { createKit, createLibraryLoader, defineTheme, provideKit } from '@curlytail/core'
+import { createKit, createLibraryLoader, defineContextSource, defineTheme, provideKit } from '@curlytail/core'
 import type { Definition, LayoutDefinition, LayoutSection } from '@curlytail/core'
 import { createPublication, validateLayout } from '@curlytail/core/editing'
 import { Layout } from '@curlytail/core/layout'
@@ -14,7 +14,7 @@ interface Story {
 
 const kit = createKit({
   sources: [
-    { id: 'app', fields: { isSubscriber: { type: 'boolean' } }, setup: ({ context }) => context },
+    defineContextSource({ fields: { isSubscriber: { type: 'boolean' } } }),
     { id: 'story', fields: { id: { type: 'string' }, type: { type: 'string' } }, setup: ({ data }) => data.value },
   ],
   themes: [defineTheme({ id: 'brand', values: { surface: '#eef2ff' } })],

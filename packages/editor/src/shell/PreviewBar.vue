@@ -64,7 +64,7 @@ const anyShown = computed(() => panels.value.some((panel) => studio.shown(panel.
     <MatchModal v-model:open="matching" />
     <SamplePopover />
     <VariantsPopover v-if="studio.selected" />
-    <ContextPopover v-if="studio.readerContext" :context="studio.context" />
+    <ContextPopover v-if="studio.readerContext" :context="studio.context" :kit="studio.kit" />
     <BaseSeparator orientation="vertical" />
     <BaseDropdownMenu v-if="panelsFolded" :items="panelItems" :content="{ side: 'top', sideOffset: 10 }">
       <BaseTooltip text="Panels">

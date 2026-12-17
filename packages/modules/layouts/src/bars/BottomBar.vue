@@ -13,7 +13,7 @@ const editor = useLayoutEditor()
   <EditorPill class="bottom-bar" data-bottom-bar role="toolbar" aria-label="Variant, who's reading and panels">
     <template v-if="!editor.simple">
       <LayoutVariants />
-      <ContextPopover v-if="editor.context" :context="editor.reading" />
+      <ContextPopover v-if="editor.context" :context="editor.reading" :kit="editor.props.kit" />
       <BaseSeparator v-if="panels.length" orientation="vertical" />
     </template>
     <BaseTooltip v-for="panel in panels" :key="panel.id" :text="panel.label">

@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
-import { defineComponent, h, ref } from 'vue'
-import { createKit } from '@curlytail/core'
+import { defineComponent, h, onScopeDispose, ref } from 'vue'
+import { createKit, defineContextSource } from '@curlytail/core'
 import type { Definition, LayoutDefinition, LayoutSection } from '@curlytail/core'
 import { resolveLayout, shadowedLayouts, validateLayout } from '@curlytail/core/editing'
 import { pickLayout, useContextReader } from '@curlytail/core/layout'
@@ -15,12 +15,10 @@ interface App {
 
 const kit = createKit({
   sources: [
-    {
-      id: 'app',
+    defineContextSource({
       fields: { edition: { type: 'string' }, isSavedList: { type: 'boolean' }, isActive: { type: 'boolean' }, subscriber: { type: 'boolean' } },
-      setup: ({ context }) => context,
-    },
-    { id: 'story', fields: { type: { type: 'string' } }, setup: ({ data }) => data.value },
+    }),
+    { id: 'story', fields: { type: { type: 'string' } }, setup: ({ data }) => (data.value as { type?: string } | undefined) ?? {} },
   ],
 })
 
@@ -51,7 +49,7 @@ describe('which layout a page gets', () => {
     ])
   })
 
-  it('is matched on the app’s context, read through the kit’s sources with no item', () => {
+  it('is matched on the app’s context, read through the kit’s context sources alone', () => {
     const app = ref<App>({ edition: 'us', isActive: true })
     let picked: (() => string | undefined) | undefined
     mount(
@@ -64,6 +62,39 @@ describe('which layout a page gets', () => {
     expect(picked!()).toBe('us')
     app.value = { isSavedList: true }
     expect(picked!()).toBe('saved')
+  })
+
+  it('stops the sources set up for a context once it changes, keeping only the latest', () => {
+    let stopped = 0
+    const counting = createKit({
+      sources: [{ id: 'app', open: true, setup: ({ context }) => (onScopeDispose(() => stopped++), context) }],
+    })
+    const app = ref<App>({ edition: 'us' })
+    let read: ((path: string) => unknown) | undefined
+    mount(
+      defineComponent(() => {
+        read = useContextReader(counting, app)
+        return () => h('div')
+      }),
+    )
+    for (const edition of ['uk', 'au', 'ca']) {
+      expect(read!('app.edition')).toBe(app.value.edition)
+      app.value = { edition }
+    }
+    expect([read!('app.edition'), stopped]).toEqual(['ca', 3])
+  })
+
+  it('never sets up an item’s source with no item: a rule reading one reads nothing', () => {
+    let read: ((path: string) => unknown) | undefined
+    mount(
+      defineComponent(() => {
+        read = useContextReader(kit, { edition: 'us', type: 'opinion' })
+        return () => h('div')
+      }),
+    )
+    expect(read!('app.edition')).toBe('us')
+    expect(read!('app.undeclared')).toBeUndefined()
+    expect(read!('story.type')).toBeUndefined()
   })
 })
 
@@ -140,6 +171,19 @@ describe('checking a layout', () => {
     ])
   })
 
+  it('says a section, slot or variant that isn’t an object, or a list that isn’t one, without throwing', () => {
+    expect(messages(null)).toEqual(['A layout is an object: { "version", "id", "sections" }'])
+    expect(messages({ ...valid, sections: [null] })).toEqual(['Section 1 is an object with its slots'])
+    expect(messages({ ...valid, sections: [{ slots: 'lead' }] })).toEqual(["Section 1's slots are a list"])
+    expect(messages({ ...valid, sections: [{ slots: [null] }] })).toEqual(["Section 1's slots are each an object with an id"])
+    expect(messages(withSlots({ id: 'lead', fill: null }))).toEqual(['A slot\'s "fill" is { where, take, widgets }'])
+    expect(messages({ ...valid, variants: [null] })).toEqual(['Each variant is an object with an id'])
+    expect(messages({ ...valid, variants: [{ id: 'wide', overrides: { lead: null } }] })).toEqual([
+      '"overrides" is an object of changes, by slot or section id',
+    ])
+    expect(messages({ ...valid, variants: [{ id: 'wide', order: 'lead' }] })).toEqual(['"order" is a list of slot ids'])
+  })
+
   it('says what’s wrong with its version, its slots and its sections, without throwing', () => {
     expect(messages({ ...valid, version: 9 })[0]).toMatch(/Made with a newer Curlytail \(layout version 9\)/)
     expect(messages({ ...valid, version: 'one' })[0]).toMatch(/Unsupported layout version/)
@@ -157,12 +201,26 @@ describe('checking a layout', () => {
       expect(messages(withSlots({ id: 'lead', fill: { widgets } }))[0]).toMatch(/^Fill widgets is a list/)
   })
 
-  it('says a rule reads what’s not in scope, and a variant changes what isn’t there', () => {
-    expect(messages({ ...valid, match: [{ path: 'app.nope', op: 'equals', value: 1 }] })).toEqual(['Match: Rule "app.nope" isn\'t in scope'])
+  it('refuses a rule reading anything but the app’s context, in words', () => {
+    expect(messages({ ...valid, match: [{ path: 'story.type', op: 'equals', value: 'opinion' }] })).toEqual([
+      'Match: Rule "story.type" can only read the app\'s context (an open source, like app.*)',
+    ])
+    expect(messages({ ...valid, match: [{ any: ['app.isActive', '!story.type'] }] })).toEqual([
+      'Match: Rule "!story.type" can only read the app\'s context (an open source, like app.*)',
+    ])
     expect(messages({ ...valid, match: 'app.isActive' })).toEqual(['"match" is a list of tests on the app\'s context'])
-    const variant = { id: 'v', when: { if: 'app.nope' }, overrides: { ghost: { span: { lg: 4 } }, lead: { colour: 'red' } }, order: ['ghost'] }
+  })
+
+  it('warns of a path the context source doesn’t declare, which still reads', () => {
+    expect(validateLayout(kit, { ...valid, match: [{ path: 'app.editon', op: 'equals', value: 'us' }] })).toEqual([
+      { message: 'Match: "app.editon" isn\'t declared in the kit: check the spelling, or declare it', severity: 'warning' },
+    ])
+  })
+
+  it('says what a variant’s rule reads and what it changes that isn’t there', () => {
+    const variant = { id: 'v', when: { if: 'story.type' }, overrides: { ghost: { span: { lg: 4 } }, lead: { colour: 'red' } }, order: ['ghost'] }
     expect(validateLayout(kit, { ...valid, variants: [variant] } as LayoutDefinition)).toEqual([
-      { variant: 'v', message: 'Rule "app.nope" isn\'t in scope' },
+      { variant: 'v', message: 'Rule "story.type" can only read the app\'s context (an open source, like app.*)' },
       { variant: 'v', message: 'Overrides "ghost", which isn\'t a slot or a section' },
       { variant: 'v', slot: 'lead', message: 'A slot\'s "colour" can\'t be overridden' },
       { variant: 'v', message: 'Orders "ghost", which isn\'t a slot' },

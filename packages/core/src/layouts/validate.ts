@@ -5,6 +5,8 @@ import { SECTION_FIELDS, SLOT_FIELDS } from './resolve'
 import { allSlots, sectionsOf } from './sections'
 import { bandProblems } from './validate/bands'
 import { ruleChecker } from './validate/rules'
+import type { RuleProblem } from './validate/rules'
+import { layoutShapeProblems } from './validate/shape'
 import { slotProblems } from './validate/slots'
 
 type At = Omit<LayoutProblem, 'message'>
@@ -43,12 +45,13 @@ function sectionProblems(section: LayoutSection, index: number, known: Known): s
 }
 
 export function validateLayout(kit: Kit, layout: LayoutDefinition, { definitions }: LayoutCheckOptions = {}): LayoutProblem[] {
+  const shape = layoutShapeProblems(layout)
+  if (shape.length) return shape
   const problems: LayoutProblem[] = []
   const at = (where: At) => (message: string) => problems.push({ message, ...where })
   const columns = layout.columns ?? 12
   const widgets = definitions && new Set(definitions.map((definition) => definition.id))
   layoutProblems(layout, columns).forEach(at({}))
-  if (layout.sections !== undefined && !Array.isArray(layout.sections)) return [...problems, { message: 'Sections must be a list' }]
   if (!allSlots(layout).length) return [...problems, { message: 'A layout needs slots' }]
 
   const known: Known = { slots: new Set(), sections: new Set(), repeating: new Set() }
@@ -77,7 +80,9 @@ export function validateLayout(kit: Kit, layout: LayoutDefinition, { definitions
 
   const ruleProblems = ruleChecker(kit)
   if (layout.match !== undefined && !Array.isArray(layout.match)) at({})('"match" is a list of tests on the app\'s context')
-  else for (const test of layout.match ?? []) ruleProblems(test).forEach((message) => at({})(`Match: ${message}`))
+  else
+    for (const test of layout.match ?? [])
+      for (const { message, severity } of ruleProblems(test)) problems.push({ message: `Match: ${message}`, ...(severity && { severity }) })
   for (const variant of layout.variants ?? [])
     variantProblems(variant, known, columns, widgets, ruleProblems).forEach((problem) => problems.push(problem))
   return problems
@@ -88,11 +93,12 @@ function variantProblems(
   known: Known,
   columns: number,
   widgets: ReadonlySet<string> | undefined,
-  ruleProblems: (test: unknown) => string[],
+  ruleProblems: (test: unknown) => RuleProblem[],
 ): LayoutProblem[] {
   const problems: LayoutProblem[] = []
   const at = (where: At) => (message: string) => problems.push({ message, variant: variant.id, ...where })
-  if (variant.when?.if !== undefined) ruleProblems(variant.when.if).forEach(at({}))
+  if (variant.when?.if !== undefined)
+    for (const { message, severity } of ruleProblems(variant.when.if)) problems.push({ message, variant: variant.id, ...(severity && { severity }) })
   for (const [id, override] of Object.entries(variant.overrides ?? {})) {
     const fields = Object.keys(override)
     if (known.sections.has(id)) {
