@@ -47,6 +47,7 @@
   },
   "curlytail": {
     "uses": [
+      "extensions",
       "releases"
     ],
     "provides": [

@@ -26,23 +26,18 @@ const isWidget = (given: unknown): given is Definition =>
   typeof given === 'object' && given !== null && typeof (given as { id?: unknown }).id === 'string'
 
 // The drafts as a published index has a library: each widget carried in its entry, under a name its content makes, so
-// one that's edited is loaded again and the rest stay as they're drawn.
-function draftedFrom({ widgets, vars, icons, layouts = [] }: DraftsMessage): Drafted {
+// one that's edited is loaded again and the rest stay as they're drawn. It names only the studio's kept extensions.
+function draftedFrom({ widgets, vars, icons, layouts = [], extensions: posted }: DraftsMessage, keptAt: string): Drafted {
+  const extensions = Array.isArray(posted) ? posted.filter(isKeptIn(keptAt)) : []
   const layoutsFile = layouts.length ? `layouts.${hashOf(layouts)}.json` : undefined
   const index: LibraryIndex = {
     format: 'blocks-index',
     version: 1,
     ...(vars && { vars }),
+    ...(extensions.length && { extensions }),
     ...(icons && { icons: icons as IconSet }),
     ...(layoutsFile && { layouts: layoutsFile }),
-    widgets: widgets.filter(isWidget).map((widget) => ({
-      id: widget.id,
-      ...(widget.name && { name: widget.name }),
-      ...(widget.match && { match: widget.match }),
-      ...(widget.kind && { kind: widget.kind }),
-      file: `drafts/${widget.id}.${hashOf(widget)}.json`,
-      definition: widget,
-    })),
+    widgets: widgets.filter(isWidget).map((widget) => ({ ...indexEntry(widget, `drafts/${widget.id}.${hashOf(widget)}.json`), definition: widget })),
   }
   return { index, layoutsFile, layouts }
 }
@@ -51,9 +46,11 @@ const found = (value: unknown): FetchedFile => ({ ok: true, status: 200, json: a
 const NOT_FOUND: FetchedFile = { ok: false, status: 404, json: async () => ({}) }
 
 // A library's drafts as the studio framing the page posts them, each edit as it's made, in the shape a published
-// library's loader has: its widgets checked and brought up, its look and layouts. Only the page's parent is heard, and
-// only for `library`; a page no studio frames has no drafts to draw.
-export function createDraftsLoader(kit: Kit, { library }: { library: string }): DraftsLoader {
+// library's loader has: its kit with the extensions they name, its widgets checked and brought up, its look and layouts.
+// Only the page's parent is heard, only for the webview's library, and only for the studio's kept extensions: the
+// studio's page is on another origin than the studio the install names, so who frames the page can't be checked.
+// A page no studio frames has no drafts to draw.
+export function createDraftsLoader(kit: Kit, { library, webview, studio, signal }: DraftsWhere): LibraryLoader {
   const parent = globalThis.parent
   const framed = !!parent && parent !== globalThis.window
   const here = globalThis.location?.href ?? 'http://localhost/'
