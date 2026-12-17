@@ -700,6 +700,13 @@ export const CATALOGUE = [
         },
       ),
       entry(
+        'prompt-starters',
+        'Prompt starters',
+        'PromptStarters, MarkTrail',
+        'What to start from under a request to the AI, a card each with its icon in a tile of its colour, its title and a line on it; and a trail of an app’s own mark walking faintly behind the request, pressed in one after another while it runs.',
+        'ai/PromptStartersDemo',
+      ),
+      entry(
         'prompt-thread',
         'Prompt thread',
         'PromptThread, AiOrb',
