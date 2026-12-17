@@ -2,7 +2,7 @@
   "name": "@curlytail/layouts",
   "version": "0.0.0",
   "private": true,
-  "description": "Layouts for Curlytail, as a module of the studio: <LayoutEditor>, a layout's sections and slots edited on the canvas, and the layout as data, edited by pure, variant-aware functions.",
+  "description": "Layouts for Curlytail, as a module of the studio: a library's Layouts page and <LayoutEditor>, a layout's sections and slots edited on the canvas, and the layout as data, edited by pure, variant-aware functions.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,6 +20,11 @@
       "curlytail-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
     }
   },
   "scripts": {
@@ -33,14 +38,21 @@
     "@curlytail/core": "*",
     "@curlytail/editor": "*",
     "@curlytail/pegboard": "*",
-    "@munsonlabs/jsonpad": "*"
+    "@munsonlabs/jsonpad": "*",
+    "vue-router": "4.6.4"
   },
   "devDependencies": {
+    "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
     "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },
   "peerDependencies": {
     "vue": ">=3"
+  },
+  "curlytail": {
+    "provides": [
+      "layouts"
+    ]
   }
 }
