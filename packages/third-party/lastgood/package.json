@@ -1,0 +1,39 @@
+{
+  "name": "@munsonlabs/lastgood",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Answers a request through a cache at the edge (the Cache API), keeping its last good answer to serve when the origin fails, and serving one that never changes from the cache.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/third-party/lastgood"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "check": "vp check && vp run typecheck",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*"
+  }
+}
