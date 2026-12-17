@@ -14,10 +14,11 @@ const props = withDefaults(
     total: number
     editable?: boolean
     shadowedBy?: Pick<LayoutDefinition, 'id' | 'name'>
+    changed?: boolean
   }>(),
-  { editable: true, shadowedBy: undefined },
+  { editable: true, shadowedBy: undefined, changed: false },
 )
-const emit = defineEmits<{ move: [by: number]; remove: [] }>()
+const emit = defineEmits<{ move: [by: number]; remove: []; discard: [] }>()
 
 const columns = computed(() => props.layout.columns ?? 12)
 const boxes = computed(() =>
@@ -30,6 +31,7 @@ const boxes = computed(() =>
 )
 const variants = computed(() => props.layout.variants?.length ?? 0)
 const deleting = useConfirmTwice(() => emit('remove'))
+const discarding = useConfirmTwice(() => emit('discard'))
 const menu = computed((): BaseMenuItem[][] => [
   [
     { label: 'Open', icon: 'i-lucide-pencil-ruler', to: props.to },
@@ -40,7 +42,12 @@ const menu = computed((): BaseMenuItem[][] => [
         ]
       : []),
   ],
-  [{ label: deleting.asking.value ? 'Delete it?' : 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: deleting.ask }],
+  [
+    ...(props.changed
+      ? [{ label: discarding.asking.value ? 'Discard its changes?' : 'Discard changes', icon: 'i-lucide-undo-dot', onSelect: discarding.ask }]
+      : []),
+    { label: deleting.asking.value ? 'Delete it?' : 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: deleting.ask },
+  ],
 ])
 const when = computed(() =>
   props.shadowedBy
@@ -78,6 +85,7 @@ const when = computed(() =>
     </template>
     <template #status>
       <span class="layout-card-count">{{ boxes.length }} slot{{ boxes.length === 1 ? '' : 's' }}</span>
+      <BaseBadge v-if="changed" color="primary" variant="subtle" label="Changed since live" />
       <BaseBadge v-if="variants" color="warning" variant="subtle" :label="`${variants} variant${variants === 1 ? '' : 's'}`" />
     </template>
     <template v-if="editable" #menu>

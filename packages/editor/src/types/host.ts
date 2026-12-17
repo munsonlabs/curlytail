@@ -87,6 +87,9 @@ export interface LoadedFeed extends Feed {
 export interface HostApp {
   id?: string
   name?: string
+  // The build loaded, where it was read from an install: what a release says it was made for.
+  version?: string
+  label?: string
   kit: Kit
   samples?: unknown[]
   widgets?: Definition[]

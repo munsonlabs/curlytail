@@ -40,6 +40,25 @@ const name = computed(() => workspace.title ?? host.libraryName(library))
 // A page is drawn with the first layout whose match holds, so their order is the order they're tried in.
 const shadowed = computed(() => shadowedLayouts(layouts.value))
 const move = (at: number, by: number) => (layouts.value = moved(layouts.value, at, by))
+
+// The layouts readers have, where a module publishes them (releases): one changed since can go back to how it is there.
+interface Releases {
+  liveLayouts(library: string): Promise<LayoutDefinition[]>
+  discardable(layout: LayoutDefinition, live: readonly LayoutDefinition[]): { live?: LayoutDefinition }
+}
+const releases = host.service('releases') as Releases | undefined
+const live = ref<LayoutDefinition[]>([])
+void releases?.liveLayouts(library).then(
+  (list) => (live.value = list),
+  () => undefined,
+)
+const liveOf = (layout: LayoutDefinition) => releases?.discardable(layout, live.value).live
+function discard(layout: LayoutDefinition) {
+  const back = liveOf(layout)
+  if (!back) return
+  layouts.value = layouts.value.map((each) => (each.id === layout.id ? back : each))
+  toast.add({ title: `${back.name ?? back.id} is back to how it’s live`, icon: 'i-lucide-undo-dot' })
+}
 const remove = (id: string) => (layouts.value = layouts.value.filter((layout) => layout.id !== id))
 
 const fromTemplate = computed(() => (loaded.value ? missingFromTemplate(seed, layouts.value) : []))
@@ -110,8 +129,10 @@ const create = useAction(async () => {
             :number="at + 1"
             :total="layouts.length"
             :shadowed-by="shadowed.get(layout.id)"
+            :changed="!!liveOf(layout)"
             @move="(by) => move(at, by)"
             @remove="remove(layout.id)"
+            @discard="discard(layout)"
           />
           <AddCard label="New layout" description="A lead and the rest, to start" @click="creating = true" />
         </div>
