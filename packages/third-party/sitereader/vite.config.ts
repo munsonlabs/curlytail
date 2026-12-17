@@ -4,5 +4,5 @@ import base from '@munsonlabs/shipkit/vite/base.config'
 export default {
   ...base,
   test: { ...base.test, environment: 'node' },
-  pack: { dts: true, format: ['es' as const], entry: { index: 'src/index.ts', names: 'src/names.ts' } },
+  pack: { dts: true, format: ['es' as const], entry: { index: 'src/index.ts', names: 'src/names.ts', hosts: 'src/hosts.ts' } },
 }
