@@ -64,7 +64,8 @@ file. Install Claude Code and sign in to it yourself, once (`claude`, then `/log
 
 The studio's dev server (`apps/studio`, `npm run dev`) answers the AI's routes so, on this machine only: signed in to
 `claude` yourself, open a widget and press Ask AI, or Match a website in the Theme tab. Settings → AI says whether the
-studio's own answers. A deployed studio's server runs no model, so there Settings → AI connects one on your machine.
+studio's own answers. A deployed studio's server runs no model, so there Settings → AI connects one on your machine: `curlytail-ai serve`
+(`packages/ai-cli`).
 
 ## Building a library headless
 

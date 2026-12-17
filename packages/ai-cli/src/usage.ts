@@ -1,0 +1,18 @@
+export const USAGE = `Usage:
+  curlytail-ai serve --origin https://studio.example.com [--studio https://studio.example.com] [--port 4317] [--tunnel] [--ai claude|codex] [--model …]
+      Runs the Curlytail AI on this machine, on your own Claude Code login, for a studio hosted elsewhere: paste the
+      address and token it prints into the studio's Settings → AI. It listens on 127.0.0.1 only, wants its token on
+      every request, and answers only the studio's pages (--origin). CURLYTAIL_AI_TOKEN keeps one token between runs.
+      Needs Node and a signed-in Claude Code; reading a site with pictures needs Playwright's Chromium.
+
+      --studio builds whole libraries for that studio too (/api/ai/build there, or /api/build here), saving as whoever
+      asked, else as this machine: CURLYTAIL_TOKEN, CURLYTAIL_PASSWORD, or CF_ACCESS_CLIENT_ID and
+      CF_ACCESS_CLIENT_SECRET, an Access service token.
+
+      --tunnel makes it reachable from the internet through a Cloudflare quick tunnel and prints that address: no
+      account, a new address each run, cloudflared if it's installed, else Cloudflare's through npx. If the tunnel
+      drops, it stops.
+
+      --ai codex, or CURLYTAIL_AI=codex, answers with Codex on your ChatGPT login instead. --model, or
+      CURLYTAIL_AI_MODEL, asks one model for every job.
+`
