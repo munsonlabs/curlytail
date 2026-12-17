@@ -3,10 +3,11 @@ import type { CurlytailOptions } from '../types/index'
 const APP_ID = /^[a-z0-9][a-z0-9-]{0,62}$/
 const SITE_PATH = /^\/(?:[\w.-]+\/)*$/
 const PREVIEW = /^(?:\/|\{origin\}|\{studio\}|https?:\/\/)/
+const ADDRESS = /^https?:\/\//
 
 export function optionsProblem(options: unknown): string | undefined {
   if (typeof options !== 'object' || options === null) return "give it the app's options: curlytail({ id, entry, … })"
-  const { id, name, entry, at, preview } = options as Partial<Record<keyof CurlytailOptions, unknown>>
+  const { id, name, entry, at, preview, element, devStudio, label } = options as Partial<Record<keyof CurlytailOptions, unknown>>
   if (typeof id !== 'string' || !APP_ID.test(id)) return "it needs an id: the app's, in lowercase letters, digits and dashes (stories)"
   if (name !== undefined && typeof name !== 'string') return "name is the app's name, for people (Stories)"
   if (typeof entry !== 'string' || !entry) return "it needs entry: the app's studio entry, a path from its folder (./src/studio.ts)"
@@ -14,5 +15,10 @@ export function optionsProblem(options: unknown): string | undefined {
     return "at is the path it's installed at, from the site's root (/curlytail/)"
   if (preview !== undefined && (typeof preview !== 'string' || !PREVIEW.test(preview)))
     return "preview is the page that shows a library, from the site's root (/news.html?library={library})"
+  if (element !== undefined && typeof element !== 'boolean' && (typeof element !== 'string' || !element))
+    return "element is true (the studio entry's kit), or a module of the app's whose default export is { kit, context } (./src/element.ts)"
+  if (devStudio !== undefined && (typeof devStudio !== 'string' || !ADDRESS.test(devStudio)))
+    return 'devStudio is the address of the studio you work with (http://…): STUDIO names a site’s own'
+  if (label !== undefined && (typeof label !== 'string' || !label.trim())) return 'label is what people call the build (5.20.0)'
   return undefined
 }

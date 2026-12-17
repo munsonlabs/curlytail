@@ -26,13 +26,14 @@ export const serverModules = [builds]
 
 ## Entries
 
-| Entry      | What it is                                                                                                                                                                                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`        | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                                                                                                                   |
-| `./app`    | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                                                                                                           |
-| `./server` | Its server part, `buildsServer({ suggested, fetch })` (the default export with neither): each library's apps at `/api/builds/libraries/`, and `builds`, a service, for what's installed at a library's app and what its kit can draw, read live                                                                                                       |
-| `./studio` | Its studio part, `buildsStudio({ followInstalls })` (the default export without): each library's app loaded from its address, once an address (`app`, a service), Settings → Apps, what's installed on its overview, and why a library can't open without one; `builtInApp(address)`, an app for `createStudioApp`'s `app`, for a library naming none |
-| `./vite`   | `curlytail({ id, name, entry, at, preview })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`; options it can't use stop it with a sentence                                                                                      |
+| Entry       | What it is                                                                                                                                                                                                                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`         | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                                                                                                                   |
+| `./app`     | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                                                                                                           |
+| `./element` | `defineInstallElement(app, { studio, stylesheet })`: `<curlytail-widget>` and `<curlytail-layout>` with an app's kit, reading each library where `studio` publishes it (`indexAt(studio)`): what an install's element is built from                                                                                                                   |
+| `./server`  | Its server part, `buildsServer({ suggested, fetch })` (the default export with neither): each library's apps at `/api/builds/libraries/`, and `builds`, a service, for what's installed at a library's app and what its kit can draw, read live                                                                                                       |
+| `./studio`  | Its studio part, `buildsStudio({ followInstalls })` (the default export without): each library's app loaded from its address, once an address (`app`, a service), Settings → Apps, what's installed on its overview, and why a library can't open without one; `builtInApp(address)`, an app for `createStudioApp`'s `app`, for a library naming none |
+| `./vite`    | `curlytail({ id, name, entry, at, preview, element, devStudio, label })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`, its files in a folder of their version; options it can't use stop it with a sentence                   |
 
 ## A library's apps
 
@@ -101,9 +102,9 @@ app's kit, samples and widgets; a library naming none opens with the app built i
 | `name`     | Its name, for people; its id when it has none                                                                                                                                                          |
 | `version`  | The build: a hash of its files, so it changes whenever they do, and a studio never draws with an old copy                                                                                              |
 | `label`    | What people call the build (its tag), shown beside the version, never compared. Optional                                                                                                               |
-| `base`     | Where the build's files are, from `app.json`: a folder of its own, so a new build never changes an old one's. Optional: beside `app.json`                                                              |
+| `base`     | Where the build's files are, from `app.json`: a folder of its version, so a new build never changes an old one's. Optional: beside `app.json`                                                          |
 | `studio`   | The studio its libraries are published from, for the pages. Optional                                                                                                                                   |
-| `files`    | The build's files, from `base`: `studio/index.js`, the studio entry, and `studio/style.css` when it has styles                                                                                         |
+| `files`    | The build's files, from `base`: `studio/index.js`, the studio entry, `studio/style.css` when it has styles, `studio/kit.json`, what its kit can draw, and `element/` when it has the element           |
 | `webviews` | Each webview's page, by id, from `app.json`. Optional                                                                                                                                                  |
 | `preview`  | The site's page that shows a library, from its root or whole. `previewPage` fills `{library}`, `{feed}` (`all` when none is picked), `{origin}` (the site's) and `{studio}`. Optional                  |
 
@@ -125,7 +126,30 @@ export default { plugins: [vue(), curlytail({ id: 'news', name: 'News', entry: '
 - `vite dev` serves the app's pages as always, and the install at `at`: the studio entry, built with a Vite of the
   plugin's own into `node_modules/.curlytail/<id>/` and again whenever it or what it imports changes, then `app.json`,
   whose version changes with it. Any origin may read it, and nothing caches it.
-- `vite build` writes the install into the site's build at `at`, minified.
+- `vite build` writes the install into the site's build at `at`, minified: its files in a folder of their version
+  (`<at><version>/`), so a new build never changes one a page still has open, and `app.json` beside it saying which
+  (`base`). Building twice with no change gives the same folder. With it, `studio/kit.json`: what the kit can draw
+  (`kitManifest`), worked out by running the studio entry in Node as the build sees it, for a studio to check a
+  release against; a studio entry that can't load, or exports no app with a kit, stops the build saying why.
+
+A host may cache a version's folder for good, as it never changes, and `app.json` only briefly: it's what says which
+version a page loads.
+
+`app.json` names the studio its libraries are published from: `STUDIO` where the site's built, else `devStudio`, the
+studio you work with. A build for readers whose `app.json` would name a studio on this machine says so, as readers
+couldn't reach it: one build goes to many places, each naming its own as it's deployed. Its `label` is what people
+call it: `APP_LABEL`, else `label`, else its commit's tag.
+
+With `element` (`true`, the studio entry's kit, or a module of the app's whose default export is `{ kit, context }`,
+to leave out what only a studio needs), the build has `element/build.js` and `build.css` too, `<curlytail-widget>` and
+`<curlytail-layout>` with Vue and Curlytail in them, and `element.js` beside `app.json`, at an address that never
+changes: a plain page loads it, it reads `app.json`, then defines the installed version's elements, reading each
+library from the studio `app.json` names.
+
+```html
+<script type="module" src="https://news.example.com/curlytail/element.js"></script>
+<curlytail-widget library="news" widget="pull-quote"></curlytail-widget>
+```
 
 Either way the studio entry is built with the app's aliases, Vue and Curlytail left out of it: each import of one is a
 lookup on the page that loads it (`@curlytail/core/shared`), by the names the bundler wrote for it: none is read from

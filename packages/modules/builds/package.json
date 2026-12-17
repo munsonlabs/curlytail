@@ -26,6 +26,11 @@
       "import": "./dist/app.mjs",
       "types": "./dist/app.d.mts"
     },
+    "./element": {
+      "curlytail-source": "./src/element/index.ts",
+      "import": "./dist/element.mjs",
+      "types": "./dist/element.d.mts"
+    },
     "./server": {
       "curlytail-source": "./src/server.ts",
       "import": "./dist/server.mjs",
