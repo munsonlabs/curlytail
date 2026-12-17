@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { Widget } from '@curlytail/core'
-import { BaseEmpty, BaseIcon, CanvasFrame, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
+import { BaseEmpty, BaseIcon, CanvasFrame, CanvasPlaceholder, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
+import { useDragging } from '@curlytail/pegboard/drag'
 import { pickedNode } from './pickedNode'
+import { placeholderNote } from './placeholderNote'
 import { sampleFromMatch } from './sampleFromMatch'
 import { useStudio } from '../state/createStudio'
 import type { Frame } from '../types'
-import { useDragging } from '@curlytail/pegboard/drag'
 
 const studio = useStudio()
 const canvas = useTemplateRef<HTMLElement>('canvas')
@@ -184,7 +185,15 @@ const pickedLabel = computed(() =>
               :scheme="frame.scheme"
               :theme="studio.theme"
               @variant="(id) => (studio.drawnWith[frame.key] = id)"
-            />
+            >
+              <template v-if="studio.pointer === 'select'" #placeholder="standIn">
+                <CanvasPlaceholder
+                  :label="standIn.block.label ?? standIn.block.type"
+                  :note="placeholderNote(standIn)"
+                  :tone="standIn.error === undefined ? 'neutral' : 'error'"
+                />
+              </template>
+            </Widget>
             <template #meta>
               <span v-if="otherWidth(frame)" class="studio-canvas-width" title="The width it’s drawn at">{{ frame.width }}</span>
               <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />

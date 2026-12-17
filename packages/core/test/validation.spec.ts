@@ -200,7 +200,9 @@ describe('a binding’s problems', () => {
   })
 
   it('say a value of a type the prop doesn’t take, and a prop that takes no binding', () => {
-    expect(messages(widget({ id: 'photo', type: 'Image', bind: { src: 'story.count' } }))).toEqual(['Image.src can\'t take a number ("story.count")'])
+    expect(messages(widget({ id: 'photo', type: 'Image', props: { alt: '' }, bind: { src: 'story.count' } }))).toEqual([
+      'Image.src can\'t take a number ("story.count")',
+    ])
     expect(messages(widget(text('t', { bind: { text: 'actions.open' } })))).toEqual(['Text.text can\'t take an action ("actions.open")'])
     expect(messages(widget(text('t', { bind: { variant: 'story.title' } })))).toEqual(["Text.variant can't be bound"])
   })
@@ -220,7 +222,7 @@ describe('a binding’s problems', () => {
 
   it('take every path under an open field, of any type', () => {
     expect(messages(widget(text('t', { bind: { text: 'story.extra.anything.at.all' } })))).toEqual([])
-    expect(messages(widget({ id: 'photo', type: 'Image', bind: { src: 'story.extra.image' } }))).toEqual([])
+    expect(messages(widget({ id: 'photo', type: 'Image', props: { alt: '' }, bind: { src: 'story.extra.image' } }))).toEqual([])
   })
 })
 

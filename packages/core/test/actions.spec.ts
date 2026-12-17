@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { Widget, createKit, extendKit } from '@curlytail/core'
 import type { ActionBinding, KitOptions, TrackEvent, TreeNode } from '@curlytail/core'
-import { parseAction } from '@curlytail/core/editing'
+import { parseAction } from '../src/definitions/paths'
 
 const story = { id: 's1', title: 'Rail strike called off' }
 
@@ -93,6 +93,18 @@ describe('the kit’s guard', () => {
     await button.trigger('click')
     await flushPromises()
     expect(actions.save).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets nothing through when its promise fails, telling the track and the console why', async () => {
+    const failed = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const track = vi.fn()
+    const { kit, actions } = kitWithActions({ guard: () => Promise.reject(new Error('Signed out')), track })
+    await drawn(kit, saveButton()).get('button').trigger('click')
+    await flushPromises()
+    expect(actions.save).not.toHaveBeenCalled()
+    expect(track).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', error: new Error('Signed out'), drawing: false, node: 'save' }))
+    expect(failed).toHaveBeenCalled()
+    failed.mockRestore()
   })
 
   it('is kept on the kit with the track, and on a kit extended from it', () => {

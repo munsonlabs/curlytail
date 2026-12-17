@@ -7,6 +7,10 @@ import { mountStudio } from './mountStudio'
 
 const frames = () => [...document.querySelectorAll<HTMLElement>('.studio-canvas-frame')]
 const drawnWidth = (frame: HTMLElement) => Math.round(frame.querySelector('[data-widget]')!.getBoundingClientRect().width)
+const pictured: Definition = {
+  ...card,
+  root: { ...card.root, children: [{ id: 'photo', type: 'Image', bind: { src: 'story.title', alt: 'story.title' } }] },
+}
 const label = (frame: HTMLElement) => frame.querySelector('.canvas-frame-label')?.textContent
 async function showFrames(mode: string) {
   await page.getByRole('button', { name: 'Frames', exact: true }).click()
@@ -83,6 +87,7 @@ describe('the canvas, in a browser', () => {
     await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('271%')
     await expect.poll(() => Math.abs(along() - before)).toBeLessThan(0.01)
   })
+
   it('wraps frames that don’t fit one row onto more, every one within the canvas once fitted', async () => {
     await mountStudio({ kit, widgets: [card], samples })
     await showFrames('Widths')
@@ -123,6 +128,15 @@ describe('the canvas, in a browser', () => {
     await expect.poll(() => document.querySelector('.studio-zoom')?.textContent?.trim()).toBe('182%')
     await expect.poll(() => frames()[0]!.querySelector('.canvas-frame-paper')!.getBoundingClientRect().width).toBeGreaterThan(paperWidth * 1.5)
     expect(onScreen()).toEqual(before)
+  })
+
+  it('stands a placeholder in for a block that drew nothing while picking, saying why, and none while trying', async () => {
+    await mountStudio({ kit, widgets: [pictured], samples: [{ type: 'article' }] })
+    const placeholder = page.getByText('story.title is empty here')
+    await expect.element(placeholder).toBeVisible()
+    expect(placeholder.element().closest('[data-node-id]')?.getAttribute('data-node-id')).toBe('photo')
+    await page.getByRole('button', { name: 'Pointer: Try' }).click()
+    await expect.element(placeholder).not.toBeInTheDocument()
   })
 
   it('draws with the kit’s theme picked in the Frames popover, offered when it has more than one', async () => {

@@ -2,6 +2,7 @@ import { computed, defineComponent, Fragment, h, onBeforeUpdate, ref, watch } fr
 import type { Component, ComponentPublicInstance } from 'vue'
 import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT } from '../definitions/variants'
+import { firstElement } from '../render/drawn'
 import { useRenderer } from '../render/renderer'
 import { useWidth } from '../render/useWidth'
 import WidgetNode from '../render/WidgetNode.vue'
@@ -43,8 +44,8 @@ function useComponentVariant(component: Definition, locals: () => Record<string,
   const { readValue, scheme } = useRenderer()
   const variants = !!component.variants?.length
   const root = ref<ComponentPublicInstance>()
-  // Its root may draw nothing (its `if`), leaving a comment, which has no width.
-  const element = computed(() => (variants && root.value?.$el?.nodeType === 1 ? (root.value.$el as HTMLElement) : undefined))
+  // Its root may draw nothing (its `if`), which has no width.
+  const element = computed(() => (variants ? (firstElement(root.value?.$.subTree) as HTMLElement | undefined) : undefined))
   const measured = useWidth(element)
   // A frame later: the variant it picks may resize the root it measures, which, in the same frame, is a ResizeObserver loop.
   const width = ref<number>()

@@ -42,3 +42,17 @@ value, the node's id and the widget's data, index and context: `false`, or a pro
 kit's `track` hears it, `blocked` or not, and the action runs if it may. A block's own events (its spec's `events`) run the same way (`eventHandlers`): what the node's `on` binds each to runs past the guard and is heard by the track, given what the block emitted when the binding names no `arg`. The click goes no further, so a Save button
 inside a tappable card only saves. `trackViews.ts` tells the `track` once when the outermost widget is half on screen
 (a widget drawn inside another is part of its view), watching nothing for a kit without one.
+
+A block that throws as it's set up or drawn stops only itself (`failures.ts`, `stoppedDrawing`, which reads where Vue
+says an error happened, in words in development and as a `#runtime-N` code in a production build): its node draws
+nothing, the rest of the widget draws, and the kit's `track` hears `{ type: 'error', widget, node, drawing: true,
+error }`; changed, it's tried again. An error in a node's own drawing reaches the node above it first (the root's,
+`<Widget>`), which tells that node, as only it can stop drawing itself. An error anywhere else, an action's or a
+watcher's, stops nothing: the track hears it with `drawing: false`, and the widget stays as it was.
+
+An editor gives `<Widget>` a `placeholder` slot, and every node of the widget's own (never a nested widget's) that drew
+nothing (`drawn.ts`, `drewSomething`, through the components and fragments a block draws with) or failed draws it
+beside the block, in an element with the node's ids so it can be picked, handed the `node`, its `block`, the path it
+read that was `empty` and the `error` it failed with: the editor says why in its own words. The block stays drawn, so
+the moment it has something the placeholder goes. A container's nothing is its children's, a Slot's its use's
+children's, and a component's root's its use's, so none of those stands one in. An app gives none, so none is drawn.

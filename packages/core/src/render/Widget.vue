@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, toRef, watch, watchEffect } from 'vue'
+import { computed, getCurrentInstance, onBeforeUpdate, onErrorCaptured, ref, shallowRef, toRef, watch, watchEffect } from 'vue'
 import { withComponents } from '../components/blocks'
 import { provideComponent } from '../components/context'
 import { matchDefinition } from '../definitions/match'
@@ -10,7 +10,9 @@ import { injectContext, injectKit } from '../kit/provide'
 import { resolveScheme, themeForScheme, usePreferredScheme } from '../theme/scheme'
 import { themeVars } from '../theme/themeVars'
 import { tokenVars } from '../theme/tokens'
-import type { Definition, Kit, SchemePreference } from '../types'
+import type { Slot } from 'vue'
+import type { Definition, Kit, Placeholder, SchemePreference } from '../types'
+import { stoppedDrawing } from './failures'
 import { drawsHere, injectNesting, MAX_DEPTH, provideNesting } from './nesting'
 import { createRenderer, NO_LOCALS, provideRenderer } from './renderer'
 import { trackViews } from './trackViews'
@@ -43,7 +45,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ variant: [id: string] }>()
-defineSlots<{ fallback?(props: { data: unknown }): unknown }>()
+const slots = defineSlots<{ fallback?(props: { data: unknown }): unknown; placeholder?(props: Placeholder): unknown }>()
 
 const providedKit = injectKit()
 const providedContext = injectContext()
@@ -86,6 +88,11 @@ const scheme = computed(() => resolveScheme(props.scheme, device.value))
 
 // A widget drawn inside another is part of the outer one's view, so only the outermost is tracked.
 const outermost = !parent
+
+// An editor's, for its own nodes: a nested widget's are its Widget block's. Kept in a ref, as the slots an editor gives
+// come and go (only while it's picking) and every node reads it.
+const placeholder = shallowRef(outermost ? slots.placeholder : undefined)
+onBeforeUpdate(() => (placeholder.value = outermost ? slots.placeholder : undefined))
 const renderer = createRenderer({
   nested: !outermost,
   scheme: () => scheme.value,
@@ -96,8 +103,17 @@ const renderer = createRenderer({
   widget,
   fetches: () => definition.value?.fetch,
   state: () => definition.value?.state,
+  placeholder: () => placeholder.value as Slot<Placeholder> | undefined,
 })
 provideRenderer(renderer)
+
+// The root node's own drawing failing reaches here first; every other node's, the node above it.
+onErrorCaptured((error, instance, info) => {
+  const root = instance?.$.type === WidgetNode ? (instance.$.exposed as { fail(error: unknown): void }) : undefined
+  if (!root || !stoppedDrawing(info)) return
+  root.fail(error)
+  return false
+})
 
 const element = ref<HTMLElement>()
 const width = useWidth(element)

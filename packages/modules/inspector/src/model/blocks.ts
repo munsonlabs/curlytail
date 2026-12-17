@@ -42,10 +42,11 @@ export interface AddableBlock {
   description?: string
 }
 
-// A Slot only in a component, and never the component being edited: it can't use itself.
+// A Slot only in a component, never the component being edited (it can't use itself), and never a block its kit has
+// retired: it still draws where it's used, but nothing new should use it.
 export const addableBlocks = (kit: Kit, definition: Definition | undefined): AddableBlock[] =>
   Object.keys(kit.blocks)
-    .filter((type) => (type === 'Slot' ? isComponent(definition) : type !== definition?.id))
+    .filter((type) => !kit.blocks[type]!.retired && (type === 'Slot' ? isComponent(definition) : type !== definition?.id))
     .map((type) => ({
       type,
       label: labelFor(type, kit),
