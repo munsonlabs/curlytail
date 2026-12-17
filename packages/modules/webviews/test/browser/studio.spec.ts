@@ -77,6 +77,9 @@ describe('webviews in the studio, in a browser', () => {
     const frame = page.getByTitle('The page')
     await expect.element(frame).toBeVisible()
     expect(frame.element().getAttribute('src')).toBe(`${PAGE}?preview=&library=gazette`)
+    // Picking is on once the page has asked and been told, a round trip a test, unlike a person, can click before.
+    const picking = () => (frame.element() as HTMLIFrameElement).contentDocument?.documentElement.classList.contains('curlytail-picking')
+    await expect.poll(picking).toBe(true)
     await page.frameLocator(frame).getByText('Tide turns').click()
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
   })
