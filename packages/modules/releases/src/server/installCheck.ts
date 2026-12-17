@@ -1,6 +1,6 @@
 import type { KitManifest } from '@curlytail/core'
 import { ServerError } from '@curlytail/sdk/server'
-import type { BuildsService, InstallChecked, InstallCheckFound, ReleasesRouteContext, ServerModuleContext } from '../types/index'
+import type { BuildsService, ExtensionsService, InstallChecked, InstallCheckFound, ReleasesRouteContext, ServerModuleContext } from '../types/index'
 import { versionName } from '../versions'
 import { releaseProblem } from './buildCheck'
 import { CHANNELS, deploying } from './deploying'
@@ -31,12 +31,13 @@ export async function installCheck(modules: ServerModuleContext, context: Releas
   const builds = modules.service('builds') as BuildsService | undefined
   if (!builds) throw new ServerError('This studio has no builds module: there are no apps to check an install against.', 404)
   const { address, app, version, label, kit } = installSent(body)
-  const build = { kit, version: versionName(version, label) }
+  const extensions = modules.service('extensions') as ExtensionsService | undefined
   const { libraries, unread } = await builds.running(context, address !== undefined ? { address } : { app })
   const { channels } = deploying(context.store)
   const { releaseOf } = releaseReading(context.store)
   const checked: InstallCheckFound[] = []
   for (const library of libraries) {
+    const build = { kit, version: versionName(version, label), added: await extensions?.blocksOf(context, library) }
     const pointed = await channels(library)
     for (const channel of CHANNELS) {
       const release = pointed[channel]?.release

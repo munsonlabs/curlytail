@@ -29,7 +29,8 @@ async function buildFor({ service }: ServerModuleContext, context: ReleasesRoute
   if (!builds) return undefined
   const app = await builds.libraryApp(context, library)
   if (!app) return null
-  return { app, version: versionName(app.version, app.appJson.label), kit: await builds.kitAt(app) }
+  const added = await (service('extensions') as ExtensionsService | undefined)?.blocksOf(context, library)
+  return { app, version: versionName(app.version, app.appJson.label), kit: await builds.kitAt(app), added }
 }
 
 // A release goes out for the app as it's installed, with only what that build can draw. A page opened before another
@@ -104,9 +105,12 @@ export function releasesRoutes(router: ReleasesRouter, modules: ServerModuleCont
     return Response.json({ channels: await releases.channels(library), ...(note && { note }) })
   })
 
+  // Its extensions too, where the module's there to keep them: a release names the very copies it went out with.
   router.post('/:library/:release/restore', async (_request, context) => {
     const library = await known(context)
-    const widgets = await releasesOf(context.store).restore(library, wholeNumber(context.params.release, 'The release'))
+    const extensions = modules.service('extensions') as ExtensionsService | undefined
+    const keepExtensions = extensions && ((kept: string[]) => extensions.keep(context, library, kept))
+    const widgets = await releasesOf(context.store).restore(library, wholeNumber(context.params.release, 'The release'), keepExtensions)
     return Response.json({ widgets, revisions: await context.store.revisions(library) })
   })
 

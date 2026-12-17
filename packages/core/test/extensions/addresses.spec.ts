@@ -1,6 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { extensionFileType, extensionsOf, isExtension, isExtensionAddress, manifestOf } from '@curlytail/core/extensions'
+import {
+  extensionFileType,
+  extensionName,
+  extensionsOf,
+  isExtension,
+  isExtensionAddress,
+  isExtensionId,
+  isModuleAddress,
+  manifestOf,
+} from '@curlytail/core/extensions'
 
 const CHART = 'https://blocks.example.com/chart/'
 
@@ -30,5 +39,19 @@ describe('kit extensions', () => {
     expect(manifestOf({ entry: '../index.js' })).toBeUndefined()
     expect(manifestOf({ entry: 'index.css' })).toBeUndefined()
     expect(manifestOf(null)).toBeUndefined()
+  })
+
+  it('are kept under a name for what they are and a fingerprint of what’s in them, or linked to a dev server’s module', () => {
+    expect([extensionName('Chart Blocks.zip'), extensionName('chart.mjs'), extensionName('…'), extensionName(undefined)]).toEqual([
+      'chart-blocks',
+      'chart',
+      'extension',
+      'extension',
+    ])
+    expect([isExtensionId('chart-blocks.4f2a91c0d3ab'), isExtensionId('chart'), isExtensionId('../chart.4f2a91c0d3ab')]).toEqual([true, false, false])
+    expect(isModuleAddress('http://localhost:5211/src/index.ts')).toBe(true)
+    expect(isModuleAddress('https://blocks.example.com/chart.js')).toBe(true)
+    expect(isModuleAddress('https://blocks.example.com/chart.zip')).toBe(false)
+    expect(isModuleAddress('http://blocks.example.com/chart.js')).toBe(false)
   })
 })

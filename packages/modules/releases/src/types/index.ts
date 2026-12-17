@@ -1,4 +1,4 @@
-import type { Definition, KitManifest, LayoutDefinition, LibraryIndex, Publication } from '@curlytail/core'
+import type { BlockSpec, Definition, KitManifest, LayoutDefinition, LibraryIndex, Publication } from '@curlytail/core'
 
 // What a release carries besides its widgets, each as a hash: the same hash, the same of it.
 export interface ReleaseLook {
@@ -93,6 +93,8 @@ export interface WidgetVersion {
 export interface BuildToCheck {
   kit?: KitManifest
   version: string
+  // The blocks the library's extensions add: a release brings them, so any build draws them.
+  added?: Record<string, BlockSpec>
 }
 
 export interface KeptJson {
@@ -164,9 +166,12 @@ export interface InstallChecked {
   unread: string[]
 }
 
-// What this module asks of `extensions`, where it's there: one of a library's extensions still a dev link.
+// What this module asks of `extensions`, where it's there: one of a library's extensions still a dev link, the blocks
+// they add, and keeping the ones a release put back brings.
 export interface ExtensionsService {
   devLink(context: { store: object }, library: string): Promise<{ name: string } | undefined>
+  blocksOf(context: { store: object }, library: string): Promise<Record<string, BlockSpec>>
+  keep(context: { store: object }, library: string, kept: readonly string[]): Promise<unknown>
 }
 
 export type { LibraryIndex }

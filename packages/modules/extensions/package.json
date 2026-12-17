@@ -1,0 +1,55 @@
+{
+  "name": "@curlytail/extensions",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A library's kit extensions, a module of the studio: blocks of its own, kept as copies of their builds and published beside it so a release brings the very code it went out with, or linked from a dev server while they're made.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/modules/extensions"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./server": {
+      "curlytail-source": "./src/server.ts",
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
+    },
+    "./client": {
+      "curlytail-source": "./src/client.ts",
+      "import": "./dist/client.mjs",
+      "types": "./dist/client.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/sdk": "*",
+    "@munsonlabs/sitereader": "*"
+  },
+  "devDependencies": {
+    "@curlytail/releases": "*",
+    "@curlytail/server": "*",
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  },
+  "curlytail": {
+    "provides": [
+      "extensions"
+    ]
+  }
+}
