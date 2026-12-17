@@ -1,7 +1,9 @@
+import { shallowRef } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
-import { createKit, type Definition } from '@curlytail/core'
+import { createKit, type Definition, type Kit } from '@curlytail/core'
+import { type StudioModule, defineModule } from '@curlytail/editor/host'
 import { createHandler } from '@curlytail/server'
 import { createClient } from '@curlytail/sdk/client'
 import { createStudioApp } from '@curlytail/studio'
@@ -12,6 +14,19 @@ const card: Definition = { version: 2, id: 'card', name: 'Card', root: { id: 'bo
 const overlay: Definition = { version: 2, id: 'clip-overlay', name: 'Overlay', root: { id: 'title', type: 'Text', props: { text: 'Tide turns' } } }
 const reels = { id: 'reels', name: 'Reels', kit, widgets: [card, overlay], samples: [{ clip: {} }], parts: { overlay: 'clip-overlay' } }
 const PAGE = new URL('/test/browser/fixtures/page.html', location.href).href
+// Where the studio's server is: what it publishes that a page imports, a kept extension's copy, is served from the fixtures.
+const SERVER = new URL('/test/browser/fixtures', location.href).href
+
+// The library's extensions as the extensions module keeps them: one kept copy, which a release names.
+const keptBadge = defineModule({
+  name: 'extensions',
+  provides: () => ({
+    extensions: {
+      keptPaths: async () => ['extensions/badge.4f2a91c0/'],
+      forLibrary: (_library: string, kit: Kit) => ({ kit: shallowRef(kit), extensionsRead: Promise.resolve() }),
+    },
+  }),
+})
 
 function memoryStorage() {
   const files = new Map<string, string>()
@@ -26,22 +41,28 @@ function memoryStorage() {
 }
 
 // The studio's server in the page, a library on an app whose install has the reels webview's page.
-async function studioAt(at: string, pages: Record<string, string> = { reels: PAGE }) {
+async function studioAt(at: string, { pages = { reels: PAGE }, modules = [] as StudioModule[] } = {}) {
   const storage = memoryStorage()
   const handler = createHandler({ auth: () => true })
   const real = globalThis.fetch
   vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
     const asked = new URL(url instanceof Request ? url.url : url, location.href)
-    if (!asked.pathname.startsWith('/api/') && !asked.pathname.startsWith('/published/')) return real(url, init)
+    if (!asked.href.startsWith(SERVER)) return real(url, init)
+    asked.pathname = asked.pathname.slice(new URL(SERVER).pathname.length)
     return (await handler.fetch(new Request(asked, init), { storage })) ?? new Response('Not here', { status: 404 })
   })
-  const client = createClient()
+  const client = createClient({ base: SERVER })
   await client.createLibrary('gazette', 'Gazette')
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
   history.replace(at)
-  const studio = createStudioApp({ modules: [webviews], history, app: { kit: createKit(), webviews: [reels], webviewPages: pages } as never })
+  const studio = createStudioApp({
+    modules: [webviews, ...modules],
+    history,
+    server: SERVER,
+    app: { kit: createKit(), webviews: [reels], webviewPages: pages } as never,
+  })
   studio.mount(host)
   return {
     client,
@@ -96,6 +117,15 @@ describe('webviews in the studio, in a browser', () => {
       JSON.stringify({ ...overlay, root: { ...overlay.root, props: { text: 'The tide turned' } } }),
     )
     await expect.element(drawn.getByText('The tide turned')).toBeVisible()
+  })
+
+  it('draws a widget using a block of the library’s extensions on the drafts, as it will once published', async () => {
+    const studio = await studioAt('/edit/gazette.reels/clip-overlay', { modules: [keptBadge] })
+    unmount = studio.unmount
+    const badged: Definition = { ...overlay, root: { id: 'badge', type: 'TestBadge', props: { text: 'Breaking' } } }
+    await studio.client.saveDrafts('gazette.reels', [card, badged])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    await expect.element(page.frameLocator(page.getByTitle('The page')).getByText('Breaking')).toBeVisible()
   })
 
   it('won’t delete a widget its page draws', async () => {

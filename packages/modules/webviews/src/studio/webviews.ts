@@ -1,22 +1,30 @@
 import { ref } from 'vue'
 import type { Definition, LayoutDefinition, TokenValues } from '@curlytail/core'
 import { type Host, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
-import { type DraftsMessage, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
+import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import type { AppWebview, Webview, WebviewParts, WebviewToPublish, WebviewsApp } from '../types/index'
 
 export interface PageLook {
   look: TokenValues
   icons: Record<string, unknown>
   layouts: unknown[]
+  extensions: string[]
 }
 
-// The drafts its page is posted: these widgets in its library's look under their own, with the library's icons.
-export const pageDrafts = (library: string, widgets: readonly unknown[], vars: TokenValues, { look, icons, layouts }: PageLook): DraftsMessage => ({
+// The drafts its page is posted: these widgets in its library's look under their own, with the library's icons and
+// the extensions a release would name.
+export const pageDrafts = (
+  library: string,
+  widgets: readonly unknown[],
+  vars: TokenValues,
+  { look, icons, layouts, extensions }: PageLook,
+): DraftsMessage => ({
   library,
   widgets: [...widgets],
   vars: { ...look, ...vars },
   icons,
   layouts,
+  extensions,
 })
 
 export const webviewLibrary = (owner: string, webview: Pick<AppWebview, 'id'>) => `${owner}.${webview.id}`
@@ -118,16 +126,25 @@ export function webviewsService(host: Host) {
     return { widgets: drafts.length ? drafts : (webview.widgets ?? []), layouts: layouts ?? webview.layouts ?? [], vars: vars ?? {} }
   }
 
-  // What its page draws its drafts with besides them: its library's look and icons, and its layouts as saved.
+  // Its library's kept extensions, by address, where a module keeps them: a dev link is only the studio's, as no release names it.
+  async function keptExtensions(owner: string): Promise<string[]> {
+    const extensions = host.service('extensions') as { keptPaths(library: string): Promise<string[]> } | undefined
+    const paths = (await extensions?.keptPaths(owner).catch(() => [])) ?? []
+    const published = `${host.origin().replace(/\/+$/, '')}${PUBLISHED_BASE}/${owner}/`
+    return paths.map((path) => new URL(path, published).href)
+  }
+
+  // What its page draws its drafts with besides them: its library's look, icons and extensions, and its layouts as saved.
   async function pageLookOf(id: string): Promise<PageLook | undefined> {
     const webview = webviewOf(id)
     if (!webview) return undefined
-    const [saved, look, icons] = await Promise.all([
+    const [saved, look, icons, extensions] = await Promise.all([
       savedOf(webview),
       host.client.theme(webview.owner).catch(() => ({})) as Promise<TokenValues>,
       host.client.icons(webview.owner).catch(() => ({})) as Promise<Record<string, unknown>>,
+      keptExtensions(webview.owner),
     ])
-    return { look: look ?? {}, icons: icons ?? {}, layouts: saved.layouts }
+    return { look: look ?? {}, icons: icons ?? {}, layouts: saved.layouts, extensions }
   }
 
   // Each webview's drafts as saved; or why it can't go.

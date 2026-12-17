@@ -74,8 +74,9 @@ the release hasn't got is taken off the channel. In the studio, Publish asks the
 Framed by the studio at `?channel=drafts`, a webview's page draws the drafts as they're edited, before anything is
 published: it says it's ready (`curlytail:drafts-ready`), and the studio posts it the drafts, then again at each edit
 (`postDrafts`, from `@curlytail/sdk/api`). Only the page's parent is heard, and only for the webview's library
-(`<library>.<webview>`); the drafts come as a published index would have them, so each widget is checked and brought up
-as a release's is, and only the one edited is drawn again. A page no studio frames has no drafts to draw.
+(`<library>.<webview>`); the drafts come as a published index would have them, naming the library's kept extensions by
+address as a release names them, so their blocks are added to the page's kit and each widget is checked and brought up
+as a release's is, and only the one edited is drawn again. A dev link isn't among them: no release names one. A page no studio frames has no drafts to draw.
 
 ## Channels
 

@@ -3,17 +3,17 @@
 The `./api` entry: what the server, its client and every module's server part share, as plain data and functions. A
 path is written once, here, with its parts' names (`:library`), so the two sides can't drift apart.
 
-| File         | What it is                                                                                                                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api.ts`     | `PATHS`, every path the server answers; `fill`, a path's parts filled in, encoded; `apiPaths`, one function each; channels' files                                                                 |
-| `routes.ts`  | `SERVER_ROUTES`: each route the server registers, grouped, with what it does and an example body; a server test holds it to them                                                                  |
-| `parts.ts`   | A library's id (`LIBRARY_ID`), and its webviews, each a part of it (`news.player`): `partOf`, `ownerOf`                                                                                           |
-| `samples.ts` | A library's samples as kept, `{ feeds, list }`: feeds with ids of their own, samples merged, what to keep                                                                                         |
-| `pages.ts`   | `pageAt`: an app's page at a library and channel (or the drafts), `{library}` and `{feed}` filled in, what the page already asks kept                                                             |
-| `preview.ts` | What the studio and a framed page say to each other: the drafts (`postDrafts`: widgets, look, icons and layouts), the pointer's mode, what a click picked; `PageChannel`, a channel or the drafts |
-| `fonts.ts`   | A library's own fonts: a face guessed from a file's name, checked, and the stylesheet made from them                                                                                              |
-| `images.ts`  | A library's own images: the kinds kept, and an image's name                                                                                                                                       |
-| `files.ts`   | `fileEnding`, how a file's name ends                                                                                                                                                              |
+| File         | What it is                                                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `api.ts`     | `PATHS`, every path the server answers; `fill`, a path's parts filled in, encoded; `apiPaths`, one function each; channels' files                                                                                  |
+| `routes.ts`  | `SERVER_ROUTES`: each route the server registers, grouped, with what it does and an example body; a server test holds it to them                                                                                   |
+| `parts.ts`   | A library's id (`LIBRARY_ID`), and its webviews, each a part of it (`news.player`): `partOf`, `ownerOf`                                                                                                            |
+| `samples.ts` | A library's samples as kept, `{ feeds, list }`: feeds with ids of their own, samples merged, what to keep                                                                                                          |
+| `pages.ts`   | `pageAt`: an app's page at a library and channel (or the drafts), `{library}` and `{feed}` filled in, what the page already asks kept                                                                              |
+| `preview.ts` | What the studio and a framed page say to each other: the drafts (`postDrafts`: widgets, look, icons, layouts and kept extensions), the pointer's mode, what a click picked; `PageChannel`, a channel or the drafts |
+| `fonts.ts`   | A library's own fonts: a face guessed from a file's name, checked, and the stylesheet made from them                                                                                                               |
+| `images.ts`  | A library's own images: the kinds kept, and an image's name                                                                                                                                                        |
+| `files.ts`   | `fileEnding`, how a file's name ends                                                                                                                                                                               |
 
 It also exports, as types, what the server's routes answer with (`../types/`): a library as listed, summed up or
 trashed, an image, a library's fonts, a snapshot and its history.

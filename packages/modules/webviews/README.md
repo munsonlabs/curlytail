@@ -38,12 +38,12 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
   the page opens the widget it lands on with its node picked (`listenForPicking` on the page's side). On **Drafts**,
   the first it's shown on, the page draws what's being edited before anything is published: the studio posts it the
   drafts (`postDrafts`) when it says it's ready and at each edit, in its library's look under its own, with its
-  layouts (`useWebview` on `?channel=drafts`, on the page's side). The Page panel posts the editor's own as they're edited; the overview,
+  layouts and the library's kept extensions, so a widget using an extension's block draws as it will once published (`useWebview` on `?channel=drafts`, on the page's side). The Page panel posts the editor's own as they're edited; the overview,
   those it draws.
 - **Kept parts**: the widgets its page draws by name can't be deleted in the editor (`keptParts`).
 - **`webviews`**, the service: `list(library)`, the library's webviews; `webviewOf(id)`; `workspaceFor(id)`, what a
   webview's library is edited with (its kit, widgets, layouts, samples, context, look, `owner`, `title`, `group`,
-  `switcher` and `keptParts`), made again for another build of its app; `pageLookOf(id)`, what its page draws its drafts with besides them (its library's look and icons, its layouts); and
+  `switcher` and `keptParts`), made again for another build of its app; `pageLookOf(id)`, what its page draws its drafts with besides them (its library's look, icons and kept extensions, by address, its layouts); and
   `releaseParts(library)`, what a release
   takes of each, its drafts (else its own widgets) and layouts in its own look (a release puts it over its library's), or why it can't go: a part its page
   draws that its drafts haven't got. The releases module publishes them with the library, each checked against what
