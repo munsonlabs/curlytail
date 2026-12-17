@@ -14,6 +14,9 @@ import { spacingAdvice } from './spacing'
 
 // Asking for new widgets and holding what comes back to the kit, the library and the samples.
 
+// What building widgets from a website asks the AI, in words.
+export const basedOn = (site: string) => `Go to ${site}, look at their page and build widgets based on their site`
+
 // Enough of the app's samples to show their shape, for `match`.
 const MAX_SAMPLES = 20
 

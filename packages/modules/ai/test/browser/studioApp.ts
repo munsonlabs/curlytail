@@ -1,6 +1,7 @@
 import { createMemoryHistory } from 'vue-router'
 import { vi } from 'vite-plus/test'
-import { createKit, type Definition, type TokenValues } from '@curlytail/core'
+import { createKit, type Definition, type LayoutDefinition, type TokenValues } from '@curlytail/core'
+import type { StudioModule } from '@curlytail/editor/host'
 import type { FontUpload } from '@curlytail/sdk/client'
 import { createStudioApp } from '@curlytail/studio'
 import ai from '@curlytail/ai/studio'
@@ -9,6 +10,7 @@ export const card = (): Definition => ({
   version: 2,
   id: 'card',
   name: 'Card',
+  match: [{ path: 'type', op: 'equals', value: 'story' }],
   root: { id: 'root', type: 'Stack', children: [{ id: 'title', type: 'Text', props: { text: 'Harbour reopens' } }] },
 })
 
@@ -18,7 +20,14 @@ export type Answers = Record<string, (body: Record<string, unknown>) => unknown>
 // The studio's server, as the studio asks it, over one library kept in memory, "news", and the AI's routes `answers`
 // has: with none, the studio's server runs no AI.
 export function serve(answers: Answers = {}) {
-  const news = { drafts: [card()], vars: {} as TokenValues, fonts: [] as FontUpload[], asked: [] as string[] }
+  const news = {
+    drafts: [card()],
+    vars: {} as TokenValues,
+    fonts: [] as FontUpload[],
+    layouts: null as LayoutDefinition[] | null,
+    samples: undefined as { list?: unknown[] } | undefined,
+    asked: [] as string[],
+  }
   const listed = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', widgets: 1 }]
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
     if (path === '/api/ping') return Object.keys(answers).length ? { ok: true, ai: 'claude' } : undefined
@@ -35,9 +44,11 @@ export function serve(answers: Answers = {}) {
     if (kind === 'theme') return { vars: news.vars, revision: 1 }
     if (kind === 'fonts' && more === 'files') news.fonts.push(body as unknown as FontUpload)
     if (kind === 'fonts') return { fonts: {} }
-    if (kind === 'layouts') return { layouts: [], revision: 1 }
+    if (kind === 'layouts' && method === 'PUT') news.layouts = body.layouts as LayoutDefinition[]
+    if (kind === 'layouts') return { layouts: news.layouts, revision: 1 }
+    if (kind === 'samples' && method === 'PUT') news.samples = body.samples as { list?: unknown[] }
     if (kind === 'icons') return { icons: {} }
-    if (kind === 'samples') return { samples: {} }
+    if (kind === 'samples') return { samples: news.samples ?? {} }
     return undefined
   }
   vi.stubGlobal('fetch', async (url: string | URL, init: RequestInit = {}) => {
@@ -49,12 +60,14 @@ export function serve(answers: Answers = {}) {
   return news
 }
 
-export function mountStudio(at: string) {
+export const app = () => ({ id: 'stories', kit: createKit({ id: 'stories' }), samples: [{ id: 's1', type: 'story', title: 'Harbour reopens' }] })
+
+export function mountStudio(at: string, more: StudioModule[] = []) {
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
   history.replace(at)
-  const studio = createStudioApp({ modules: [ai], app: { id: 'stories', kit: createKit({ id: 'stories' }), samples: [{ title: 'A' }] }, history })
+  const studio = createStudioApp({ modules: [ai, ...more], app: app(), history })
   studio.mount(host)
   return () => {
     studio.unmount()

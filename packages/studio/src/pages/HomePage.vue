@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { AppMark, AppPage } from '@curlytail/editor'
+import { AppMark, AppPage, ModuleParts } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import {
   AddCard,
@@ -76,6 +76,7 @@ const creating = ref(false)
       <Entrance motion="pop" class="home-mark"><AppMark /></Entrance>
       <Entrance as="h1" class="home-title">{{ welcome.heading }}</Entrance>
       <Entrance as="p" :delay="300" class="home-line">{{ welcome.line }}</Entrance>
+      <div class="home-asking"><ModuleParts place="home-ask" /></div>
     </section>
     <section class="home-libraries">
       <SectionPill label="Libraries" :count="listed ? libraries.length : undefined">
@@ -132,6 +133,16 @@ const creating = ref(false)
   margin-top: 0.375rem;
   font-size: 0.875rem;
   color: var(--editor-text-muted);
+}
+.home-asking {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.home-asking:empty {
+  display: none;
 }
 .home-libraries {
   display: flex;

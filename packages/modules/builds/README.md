@@ -143,7 +143,8 @@ samples apart (their `id`, else), `inspector` the options for visual editing it 
 names for the built-in blocks), `samplesFrom(json, url)` a feed's samples from its JSON, `previewFiles({ library,
 samples })` the files the app's page reads as a site of its own, made from a library's samples, `branding` the studio's
 `{ name, logo, paw }` (each mark an SVG) where its settings give none, `ai` its words for the AI (`guide`, its
-examples for the rules by name), and `webviews` the pages it opens whole, each `{ id, name, description, icon, kit, samples, widgets, layouts, parts,
+examples for the rules by name, and `suggestions`, what its ask boxes offer to start from, each `{ id, title, prompt }`),
+and `webviews` the pages it opens whole, each `{ id, name, description, icon, kit, samples, widgets, layouts, parts,
 context }`, its `parts` the widgets (by id) or layouts (`{ layout: id }`) its page draws by name. A build writes what each
 webview's kit can draw beside its page, `webviews/<id>/kit.json`, which a release's parts for it are checked against
 (`kitAt(app, webview)`), and a library's app loaded from its address says where each page is (`webviewPages`, from

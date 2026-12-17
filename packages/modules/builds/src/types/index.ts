@@ -35,6 +35,17 @@ export interface App {
 
 export interface AppAi {
   guide?: Record<string, string>
+  suggestions?: AppSuggestion[]
+}
+
+// One of the app's own ideas for its kit, offered under an ask box: `prompt` is what it asks, in words.
+export interface AppSuggestion {
+  id: string
+  title: string
+  prompt: string
+  description?: string
+  icon?: string
+  color?: string
 }
 
 // A whole page the app opens (a story page, a player), its parts widgets (by id) or layouts (`{ layout: id }`) by name.

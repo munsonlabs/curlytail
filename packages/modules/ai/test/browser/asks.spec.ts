@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { page, userEvent } from 'vite-plus/test/browser'
+import type { Definition, LayoutDefinition } from '@curlytail/core'
+import layouts from '@curlytail/layouts/studio'
+import { mountStudio, serve } from './studioApp'
+
+let unmount: (() => void) | undefined
+afterEach(() => {
+  unmount?.()
+  vi.unstubAllGlobals()
+})
+
+const quote = (): Definition => ({
+  version: 2,
+  id: 'quote',
+  name: 'Quote',
+  match: [{ path: 'type', op: 'equals', value: 'quote' }],
+  root: { id: 'root', type: 'Text', props: { text: 'Words matter' } },
+})
+const home = (): LayoutDefinition => ({
+  version: 1,
+  id: 'home',
+  name: 'Home',
+  columns: 12,
+  sections: [{ repeat: true, slots: [{ id: 'card', span: { md: 6 }, fill: { take: 1 } }] }],
+})
+
+describe('the AI’s ask boxes, in a browser', () => {
+  it('asks on home in the library picked, and the overview adds the widgets the kit passes to its drafts, each with a sample', async () => {
+    const widgets = vi.fn((_body: Record<string, unknown>) => ({
+      widgets: [quote()],
+      samples: [{ id: 'q1', type: 'quote', title: 'Words matter' }],
+      note: 'A quote card.',
+    }))
+    const news = serve({ '/api/widgets': widgets })
+    unmount = mountStudio('/')
+    await page.getByRole('button', { name: /^Live scores/ }).click()
+    await expect
+      .element(page.getByRole('textbox', { name: 'What to ask for' }))
+      .toHaveValue('A card for live football scores: both teams, the score, and the minute')
+    await page.getByRole('textbox', { name: 'What to ask for' }).fill('A quote card')
+    await page.getByRole('button', { name: /^Make it/ }).click()
+    await expect.element(page.getByText('A quote card.')).toBeVisible()
+    await expect.element(page.getByText('1 widget added (Quote), 1 sample to preview them with.')).toBeVisible()
+    expect(widgets.mock.calls[0]![0]).toMatchObject({ prompt: 'A quote card', library: [{ id: 'card', name: 'Card' }] })
+    await expect.poll(() => news.drafts.map((widget) => widget.id)).toEqual(['card', 'quote'])
+    await expect.poll(() => news.samples?.list?.map((sample) => (sample as { id: string }).id)).toContain('q1')
+    await page.getByRole('button', { name: 'Discard' }).click()
+    await expect.poll(() => news.drafts.map((widget) => widget.id)).toEqual(['card'])
+  })
+
+  it('changes the layout open in the layout editor through its own apply, so it undoes', async () => {
+    const changed = { ...home(), sections: [{ repeat: true, slots: [{ id: 'card', span: { md: 12 }, fill: { take: 1 } }] }] }
+    const news = serve({ '/api/layout': () => ({ layout: changed, note: 'One across.' }) })
+    news.layouts = [home()]
+    unmount = mountStudio('/layouts/news/home', [layouts])
+    await page.getByRole('button', { name: 'Ask AI' }).click()
+    await expect.element(page.getByRole('button', { name: 'Ask AI' })).toHaveAttribute('aria-expanded', 'true')
+    await page.getByRole('textbox', { name: 'What to ask for' }).fill('One across')
+    await page.getByRole('button', { name: /^Change it/ }).click()
+    await expect.element(page.getByText('One across.')).toBeVisible()
+    await expect.element(page.getByText('1 slot changed.')).toBeVisible()
+    await expect.poll(() => news.layouts?.[0]?.sections[0]!.slots[0]!.span).toEqual({ md: 12 })
+    await userEvent.keyboard('{Escape}')
+    await page.getByRole('button', { name: 'Undo', exact: true }).click()
+    await expect.poll(() => news.layouts?.[0]?.sections[0]!.slots[0]!.span).toEqual({ md: 6 })
+  })
+
+  it('offers no Ask AI in the layout editor without an AI that makes layouts', async () => {
+    const news = serve({})
+    news.layouts = [home()]
+    unmount = mountStudio('/layouts/news/home', [layouts])
+    await expect.element(page.getByRole('textbox', { name: "The layout's name" })).toBeVisible()
+    expect(page.getByRole('button', { name: 'Ask AI' }).query()).toBeNull()
+  })
+
+  it('asks for a new layout on the Layouts page, and is there only where the layouts module gives it a place', async () => {
+    const news = serve({ '/api/layout': () => ({ layout: home(), note: 'A grid.' }) })
+    unmount = mountStudio('/libraries/news/layouts', [layouts])
+    await page.getByRole('button', { name: /^A list/ }).click()
+    await page.getByRole('button', { name: /^Lay it out/ }).click()
+    await expect.element(page.getByText('Layout added (Home).')).toBeVisible()
+    await expect.poll(() => news.layouts?.map((layout) => layout.id)).toEqual(['home'])
+    unmount()
+    unmount = mountStudio('/libraries/news')
+    await expect.element(page.getByRole('textbox', { name: 'What to ask for' })).toBeVisible()
+    await expect.element(page.getByRole('link', { name: 'Layouts' })).not.toBeInTheDocument()
+  })
+})

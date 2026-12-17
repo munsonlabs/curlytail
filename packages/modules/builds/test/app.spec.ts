@@ -30,14 +30,10 @@ describe('an app, as its studio entry gives it', () => {
     expect(defineApp({ id: 'news', kit, samplesFrom, previewFiles, branding })).toMatchObject({ samplesFrom, previewFiles, branding })
   })
 
-  it('takes its words for the AI, and says what’s wrong with them', () => {
-    const ai = { guide: { bindPath: 'story.title' } }
+  it('takes its words for the AI as they are, the AI module’s to check', () => {
+    const scores = { id: 'scores', title: 'Live scores', prompt: 'A card for live scores' }
+    const ai = { guide: { bindPath: 'story.title' }, suggestions: [scores] }
     expect(defineApp({ id: 'news', kit, ai }).ai).toEqual(ai)
-    const wrong = (ai: unknown) => () => defineApp({ id: 'news', kit, ai } as never)
-    expect(wrong([])).toThrow("the app's ai is its words for the AI")
-    expect(wrong({ rules: '' })).toThrow(`the app's ai has no "rules"`)
-    expect(wrong({ guide: 'story.title' })).toThrow("the app's ai.guide is its examples for the AI by name")
-    expect(wrong({ guide: { bindPath: 7 } })).toThrow("the app's ai.guide's bindPath is text.")
   })
 
   it('needs an id and a kit, and says so in a sentence', () => {
@@ -53,7 +49,6 @@ describe('an app, as its studio entry gives it', () => {
     expect(() => defineApp({ id: 'news', kit, samples: {} } as never)).toThrow("the app's samples is a list.")
     expect(() => defineApp({ id: 'news', kit, widgets: 'all' } as never)).toThrow("the app's widgets is a list.")
     expect(() => defineApp({ id: 'news', kit, name: 7 } as never)).toThrow("the app's name is a string.")
-    expect(() => defineApp({ id: 'news', kit, inspector: [] } as never)).toThrow("the app's inspector is its options for visual editing")
     expect(() => defineApp({ id: 'news', kit, layouts: {} } as never)).toThrow("the app's layouts is a list.")
     expect(() => defineApp({ id: 'news', kit, context: [] } as never)).toThrow("the app's context is what its widgets read of the app")
     expect(() => defineApp({ id: 'news', kit, sampleKey: 'id' } as never)).toThrow("the app's sampleKey is a function")

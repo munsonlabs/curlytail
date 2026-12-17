@@ -37,16 +37,18 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
 - The phone opens the open library's page (`phoneFor(library)`), or the studio's feed with none open, on a phone or a
   tablet, upright or on its side, iOS or Android, turned in 3D or flat, each remembered in this browser; Live, or
   Preview where the library has a release there; any one of its feeds or all of them; reloaded, or opened in a tab.
-- Home lists every library from the server's one summary, each a card drawn by its first widget a sample takes, with
-  each module's `library-card` part (given `library` and `summary`, what the module said of it), ordered by when it was
-  made or by name, and a card to make another after them; **New library** names one, its id made from its name and
-  refused in a sentence when it's taken, and starts it with the app's template or from scratch.
+- Home has each module's `home-ask` part under its greeting, and lists every library from the server's one summary, each
+  a card drawn by its first widget a sample takes, with each module's `library-card` part (given `library` and
+  `summary`, what the module said of it), ordered by when it was made or by name, and a card to make another after them;
+  **New library** names one, its id made from its name and refused in a sentence when it's taken, and starts it with the
+  app's template or from scratch.
 - A library's overview draws each draft as a card on a sample it takes, a click opening the editor on it, each module's
-  `draft-card` part at its foot (given `library`, `definition` and `drafts` to change, `v-model`), and **New** beside
-  Open the studio (the editor's `NewWidgetModal`), saved with its drafts before the editor opens on it; under each
-  module's `library-pills` and `library-overview` parts (given `library`, `drafts`, `vars` and `icons`); **Apply
-  template** adds what it hasn't got of its app's template. Back on it, it's drawn as it was left, where it was scrolled
-  to, and brought up to date after.
+  `draft-card` part at its foot (given `library`, `definition` and `drafts` to change, `v-model`), and **New**
+  beside Open the studio (the editor's `NewWidgetModal`), saved with its drafts before the editor opens on it; under each
+  module's `library-pills` and `library-overview` parts (given `library`, `drafts`, `vars` and `icons`), and before
+  them each module's `library-ask` part, given `library` with `drafts` and `vars` to change (`v-model`); **Apply
+  template** adds what it hasn't got of its app's template. Back on it, it's drawn as it was left, where it was
+  scrolled to, and brought up to date after.
 - A library's Theme page edits its look for every widget, its tokens beside its widgets drawn with them, with its
   fonts: its app's own stylesheet, and font files uploaded, each family offered first in font fields and put on the
   text or the headings in a click. Its Samples page reads its feeds again each time the library opens (one that fails
