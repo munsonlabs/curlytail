@@ -4,7 +4,7 @@ export { FONT_FORMATS, type Face, faceFromFileName, faceProblem, fontFamilies, f
 export { IMAGE_FORMATS, imageName } from './images'
 export { FEED_PLACEHOLDER, LIBRARY_PLACEHOLDER, STUDIO_PLACEHOLDER, pageAt } from './pages'
 export { LIBRARY_ID, PART_ID, PART_NAME, type Part, ownerOf, partOf } from './parts'
-export { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, type DraftsMessage, postDrafts } from './preview'
+export { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY, type DraftsMessage, postDrafts } from './preview'
 export { type RouteGroup, SERVER_ROUTES, type ServerRoute } from './routes'
 export {
   ALL_FEEDS,

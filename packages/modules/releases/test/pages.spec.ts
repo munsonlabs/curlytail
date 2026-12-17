@@ -4,7 +4,7 @@ import { defineComponent, effectScope, h } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
 import { createClient } from '@curlytail/sdk/client'
-import { PICK_MESSAGE, POINTER_MESSAGE } from '@curlytail/sdk/api'
+import { PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
 import { releasesClient } from '@curlytail/releases/client'
 import { WebviewPart, createChannelLoader, driftOf, listenForPicking, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
 import { ADDRESS as APP, card, kit, studioOverApp } from './fixtures/studio'
@@ -127,10 +127,20 @@ describe('a page the studio frames', () => {
     save.click()
     outside.click()
     expect(acted).not.toHaveBeenCalled()
-    expect(posted).toEqual([{ type: PICK_MESSAGE, library: 'news.player', widget: 'card', node: 'save' }])
+    expect(posted).toEqual([
+      { type: POINTER_READY, library: 'news.player' },
+      { type: PICK_MESSAGE, library: 'news.player', widget: 'card', node: 'save' },
+    ])
     tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'interact' })
     save.click()
     expect(acted).toHaveBeenCalledOnce()
+    stop()
+  })
+
+  it('asks for its pointer once it listens, as that may be after its frame said it', () => {
+    const { posted } = framedBy()
+    const stop = listenForPicking('news.player')
+    expect(posted).toEqual([{ type: POINTER_READY, library: 'news.player' }])
     stop()
   })
 
@@ -140,7 +150,7 @@ describe('a page the studio frames', () => {
     const { save } = drawnWidget()
     tell({ type: POINTER_MESSAGE, library: 'sport.player', mode: 'select' })
     save.click()
-    expect(posted).toEqual([])
+    expect(posted).toEqual([{ type: POINTER_READY, library: 'news.player' }])
     stop()
     vi.unstubAllGlobals()
     expect(listenForPicking('news.player')).toBeTypeOf('function')

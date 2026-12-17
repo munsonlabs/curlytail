@@ -134,9 +134,10 @@ draws from the last visit's index at once:
 - **`useWebview(kit, { webview, library, parts, context, base, install })`**: a webview's page, its `parts` by name
   (a widget's id, or `{ layout: id }`), from the library the address asks for (`?library=`) on the channel it asks for,
   from the studio its install names; `<WebviewPart name data>` and `<WebviewLayout name items>` draw one inside it.
-- **`listenForPicking(library)`**: framed by the studio, the page is told the pointer's mode (`curlytail:pointer`);
-  on `select`, a click doesn't act, and what it landed on, its widget and node, is posted to the studio
-  (`curlytail:pick`). Only the page framing it is heard, and only for its library. `useWebview` listens.
+- **`listenForPicking(library)`**: framed by the studio, the page is told the pointer's mode (`curlytail:pointer`),
+  and asks for it once it listens (`curlytail:pointer-ready`), which may be after its frame loaded; on `select`, a
+  click doesn't act, and what it landed on, its widget and node, is posted to the studio (`curlytail:pick`). Only the
+  page framing it is heard, and only for its library. `useWebview` listens.
 
 ## In the studio
 

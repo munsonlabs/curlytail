@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { SCREENS } from '@curlytail/core/layout'
-import { type Channel, PICK_MESSAGE, POINTER_MESSAGE } from '@curlytail/sdk/api'
+import { type Channel, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
 import { BaseButton, BaseTooltip, EditorSegmented, StageFrame } from '@curlytail/pegboard'
 
 // The webview's whole page as a reader gets it, framed at a phone's, a tablet's or a desktop's width and scaled to fit;
@@ -38,8 +38,9 @@ const origin = computed(() => (src.value ? new URL(src.value).origin : '*'))
 const tellPointer = () => page.value?.contentWindow?.postMessage({ type: POINTER_MESSAGE, library: props.library, mode: props.pointer }, origin.value)
 watch(() => props.pointer, tellPointer)
 function heard(event: MessageEvent) {
-  if (event.source !== page.value?.contentWindow || event.data?.type !== PICK_MESSAGE || event.data.library !== props.library) return
-  emit('pick', { widget: String(event.data.widget), node: String(event.data.node) })
+  if (event.source !== page.value?.contentWindow || event.data?.library !== props.library) return
+  if (event.data.type === POINTER_READY) tellPointer()
+  if (event.data.type === PICK_MESSAGE) emit('pick', { widget: String(event.data.widget), node: String(event.data.node) })
 }
 onMounted(() => {
   if (stage.value) sized.observe(stage.value)

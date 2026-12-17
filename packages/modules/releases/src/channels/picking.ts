@@ -1,4 +1,4 @@
-import { PICK_MESSAGE, POINTER_MESSAGE } from '@curlytail/sdk/api'
+import { PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
 
 const PICKING = 'curlytail-picking'
 
@@ -39,6 +39,8 @@ export function listenForPicking(library: string): () => void {
 
   addEventListener('message', heard)
   addEventListener('click', clicked, true)
+  // Listening may start after the frame's load, which the studio tells the pointer on: so it's asked for again.
+  parent.postMessage({ type: POINTER_READY, library }, '*')
   return () => {
     removeEventListener('message', heard)
     removeEventListener('click', clicked, true)
