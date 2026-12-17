@@ -103,6 +103,7 @@ export { default as EditorSkeleton } from './components/feedback/EditorSkeleton/
 export { default as IssueList } from './components/feedback/IssueList/IssueList.vue'
 export { default as LoadError } from './components/feedback/LoadError/LoadError.vue'
 export { default as StatusDot } from './components/feedback/StatusDot/StatusDot.vue'
+export { default as StatusRow } from './components/feedback/StatusRow/StatusRow.vue'
 
 export { default as SaveProblem } from './components/feedback/SaveProblem/SaveProblem.vue'
 
@@ -275,9 +276,9 @@ export type * from './components/feedback/EditorSkeleton/scripts/EditorSkeleton.
 export type * from './components/feedback/IssueList/scripts/IssueList.types'
 export type * from './components/feedback/LoadError/scripts/LoadError.types'
 export type * from './components/feedback/StatusDot/scripts/StatusDot.types'
+export type * from './components/feedback/StatusRow/scripts/StatusRow.types'
 export type * from './components/feedback/SaveProblem/scripts/SaveProblem.types'
 export type * from './types/panels'
-export type * from './components/panels/InsertPanel/scripts/InsertPanel.types'
 export type * from './components/panels/TokensEditor/scripts/TokensEditor.types'
 export type * from './components/panels/UndoHistory/scripts/UndoHistory.types'
 export type * from './components/panels/VersionHistory/scripts/VersionHistory.types'
