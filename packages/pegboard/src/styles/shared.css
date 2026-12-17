@@ -37,6 +37,16 @@
   background-attachment: local;
 }
 
+/* A page of an app's own (a home, a list, settings): lighter than the stage, with a faint grid that stays put. An app puts
+   it on its page's root; the stage stays for a canvas. */
+.editor-page {
+  background-color: var(--editor-page);
+  background-image:
+    linear-gradient(var(--editor-page-line) 1px, transparent 1px), linear-gradient(90deg, var(--editor-page-line) 1px, transparent 1px);
+  background-size: var(--editor-page-grid) var(--editor-page-grid);
+  background-position: center top;
+}
+
 /* A bar or panel floating over the canvas: a surface, a hairline edge, and a shadow that lifts it off. `EditorSurface`,
    `EditorPill`, `EditorToolbar` and `StageFrame` draw it, and an app may put it on its own bar. */
 .editor-bar {
