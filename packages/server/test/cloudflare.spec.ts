@@ -128,3 +128,66 @@ describe('publishing', () => {
     expect(answer.headers.get('access-control-allow-methods')).toBe('GET')
   })
 })
+
+// Cloudflare's cache at the edge (`caches.default`), in memory: a copy per address.
+function edgeCache() {
+  const kept = new Map<string, Response>()
+  return {
+    kept,
+    match: async (request: Request) => kept.get(request.url)?.clone(),
+    put: async (request: Request, response: Response) => void kept.set(request.url, response.clone()),
+  }
+}
+
+describe('what’s published, through the edge', () => {
+  function studioAtTheEdge() {
+    const cache = edgeCache()
+    const env = studio()
+    const bucket = env.LIBRARIES
+    const read = bucket.get
+    const studioFunction = cloudflarePages({ edgeCache: () => cache })
+    const waited: Promise<unknown>[] = []
+    const get = async (path: string) => {
+      const answer = await studioFunction({
+        request: new Request(`https://curlytail.example.com${path}`),
+        env,
+        next: async () => new Response('the studio’s page'),
+        waitUntil: (keeping) => void waited.push(keeping),
+      })
+      await Promise.all(waited)
+      return answer
+    }
+    const failing = (down: boolean) => (bucket.get = down ? () => Promise.reject(new Error('R2 is down')) : read)
+    return { cache, env, get, failing }
+  }
+
+  it('serves a hashed widget file from the edge the second time, without reading the bucket', async () => {
+    const { env, get, failing } = studioAtTheEdge()
+    await publish('news/versions/1/widgets/card.k3x9a.json', '{"id":"card"}', env)
+    expect((await get('/published/news/versions/1/widgets/card.k3x9a.json')).headers.get('cache-control')).toContain('immutable')
+    failing(true)
+    const again = await get('/published/news/versions/1/widgets/card.k3x9a.json')
+    expect([again.status, await again.json()]).toEqual([200, { id: 'card' }])
+    expect(again.headers.get('x-served-from')).toBeNull()
+  })
+
+  it('reads an index fresh each time while the bucket answers, and serves the last good one when it errors', async () => {
+    const { env, get, failing } = studioAtTheEdge()
+    await publish('news/index.json', '{"release":1}', env)
+    expect(await (await get('/published/news/index.json')).json()).toEqual({ release: 1 })
+    await publish('news/index.json', '{"release":2}', env)
+    const fresh = await get('/published/news/index.json')
+    expect([await fresh.json(), fresh.headers.get('cache-control')]).toEqual([{ release: 2 }, 'no-cache'])
+    failing(true)
+    const kept = await get('/published/news/index.json')
+    expect([kept.status, await kept.json(), kept.headers.get('cache-control')]).toEqual([200, { release: 2 }, 'no-cache'])
+    expect(kept.headers.get('x-served-from')).toMatch(/^kept/)
+  })
+
+  it('never keeps a 404 as a good answer, nor anything of the API', async () => {
+    const { cache, get } = studioAtTheEdge()
+    expect((await get('/published/news/index.json')).status).toBe(404)
+    await get('/api/health')
+    expect(cache.kept.size).toBe(0)
+  })
+})
