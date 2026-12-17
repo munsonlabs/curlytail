@@ -1,0 +1,96 @@
+import type { BlockSpec } from '@curlytail/core'
+import type { ExtensionManifest } from '@curlytail/core/extensions'
+
+// One of a library's extensions, as its list has it: a kept copy of a build's files, or a dev link to a module.
+export interface KeptExtension extends ExtensionManifest {
+  name: string
+  id: string
+  files: number
+  size: number
+  from?: string
+  addedAt?: string
+  addedBy?: string
+  blocks?: Record<string, BlockSpec>
+  dev?: undefined
+}
+
+export interface DevLink {
+  name: string
+  id: string
+  dev: string
+  addedAt?: string
+  addedBy?: string
+}
+
+export type LibraryExtension = KeptExtension | DevLink
+
+// What a kept copy says of itself, beside its files: its manifest, what it's called, and how much is in it.
+export interface KeptManifest extends ExtensionManifest {
+  name: string
+  files: number
+  size: number
+}
+
+// A build's files, unzipped where it was added, sent to be kept.
+export interface SentBundle {
+  name: string
+  files: Record<string, Uint8Array>
+  manifest: unknown
+  from?: string
+  by?: string
+}
+
+export interface Bytes {
+  read(key: string): Promise<string | undefined>
+  readBytes(key: string): Promise<Uint8Array | undefined>
+  write(key: string, text: string): Promise<void>
+  writeBytes(key: string, bytes: Uint8Array, type?: string): Promise<void>
+  list(folder: string): Promise<string[]>
+  remove(key: string): Promise<void>
+}
+
+export interface KeptJson {
+  storage: Bytes
+  readJson<Value>(key: string, fallback: Value): Promise<Value>
+  writeJson(key: string, value: unknown): Promise<void>
+}
+
+type Change = <Args extends unknown[], Answer>(work: (...args: Args) => Promise<Answer>) => (...args: Args) => Promise<Answer>
+
+// The little of the server's module store this module reads, so it needn't import a host.
+export interface ExtensionsStore {
+  has(id: string): Promise<boolean>
+  oneAtATime: Change
+  library(id: string): KeptJson
+  published(id: string): KeptJson
+}
+
+export interface ExtensionsRouteContext {
+  params: Record<string, string>
+  rest: string
+  store: ExtensionsStore
+}
+
+export type ExtensionsRouteAnswer = (request: Request, context: ExtensionsRouteContext) => Promise<Response>
+
+export interface ExtensionsRouter {
+  get(path: string, answer: ExtensionsRouteAnswer): void
+  post(path: string, answer: ExtensionsRouteAnswer): void
+  put(path: string, answer: ExtensionsRouteAnswer): void
+  delete(path: string, answer: ExtensionsRouteAnswer): void
+}
+
+export type OwnStore = (context: { store: any }) => ExtensionsStore
+
+// `extensions`, the service: another module's route reaching a library's extensions.
+export interface ExtensionsService {
+  devLink(context: { store: object }, library: string): Promise<DevLink | undefined>
+  keep(context: { store: object }, library: string, kept: readonly string[]): Promise<LibraryExtension[]>
+  blocksOf(context: { store: object }, library: string): Promise<Record<string, BlockSpec>>
+}
+
+export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
+
+export interface ExtensionsServerOptions {
+  fetch?: (url: string, options: { local: boolean }) => Promise<Response>
+}

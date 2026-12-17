@@ -2,9 +2,10 @@
 import type { ServerModule } from '@curlytail/server'
 import { cloudflarePages } from '@curlytail/server/cloudflare'
 import builds from '@curlytail/builds/server'
+import extensions from '@curlytail/extensions/server'
 import releases from '@curlytail/releases/server'
 
 // The pages' are in src/modules.ts: `npm run checks` keeps the two lists naming the same modules.
-export const serverModules: ServerModule[] = [builds, releases]
+export const serverModules: ServerModule[] = [builds, extensions, releases]
 
 export const onRequest = cloudflarePages({ modules: serverModules })

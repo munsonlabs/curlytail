@@ -1,11 +1,17 @@
 import { buildIssues } from '@curlytail/core/definitions'
+import type { KitManifest } from '@curlytail/core'
 import type { BuildToCheck, Drawn } from '../types/index'
+
+// What a build draws with: its kit, and the blocks the library's extensions add, as a release brings them.
+export const kitWithAdded = ({ kit, added }: BuildToCheck): KitManifest | undefined =>
+  kit && added ? { ...kit, blocks: { ...kit.blocks, ...added } } : kit
 
 // The first thing a build couldn't draw; nothing when it draws, or doesn't say what it can. A warning (a prop it would
 // draw without) doesn't stop it.
-export function cantDraw({ kit, version }: BuildToCheck, { widgets, layouts }: Drawn): { part: string; message: string } | undefined {
-  if (!kit) return undefined
-  const issue = buildIssues([{ name: version, manifest: kit }], widgets, layouts).find((found) => found.severity !== 'warning')
+export function cantDraw(build: BuildToCheck, { widgets, layouts }: Drawn): { part: string; message: string } | undefined {
+  const manifest = kitWithAdded(build)
+  if (!manifest) return undefined
+  const issue = buildIssues([{ name: build.version, manifest }], widgets, layouts).find((found) => found.severity !== 'warning')
   return issue && { part: issue.part, message: issue.message }
 }
 

@@ -48,7 +48,24 @@ export function isExtensionAddress(value: unknown): value is string {
   return protocol === 'https:' || (protocol === 'http:' && THIS_MACHINE.has(hostname))
 }
 
-const isKeptCopy = (value: string): boolean => value.startsWith('extensions/') && EXTENSION_ID.test(value.slice('extensions/'.length, -1))
+export const isExtensionId = (value: unknown): value is string => typeof value === 'string' && EXTENSION_ID.test(value)
+
+const isKeptCopy = (value: string): boolean => value.startsWith('extensions/') && isExtensionId(value.slice('extensions/'.length, -1))
+
+// A dev server's module, loaded as it is while an extension's being made: a dev link, never kept.
+export const isModuleAddress = (value: unknown): value is string => isExtensionAddress(value) && /\.(?:m?js|ts)$/.test(new URL(value).pathname)
+
+// What a kept copy is called, from its file's name or its folder's: lowercase letters, digits and dashes.
+export function extensionName(value: unknown): string {
+  const slug = (typeof value === 'string' ? value : '')
+    .replace(/\.(?:zip|m?js|ts)$/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 62)
+    .replace(/-+$/, '')
+  return slug || 'extension'
+}
 
 export const isExtension = (value: unknown): value is string =>
   typeof value === 'string' && value.endsWith('/') && (isKeptCopy(value) || isExtensionAddress(value))

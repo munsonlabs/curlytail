@@ -1,9 +1,12 @@
 import type { KitManifest } from '@curlytail/core'
+import { isRecord } from '@curlytail/core/definitions'
 import { ServerError } from '@curlytail/sdk/server'
-import type { BuildsService, InstallChecked, InstallCheckFound, ReleasesRouteContext, ServerModuleContext } from '../types/index'
+import type { ModuleServices } from '@curlytail/sdk/server'
+import type { InstallChecked, InstallCheckFound, ReleasesRouteContext } from '../types/index'
 import { versionName } from '../versions'
 import { releaseProblem } from './buildCheck'
 import { CHANNELS, deploying } from './deploying'
+import { buildsIn, extensionsIn } from './installedBuild'
 import { releaseReading } from './releaseReading'
 
 interface InstallSent {
@@ -13,8 +16,6 @@ interface InstallSent {
   label?: string
   kit: KitManifest
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function installSent(body: unknown): InstallSent {
   const { address, app, version, label, kit } = isRecord(body) ? body : {}
@@ -27,16 +28,17 @@ function installSent(body: unknown): InstallSent {
 }
 
 // Before a build is installed: whether every library running it still draws what's live and in preview with it.
-export async function installCheck(modules: ServerModuleContext, context: ReleasesRouteContext, body: unknown): Promise<InstallChecked> {
-  const builds = modules.service('builds') as BuildsService | undefined
+export async function installCheck(modules: ModuleServices, context: ReleasesRouteContext, body: unknown): Promise<InstallChecked> {
+  const builds = buildsIn(modules)
   if (!builds) throw new ServerError('This studio has no builds module: there are no apps to check an install against.', 404)
   const { address, app, version, label, kit } = installSent(body)
-  const build = { kit, version: versionName(version, label) }
+  const extensions = extensionsIn(modules)
   const { libraries, unread } = await builds.running(context, address !== undefined ? { address } : { app })
   const { channels } = deploying(context.store)
   const { releaseOf } = releaseReading(context.store)
   const checked: InstallCheckFound[] = []
   for (const library of libraries) {
+    const build = { kit, version: versionName(version, label), added: await extensions?.blocksOf(context, library) }
     const pointed = await channels(library)
     for (const channel of CHANNELS) {
       const release = pointed[channel]?.release
