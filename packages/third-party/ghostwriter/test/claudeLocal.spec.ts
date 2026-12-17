@@ -22,6 +22,9 @@ const handlers: JsonHandlers = {
   '/api/broken': () => {
     throw new Error('It broke')
   },
+  '/api/refused': () => {
+    throw Object.assign(new Error('Say what to echo'), { status: 400 })
+  },
   '/api/slow': (body, signal, progress) => {
     progress({ step: 'Reading' })
     progress({ step: 'Writing' })
@@ -50,6 +53,14 @@ describe('jsonRoutes', () => {
     expect(await response.json()).toEqual({ error: 'It broke' })
     expect(log).toHaveBeenCalledWith('[test] It broke')
     expect((await app.request('/api/echo')).status).toBe(405)
+    log.mockRestore()
+  })
+
+  it('answers a throw carrying a 4xx status with it, as what the caller got wrong, and logs nothing', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const response = await post('/api/refused', '{}')
+    expect([response.status, await response.json()]).toEqual([400, { error: 'Say what to echo' }])
+    expect(log).not.toHaveBeenCalled()
     log.mockRestore()
   })
 
