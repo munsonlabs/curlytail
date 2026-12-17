@@ -1,23 +1,33 @@
 import { reactive } from 'vue'
 import type { PromptThreadEntry, PromptThreadStep } from '@curlytail/pegboard'
 
-// What a run changed, for its thread to say: nodes by id, and whether the widget's own fields changed.
-export interface WidgetChanges {
-  added: string[]
-  removed: string[]
-  changed: string[]
-  widget: boolean
+// What the kit couldn't draw, said by new widgets: what it is, and a block that would, asked for in words.
+export interface MissingBlock {
+  what: string
+  block: string
 }
 
 export interface RunEntry extends PromptThreadEntry {
-  // What it asked for: a change to the open widget, so far.
-  mode: 'change'
-  // What it was about: the widget's name.
+  // What it asked for: a change to the open widget, new widgets, a new layout, a change to the open layout, or a block.
+  mode: 'change' | 'widgets' | 'layout' | 'layout-change' | 'block'
+  // What it was about: the widget's or the layout's name.
   about?: string
   steps: PromptThreadStep[]
-  changes?: WidgetChanges
+  // What it made waits to be kept or discarded.
+  waiting?: true
+  missing?: MissingBlock[]
   decision?: 'kept' | 'discarded'
 }
+
+// What a thread says a run was.
+export const runLabel = ({ mode, about }: RunEntry) =>
+  ({
+    change: `Changing ${about ?? 'this widget'}`,
+    widgets: 'New widgets',
+    layout: 'A layout',
+    'layout-change': `Changing ${about ?? 'this layout'}`,
+    block: 'A block',
+  })[mode]
 
 // The latest change waiting for a decision, kept or discarded.
 export const waitingRun = (entries: readonly RunEntry[]) => entries.findLast((entry) => entry.status === 'done' && entry.waiting && !entry.decision)

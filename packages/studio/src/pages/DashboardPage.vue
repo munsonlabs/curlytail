@@ -45,17 +45,19 @@ const paw = host.branding.paw
 void workspace.readLook()
 
 const overview = ref<Overview>({ drafts: [], vars: {}, icons: {} })
-const loaded = ref(false)
+const shown = ref(false)
+// The ask box and the steps are modules' parts: their code in before the skeleton goes, they're drawn with the page.
+const loaded = computed(() => shown.value && ['library-ask', 'library-overview'].every(host.partsReady))
 const serverError = ref('')
 const missing = ref(false)
 const kit = computed(() => libraryKit(workspace.kit, { look: workspace.look.value, vars: overview.value.vars, icons: overview.value.icons }))
 const drafts = computed(() => overview.value.drafts)
-const show = (next: Overview) => ((overview.value = next), (loaded.value = true))
+const show = (next: Overview) => ((overview.value = next), (shown.value = true))
 
 // Back on it, it's as it was left, so it opens where it was scrolled to; what's changed comes in after.
 const seen = overviewSeen(client, library)
 if (seen) show(seen)
-onBeforeUnmount(() => loaded.value && rememberOverview(client, library, overview.value))
+onBeforeUnmount(() => shown.value && rememberOverview(client, library, overview.value))
 
 async function load() {
   try {
@@ -138,6 +140,7 @@ const reload = () => {
     <LoadError v-if="serverError" :library="library" :missing="missing" :error="serverError" :retry="reload" />
     <OverviewSkeleton v-else-if="!loaded" />
     <template v-else>
+      <ModuleParts v-model:drafts="overview.drafts" v-model:vars="overview.vars" place="library-ask" :library="library" />
       <ModuleParts place="library-overview" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
       <div v-if="groups.length" class="dashboard-divider"><SectionMark icon="i-lucide-layout-grid" /></div>
       <section v-for="group in groups" :key="group.id" class="dashboard-group">

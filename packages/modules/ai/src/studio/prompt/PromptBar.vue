@@ -19,7 +19,7 @@ import {
 import { nodesOf } from '../../requests/nodes'
 import type { AiService } from '../service'
 import { QUICK_COMMANDS } from './quickCommands'
-import { type RunEntry, runOf, waitingRun } from './runLog'
+import { type RunEntry, runLabel, runOf, waitingRun } from './runLog'
 import type { Picture, Prompt } from './usePrompt'
 
 // The prompt, grown out of Ask AI: what it's about as chips (the widget, the element picked), things to ask while it's
@@ -118,12 +118,10 @@ async function send() {
 async function tryAnother(entry: RunEntry) {
   props.prompt.discard()
   text.value = ''
-  await props.prompt.run(`${entry.prompt}${ANOTHER}`)
+  await props.prompt.run(anotherTake(entry.prompt))
 }
 
-const entries = computed(() =>
-  props.prompt.history.map((entry) => ({ ...entry, prompt: entry.prompt.replace(ANOTHER, ''), label: `Changing ${entry.about ?? 'this widget'}` })),
-)
+const entries = computed(() => props.prompt.history.map((entry) => ({ ...entry, prompt: entry.prompt.replace(ANOTHER, ''), label: runLabel(entry) })))
 const waiting = computed(() => waitingRun(props.prompt.history))
 </script>
 

@@ -62,7 +62,7 @@ function slotWidgetIssues(layout: LayoutDefinition, widgets: readonly Definition
 // The slots the samples never fill as the page places them: a column missing from a section placed once, or a slot of
 // a repeating section never filled however often it goes round. One filled some times round and not others is how
 // such a section's meant to go.
-export function emptySlots(layout: LayoutDefinition, samples: readonly unknown[]): string[] {
+function emptySlots(layout: LayoutDefinition, samples: readonly unknown[]): string[] {
   const filled = new Set(
     placeItems(layout, samples)
       .filter((placed) => placed.items.length)
