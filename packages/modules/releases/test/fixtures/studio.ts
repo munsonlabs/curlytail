@@ -56,10 +56,17 @@ export function appSite() {
   return { files, install, fetch }
 }
 
-export function extensionsWith(devLinks: Record<string, string>): ServerModule {
+export function extensionsWith(devLinks: Record<string, string>, kept: Record<string, string[]> = {}): ServerModule {
   return {
     name: 'extensions',
-    provides: { extensions: { devLink: async (_context: unknown, library: string) => devLinks[library] && { name: devLinks[library] } } },
+    provides: {
+      extensions: {
+        devLink: async (_context: unknown, library: string) => devLinks[library] && { name: devLinks[library] },
+        keptPaths: async (_context: unknown, library: string) => kept[library] ?? [],
+        blocksOf: async () => ({}),
+        keep: async () => [],
+      },
+    },
   }
 }
 

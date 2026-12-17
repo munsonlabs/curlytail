@@ -54,7 +54,8 @@ Refused, each in a sentence:
 - a library's extension that's still a dev link (the `extensions` service's `devLink`), as readers can't load it (409);
 - with the `builds` module there: a library naming no app (409); a page opened with another build than the one
   installed now, which it says to reload for (409); and the first thing the installed build couldn't draw, a block it
-  lacks, say (`The app in build 5.20.0 (a1b2c3d) can't draw Pull quote: …`, 409). The build's version and label are
+  lacks, say (`The app in build 5.20.0 (a1b2c3d) can't draw Pull quote: …`, 409), the blocks the library's extensions
+  add (`blocksOf`) counted with its own, as a release brings them to any build. The build's version and label are
   recorded. Without the module, publishing works and records no build.
 
 Publishing takes its turn in the store's queue (`oneAtATime`), so two at once never take one number.
@@ -93,8 +94,8 @@ tell. Without the module it's a 404, and what it needs unsent a 400, each in a s
 ## Going back
 
 - `POST /api/releases/<library>/<n>/restore` makes release `n` the drafts again: its widgets, its look, its layouts and
-  its icon set, saved as any edit is, with a revision each, and answers `{ widgets, revisions }`. What apps load
-  doesn't change.
+  its icon set, saved as any edit is, with a revision each, and, with the extensions module there, the extensions it
+  named, its very copies (`keep`); it answers `{ widgets, revisions }`. What apps load doesn't change.
 - `GET /api/releases/<library>/widgets/<widget>/versions` lists a widget's versions newest first, each content it was
   published with numbered in order, with the release it was first in and `live` on the one Live has;
   `…/versions/<n>` answers one with its `definition`; `POST …/rollback` with `{ version }` puts it back in its place

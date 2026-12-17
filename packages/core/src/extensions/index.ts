@@ -1,9 +1,12 @@
 export {
   EXTENSION_MANIFEST,
   extensionFileType,
+  extensionName,
   extensionsOf,
   isExtension,
   isExtensionAddress,
+  isExtensionId,
+  isModuleAddress,
   manifestOf,
   MAX_EXTENSION_BYTES,
   MOST_EXTENSION_FILES,

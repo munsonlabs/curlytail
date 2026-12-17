@@ -3,17 +3,21 @@ import type { Definition } from '@curlytail/core'
 import type { Release, ReleasesStore, WidgetVersion } from '../types/index'
 import { releaseReading } from './releaseReading'
 
+// A release's extensions as it names them, `extensions/<id>/`: the kept copies' ids.
+const keptCopiesOf = (extensions: readonly string[] = []) => extensions.flatMap((path) => /^extensions\/([^/]+)\/$/.exec(path)?.[1] ?? [])
+
 // What apps load doesn't change: a release, or one widget's version of it, is put back in the drafts to work from.
 export function puttingBack(store: ReleasesStore, releases: (id: string) => Promise<Release[]>) {
   const { releaseOf } = releaseReading(store)
 
-  async function restore(id: string, number: number): Promise<Definition[]> {
+  async function restore(id: string, number: number, keepExtensions?: (kept: string[]) => Promise<unknown>): Promise<Definition[]> {
     const { index, widgets, layouts } = await releaseOf(id, number)
     await store.saveDrafts(id, widgets)
     await store.saveTheme(id, (index.vars ?? {}) as Record<string, unknown>)
     await store.saveLayouts(id, layouts)
     await store.saveIcons(id, (index.icons ?? {}) as Record<string, unknown>)
-    return widgets
+    const extensionsTakenOff = (await restoreExtensions?.(keptCopiesOf(index.extensions))) ?? []
+    return { widgets, extensionsTakenOff }
   }
 
   // Newest first: each content it was published with, numbered in order, with the release it was first in, and
