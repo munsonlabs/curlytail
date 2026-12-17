@@ -405,6 +405,7 @@ export type SchemePreference = Scheme | 'auto'
 export interface LibraryOptions {
   publishedAt?: Date | string
   vars?: TokenValues
+  extensions?: readonly string[]
 }
 
 export interface Library {
@@ -413,6 +414,7 @@ export interface Library {
   kit?: string
   publishedAt?: string
   vars?: TokenValues
+  extensions?: string[]
   widgets: Definition[]
 }
 
@@ -437,6 +439,7 @@ export interface LibraryIndex {
   kit?: string
   publishedAt?: string
   vars?: TokenValues
+  extensions?: string[]
   widgets: IndexEntry[]
 }
 
@@ -460,6 +463,22 @@ export interface ExtensionBundle {
 
 export type BundleFound = { bundle: ExtensionBundle; problem?: undefined } | { bundle?: undefined; problem: string }
 
+export interface ExtensionsOptions {
+  load?: (folder: string) => Promise<unknown>
+  base?: string | URL
+}
+
+export interface ExtensionFailure {
+  url: string
+  problem: string
+}
+
+export interface ExtendedKit {
+  kit: Kit
+  added: { url: string; blocks: string[] }[]
+  failed: ExtensionFailure[]
+}
+
 export interface FetchedFile {
   ok: boolean
   status: number
@@ -470,12 +489,14 @@ export type FetchFile = (url: URL, init?: RequestInit) => Promise<FetchedFile>
 
 export interface LibraryLoaderOptions {
   fetch?: FetchFile
+  loadExtension?: (folder: string) => Promise<unknown>
 }
 
 export interface LibraryLoader {
   index: Readonly<ShallowRef<LibraryIndex | undefined>>
   error: Readonly<ShallowRef<Error | undefined>>
   skipped: Readonly<ShallowRef<readonly SkippedWidget[]>>
+  failed: Readonly<ShallowRef<readonly ExtensionFailure[]>>
   definitions: ComputedRef<Definition[]>
   vars: ComputedRef<TokenValues>
   kit: ComputedRef<Kit>

@@ -77,7 +77,7 @@ function eventsProblem(events: unknown): string | undefined {
   return undefined
 }
 
-function blockProblem(block: Loose): string | undefined {
+function specProblem(block: Loose): string | undefined {
   const unknown = Object.keys(block).filter((key) => !BLOCK_KEYS.includes(key))
   if (unknown.length) return `has ${quoted(unknown)}, which a block hasn't (it has ${BLOCK_KEYS.join(', ')})`
   if (!block.component) return 'needs a component'
@@ -88,10 +88,15 @@ function blockProblem(block: Loose): string | undefined {
   return propsProblem(block.props) ?? slotsProblem(block.slots) ?? eventsProblem(block.events)
 }
 
+export function blockProblem(block: unknown): string | undefined {
+  const type = (block as Loose | undefined)?.type
+  if (typeof type !== 'string' || !NAME_PATTERN.test(type)) return `a block needs a type, ${NAME_RULE}: what a node names it by`
+  const problem = specProblem(block as Loose)
+  return problem && `block "${type}" ${problem}`
+}
+
 export function checkedBlock(block: Block): Block {
-  const type: unknown = block?.type
-  if (typeof type !== 'string' || !NAME_PATTERN.test(type)) throw new Error(`[curlytail] a block needs a type, ${NAME_RULE}: what a node names it by`)
-  const problem = blockProblem(block as unknown as Loose)
-  if (problem) throw new Error(`[curlytail] block "${type}" ${problem}`)
+  const problem = blockProblem(block)
+  if (problem) throw new Error(`[curlytail] ${problem}`)
   return block
 }

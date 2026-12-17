@@ -1,4 +1,5 @@
 import { readDefinition } from '../definitions/read'
+import { extensionsOf } from '../extensions/addresses'
 import { withRequires } from '../formats/features'
 import { errorsOnly, hasErrors, validateDefinition } from '../definitions/validate'
 import type { Definition, Kit, Library, LibraryIndex, LibraryOptions, LoadedLibrary, Problem, Publication, SkippedWidget } from '../types'
@@ -15,6 +16,7 @@ export function createLibrary(kit: Kit, definitions: Definition[], options: Libr
     ...(kit.id ? { kit: kit.id } : {}),
     ...(publishedAt ? { publishedAt } : {}),
     ...(hasVars(options.vars) && { vars: options.vars }),
+    ...(extensionsOf(options.extensions).length && { extensions: extensionsOf(options.extensions) }),
     widgets: definitions,
   }
 }
