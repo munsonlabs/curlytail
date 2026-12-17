@@ -49,8 +49,9 @@ Every edit is given a definition and returns a new one, never changing what it w
 studio's `apply`, and undo follows. One that can't be made returns the definition it was given, the same object.
 
 **In a variant** (its id given), an edit lands in its `overrides`, as core draws a variant: a prop or a binding
-changed, a node hidden or reordered among its siblings. Structure is the base's, the same in every variant, so a move
-to another parent, a new block, and a change to a node's styles, action or rule are refused there.
+changed, its styles, its states and its Style when (a value taken away a `null` over the base's), a node hidden or
+reordered among its siblings. Structure is the base's, the same in every variant, so a move to another parent, a new
+block, and a change to a node's action or rule are refused there.
 
 Its `tour` (`tour.ts`) adds four steps to the studio's, shown on a node of the open widget: click anything to edit it,
 drag to move, Layers, and Select or Try.

@@ -7,7 +7,7 @@ import VariantsPanel from './VariantsPanel.vue'
 
 const studio = useStudio()
 const choices = computed(() => [
-  { value: 'auto', label: 'Automatic', note: 'As an app picks it: the first whose rules hold' },
+  { value: 'auto', label: 'Automatic', note: 'As an app picks it: the first whose rules hold, in each group' },
   { value: 'base', label: 'Base', note: 'No variant' },
   ...(studio.selected?.variants ?? []).map((variant) => ({
     value: variant.id,

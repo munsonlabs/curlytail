@@ -3,7 +3,7 @@ import type { InjectionKey, Ref } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths'
 import { STATE_TOGGLE } from '../definitions/scope'
 import { sourcesIn } from '../kit/sources'
-import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, TreeNode } from '../types'
+import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, Scheme, TreeNode } from '../types'
 import { fetchesIn } from './fetching'
 
 export type ClickHandler = (event: MouseEvent) => void
@@ -12,6 +12,7 @@ export type EventHandlers = Record<string, (carried?: unknown) => void>
 
 export interface Renderer {
   nested: boolean
+  scheme: () => Scheme
   kit: () => Kit
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
@@ -25,6 +26,7 @@ interface Carried {
 
 export interface RendererOptions {
   nested: boolean
+  scheme: () => Scheme
   kit: () => Kit
   data: Readonly<Ref<unknown>>
   index: Readonly<Ref<number>>
@@ -40,7 +42,7 @@ const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
 export const NO_LOCALS: Locals = Object.freeze({})
 
 // Made in a component's setup, its scope is the component's, so it stops when the widget unmounts.
-export function createRenderer({ nested, kit, data, index, context, widget, fetches, state }: RendererOptions): Renderer {
+export function createRenderer({ nested, scheme, kit, data, index, context, widget, fetches, state }: RendererOptions): Renderer {
   const scope = effectScope()
   const source = sourcesIn(
     scope,
@@ -112,7 +114,7 @@ export function createRenderer({ nested, kit, data, index, context, widget, fetc
     return Object.fromEntries(bound.map((event) => [event, handler(event)]))
   }
 
-  return { nested, kit, readValue, clickHandler, eventHandlers }
+  return { nested, scheme, kit, readValue, clickHandler, eventHandlers }
 }
 
 export const provideRenderer = (renderer: Renderer): void => provide(RENDERER, renderer)
