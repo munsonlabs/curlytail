@@ -4,7 +4,7 @@ import { errorsOnly, hasErrors, validateDefinition } from '../definitions/valida
 import type { Definition, IndexEntry, Kit, SkippedWidget } from '../types'
 
 interface EntryLoaderOptions {
-  kit: Kit
+  kit: () => Kit
   base: URL
   readJson: (url: URL) => Promise<unknown>
 }
@@ -19,8 +19,8 @@ export function entryLoader({ kit, base, readJson }: EntryLoaderOptions) {
     typeof entry.definition === 'object' && entry.definition !== null ? entry.definition : readJson(new URL(entry.file, base))
 
   function take(entry: IndexEntry, given: unknown): Definition | undefined {
-    const definition = readDefinition(kit, given as Definition).definition
-    const issues = validateDefinition(kit, definition)
+    const definition = readDefinition(kit(), given as Definition).definition
+    const issues = validateDefinition(kit(), definition)
     if (hasErrors(issues)) {
       skipped.value = [...skipped.value, { id: entry.id, ...(entry.name ? { name: entry.name } : {}), issues: errorsOnly(issues) }]
       return undefined
