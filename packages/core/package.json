@@ -35,6 +35,11 @@
       "import": "./dist/icon.mjs",
       "types": "./dist/icon.d.mts"
     },
+    "./extensions": {
+      "curlytail-source": "./src/extensions/index.ts",
+      "import": "./dist/extensions.mjs",
+      "types": "./dist/extensions.d.mts"
+    },
     "./shared": {
       "curlytail-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
@@ -52,7 +57,8 @@
     "check": "vp check"
   },
   "dependencies": {
-    "dompurify": "3.5.1"
+    "dompurify": "3.5.1",
+    "fflate": "0.8.2"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

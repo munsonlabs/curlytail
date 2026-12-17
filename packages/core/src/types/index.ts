@@ -435,6 +435,21 @@ export interface Publication {
   files: Record<string, string>
 }
 
+export type ExtensionFiles = Record<string, Uint8Array>
+
+export interface ExtensionManifest {
+  entry: string
+  styles: string[]
+}
+
+export interface ExtensionBundle {
+  files: ExtensionFiles
+  manifest: ExtensionManifest
+  size: number
+}
+
+export type BundleFound = { bundle: ExtensionBundle; problem?: undefined } | { bundle?: undefined; problem: string }
+
 export interface FetchedFile {
   ok: boolean
   status: number
