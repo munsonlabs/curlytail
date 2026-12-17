@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { sourceValues } from '@curlytail/core/editing'
+import { contextValues } from '@curlytail/core/editing'
 import { IfField } from '@curlytail/editor'
 import { BaseCaption, EditorSection } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
@@ -8,7 +8,7 @@ import { withMatchTest } from '../model/match'
 
 const editor = useLayoutEditor()
 // A page has no item: its rules read the app's context, through the kit's sources.
-const values = computed(() => sourceValues(editor.props.kit))
+const values = computed(() => contextValues(editor.props.kit))
 const tests = computed(() => editor.layout.match ?? [])
 </script>
 

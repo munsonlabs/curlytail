@@ -250,6 +250,13 @@ interface SourceBase {
   id: string
   label?: string
   fields?: Record<string, FieldSpec>
+  open?: boolean
+}
+
+export interface ContextSourceOptions {
+  id?: string
+  label?: string
+  fields?: Record<string, FieldSpec>
 }
 
 export interface SetupSource<Data = unknown> extends SourceBase {

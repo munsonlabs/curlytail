@@ -72,7 +72,7 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
     reads the item has a filter: on, the slot takes only the items that variant suits (`only`); off, every item its
     widget draws, drawn that way.
   - **Slots**: in Full, first **Used when…**, which pages the layout is for, each rule an `IfField` over the kit's
-    sources as the app's context gives them (`sourceValues`), all of which must hold; then **Full width**, folded away
+    context sources, the app's (`contextValues`), all of which must hold; then **Full width**, folded away
     to start as it lists every widget, the widgets whose items take a row of their own wherever they fall (`widths`);
     then each section, once or repeating (∞ or a number of times), moved up and down, a slot added to it, and its
     **band**: a background and a text colour from the theme (those made to go behind things first), each one colour or

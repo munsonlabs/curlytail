@@ -2,7 +2,7 @@
   "name": "stories-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "A small Curlytail kit for news stories: two sources (the story, and what a reader can do with it), a Quote block, a paywall guard, three widgets as JSON, and sample stories.",
+  "description": "A small Curlytail kit for news stories: three sources (the story, what a reader can do with it, and the app's context), a Quote block, a paywall guard, three widgets as JSON, and sample stories.",
   "files": [
     "src",
     "dist"

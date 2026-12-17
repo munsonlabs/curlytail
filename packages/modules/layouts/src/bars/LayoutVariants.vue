@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { sourceValues } from '@curlytail/core/editing'
+import { contextValues } from '@curlytail/core/editing'
 import { IfField } from '@curlytail/editor'
 import { BaseButton, BaseCaption, BaseInput, BasePopover, EditorChoice, EditorSection } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
@@ -14,7 +14,7 @@ const choices = computed(() => [
   ...(editor.layout.variants ?? []).map((each) => ({ value: each.id, label: each.label ?? each.id, icon: 'i-lucide-git-branch' })),
 ])
 const pinned = computed({ get: () => editor.pinned, set: (value: string | number) => (editor.pinned = String(value)) })
-const values = computed(() => sourceValues(editor.props.kit))
+const values = computed(() => contextValues(editor.props.kit))
 const open = computed({ get: () => editor.variantsOpen, set: (value) => (editor.variantsOpen = value) })
 
 function add() {

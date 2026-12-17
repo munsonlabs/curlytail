@@ -84,6 +84,22 @@ function stateValues(definition: Definition): ValueInScope[] {
 // In the order an editor lists them: the innermost Repeat's item, the kit's sources, a component's props or a widget's fetches and state, then where the item sits.
 export const sourceValues = (kit: Kit): ValueInScope[] => Object.entries(kit.sources).flatMap(([id, source]) => valuesOf(id, id, source.fields))
 
+const isUnder = (path: string, value: ValueInScope): boolean => !!value.open && path.startsWith(`${value.path}.`)
+
+export const openSources = (kit: Kit): string[] => Object.keys(kit.sources).filter((id) => kit.sources[id]!.open)
+
+// What a page with no item reads: the kit's open sources, the app's context.
+export const contextValues = (kit: Kit): ValueInScope[] => sourceValues(kit).filter((value) => kit.sources[value.group]?.open)
+
+// A path under an open source that no field declares: it reads, but may be misspelt.
+export function undeclaredOpenPath(kit: Kit, path: string): boolean {
+  const bare = withoutNot(path)
+  const { source } = parsePath(bare)
+  if (!kit.sources[source]?.open) return false
+  const declared = sourceValues(kit).filter((value) => value.group === source)
+  return !declared.some((value) => value.path === bare || isUnder(bare, value))
+}
+
 export function valuesInScope(kit: Kit, definition: Definition, nodeId: string): ValueInScope[] {
   const sources = [...sourceValues(kit), ...propValues(definition), ...fetchedValues(definition), ...stateValues(definition)]
   const repeat = innermostRepeat(kit, definition.root, nodeId)
@@ -91,19 +107,21 @@ export function valuesInScope(kit: Kit, definition: Definition, nodeId: string):
   return [...itemValues(listItem(kit, repeat)), ...sources, ...valuesOf('repeat', 'repeat', REPEAT_FIELDS)]
 }
 
-const isUnder = (path: string, value: ValueInScope): boolean => !!value.open && path.startsWith(`${value.path}.`)
-
 export type TypeOf = (path: string) => ValueType | undefined
 
 // Asked of every path a node reads, so its values are found once, the first time.
-export function typeIn(listValues: () => ValueInScope[]): TypeOf {
+// A path under an open source reads whether or not a field declares it.
+export function typeIn(listValues: () => ValueInScope[], open: readonly string[] = []): TypeOf {
   let values: ValueInScope[] | undefined
+  const underOpen = (bare: string) => open.some((id) => bare.startsWith(`${id}.`))
   return (path) => {
     values ??= listValues()
     const bare = withoutNot(path)
-    const type = values.find((value) => value.path === bare)?.type ?? (values.some((value) => isUnder(bare, value)) ? 'any' : undefined)
+    const found = values.find((value) => value.path === bare)?.type
+    const type = found ?? (values.some((value) => isUnder(bare, value)) || underOpen(bare) ? 'any' : undefined)
     return type && bare !== path ? 'boolean' : type
   }
 }
 
-export const scopeOf = (kit: Kit, definition: Definition, nodeId: string): TypeOf => typeIn(() => valuesInScope(kit, definition, nodeId))
+export const scopeOf = (kit: Kit, definition: Definition, nodeId: string): TypeOf =>
+  typeIn(() => valuesInScope(kit, definition, nodeId), openSources(kit))

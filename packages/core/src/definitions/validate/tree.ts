@@ -5,6 +5,7 @@ import { scopeOf } from '../valuesInScope'
 import { childSlotProblems } from './childSlots'
 import { ifProblems } from './conditions'
 import { eventProblems } from './events'
+import { noticingOpenPaths, openPathWarning } from './openPaths'
 import { bindProblems, propProblems, requiredProblems } from './props'
 import { styleProblems } from './styles'
 
@@ -21,7 +22,7 @@ export function validateTree(kit: Kit, definition: Definition): Problem[] {
       at(`Unknown block "${node.type}"`)
       return
     }
-    const typeOf = scopeOf(kit, definition, node.id)
+    const { typeOf, undeclared } = noticingOpenPaths(kit, scopeOf(kit, definition, node.id))
     problems.push(...propProblems(node, block), ...requiredProblems(node, block))
     bindProblems(node, block, typeOf).forEach(at)
     eventProblems(node, block, typeOf).forEach(at)
@@ -29,6 +30,7 @@ export function validateTree(kit: Kit, definition: Definition): Problem[] {
     styleProblems(node, typeOf).forEach(at)
     if (node.children?.length && !block.container) at(`${node.type} can't have children`)
     problems.push(...childSlotProblems(node, block))
+    for (const path of undeclared()) problems.push({ nodeId: node.id, message: openPathWarning(path), severity: 'warning' })
   })
   return problems
 }
