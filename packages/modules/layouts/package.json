@@ -1,0 +1,42 @@
+{
+  "name": "@curlytail/layouts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Layouts for Curlytail, as a module of the studio: a layout's sections and slots, edited by pure, variant-aware functions.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/modules/layouts"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@curlytail/core": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}
