@@ -27,6 +27,7 @@ const align = ref('left')
     <SpecimenRow label="Items">
       <SpecimenItem label="Text"><EditorSegmented v-model="size" label="Size" :items="SIZES" /></SpecimenItem>
       <SpecimenItem label="Icons"><EditorSegmented v-model="align" label="Align" :items="ALIGNS" /></SpecimenItem>
+      <SpecimenItem label="Icons only"><EditorSegmented v-model="align" label="Align, icons only" :items="ALIGNS" icons-only /></SpecimenItem>
       <SpecimenItem label="With a dot">
         <EditorSegmented v-model="size" label="Size, one set" :items="SIZES.map((item) => ({ ...item, dot: item.value === 'lg' }))" />
       </SpecimenItem>
