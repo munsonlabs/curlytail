@@ -5,17 +5,7 @@ import { SCREENS } from '@curlytail/core/layout'
 import { atBreakpoint, drawnByFill, matchDefinition, sectionsOf, suitsVariant, useItemReader, variantRule } from '@curlytail/core/editing'
 import { MatchFields, matchOf, rulesOf } from '@curlytail/editor'
 import type { Rule } from '@curlytail/editor'
-import {
-  BaseBadge,
-  BaseButton,
-  BaseCaption,
-  BaseInput,
-  BaseSelect,
-  BaseTooltip,
-  EditorPanelHead,
-  EditorSection,
-  NumberField,
-} from '@curlytail/pegboard'
+import { BaseBadge, BaseButton, BaseCaption, BaseInput, BaseSelect, BaseTooltip, EditorPanelHead, NumberField } from '@curlytail/pegboard'
 import type { ChangeOptions } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
 import { fillWidgetLabel, fillWidgetsOf, removeFillWidget, setFillOnly } from '../model/fillWidgets'
@@ -28,6 +18,7 @@ const emit = defineEmits<{ close: [] }>()
 const editor = useLayoutEditor()
 
 const variant = computed(() => editor.editing)
+const variantLabel = computed(() => editor.layout.variants?.find((each) => each.id === variant.value)?.label ?? variant.value)
 const slot = computed(() => effectiveSlot(editor.layout, variant.value, props.id))
 const set = (field: SlotField, value: unknown) => editor.apply(setSlotField(editor.layout, variant.value, props.id, field, value))
 const overridden = (...fields: SlotField[]) =>
@@ -173,13 +164,15 @@ function remove() {
       v-if="variant"
       icon="i-lucide-git-branch"
       class="slot-fields-variant"
-      :text="`Editing ${variant}: changes go to the variant, the base stays as it is.`"
+      :text="`Editing ${variantLabel}: changes go to the variant, the base stays as it is.`"
     />
 
     <div class="slot-fields-body">
-      <EditorSection :label="`Size on a ${screen.label.toLowerCase()}`" :changed="overridden('span', 'rows')">
-        <template v-if="overridden('span', 'rows')" #actions>
+      <section class="slot-fields-block">
+        <div class="slot-fields-label">
+          <span class="editor-label">Size on a {{ screen.label.toLowerCase() }}</span>
           <BaseButton
+            v-if="overridden('span', 'rows')"
             icon="i-lucide-rotate-ccw"
             size="xs"
             color="warning"
@@ -187,7 +180,7 @@ function remove() {
             aria-label="Reset its size to the base's"
             @click="reset('span', 'rows')"
           />
-        </template>
+        </div>
         <div class="slot-fields-pair">
           <NumberField
             label="Columns"
@@ -206,11 +199,13 @@ function remove() {
           />
         </div>
         <BaseCaption text="Left empty, it takes the size below." />
-      </EditorSection>
+      </section>
 
-      <EditorSection label="What fills it" :changed="overridden('fill', 'pin')">
-        <template v-if="overridden('fill', 'pin')" #actions>
+      <section class="slot-fields-block">
+        <div class="slot-fields-label">
+          <span class="editor-label">What fills it</span>
           <BaseButton
+            v-if="overridden('fill', 'pin')"
             icon="i-lucide-rotate-ccw"
             size="xs"
             color="warning"
@@ -218,9 +213,14 @@ function remove() {
             aria-label="Reset what fills it to the base's"
             @click="reset('fill', 'pin')"
           />
-        </template>
-        <div class="slot-fields-pair">
-          <BaseSelect v-if="!editor.simple" :model-value="mode" :items="MODES" size="xs" aria-label="What fills it" @update:model-value="setMode" />
+        </div>
+        <p v-if="editor.simple" class="slot-fields-sentence">
+          Takes the next
+          <NumberField label="Takes" class="slot-fields-take" :model-value="slot.fill?.take ?? 1" :min="1" @update:model-value="setTake" />
+          {{ (slot.fill?.take ?? 1) === 1 ? 'item' : 'items' }}
+        </p>
+        <div v-else class="slot-fields-pair">
+          <BaseSelect :model-value="mode" :items="MODES" size="xs" aria-label="What fills it" @update:model-value="setMode" />
           <NumberField v-if="mode === 'take'" label="Takes" :model-value="slot.fill?.take ?? 1" :min="1" @update:model-value="setTake" />
         </div>
         <BaseSelect
@@ -232,7 +232,10 @@ function remove() {
           @update:model-value="set('pin', $event)"
         />
         <template v-else>
-          <BaseCaption v-if="!fillWidgets.length" text="Any widget's items: drag a widget on from Insert to take only its." />
+          <p class="editor-label slot-fields-from">
+            Widgets it draws from<span v-if="fillWidgets.length" class="slot-fields-count">{{ fillWidgets.length }}</span>
+          </p>
+          <BaseCaption v-if="!fillWidgets.length" text="Any widget: drag some from Insert" />
           <ul v-else class="slot-fields-widgets" aria-label="The widgets it takes the items of">
             <li v-for="entry in fillWidgets" :key="entry.widget" class="slot-fields-widget">
               <span class="slot-fields-widget-name">{{ entry.label }}</span>
@@ -255,7 +258,7 @@ function remove() {
                 size="xs"
                 color="neutral"
                 variant="ghost"
-                :aria-label="`Stop taking ${entry.label}'s items`"
+                :aria-label="`Stop taking ${entry.label}’s items`"
                 @click="set('fill', removeFillWidget(slot.fill, entry.widget))"
               />
             </li>
@@ -265,9 +268,10 @@ function remove() {
             <MatchFields :rules="rules" :samples="takenSamples" @update:rules="setRules" />
           </template>
         </template>
-      </EditorSection>
+      </section>
 
-      <EditorSection v-if="!editor.simple" label="What draws each item" :changed="overridden('widget', 'variant')">
+      <section v-if="!editor.simple" class="slot-fields-block">
+        <span class="editor-label">What draws each item</span>
         <BaseSelect
           :model-value="slot.widget ?? ANY"
           :items="widgetItems"
@@ -283,7 +287,7 @@ function remove() {
           aria-label="Its variant"
           @update:model-value="set('variant', $event === ANY ? undefined : $event)"
         />
-      </EditorSection>
+      </section>
     </div>
   </div>
 </template>
@@ -317,16 +321,57 @@ function remove() {
   gap: 0.5rem;
 }
 
-.slot-fields-widgets {
+.slot-fields-block {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--editor-border);
+}
+
+.slot-fields-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slot-fields-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.slot-fields-take {
+  width: 4rem;
+}
+
+.slot-fields-from {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.slot-fields-count {
+  color: var(--editor-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The widgets it draws from, as chips wrapping onto more rows. */
+.slot-fields-widgets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
 }
 
 .slot-fields-widget {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.125rem;
+  padding-inline-start: 0.5rem;
+  border-radius: 999px;
+  background: var(--editor-field);
   font-size: 0.75rem;
 }
 

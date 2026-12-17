@@ -10,5 +10,5 @@ draws beyond pegboard's and the editor's. Each folder is one part.
 | `editor/` | The editor's state, which every part shares: the layout with undo, what's drawn and what's picked                                  |
 | `canvas/` | The layout drawn on the samples, a slot picked, resized and moved there, its popover, and which variant draws                      |
 | `bars/`   | The bars floating round the canvas                                                                                                 |
-| `panels/` | What the docks hold: the JSON                                                                                                      |
+| `panels/` | What the docks hold: Insert, Slots with which pages it's for, full widths and each section's band, the JSON, and the issues        |
 | `types/`  | A layout edited with the id to select after it, a slot's fields, a band's properties and steps, and what the canvas says of a drag |

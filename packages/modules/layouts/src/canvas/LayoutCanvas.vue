@@ -3,10 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { Widget } from '@curlytail/core'
 import { Layout } from '@curlytail/core/layout'
 import { CanvasFrame, SelectionFrame } from '@curlytail/pegboard'
-import { DragHandle, DropIndicator, indicatorFor, useDraggables, useDropTarget } from '@curlytail/pegboard/drag'
+import { DragHandle, DropIndicator, indicatorFor, useDraggables, useDragging, useDropTarget } from '@curlytail/pegboard/drag'
 import type { DropIndicatorShape } from '@curlytail/pegboard/drag'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
-import type { SizeField } from '../types'
+import type { FillEntry, SizeField } from '../types'
 import { slotCell, useSlotBox } from './slotBox'
 
 const editor = useLayoutEditor()
@@ -28,6 +28,12 @@ const zoom = computed(() => (room.value ? Math.min(1, room.value / (editor.width
 const columns = computed(() => editor.layout.columns ?? 12)
 const variant = computed(() => (editor.pinned === 'auto' ? undefined : editor.pinned))
 
+// An item no widget draws is said by its title, else its id.
+const titleOf = (item: unknown) => {
+  const read = item as { title?: unknown; id?: unknown } | null
+  return String(read?.title ?? read?.id ?? 'An item')
+}
+
 const slotOf = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('[data-slot]')?.dataset.slot
 function pick(event: MouseEvent) {
   event.preventDefault()
@@ -37,12 +43,16 @@ function pick(event: MouseEvent) {
 
 const css = computed(() =>
   [
+    '.layout-canvas-frame [data-slot] { border-radius: 1rem; }',
     // A repeating section's first pass marked, the passes after it faded, as what it goes on to draw.
     '.layout-canvas-frame [data-pass] { position: relative; }',
+    '.layout-canvas-frame [data-pass="0"]::after { content: "↻ repeats"; position: absolute; top: -0.6rem; left: 0.75rem; padding: 0 0.4rem; border-radius: 999px; font-size: 10px; background: var(--editor-primary); color: var(--editor-surface); pointer-events: none; }',
     '.layout-canvas-frame [data-pass]:not([data-pass="0"]) { opacity: 0.45; }',
     hovered.value &&
       hovered.value !== editor.selected &&
-      `.layout-canvas-frame [data-slot="${CSS.escape(hovered.value)}"] { outline: 1.5px solid color-mix(in oklab, var(--editor-primary) 70%, transparent); outline-offset: 2px; }`,
+      `.layout-canvas-frame [data-slot="${CSS.escape(hovered.value)}"] { outline: 1px dashed var(--editor-primary); outline-offset: 3px; }`,
+    landing.value?.fill &&
+      `.layout-canvas-frame [data-slot="${CSS.escape(landing.value.fill)}"] { outline: 2px dashed var(--editor-primary); outline-offset: 2px; background: color-mix(in oklab, var(--editor-primary) 8%, transparent); }`,
   ]
     .filter(Boolean)
     .join('\n'),
@@ -88,9 +98,11 @@ function nudge(field: SizeField, step: number) {
 interface Landing {
   id?: string
   before?: boolean
+  fill?: string
   indicator?: DropIndicatorShape
 }
 useDraggables(frame, '[data-slot]', (cell) => ({ slot: cell.dataset.slot }))
+const draggingSlot = useDragging((item) => (typeof item.slot === 'string' ? item.slot : undefined))
 function moveLanding(item: { slot?: unknown }, x: number, y: number): Landing | undefined {
   const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>('.layout-canvas-frame [data-slot]')
   if (!cell || !frame.value || cell.dataset.slot === item.slot) return undefined
@@ -106,16 +118,23 @@ function moveLanding(item: { slot?: unknown }, x: number, y: number): Landing | 
   }
   return { id: cell.dataset.slot, before, indicator: indicatorFor(inFrame, before ? 'before' : 'after', { axis: 'x', thickness: 4 }) }
 }
+function fillLanding(x: number, y: number): Landing | undefined {
+  const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>('.layout-canvas-frame [data-slot]')
+  return cell?.dataset.slot ? { fill: cell.dataset.slot } : undefined
+}
 const landing = useDropTarget<Landing>(frame, {
-  accepts: (item) => typeof item.slot === 'string',
-  find: ({ item, x, y }) => moveLanding(item, x, y),
-  drop: (where, { item }) => where.id && editor.move({ id: String(item.slot), to: where.id, before: !!where.before }),
+  accepts: (item) => typeof item.slot === 'string' || item.fill !== undefined,
+  find: ({ item, x, y }) => (item.fill !== undefined ? fillLanding(x, y) : moveLanding(item, x, y)),
+  drop: (where, { item }) => {
+    if (where.fill) editor.fill({ id: where.fill, entry: item.fill as FillEntry })
+    else if (where.id) editor.move({ id: String(item.slot), to: where.id, before: !!where.before })
+  },
 })
 </script>
 
 <template>
   <div ref="stage" class="layout-canvas">
-    <div class="layout-canvas-zoom" :style="{ zoom }">
+    <div class="layout-canvas-zoom" :style="{ zoom, '--canvas-scale': zoom }">
       <CanvasFrame
         :label="editor.layout.name ?? editor.layout.id"
         icon="i-lucide-layout-panel-left"
@@ -123,7 +142,6 @@ const landing = useDropTarget<Landing>(frame, {
         :scheme="editor.drawnScheme"
         focused
       >
-        <template #meta>{{ editor.width }}px</template>
         <div
           ref="frame"
           class="layout-canvas-frame"
@@ -149,19 +167,21 @@ const landing = useDropTarget<Landing>(frame, {
             @variant="editor.drawnWith = $event"
           >
             <template #item="{ item, definition, variant: drawnIn }">
-              <Widget
-                :kit="editor.props.kit"
-                :definition="definition"
-                :definitions="definition ? undefined : editor.definitions"
-                :data="item"
-                :context="editor.context"
-                :variant="drawnIn"
-                :scheme="editor.drawnScheme"
-              >
-                <template #fallback>
-                  <p class="layout-canvas-unmatched">No widget draws this item</p>
-                </template>
-              </Widget>
+              <article class="layout-canvas-card" :data-scheme="editor.drawnScheme">
+                <Widget
+                  :kit="editor.props.kit"
+                  :definition="definition"
+                  :definitions="definition ? undefined : editor.definitions"
+                  :data="item"
+                  :context="editor.context"
+                  :variant="drawnIn"
+                  :scheme="editor.drawnScheme"
+                >
+                  <template #fallback>
+                    <p class="layout-canvas-unmatched">{{ titleOf(item) }}</p>
+                  </template>
+                </Widget>
+              </article>
             </template>
             <template #empty="{ place }">
               <div class="layout-canvas-empty">#{{ place.id }}: no item it takes</div>
@@ -171,6 +191,7 @@ const landing = useDropTarget<Landing>(frame, {
             <DragHandle
               axis="x"
               label="Its columns"
+              title="Drag to change its span"
               :step="1"
               :value="box.span"
               :min="1"
@@ -187,11 +208,12 @@ const landing = useDropTarget<Landing>(frame, {
             <DragHandle
               axis="y"
               label="Its rows"
+              title="Drag to change its rows"
               :step="1"
               :value="box.rows"
               :min="1"
               class="layout-canvas-handle"
-              :style="{ top: `${box.top + box.height + 2}px`, left: `${box.left + Math.min(box.width / 4, 48)}px` }"
+              :style="{ top: `${box.top + box.height + 2}px`, left: `${box.left + box.width / 2 - 20}px` }"
               @start="startResize('rows')"
               @move="(delta) => resizeTo('rows', delta, false)"
               @end="(delta) => resizeTo('rows', delta, true)"
@@ -210,7 +232,7 @@ const landing = useDropTarget<Landing>(frame, {
       label="Slot"
       :detail="editor.selected && `#${editor.selected}`"
       :scale="zoom"
-      :hidden="!editor.selected"
+      :hidden="!editor.selected || !!draggingSlot"
     />
   </div>
 </template>
@@ -234,6 +256,7 @@ const landing = useDropTarget<Landing>(frame, {
   position: absolute;
   inset: 0;
   display: grid;
+  /* The layout's own grid's gap: core's Layout spaces its columns so. */
   gap: var(--w-space-4);
   pointer-events: none;
 }
@@ -260,8 +283,30 @@ const landing = useDropTarget<Landing>(frame, {
 }
 
 .layout-canvas-unmatched {
-  font-size: 0.75rem;
   color: var(--editor-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Each item on a card light or dark as the page is drawn, as the widget editor's frames are, so a widget shows on it. */
+.layout-canvas-card {
+  height: 100%;
+  padding: 1rem;
+  border-radius: var(--editor-radius-surface);
+  background-color: var(--editor-surface);
+  box-shadow:
+    0 0 0 1px var(--editor-border),
+    0 1px 3px 0 #0000001a,
+    0 1px 2px -1px #0000001a;
+}
+
+.layout-canvas-card[data-scheme='light'] {
+  background-color: #fff;
+}
+
+.layout-canvas-card[data-scheme='dark'] {
+  background-color: oklch(20.5% 0 0);
+  box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.1);
 }
 
 .layout-canvas-handle {
