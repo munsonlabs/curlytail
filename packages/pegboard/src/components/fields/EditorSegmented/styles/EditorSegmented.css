@@ -62,6 +62,9 @@
   --editor-segmented-step-item-radius: 0.375rem;
   --editor-segmented-step-font-size: 0.8125rem;
 }
+:where(.editor-segmented[data-icons-only] .editor-segmented-item) {
+  --editor-segmented-step-item-padding-inline: 0.375rem;
+}
 :where(.editor-segmented[data-fill]) {
   width: 100%;
 }

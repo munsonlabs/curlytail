@@ -9,6 +9,8 @@ export const docs: ComponentDocs = {
     size: '`sm`, 28px, as a setting in a panel is (the default); `md`, 32px, beside a page’s heading (`SectionPill`’s control).',
     disabled: 'Stops any item being picked.',
     fill: 'Stretches it across its room, the items narrowing to share it; otherwise it’s as wide as its row makes it, and never narrower than its items.',
+    iconsOnly:
+      'Draws each item as its icon alone, its label said to a screen reader and shown as a tooltip: for a row with little room, a panel’s head say.',
     ui: 'Classes for its parts: `root` the row, `item` each button, `itemIcon` and `itemDot` in it.',
   },
   models: { modelValue: 'The chosen item’s value.' },
