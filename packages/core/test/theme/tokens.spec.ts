@@ -6,7 +6,7 @@ import { createHtmlBlock, createIframeBlock, createTweetBlock } from '@curlytail
 import { searchBlock } from '@curlytail/core/forms'
 import { iconButtonBlock } from '@curlytail/core/icon'
 import { videoBlock } from '@curlytail/core/video'
-import { tokenVars } from '@curlytail/core/editing'
+import { STABLE_TOKENS, tokenVars } from '@curlytail/core/editing'
 
 // Read from disk: Vitest blanks a CSS import, `?raw` included.
 const source = resolve(import.meta.dirname, '../../src')
@@ -55,5 +55,12 @@ describe('the tokens', () => {
 
   it('are named as CSS names them, --w- before each, a name with its dashes already left as it is', () => {
     expect(tokenVars({ accent: 'red', '--brand': 'blue' })).toEqual({ '--w-accent': 'red', '--brand': 'blue' })
+  })
+})
+
+describe('the tokens a block of a library’s own relies on', () => {
+  it('are each one of Curlytail’s own', () => {
+    const names = new Set(tokens.map((token) => token.name))
+    expect(STABLE_TOKENS.filter((name) => !names.has(name))).toEqual([])
   })
 })
