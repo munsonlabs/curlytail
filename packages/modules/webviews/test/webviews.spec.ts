@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { shallowRef } from 'vue'
 import { createKit, type Definition } from '@curlytail/core'
 import type { Host } from '@curlytail/editor/host'
-import { keptPartsOf, missingParts, pageOf, webviewLibrary, webviewsService } from '../src/studio/webviews'
+import { keptPartsOf, missingParts, pageDrafts, pageOf, webviewLibrary, webviewsService } from '../src/studio/webviews'
 import { coverOf, statusOf } from '../src/studio/webviewCover'
 import type { AppWebview, WebviewsApp } from '../src/types/index'
 
@@ -22,11 +22,18 @@ const PAGE = 'https://feed.example.com/curlytail/a1b2c3/webviews/reels/'
 // A host whose libraries have an app with `webviews`, its install's pages at `pages`, its server answering as `client`.
 function hostWith(
   webviews: AppWebview[],
-  { pages = {}, client = {}, extensions }: { pages?: Record<string, string>; client?: object; extensions?: Host['kitFor'] } = {},
+  {
+    pages = {},
+    client = {},
+    extensions,
+    services = {},
+  }: { pages?: Record<string, string>; client?: object; extensions?: Host['kitFor']; services?: Record<string, unknown> } = {},
 ) {
   const app: WebviewsApp = { kit: createKit(), webviews, webviewPages: pages }
   const host = {
     appOf: () => app,
+    origin: () => 'https://studio.example.com',
+    service: (name: string) => services[name],
     client: { drafts: async () => [], layouts: async () => null, theme: async () => ({}), ...client },
     kitFor: extensions ?? ((_library: string, given: unknown) => ({ kit: shallowRef(given), extensionsRead: Promise.resolve() })),
   } as unknown as Host
@@ -74,6 +81,25 @@ describe('a library’s webviews', () => {
       problem: 'Reels draws groups, which its drafts haven’t got: put it back before publishing.',
     })
     expect(keptPartsOf(reels)).toEqual({ 'clip-overlay': 'overlay' })
+  })
+
+  it('are posted on the drafts with their library’s look under their own, and its kept extensions where it publishes them', async () => {
+    const keptPaths = vi.fn(async () => ['extensions/badge.4f2a91c0/'])
+    const webviews = hostWith([reels], {
+      client: { theme: async (library: string) => (library === 'gazette' ? { accent: 'crimson', paper: 'ivory' } : {}), icons: async () => ({}) },
+      services: { extensions: { keptPaths } },
+    })
+    const look = (await webviews.pageLookOf('gazette.reels'))!
+    expect(keptPaths).toHaveBeenCalledWith('gazette')
+    expect(pageDrafts('gazette.reels', [overlay], { accent: 'teal' }, look)).toEqual({
+      library: 'gazette.reels',
+      widgets: [overlay],
+      vars: { accent: 'teal', paper: 'ivory' },
+      icons: {},
+      layouts: [],
+      extensions: ['https://studio.example.com/published/gazette/extensions/badge.4f2a91c0/'],
+    })
+    expect((await hostWith([reels], { client: { icons: async () => ({}) } }).pageLookOf('gazette.reels'))!.extensions).toEqual([])
   })
 
   it('show on their card the first widget a sample takes, and whether what’s live has them', () => {

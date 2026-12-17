@@ -15,6 +15,8 @@ export interface DraftsMessage {
   vars?: Record<string, string>
   icons?: Record<string, unknown>
   layouts?: unknown[]
+  // The kept extensions a release would name, by address, so the page draws their blocks as it will once published.
+  extensions?: string[]
 }
 
 interface Frame {
@@ -22,7 +24,15 @@ interface Frame {
 }
 
 // Through JSON, so a reactive proxy is sent as the plain data it holds, which postMessage can copy.
-export function postDrafts(frame: Frame | null | undefined, origin: string, { library, widgets, vars, icons, layouts }: DraftsMessage) {
-  const message = { type: DRAFTS_MESSAGE, library, widgets, vars: vars ?? {}, icons: icons ?? {}, layouts: layouts ?? [] }
+export function postDrafts(frame: Frame | null | undefined, origin: string, { library, widgets, vars, icons, layouts, extensions }: DraftsMessage) {
+  const message = {
+    type: DRAFTS_MESSAGE,
+    library,
+    widgets,
+    vars: vars ?? {},
+    icons: icons ?? {},
+    layouts: layouts ?? [],
+    extensions: extensions ?? [],
+  }
   frame?.postMessage(JSON.parse(JSON.stringify(message)), origin)
 }
