@@ -27,7 +27,8 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
   name opening it, which pages it's for in words, how many variants it has, and, with more than one, its number in the
   order they're tried, Try it earlier and Try it later. A page is drawn with the first layout whose match holds, so one
   that never would be, an earlier one's tests all among its own, is marked Never used, saying which takes its pages.
-  Delete asks twice. **New layout** names one, its id following its name and refused in a sentence when it's taken; a
+  Delete asks twice. Where a module publishes layouts (the `releases` service), one changed since what's live is
+  marked so, and **Discard changes** (asking twice) puts it back to how it's live. **New layout** names one, its id following its name and refused in a sentence when it's taken; a
   lead and the rest, brought in through `admitLayout` as anything from outside is, saved with `useLayouts`, then
   opened. **Apply template** adds what the library hasn't got of its app's layouts. A module's `layouts-ask` part, given
   `library` and `v-model:layouts`, goes above the cards (asking the AI for one, say).

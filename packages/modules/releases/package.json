@@ -2,17 +2,8 @@
   "name": "@curlytail/releases",
   "version": "0.0.0",
   "private": true,
-  "description": "Publishing a library: each publish a release that never changes, checked against the app it's for, and what changed since the one before.",
+  "description": "Publishing a library, as a module of the studio: each publish a release that never changes, checked against the app it's for; Live and Preview pointing at one; what an app's page reads; and Publish, what's live, the Releases page and history in the studio.",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/munsonlabs/curlytail.git",
-    "directory": "packages/modules/releases"
-  },
-  "files": [
-    "src",
-    "dist"
-  ],
   "type": "module",
   "exports": {
     "./server": {
@@ -29,6 +20,11 @@
       "curlytail-source": "./src/channels/index.ts",
       "import": "./dist/channels.mjs",
       "types": "./dist/channels.d.mts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
     }
   },
   "scripts": {
@@ -39,11 +35,15 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
-    "@curlytail/sdk": "*"
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*",
+    "@curlytail/sdk": "*",
+    "vue-router": "4.6.4"
   },
   "devDependencies": {
     "@curlytail/builds": "*",
     "@curlytail/server": "*",
+    "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
     "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
@@ -55,6 +55,9 @@
     "uses": [
       "builds",
       "extensions"
+    ],
+    "provides": [
+      "releases"
     ]
   }
 }

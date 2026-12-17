@@ -46,6 +46,28 @@ describe('the layouts module, in a browser', () => {
     expect(pickLayout(news.layouts ?? [], (path) => (path === 'app.isActive' ? true : undefined))?.id).toBe('members')
   })
 
+  it('puts a layout changed since what’s live back to how it is there, where a module publishes them', async () => {
+    const live = { ...home(), name: 'Home as it’s live' }
+    const discarding = defineModule({
+      name: 'releases',
+      provides: () => ({
+        releases: {
+          liveLayouts: async () => [live],
+          discardable: (layout: LayoutDefinition) => (layout.id === 'home' ? { live } : { why: 'It was never made live' }),
+        },
+      }),
+    })
+    const news = serve({ drafts: definitions, layouts: [home(), members()] })
+    unmount = mountStudio('/libraries/news/layouts', { modules: [layouts, discarding], app })
+    await expect.element(page.getByText('Changed since live')).toBeVisible()
+    await page.getByRole('button', { name: 'More for Home' }).click()
+    await page.getByRole('menuitem', { name: 'Discard changes' }).click()
+    await page.getByRole('button', { name: 'More for Home' }).click()
+    await page.getByRole('menuitem', { name: 'Discard its changes?' }).click()
+    await expect.poll(() => news.layouts?.map((layout) => layout.name)).toEqual(['Home as it’s live', 'Members'])
+    expect(page.getByRole('button', { name: 'More for Members' }).elements()).toHaveLength(1)
+  })
+
   it('draws Publish at layout-trailing only with a module that puts it there', async () => {
     serve({ drafts: definitions, layouts: [home()] })
     unmount = mountStudio('/layouts/news/home', { modules: [layouts], app })

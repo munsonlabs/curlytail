@@ -7,9 +7,14 @@ channel at an earlier release.
 
 ## Using it
 
-A studio has it when it's in its server's modules:
+A studio has it when it's in both its lists of modules, the pages' and the server's: leave it out of both and what
+needs it is gone, and drafting works as ever.
 
 ```ts
+// The pages' (apps/studio/src/modules.ts)
+import releases from '@curlytail/releases/studio'
+export const studioModules = [releases]
+
 // The server's (apps/studio/functions/[[path]].ts)
 import releases from '@curlytail/releases/server'
 export const serverModules = [releases]
@@ -22,6 +27,7 @@ export const serverModules = [releases]
 | `./server`   | Its server part, `releasesServer()` (the default export made with it): a library's releases, channels and deploys at `/api/releases/<library>`, and its summary, where each channel points                                                                                                                                                                                                                                                                                                                                            |
 | `./client`   | `releasesClient(client, { kit, build })`, over the studio's client: publishing (the publication made with `kit()`, saying the `build` the page opened with), the releases, channels and deploys, pointing a channel at a release, restoring one, a widget's versions and rollback, what's on a channel as an app gets it (`onChannel`) and where apps load it (`channelUrl`)                                                                                                                                                          |
 | `./channels` | What an app's page draws what's published with: `createChannelLoader(kit, { library, channel, webview, base })`, a library's channel from the studio at `base`; `useInstalledLibrary(kit, { install, library, fallback })`, the library from the studio the install beside the page names, drift said as `curlytail:drift`; `useWebview(kit, { webview, library, parts, context })` with `<WebviewPart>` and `<WebviewLayout>`, a webview's page; `listenForPicking(library)`, a page the studio frames picking what a click lands on |
+| `./studio`   | Its studio part (`defineModule`): Publish in the editor and the layout editor, saying what changed since what's live, History and Discard changes; what's live on a library's overview and its card; the Releases page, its releases, deploys and the drafts' history; `releases`, a service                                                                                                                                                                                                                                          |
 
 ## A release
 
@@ -108,3 +114,33 @@ draws from the last visit's index at once:
 - **`listenForPicking(library)`**: framed by the studio, the page is told the pointer's mode (`curlytail:pointer`);
   on `select`, a click doesn't act, and what it landed on, its widget and node, is posted to the studio
   (`curlytail:pick`). Only the page framing it is heard, and only for its library. `useWebview` listens.
+
+## In the studio
+
+- **Publish**, in the editor's toolbar and the layout editor's (`layout-trailing`): what's changed since what's live,
+  widget by widget (changed, new, removed) and the theme, icons and layouts for every widget, and a note. Publishing
+  checks every widget with the library's kit first (one with an error is named, and nothing goes), then makes the
+  next release of the drafts, their look, icons and layouts, and puts it on **Preview**, to try before readers get it;
+  **Make it live** on its toast points Live at it. A publish the server refuses says its sentence (a build that can't
+  draw a block, a dev link).
+- **The editor**: widgets changed since what's live are marked in the widget menu; there **History…** (and History in
+  the toolbar) is a widget's published versions (pegboard's `VersionHistory`), each against its draft (`LineDiff`),
+  the live one marked, and **Put it back** makes one the draft again; **Discard changes** puts the open widget back to
+  how it's live, an edit like any other, so undo brings it back. The tour says where Publish is.
+- **The overview**: what's live as pills (`library-pills`: the release live, how many widgets aren't live as
+  drafted, and the layouts, theme, icons or app version changed), and the drafts on their way to readers
+  (`library-overview`): the drafts, Preview and Live, each with the one thing to do next (Open and Publish; See it,
+  Copy URL and Make it live; See it, Copy URL and Releases), each a tinted card (pegboard's `StatusCard`); on each
+  widget's card (`draft-card`), whether it's live as drafted and its published versions, one put back into the drafts.
+  A library's card on home says what's on each channel (`library-card`), from the library's summary.
+- **Releases**, a library's tab (`/libraries/<library>/releases`, not a webview's): its releases newest first
+  (pegboard's `DataTable`), each with its channel, note, what it changed, the app version it was made for (marked
+  when another's installed now, as making it live checks it again) and when; a row opens its details beside the
+  list, and its menu makes it live (an earlier one is a rollback), puts it on Preview, or restores it to the drafts,
+  with Undo. **Deploys** lists every time a channel was pointed at a release, by channel if you like, an earlier one
+  rolled back to; **History** is the drafts as they were saved, what restoring one would change said before it's
+  restored, with Undo.
+- **`releases`**, the service: `clientFor(library)`, `published` (the open library's releases, channels and deploys)
+  and `refreshPublished`, `useLive(library)` (what's live of it, the same for every page), `deploy`, `restore`,
+  `discardable(draft, live)` and `liveLayouts(library)` (the layouts module's Discard changes uses them),
+  `channelsOf(library)` (which the phone offers) and `channelUrl`.

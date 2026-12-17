@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { type Browser, type Page, chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
 import { type Loop, startLoop } from './devServers'
-import { publishLibrary } from './publish'
 
 const EDITED = 'Keep for later'
 const WAIT = { timeout: 30_000 }
@@ -37,7 +36,7 @@ afterAll(async () => {
 }, 60_000)
 
 describe('the whole loop, in a browser', () => {
-  it('edits a widget of the app’s kit in the studio, publishes it, and the app draws it', async () => {
+  it('edits a widget of the app’s kit in the studio, publishes it as a release and makes it live, and the app draws it', async () => {
     const { studio, feed, folder } = loop!
     const page: Page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
     // A first visit's tour waits for a pause, which a slow machine can leave between the loop's steps.
@@ -63,7 +62,7 @@ describe('the whole loop, in a browser', () => {
     })
 
     await step('a prop is edited in the editor and saved through the studio’s server', async () => {
-      await page.getByText('Article card').first().click()
+      await page.getByRole('button', { name: 'Article card', exact: true }).first().click()
       await page.locator('[data-node-id="save"]').first().click(WAIT)
       await page.getByLabel('Label', { exact: true }).fill(EDITED)
       await page.keyboard.press('Tab')
@@ -71,11 +70,17 @@ describe('the whole loop, in a browser', () => {
       await until('the draft saved', async () => (await (await fetch(`${studio}/api/libraries/stories/drafts`)).text()).includes(EDITED))
     })
 
-    await step('the library is published through the studio’s server to /published/', async () => {
-      await publishLibrary(loop!, 'stories')
-      const index = join(folder, 'data', 'published', 'stories', 'index.json')
-      expect(existsSync(index), 'the studio’s server wrote the index into its folder').toBe(true)
-      expect((await fetch(`${studio}/published/stories/index.json`)).status, 'the studio serves the index at /published/').toBe(200)
+    await step('Publish in the editor puts the drafts on Preview as release 1, and Make it live points Live at it', async () => {
+      await page.getByRole('button', { name: 'Publish' }).first().click()
+      await page.getByRole('textbox', { name: 'What changed' }).fill('Keep for later')
+      await page.getByRole('button', { name: 'Publish' }).last().click()
+      await page.getByText('Published release 1, on Preview').first().waitFor(WAIT)
+      expect(existsSync(join(folder, 'data', 'published', 'stories', 'index.preview.json')), 'Preview points at the release').toBe(true)
+      await page.getByRole('button', { name: 'Make it live' }).click()
+      await page.getByText('Release 1 is live').first().waitFor(WAIT)
+      const live = (await (await fetch(`${studio}/published/stories/index.json`)).json()) as { release: number; widgets: { file: string }[] }
+      expect(live.release, 'the studio serves Live’s index at /published/').toBe(1)
+      expect(live.widgets[0]?.file, 'each widget is the release’s, which never changes').toMatch(/^versions\/1\/widgets\//)
     })
 
     await step('the feed, reloaded, draws the edited widget from what the studio published', async () => {

@@ -19,6 +19,7 @@
     "@curlytail/inspector": "*",
     "@curlytail/layouts": "*",
     "@curlytail/pegboard": "*",
+    "@curlytail/releases": "*",
     "@curlytail/server": "*",
     "@curlytail/studio": "*",
     "vue": "3.5.42"
