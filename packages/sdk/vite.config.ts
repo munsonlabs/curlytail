@@ -6,4 +6,5 @@ export default curlytailLibrary({
   server: 'src/server/index.ts',
   login: 'src/login/index.ts',
   client: 'src/client/index.ts',
+  checks: 'src/checks/index.ts',
 })

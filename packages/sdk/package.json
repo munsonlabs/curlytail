@@ -39,6 +39,11 @@
       "curlytail-source": "./src/login/index.ts",
       "import": "./dist/login.mjs",
       "types": "./dist/login.d.mts"
+    },
+    "./checks": {
+      "curlytail-source": "./src/checks/index.ts",
+      "import": "./dist/checks.mjs",
+      "types": "./dist/checks.d.mts"
     }
   },
   "publishConfig": {
