@@ -119,6 +119,7 @@ export const DEFAULT_LABELS: Labels = {
   promptFieldLabel: 'Prompt',
   promptFieldPlaceholder: 'Ask for something',
   promptFieldSend: 'Send',
+  promptStartersLabel: 'Things to start from',
   promptSuggestionsLabel: 'Suggestions',
   promptThread: 'Conversation',
   promptThreadThinking: 'thinking {time}',
