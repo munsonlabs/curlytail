@@ -1,0 +1,39 @@
+{
+  "name": "@munsonlabs/feedshape",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What a feed of JSON items is made of, for a model building something for it: the fields that switch between a few values, the words several share, the lists naming others, and a spread of items showing as much of it as a few can.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/third-party/feedshape"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "check": "vp check && vp run typecheck",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*"
+  }
+}

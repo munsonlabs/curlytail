@@ -129,7 +129,7 @@ the branch by **Prune previews**.
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
 | `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit |
 | `packages/modules/`     | Each feature a studio can leave out: visual editing, layouts, releases, the AI, …                    |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood                  |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape       |
 | `apps/`                 | What's deployed: the studio, and the AI's command                                                    |
 | `examples/`             | Apps to read and test against                                                                        |
 | `buildtools/`           | The repo's own scripts: checks, previews, deploying                                                  |
