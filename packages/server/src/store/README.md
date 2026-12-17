@@ -2,7 +2,9 @@
 
 `createStore(storage)`: everything the server keeps, as JSON files laid out in one place, over any Storage. Reading is
 plain; every change runs through one queue (`changeQueue.ts`), so a change starts only once the one before it has
-finished, and two can't both read a file and write over each other. A change that fails lets the next one run.
+finished, and two can't both read a file and write over each other. Over storage that can `lock` (R2's), each change
+also holds `.change-lock` while it runs, so changes take turns across every Worker too. A change that fails lets go
+and lets the next one run.
 
 Drafting (`drafting.ts`) keeps a revision for each kind a library edits as drafts, its widgets, look and layouts: a save
 sent with the revision it was made from is refused (409, in a sentence) once someone else has saved since, rather than
@@ -49,7 +51,7 @@ trash/<library>/                  a library deleted in the last 30 days: its lib
 | File             | What it is                                                                                                                                                                                                                                                                                                                                   |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `index.ts`       | `createStore`: the libraries and what each keeps, read as they are, changed one at a time                                                                                                                                                                                                                                                    |
-| `changeQueue.ts` | `changeQueue()`, which makes a change wait its turn                                                                                                                                                                                                                                                                                          |
+| `changeQueue.ts` | `changeQueue(storage)`, which makes a change wait its turn, holding the storage's lock on `CHANGE_LOCK` where it has one                                                                                                                                                                                                                     |
 | `json.ts`        | `jsonFiles`: JSON by key, a missing or broken file read as its fallback, and the names just under a folder                                                                                                                                                                                                                                   |
 | `places.ts`      | Where each thing is kept: a library's folder and its files, a webview's under its library's, and what it published                                                                                                                                                                                                                           |
 | `libraries.ts`   | The libraries, made (an id that's a folder's name, never one the server keeps or one taken), and what each keeps; a webview is there whenever its library is                                                                                                                                                                                 |

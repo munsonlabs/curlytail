@@ -18,7 +18,7 @@ export function createStore(storage: Storage) {
   const images = imageStore(files)
   const fonts = fontStore(files)
   const studio = settingsStore(files)
-  const oneAtATime = changeQueue()
+  const oneAtATime = changeQueue(storage)
 
   return {
     libraries: library.libraries,

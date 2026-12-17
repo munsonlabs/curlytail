@@ -14,6 +14,7 @@ export function within(storage: Storage, folder: string): Storage {
     writeBytes: async (key, bytes, type) => storage.writeBytes(at(key), bytes, type),
     list: async (key) => (await storage.list(atFolder(key))).map((found) => found.slice(folder.length + 1)),
     remove: async (key) => storage.remove(at(key)),
+    ...(storage.lock && { lock: (key: string) => storage.lock!(at(key)) }),
   }
 }
 

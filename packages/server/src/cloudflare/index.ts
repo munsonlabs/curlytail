@@ -8,7 +8,7 @@ import { cloudflareAccess } from './access'
 import { r2Storage } from './r2'
 
 export { cloudflareAccess } from './access'
-export { r2Storage, type R2Bucket, type R2Listing, type R2Object } from './r2'
+export { LEASE_MS, r2Storage, type R2Bucket, type R2Listing, type R2Object, type R2PutOptions } from './r2'
 
 /** A preview keeps to a folder named for its address: `feat-x.curlytail.pages.dev` → `feat-x`. */
 export function previewFolder(request: Request, env: Settings): string {
