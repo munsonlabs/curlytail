@@ -3,7 +3,7 @@ import { ownerOf, partOf } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import { readAppJson } from '../appJson'
 import { appsGiven, editedApp, trimmed } from '../appList'
-import type { AppJson, BuildsStore, InstallReader, InstalledApp, LibraryApps } from '../types/index'
+import type { AppJson, BuildsStore, InstallReader, InstalledApp, LibraryApps, Running, RunningWhat } from '../types/index'
 
 const APPS_FILE = 'apps.json'
 
@@ -45,7 +45,31 @@ export function libraryApps(store: BuildsStore, read: InstallReader) {
     return { ...app, version: appJson.version, base: baseOf(app.address, appJson), appJson }
   }
 
-  return { everyLibrary, appsOf, setApps, installed }
+  // A library runs a build installed at one of its apps' addresses, or, by `app`, any build of that app, wherever it's
+  // installed: each app.json is read to tell, and a library none of whose could be read is `unread`.
+  async function running({ address, app }: RunningWhat): Promise<Running> {
+    const every = Object.entries(await everyLibrary())
+    if (address !== undefined) {
+      const at = trimmed(address)
+      return { libraries: every.filter(([, named]) => named.apps.some((one) => one.address === at)).map(([id]) => id), unread: [] }
+    }
+    const answers = await Promise.all(every.map(async ([id, named]) => [id, await Promise.all(named.apps.map((one) => idAt(one.address)))] as const))
+    return {
+      libraries: answers.filter(([, ids]) => ids.includes(app)).map(([id]) => id),
+      unread: answers.filter(([, ids]) => !ids.includes(app) && ids.includes(undefined)).map(([id]) => id),
+    }
+  }
+
+  const idAt = (address: string) =>
+    read.json(`${address}/app.json`).then(
+      (json) => {
+        const manifest = readAppJson(json, address)
+        return manifest.problem === undefined ? manifest.appJson.id : undefined
+      },
+      () => undefined,
+    )
+
+  return { everyLibrary, appsOf, setApps, installed, running }
 }
 
 // One its app.json lists but that can't be read is a problem, never nothing: what's checked against it would pass unchecked.
