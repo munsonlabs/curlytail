@@ -1,0 +1,125 @@
+import { flushPromises } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { createKit, createLibraryLoader } from '@curlytail/core'
+import type { Definition, IndexCache, Publication } from '@curlytail/core'
+import { createPublication } from '@curlytail/core/editing'
+
+const checker = vi.hoisted(() => ({ calls: 0 }))
+vi.mock('../../src/definitions/validate', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../src/definitions/validate')>()
+  return { ...real, validateDefinition: (...args: Parameters<typeof real.validateDefinition>) => (checker.calls++, real.validateDefinition(...args)) }
+})
+
+const kit = createKit({ id: 'shop' })
+const card = (title: string): Definition => ({ version: 2, id: 'card', root: { id: 'title', type: 'Text', props: { text: title } } })
+const INDEX_URL = 'https://cdn.example.com/lib/index.json'
+
+function storeOf(): IndexCache & { saved: Map<string, string> } {
+  const saved = new Map<string, string>()
+  return { saved, getItem: (key) => saved.get(key) ?? null, setItem: (key, text) => void saved.set(key, text) }
+}
+
+// A server whose index answers only once `answer` is called, as on a slow network; every other file at once.
+function serverOf(files: Publication['files'], { slowIndex = false } = {}) {
+  let answer: () => void = () => {}
+  const indexAnswered = new Promise<void>((resolve) => (answer = resolve))
+  const fetch = vi.fn(async (url: URL) => {
+    const name = url.pathname.replace(/^\/lib\//, '')
+    if (name === 'index.json' && slowIndex) await indexAnswered
+    const text = files[name]
+    return { ok: text !== undefined, status: text === undefined ? 404 : 200, json: async () => JSON.parse(text!) }
+  })
+  return { fetch, answer, files }
+}
+
+const firstVisit = async (cache: IndexCache, files: Publication['files']) => {
+  const library = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(files).fetch, cache })
+  await library.ready
+}
+
+const textOf = (definitions: readonly Definition[]) => definitions.map((definition) => definition.root.props?.text)
+
+describe('a library loader with a cache', () => {
+  it('draws a second visit from the last index before the server answers, then takes the newer one', async () => {
+    const cache = storeOf()
+    await firstVisit(cache, createPublication(kit, [card('Old')]).files)
+    const newer = createPublication(kit, [card('New')])
+    const server = serverOf({ ...createPublication(kit, [card('Old')]).files, ...newer.files }, { slowIndex: true })
+    const library = createLibraryLoader(kit, INDEX_URL, { fetch: server.fetch, cache })
+    await library.load('card')
+    expect(textOf(library.definitions.value)).toEqual(['Old'])
+    server.answer()
+    await flushPromises()
+    expect(textOf(library.definitions.value)).toEqual(['New'])
+    expect(JSON.parse(cache.saved.get(`curlytail-index:${INDEX_URL}`)!).index).toEqual(newer.index)
+  })
+
+  it('asks the server first when the kept index is older than its maxAge', async () => {
+    const cache = storeOf()
+    await firstVisit(cache, createPublication(kit, [card('Old')]).files)
+    const server = serverOf(createPublication(kit, [card('New')]).files, { slowIndex: true })
+    const library = createLibraryLoader(kit, INDEX_URL, { fetch: server.fetch, cache, maxAge: -1 })
+    const drawn = library.load('card')
+    server.answer()
+    expect(textOf([(await drawn)!])).toEqual(['New'])
+  })
+
+  it('still draws when the cache throws as it’s read or written', async () => {
+    const refusing: IndexCache = {
+      getItem: () => {
+        throw new Error('Denied')
+      },
+      setItem: () => {
+        throw new Error('Full')
+      },
+    }
+    const library = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(createPublication(kit, [card('Hi')]).files).fetch, cache: refusing })
+    expect(textOf([(await library.load('card'))!])).toEqual(['Hi'])
+    expect(library.error.value).toBeUndefined()
+  })
+
+  it('never draws an index from a newer Curlytail, keeps drawing the last one, and says why', async () => {
+    const cache = storeOf()
+    const old = createPublication(kit, [card('Old')])
+    await firstVisit(cache, old.files)
+    const newer = { ...old.files, 'index.json': JSON.stringify({ ...old.index, version: 99 }) }
+    const library = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(newer).fetch, cache })
+    await library.load('card')
+    await flushPromises()
+    expect(textOf(library.definitions.value)).toEqual(['Old'])
+    expect(library.error.value?.message).toBe('Index version 99 is newer than this version of Curlytail understands (1)')
+  })
+})
+
+describe('refreshing a library', () => {
+  it('reads the index again and takes it when it’s changed, the widgets drawn loaded before it does', async () => {
+    const server = serverOf(createPublication(kit, [card('Old')]).files)
+    const library = createLibraryLoader(kit, INDEX_URL, { fetch: server.fetch })
+    await library.load('card')
+    expect(await library.refresh()).toBe(false)
+    Object.assign(server.files, createPublication(kit, [card('New')]).files)
+    const refreshed = library.refresh()
+    expect(textOf(library.definitions.value)).toEqual(['Old'])
+    expect(await refreshed).toBe(true)
+    expect(textOf(library.definitions.value)).toEqual(['New'])
+  })
+})
+
+describe('an index stamped with the kit it was checked against', () => {
+  it('draws its widgets without checking them again for that very kit, and checks them for any other', async () => {
+    const { index, files } = createPublication(kit, [card('Hi')])
+    expect(index.checked).toEqual(expect.any(String))
+    checker.calls = 0
+    const same = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(files).fetch })
+    expect(textOf([(await same.load('card'))!])).toEqual(['Hi'])
+    expect(checker.calls).toBe(0)
+    const other = createLibraryLoader(createKit({ id: 'other' }), INDEX_URL, { fetch: serverOf(files).fetch })
+    expect(textOf([(await other.load('card'))!])).toEqual(['Hi'])
+    expect(checker.calls).toBe(1)
+  })
+
+  it('isn’t stamped when a widget doesn’t pass', () => {
+    const broken: Definition = { version: 2, id: 'broken', root: { id: 'x', type: 'Hologram' } }
+    expect(createPublication(kit, [card('Hi'), broken]).index.checked).toBeUndefined()
+  })
+})

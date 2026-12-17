@@ -43,6 +43,7 @@ export type {
   IconSet,
   Guard,
   GuardedAction,
+  IndexCache,
   IndexEntry,
   ItemReader,
   Kit,

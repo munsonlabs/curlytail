@@ -430,6 +430,7 @@ export interface LibraryIndex {
   publishedAt?: string
   vars?: TokenValues
   extensions?: string[]
+  checked?: string
   widgets: IndexEntry[]
 }
 
@@ -477,9 +478,13 @@ export interface FetchedFile {
 
 export type FetchFile = (url: URL, init?: RequestInit) => Promise<FetchedFile>
 
+export type IndexCache = Pick<Storage, 'getItem' | 'setItem'>
+
 export interface LibraryLoaderOptions {
   fetch?: FetchFile
   loadExtension?: (folder: string) => Promise<unknown>
+  cache?: IndexCache
+  maxAge?: number
 }
 
 export interface LibraryLoader {
@@ -494,6 +499,7 @@ export interface LibraryLoader {
   pick(data: unknown): string | undefined
   load(id: string): Promise<Definition | undefined>
   loadFor(data: unknown): Promise<Definition | undefined>
+  refresh(): Promise<boolean>
 }
 
 export interface KitManifest {
