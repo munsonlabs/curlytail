@@ -40,5 +40,6 @@ export async function loadAppAt(address: string): Promise<Read<{ app: LoadedApp 
   const { entry } = loaded
   const { id, name, version, label } = appJson
   const lists = { samples: entry.samples ?? [], widgets: entry.widgets ?? [] }
-  return { app: { ...entry, ...lists, id, name: entry.name ?? name, address, version, ...(label && { label }) } }
+  const webviewPages = Object.fromEntries(Object.entries(appJson.webviews).map(([webview, page]) => [webview, new URL(page, `${address}/`).href]))
+  return { app: { ...entry, ...lists, id, name: entry.name ?? name, address, version, ...(label && { label }), webviewPages } }
 }

@@ -10,6 +10,7 @@ function readingKit(entry: string): Plugin {
     `import app from ${JSON.stringify(entry)}`,
     `import { kitManifest } from '@curlytail/core/editing'`,
     'export const kit = app?.kit?.blocks ? kitManifest(app.kit) : undefined',
+    'export const webviews = Object.fromEntries((app?.webviews ?? []).filter((webview) => webview?.kit?.blocks).map((webview) => [webview.id, kitManifest(webview.kit)]))',
   ].join('\n')
   return {
     name: 'curlytail:read-kit',
@@ -18,9 +19,14 @@ function readingKit(entry: string): Plugin {
   }
 }
 
-// The studio entry run in Node as its build sees it, so `kit.json` is worked out from the kit, never kept by hand. A server
+// The studio entry run in Node as its build sees it, so `kit.json` is worked out from the kit (and each webview's), never kept by hand. A server
 // of its own, not a runner: its blocks' styles are imported as they load, which only a server's CSS handles in Node.
-export async function kitOf({ root, entry, alias }: { root: string; entry: string; alias: Alias[] }): Promise<KitManifest> {
+export interface Kits {
+  kit: KitManifest
+  webviews: Record<string, KitManifest>
+}
+
+export async function kitOf({ root, entry, alias }: { root: string; entry: string; alias: Alias[] }): Promise<Kits> {
   const server = await createServer({
     configFile: false,
     root,
@@ -31,14 +37,14 @@ export async function kitOf({ root, entry, alias }: { root: string; entry: strin
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
-  let read: { kit?: KitManifest }
+  let read: Partial<Kits>
   try {
-    read = (await server.ssrLoadModule(READ_KIT)) as { kit?: KitManifest }
+    read = (await server.ssrLoadModule(READ_KIT)) as Partial<Kits>
   } catch (error) {
     throw new Error(`The studio entry ${entry} couldn't be loaded: ${(error as Error).message}`)
   } finally {
     await server.close()
   }
   if (!read.kit) throw new Error(`The studio entry ${entry} exports no app with a kit: its default export is defineApp({ id, kit, … })`)
-  return read.kit
+  return { kit: read.kit, webviews: read.webviews ?? {} }
 }

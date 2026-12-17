@@ -137,7 +137,7 @@ export interface LibraryWorkspace {
   title?: string
   group?: { label: string; to: unknown }
   switcher?: () => unknown[]
-  keptParts?: Record<string, Definition>
+  keptParts?: Record<string, string>
   page?: { url?: string; label?: string; icon?: string }
 }
 

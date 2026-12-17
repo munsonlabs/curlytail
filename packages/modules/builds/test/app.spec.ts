@@ -40,8 +40,19 @@ describe('an app, as its studio entry gives it', () => {
     expect(() => defineApp({ id: 'news', kit, branding: { colour: 'red' } } as never)).toThrow(`the app's branding has no "colour"`)
     expect(() => defineApp({ id: 'news', kit, branding: { logo: 7 } } as never)).toThrow("the app's branding's logo is text.")
     expect(() => defineApp({ id: 'news', kit, sample: [] } as never)).toThrow(
-      `the app has no "sample": it's { id, name, kit, samples, widgets, inspector, samplesFrom, previewFiles, branding }.`,
+      `the app has no "sample": it's { id, name, kit, samples, widgets, inspector, webviews, samplesFrom, previewFiles, branding }.`,
     )
+  })
+
+  it('takes its webviews, each a whole page with its own kit, and says what’s wrong with one', () => {
+    const page = { id: 'story-page', name: 'Story page', kit, parts: { header: 'story-header' } }
+    expect(defineApp({ id: 'news', kit, webviews: [page] }).webviews).toEqual([page])
+    const wrong = (webviews: unknown) => () => defineApp({ id: 'news', kit, webviews } as never)
+    expect(wrong({})).toThrow("the app's webviews are a list")
+    expect(wrong([{ id: 'Story', kit }])).toThrow('each webview needs an id')
+    expect(wrong([{ id: 'page' }])).toThrow('the page webview needs its kit')
+    expect(wrong([{ id: 'page', kit, url: 'https://example.com' }])).toThrow('the page webview has no "url"')
+    expect(wrong([page, page])).toThrow('two webviews are called story-page')
   })
 
   it('refuses what isn’t an app at all', () => {

@@ -18,6 +18,8 @@ export interface StudioProps {
   plugins?: readonly StudioPlugin[]
   vars?: TokenValues
   icons?: IconSet
+  // The widgets a page around them draws by name, which stay: `{ <widget>: <its part's name> }`.
+  kept?: Record<string, string>
 }
 
 export type PartName = 'bottomBar' | 'top' | 'toolbarStart' | 'toolbar' | 'overlays' | 'themeTools'
@@ -135,6 +137,7 @@ export interface Studio {
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   changed: string[]
+  readonly kept: Record<string, string>
   compact: number
   bottomCompact: number
   readonly text: string

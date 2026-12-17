@@ -30,10 +30,13 @@ const groups = computed((): BasePaletteGroup[] => [
   },
 ])
 
+// A page around it draws it by name: it stays, under its id.
+const keptAs = computed(() => (studio.selectedId ? studio.kept[studio.selectedId] : undefined))
+
 function removeOpen() {
   const before = studio.widgets
   const removed = studio.selected
-  if (!removed) return
+  if (!removed || keptAs.value) return
   studio.removeWidget()
   studio.notify.undoable(`Deleted “${nameOf(removed)}”`, () => {
     studio.setWidgets(before)
@@ -61,7 +64,11 @@ const more = computed((): BaseMenuItem[][] => {
       { label: 'Export…', icon: 'i-lucide-download', onSelect: () => (studio.open.export = true) },
     ],
     ...(fromPlugins.value.length ? [fromPlugins.value] : []),
-    [{ label: 'Delete this widget', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen }],
+    [
+      keptAs.value
+        ? { label: `The page draws it as its ${keptAs.value}`, icon: 'i-lucide-lock', disabled: true }
+        : { label: 'Delete this widget', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen },
+    ],
   ]
 })
 </script>

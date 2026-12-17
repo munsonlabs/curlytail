@@ -199,6 +199,16 @@ describe('<CurlytailStudio>', () => {
     wrapper.unmount()
   })
 
+  it('keeps a widget a page around it draws by name, saying so where Delete would be', async () => {
+    const wrapper = mount(CurlytailStudio, { props: { kit, widgets: [card, quote], samples, kept: { card: 'header' } }, attachTo: document.body })
+    await wrapper.get('.identity-bar-name').trigger('click')
+    await nextTick()
+    const items = wrapper.findAllComponents(BaseDropdownMenu).flatMap((menu) => (menu.props() as { items: BaseMenuItem[][] }).items.flat())
+    expect(items.find((item) => item.label === 'Delete this widget')).toBeUndefined()
+    expect(items.find((item) => item.label === 'The page draws it as its header')).toMatchObject({ disabled: true })
+    wrapper.unmount()
+  })
+
   it('opens another widget from its menu, drawn with the sample its match takes', async () => {
     const wrapper = mountStudio()
     await openWidget(wrapper, 'quote')

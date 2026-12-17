@@ -68,6 +68,7 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
     :kit="kit"
     :samples="workspace.samples.value"
     :context="workspace.context"
+    :kept="workspace.keptParts"
     :plugins="plugins"
     @update:samples="workspace.setSamples"
   >

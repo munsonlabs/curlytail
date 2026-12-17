@@ -60,6 +60,17 @@ Refused, each in a sentence:
 
 Publishing takes its turn in the store's queue (`oneAtATime`), so two at once never take one number.
 
+## Webviews
+
+A release has the library's webviews too, where the studio has the webviews module: `webviews`, by id, each
+`{ publication, layouts }` made with its own kit in its own look, with the library's icons and extensions. Each is
+written under the release's folder (`versions/<n>/webviews/<id>/`) before the library's index, and checked against what
+the installed build's page of it can draw (`webviews/<id>/kit.json`), refused in a sentence naming it (`The player
+webview in build 5.20.0 (a1b2c3d) can't draw …`). Pointed at a channel, each gets an index of its own,
+`index.<webview>.json` (`index.<webview>.preview.json` for Preview), which a webview's page reads (`useWebview`); one
+the release hasn't got is taken off the channel. In the studio, Publish asks the `webviews` service what each sends
+(`releaseParts`), and says why nothing went when a webview's page would miss a part.
+
 ## Channels
 
 A channel's index is what an app loads: `published/<library>/index.json` for Live, `index.preview.json` for Preview.
@@ -152,6 +163,8 @@ draws from the last visit's index at once:
   with Undo. **Deploys** lists every time a channel was pointed at a release, by channel if you like, an earlier one
   rolled back to; **History** is the drafts as they were saved, what restoring one would change said before it's
   restored, with Undo.
+- **A webview's library** has none of this, Publish, what's live or the Releases page: it's published with its
+  library, from there.
 - **A release's extensions**: with the extensions module there, a release names the library's kept copies
   (`extensions/<id>/`, its `keptPaths`), so an app loads the very code it went out with.
 - **`releases`**, the service: `clientFor(library)`, `published` (the open library's releases, channels and deploys)

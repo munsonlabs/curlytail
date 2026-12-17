@@ -112,8 +112,14 @@ describe('publishing', () => {
   it('refuses what isn’t JSON, and a name that isn’t a published file’s, storing neither', async () => {
     const env = studio()
     expect((await publish('sample.json', 'not json', env)).status).toBe(400)
-    for (const name of ['../secret.json', 'sample.txt', 'Upper.json']) expect((await publish(name, '{}', env)).status).toBeGreaterThanOrEqual(400)
+    for (const name of ['../secret.json', 'sample.txt', 'Upper.json', 'news/index.Player.json', 'news/notes.player.preview.json'])
+      expect((await publish(name, '{}', env)).status).toBeGreaterThanOrEqual(400)
     expect(env.LIBRARIES.objects.size).toBe(0)
+  })
+
+  it('takes a webview’s channel index, its own file beside its library’s', async () => {
+    const env = studio()
+    for (const name of ['news/index.story-page.json', 'news/index.story-page.preview.json']) expect((await publish(name, '{}', env)).status).toBe(201)
   })
 
   it('answers a 404 an app can read, for what isn’t published', async () => {
