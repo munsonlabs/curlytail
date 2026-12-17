@@ -2,6 +2,7 @@ export const DRAFTS_MESSAGE = 'curlytail:drafts'
 export const DRAFTS_READY = 'curlytail:drafts-ready'
 export const POINTER_MESSAGE = 'curlytail:pointer'
 export const PICK_MESSAGE = 'curlytail:pick'
+export const POINTER_READY = 'curlytail:pointer-ready'
 
 export interface DraftsMessage {
   library: string
