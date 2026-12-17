@@ -522,8 +522,8 @@ export const CATALOGUE = [
       entry(
         'notify',
         'Notify',
-        'useNotify, formatWhen, formatDuration, useElapsed',
-        'Toasts as an editor shows them: done, done with an Undo, failed with its message, or failing as a .catch. And when something happened, and how long it’s taken, in the reader’s own way.',
+        'useNotify, formatWhen, formatDuration, useElapsed, formatBytes',
+        'Toasts as an editor shows them: done, done with an Undo, failed with its message, or failing as a .catch. And when something happened, how long it’s taken and how big a file is, in the reader’s own way.',
         'feedback/NotifyDemo',
       ),
       entry(

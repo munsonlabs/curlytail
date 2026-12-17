@@ -178,6 +178,7 @@ export { useZoom, ZOOMS } from './composables/useZoom'
 
 export { closeThenRun } from './utils/closeThenRun'
 export { download } from './utils/download'
+export { formatBytes } from './utils/formatBytes'
 export { formatDuration } from './utils/formatDuration'
 export { formatWhen } from './utils/formatWhen'
 export { isTyping } from './utils/isTyping'
