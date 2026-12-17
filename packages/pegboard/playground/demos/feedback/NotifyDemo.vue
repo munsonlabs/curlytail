@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BaseButton, formatWhen, useElapsed, useNotify } from '@curlytail/pegboard'
+import { BaseButton, formatBytes, formatWhen, useElapsed, useNotify } from '@curlytail/pegboard'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const notify = useNotify()
@@ -40,6 +40,17 @@ const remove = () => notify.undoable('Deleted Home', () => notify('Home is back'
       </SpecimenItem>
       <SpecimenItem label="formatWhen(now, 'time')">
         <span class="notify-demo-value">{{ formatWhen(now, 'time') }}</span>
+      </SpecimenItem>
+    </SpecimenRow>
+    <SpecimenRow label="How big">
+      <SpecimenItem label="formatBytes(912)">
+        <span class="notify-demo-value">{{ formatBytes(912) }}</span>
+      </SpecimenItem>
+      <SpecimenItem label="formatBytes(2970)">
+        <span class="notify-demo-value">{{ formatBytes(2970) }}</span>
+      </SpecimenItem>
+      <SpecimenItem label="formatBytes(1468006)">
+        <span class="notify-demo-value">{{ formatBytes(1468006) }}</span>
       </SpecimenItem>
     </SpecimenRow>
     <SpecimenRow label="How long, counting">

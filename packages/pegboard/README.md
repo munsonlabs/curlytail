@@ -340,17 +340,17 @@ build.
 
 ### Feedback (`components/feedback`)
 
-| Part                                         | What it is                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `useNotify`, `useCopy`                       | Toasts: done, failed, undoable; and copying said with one.                                                    |
-| `formatWhen`, `formatDuration`, `useElapsed` | When something happened; how long it took, ticking while it runs.                                             |
-| `EditorSkeleton`, `CardGridSkeleton`         | A page's shape while it loads, so nothing moves when it arrives.                                              |
-| `LoadError`                                  | Why a page has nothing to show, with Try again.                                                               |
-| `StatusDot`                                  | How something is, as a dot in its colour: a halo round it, or breathing.                                      |
-| `StatusCard`                                 | How one step of something is, tinted its colour: its name by a dot, a big line, a line more, what to do next. |
-| `StatusRow`                                  | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.              |
-| `IssueList`                                  | Errors and warnings, each picked to show where it is.                                                         |
-| `useSynced`, `SaveProblem`                   | A value saved a moment after each change, and what to say when a save fails.                                  |
+| Part                                                        | What it is                                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `useNotify`, `useCopy`                                      | Toasts: done, failed, undoable; and copying said with one.                                                    |
+| `formatWhen`, `formatDuration`, `useElapsed`, `formatBytes` | When something happened; how long it took, ticking while it runs; how big a file is.                          |
+| `EditorSkeleton`, `CardGridSkeleton`                        | A page's shape while it loads, so nothing moves when it arrives.                                              |
+| `LoadError`                                                 | Why a page has nothing to show, with Try again.                                                               |
+| `StatusDot`                                                 | How something is, as a dot in its colour: a halo round it, or breathing.                                      |
+| `StatusCard`                                                | How one step of something is, tinted its colour: its name by a dot, a big line, a line more, what to do next. |
+| `StatusRow`                                                 | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.              |
+| `IssueList`                                                 | Errors and warnings, each picked to show where it is.                                                         |
+| `useSynced`, `SaveProblem`                                  | A value saved a moment after each change, and what to say when a save fails.                                  |
 
 ### Panels (`components/panels`)
 
