@@ -4,7 +4,7 @@ import { defineComponent, h, onScopeDispose, shallowRef } from 'vue'
 import { createKit } from '@curlytail/core'
 import type { Definition, FillWidget, ItemReader, LayoutDefinition, LayoutSlot, PlaceOptions } from '@curlytail/core'
 import { allSlots, drawnByFill, placeItems, sectionsOf, suitsVariant, useItemReader, variantRule } from '@curlytail/core/editing'
-import { hasFullWidths, variantIn } from '../../src/layouts/place'
+import { Layout } from '@curlytail/core/layout'
 
 interface Story {
   id: string

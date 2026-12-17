@@ -2,8 +2,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, KitOptions } from '@curlytail/core'
-import { hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
-import { fetchProblems, fetchSpecUrl, isFetchable } from '../../src/definitions/fetch'
+import { fetchSpecUrl, hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
+// Which addresses are fetched, and a fetch's own sentences, apart from the rest of a widget's.
 
 enableAutoUnmount(afterEach)
 afterEach(() => vi.useRealTimers())
@@ -26,8 +26,8 @@ const scores: Definition = {
 }
 
 const answering = (answer: (url: string) => unknown, options: KitOptions = {}) =>
-const fetchProblems = (definition: Definition, kit = createKit()) => validateDefinition(kit, definition).filter((problem) => problem.fetch)
   createKit({ fetch: vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => answer(url) })), ...options })
+const fetchProblems = (definition: Definition, kit = createKit()) => validateDefinition(kit, definition).filter((problem) => problem.fetch)
 const messages = (fetch: unknown, kit = createKit()) => fetchProblems({ ...scores, fetch } as Definition, kit).map((problem) => problem.message)
 const text = (wrapper: ReturnType<typeof mount>, id: string) => wrapper.find(`[data-node-id="${id}"]`)
 
@@ -42,8 +42,8 @@ describe('a fetch’s URL', () => {
     expect(fetchSpecUrl({ bind: { url: 'entry.nothing' } }, match)).toBeUndefined()
   })
 
-    const isFetchable = (url: string) => !messages({ scores: { url } }).length
   it('is fetched only when it’s a whole http, https or data URL', () => {
+    const isFetchable = (url: string) => !messages({ scores: { url } }).length
     expect(['https://api.example.com/x?team={{entry.team}}', 'http://api.example.com', 'data:application/json,{}'].map(isFetchable)).toEqual([
       true,
       true,

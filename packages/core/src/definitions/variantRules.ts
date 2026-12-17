@@ -1,6 +1,5 @@
-import type { Definition, Scheme, VariantRule } from '../types'
+import type { Definition, Scheme, ValueReader, VariantRule } from '../types'
 import { hasTest, ifHolds } from './match'
-import type { ValueReader } from './match'
 import { widthToSize } from './sizes'
 
 interface VariantContext {

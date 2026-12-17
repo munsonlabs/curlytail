@@ -1,4 +1,4 @@
-import type { Kit, KitFetch } from '../types'
+import type { FetchAnswerOptions, Kit, KitFetch, Reader } from '../types'
 
 // The cards of one page asking for one URL within this many milliseconds share one request.
 const SHARED_FOR = 2_000
@@ -39,16 +39,13 @@ function fetchJson(fetchFile: KitFetch, url: string, headers: Record<string, str
   return answer
 }
 
-export interface FetchAnswerOptions {
-  reader?: string
-  context?: unknown
-  data?: unknown
-}
+const readsFrom = (reader: Reader, url: string): boolean => !reader.origins || (URL.canParse(url) && reader.origins.includes(new URL(url).origin))
 
 // No Vue, so Node can ask too: the JSON at a URL, with the reader's headers, read into the app's own shape.
 export async function fetchAnswer(kit: Kit, url: string, { reader: name, context, data }: FetchAnswerOptions = {}): Promise<unknown> {
   const reader = name === undefined ? undefined : kit.readers[name]
   if (name !== undefined && !reader) throw new Error(`[curlytail] The app hasn't got the reader "${name}"`)
+  if (reader && !readsFrom(reader, url)) throw new Error(`${url} isn't where the reader "${name}" reads from`)
   const asked = { url, context, data }
   const headers = reader?.headers?.(asked)
   const json = await fetchJson(kit.fetch ?? globalThis.fetch, url, headers && Object.keys(headers).length ? headers : undefined)

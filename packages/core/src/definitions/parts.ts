@@ -1,33 +1,27 @@
-import type { Block, Definition, Kit, NodeOverride, TreeNode, Variant } from '../types'
+import type { Block, Definition, Kit, MappedDefinition, NodeOverride, TreeNode, Variant } from '../types'
+import { isRecord } from './isRecord'
 
 export interface Part {
   props?: Record<string, unknown>
   bind?: Record<string, unknown>
 }
 
-export interface PartAbout {
+interface PartAbout {
   nodeId: string
   type: string
   spec: Block
   where: string
 }
 
-export interface ChangedPart<P extends Part> {
+interface ChangedPart<P extends Part> {
   part: P
   changes: string[]
 }
 
-export type ChangePart = <P extends Part>(part: P, about: PartAbout) => ChangedPart<P>
-
-export interface MappedDefinition {
-  definition: Definition
-  changes: string[]
-}
+type ChangePart = <P extends Part>(part: P, about: PartAbout) => ChangedPart<P>
 
 export const unknownProps = (spec: Block, values: Record<string, unknown> | undefined): string[] =>
   Object.keys(values ?? {}).filter((name) => !Object.hasOwn(spec.props, name))
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 // Every node and every variant's override of one, with its block's spec. What isn't shaped as a part (validation's to
 // name) and a part whose block the kit hasn't got are left as they are; nothing given is changed.

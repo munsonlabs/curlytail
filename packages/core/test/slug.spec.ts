@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { freeId, slug } from '../src/definitions/slug'
+import { freeId, slug } from '@curlytail/core/editing'
 
 describe('ids from names', () => {
   it('turns a name into an id: lower case, anything else a single hyphen, none at the ends', () => {

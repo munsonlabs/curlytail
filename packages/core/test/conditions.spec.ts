@@ -2,12 +2,16 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { computed } from 'vue'
 import { Widget, createKit, defineSource } from '@curlytail/core'
-import type { Test, TreeNode } from '@curlytail/core'
-import { CONDITION_OPS } from '@curlytail/core/editing'
-import { conditionHolds, hasTest, takesList } from '../src/definitions/match'
+import type { ConditionOp, Test, TreeNode } from '@curlytail/core'
+import { CONDITION_OPS, matchDefinition, validateDefinition } from '@curlytail/core/editing'
 
 const story = { type: 'article', title: 'Rail strike called off', tags: ['transport', 'strike'], image: 'rail.jpg', score: 0 }
+const conditionHolds = (test: Test, data: unknown): boolean => !!matchDefinition(data, [{ match: [test] }])
 const holds = (test: Test) => conditionHolds(test, story)
+const asksForList = (op: ConditionOp) =>
+  validateDefinition(kit, { version: 2, id: 'card', match: [{ path: 'type', op, value: 'article' }], root: { id: 'title', type: 'Text' } }).some(
+    (problem) => problem.message.includes('needs a list'),
+  )
 
 describe('a condition', () => {
   it('knows five tests, two of them taking a list', () => {
@@ -112,13 +116,13 @@ describe('a node’s if', () => {
     expect(draw(card, { title: 'Words only' }).text()).toBe('No picture')
   })
 
-  it('draws none of a hidden node’s children', () => {
-    const hidden: TreeNode = {
   it('draws the node given an empty one, and hides it given one of none', () => {
     expect(draw({ id: 'shown', type: 'Text', if: '', props: { text: 'Shown' } }, story).text()).toBe('Shown')
     expect(draw({ id: 'hidden', type: 'Text', if: { any: [] }, props: { text: 'Hidden' } }, story).text()).toBe('')
   })
 
+  it('draws none of a hidden node’s children', () => {
+    const hidden: TreeNode = {
       id: 'outer',
       type: 'Stack',
       if: 'story.isBreaking',

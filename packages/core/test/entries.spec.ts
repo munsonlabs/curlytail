@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import * as app from '@curlytail/core'
 import * as editing from '@curlytail/core/editing'
+import * as definitions from '@curlytail/core/definitions'
 import * as element from '@curlytail/core/element'
 import * as embeds from '@curlytail/core/embeds'
 import * as forms from '@curlytail/core/forms'
@@ -44,6 +45,12 @@ describe('the layout entry', () => {
   it('has what an app calls to place items in layouts, and none of what the other entries have', () => {
     expect(Object.keys(layout).sort()).toEqual(['Layout', 'SCREENS', 'pickLayout', 'useContextReader'])
     expect(Object.keys(layout).filter((name) => name in app || name in editing)).toEqual([])
+  })
+})
+
+describe('the definitions entry', () => {
+  it('has none of what the main entry has', () => {
+    expect(Object.keys(definitions).filter((name) => name in app)).toEqual([])
   })
 })
 

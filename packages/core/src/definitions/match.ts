@@ -1,8 +1,7 @@
-import { isComponent } from '../components/define'
-import type { AllTest, AnyTest, ConditionOp, Definition, Test } from '../types'
+import { isComponent } from '../components/componentSpec'
+import type { AllTest, AnyTest, ConditionOp, Definition, Test, ValueReader } from '../types'
+import { isRecord } from './isRecord'
 import { readDataPath, withoutNot } from './paths'
-
-export type ValueReader = (path: string) => unknown
 
 export const CONDITION_OPS: readonly ConditionOp[] = ['equals', 'in', 'includes', 'includesAny', 'exists']
 
@@ -23,12 +22,11 @@ function testValue(op: ConditionOp, value: unknown, expected: unknown): boolean 
   return false
 }
 
-const isObject = (test: unknown): test is Record<string, unknown> => typeof test === 'object' && test !== null
-const isAny = (test: Test): test is AnyTest => isObject(test) && Array.isArray(test.any)
-const isAll = (test: Test): test is AllTest => isObject(test) && Array.isArray(test.all)
+const isAny = (test: Test): test is AnyTest => isRecord(test) && Array.isArray(test.any)
+const isAll = (test: Test): test is AllTest => isRecord(test) && Array.isArray(test.all)
 
 const pathOf = (test: Test): string | undefined =>
-  typeof test === 'string' ? test : isObject(test) && typeof test.path === 'string' ? test.path : undefined
+  typeof test === 'string' ? test : isRecord(test) && typeof test.path === 'string' ? test.path : undefined
 
 export const hasTest = (test: Test | undefined): test is Test => test != null && test !== ''
 
@@ -39,7 +37,7 @@ export function ifHolds(test: Test, read: ValueReader): boolean {
   if (path === undefined) return false
   const bare = withoutNot(path)
   const value = read(bare)
-  const holds = typeof test === 'string' ? !!value : isObject(test) && testValue(test.op as ConditionOp, value, test.value)
+  const holds = typeof test === 'string' ? !!value : isRecord(test) && testValue(test.op as ConditionOp, value, test.value)
   return bare === path ? holds : !holds
 }
 
@@ -52,9 +50,7 @@ export const dataReader =
   (path) =>
     readDataPath(data, path)
 
-export const conditionHolds = (test: Test, data: unknown): boolean => ifHolds(test, dataReader(data))
-
-export const definitionMatches = (definition: Pick<Definition, 'match'>, data: unknown): boolean => allHold(definition.match, dataReader(data))
+const definitionMatches = (definition: Pick<Definition, 'match'>, data: unknown): boolean => allHold(definition.match, dataReader(data))
 
 export const matchDefinition = <Matched extends Pick<Definition, 'match' | 'kind'>>(
   data: unknown,

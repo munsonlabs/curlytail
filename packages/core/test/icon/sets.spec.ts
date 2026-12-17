@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
-import { withIcons } from '@curlytail/core/icon'
-import { iconSetOf, isIconAddress } from '../../src/theme/icons'
+import { iconLibraryFor, withIcons } from '@curlytail/core/icon'
 
 const svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'
+const plain = createKit()
+// The set a kit takes from a library's, none where it's the kit as it was.
+function iconSetOf(value: unknown) {
+  const themed = withIcons(plain, value)
+  return themed === plain ? undefined : themed.icons
+}
 
 describe('an icon set', () => {
   it('keeps a base, its own SVGs and a map of names, dropping what isn’t one', () => {
@@ -30,6 +35,16 @@ describe('a kit’s icons', () => {
     expect(withIcons(kit, icons).icons).toEqual({ base: 'tabler' })
     expect(withIcons(kit, icons)).toBe(withIcons(kit, icons))
     expect(withIcons(kit, undefined)).toBe(kit)
+  })
+
+  it('are read once for a kit, however many icons draw from them, each set its own library', () => {
+    const kit = createKit({ icons: { base: 'lucide', custom: { mark: '<svg viewBox="0 0 24 24"></svg>' } } })
+    const read = vi.spyOn(JSON, 'stringify')
+    const names = Array.from({ length: 50 }, () => iconLibraryFor(kit))
+    expect(new Set(names).size).toBe(1)
+    expect(iconLibraryFor(kit, 'tabler')).not.toBe(names[0])
+    expect(read).toHaveBeenCalledTimes(2)
+    read.mockRestore()
   })
 
   it('are refused in a sentence when a programmer gets them wrong', () => {

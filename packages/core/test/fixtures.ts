@@ -1,4 +1,6 @@
-import type { Definition } from '../src/types'
+import { vi } from 'vite-plus/test'
+import { createLibraryLoader } from '@curlytail/core'
+import type { Definition, Kit, Publication } from '@curlytail/core'
 
 export const productCard: Definition = {
   version: 2,

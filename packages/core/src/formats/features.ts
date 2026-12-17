@@ -1,7 +1,5 @@
-import type { Definition, FeatureKind, LayoutDefinition } from '../types'
+import type { FeatureKind, Featured } from '../types'
 import { FEATURES } from './featureList'
-
-type Featured<Kind extends FeatureKind> = Kind extends 'layout' ? LayoutDefinition : Definition
 
 export const KNOWN_FEATURES: readonly string[] = Object.freeze(FEATURES.map((feature) => feature.id))
 

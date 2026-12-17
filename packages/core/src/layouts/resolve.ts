@@ -1,7 +1,6 @@
 import { hasTest, ifHolds } from '../definitions/match'
-import type { ValueReader } from '../definitions/match'
 import { BASE_VARIANT } from '../definitions/variants'
-import type { LayoutDefinition, LayoutSection, LayoutSlot, LayoutVariant, ResolvedLayout, SectionOverride } from '../types'
+import type { LayoutDefinition, LayoutSection, LayoutSlot, LayoutVariant, ResolvedLayout, SectionOverride, ValueReader } from '../types'
 import { sectionsOf } from './sections'
 
 export const SLOT_FIELDS = ['span', 'rows', 'fill', 'pin', 'widget', 'variant', 'hidden'] as const
