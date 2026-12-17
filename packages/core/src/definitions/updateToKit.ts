@@ -1,7 +1,6 @@
 import { WRITE_DEFINITION_VERSION } from '../formats/definitionSteps'
-import type { Definition, Kit, KitChange, UpdatedDrafts, UpdateOptions } from '../types'
+import type { Definition, Kit, KitChange, MappedDefinition, UpdatedDrafts, UpdateOptions } from '../types'
 import { mapParts, unknownProps } from './parts'
-import type { MappedDefinition } from './parts'
 import { readDefinition } from './read'
 import { renamePart } from './renames'
 

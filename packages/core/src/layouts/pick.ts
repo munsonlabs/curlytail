@@ -1,9 +1,8 @@
 import { allHold } from '../definitions/match'
-import type { ValueReader } from '../definitions/match'
 import { shadowedBy } from '../definitions/shadowed'
-import type { LayoutDefinition } from '../types'
+import type { LayoutDefinition, ValueReader } from '../types'
 
-export const layoutMatches = (layout: Pick<LayoutDefinition, 'match'>, read: ValueReader): boolean => allHold(layout.match, read)
+const layoutMatches = (layout: Pick<LayoutDefinition, 'match'>, read: ValueReader): boolean => allHold(layout.match, read)
 
 // As a widget is picked for an item, first match wins: one with no match takes every page, so it goes last.
 export const pickLayout = <Layout extends Pick<LayoutDefinition, 'match'>>(

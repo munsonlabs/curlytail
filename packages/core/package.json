@@ -24,6 +24,11 @@
       "import": "./dist/editing.mjs",
       "types": "./dist/editing.d.mts"
     },
+    "./definitions": {
+      "curlytail-source": "./src/definitions.ts",
+      "import": "./dist/definitions.mjs",
+      "types": "./dist/definitions.d.mts"
+    },
     "./layout": {
       "curlytail-source": "./src/layout.ts",
       "import": "./dist/layout.mjs",
@@ -68,6 +73,11 @@
       "curlytail-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
       "types": "./dist/shared.d.mts"
+    },
+    "./style.css": {
+      "curlytail-source": "./src/theme/styles.css",
+      "style": "./dist/style.css",
+      "default": "./dist/style.css"
     }
   },
   "publishConfig": {

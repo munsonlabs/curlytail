@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { atBreakpoint } from '@curlytail/core/editing'
 import { SCREENS } from '@curlytail/core/layout'
+// The screen a width is, at each edge, apart from a layout measuring itself.
 import { screenFor } from '../../src/layouts/screens'
 
 describe('screens', () => {

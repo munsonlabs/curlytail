@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import { withIcons } from '@curlytail/core/icon'
+// Which set a library names, and which names are addresses, apart from drawing an icon.
 import { iconSetOf, isIconAddress } from '../../src/theme/icons'
 
 const svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'

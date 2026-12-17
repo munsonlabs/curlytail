@@ -1,8 +1,8 @@
-import type { Block, Definition, Kit, KitManifest } from '../types'
+import type { Block, Definition, Kit, MappedDefinition } from '../types'
 import { mapParts } from './parts'
-import type { MappedDefinition, Part } from './parts'
+import type { Part } from './parts'
 
-export type NameFor = (name: string) => string | null | undefined
+type NameFor = (name: string) => string | null | undefined
 
 type Rename = [from: string, to: string | null]
 

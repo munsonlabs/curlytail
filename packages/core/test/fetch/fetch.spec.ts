@@ -2,8 +2,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, KitOptions } from '@curlytail/core'
-import { hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
-import { fetchProblems, fetchSpecUrl, isFetchable } from '../../src/definitions/fetch'
+import { fetchSpecUrl, hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
+// Which addresses are fetched, and a fetch's own sentences, apart from the rest of a widget's.
+import { fetchProblems, isFetchable } from '../../src/definitions/fetch'
 
 enableAutoUnmount(afterEach)
 afterEach(() => vi.useRealTimers())

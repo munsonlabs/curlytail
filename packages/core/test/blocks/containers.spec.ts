@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { TreeNode } from '@curlytail/core'
+// Which slide is nearest and which arrows show, as numbers: geometry a browser's layout would only blur.
 import { carouselControls, nearestSlide } from '../../src/blocks/builtin/carousel'
 
 const draw = (root: TreeNode) => mount(Widget, { props: { kit: createKit(), definition: { version: 2, id: 'test', root } } })
