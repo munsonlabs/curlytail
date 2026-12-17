@@ -117,14 +117,14 @@ describe('createLibraryLoader', () => {
     await expect(other.ready).rejects.toThrow('Not a library index')
   })
 
-  it('gives the kit with the library’s vars over its themes, and the kit itself with none', async () => {
+  it('gives the kit with the library’s vars over its themes, and the kit’s own themes with none', async () => {
     const themed = loaderOf(createPublication(kit, [card], { vars: { accent: '#0a7' } }).files).library
     await themed.ready
     expect(themed.vars.value).toEqual({ accent: '#0a7' })
     expect(themed.kit.value.themes[0].values['--w-accent']).toBe('#0a7')
     const plain = loaderOf(createPublication(kit, [card]).files).library
     await plain.ready
-    expect(plain.kit.value).toBe(kit)
+    expect(plain.kit.value.themes).toBe(kit.themes)
   })
 
   it('draws an item with the widget it loaded for it', async () => {

@@ -1,7 +1,17 @@
 import { computed, shallowRef } from 'vue'
 import { definitionMatches } from '../definitions/match'
 import { withVars } from '../theme/withVars'
-import type { Definition, ExtensionFailure, FetchFile, Kit, LibraryIndex, LibraryLoader, LibraryLoaderOptions, TokenValues } from '../types'
+import type {
+  Definition,
+  ExtensionFailure,
+  FetchFile,
+  Kit,
+  LibraryIndex,
+  LibraryLoader,
+  LibraryLoaderOptions,
+  PickOptions,
+  TokenValues,
+} from '../types'
 import { entryLoader } from './entryLoader'
 import { hasVars } from './format'
 import { indexSource } from './indexSource'
@@ -45,21 +55,26 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
     (index.value?.widgets ?? []).map((entry) => loaded.value.get(entry.file)).filter((found): found is Definition => !!found),
   )
   const vars = computed(() => (hasVars(index.value?.vars) ? index.value.vars : NO_VARS))
-  const themedKit = computed(() => withVars(extended.value, vars.value))
 
-  const pick = (data: unknown): string | undefined => index.value?.widgets.find((entry) => definitionMatches(entry, data))?.id
+  const pick = (data: unknown, { except = [] }: PickOptions = {}): string | undefined =>
+    matchDefinition(data, index.value?.widgets.filter((entry) => !except.includes(entry.id)) ?? [])?.id
 
   async function load(id: string): Promise<Definition | undefined> {
-    const current = index.value ?? (await ready)
+    const read = await ready
+    const current = index.value ?? read
     const entry = current.widgets.find((widget) => widget.id === id)
     return entry && loadEntry(entry, current)
   }
 
-  async function loadFor(data: unknown): Promise<Definition | undefined> {
+  async function loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined> {
     await ready
-    const id = pick(data)
+    const id = pick(data, options)
     return id === undefined ? undefined : load(id)
   }
+
+  // A <Widget> given this kit loads what it needs as it draws: the widget an item matches, and one a Widget block names.
+  const library = { load, loadFor }
+  const themedKit = computed(() => ({ ...withVars(extended.value, vars.value), library }))
 
   // The widgets drawn now are loaded from the next index before it takes over, so nothing goes blank as it does.
   async function adopt(next: LibraryIndex): Promise<boolean> {

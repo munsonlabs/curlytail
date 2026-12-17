@@ -2,14 +2,13 @@
 import { Widget, createLibraryLoader } from '@curlytail/core'
 import type { SchemePreference } from '@curlytail/core'
 import { samples, storiesKit } from 'stories-kit'
-import { onMounted, ref, watchEffect } from 'vue'
+import { ref, watchEffect } from 'vue'
 import { publishedBase } from './publishedBase'
 import { createReader } from './reader'
 
-// Its index now, each widget only when a story needs it.
-const { kit, definitions, error, skipped, loadFor } = createLibraryLoader(storiesKit, `${publishedBase()}index.json`)
+// Its index now, and each widget the first time a story, or a widget inside one, is drawn with it.
+const { kit, definitions, error, skipped } = createLibraryLoader(storiesKit, `${publishedBase()}index.json`)
 // Why the index didn't load is in `error`, and why a widget didn't (one from a newer Curlytail, say) in `skipped`; a story whose widget didn't load draws nothing.
-onMounted(() => samples.forEach((story) => void loadFor(story).catch(() => undefined)))
 
 const { context, opened } = createReader(samples)
 const scheme = ref<SchemePreference>('auto')

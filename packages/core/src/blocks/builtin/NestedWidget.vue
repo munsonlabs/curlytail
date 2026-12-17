@@ -14,12 +14,12 @@ export const spec = {
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { isComponent } from '../../components/define'
+import { computed, watchEffect } from 'vue'
+import { isComponent } from '../../components/componentSpec'
 import { injectNesting } from '../../render/nesting'
 import { blockProps, isBlank, toText } from './shared'
 
-defineOptions({ name: 'CurlytailWidgetBlock' })
+defineOptions({ name: 'CurlytailNestedWidget' })
 const props = defineProps(blockProps(spec))
 
 const nesting = injectNesting()
@@ -28,6 +28,10 @@ const widgets = computed(() => (nesting?.definitions ?? []).filter((definition) 
 const named = computed(() => (isBlank(props.widget) ? undefined : widgets.value.find((widget) => widget.id === props.widget)))
 // Given no data, it draws what the widget around it draws.
 const data = computed(() => props.data ?? nesting?.data)
+watchEffect(() => {
+  if (!nesting || isBlank(props.widget) || named.value) return
+  nesting.kit.library?.load(toText(props.widget)).catch(() => undefined)
+})
 const drawable = computed(() => !!nesting && (isBlank(props.widget) ? widgets.value.length > 0 : !!named.value))
 </script>
 
