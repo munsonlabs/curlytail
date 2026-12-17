@@ -24,6 +24,20 @@ async function libraryWithReleases(count: number, studio = studioWith()) {
 
 const channelIndex = (studio: ReturnType<typeof studioWith>, file = 'index.json') => JSON.parse(studio.files.get(`published/news/${file}`)!)
 
+describe('a release from the studio’s client', () => {
+  it('names the library’s kept extensions, so an app loads the very copies it went out with', async () => {
+    const studio = studioWith()
+    vi.stubGlobal('fetch', studio.asked)
+    const client = createClient({ base: 'https://studio.example.com' })
+    const kept = ['extensions/chart.4f2a91c0d3ab/']
+    const releases = releasesClient(client, { kit: () => kit, extensions: async () => kept })
+    await client.createLibrary('news')
+    const release = await releases.publish('news', { widgets: [card()] })
+    expect(release.extensions).toEqual(kept)
+    expect(JSON.parse(studio.files.get('published/news/versions/1/index.json')!).extensions).toEqual(kept)
+  })
+})
+
 describe('a channel', () => {
   it('points at a release, and pointing back at an earlier one is a rollback, every deploy recorded', async () => {
     const { studio, releases } = await libraryWithReleases(3)

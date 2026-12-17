@@ -35,14 +35,17 @@ interface ReleasesClientOptions {
   kit: () => Kit
   // The build of the app the page was opened with, which the server refuses if another is installed now.
   build?: () => string | undefined
+  // The library's own blocks' kept copies, a release names so an app loads the very code it went out with.
+  extensions?: (library: string) => Promise<readonly string[]>
 }
 
-export function releasesClient(client: Client, { kit, build }: ReleasesClientOptions) {
+export function releasesClient(client: Client, { kit, build, extensions }: ReleasesClientOptions) {
   const { api, readShared, once } = client.requests
   const { sawAll } = client.revisions
 
   async function publishNow(library: string, { widgets, note, layouts, vars, icons }: ToPublish): Promise<Release> {
-    const publication = createPublication(kit(), widgets, { publishedAt: new Date(), vars, icons })
+    const kept = await extensions?.(library)
+    const publication = createPublication(kit(), widgets, { publishedAt: new Date(), vars, icons, ...(kept?.length && { extensions: kept }) })
     const editedWith = build?.()
     const body = { publication, ...(note && { note }), ...(layouts?.length && { layouts }), ...(editedWith && { build: editedWith }) }
     return (await api<{ release: Release }>('POST', releasePaths.releases(library), body)).release

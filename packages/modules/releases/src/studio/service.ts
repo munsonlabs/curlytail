@@ -23,8 +23,15 @@ export const deployedToast = (number: number, channel: Channel, note?: string) =
 export function releasesService(host: Host) {
   const clients = madeOnce()
   // Its kit as it's edited, and the build its app has loaded, which the server checks is still the one installed.
+  const extensions = () => host.service<{ keptPaths(library: string): Promise<string[]> }>('extensions')
   const clientFor = (library: string): ReleasesClient =>
-    clients(library, () => releasesClient(host.client, { kit: () => host.workspaceFor(library)!.kit, build: () => host.appOf(library)?.version }))
+    clients(library, () =>
+      releasesClient(host.client, {
+        kit: () => host.workspaceFor(library)!.kit,
+        build: () => host.appOf(library)?.version,
+        extensions: async (owner) => (await extensions()?.keptPaths(owner)) ?? [],
+      }),
+    )
 
   const published = reactive<PublishedOf>({ library: undefined, releases: [], channels: {}, deployments: [] })
   async function refreshPublished(library = published.library) {
