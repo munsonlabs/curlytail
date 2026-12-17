@@ -79,6 +79,17 @@ or publish again (409).
 build, buildLabel }` where there's a release on it. The library's summary (`summary`) is `{ channels }`, for its card
 on home.
 
+## Before a build is installed
+
+`POST /api/releases/installs/check` asks, before a deploy, whether a build still draws what's live and in preview
+(`checkInstall` in `@curlytail/builds/deploy` sends it): `{ address, version, label, kit }`, the install's address and
+its `app.json`'s version and label, and its kit (`studio/kit.json`), or `{ app, … }`, its app's id in place of the
+address, for every library running that app wherever it's installed (one build deployed to many sites). With the
+`builds` module, which says which libraries those are, it checks each one's Live and Preview releases against the kit
+and answers `{ checked, problems, unread }`: each `{ library, channel, release }`, a problem with its sentence naming
+the library, the release and the first thing it couldn't draw; `unread`, the libraries whose apps couldn't be read to
+tell. Without the module it's a 404, and what it needs unsent a 400, each in a sentence.
+
 ## Going back
 
 - `POST /api/releases/<library>/<n>/restore` makes release `n` the drafts again: its widgets, its look, its layouts and

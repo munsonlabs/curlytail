@@ -5,6 +5,7 @@ const config = curlytailLibrary(
     index: 'src/index.ts',
     app: 'src/app.ts',
     element: 'src/element/index.ts',
+    deploy: 'src/deploy/index.ts',
     server: 'src/server.ts',
     studio: 'src/studio.ts',
     vite: 'src/vite/index.ts',

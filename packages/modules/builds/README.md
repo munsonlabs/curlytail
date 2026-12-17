@@ -31,6 +31,7 @@ export const serverModules = [builds]
 | `.`         | Reading an install: `readAppJson(json, address)`, `app.json` as this Curlytail reads it or why not in a sentence, `APP_JSON_FORMAT`, and `previewPage(preview, { address, library, studio, feed })`                                                                                                                                                   |
 | `./app`     | `defineApp(app)`: an app's studio entry, its default export, checked, throwing a sentence for what's wrong. It imports nothing, so a studio entry carries a few lines of it                                                                                                                                                                           |
 | `./element` | `defineInstallElement(app, { studio, stylesheet })`: `<curlytail-widget>` and `<curlytail-layout>` with an app's kit, reading each library where `studio` publishes it (`indexAt(studio)`): what an install's element is built from                                                                                                                   |
+| `./deploy`  | In Node, before a deploy: `checkInstall({ studio, address, folder, from, headers })`, whether every library running the build still draws what's live and in preview with it, as the studio answers; `nameStudio(folder, studio)`, the environment's studio written into `app.json`; `isLocalStudio(address)`                                         |
 | `./server`  | Its server part, `buildsServer({ suggested, fetch })` (the default export with neither): each library's apps at `/api/builds/libraries/`, and `builds`, a service, for what's installed at a library's app and what its kit can draw, read live                                                                                                       |
 | `./studio`  | Its studio part, `buildsStudio({ followInstalls })` (the default export without): each library's app loaded from its address, once an address (`app`, a service), Settings → Apps, what's installed on its overview, and why a library can't open without one; `builtInApp(address)`, an app for `createStudioApp`'s `app`, for a library naming none |
 | `./vite`    | `curlytail({ id, name, entry, at, preview, element, devStudio, label })`, Vite's plugin installing the app beside its pages at `at` (`/curlytail/`): served by `vite dev`, rebuilt on every change, and written into the site by `vite build`, its files in a folder of their version; options it can't use stop it with a sentence                   |
@@ -57,7 +58,9 @@ that route's context: `appsOf(context, library)`; `libraryApp(context, library, 
 its apps (the one `which` names, else the one it's edited with) as `{ name, address, version, base, appJson }`, or
 nothing when it names none, an address that can't be read a `ServerError` saying why; and `kitAt(app)`, what that
 build's kit can draw (`studio/kit.json` from its `base`, a `KitManifest`), nothing when its `app.json` lists none, and
-a `ServerError` when it lists one that can't be read, never nothing.
+a `ServerError` when it lists one that can't be read, never nothing; and `running(context, { address })`, the
+libraries with an app at that address, or `running(context, { app })`, every library one of whose apps has that app's
+id installed, wherever it is (`unread`, those none of whose could be read to tell).
 
 ## In the studio
 
@@ -77,6 +80,31 @@ app's kit, samples and widgets; a library naming none opens with the app built i
 - **`followInstalls`**: every 2 seconds, the version at each address the page loaded; once one's another (or one that
   didn't load has one), the page reloads, once, as soon as that loses nothing (nothing held, typed or in a dialog).
   For development, where an app's dev install is rebuilt on every change.
+
+## Before a deploy
+
+One build goes to every environment: build once, then name each one's studio as it's deployed, so staging and
+production run the very files that were checked and differ only in `app.json`.
+
+```ts
+import { checkInstall, nameStudio } from '@curlytail/builds/deploy'
+
+const named = await nameStudio('dist/curlytail', process.env.STUDIO)
+if (named.problem) throw new Error(named.problem)
+const found = await checkInstall({ studio: process.env.STUDIO, address: 'https://news.example.com/curlytail', folder: 'dist/curlytail' })
+if (found.problem || found.problems.length) throw new Error(found.problem ?? found.problems.map((each) => each.problem).join('\n'))
+```
+
+- **`nameStudio(folder, studio)`** writes `studio` into the install's `app.json`, keeping the rest, and answers it; one
+  on this machine (`localhost`, `127.0.0.1`, `*.localhost`) or none is refused in a sentence (`{ problem }`), as readers
+  couldn't reach it.
+- **`checkInstall({ studio, address, folder, from, headers })`** reads the install's `app.json` and its kit
+  (`studio/kit.json`), from `folder`, a build on this machine, or `from`, an install already uploaded that a deploy is
+  about to switch to, and asks the studio (the releases module's `POST /api/releases/installs/check`) whether the
+  libraries at `address` (else every library running the app, by its id) still draw their Live and Preview releases
+  with it. It answers `{ checked, problems, unread }`, each found `{ library, channel, release, problem? }`, a problem
+  naming the library, the release and what it can't draw; or `{ problem }` when the install or the studio couldn't be
+  read. `headers` sign in to the studio.
 
 ## The `app.json` format
 

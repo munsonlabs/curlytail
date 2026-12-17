@@ -116,8 +116,19 @@ export interface BuildsRouter {
   put(path: string, answer: BuildsRouteAnswer): void
 }
 
+export interface RunningWhat {
+  address?: string
+  app?: string
+}
+
+export interface Running {
+  libraries: string[]
+  unread: string[]
+}
+
 export interface BuildsService {
   appsOf(context: { store: object }, library: string): Promise<LibraryApps>
+  running(context: { store: object }, what: RunningWhat): Promise<Running>
   libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
   kitAt(app: InstalledApp): Promise<KitManifest | undefined>
 }
@@ -153,4 +164,25 @@ export interface FollowInstalls {
   canReload(): boolean
   reload(): void
   every?: number
+}
+
+export interface InstallCheck {
+  studio: string
+  address?: string
+  folder?: string
+  from?: string
+  headers?: Record<string, string>
+}
+
+export interface InstallCheckFound {
+  library: string
+  channel: string
+  release: number
+  problem?: string
+}
+
+export interface InstallChecked {
+  checked: InstallCheckFound[]
+  problems: InstallCheckFound[]
+  unread: string[]
 }
