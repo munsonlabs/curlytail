@@ -1,0 +1,19 @@
+:where(.ai-orb) {
+  display: inline-block;
+  flex: none;
+  width: var(--ai-orb-size, 1.125rem);
+  height: var(--ai-orb-size, 1.125rem);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--editor-ai), transparent 75%, var(--editor-ai));
+  /* Cut from the middle in what it sits on, so it's a ring on any surface. */
+  mask: radial-gradient(circle closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: ai-orb-turn 6s linear infinite;
+}
+:where(.ai-orb[data-thinking]) {
+  animation-duration: 1.1s;
+}
+@keyframes ai-orb-turn {
+  to {
+    rotate: 1turn;
+  }
+}
