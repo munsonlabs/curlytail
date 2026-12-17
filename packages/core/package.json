@@ -34,6 +34,11 @@
       "import": "./dist/icon.mjs",
       "types": "./dist/icon.d.mts"
     },
+    "./extensions": {
+      "curlytail-source": "./src/extensions/index.ts",
+      "import": "./dist/extensions.mjs",
+      "types": "./dist/extensions.d.mts"
+    },
     "./shared": {
       "curlytail-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
@@ -47,11 +52,11 @@
     "dev": "vp pack --watch",
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "vue-tsc --noEmit",
-    "check": "vp check"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "dompurify": "3.5.1"
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.2"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
