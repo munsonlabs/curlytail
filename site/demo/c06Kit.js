@@ -46,7 +46,7 @@ export const variantCard = {
         type: 'Stack',
         props: { gap: '6px' },
         children: [
-          { id: 'section', type: 'Badge', bind: { label: 'story.section' } },
+          { id: 'section', type: 'Sticker', bind: { label: 'story.section' } },
           { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },
           { id: 'summary', type: 'Text', bind: { text: 'story.summary' } },
           { id: 'ago', type: 'Text', props: { variant: 'caption' }, bind: { text: 'story.ago' } },

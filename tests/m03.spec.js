@@ -54,9 +54,9 @@ describe('milestone 3: a kit', () => {
   })
 
   it("draws a kit's own block beside the built-in ones", () => {
-    const Badge = defineComponent({ props: { label: { type: String, default: '' } }, setup: (props) => () => h('span', { class: 'badge' }, props.label) })
-    const kit = createKit({ blocks: [{ type: 'Badge', props: { label: { type: 'string', default: 'New' } }, component: Badge }] })
-    expect(mount(Widget, { props: { kit, definition: { id: 'b', root: { id: 'b', type: 'Badge' } }, data: {} } }).text()).toBe('New')
+    const Sticker = defineComponent({ props: { label: { type: String, default: '' } }, setup: (props) => () => h('span', { class: 'badge' }, props.label) })
+    const kit = createKit({ blocks: [{ type: 'Sticker', props: { label: { type: 'string', default: 'New' } }, component: Sticker }] })
+    expect(mount(Widget, { props: { kit, definition: { id: 'b', root: { id: 'b', type: 'Sticker' } }, data: {} } }).text()).toBe('New')
   })
 })
 
@@ -85,7 +85,7 @@ describe('milestone 3: createKit', () => {
     const s = { id: 'story', setup: () => ({}) }
     expect(() => createKit({ sources: [s, s] })).toThrow('two sources share the id "story"')
     expect(() => createKit({ sources: [{ id: 'item', setup: () => ({}) }] })).toThrow('"item" is the current item of a Repeat')
-    expect(() => createKit({ blocks: [{ type: 'Badge' }] })).toThrow('block "Badge" needs a component')
+    expect(() => createKit({ blocks: [{ type: 'Sticker' }] })).toThrow('block "Sticker" needs a component')
     expect(() => createKit({ blocks: [{ type: 'Text', component: {} }] })).toThrow('"Text" is a built-in block')
   })
 

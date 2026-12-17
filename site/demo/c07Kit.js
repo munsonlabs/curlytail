@@ -4,7 +4,7 @@ import { demoKit, demoStories } from './demoKit.js'
 
 /**
  * Chapter 7's kit, made with milestone 7's own `createKit`: a `briefing` source with a title and a list of stories,
- * each item's fields declared, and the demo's Badge block beside the built-in ones.
+ * each item's fields declared, and the demo's Sticker block beside the built-in ones.
  */
 const { createKit, defineSource } = coreAt(7)
 
@@ -23,7 +23,7 @@ const briefingSource = defineSource({
   }),
 })
 
-export const c07Kit = createKit({ id: 'c07', sources: [briefingSource], blocks: [demoKit.blocks.Badge] })
+export const c07Kit = createKit({ id: 'c07', sources: [briefingSource], blocks: [demoKit.blocks.Sticker] })
 
 // The stories without their pictures, so the data you edit stays short.
 export const c07Briefing = {
@@ -50,7 +50,7 @@ export const c07List = {
             type: 'Card',
             children: [
               { id: 'number', type: 'Text', slot: 'header', props: { variant: 'caption' }, bind: { text: 'repeat.number' } },
-              { id: 'section', type: 'Badge', slot: 'header', bind: { label: 'item.section' } },
+              { id: 'section', type: 'Sticker', slot: 'header', bind: { label: 'item.section' } },
               { id: 'title', type: 'Text', bind: { text: 'item.title' } },
               { id: 'ago', type: 'Text', slot: 'footer', props: { variant: 'caption' }, bind: { text: 'item.ago' } },
               { id: 'end', type: 'Text', slot: 'footer', if: 'repeat.last', props: { variant: 'caption', text: 'All caught up' } },

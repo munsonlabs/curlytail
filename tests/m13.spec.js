@@ -9,7 +9,7 @@ import * as app from '@curlytail/core'
 import * as editing from '@curlytail/core/editing'
 import { SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
 import { createHandler } from '@curlytail/server'
-import { importEntry } from '@target/apps/studio/src/install/importEntry'
+import { importEntry } from '#studio/importEntry'
 import { publishedBase } from '@target/examples/stories/apps/feed/src/publishedBase'
 
 // Your studio's own page, while it has one: grown into createStudioApp, the studio has no App.vue, and its loading is the studio's tests'.
@@ -17,7 +17,7 @@ const App = Object.values(import.meta.glob('@target/apps/studio/src/App.vue', { 
 
 // The studio imports an app's entry by its address: here, from a made-up app's, kept in memory.
 const entries = vi.hoisted(() => new Map())
-vi.mock('@target/apps/studio/src/install/importEntry', () => ({
+vi.mock('#studio/importEntry', () => ({
   importEntry: vi.fn(async (url) => {
     if (!entries.has(url)) throw new TypeError(`Failed to fetch dynamically imported module: ${url}`)
     return { default: entries.get(url) }

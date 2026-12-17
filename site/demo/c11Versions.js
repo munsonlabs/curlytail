@@ -3,12 +3,12 @@ import { createKit } from '@solutions/m11/packages/core/src/index.js'
 import { readDefinition, validateDefinition } from '@solutions/m11/packages/core/src/editing.js'
 
 /**
- * Chapter 11's demo, made with milestone 11's solution: a kit whose Badge block renamed its prop `text` to `label`
+ * Chapter 11's demo, made with milestone 11's solution: a kit whose Sticker block renamed its prop `text` to `label`
  * (`renamedFrom`), and a widget published before it did, still saying `text`.
  */
 
-const Badge = defineComponent({
-  name: 'DemoBadge',
+const Sticker = defineComponent({
+  name: 'DemoSticker',
   props: { label: { type: String, default: '' } },
   setup: (props) => () => (props.label ? h('span', { class: 'demo-badge' }, props.label) : null),
 })
@@ -25,12 +25,12 @@ const storySource = {
 export const versionsKit = createKit({
   id: 'demo',
   sources: [storySource],
-  blocks: [{ type: 'Badge', props: { label: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' } }, component: Badge }],
+  blocks: [{ type: 'Sticker', props: { label: { type: 'string', default: '', accepts: ['string'], renamedFrom: 'text' } }, component: Sticker }],
 })
 
 export const story = { title: 'The quiet comeback of the night train', section: 'Travel' }
 
-/** Published last spring, when Badge's prop was `text`. */
+/** Published last spring, when Sticker's prop was `text`. */
 export const oldWidget = {
   version: 2,
   id: 'tagged-story',
@@ -44,8 +44,8 @@ export const oldWidget = {
         type: 'Stack',
         props: { direction: 'row', gap: '6px' },
         children: [
-          { id: 'new', type: 'Badge', props: { text: 'New' } },
-          { id: 'section', type: 'Badge', bind: { text: 'story.section' } },
+          { id: 'new', type: 'Sticker', props: { text: 'New' } },
+          { id: 'section', type: 'Sticker', bind: { text: 'story.section' } },
         ],
       },
       { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },

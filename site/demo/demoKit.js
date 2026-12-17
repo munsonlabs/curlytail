@@ -3,7 +3,7 @@ import { createKit, defineSource } from '@solutions/m03/packages/core/src/index.
 
 /**
  * A kit for the site's own demos, made with milestone 3's solution: a `story` source over a story's data, and two
- * blocks of its own, an Image and a Badge, as an app's kit adds its own beside the built-in ones.
+ * blocks of its own, an Image and a Sticker, as an app's kit adds its own beside the built-in ones.
  */
 
 const Image = defineComponent({
@@ -12,8 +12,8 @@ const Image = defineComponent({
   setup: (props) => () => (props.src ? h('img', { class: 'demo-image', src: props.src, alt: props.alt }) : null),
 })
 
-const Badge = defineComponent({
-  name: 'DemoBadge',
+const Sticker = defineComponent({
+  name: 'DemoSticker',
   props: { label: { type: String, default: '' }, tone: { type: String, default: 'accent' } },
   setup: (props) => () => (props.label ? h('span', { class: ['demo-badge', `demo-badge--${props.tone}`] }, props.label) : null),
 })
@@ -41,7 +41,7 @@ export const demoKit = createKit({
   sources: [storySource],
   blocks: [
     { type: 'Image', props: { src: { type: 'string', default: '' }, alt: { type: 'string', default: '' } }, component: Image },
-    { type: 'Badge', props: { label: { type: 'string', default: '' }, tone: { type: 'string', default: 'accent' } }, component: Badge },
+    { type: 'Sticker', props: { label: { type: 'string', default: '' }, tone: { type: 'string', default: 'accent' } }, component: Sticker },
   ],
 })
 
@@ -83,7 +83,7 @@ export const demoCard = {
     props: { gap: '10px' },
     children: [
       { id: 'image', type: 'Image', bind: { src: 'story.image', alt: 'story.title' } },
-      { id: 'section', type: 'Badge', bind: { label: 'story.section' } },
+      { id: 'section', type: 'Sticker', bind: { label: 'story.section' } },
       { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', bind: { text: 'story.summary' } },
       { id: 'ago', type: 'Text', props: { variant: 'caption' }, bind: { text: 'story.ago' } },

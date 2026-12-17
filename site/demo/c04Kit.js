@@ -4,7 +4,7 @@ import { demoStories } from './demoKit.js'
 
 /**
  * Chapter 4's demo: a story card with Read and Save buttons, drawn by milestone 4's own solution, and a kit whose guard
- * is a paywall. Its Image and Badge blocks are shared with chapters 5 and 6 (`storyBlocks`), which make kits of their
+ * is a paywall. Its Image and Sticker blocks are shared with chapters 5 and 6 (`storyBlocks`), which make kits of their
  * own with their own milestone's `createKit`.
  */
 
@@ -28,8 +28,8 @@ const Image = defineComponent({
 
 const TONES = { accent: 'linear-gradient(120deg, #ff7a3d, #ff3d8b)', alert: '#dc2626', calm: '#4f46e5' }
 
-const Badge = defineComponent({
-  name: 'ChapterBadge',
+const Sticker = defineComponent({
+  name: 'ChapterSticker',
   props: { label: { type: String, default: '' }, tone: { type: String, default: 'accent' } },
   setup: (props) => () =>
     props.label
@@ -53,7 +53,7 @@ const Badge = defineComponent({
       : null,
 })
 
-/** The Image and Badge blocks, as an app's kit adds its own beside the built-in ones. */
+/** The Image and Sticker blocks, as an app's kit adds its own beside the built-in ones. */
 export const storyBlocks = [
   {
     type: 'Image',
@@ -65,9 +65,9 @@ export const storyBlocks = [
     component: Image,
   },
   {
-    type: 'Badge',
+    type: 'Sticker',
     props: { label: { type: 'string', default: '' }, tone: { type: 'enum', options: ['accent', 'alert', 'calm'], default: 'accent' } },
-    component: Badge,
+    component: Sticker,
   },
 ]
 
@@ -148,7 +148,7 @@ export const paywallCard = {
     on: { click: 'actions.open' },
     children: [
       { id: 'image', type: 'Image', bind: { src: 'story.image', alt: 'story.title' } },
-      { id: 'section', type: 'Badge', bind: { label: 'story.section' } },
+      { id: 'section', type: 'Sticker', bind: { label: 'story.section' } },
       { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', bind: { text: 'story.summary' } },
       {

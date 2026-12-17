@@ -4,7 +4,7 @@ import { demoKit, demoStories } from './demoKit.js'
 
 /**
  * Chapter 8's kit, made with milestone 8's own `createKit`: a `story` source whose fields say their types (what
- * validation checks bindings against), an `actions` source with a `save` action, and the demo's Badge block.
+ * validation checks bindings against), an `actions` source with a `save` action, and the demo's Sticker block.
  */
 const { createKit, defineSource } = coreAt(8)
 
@@ -34,13 +34,13 @@ const actionsSource = defineSource({
   setup: () => ({ save: () => (saved.value = !saved.value) }),
 })
 
-// The demo's Badge, its label taking a binding to words: validation refuses a binding a prop doesn't say it accepts.
-const badgeBlock = {
-  ...demoKit.blocks.Badge,
-  props: { ...demoKit.blocks.Badge.props, label: { type: 'string', default: '', accepts: ['string'] } },
+// The demo's Sticker, its label taking a binding to words: validation refuses a binding a prop doesn't say it accepts.
+const stickerBlock = {
+  ...demoKit.blocks.Sticker,
+  props: { ...demoKit.blocks.Sticker.props, label: { type: 'string', default: '', accepts: ['string'] } },
 }
 
-export const c08Kit = createKit({ id: 'c08', sources: [storySource, actionsSource], blocks: [badgeBlock] })
+export const c08Kit = createKit({ id: 'c08', sources: [storySource, actionsSource], blocks: [stickerBlock] })
 
 export const c08Story = (({ image: _image, ...story }) => story)(demoStories[1])
 
@@ -51,7 +51,7 @@ export const c08Card = {
     id: 'card',
     type: 'Card',
     children: [
-      { id: 'section', type: 'Badge', slot: 'header', bind: { label: 'story.section' } },
+      { id: 'section', type: 'Sticker', slot: 'header', bind: { label: 'story.section' } },
       { id: 'ago', type: 'Text', slot: 'header', props: { variant: 'caption' }, bind: { text: 'story.ago' } },
       { id: 'title', type: 'Text', props: { variant: 'title' }, bind: { text: 'story.title' } },
       { id: 'summary', type: 'Text', bind: { text: 'story.summary' } },

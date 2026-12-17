@@ -1,0 +1,11 @@
+{
+  "name": "stories-feed",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A news feed that draws its stories with a published Curlytail library, loading a widget only when a story needs it.",
+  "dependencies": {
+    "@curlytail/core": "*",
+    "stories-kit": "*"
+  }
+}

@@ -193,8 +193,9 @@ describe('milestone 14: the server in Node', () => {
 })
 
 describe('milestone 14: one Vue, one Curlytail', () => {
-  it('shares every entry of core but the one that shares them, so an entry added and not shared fails here', () => {
-    const entries = Object.keys(coreManifest.exports).filter((entry) => entry !== './shared')
+  it('shares every module entry of core but the one that shares them, so an entry added and not shared fails here', () => {
+    // A stylesheet (./style.css) is an entry but no module: nothing imports it to share.
+    const entries = Object.keys(coreManifest.exports).filter((entry) => entry !== './shared' && !entry.endsWith('.css'))
     expect(SHARED_MODULES.filter((id) => id !== 'vue')).toEqual(entries.map((entry) => `@curlytail/core${entry.slice(1)}`))
     expect(SHARED_MODULES).toContain('vue')
   })

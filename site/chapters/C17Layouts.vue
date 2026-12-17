@@ -515,7 +515,8 @@ const questions = [
     </Callout>
     <p>
       That’s milestone 5. Two modules, each a package with its model in plain TypeScript and its panels drawn with
-      pegboard, listed in <code>apps/studio</code> as the notes module was.
+      pegboard, listed in <code>apps/studio</code> as the notes module was. What core learns next, to be complete, is
+      <a href="#/chapter/core">chapter 18</a>.
     </p>
   </Step>
 
