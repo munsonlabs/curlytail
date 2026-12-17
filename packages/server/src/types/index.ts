@@ -9,6 +9,8 @@ export interface Storage {
   writeBytes(key: string, bytes: Uint8Array, type?: string): Promise<void>
   list(folder: string): Promise<string[]>
   remove(key: string): Promise<void>
+  // A lease on one key across every process sharing the storage, answering what lets it go; storage one process keeps needs none.
+  lock?(key: string): Promise<() => Promise<void>>
 }
 
 export type Settings = Record<string, any>

@@ -21,10 +21,11 @@ Everything the server keeps goes through a **Storage** of six functions: `read(k
 `readBytes(key)` and `writeBytes(key, bytes, type)` for a file that isn't (a font, a picture), `list(folder)`, every key
 under a folder however deep, in order, and `remove(key)`, a key or a folder with everything under it. A key is names
 joined by `/` (`libraries/news/drafts.json`); one with nothing there reads as `undefined`, never an error. A key that's
-empty, `.` or `..` anywhere is a mistake in the code, and throws.
+empty, `.` or `..` anywhere is a mistake in the code, and throws. Storage many processes share may also `lock(key)`: a lease
+on one key, answering what lets it go, so a change in one Worker waits for another's.
 
 `fileStorage(folder)` (`./node`) keeps it as files in a folder; `r2Storage(bucket)` (`./cloudflare`) in an R2 bucket
-bound to a Worker or a Pages Function; `s3Storage({ endpoint, bucket, accessKeyId, secretAccessKey, region })` in a
+bound to a Worker or a Pages Function, which locks (below); `s3Storage({ endpoint, bucket, accessKeyId, secretAccessKey, region })` in a
 bucket of anything that speaks S3 (AWS, R2 from anywhere, MinIO), each request signed with its keys, on any host. Each
 lists through every page of its bucket's answers. One contract test (`test/storage.spec.ts`) runs against them all.
 `within(storage, folder)` is storage seen from inside a folder of another, whose keys can't climb out of it, and
@@ -36,7 +37,10 @@ name: a preview of the studio keeps to its own folder of the previews' bucket th
 `createStore(storage)` keeps the libraries and what each keeps while it's edited (drafts, layouts, look, icons,
 samples, preview files) as JSON files laid out in one place, a library one folder, over any Storage. Its changes run
 one at a time, so two at once can't read a file and write over each other; a missing or broken file reads as where it
-starts. Each of drafts, look and layouts has a revision: a save made from an older copy than the server's is refused
+starts. Over storage that locks (R2's, which every Worker shares, each request perhaps in an isolate of its own), a
+change takes `.change-lock` first and lets go after, even when it throws, so two Workers never write over each other
+either: the lease is taken only by a write on the very version of it read (R2's `etagMatches`), so of two at once one
+gets it, and one older than a minute is taken over, as its Worker is gone. Each of drafts, look and layouts has a revision: a save made from an older copy than the server's is refused
 with a 409 in a sentence, never written over someone's work, and every save snapshots all three into the library's
 history, its newest 50 kept, any of them restored as a snapshot of its own. A library's images and fonts are uploaded as base64, checked by
 their ending, their size and how their bytes start, and published as they're saved under a name with their fingerprint,
