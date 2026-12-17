@@ -468,7 +468,8 @@ const questions = [
     </Callout>
     <p>
       That’s milestone 6, and core is complete: every block, every format and every entry an app, a server or a page
-      built with no tools at all needs.
+      built with no tools at all needs. What’s published still goes out all at once and for good; releases, in
+      <a href="#/chapter/releases">chapter 19</a>, change that.
     </p>
   </Step>
 

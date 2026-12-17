@@ -192,6 +192,19 @@ export const PARTS = [
       },
     ],
   },
+  {
+    title: 'Releases, builds and extensions',
+    chapters: [
+      {
+        slug: 'releases',
+        milestone: 19,
+        title: 'Releases',
+        summary: 'Each publish a release that never changes, Live and Preview pointing at one, and rolling back by pointing back.',
+        minutes: 45,
+        page: defineAsyncComponent(() => import('./C19Releases.vue')),
+      },
+    ],
+  },
 ]
 
 export const CHAPTERS = PARTS.flatMap((part) => part.chapters.map((chapter) => ({ ...chapter, part: part.title })))
