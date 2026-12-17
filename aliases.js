@@ -25,7 +25,9 @@ function studioImportEntry(tree) {
  * what the server and its client share and the client itself (from 15), `@curlytail/builds` and its entries, the app's
  * install once it's a module, `@curlytail/editor/host`, what a module adds to a studio, `@curlytail/studio`, the studio
  * as an app, and the notes module's two parts, `@curlytail/notes/studio` and `/server` (from 16), the inspector's model,
- * `@curlytail/inspector` (from 17), core's optional and server entries (from 18), and the stories
+ * `@curlytail/inspector` (from 17), core's optional and server entries (from 18), the releases module's entries, the
+ * builds module's others, the extensions and webviews modules', and what their server parts fetch and cache with,
+ * `@munsonlabs/lastgood` and `@munsonlabs/sitereader/hosts` (from 19), and the stories
  * example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
@@ -61,8 +63,22 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/server\/node$/, replacement: sourceIn(tree, 'packages/server/src/node/index') },
     { find: /^@curlytail\/server$/, replacement: sourceIn(tree, 'packages/server/src/index') },
     { find: /^@curlytail\/builds\/app$/, replacement: sourceIn(tree, 'packages/modules/builds/src/app') },
+    { find: /^@curlytail\/builds\/deploy$/, replacement: sourceIn(tree, 'packages/modules/builds/src/deploy/index') },
+    { find: /^@curlytail\/builds\/element$/, replacement: sourceIn(tree, 'packages/modules/builds/src/element/index') },
+    { find: /^@curlytail\/builds\/server$/, replacement: sourceIn(tree, 'packages/modules/builds/src/server') },
+    { find: /^@curlytail\/builds\/studio$/, replacement: sourceIn(tree, 'packages/modules/builds/src/studio') },
     { find: /^@curlytail\/builds\/vite$/, replacement: sourceIn(tree, 'packages/modules/builds/src/vite/index') },
     { find: /^@curlytail\/builds$/, replacement: sourceIn(tree, 'packages/modules/builds/src/index') },
+    { find: /^@curlytail\/releases\/server$/, replacement: sourceIn(tree, 'packages/modules/releases/src/server') },
+    { find: /^@curlytail\/releases\/client$/, replacement: sourceIn(tree, 'packages/modules/releases/src/client') },
+    { find: /^@curlytail\/releases\/channels$/, replacement: sourceIn(tree, 'packages/modules/releases/src/channels/index') },
+    { find: /^@curlytail\/releases\/studio$/, replacement: sourceIn(tree, 'packages/modules/releases/src/studio') },
+    { find: /^@curlytail\/extensions\/server$/, replacement: sourceIn(tree, 'packages/modules/extensions/src/server') },
+    { find: /^@curlytail\/extensions\/client$/, replacement: sourceIn(tree, 'packages/modules/extensions/src/client') },
+    { find: /^@curlytail\/extensions\/studio$/, replacement: sourceIn(tree, 'packages/modules/extensions/src/studio') },
+    { find: /^@curlytail\/webviews\/studio$/, replacement: sourceIn(tree, 'packages/modules/webviews/src/studio') },
+    { find: /^@munsonlabs\/lastgood$/, replacement: sourceIn(tree, 'packages/third-party/lastgood/src/index') },
+    { find: /^@munsonlabs\/sitereader\/hosts$/, replacement: sourceIn(tree, 'packages/third-party/sitereader/src/hosts') },
     { find: /^@curlytail\/inspector$/, replacement: sourceIn(tree, 'packages/modules/inspector/src/index') },
     { find: /^@curlytail\/notes\/studio$/, replacement: sourceIn(tree, 'packages/modules/notes/src/studio') },
     { find: /^@curlytail\/notes\/server$/, replacement: sourceIn(tree, 'packages/modules/notes/src/server') },

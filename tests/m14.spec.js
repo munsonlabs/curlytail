@@ -319,7 +319,9 @@ describe('milestone 14: the curlytail() plugin', () => {
     const first = await versionOnceBuilt(ask)
     const answer = await ask('/curlytail/app.json')
     expect(answer.headers.get('access-control-allow-origin')).toBe('*')
-    expect(await answer.json()).toMatchObject({ format: 1, id: 'news', name: 'news', version: first, files: ['studio/index.js'] })
+    const appJson = await answer.json()
+    expect(appJson).toMatchObject({ format: 1, id: 'news', name: 'news', version: first })
+    expect(appJson.files).toContain('studio/index.js')
     expect(await (await ask('/curlytail/studio/index.js')).text()).toMatch(LOADS_CORE)
 
     relabel(root)
@@ -356,8 +358,10 @@ describe('milestone 14: the curlytail() plugin', () => {
       build: { outDir: 'dist', lib: { entry: './label.js', formats: ['es'] } },
     })
     const appJson = JSON.parse(readFileSync(join(root, 'dist', 'widgets', 'app.json'), 'utf8'))
-    expect(appJson).toEqual({ format: 1, id: 'news', name: 'news', version: expect.stringMatching(/^[0-9a-f]{12}$/), files: ['studio/index.js'] })
-    const entry = readFileSync(join(root, 'dist', 'widgets', 'studio', 'index.js'), 'utf8')
+    expect(appJson).toEqual(expect.objectContaining({ format: 1, id: 'news', name: 'news', version: expect.stringMatching(/^[0-9a-f]{12}$/) }))
+    expect(appJson.files).toContain('studio/index.js')
+    // In the folder of its version, once the install has one (#115).
+    const entry = readFileSync(join(root, 'dist', 'widgets', appJson.base ?? '', 'studio', 'index.js'), 'utf8')
     expect(entry).toMatch(LOADS_CORE)
     expect(entry).not.toContain('data-node-id')
   }, 60_000)

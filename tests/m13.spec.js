@@ -10,10 +10,12 @@ import * as editing from '@curlytail/core/editing'
 import { SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
 import { createHandler } from '@curlytail/server'
 import { importEntry } from '#studio/importEntry'
-import { publishedBase } from '@target/examples/stories/apps/feed/src/publishedBase'
 
 // Your studio's own page, while it has one: grown into createStudioApp, the studio has no App.vue, and its loading is the studio's tests'.
 const App = Object.values(import.meta.glob('@target/apps/studio/src/App.vue', { eager: true, import: 'default' }))[0]
+
+// Where the feed read its widgets, while it worked it out itself: from #140 it reads the studio its install names.
+const publishedBase = Object.values(import.meta.glob('@target/examples/stories/apps/feed/src/publishedBase.{js,ts}', { eager: true, import: 'publishedBase' }))[0]
 
 // The studio imports an app's entry by its address: here, from a made-up app's, kept in memory.
 const entries = vi.hoisted(() => new Map())
@@ -106,7 +108,7 @@ describe("milestone 13: sharing the page's modules", () => {
   })
 })
 
-describe('milestone 13: where the feed reads its widgets', () => {
+describe.skipIf(!publishedBase)('milestone 13: where the feed reads its widgets', () => {
   it('is the studio’s address it was built with, ending in a slash however it was given', () => {
     expect(publishedBase({ BASE_URL: '/', VITE_PUBLISHED: 'https://studio.example.com/published/stories/' })).toBe('https://studio.example.com/published/stories/')
     expect(publishedBase({ BASE_URL: '/', VITE_PUBLISHED: 'https://studio.example.com/published/stories' })).toBe('https://studio.example.com/published/stories/')
@@ -135,17 +137,24 @@ describe('milestone 13: the feed’s build', () => {
     }
   }
 
+  // Its files from its `base`, the folder of its version, once it has one (#115); before, beside app.json.
+  const baseOf = (files) => JSON.parse(files['app.json']).base ?? ''
+
   it('installs the kit beside the app: app.json saying what it is and naming every file, the same files the same version', () => {
     const files = installed()
     const appJson = JSON.parse(files['app.json'])
-    expect(appJson).toEqual({ format: 1, id: 'stories', name: 'Stories', version: expect.stringMatching(/^[0-9a-f]{12}$/), files: expect.any(Array) })
-    expect(appJson.files).toEqual(Object.keys(files).filter((path) => path !== 'app.json').sort())
+    const base = baseOf(files)
+    expect(appJson).toEqual(
+      expect.objectContaining({ format: 1, id: 'stories', name: 'Stories', version: expect.stringMatching(/^[0-9a-f]{12}$/), files: expect.any(Array) }),
+    )
+    expect(appJson.files.map((path) => base + path)).toEqual(Object.keys(files).filter((path) => path !== 'app.json' && path.startsWith(base)).sort())
     expect(appJson.files).toContain('studio/index.js')
     expect(installed()['app.json']).toBe(files['app.json'])
   }, 120_000)
 
   it('builds the kit’s studio entry without Vue or Curlytail, asking the page that loads it for its own', () => {
-    const studioEntry = installed()['studio/index.js']
+    const files = installed()
+    const studioEntry = files[`${baseOf(files)}studio/index.js`]
     expect(studioEntry).toContain('globalThis.__curlytail.load("vue")')
     expect(studioEntry).toContain('globalThis.__curlytail.load("@curlytail/core")')
     expect(studioEntry).not.toContain('data-node-id')
