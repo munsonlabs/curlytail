@@ -10,5 +10,6 @@ export default curlytailLibrary({
   embeds: 'src/blocks/embeds/index.ts',
   forms: 'src/blocks/forms/index.ts',
   starter: 'src/starter/index.ts',
+  element: 'src/element/index.ts',
   shared: 'src/shared.ts',
 })

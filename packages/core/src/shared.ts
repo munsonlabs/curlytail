@@ -14,6 +14,7 @@ const SHARED_LOADERS: Record<SharedModule, () => Promise<object>> = {
   '@curlytail/core/embeds': () => import('@curlytail/core/embeds'),
   '@curlytail/core/forms': () => import('@curlytail/core/forms'),
   '@curlytail/core/starter': () => import('@curlytail/core/starter'),
+  '@curlytail/core/element': () => import('@curlytail/core/element'),
 }
 
 const loadShared = (id: string): Promise<object> =>
