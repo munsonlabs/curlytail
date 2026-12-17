@@ -1,6 +1,6 @@
 import { hashText, withRequires } from '@curlytail/core/definitions'
 import type { LayoutDefinition } from '@curlytail/core'
-import type { PublishBody, Release, ReleasesStore } from '../types/index'
+import type { PublishBody, Release, ReleasesStore, WebviewPublication } from '../types/index'
 import { fileHash, lookOf } from './releaseLook'
 
 // Each release's record, in the module's own folder of the library: what readers load is all under published/.
@@ -33,18 +33,25 @@ export function releaseStore(store: ReleasesStore) {
     return Math.max(0, ...numbersIn(published), ...kept.map((release) => release.number)) + 1
   }
 
-  // The widgets' files, the layouts beside them, then the index, so a folder with an index is a whole release.
-  async function publish(id: string, { note, publication, layouts, build, buildLabel }: Publishing): Promise<Release> {
-    const number = await nextNumber(id)
-    const folder = versionFolder(number)
+  // The widgets' files and the layouts beside them, then the index: what a release, or one of its webviews, is.
+  async function writePublication(id: string, folder: string, { publication, layouts }: WebviewPublication, made: object) {
     const files = store.published(id)
     for (const [path, text] of Object.entries(publication.files)) if (path !== 'index.json') await files.storage.write(`${folder}/${path}`, text)
     const laid: LayoutDefinition[] = (layouts ?? []).map((layout) => withRequires(layout, 'layout'))
     const layoutsFile = laid.length ? `layouts.${hashText(JSON.stringify(laid))}.json` : undefined
     if (layoutsFile) await files.storage.write(`${folder}/${layoutsFile}`, JSON.stringify(laid))
-    const made = { ...(build && { build }), ...(build && buildLabel && { buildLabel }) }
     const index = { ...publication.index, ...made, ...(layoutsFile && { layouts: layoutsFile }) }
     await files.storage.write(`${folder}/index.json`, JSON.stringify(index))
+    return { index, laid }
+  }
+
+  // Its webviews' first: the library's index, written last, is what says a release is whole.
+  async function publish(id: string, { note, publication, layouts, webviews = {}, build, buildLabel }: Publishing): Promise<Release> {
+    const number = await nextNumber(id)
+    const folder = versionFolder(number)
+    const made = { ...(build && { build }), ...(build && buildLabel && { buildLabel }) }
+    for (const [webview, sent] of Object.entries(webviews)) await writePublication(id, `${folder}/webviews/${webview}`, sent, made)
+    const { index, laid } = await writePublication(id, folder, { publication, layouts }, made)
     const release: Release = {
       number,
       publishedAt: index.publishedAt ?? new Date().toISOString(),
@@ -53,6 +60,7 @@ export function releaseStore(store: ReleasesStore) {
       widgets: index.widgets.map((entry) => ({ id: entry.id, hash: fileHash(entry.file) })),
       ...(laid.length && { layouts: laid.map((layout) => layout.id) }),
       ...(index.extensions?.length && { extensions: index.extensions }),
+      ...(Object.keys(webviews).length && { webviews: Object.keys(webviews) }),
       look: lookOf(index, laid),
     }
     await store.library(id).writeJson(recordOf(number), release)

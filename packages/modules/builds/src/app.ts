@@ -1,10 +1,11 @@
 import type { App } from './types/index'
 
-export type { App } from './types/index'
+export type { App, AppWebview } from './types/index'
 
 const APP_ID = /^[a-z0-9][a-z0-9-]{0,62}$/
-const KEYS = ['id', 'name', 'kit', 'samples', 'widgets', 'inspector', 'samplesFrom', 'previewFiles', 'branding']
+const KEYS = ['id', 'name', 'kit', 'samples', 'widgets', 'inspector', 'webviews', 'samplesFrom', 'previewFiles', 'branding']
 const BRANDING_KEYS = ['name', 'logo', 'paw']
+const WEBVIEW_KEYS = ['id', 'name', 'description', 'icon', 'kit', 'samples', 'widgets', 'layouts', 'parts', 'context']
 const LISTS = ['samples', 'widgets'] as const
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -28,6 +29,7 @@ function appProblem(app: unknown): string | undefined {
   }
   const list = LISTS.find((key) => app[key] !== undefined && !Array.isArray(app[key]))
   if (list) return `the app's ${list} is a list`
+  if (app.webviews !== undefined) return webviewsProblem(app.webviews)
   return undefined
 }
 
@@ -38,6 +40,24 @@ function brandingProblem(branding: unknown): string | undefined {
   if (unknown) return `the app's branding has no "${unknown}": it's { ${BRANDING_KEYS.join(', ')} }`
   const notText = BRANDING_KEYS.find((key) => branding[key] !== undefined && typeof branding[key] !== 'string')
   if (notText) return `the app's branding's ${notText} is text`
+  return undefined
+}
+
+// Each a whole page the app opens, edited in each library as a library of its own: `{ id, name, kit, widgets, parts }`.
+function webviewsProblem(webviews: unknown): string | undefined {
+  if (!Array.isArray(webviews)) return "the app's webviews are a list: [{ id, name, kit, widgets, parts }]"
+  const ids = new Set<string>()
+  for (const webview of webviews as unknown[]) {
+    if (!isObject(webview) || typeof webview.id !== 'string' || !APP_ID.test(webview.id))
+      return 'each webview needs an id, in lowercase letters, digits and dashes (story-page)'
+    const unknown = Object.keys(webview).find((key) => !WEBVIEW_KEYS.includes(key))
+    if (unknown) return `the ${webview.id} webview has no "${unknown}": it's { ${WEBVIEW_KEYS.join(', ')} }`
+    if (ids.has(webview.id)) return `two webviews are called ${webview.id}`
+    if (!isKit(webview.kit)) return `the ${webview.id} webview needs its kit, made with createKit`
+    if (webview.parts !== undefined && !isObject(webview.parts))
+      return `the ${webview.id} webview's parts are its page's widgets by name: { header: 'story-header' }`
+    ids.add(webview.id)
+  }
   return undefined
 }
 

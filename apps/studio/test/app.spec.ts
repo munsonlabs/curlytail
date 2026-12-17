@@ -3,9 +3,9 @@ import { studioModules } from '../src/modules'
 import { serverModules } from '../functions/[[path]]'
 
 describe('the studio as it’s deployed', () => {
-  it('lists the modules its pages and its server have: builds, extensions and releases in both, the inspector and layouts the pages’ alone', () => {
+  it('lists the modules its pages and its server have: builds, extensions and releases in both, the inspector, layouts and webviews the pages’ alone', () => {
     expect([studioModules.map((module) => module.name), serverModules.map((module) => module.name)]).toEqual([
-      ['builds', 'extensions', 'inspector', 'layouts', 'releases'],
+      ['builds', 'extensions', 'inspector', 'layouts', 'releases', 'webviews'],
       ['builds', 'extensions', 'releases'],
     ])
   })

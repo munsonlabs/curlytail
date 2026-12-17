@@ -44,10 +44,15 @@ export function memoryStorage() {
 // A site serving one install at ADDRESS, changed by installing another build.
 export function appSite() {
   const files = new Map<string, string>()
-  function install(version: string, { kit: manifest, label }: { kit?: unknown; label?: string } = {}) {
-    const listed = ['studio/index.js', ...(manifest ? ['studio/kit.json'] : [])]
+  function install(
+    version: string,
+    { kit: manifest, label, webviews = {} }: { kit?: unknown; label?: string; webviews?: Record<string, unknown> } = {},
+  ) {
+    const kits = Object.keys(webviews).map((webview) => `webviews/${webview}/kit.json`)
+    const listed = ['studio/index.js', ...(manifest ? ['studio/kit.json'] : []), ...kits]
     files.set('app.json', JSON.stringify({ format: 1, id: 'stories', name: 'Stories', version, label, base: `${version}/`, files: listed }))
     if (manifest) files.set(`${version}/studio/kit.json`, JSON.stringify(manifest))
+    for (const [webview, kit] of Object.entries(webviews)) files.set(`${version}/webviews/${webview}/kit.json`, JSON.stringify(kit))
   }
   const fetch = async (url: string) => {
     const file = url.startsWith(`${ADDRESS}/`) ? files.get(url.slice(ADDRESS.length + 1)) : undefined

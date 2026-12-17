@@ -22,6 +22,7 @@ export interface Release {
   widgets: ReleasedWidget[]
   layouts?: string[]
   extensions?: string[]
+  webviews?: string[]
   look: ReleaseLook
 }
 
@@ -45,6 +46,13 @@ export interface PublishBody {
   publication: Publication
   layouts?: LayoutDefinition[]
   build?: string
+  // Each of the library's webviews, by id, released with it.
+  webviews?: Record<string, WebviewPublication>
+}
+
+export interface WebviewPublication {
+  publication: Publication
+  layouts?: LayoutDefinition[]
 }
 
 export interface Drawn {
@@ -66,6 +74,8 @@ export interface ChannelIndex extends LibraryIndex {
   deployedAt: string
   build?: string
   buildLabel?: string
+  // The release's webviews, each on the channel in an index of its own.
+  webviews?: string[]
 }
 
 export interface OnChannel {
@@ -98,7 +108,7 @@ export interface BuildToCheck {
 }
 
 export interface KeptJson {
-  storage: { read(key: string): Promise<string | undefined>; write(key: string, text: string): Promise<void> }
+  storage: { read(key: string): Promise<string | undefined>; write(key: string, text: string): Promise<void>; remove(key: string): Promise<void> }
   readJson<Value>(key: string, fallback: Value): Promise<Value>
   writeJson(key: string, value: unknown): Promise<void>
   namesUnder(folder: string): Promise<string[]>
@@ -150,7 +160,7 @@ export interface BuildsService {
   appsOf(context: { store: object }, library: string): Promise<{ apps: { name: string }[] }>
   running(context: { store: object }, what: { address?: string; app?: string }): Promise<{ libraries: string[]; unread: string[] }>
   libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
-  kitAt(app: InstalledApp): Promise<KitManifest | undefined>
+  kitAt(app: InstalledApp, webview?: string): Promise<KitManifest | undefined>
 }
 
 export interface InstallCheckFound {

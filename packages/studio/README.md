@@ -57,7 +57,7 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   every route the server answers, its own and each module's, with a request to copy. A library's Settings tab is there
   when a module puts a `library-settings` part on it. A library deleted from its card on home goes with Undo on the
   toast.
-- The editor page opens `<CurlytailStudio>` on the library's drafts, look and icon set (`useDrafts`,
+- The editor page opens `<CurlytailStudio>` on the library's drafts (the widgets a webview's page draws `kept`), look and icon set (`useDrafts`,
   `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
   and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is
   `SaveProblem`, with Try again.
@@ -68,7 +68,8 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
 page and part reaches with `useHost()`:
 
 - `client`, the server's (`@curlytail/sdk/client`, at `server`, this page's own by default, sending `headers`);
-  `libraries` and `refreshLibraries()` (one read at a time, however many ask), `libraryName(id)`, and `origin()`.
+  `libraries` and `refreshLibraries()` (one read at a time, however many ask), `libraryName(id)` (a webview's library
+  named for both, `News · Story page`), and `origin()`.
 - `app`, the one built in (`app`, or its studio entry as `() => import(…)`), read by `readApp()` as the `app`
   service's `load()` runs, the two at once; `appOf(library)`,
   a library's own where a module gives it one (the `app` service), else the one built in; `appWaiting` and

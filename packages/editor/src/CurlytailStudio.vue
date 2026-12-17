@@ -42,6 +42,7 @@ const props = withDefaults(
     tour?: boolean
     vars?: TokenValues
     icons?: IconSet
+    kept?: Record<string, string>
   }>(),
   {
     samples: () => [],
@@ -51,6 +52,7 @@ const props = withDefaults(
     tour: true,
     vars: undefined,
     icons: undefined,
+    kept: () => ({}),
   },
 )
 defineSlots<{

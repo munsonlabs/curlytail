@@ -15,7 +15,7 @@ export function buildsServer({ suggested, fetch }: BuildsServerOptions = {}) {
         appsOf: (context, library) => appsFor(context).appsOf(library),
         libraryApp: (context, library, which) => appsFor(context).installed(library, which),
         running: (context, what) => appsFor(context).running(what),
-        kitAt: (app) => kitAt(read, app),
+        kitAt: (app, webview) => kitAt(read, app, webview),
       },
     }
   }

@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build } from 'vite'
@@ -21,12 +21,16 @@ export interface InstallBuild {
 
 // Built apart, then put in a folder named for its version, so a new build never changes one a page still has open.
 export async function buildInstall({ root, entry, element, alias, install, app }: InstallBuild): Promise<WrittenAppJson> {
-  const kit = await kitOf({ root, entry, alias })
+  const kits = await kitOf({ root, entry, alias })
   const work = await mkdtemp(join(tmpdir(), 'curlytail-build-'))
   try {
     const shared = await readShared(root, alias)
     await build(studioEntryConfig({ root, entry, alias, outDir: join(work, 'studio'), mode: 'production' }, shared))
-    await writeFile(join(work, 'studio', 'kit.json'), JSON.stringify(kit))
+    await writeFile(join(work, 'studio', 'kit.json'), JSON.stringify(kits.kit))
+    for (const [webview, kit] of Object.entries(kits.webviews)) {
+      await mkdir(join(work, 'webviews', webview), { recursive: true })
+      await writeFile(join(work, 'webviews', webview, 'kit.json'), JSON.stringify(kit))
+    }
     if (element) await build(elementConfig({ root, module: element, alias, outDir: join(work, 'element') }))
     const { files, version } = await readBuild(work)
     await cp(work, join(install, version), { recursive: true })

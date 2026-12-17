@@ -60,7 +60,12 @@ export function usePublish({ releases, client, library, kit }: PublishOptions) {
         })
         return undefined
       }
-      const release = await releases.clientFor(library).publish(library, { widgets, note, layouts, vars, icons })
+      const webviews = await releases.webviewParts(library)
+      if (webviews.problem !== undefined) {
+        toast.add({ title: 'Nothing was published', description: webviews.problem, color: 'error', icon: 'i-lucide-app-window' })
+        return undefined
+      }
+      const release = await releases.clientFor(library).publish(library, { widgets, note, layouts, vars, icons, webviews: webviews.parts })
       // On Preview first, to try before readers get it.
       const said = await releases.deploy(release.number, 'preview', library)
       toast.add({

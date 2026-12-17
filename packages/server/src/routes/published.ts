@@ -2,7 +2,8 @@ import { PATHS, apiPaths } from '@curlytail/sdk/api'
 import { json } from '../answers'
 import type { Router } from '../router'
 
-const PUBLISHED_NAME = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.[a-z0-9]+)?\.json$/
+// A name with a hash after a dot, or a channel's index, a webview's among them (`index.story-page.preview.json`).
+const PUBLISHED_NAME = /^(?:[a-z0-9-]+\/)*(?:[a-z0-9-]+(?:\.[a-z0-9]+)?|index(?:\.[a-z0-9][a-z0-9-]*)?(?:\.preview)?)\.json$/
 
 // A release's files never change, nor does one named by its content's hash, so they're kept for good; a channel's index
 // (`index.json`, `index.preview.json`) or any other can, so it's asked for fresh.
@@ -16,7 +17,7 @@ const cacheFor = (name: string) => (neverChanges(name) ? 'public, max-age=315360
 
 export function nameProblem(name: string): string | undefined {
   if (!PUBLISHED_NAME.test(name))
-    return `"${name}" isn't a published file's name: letters, digits and dashes, a hash after a dot if it has one, ending in .json.`
+    return `"${name}" isn't a published file's name: letters, digits and dashes, a hash after a dot if it has one (or a channel's index), ending in .json.`
 }
 
 export function publishedRoutes(router: Router) {

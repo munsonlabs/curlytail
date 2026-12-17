@@ -30,7 +30,8 @@ The widgets are the app's: it loads them, saves them as they change, and publish
 in step, and hands back each change. So are the samples, the library's look and its icon set, each a `v-model`, and
 who's reading (`context`). The app's own go at the start of the widget's bar (`leading`) and the end of the toolbar
 (`actions`), each told when the bars have folded (`compact`). `tour` (on unless `false`) starts the guided tour on a
-first visit, once the person is idle, and never un-picks what they picked.
+first visit, once the person is idle, and never un-picks what they picked. `kept` names the widgets a page around them draws by name (`{ <widget>: <its part> }`, a webview's): the
+widget's menu says so in place of Delete, so they stay under their ids.
 
 Every part reads the one state and changes the widget only through `apply`, or the JSON through `edit`. The canvas
 draws the open widget on every sample its match takes, a frame each, at the width picked (a pinned variant's, where its

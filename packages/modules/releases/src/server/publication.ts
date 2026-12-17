@@ -26,9 +26,22 @@ function publicationProblem(publication: unknown): string | undefined {
   return undefined
 }
 
+const WEBVIEW_ID = /^[a-z0-9][a-z0-9-]{0,62}$/
+
+function webviewsProblem(webviews: unknown): string | undefined {
+  if (webviews === undefined) return undefined
+  if (!isRecord(webviews)) return 'Send the webviews by id: { <webview>: { publication, layouts } }.'
+  for (const [id, sent] of Object.entries(webviews)) {
+    if (!WEBVIEW_ID.test(id)) return `"${id}" isn't a webview's id: lowercase letters, digits and dashes.`
+    const problem = isRecord(sent) ? publicationProblem(sent.publication) : 'Send its publication.'
+    if (problem) return `The ${id} webview: ${problem}`
+  }
+  return undefined
+}
+
 export function publishProblem(body: unknown): string | undefined {
   if (!isRecord(body)) return 'Send what to release: { publication, layouts, note }.'
-  const problem = publicationProblem(body.publication)
+  const problem = publicationProblem(body.publication) ?? webviewsProblem(body.webviews)
   if (problem) return problem
   if (body.note !== undefined && typeof body.note !== 'string') return 'A release’s note is text.'
   if (
@@ -41,7 +54,7 @@ export function publishProblem(body: unknown): string | undefined {
 }
 
 // Only once `publishProblem` has passed it.
-export const drawnBy = ({ publication, layouts }: PublishBody): Drawn => ({
+export const drawnBy = ({ publication, layouts }: Pick<PublishBody, 'publication' | 'layouts'>): Drawn => ({
   widgets: publication.index.widgets.map((entry) => JSON.parse(publication.files[entry.file]!) as Definition),
   layouts: layouts ?? ([] as LayoutDefinition[]),
 })

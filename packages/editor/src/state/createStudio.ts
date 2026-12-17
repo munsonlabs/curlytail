@@ -154,6 +154,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     issues,
     shadowed,
     changed,
+    kept: computed(() => props.kept ?? {}),
     compact,
     bottomCompact,
     text: editable.text,

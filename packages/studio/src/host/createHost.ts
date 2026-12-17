@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef } from 'vue'
 import type { Kit } from '@curlytail/core'
-import { type Channel, FEED_PLACEHOLDER, STUDIO_PLACEHOLDER, type ListedLibrary, ownerOf, pageAt } from '@curlytail/sdk/api'
+import { type Channel, FEED_PLACEHOLDER, STUDIO_PLACEHOLDER, type ListedLibrary, ownerOf, pageAt, partOf } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
 import { createServices, moduleParts } from '@curlytail/editor'
 import { type AppService, type Host, type HostApp, type KitFor, type LibraryWorkspace, type Phone, madeOnce } from '@curlytail/editor/host'
@@ -54,7 +54,14 @@ export function createHost({
     return reading
   }
 
-  const libraryName = (id: string) => libraries.value.find((library) => library.id === id)?.name ?? id
+  // A library that's part of another (a webview's) is named for both: `News · Story page`.
+  function libraryName(id: string): string {
+    const own = libraries.value.find((library) => library.id === id)?.name
+    if (own) return own
+    const part = partOf(id)
+    const title = part && workspaceFor(id)?.title
+    return part && title ? `${libraryName(part.owner)} · ${title}` : id
+  }
 
   function kitFor(library: string, kit: Kit): KitFor {
     const extensions = (service('extensions') as { forLibrary(library: string, kit: Kit): KitFor } | undefined)?.forLibrary(library, kit)

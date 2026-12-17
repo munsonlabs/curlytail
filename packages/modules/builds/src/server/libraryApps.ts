@@ -7,7 +7,7 @@ import type { AppJson, BuildsStore, InstallReader, InstalledApp, LibraryApps, Ru
 
 const APPS_FILE = 'apps.json'
 
-const KIT_FILE = 'studio/kit.json'
+const kitFile = (webview?: string) => (webview ? `webviews/${webview}/kit.json` : 'studio/kit.json')
 
 export const baseOf = (address: string, appJson: AppJson) => new URL(appJson.base ?? '', `${trimmed(address)}/`).href
 
@@ -73,9 +73,9 @@ export function libraryApps(store: BuildsStore, read: InstallReader) {
 }
 
 // One its app.json lists but that can't be read is a problem, never nothing: what's checked against it would pass unchecked.
-export async function kitAt(read: InstallReader, app: InstalledApp): Promise<KitManifest | undefined> {
-  if (!app.appJson.files.includes(KIT_FILE)) return undefined
-  const url = `${app.base}${KIT_FILE}`
+export async function kitAt(read: InstallReader, app: InstalledApp, webview?: string): Promise<KitManifest | undefined> {
+  if (!app.appJson.files.includes(kitFile(webview))) return undefined
+  const url = `${app.base}${kitFile(webview)}`
   const text = await read.text(url)
   if (!text) throw new ServerError(`${url} couldn't be read: the app there may be only partly installed.`, 502)
   try {
