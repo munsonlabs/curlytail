@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "id": "pull-quote",
+  "name": "Pull quote",
+  "match": [{ "path": "type", "op": "equals", "value": "quote" }],
+  "root": {
+    "id": "quote",
+    "type": "Stack",
+    "props": { "gap": "4px" },
+    "children": [
+      { "id": "words", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "story.quote" } },
+      { "id": "by", "type": "Text", "props": { "variant": "caption" }, "bind": { "text": "story.by" } }
+    ]
+  },
+  "vars": { "title-size": "1.6rem" }
+}

@@ -18,7 +18,8 @@ export function sourceIn(tree, path) {
  * the studio's server (from milestone 13) and `@curlytail/server/node`, it in Node (from 14), and on Cloudflare (the workspace's), `@curlytail/sdk`'s entries,
  * what the server and its client share and the client itself (from 15), `@curlytail/builds` and its entries, the app's
  * install once it's a module, `@curlytail/editor/host`, what a module adds to a studio, `@curlytail/studio`, the studio
- * as an app, and the notes module's two parts, `@curlytail/notes/studio` and `/server` (from 16), and the stories
+ * as an app, and the notes module's two parts, `@curlytail/notes/studio` and `/server` (from 16), the inspector's model,
+ * `@curlytail/inspector` (from 17), and the stories
  * example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
@@ -48,6 +49,7 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/builds\/app$/, replacement: sourceIn(tree, 'packages/modules/builds/src/app') },
     { find: /^@curlytail\/builds\/vite$/, replacement: sourceIn(tree, 'packages/modules/builds/src/vite/index') },
     { find: /^@curlytail\/builds$/, replacement: sourceIn(tree, 'packages/modules/builds/src/index') },
+    { find: /^@curlytail\/inspector$/, replacement: sourceIn(tree, 'packages/modules/inspector/src/index') },
     { find: /^@curlytail\/notes\/studio$/, replacement: sourceIn(tree, 'packages/modules/notes/src/studio') },
     { find: /^@curlytail\/notes\/server$/, replacement: sourceIn(tree, 'packages/modules/notes/src/server') },
     { find: /^stories-kit$/, replacement: sourceIn(tree, 'examples/stories/packages/kit/src/index') },

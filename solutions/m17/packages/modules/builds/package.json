@@ -1,0 +1,16 @@
+{
+  "name": "@curlytail/builds",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An app's build, installed beside its pages: app.json, the one file a studio reads an app by, defineApp, and the Vite plugin that installs it.",
+  "exports": {
+    ".": "./src/index.js",
+    "./app": "./src/app.js",
+    "./vite": "./src/vite/index.js"
+  },
+  "peerDependencies": {
+    "@curlytail/core": "*",
+    "vite": "*"
+  }
+}

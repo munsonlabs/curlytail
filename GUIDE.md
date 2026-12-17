@@ -47,6 +47,7 @@ Stuck? Run `npm run check N -- --solution` to watch the reference solution pass,
 | 14  | Working locally    | #62, #65, #47, #113, #114 | `npm run check 14` | `npm run app local` |
 | 15  | Saving work        | #55, #56, #61, #57, #58, #59, #60, #66, #63, #67 | `npm run check 15` | `npm run app local` |
 | 16  | The studio app     | #33–#36, #39, #43, #49, #80–#88, #92, #90, #91, #93, #64, #94–#99, #72, #156, #155 | `npm run check 16` | `npm run app local` |
+| 17  | Inspector and layouts | #38, #40–#42, #51, #100–#108, #89 | `npm run check 17` | `npm run dev` (its live part) |
 
 The apps run on http://localhost:5310; `npm run app live` serves the feed's build on 5311 beside the studio, and
 `npm run app local` the feed's dev server there, its kit rebuilt as you save. From chapter 15 the studio's server keeps
@@ -63,7 +64,7 @@ libraries too: ask its API on 5310 (`/api/libraries`) as the chapter shows. From
 - **#5–#9 The checks:** later, once there's code to check. Do #5 and #6 after a few chapters, #8 after chapter 12, #7
   when modules arrive, and #9 any time.
 
-## After chapter 16
+## After chapter 17
 
 The tutorial is done, and so is phase 1. From phase 2 on, each ticket's **Reference** and **Understand it** sections
 are your guide:
