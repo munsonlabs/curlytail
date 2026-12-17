@@ -8,7 +8,7 @@ nears its edge.
 `StateOnCanvas.vue`, an overlay: while Style edits a state (Hover, say), the selected node is drawn in it, by the rule
 core's stylesheet has for it keyed on the node (`styleState.ts`), so what's changed is seen without pointing at it.
 
-`CanvasEditing.vue`, an overlay, while the studio's pointer is Select (the studio picks the node clicked, a component's
+`CanvasEditing.vue`, an overlay, while the studio's pointer is Select (the studio picks the node clicked, a component's or a Widget block's
 use for a node inside it): the node pointed at outlined, every node of the open widget but its root draggable (pegboard's
 `useDraggables`, faded while it's dragged, `CanvasDrop` taking it), pegboard's `ContextMenu` on a right-click with
 `useSelectedNode`'s menu (Ask the AI, only when a plugin provides the `ai` service; its edits; Copy as JSON; Show in the JSON; delete or hide),

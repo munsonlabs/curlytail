@@ -11,6 +11,7 @@ export type ClickHandler = (event: MouseEvent) => void
 export type EventHandlers = Record<string, (carried?: unknown) => void>
 
 export interface Renderer {
+  nested: boolean
   kit: () => Kit
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
@@ -23,6 +24,7 @@ interface Carried {
 }
 
 export interface RendererOptions {
+  nested: boolean
   kit: () => Kit
   data: Readonly<Ref<unknown>>
   index: Readonly<Ref<number>>
@@ -38,7 +40,7 @@ const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
 export const NO_LOCALS: Locals = Object.freeze({})
 
 // Made in a component's setup, its scope is the component's, so it stops when the widget unmounts.
-export function createRenderer({ kit, data, index, context, widget, fetches, state }: RendererOptions): Renderer {
+export function createRenderer({ nested, kit, data, index, context, widget, fetches, state }: RendererOptions): Renderer {
   const scope = effectScope()
   const source = sourcesIn(
     scope,
@@ -106,10 +108,8 @@ export function createRenderer({ kit, data, index, context, widget, fetches, sta
     return Object.fromEntries(bound.map((event) => [event, handler(event)]))
   }
 
-  return { kit, readValue, clickHandler, eventHandlers }
+  return { nested, kit, readValue, clickHandler, eventHandlers }
 }
-
-export const insideWidget = (): boolean => inject(RENDERER, null) !== null
 
 export const provideRenderer = (renderer: Renderer): void => provide(RENDERER, renderer)
 

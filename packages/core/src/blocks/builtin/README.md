@@ -19,6 +19,7 @@
 | `Link`     | no             | `text`, `href` (relative, http, https, mailto or tel)                                                                                         |
 | `Spacer`   | no             | `size`, `grow`                                                                                                                                |
 | `Divider`  | no             | none                                                                                                                                          |
+| `Widget`   | no             | `widget`, another of the library's by id, else the first `data` matches; `data`, else the widget's own; `variant` to pin                      |
 
 A Card's spec names its `slots`: a child saying `"slot": "footer"` draws in its footer, one saying none in its body,
 and a place no child goes in isn't drawn. A Repeat's spec says `repeats`: it hands its slot each item it draws, with its `index` and the `count` drawn, and the
@@ -46,6 +47,13 @@ reader's locale and the `timeZone` given (else, or for one that isn't, the reade
 within a week and the date before that or for one still to come, `compact` ("now" within the hour, "5h" the same day,
 "28.02" before), or one of `Intl`'s; a value that isn't a date draws nothing. It's a `<time>` with its moment as
 `datetime`, drawn as a Text of its `variant` is.
+
+The Widget block draws another of the library's widgets inside this one (`../../render/nesting.ts`), with the kit,
+context, theme and scheme of the one around it: the one its `widget` names, else the first its `data` matches that
+isn't drawn around it, with its `data` (an object, bound), else what the widget around it draws, in its `variant` when
+it has it. It draws nothing with no library around it, for a widget the library hasn't got, or for one it would draw
+inside itself. The main entry exports it as `NestedWidget`, for a kit's own block that draws each of its items with
+the library's widgets (`h(NestedWidget, { data: item })`).
 
 A Text with `html` draws a few inline tags of its text (`b`, `strong`, `i`, `em`, `u`, `s`, `sub`, `sup`, `small`,
 `mark`, `span`, `br`, `code`) and links, cleaned by `html.ts`: `sanitizeHtml` leaves plain text as it is, decodes text
