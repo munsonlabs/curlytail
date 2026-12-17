@@ -2,7 +2,7 @@
   "name": "@curlytail/builds",
   "version": "0.0.0",
   "private": true,
-  "description": "An app's build, installed beside its pages: app.json, the one file a studio reads an app by, and defineApp, its studio entry checked.",
+  "description": "Each library's app, read where it's installed: app.json, the one file a studio reads an app by, defineApp, its studio entry checked, and the server's part, a library's apps and the builds service.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,6 +26,11 @@
       "import": "./dist/app.mjs",
       "types": "./dist/app.d.mts"
     },
+    "./server": {
+      "curlytail-source": "./src/server.ts",
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
+    },
     "./vite": {
       "curlytail-source": "./src/vite/index.ts",
       "import": "./dist/vite.mjs",
@@ -40,10 +45,13 @@
     "check": "vp check"
   },
   "dependencies": {
+    "@curlytail/sdk": "*",
+    "@munsonlabs/sitereader": "*",
     "@vitejs/plugin-vue": "6.0.11"
   },
   "devDependencies": {
     "@curlytail/core": "*",
+    "@curlytail/server": "*",
     "@munsonlabs/shipkit": "*",
     "vue": "3.5.42"
   },
@@ -51,5 +59,10 @@
     "@curlytail/core": "*",
     "vite": "*",
     "vue": ">=3"
+  },
+  "curlytail": {
+    "provides": [
+      "builds"
+    ]
   }
 }

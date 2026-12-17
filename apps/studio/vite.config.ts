@@ -11,7 +11,8 @@ const FEED_IN_DEV = 'http://localhost:5320/curlytail'
 
 // Loaded by the dev server, which reads every package from source: the config's own imports are Node's, which reads only
 // what's built.
-// Its modules are the deployed Function's, so the two never differ.
+// Its modules are the deployed Function's, so the two never differ, but for the address builds offers a new library:
+// `CURLYTAIL_APP`, an app's dev install.
 function studioServer(folder: string): Plugin {
   return {
     name: 'studio:server',
@@ -21,7 +22,9 @@ function studioServer(folder: string): Plugin {
       const { serverModules } = (await server.ssrLoadModule(fileURLToPath(new URL('./functions/[[path]].ts', import.meta.url)))) as {
         serverModules: ServerModule[]
       }
-      curlytailServer({ folder, modules: serverModules }).configureServer(server)
+      const { buildsServer } = (await server.ssrLoadModule('@curlytail/builds/server')) as typeof import('@curlytail/builds/server')
+      const modules = serverModules.map((module) => (module.name === 'builds' ? buildsServer({ suggested: process.env.CURLYTAIL_APP }) : module))
+      curlytailServer({ folder, modules }).configureServer(server)
     },
   }
 }

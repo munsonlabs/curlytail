@@ -1,4 +1,4 @@
-import type { Definition, Kit } from '@curlytail/core'
+import type { Definition, Kit, KitManifest } from '@curlytail/core'
 
 export interface AppJson {
   format: number
@@ -40,4 +40,80 @@ export interface CurlytailOptions {
   entry: string
   at?: string
   preview?: string
+}
+
+export interface LibraryApp {
+  name: string
+  address: string
+}
+
+export interface LibraryApps {
+  apps: LibraryApp[]
+  edit?: string
+}
+
+export interface InstalledApp extends LibraryApp {
+  version: string
+  base: string
+  appJson: AppJson
+}
+
+export interface ReadLibraryApp extends LibraryApp {
+  installed: Omit<InstalledApp, keyof LibraryApp> | null
+  problem?: string
+}
+
+export interface ReadLibraryApps {
+  apps: ReadLibraryApp[]
+  edit?: string
+}
+
+export interface EveryLibraryApps {
+  apps: Record<string, LibraryApps>
+  suggested?: string
+}
+
+export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
+
+export interface BuildsServerOptions {
+  suggested?: string
+  fetch?: Fetch
+}
+
+export interface InstallReader {
+  json(url: string): Promise<unknown>
+  text(url: string): Promise<string | undefined>
+}
+
+export interface KeptJson {
+  readJson<Value>(key: string, fallback: Value): Promise<Value>
+  writeJson(key: string, value: unknown): Promise<void>
+}
+
+// The little of the server's module store this module reads, so it needn't import a host.
+export interface BuildsStore {
+  has(id: string): Promise<boolean>
+  libraries(): Promise<{ id: string }[]>
+  library(id: string): KeptJson
+}
+
+// What the server gives `provides`: this module's own store for the request whose route context, any module's, it's given.
+export type OwnStore = (context: { store: any }) => BuildsStore
+
+export interface BuildsRouteContext {
+  params: Record<string, string>
+  store: BuildsStore
+}
+
+export type BuildsRouteAnswer = (request: Request, context: BuildsRouteContext) => Promise<Response>
+
+export interface BuildsRouter {
+  get(path: string, answer: BuildsRouteAnswer): void
+  put(path: string, answer: BuildsRouteAnswer): void
+}
+
+export interface BuildsService {
+  appsOf(context: { store: object }, library: string): Promise<LibraryApps>
+  libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
+  kitAt(app: InstalledApp): Promise<KitManifest | undefined>
 }
