@@ -1,8 +1,23 @@
 import { ref } from 'vue'
 import type { Definition, LayoutDefinition, TokenValues } from '@curlytail/core'
 import { type Host, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
-import { type Channel, pageAt, partOf } from '@curlytail/sdk/api'
+import { type DraftsMessage, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import type { AppWebview, Webview, WebviewParts, WebviewToPublish, WebviewsApp } from '../types/index'
+
+export interface PageLook {
+  look: TokenValues
+  icons: Record<string, unknown>
+  layouts: unknown[]
+}
+
+// The drafts its page is posted: these widgets in its library's look under their own, with the library's icons.
+export const pageDrafts = (library: string, widgets: readonly unknown[], vars: TokenValues, { look, icons, layouts }: PageLook): DraftsMessage => ({
+  library,
+  widgets: [...widgets],
+  vars: { ...look, ...vars },
+  icons,
+  layouts,
+})
 
 export const webviewLibrary = (owner: string, webview: Pick<AppWebview, 'id'>) => `${owner}.${webview.id}`
 
@@ -26,13 +41,13 @@ export const keptPartsOf = (webview: Pick<AppWebview, 'parts'>) =>
 const tried = (page: string) => `${page}${page.includes('?') ? '&' : '?'}preview`
 
 // A webview's page on its library's channel, where its app installs one.
-export const pageOf = (webview: Pick<Webview, 'page' | 'owner'>, channel: Channel = 'live') =>
+export const pageOf = (webview: Pick<Webview, 'page' | 'owner'>, channel: PageChannel = 'live') =>
   webview.page ? pageAt(tried(webview.page), webview.owner, channel) : undefined
 
-function workspaceOf(host: Host, webview: Webview, switcher: () => unknown[]): Partial<LibraryWorkspace> & { webview: Webview } {
-  const { owner, library } = webview
+function workspaceOf(host: Host, webview: Webview): Partial<LibraryWorkspace> {
+  const { owner } = webview
   const kitted = host.kitFor(owner, webview.kit)
-  const look = ref<TokenValues>({})
+  const ownerLook = ref<TokenValues>({})
   return {
     owner,
     get kit() {
@@ -79,26 +94,42 @@ export function webviewsService(host: Host) {
     return webview && once(`${id} ${host.appOf(webview.owner)?.version ?? ''}`, () => workspaceOf(host, webview, switcherOf(webview)))
   }
 
-  // Each webview's drafts as the server has them, else its own to start from, in its own look; or why it can't go.
+  // A webview's drafts as the server has them, else its own to start from, in its own look.
+  async function savedOf(webview: Webview) {
+    const [drafts, layouts, vars] = await Promise.all([
+      host.client.drafts(webview.library).catch(() => []) as Promise<Definition[]>,
+      host.client.layouts(webview.library).catch(() => null) as Promise<LayoutDefinition[] | null>,
+      host.client.theme(webview.library).catch(() => ({})) as Promise<TokenValues>,
+    ])
+    return { widgets: drafts.length ? drafts : (webview.widgets ?? []), layouts: layouts ?? webview.layouts ?? [], vars: vars ?? {} }
+  }
+
+  // What its page draws its drafts with besides them: its library's look and icons, and its layouts as saved.
+  async function pageLookOf(id: string): Promise<PageLook | undefined> {
+    const webview = webviewOf(id)
+    if (!webview) return undefined
+    const [saved, look, icons] = await Promise.all([
+      savedOf(webview),
+      host.client.theme(webview.owner).catch(() => ({})) as Promise<TokenValues>,
+      host.client.icons(webview.owner).catch(() => ({})) as Promise<Record<string, unknown>>,
+    ])
+    return { look: look ?? {}, icons: icons ?? {}, layouts: saved.layouts }
+  }
+
+  // Each webview's drafts as saved; or why it can't go.
   async function releaseParts(owner: string): Promise<WebviewParts> {
     const parts: Record<string, WebviewToPublish> = {}
     for (const webview of list(owner)) {
-      const [drafts, layouts, vars] = await Promise.all([
-        host.client.drafts(webview.library).catch(() => []) as Promise<Definition[]>,
-        host.client.layouts(webview.library).catch(() => null) as Promise<LayoutDefinition[] | null>,
-        host.client.theme(webview.library).catch(() => ({})) as Promise<TokenValues>,
-      ])
-      const widgets = drafts.length ? drafts : (webview.widgets ?? [])
-      const laid = layouts ?? webview.layouts ?? []
-      const missing = missingParts(webview, widgets, laid)
+      const { widgets, layouts, vars } = await savedOf(webview)
+      const missing = missingParts(webview, widgets, layouts)
       if (missing.length)
         return { problem: `${webview.name ?? webview.id} draws ${missing.join(', ')}, which its drafts haven’t got: put it back before publishing.` }
-      parts[webview.id] = { kit: webview.kit, widgets, layouts: laid, vars: vars ?? {} }
+      parts[webview.id] = { kit: webview.kit, widgets, layouts, vars }
     }
     return { parts }
   }
 
-  return { list, webviewOf, workspaceFor, releaseParts }
+  return { list, webviewOf, workspaceFor, pageLookOf, releaseParts }
 }
 
 export type WebviewsService = ReturnType<typeof webviewsService>

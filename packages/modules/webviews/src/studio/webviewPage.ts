@@ -1,10 +1,12 @@
-import type { Channel } from '@curlytail/sdk/api'
+import type { PageChannel } from '@curlytail/sdk/api'
 import { definePlugin, lazy } from '@curlytail/editor'
+import type { PageLook } from './webviews'
 
 export interface WebviewPageService {
   library: string
-  at(channel: Channel): string | undefined
-  channels(): Partial<Record<Channel, boolean>>
+  at(channel: PageChannel): string | undefined
+  channels(): Partial<Record<PageChannel, boolean>>
+  pageLook(): Promise<PageLook | undefined>
 }
 
 // In the editor on a webview's library whose app installs its page: the Page panel (P), the page itself, whole.

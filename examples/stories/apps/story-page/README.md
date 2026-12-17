@@ -16,7 +16,8 @@ It's never served on its own: the feed's `curlytail()` plugin builds it into the
 (`import.meta.env.CURLYTAIL_INSTALL`), where it reads `app.json` for its studio. So it's opened from wherever the app's
 installed, `<install>/<version>/webviews/story-page/?library=stories&story=harbour`, and reads what's live of that
 library's story page there (`?channel=preview`, Preview). Framed by the studio (a webview's overview, the editor's
-Page panel), a click on Select picks the widget it lands on. For an app with a native bridge this is the point: iOS
+Page panel), it draws the drafts the studio posts it as they're edited (`?channel=drafts`), and a click on Select picks
+the widget it lands on. For an app with a native bridge this is the point: iOS
 and Android give it only to pages on the publisher's own domains, which a page served by the studio isn't.
 
 `npm test` draws its parts from a studio answered in memory, and checks which story it shows and which it relates.
