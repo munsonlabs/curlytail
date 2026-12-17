@@ -24,10 +24,11 @@ afterEach(() => {
 describe('an app, loaded from where it’s installed', () => {
   it('is its own build’s studio entry, its files from its base, with its app.json’s id, name and version', async () => {
     const at = `${ADDRESS}/first`
-    installedAt(at, { ...appJson, base: 'a1b2c3d4e5f6/', label: '5.20.0' })
+    installedAt(at, { ...appJson, base: 'a1b2c3d4e5f6/', label: '5.20.0', webviews: { 'story-page': '../pages/story/' } })
     entries.set(`${at}/a1b2c3d4e5f6/studio/index.js`, { ...entry, inspector: { fieldHints: {} } })
     const app = await builtInApp(at)!()
     expect(app).toMatchObject({ id: 'sample', name: 'Sample', address: at, version: 'a1b2c3d4e5f6', label: '5.20.0', kit: entry.kit })
+    expect(app).toMatchObject({ webviewPages: { 'story-page': new URL('../pages/story/', `${at}/`).href } })
     expect([app.widgets?.map((widget) => widget.id), (app as { inspector?: unknown }).inspector]).toEqual([['quote', 'sample'], { fieldHints: {} }])
   })
 

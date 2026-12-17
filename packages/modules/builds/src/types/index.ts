@@ -23,9 +23,24 @@ export interface App {
   samples?: unknown[]
   widgets?: Definition[]
   inspector?: { fieldHints?: Record<string, Record<string, string[]>> }
+  webviews?: AppWebview[]
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
   previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
   branding?: { name?: string; logo?: string; paw?: string }
+}
+
+// A whole page the app opens (a story page, a player), its parts widgets (by id) or layouts (`{ layout: id }`) by name.
+export interface AppWebview {
+  id: string
+  name?: string
+  description?: string
+  icon?: string
+  kit: Kit
+  samples?: unknown[]
+  widgets?: Definition[]
+  layouts?: unknown[]
+  parts?: Record<string, string | { layout: string }>
+  context?: Record<string, unknown>
 }
 
 export interface PreviewFor {
@@ -133,7 +148,7 @@ export interface BuildsService {
   appsOf(context: { store: object }, library: string): Promise<LibraryApps>
   running(context: { store: object }, what: RunningWhat): Promise<Running>
   libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
-  kitAt(app: InstalledApp): Promise<KitManifest | undefined>
+  kitAt(app: InstalledApp, webview?: string): Promise<KitManifest | undefined>
 }
 
 export interface StudioEntry extends HostApp {
@@ -146,6 +161,8 @@ export interface LoadedApp extends HostApp {
   address: string
   version: string
   label?: string
+  // Each webview's page, where the install has it, a whole address.
+  webviewPages?: Record<string, string>
 }
 
 export interface BuildsAppService extends Required<AppService> {

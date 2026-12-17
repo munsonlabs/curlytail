@@ -2,11 +2,12 @@
 
 Written by `node buildtools/checks/modules.ts --write`: what each package uses and provides.
 
-| Package               | Uses                                     | Provides    |
-| --------------------- | ---------------------------------------- | ----------- |
-| @curlytail/builds     | —                                        | app, builds |
-| @curlytail/extensions | —                                        | extensions  |
-| @curlytail/inspector  | ai (nothing provides it yet), fieldHints | fieldHints  |
-| @curlytail/layouts    | releases                                 | layouts     |
-| @curlytail/releases   | builds, extensions                       | releases    |
-| @curlytail/studio     | app, extensions, releases                | —           |
+| Package               | Uses                                     | Provides              |
+| --------------------- | ---------------------------------------- | --------------------- |
+| @curlytail/builds     | —                                        | app, builds           |
+| @curlytail/extensions | —                                        | extensions            |
+| @curlytail/inspector  | ai (nothing provides it yet), fieldHints | fieldHints            |
+| @curlytail/layouts    | releases                                 | layouts               |
+| @curlytail/releases   | builds, extensions, webviews             | releases              |
+| @curlytail/studio     | app, extensions, releases                | —                     |
+| @curlytail/webviews   | releases                                 | webviewPage, webviews |

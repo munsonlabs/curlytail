@@ -54,7 +54,8 @@
   "curlytail": {
     "uses": [
       "builds",
-      "extensions"
+      "extensions",
+      "webviews"
     ],
     "provides": [
       "releases"

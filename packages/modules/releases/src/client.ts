@@ -19,6 +19,15 @@ export interface ToPublish {
   layouts?: readonly LayoutDefinition[] | null
   vars?: TokenValues
   icons?: IconSet
+  // Each of the library's webviews, by id, released with it, made with its own kit.
+  webviews?: Record<string, WebviewToPublish>
+}
+
+export interface WebviewToPublish {
+  kit: Kit
+  widgets: Definition[]
+  layouts?: readonly LayoutDefinition[]
+  vars?: TokenValues
 }
 
 // What's on a channel, as an app gets it; empty when nothing's there.
@@ -43,11 +52,26 @@ export function releasesClient(client: Client, { kit, build, extensions }: Relea
   const { api, readShared, readPublished, once } = client.requests
   const { sawAll } = client.revisions
 
-  async function publishNow(library: string, { widgets, note, layouts, vars, icons }: ToPublish): Promise<Release> {
+  async function publishNow(library: string, { widgets, note, layouts, vars, icons, webviews = {} }: ToPublish): Promise<Release> {
     const kept = await extensions?.(library)
-    const publication = createPublication(kit(), widgets, { publishedAt: new Date(), vars, icons, ...(kept?.length && { extensions: kept }) })
+    const shared = { publishedAt: new Date(), icons, ...(kept?.length && { extensions: kept }) }
+    const publication = createPublication(kit(), widgets, { ...shared, vars })
+    // A webview publishes with its library's icons and extensions, in its own look.
+    const parts = Object.entries(webviews).map(([id, webview]) => [
+      id,
+      {
+        publication: createPublication(webview.kit, webview.widgets, { ...shared, vars: webview.vars }),
+        ...(webview.layouts?.length && { layouts: webview.layouts }),
+      },
+    ])
     const editedWith = build?.()
-    const body = { publication, ...(note && { note }), ...(layouts?.length && { layouts }), ...(editedWith && { build: editedWith }) }
+    const body = {
+      publication,
+      ...(note && { note }),
+      ...(layouts?.length && { layouts }),
+      ...(parts.length && { webviews: Object.fromEntries(parts) }),
+      ...(editedWith && { build: editedWith }),
+    }
     return (await api<{ release: Release }>('POST', releasePaths.releases(library), body)).release
   }
 

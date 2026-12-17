@@ -143,6 +143,19 @@ describe('the curlytail() plugin', () => {
     expect(await versionBuilt()).not.toBe(first)
   }, 120_000)
 
+  it('writes what each webview’s kit can draw beside the studio entry’s, for its parts to be checked against', async () => {
+    const root = anApp()
+    const entry = `import { createKit } from '@curlytail/core'
+import { defineApp } from '@curlytail/builds/app'
+export default defineApp({ id: 'news', kit: createKit({ id: 'news' }), webviews: [{ id: 'story-page', kit: createKit({ id: 'story' }) }] })
+`
+    writeFileSync(join(root, 'webviews.ts'), entry)
+    await build(siteWith(root, { id: 'news', entry: './webviews.ts' }))
+    const { version, files } = installedAt(root)
+    expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'webviews/story-page/kit.json'])
+    expect(JSON.parse(readFileSync(join(root, 'dist', 'curlytail', version, 'webviews', 'story-page', 'kit.json'), 'utf8')).id).toBe('story')
+  }, 60_000)
+
   it('stops the build with why when the studio entry can’t load', async () => {
     const root = anApp()
     writeFileSync(join(root, 'broken.ts'), "throw new Error('no kit today')\n")

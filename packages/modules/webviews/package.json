@@ -1,0 +1,57 @@
+{
+  "name": "@curlytail/webviews",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Webviews, a module of the studio: each library's own copy of the pages its app opens whole, edited as libraries of their own, previewed where the app installs them and released with it.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/modules/webviews"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
+    }
+  },
+  "scripts": {
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/pegboard": "*",
+    "@curlytail/sdk": "*",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@curlytail/releases": "*",
+    "@curlytail/server": "*",
+    "@curlytail/studio": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "curlytail": {
+    "uses": [
+      "releases"
+    ],
+    "provides": [
+      "webviewPage",
+      "webviews"
+    ]
+  }
+}

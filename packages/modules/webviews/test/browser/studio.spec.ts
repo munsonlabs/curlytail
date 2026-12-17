@@ -1,0 +1,92 @@
+import { createMemoryHistory } from 'vue-router'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { page } from 'vite-plus/test/browser'
+import { createKit, type Definition } from '@curlytail/core'
+import { createHandler } from '@curlytail/server'
+import { createClient } from '@curlytail/sdk/client'
+import { createStudioApp } from '@curlytail/studio'
+import webviews from '@curlytail/webviews/studio'
+
+const kit = createKit({ id: 'reels' })
+const card: Definition = { version: 2, id: 'card', name: 'Card', root: { id: 'body', type: 'Text', props: { text: 'Card' } } }
+const overlay: Definition = { version: 2, id: 'clip-overlay', name: 'Overlay', root: { id: 'title', type: 'Text', props: { text: 'Tide turns' } } }
+const reels = { id: 'reels', name: 'Reels', kit, widgets: [card, overlay], samples: [{ clip: {} }], parts: { overlay: 'clip-overlay' } }
+const PAGE = new URL('/test/browser/fixtures/page.html', location.href).href
+
+function memoryStorage() {
+  const files = new Map<string, string>()
+  return {
+    read: async (key: string) => files.get(key),
+    readBytes: async (key: string) => (files.has(key) ? new TextEncoder().encode(files.get(key)) : undefined),
+    write: async (key: string, text: string) => void files.set(key, text),
+    writeBytes: async (key: string, bytes: Uint8Array) => void files.set(key, new TextDecoder().decode(bytes)),
+    list: async (folder: string) => [...files.keys()].filter((key) => key.startsWith(`${folder}/`)).sort(),
+    remove: async (key: string) => [...files.keys()].forEach((each) => (each === key || each.startsWith(`${key}/`)) && files.delete(each)),
+  }
+}
+
+// The studio's server in the page, a library on an app whose install has the reels webview's page.
+async function studioAt(at: string, pages: Record<string, string> = { reels: PAGE }) {
+  const storage = memoryStorage()
+  const handler = createHandler({ auth: () => true })
+  const real = globalThis.fetch
+  vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
+    const asked = new URL(url instanceof Request ? url.url : url, location.href)
+    if (!asked.pathname.startsWith('/api/') && !asked.pathname.startsWith('/published/')) return real(url, init)
+    return (await handler.fetch(new Request(asked, init), { storage })) ?? new Response('Not here', { status: 404 })
+  })
+  const client = createClient()
+  await client.createLibrary('gazette', 'Gazette')
+  const host = document.createElement('div')
+  document.body.append(host)
+  const history = createMemoryHistory()
+  history.replace(at)
+  const studio = createStudioApp({ modules: [webviews], history, app: { kit: createKit(), webviews: [reels], webviewPages: pages } as never })
+  studio.mount(host)
+  return {
+    client,
+    unmount: () => {
+      studio.unmount()
+      host.remove()
+    },
+  }
+}
+
+let unmount: (() => void) | undefined
+afterEach(() => {
+  unmount?.()
+  unmount = undefined
+  vi.unstubAllGlobals()
+})
+
+describe('webviews in the studio, in a browser', () => {
+  it('gives the library each webview of its own, started from the webview’s widgets the first time it’s opened', async () => {
+    const studio = await studioAt('/libraries/gazette/webviews')
+    unmount = studio.unmount
+    await expect.element(page.getByText('Not started')).toBeVisible()
+    await page.getByRole('button', { name: 'Start Reels' }).click()
+    await expect.element(page.getByText('Gazette’s, released with it')).toBeVisible()
+    expect((await studio.client.drafts('gazette.reels')).map((widget) => (widget as Definition).id)).toEqual(['card', 'clip-overlay'])
+  })
+
+  it('previews the page in the editor’s Page panel from the install, tried, and a widget picked there opens', async () => {
+    const studio = await studioAt('/edit/gazette.reels/card')
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, overlay])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const frame = page.getByTitle('The page')
+    await expect.element(frame).toBeVisible()
+    expect(frame.element().getAttribute('src')).toBe(`${PAGE}?preview=&library=gazette`)
+    await page.frameLocator(frame).getByText('Tide turns').click()
+    await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
+  })
+
+  it('won’t delete a widget its page draws', async () => {
+    const studio = await studioAt('/edit/gazette.reels/clip-overlay')
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, overlay])
+    await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
+    await page.getByRole('button', { name: 'This widget' }).click()
+    await expect.element(page.getByRole('menuitem', { name: 'The page draws it as its overlay' })).toBeVisible()
+  })
+})

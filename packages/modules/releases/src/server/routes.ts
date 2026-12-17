@@ -47,9 +47,20 @@ async function checkedBuild(modules: ServerModuleContext, context: ReleasesRoute
       `${build.app.name}'s app, at ${build.app.address}, has ${build.version} installed, not the ${versionName(body.build)} this page opened with: reload to publish with it.`,
       409,
     )
-  const problem = releaseProblem(build, drawnBy(body))
+  const problem = releaseProblem(build, drawnBy(body)) ?? (await webviewsProblem(modules, build, body))
   if (problem) throw new ServerError(problem, 409)
   return build
+}
+
+// Each webview's parts against what that build's page of it can draw (`webviews/<id>/kit.json`), as the page draws them.
+async function webviewsProblem({ service }: ServerModuleContext, build: Build, { webviews = {} }: PublishBody): Promise<string | undefined> {
+  const builds = service('builds') as BuildsService
+  for (const [webview, sent] of Object.entries(webviews)) {
+    const kit = await builds.kitAt(build.app, webview)
+    const problem = releaseProblem({ kit, version: build.version, added: build.added }, drawnBy(sent))
+    if (problem) return problem.replace(/^The app /, `The ${webview} webview `)
+  }
+  return undefined
 }
 
 function wholeNumber(value: unknown, what: string): number {
@@ -87,7 +98,13 @@ export function releasesRoutes(router: ReleasesRouter, modules: ServerModuleCont
     const build = await checkedBuild(modules, context, library, sent)
     const made = build && { build: build.app.version, buildLabel: build.app.appJson.label }
     const publish = context.store.oneAtATime(releaseStore(context.store).publish)
-    const release = await publish(library, { note: sent.note, publication: sent.publication, layouts: sent.layouts, ...made })
+    const release = await publish(library, {
+      note: sent.note,
+      publication: sent.publication,
+      layouts: sent.layouts,
+      webviews: sent.webviews,
+      ...made,
+    })
     return Response.json({ release }, { status: 201 })
   })
 
