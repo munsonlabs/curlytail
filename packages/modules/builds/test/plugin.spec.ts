@@ -3,9 +3,9 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { build, createServer, runnerImport } from 'vite'
+import { build, createLogger, createServer, runnerImport } from 'vite'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { curlytail } from '@curlytail/builds/vite'
+import { curlytail, type CurlytailOptions } from '@curlytail/builds/vite'
 import { shareModules } from '@curlytail/core/shared'
 import { packagesFromSource } from '../../../vite.source.ts'
 
@@ -29,12 +29,23 @@ function anApp() {
 const config = (root: string) => ({ root, configFile: false as const, logLevel: 'silent' as const, resolve: { alias: packagesFromSource } })
 
 const SHARING = `import { createKit } from '@curlytail/core'
-import { clone } from '@curlytail/core/editing'
-import { notInVue, ref } from 'vue'
+import { clone, notInCore } from '@curlytail/core/editing'
+import { defineApp } from '@curlytail/builds/app'
+import { ref } from 'vue'
+export default defineApp({ id: 'news', kit: createKit({ id: 'news' }) })
 export const kitId = () => createKit({ id: 'news' }).id
 export const copied = () => clone({ count: ref(1).value })
-export const missing = () => notInVue()
+export const missing = () => notInCore()
 `
+
+// A site of one module, built with the plugin: what's installed is all a test reads of it.
+const siteWith = (root: string, options: CurlytailOptions) => ({
+  ...config(root),
+  plugins: [curlytail(options)],
+  build: { outDir: 'dist', lib: { entry: './label.ts', formats: ['es' as const] } },
+})
+
+const installedAt = (root: string, at = 'curlytail') => JSON.parse(readFileSync(join(root, 'dist', at, 'app.json'), 'utf8'))
 
 async function serving(root: string) {
   const server = await createServer({ ...config(root), plugins: [curlytail({ id: 'news', entry: './studio.ts' })], server: { port: 0 } })
@@ -104,19 +115,66 @@ describe('the curlytail() plugin', () => {
     expect(version()).toBe(built)
   }, 60_000)
 
-  it('writes the install into the site in vite build, Vue and Curlytail left for the studio’s page', async () => {
+  it('writes the install into the site in vite build, its files in a folder of their version and app.json saying which', async () => {
     const root = anApp()
-    await build({
-      ...config(root),
-      plugins: [curlytail({ id: 'news', entry: './studio.ts', at: '/widgets/' })],
-      build: { outDir: 'dist', lib: { entry: './label.ts', formats: ['es'] } },
+    await build(siteWith(root, { id: 'news', entry: './studio.ts', at: '/widgets/' }))
+    const appJson = installedAt(root, 'widgets')
+    expect(appJson).toEqual({
+      format: 1,
+      id: 'news',
+      name: 'news',
+      version: expect.stringMatching(/^[0-9a-f]{12}$/),
+      base: `${appJson.version}/`,
+      files: ['studio/index.js', 'studio/kit.json'],
     })
-    const appJson = JSON.parse(readFileSync(join(root, 'dist', 'widgets', 'app.json'), 'utf8'))
-    expect(appJson).toEqual({ format: 1, id: 'news', name: 'news', version: expect.stringMatching(/^[0-9a-f]{12}$/), files: ['studio/index.js'] })
-    const entry = readFileSync(join(root, 'dist', 'widgets', 'studio', 'index.js'), 'utf8')
+    const entry = readFileSync(join(root, 'dist', 'widgets', appJson.version, 'studio', 'index.js'), 'utf8')
     expect(entry).toContain('globalThis.__curlytail.load("@curlytail/core")')
     expect(entry).not.toContain('createKit(')
+    const kit = JSON.parse(readFileSync(join(root, 'dist', 'widgets', appJson.version, 'studio', 'kit.json'), 'utf8'))
+    expect(Object.keys(kit.blocks)).toContain('Text')
   }, 60_000)
+
+  it('gives the same version folder to a build with no change, and another once the app changes', async () => {
+    const root = anApp()
+    const versionBuilt = async () => (await build(siteWith(root, { id: 'news', entry: './studio.ts' })), installedAt(root).version)
+    const first = await versionBuilt()
+    expect(await versionBuilt()).toBe(first)
+    writeFileSync(join(root, 'label.ts'), "export const label = 'News today'\n")
+    expect(await versionBuilt()).not.toBe(first)
+  }, 120_000)
+
+  it('stops the build with why when the studio entry can’t load', async () => {
+    const root = anApp()
+    writeFileSync(join(root, 'broken.ts'), "throw new Error('no kit today')\n")
+    await expect(build(siteWith(root, { id: 'news', entry: './broken.ts' }))).rejects.toThrow(
+      `The studio entry ${join(root, 'broken.ts')} couldn't be loaded: no kit today`,
+    )
+    writeFileSync(join(root, 'kitless.ts'), 'export default { id: "news" }\n')
+    await expect(build(siteWith(root, { id: 'news', entry: './kitless.ts' }))).rejects.toThrow('exports no app with a kit')
+  }, 60_000)
+
+  it('names the studio, its label and its page in app.json, and says so when that studio is on this machine', async () => {
+    const root = anApp()
+    const warnings: string[] = []
+    const logger = { ...createLogger('silent'), warn: (line: string) => void warnings.push(line) }
+    const options = {
+      id: 'news',
+      entry: './studio.ts',
+      devStudio: 'http://localhost:5197/',
+      label: '5.20.0',
+      preview: '/news.html?library={library}',
+    }
+    await build({ ...siteWith(root, options), customLogger: logger, logLevel: 'warn' })
+    expect(installedAt(root)).toMatchObject({ studio: 'http://localhost:5197', label: '5.20.0', preview: '/news.html?library={library}' })
+    expect(warnings.join('\n')).toContain("/curlytail/app.json names http://localhost:5197, a studio on this machine: readers can't reach it")
+
+    vi.stubEnv('STUDIO', 'https://studio.example.com')
+    warnings.length = 0
+    await build({ ...siteWith(root, options), customLogger: logger, logLevel: 'warn' })
+    vi.unstubAllEnvs()
+    expect(installedAt(root).studio).toBe('https://studio.example.com')
+    expect(warnings.join('\n')).not.toContain('a studio on this machine')
+  }, 120_000)
 
   it('builds the install when its config was loaded through a Vite runner that’s closed before the build', async () => {
     const root = anApp()
@@ -126,18 +184,14 @@ describe('the curlytail() plugin', () => {
       plugins: [module.curlytail({ id: 'news', entry: './studio.ts' })],
       build: { outDir: 'dist', lib: { entry: './label.ts', formats: ['es'] } },
     })
-    expect(JSON.parse(readFileSync(join(root, 'dist', 'curlytail', 'app.json'), 'utf8')).files).toEqual(['studio/index.js'])
+    expect(installedAt(root).files).toEqual(['studio/index.js', 'studio/kit.json'])
   }, 60_000)
 
   it('asks the page for each shared module, a name its copy lacks failing where it’s used, in a sentence', async () => {
     const root = anApp()
     writeFileSync(join(root, 'sharing.ts'), SHARING)
-    await build({
-      ...config(root),
-      plugins: [curlytail({ id: 'news', entry: './sharing.ts' })],
-      build: { outDir: 'dist', lib: { entry: './label.ts', formats: ['es'] } },
-    })
-    const built = join(root, 'dist', 'curlytail', 'studio', 'index.js')
+    await build(siteWith(root, { id: 'news', entry: './sharing.ts' }))
+    const built = join(root, 'dist', 'curlytail', installedAt(root).version, 'studio', 'index.js')
     const entry = readFileSync(built, 'utf8')
     for (const id of ['vue', '@curlytail/core', '@curlytail/core/editing']) expect(entry).toContain(`globalThis.__curlytail.load("${id}")`)
     expect(entry).not.toContain('__v_skip')
@@ -146,6 +200,8 @@ describe('the curlytail() plugin', () => {
     const sharing = await import(/* @vite-ignore */ pathToFileURL(built).href)
     expect(sharing.kitId()).toBe('news')
     expect(sharing.copied()).toEqual({ count: 1 })
-    expect(() => sharing.missing()).toThrow("[curlytail] The page's vue has no notInVue: this was built for another version of it.")
+    expect(() => sharing.missing()).toThrow(
+      "[curlytail] The page's @curlytail/core/editing has no notInCore: this was built for another version of it.",
+    )
   }, 60_000)
 })

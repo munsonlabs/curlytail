@@ -32,8 +32,8 @@ export const SITES: Record<string, Site> = {
     build: ['vp', 'build'],
     output: 'dist',
     project: 'curlytail-app',
-    env: { VITE_PUBLISHED: 'https://curlytail.pages.dev/published/stories/' },
-    checks: ['curlytail/app.json', 'curlytail/studio/index.js'],
+    env: { VITE_PUBLISHED: 'https://curlytail.pages.dev/published/stories/', STUDIO: 'https://curlytail.pages.dev' },
+    checks: ['curlytail/app.json'],
   },
 }
 

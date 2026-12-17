@@ -7,7 +7,7 @@ A news feed that draws its stories with a published Curlytail library, loading a
 | `publish.ts`            | The publisher: checks every widget of `stories-kit` against the kit, refusing to publish if one has an error, then writes `createPublication`'s files to `public/published/` (which Vite serves at `/published/`), the index last. `public/published/` is made, not written, so `.gitignore` leaves it out. |
 | `publishThroughVite.ts` | Runs `publish.ts` through Vite, as the kit holds Curlytail's `.vue` blocks, which Node can't import: `npm run publish-library`.                                                                                                                                                                             |
 | `index.html`, `src/`    | The page: one `<Widget>` per sample story, drawn with the library loader's kit, which loads each widget the first time a story, or a widget inside one, needs it.                                                                                                                                           |
-| `public/_headers`       | What Pages sends with the install: any address may load it (the studio's), and nothing keeps an old `app.json`.                                                                                                                                                                                             |
+| `public/_headers`       | What Pages sends with the install: any address may load it (the studio's), nothing keeps an old `app.json`, and a version's folder is kept for good, as it never changes.                                                                                                                                   |
 
 ## Running it
 
@@ -44,11 +44,12 @@ unset, as in `npm run dev`, it reads its own `/published/` (`src/publishedBase.t
 (`vite.config.ts`). Its folder, page, `dist/` and the bundler's working folder are the config's own (`appFolder`, `packages/vite.app.ts`), so a script
 elsewhere builds the same with it: `vp build --config examples/stories/apps/feed/vite.config.ts` from the repo's root.
 
-| File                         | What it is                                                                                                                                    |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `curlytail/app.json`         | What's installed: `{ format: 1, id: 'stories', name: 'Stories', version, files }`, its version a hash of its files, `files` every one of them |
-| `curlytail/studio/index.js`  | The kit's studio entry (`stories-kit`'s `src/studio.ts`, `defineApp({ id, name, kit, samples, widgets })`), one ES module                     |
-| `curlytail/studio/style.css` | Its blocks' styles                                                                                                                            |
+| File                                   | What it is                                                                                                                                                                       |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `curlytail/app.json`                   | What's installed: `{ format: 1, id: 'stories', name: 'Stories', version, base, studio, files }`, its version a hash of its files, `base` their folder, `files` every one of them |
+| `curlytail/<version>/studio/index.js`  | The kit's studio entry (`stories-kit`'s `src/studio.ts`, `defineApp({ id, name, kit, samples, widgets })`), one ES module                                                        |
+| `curlytail/<version>/studio/style.css` | Its blocks' styles                                                                                                                                                               |
+| `curlytail/<version>/studio/kit.json`  | What its kit can draw, which the studio checks a release against                                                                                                                 |
 
 The studio loads the kit from there: the kit is the app's, so it's released with the app, and the studio edits its
 widgets with whatever the app has now. The studio entry is built without Vue and Curlytail: each import of them asks

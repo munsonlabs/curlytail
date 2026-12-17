@@ -14,7 +14,8 @@ import { shareModules } from '@curlytail/core/shared'
 const FEED = fileURLToPath(new URL('..', import.meta.url))
 const REPO = fileURLToPath(new URL('../../../../..', import.meta.url))
 let dist = ''
-const installed = (path: string) => readFileSync(join(dist, 'curlytail', path), 'utf8')
+const appJson = () => JSON.parse(readFileSync(join(dist, 'curlytail', 'app.json'), 'utf8'))
+const installed = (path: string) => readFileSync(join(dist, 'curlytail', appJson().base, path), 'utf8')
 
 const filesUnder = (folder: string) =>
   readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -36,15 +37,18 @@ beforeAll(async () => {
 afterAll(() => rmSync(dist, { recursive: true, force: true }))
 
 describe('the feed’s build', () => {
-  it('installs the kit beside the app, its app.json saying what it is and naming every file it wrote', () => {
-    const appJson = JSON.parse(installed('app.json'))
-    expect(appJson).toEqual({ format: 1, id: 'stories', name: 'Stories', version: expect.stringMatching(/^[0-9a-f]{12}$/), files: expect.any(Array) })
-    expect(appJson.files).toEqual(
-      filesUnder(join(dist, 'curlytail'))
-        .filter((path) => path !== 'app.json')
-        .sort(),
-    )
-    expect(appJson.files).toEqual(['studio/index.js', 'studio/style.css'])
+  it('installs the kit beside the app in a folder of its version, its app.json saying which and naming every file in it', () => {
+    const { version, base, files } = appJson()
+    expect(appJson()).toMatchObject({
+      format: 1,
+      id: 'stories',
+      name: 'Stories',
+      version: expect.stringMatching(/^[0-9a-f]{12}$/),
+      base: `${version}/`,
+    })
+    expect(files).toEqual(filesUnder(join(dist, 'curlytail', base)).sort())
+    expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'studio/style.css'])
+    expect(Object.keys(JSON.parse(installed('studio/kit.json')).blocks)).toContain('Quote')
   })
 
   it('builds the kit’s studio entry without Vue or Curlytail, asking the page that loads it for its own', () => {
@@ -58,16 +62,16 @@ describe('the feed’s build', () => {
 
   it('draws with the page’s own Vue and Curlytail once the page has shared them', async () => {
     shareModules()
-    const { default: entry } = await import(pathToFileURL(join(dist, 'curlytail', 'studio', 'index.js')).href)
+    const { default: entry } = await import(pathToFileURL(join(dist, 'curlytail', appJson().base, 'studio', 'index.js')).href)
     const [story] = entry.samples
     const page = createSSRApp({ render: () => h(Widget, { kit: entry.kit, definitions: entry.widgets, data: story }) })
     expect(await renderToString(page)).toContain(story.title)
   })
 
   it('gives the same files the same version', async () => {
-    const { version } = JSON.parse(installed('app.json'))
+    const { version } = appJson()
     await build({ root: FEED, configFile: join(FEED, 'vite.config.ts'), logLevel: 'silent', publicDir: false, build: { outDir: dist } })
-    expect(JSON.parse(installed('app.json')).version).toBe(version)
+    expect(appJson().version).toBe(version)
   }, 60_000)
 
   it('writes the same dist/, install included, built from the repo’s root with its config as from its own folder', () => {

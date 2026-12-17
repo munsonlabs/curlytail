@@ -174,14 +174,14 @@ describe('the static sites’ deploy', () => {
     expect(studioBuildEnv()).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
   })
 
-  it('lists the stories app, reading its widgets from the studio’s /published/stories/ and checked for its install', () => {
+  it('lists the stories app, reading its widgets from the studio’s /published/stories/, its install naming that studio and checked', () => {
     expect(SITES.app).toEqual({
       folder: 'examples/stories/apps/feed',
       build: ['vp', 'build'],
       output: 'dist',
       project: 'curlytail-app',
-      env: { VITE_PUBLISHED: 'https://curlytail.pages.dev/published/stories/' },
-      checks: ['curlytail/app.json', 'curlytail/studio/index.js'],
+      env: { VITE_PUBLISHED: 'https://curlytail.pages.dev/published/stories/', STUDIO: 'https://curlytail.pages.dev' },
+      checks: ['curlytail/app.json'],
     })
   })
 
