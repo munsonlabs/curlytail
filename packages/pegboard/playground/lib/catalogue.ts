@@ -372,8 +372,8 @@ export const CATALOGUE = [
       entry(
         'colour',
         'Colour',
-        'ColourSwatch, ColourField',
-        'A colour’s swatch that opens a picker: a theme’s swatches and recent colours first, then a pad, sliders and hex.',
+        'ColourSwatch, ColourField, LightDarkField',
+        'A colour’s swatch that opens a picker: a theme’s swatches and recent colours first, then a pad, sliders and hex; a colour for light and dark, split into a pair.',
         'fields/ColourDemo',
       ),
       entry(

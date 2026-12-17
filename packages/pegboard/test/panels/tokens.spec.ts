@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { fontStack, fontStacks, groupTokens, tokenKind } from '@/components/panels/TokensEditor/scripts/tokens'
-import { lightDarkParts, setLightDarkHalf, toggleLightDark } from '@/components/panels/TokensEditor/scripts/lightDark'
+import { lightDarkParts, setLightDarkHalf, toggleLightDark } from '@/index'
 import type { Token } from '@/components/panels/TokensEditor/scripts/TokensEditor.types'
 
 describe('a token’s kind', () => {

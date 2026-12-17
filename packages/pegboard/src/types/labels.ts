@@ -122,6 +122,12 @@ export interface Labels {
   layerTreeLabel: string
   layerTreeName: string
   left: string
+  lightDarkClear: string
+  lightDarkDark: string
+  lightDarkJoin: string
+  lightDarkLight: string
+  lightDarkSplit: string
+  lightDarkSplitLabel: string
   loadErrorTitle: string
   /** A menu's title on a phone, where its trigger has no name to give it. */
   menu: string

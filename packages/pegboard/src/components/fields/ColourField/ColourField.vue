@@ -8,6 +8,7 @@ withDefaults(defineProps<ColourFieldProps>(), {
   modelValue: '',
   swatches: () => [],
   colourOf: (value: string) => value,
+  textOf: (value: string) => value,
   placeholder: 'currentcolor',
 })
 const emit = defineEmits<{ 'update:modelValue': [value: string, options?: ChangeOptions] }>()
@@ -30,7 +31,7 @@ const labels = useLabels()
         :class="['colour-field-swatch', ui?.swatch]"
         :style="{ background: (modelValue && colourOf(modelValue)) || placeholder }"
       />
-      <span data-slot="text" :class="['colour-field-text', ui?.text]">{{ modelValue || placeholder }}</span>
+      <span data-slot="text" :class="['colour-field-text', ui?.text]">{{ modelValue ? textOf(modelValue) : placeholder }}</span>
     </button>
   </ColourSwatch>
 </template>
