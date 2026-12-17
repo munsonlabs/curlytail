@@ -136,8 +136,10 @@ if (found.problem || found.problems.length) throw new Error(found.problem ?? fou
 | `webviews` | Each webview's page, by id, from `app.json`. Optional                                                                                                                                                  |
 | `preview`  | The site's page that shows a library, from its root or whole. `previewPage` fills `{library}`, `{feed}` (`all` when none is picked), `{origin}` (the site's) and `{studio}`. Optional                  |
 
-`studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets, inspector,
-webviews, samplesFrom, previewFiles, branding })`: `inspector` the options for visual editing it reads (`fieldHints`, the app's own
+`studio/index.js` is an ES module whose default export is `defineApp({ id, name, kit, samples, widgets, layouts, context,
+sampleKey, inspector, webviews, samplesFrom, previewFiles, branding })`: `widgets` and `layouts` what a new library
+starts with, `context` what its widgets and layouts read of the app while they're edited, `sampleKey` what tells two
+samples apart (their `id`, else), `inspector` the options for visual editing it reads (`fieldHints`, the app's own
 field names for the built-in blocks), `samplesFrom(json, url)` a feed's samples from its JSON, `previewFiles({ library, samples })`
 the files the app's page reads as a site of its own, made from a library's samples, `branding` the studio's
 `{ name, logo, paw }` (each mark an SVG) where its settings give none, and `webviews` the pages it opens whole, each

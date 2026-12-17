@@ -8,6 +8,7 @@ export interface Story {
   title?: string
   summary?: string
   section?: string
+  image?: string
   published?: string
   breaking?: boolean
   premium?: boolean
@@ -18,8 +19,13 @@ export interface Story {
 }
 
 export interface StoriesContext {
-  saved: ReadonlySet<string>
+  saved: Set<string>
   subscriber: boolean
+  edition?: string
+  homeTest?: string
+  largeText?: boolean
   viewArticle(id: string): void
   toggleSave(id: string): void
+  share?(id: string): void
+  close?(): void
 }

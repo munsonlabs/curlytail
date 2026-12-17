@@ -12,6 +12,7 @@ export const storySource = defineSource<Story>({
     title: { type: 'string', description: 'Headline' },
     summary: { type: 'string', description: 'Summary' },
     section: { type: 'string', description: 'Section' },
+    image: { type: 'string', description: 'Lead image' },
     ago: { type: 'string', description: 'When it was published: "12m ago"' },
     quote: { type: 'string', description: "A quote story's words" },
     by: { type: 'string', description: 'Who said it' },
@@ -25,6 +26,7 @@ export const storySource = defineSource<Story>({
     title: computed(() => data.value.title),
     summary: computed(() => data.value.summary),
     section: computed(() => data.value.section),
+    image: computed(() => data.value.image),
     ago: computed(() => (data.value.published ? timeAgo(data.value.published) : '')),
     quote: computed(() => data.value.quote),
     by: computed(() => data.value.by),
@@ -51,5 +53,9 @@ export const actionsSource = defineSource<Story>({
 
 export const appSource = defineContextSource({
   label: 'App',
-  fields: { subscriber: { type: 'boolean', description: 'The reader subscribes' } },
+  fields: {
+    subscriber: { type: 'boolean', description: 'The reader subscribes' },
+    edition: { type: 'string', description: 'Which edition: uk, us or au' },
+    homeTest: { type: 'string', description: 'The home page test the reader is in: a or b' },
+  },
 })

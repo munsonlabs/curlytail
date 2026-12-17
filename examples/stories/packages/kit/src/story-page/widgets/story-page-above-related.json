@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "id": "story-page-above-related",
+  "name": "Above related",
+  "root": { "id": "spot", "type": "PageSpot", "children": [] }
+}

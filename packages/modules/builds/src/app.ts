@@ -3,10 +3,24 @@ import type { App } from './types/index'
 
 export type { App, AppWebview } from './types/index'
 
-const KEYS = ['id', 'name', 'kit', 'samples', 'widgets', 'inspector', 'webviews', 'samplesFrom', 'previewFiles', 'branding']
+const KEYS = [
+  'id',
+  'name',
+  'kit',
+  'samples',
+  'widgets',
+  'layouts',
+  'context',
+  'sampleKey',
+  'inspector',
+  'webviews',
+  'samplesFrom',
+  'previewFiles',
+  'branding',
+]
 const BRANDING_KEYS = ['name', 'logo', 'paw']
 const WEBVIEW_KEYS = ['id', 'name', 'description', 'icon', 'kit', 'samples', 'widgets', 'layouts', 'parts', 'context']
-const LISTS = ['samples', 'widgets'] as const
+const LISTS = ['samples', 'widgets', 'layouts'] as const
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isKit = (kit: unknown) => isObject(kit) && isObject(kit.blocks) && isObject(kit.sources)
@@ -19,6 +33,9 @@ function appProblem(app: unknown): string | undefined {
   if (app.name !== undefined && typeof app.name !== 'string') return "the app's name is a string"
   if (!isKit(app.kit)) return 'the app needs its kit, made with createKit'
   if (app.inspector !== undefined && !isObject(app.inspector)) return "the app's inspector is its options for visual editing: { fieldHints }"
+  if (app.context !== undefined && !isObject(app.context)) return "the app's context is what its widgets read of the app: { subscriber: false }"
+  if (app.sampleKey !== undefined && typeof app.sampleKey !== 'function')
+    return "the app's sampleKey is a function, a sample's key: (story) => story.id"
   if (app.samplesFrom !== undefined && typeof app.samplesFrom !== 'function')
     return "the app's samplesFrom is a function, a feed's samples from its JSON: (json) => json.items"
   if (app.previewFiles !== undefined && typeof app.previewFiles !== 'function')

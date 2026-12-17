@@ -22,6 +22,9 @@ export interface App {
   kit: Kit
   samples?: unknown[]
   widgets?: Definition[]
+  layouts?: unknown[]
+  context?: object
+  sampleKey?: (sample: unknown) => unknown
   inspector?: { fieldHints?: Record<string, Record<string, string[]>> }
   webviews?: AppWebview[]
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
@@ -40,7 +43,7 @@ export interface AppWebview {
   widgets?: Definition[]
   layouts?: unknown[]
   parts?: Record<string, string | { layout: string }>
-  context?: Record<string, unknown>
+  context?: object
 }
 
 export interface PreviewFor {
