@@ -1,6 +1,6 @@
 import { API_BASE, PATHS, PUBLISHED_BASE } from '@curlytail/sdk/api'
 import type { Router } from '../router'
-import { moduleStore } from '../store/moduleStore'
+import { moduleStore, sameRequestStore } from '../store/moduleStore'
 import type { ModuleContext, ModuleRouteAnswer, ModuleRouter, ServerModule } from '../types/index'
 
 const MODULE_NAME = /^[a-z][a-z0-9-]*$/
@@ -21,8 +21,12 @@ export function checkedModules(modules: readonly ServerModule[]): readonly Serve
   return modules
 }
 
+function provided({ name, provides }: ServerModule): Record<string, unknown> {
+  return typeof provides === 'function' ? provides(({ store }) => sameRequestStore(store, name)) : (provides ?? {})
+}
+
 export function moduleContext(modules: readonly ServerModule[]): ModuleContext {
-  const services: Record<string, unknown> = Object.assign({}, ...modules.map((module) => module.provides ?? {}))
+  const services: Record<string, unknown> = Object.assign({}, ...modules.map(provided))
   return { service: <Service = unknown>(name: string) => services[name] as Service | undefined }
 }
 

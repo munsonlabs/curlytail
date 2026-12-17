@@ -99,7 +99,9 @@ site's form or text `POST` without asking first, and this way it can't change an
   its own part of the studio's settings; and JSON in its own folders, `libraries/<id>/modules/<name>/` (which go to
   the trash and back with the library) and `modules/<name>/`. Another module's it can't name.
 - It reaches another module only through `service(name)`, what that one `provides`, resolved once as the handler's
-  made: nothing when no module provides it, as any module may be left out.
+  made: nothing when no module provides it, as any module may be left out. A service that reads what its module keeps
+  is `provides(own)`: its functions are given the caller's route context, and `own(context)` is the providing module's
+  own store for that request, so it reads its own folders and never the caller's.
 - Its part of the studio's settings, under its name, is checked by its `settingsProblem` (a sentence answered 400); a
   part no module has is refused. Its `summary` of a library is in the libraries' summary under its name.
 

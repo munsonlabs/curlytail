@@ -53,9 +53,8 @@ export async function deployStudio(which: { branch?: string }): Promise<void> {
     await configureProject(call, studio.project, studio.environment, projectSettings(studio, { teamDomain, audience }))
 
     step(`Building, and deploying as ${studio.isLive ? 'the live studio' : `${studio.branch}'s preview`}`)
-    // The Function bundles @curlytail/server from its build, and the sdk's it imports, so those are built first.
-    for (const name of ['@curlytail/sdk', '@curlytail/server'])
-      execFileSync('vp', ['run', `${name}#build`], { cwd: STUDIO_FOLDER_ON_DISK, stdio: 'inherit' })
+    // The Function bundles its modules from their builds, and what those import, so every package is built first.
+    execFileSync('vp', ['run', '-r', '--cache', 'build'], { cwd: STUDIO_FOLDER_ON_DISK, stdio: 'inherit' })
     execFileSync('vp', ['build'], { cwd: STUDIO_FOLDER_ON_DISK, stdio: 'inherit', env: { ...process.env, ...studioBuildEnv() } })
     deployToPages(login, { folder: STUDIO_FOLDER_ON_DISK, output: studio.output, project: studio.project, branch: studio.branch })
     address = await addressOf(call, studio.project, studio.branch, liveAddress)

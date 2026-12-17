@@ -9,7 +9,7 @@
     "build": "vp build",
     "test": "vp test --exclude 'test/loop/**'",
     "test:loop": "vp test test/loop",
-    "cloudflare": "vp run @curlytail/sdk#build && vp run @curlytail/server#build && vp build && wrangler pages dev dist --r2 LIBRARIES --port 8788",
+    "cloudflare": "vp run -r --cache build && wrangler pages dev dist --r2 LIBRARIES --port 8788",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {

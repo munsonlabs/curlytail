@@ -64,11 +64,14 @@ export interface ModuleContext {
   service<Service = unknown>(name: string): Service | undefined
 }
 
+// A module's own store for the request whose route's context (any module's) it's given.
+export type OwnStore = (context: { store: ModuleStore }) => ModuleStore
+
 export interface ServerModule {
   name: string
   routes?(router: ModuleRouter, context: ModuleContext): void
   published?(router: ModuleRouter, context: ModuleContext): void
-  provides?: Record<string, unknown>
+  provides?: Record<string, unknown> | ((own: OwnStore) => Record<string, unknown>)
   settingsProblem?(part: unknown): string | undefined
   summary?(store: ModuleStore, library: string): Promise<unknown>
 }
