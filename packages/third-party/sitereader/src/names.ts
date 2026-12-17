@@ -1,6 +1,6 @@
 /**
  * Website addresses in text, without fetching anything, so a page can use them as well as Node: the site a request
- * names, what someone typed in an address field, a site's name and domain, and whether two addresses are one site's.
+ * names, what someone typed in an address field and what's wrong with it, a site's name and domain, and whether two addresses are one site's.
  */
 
 /** Endings a bare host is known by: `example.com` reads as a site, `story.title` as a field. */
@@ -45,6 +45,17 @@ export function sameSite(first: string | undefined, second: string | undefined):
   } catch {
     return false
   }
+}
+
+/**
+ * What's wrong with an http or https address as someone types it in a field, in a sentence, or nothing: an empty field
+ * has nothing wrong with it.
+ */
+export function webAddressProblem(typed: string | undefined): string | undefined {
+  const text = typed?.trim()
+  if (!text) return undefined
+  if (/\s/.test(text) || !URL.canParse(text)) return 'Not an address: it starts https://'
+  return ['http:', 'https:'].includes(new URL(text).protocol) ? undefined : 'An http or https address.'
 }
 
 /** A website as someone types it in an address field ("example.com", "https://www.example.com/news"): its host, or none until it is one. */
