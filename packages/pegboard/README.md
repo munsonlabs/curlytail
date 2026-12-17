@@ -313,7 +313,7 @@ build.
 | Part                                               | What it is                                                                                                               |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `EditorChoice`, `EditorChoicesMenu`, `choiceItems` | One of a few options as buttons, a cycling button or a menu, an icon on its side where it's turned; several in one menu. |
-| `EditorSegmented`                                  | A setting's options, one chosen, raised rather than blue, small or medium.                                               |
+| `EditorSegmented`                                  | A setting's options, one chosen, raised rather than blue, small or medium, or as icons alone where room is short.        |
 | `EditorSection`                                    | An inspector's section: a label that folds it, a dot when something in it changed.                                       |
 | `InspectorRow`                                     | An inspector's row: its label (dragged to change a number), the field, a reset, "Mixed".                                 |
 | `NumberField`                                      | A number as design tools edit one: its label dragged, arrows, a unit or a sum typed.                                     |

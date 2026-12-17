@@ -20,6 +20,19 @@ describe('EditorSegmented', () => {
     await expect.element(page.getByRole('radio', { name: 'Name' })).toHaveAttribute('aria-checked', 'true')
   })
 
+  it('draws only icons when asked, each item named for a screen reader and its label a tooltip', async () => {
+    const ALIGNS = [
+      { value: 'left', label: 'Left', icon: 'i-lucide-align-left' },
+      { value: 'right', label: 'Right', icon: 'i-lucide-align-right' },
+    ]
+    await mountInApp(() => h(EditorSegmented, { label: 'Align', items: ALIGNS, modelValue: 'left', iconsOnly: true }))
+    const right = page.getByRole('radio', { name: 'Right' })
+    await expect.element(right).toBeVisible()
+    expect(right.element().textContent?.trim()).toBe('')
+    await userEvent.hover(right)
+    await expect.element(page.getByRole('tooltip', { name: 'Right' })).toBeVisible()
+  })
+
   it('is 28px tall unless it’s md, 32px, its items 26px', async () => {
     await mountInApp(() => [
       h(EditorSegmented, { label: 'Small', items: ORDERS, modelValue: 'recent' }),

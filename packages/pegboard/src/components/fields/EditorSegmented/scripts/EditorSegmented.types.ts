@@ -11,5 +11,6 @@ export interface EditorSegmentedProps {
   size?: 'sm' | 'md'
   disabled?: boolean
   fill?: boolean
+  iconsOnly?: boolean
   ui?: { root?: string; item?: string; itemIcon?: string; itemDot?: string }
 }
