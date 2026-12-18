@@ -5,7 +5,7 @@ wraps: `IdentityBar.vue` top left (the widget's name, a puzzle before a componen
 ones apart (`widgetGroups.ts`), a widget said by what it draws (“article”, “any data”), or “part of the page: header”, or “never picked: X first”, a component used by how many or
 unused, each marked when it's changed; in its foot New widget or component, “Not published yet”, no change marked, while the studio's `published` is false, and ⋯ (closing the list as it runs) to move it earlier or later, import or export, what the plugins' `widgetMenu` give, or delete it, undone from the toast that says so, but not a component a widget
 still draws, its menu saying which),
-`ViewportBar.vue` in the middle (the width, in px beside it, and light or dark, pegboard's `EditorChoice`), and `ToolBar.vue` top right
+`ViewportBar.vue` in the middle (the width, in px beside it, its tooltip “Drag a frame's edge for any width”, and light or dark, pegboard's `EditorChoice`), and `ToolBar.vue` top right
 (Simple or Full, pegboard's `EditorSegmented` of `editorModes.ts`'s `EDITOR_MODES`, which the layout editor shares; undo and redo from pegboard's `undoControls`, the plugins' `toolbarStart`, the issues, the page's theme, ⋯ with every
 command, the shortcuts and the tour, and the plugins' `toolbar`); the plugins' `top` sit beside the middle one. Along the bottom, centred on the
 window (the plugins' `bottomBar` first): `TryHint.vue`, pegboard's `CanvasHint` while Try is on, and `PreviewBar.vue` (Select or Try, pegboard's `ToolToggle`, the one

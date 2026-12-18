@@ -211,6 +211,12 @@ describe('the shell, in a browser', () => {
     await expect.poll(() => paper().right <= floating()!.left).toBe(true)
   })
 
+  it('says the width’s number is any a frame’s edge is dragged to', async () => {
+    await mountStudio({ kit, widgets: [card], samples })
+    await userEvent.hover(page.elementLocator(document.querySelector('.viewport-bar-width')!))
+    await expect.element(page.getByRole('tooltip', { name: 'Drag a frame’s edge for any width' })).toBeVisible()
+  })
+
   it('grows a side out of the button that opens it, and drags a panel as its icon and label', async () => {
     await page.viewport(1280, 800)
     await mountStudio({ kit, widgets: [card], samples }, { transitions: true })

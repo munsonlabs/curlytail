@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { Widget } from '@curlytail/core'
 import { BaseEmpty, BaseIcon, CanvasFrame, CanvasPlaceholder, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
 import { useDragging } from '@curlytail/pegboard/drag'
+import FrameEdges from './FrameEdges.vue'
+import type { FrameSide } from './FrameEdges.vue'
 import { pickedNode } from './pickedNode'
 import { placeholderNote } from './placeholderNote'
 import { sampleFromMatch } from './sampleFromMatch'
@@ -100,6 +102,16 @@ function pick(event: MouseEvent) {
 
 const hover = (event: MouseEvent) => (studio.hovered = pickedNode(event.target)?.nodeId)
 
+// Every frame but those whose widths are what they show draws at the width picked, so the one being edited drags it.
+const resizable = computed(() => studio.frameMode !== 'widths' && studio.frameMode !== 'variants')
+const dragging = ref(false)
+// The frames sit from their left, so a drag from the left edge moves the view with it, the edge staying under the pointer.
+function resize(frame: Frame, width: number, side: FrameSide) {
+  const grown = width - frame.width
+  studio.width = width
+  if (side === 'left' && canvas.value) canvas.value.scrollLeft += grown * studio.scale
+}
+
 // The frames wrap into rows as wide as the canvas shows at its zoom; while it fits, as at 100%, or fitting would change
 // the rows, and the rows what fits, round and round. A row is never narrower than the widest frame and its padding.
 const rows = computed(() => ({
@@ -171,6 +183,7 @@ const pickedLabel = computed(() =>
             :width="frame.width"
             :scheme="frame.scheme"
             :focused="frame.focused"
+            :ui="{ paper: dragging ? 'studio-canvas-paper-dragged' : undefined }"
             :data-frame-focused="frame.focused || undefined"
             :data-frame-variant="frame.variant ?? studio.drawnWith[frame.key] ?? 'base'"
             @focus="frame.focus"
@@ -194,6 +207,13 @@ const pickedLabel = computed(() =>
                 />
               </template>
             </Widget>
+            <FrameEdges
+              v-if="frame.focused && resizable"
+              :width="frame.width"
+              :scale="studio.scale"
+              @resize="(width, side) => resize(frame, width, side)"
+              @dragging="dragging = $event"
+            />
             <template #meta>
               <span v-if="otherWidth(frame)" class="studio-canvas-width" title="The width it’s drawn at">{{ frame.width }}</span>
               <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
@@ -208,7 +228,7 @@ const pickedLabel = computed(() =>
       :label="pickedLabel"
       :detail="studio.node"
       :scale="studio.scale"
-      :hidden="!studio.node || studio.pointer === 'try' || !!draggingBlock"
+      :hidden="!studio.node || studio.pointer === 'try' || dragging || !!draggingBlock"
     />
   </div>
 </template>
@@ -245,6 +265,16 @@ const pickedLabel = computed(() =>
   box-sizing: border-box;
   width: fit-content;
   margin: auto;
+}
+
+/* The focused frame's width handles show while it's pointed at. */
+.studio-canvas-frame:hover :deep(.frame-edge) {
+  opacity: 1;
+}
+
+/* Following the pointer as an edge is dragged, not easing after it. */
+:deep(.studio-canvas-paper-dragged) {
+  transition: none;
 }
 
 /* Rows as wide as the canvas shows at its zoom, so several frames wrap onto the next rather than running off it. */
