@@ -15,6 +15,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp run -r dev",
+    "dev:stories": "vp run --filter studio-app --filter stories-feed --parallel --log labeled dev",
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp check",
