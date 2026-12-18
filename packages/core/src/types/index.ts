@@ -191,6 +191,8 @@ export type ComponentPropType = 'string' | 'number' | 'boolean' | 'enum' | 'obje
 export interface ComponentProp {
   type: ComponentPropType
   default?: unknown
+  // What an editor draws it with on its own: never what a use gets.
+  example?: unknown
   options?: readonly string[]
   required?: boolean
   description?: string

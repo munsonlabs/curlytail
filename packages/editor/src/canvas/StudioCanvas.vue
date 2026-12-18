@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { Widget } from '@curlytail/core'
-import { BaseEmpty, BaseIcon, CanvasFrame, CanvasPlaceholder, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
+import { BaseEmpty, BaseIcon, CanvasFrame, CanvasPlaceholder, remPx, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
 import { useDragging } from '@curlytail/pegboard/drag'
 import FrameEdges from './FrameEdges.vue'
 import type { FrameSide } from './FrameEdges.vue'
 import { pickedNode } from './pickedNode'
 import { placeholderNote } from './placeholderNote'
+import { nodeSelector } from './pickedNode'
 import { sampleFromMatch } from './sampleFromMatch'
-import { useStudio } from '../state/createStudio'
+import { withPropValues } from '../component/withPropValues'
+import { useStudioState } from '../state/createStudio'
 import type { Frame } from '../types'
 
-const studio = useStudio()
+const studio = useStudioState()
 const canvas = useTemplateRef<HTMLElement>('canvas')
 const frames = useTemplateRef<HTMLElement>('frames')
 
 // The canvas is the whole window, under the panels: what the docked ones cover, and a floating one's room, is left out of
 // where the frames are centred, fitted and wrapped.
-const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
 // A panel floating beside what's picked takes room at the end too, unless one's docked there, which it floats over.
 const reserved = computed(() => {
   const docks = studio.docks
@@ -102,6 +103,8 @@ function pick(event: MouseEvent) {
 
 const hover = (event: MouseEvent) => (studio.hovered = pickedNode(event.target)?.nodeId)
 
+const drawnKit = computed(() => withPropValues(studio.readerKit, () => studio.selected))
+
 // Every frame but those whose widths are what they show draws at the width picked, so the one being edited drags it.
 const resizable = computed(() => studio.frameMode !== 'widths' && studio.frameMode !== 'variants')
 const dragging = ref(false)
@@ -136,7 +139,7 @@ function addSample() {
 // The widget draws the node, not this component, so the frame finds it by its id: in the focused frame, else in each.
 function pickedElements() {
   if (!studio.node || !canvas.value) return []
-  const selector = `[data-node-id=${JSON.stringify(studio.node)}]`
+  const selector = nodeSelector(studio.node)
   const focused = canvas.value.querySelectorAll(`[data-frame-focused] ${selector}`)
   return [...(focused.length ? focused : canvas.value.querySelectorAll(selector))]
 }
@@ -195,7 +198,7 @@ const pickedLabel = computed(() =>
             @focus="frame.focus"
           >
             <Widget
-              :kit="studio.readerKit"
+              :kit="drawnKit"
               :context="studio.readerContext"
               :definition="studio.selected"
               :definitions="studio.widgets"

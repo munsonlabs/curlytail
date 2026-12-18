@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ComponentProp } from '@curlytail/core'
-import { BarPopover, BaseButton, BaseCaption, BaseInput, BaseSelect, BaseSwitch, EditorSection, InspectorRow } from '@curlytail/pegboard'
+import {
+  BarPopover,
+  BaseButton,
+  BaseCaption,
+  BaseDropdownMenu,
+  BaseInput,
+  BaseSelect,
+  BaseSwitch,
+  EditorSection,
+  InspectorRow,
+} from '@curlytail/pegboard'
 import { useStudio } from '../state/createStudio'
-import { addProp, PROP_TYPES, removeProp, renameProp, setPropField } from './componentEdit'
+import { addProp, PROP_TYPES, propSetBy, removeProp, renameProp, setPropField } from './componentEdit'
 import { defaultText, readDefault } from './readDefault'
 
 const studio = useStudio()
@@ -11,6 +21,19 @@ const props = computed(() => Object.entries(studio.selected?.props ?? {}))
 const set = (name: string, change: Partial<ComponentProp>) => studio.apply((draft) => setPropField(draft, name, change))
 const rename = (from: string, event: Event) => studio.apply((draft) => renameProp(draft, from, (event.target as HTMLInputElement).value.trim()))
 const typed = (event: Event) => (event.target as HTMLInputElement).value
+function deleteItems(name: string) {
+  const setBy = studio.selected ? propSetBy(studio.widgets, studio.selected.id, name) : 0
+  return [
+    [
+      {
+        label: setBy ? `Delete (set by ${setBy})` : 'Delete',
+        icon: 'i-lucide-trash-2',
+        color: 'error' as const,
+        onSelect: () => studio.apply((draft) => removeProp(draft, name)),
+      },
+    ],
+  ]
+}
 </script>
 
 <template>
@@ -25,18 +48,25 @@ const typed = (event: Event) => (event.target as HTMLInputElement).value
       <BaseCaption text="What each use of it is given, read inside as props.<name>" />
       <EditorSection v-for="[name, declared] in props" :key="name" :label="name" :data-prop-declared="name">
         <template #actions>
-          <BaseButton
-            icon="i-lucide-trash-2"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            :aria-label="`Remove ${name}`"
-            @click="studio.apply((draft) => removeProp(draft, name))"
-          />
+          <BaseDropdownMenu :items="deleteItems(name)" :content="{ align: 'end' }">
+            <BaseButton icon="i-lucide-ellipsis" size="xs" color="neutral" variant="ghost" :aria-label="`${name}'s actions`" />
+          </BaseDropdownMenu>
         </template>
         <div class="component-props-fields">
           <InspectorRow label="Name">
             <template #default="{ id }"><BaseInput :id="id" size="xs" variant="soft" :model-value="name" @change="rename(name, $event)" /></template>
+          </InspectorRow>
+          <InspectorRow label="Description">
+            <template #default="{ id }">
+              <BaseInput
+                :id="id"
+                size="xs"
+                variant="soft"
+                placeholder="What a widget gives it"
+                :model-value="declared.description ?? ''"
+                @change="set(name, { description: typed($event).trim() })"
+              />
+            </template>
           </InspectorRow>
           <InspectorRow label="Type">
             <BaseSelect
@@ -83,6 +113,32 @@ const typed = (event: Event) => (event.target as HTMLInputElement).value
                 variant="soft"
                 :model-value="defaultText(declared.default)"
                 @change="set(name, { default: readDefault(declared.type, typed($event)) })"
+              />
+            </template>
+          </InspectorRow>
+          <InspectorRow
+            v-if="declared.type !== 'action'"
+            label="Example"
+            :changed="declared.example !== undefined"
+            reset-label="Draw it with the default"
+            @reset="set(name, { example: undefined })"
+          >
+            <template #default="{ id }">
+              <BaseSwitch
+                v-if="declared.type === 'boolean'"
+                :id="id"
+                size="sm"
+                :model-value="(declared.example ?? declared.default) === true"
+                @update:model-value="set(name, { example: $event === true })"
+              />
+              <BaseInput
+                v-else
+                :id="id"
+                size="xs"
+                variant="soft"
+                placeholder="The default"
+                :model-value="defaultText(declared.example)"
+                @change="set(name, { example: readDefault(declared.type, typed($event)) })"
               />
             </template>
           </InspectorRow>

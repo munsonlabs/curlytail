@@ -60,6 +60,24 @@ describe('a component’s own props', () => {
       'Prop "go" is an action: it can\'t have a default',
     ])
   })
+
+  it('have an example of their type, drawn only in an editor, which an action can’t have', () => {
+    const examples: Definition = {
+      ...header,
+      props: {
+        title: { type: 'string', example: 'Rail strike called off' },
+        count: { type: 'number', example: 'two' },
+        tone: { type: 'enum', options: ['calm', 'loud'], example: 'shouty' },
+        go: { type: 'action', example: 'open' },
+      },
+      root: { id: 'root', type: 'Stack' },
+    }
+    expect(messages(examples, [examples])).toEqual([
+      'Prop "count" has an example that isn\'t a number',
+      'Prop "tone" has an example that isn\'t one of its options',
+      'Prop "go" is an action: it can\'t have an example',
+    ])
+  })
 })
 
 describe('a component’s variants', () => {

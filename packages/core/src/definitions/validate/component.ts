@@ -8,9 +8,16 @@ function propProblem(name: string, declared: ComponentProp): string | undefined 
   if (!NAME_PATTERN.test(name)) return `needs ${NAME_RULE}`
   if (!PROP_TYPES.includes(declared?.type)) return `has an unknown type "${String(declared?.type)}": use ${PROP_TYPES.join(', ')}`
   if (declared.type === 'enum' && !(Array.isArray(declared.options) && declared.options.length)) return 'is an enum, so it needs its options'
-  if (declared.default == null) return undefined
-  if (declared.type === 'action') return "is an action: it can't have a default"
-  return fitsPropType(declared.type, declared.default, declared.options) ? undefined : `has a default that isn't ${typeWords(declared.type)}`
+  return valueProblem(declared, 'default') ?? valueProblem(declared, 'example')
+}
+
+function valueProblem(declared: ComponentProp, field: 'default' | 'example'): string | undefined {
+  const value = declared[field]
+  if (value == null) return undefined
+  if (declared.type === 'action') return `is an action: it can't have ${field === 'default' ? 'a default' : 'an example'}`
+  return fitsPropType(declared.type, value, declared.options)
+    ? undefined
+    : `has ${field === 'default' ? 'a default' : 'an example'} that isn't ${typeWords(declared.type)}`
 }
 
 // What only a component has: its props declared well, and no match, state or fetch, which the widgets using it have.
