@@ -54,6 +54,56 @@ describe('a component’s props', () => {
   })
 })
 
+describe('a component on its own', () => {
+  const headline: Definition = {
+    version: 2,
+    id: 'headline',
+    kind: 'component',
+    props: { title: { type: 'string', default: 'Untitled', example: 'Rail strike called off' }, loud: { type: 'boolean', default: false } },
+    root: { id: 'line', type: 'Text', bind: { text: 'props.title' } },
+    variants: [{ id: 'shouting', when: { if: 'props.loud' }, overrides: {} }],
+  }
+  const usingIt = (props: Record<string, unknown>): Definition => ({ version: 2, id: 'page', root: { id: 'use', type: 'headline', props } })
+  const drawn = (wrapper: ReturnType<typeof mountEditor>) => wrapper.get('[data-frame-focused]')
+
+  it('is drawn with its props’ examples, their defaults where they have none, which pick its variants', async () => {
+    const wrapper = mountEditor([headline])
+    await flushPromises()
+    expect(drawn(wrapper).get('[data-node-id="line"]').text()).toBe('Rail strike called off')
+    expect(drawn(wrapper).attributes('data-frame-variant')).toBe('base')
+    wrapper.unmount()
+    const loud = mountEditor([{ ...headline, props: { ...headline.props, loud: { type: 'boolean', example: true } } }])
+    await flushPromises()
+    expect(drawn(loud).attributes('data-frame-variant')).toBe('shouting')
+    loud.unmount()
+  })
+
+  it('has a prop’s description and example set in its props, and Delete saying how many uses set it', async () => {
+    const wrapper = mountEditor([headline, usingIt({ title: 'Hi' }), { ...usingIt({}), id: 'other' }])
+    await wrapper.get('.component-props-button').trigger('click')
+    const row = (label: string) =>
+      new DOMWrapper(
+        [...document.querySelectorAll<HTMLElement>('[data-prop-declared="title"] .inspector-row')].find((each) => each.textContent?.includes(label))!,
+      )
+    await row('Description').get('input').setValue('The words it leads with')
+    await row('Description').get('input').trigger('change')
+    await row('Example').get('input').setValue('Ferry back')
+    await row('Example').get('input').trigger('change')
+    expect(lastWidgets(wrapper)[0]!.props!.title).toEqual({
+      type: 'string',
+      default: 'Untitled',
+      example: 'Ferry back',
+      description: 'The words it leads with',
+    })
+    await flushPromises()
+    expect(drawn(wrapper).get('[data-node-id="line"]').text()).toBe('Ferry back')
+    await inPage('[data-prop-declared="title"] [aria-label="title\'s actions"]').trigger('click')
+    await flushPromises()
+    expect(document.body.textContent).toContain('Delete (set by 1)')
+    wrapper.unmount()
+  })
+})
+
 describe('a widget’s fetches', () => {
   const answering = vi.fn(
     async (_url: string) => new Response(JSON.stringify({ items: [{ title: 'One' }] }), { headers: { 'content-type': 'application/json' } }),

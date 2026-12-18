@@ -1,7 +1,8 @@
 # core/src/components
 
 A **component** is a definition with `kind: 'component'`: a tree of blocks with declared `props` where a widget has a
-`match`. A widget uses it as a block whose type is its id, giving its props values or binding them as a Text's.
+`match`. Each prop has its type, and may have a `default` (what a use that doesn't set it gets), a `description`, and an
+`example`, what an editor draws it with on its own, never what a use gets. A widget uses it as a block whose type is its id, giving its props values or binding them as a Text's.
 
 | File         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
