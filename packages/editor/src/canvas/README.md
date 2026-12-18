@@ -4,7 +4,8 @@
 one that scrolls: the open widget drawn with `<Widget>` as an app does, in a frame for each
 of `studio.frames` (one, on the sample picked, until the Frames popover draws several), side by side, wrapping into centred rows as wide as the canvas shows at its zoom (at 100% while it fits, so fitting and the rows never chase each other; never narrower than the widest frame), each pegboard's `CanvasFrame` (its tag naming it, a Widths frame “Narrow · 280px”, then only what isn't as picked: a width other than the one chosen, the variant it draws in the warning colour, and its scheme,
 the focused one drawn out, a quieter one's label focusing it), marked `data-frame-focused` and `data-frame-variant`
-(the variant pinned, else the one its rules drew, which the widget says); or what its slot draws instead. The focused
+(the variant pinned, else the one its rules drew, which the widget says, and which the frame's tag says
+but where the frames are each a variant); or what its slot draws instead. The focused
 frame's edges drag the width to any between 240 and 1200 (or the arrow keys nudge it), snapping onto where a size starts and the presets (not with Alt held), the
 width on the frame and in the bar following and the variants with it; not while the frames are each a width or a
 variant, whose widths are what they show. A drag from the left edge moves the view with it, so the edge stays under the pointer. No widget (“Start one from the widget menu, top left.”), or

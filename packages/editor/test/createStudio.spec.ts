@@ -2,7 +2,7 @@ import { nextTick, shallowReactive } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import { createStudio } from '@curlytail/editor'
-import { card, kit, quote } from './fixtures'
+import { card, kit, quote, samples } from './fixtures'
 
 const studio = () => createStudio({ kit, widgets: [card, quote] })
 const ids = (widgets: readonly Definition[]) => widgets.map((widget) => widget.id)
@@ -204,5 +204,17 @@ describe('a studio’s mode', () => {
     state.mode = 'simple'
     await nextTick()
     expect([shownIds(state), state.pinned]).toEqual([['props'], undefined])
+  })
+})
+
+describe('following the drawn variant', () => {
+  it('sends edits to the variant the focused frame draws, and to the base while it draws none', () => {
+    const state = createStudio({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }], samples })
+    state.variant = 'follow'
+    const focused = state.frames.find((frame) => frame.focused)!.key
+    state.drawnWith[focused] = 'wide'
+    expect([state.following, state.drawnIds, state.pinned]).toEqual([true, ['wide'], 'wide'])
+    state.drawnWith[focused] = 'base'
+    expect([state.drawnIds, state.pinned]).toEqual([[], undefined])
   })
 })

@@ -97,7 +97,7 @@ export type Edit = Definition | ((draft: Definition) => void)
 
 export type Pointer = 'select' | 'try'
 
-export type VariantChoice = 'auto' | 'base' | (string & {})
+export type VariantChoice = 'auto' | 'base' | 'follow' | (string & {})
 
 export type Docks = ReturnType<typeof useDocks>
 
@@ -134,6 +134,8 @@ export interface Editor {
   readonly simple: boolean
   canvas: HTMLElement | undefined
   variant: VariantChoice
+  readonly following: boolean
+  readonly drawnIds: string[]
   readonly pinned: string | undefined
   readonly samples: readonly unknown[]
   readonly previews: readonly unknown[]
