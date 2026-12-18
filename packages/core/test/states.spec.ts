@@ -8,14 +8,29 @@ import type { Definition, KitOptions, TreeNode } from '@curlytail/core'
 import { STATE_PROPERTIES, STATES, validateDefinition, valuesInScope } from '@curlytail/core/editing'
 import { actionButton, card, product, shopKit } from './components/fixtures'
 
-const story = { title: 'Rail strike called off', isRead: true, section: 'Travel' }
+const story = {
+  title: 'Rail strike called off',
+  isRead: true,
+  section: 'Travel',
+  tint: '#0f766e',
+  cover: 'url(https://example.com/a.png)',
+  escaped: 'u\\rl(https://example.com/a.png)',
+}
 
 function storyKit(options: KitOptions = {}) {
   return createKit({
     sources: [
       {
         id: 'story',
-        fields: { title: { type: 'string' }, isRead: { type: 'boolean' }, section: { type: 'string' } },
+        fields: {
+          title: { type: 'string' },
+          isRead: { type: 'boolean' },
+          section: { type: 'string' },
+          tint: { type: 'string' },
+          cover: { type: 'string' },
+          escaped: { type: 'string' },
+          missing: { type: 'string' },
+        },
         setup: ({ data }) => data.value,
       },
     ],
@@ -118,6 +133,49 @@ describe('styleWhen', () => {
     const problems = messages(widget(title([{ style: { color: 'red' } }, { if: 'story.nope', style: {} }, 'loud'])))
     expect(problems).toEqual(['styleWhen 1 needs an "if"', 'styleWhen: "story.nope" isn\'t in scope', 'styleWhen 3 is { "if", "style" }'])
     expect(messages(widget(title({ if: 'story.isRead' })))).toEqual(['"styleWhen" is a list of { "if", "style" }'])
+  })
+})
+
+describe('a style bound to data', () => {
+  const title = (bindStyle: unknown, more: Partial<TreeNode> = {}): TreeNode =>
+    ({ id: 'title', type: 'Text', bind: { text: 'story.title' }, style: { color: 'var(--w-text)' }, bindStyle, ...more }) as TreeNode
+
+  it('takes its value from the data, over the node’s own style and its styleWhen', () => {
+    const rules = [{ if: 'story.isRead', style: { color: 'var(--w-muted)' } }]
+    const style = styleOf(
+      draw(widget(title({ color: 'story.tint', '--w-accent': 'story.section' }, { styleWhen: rules }))).get('[data-node-id="title"]'),
+    )
+    expect(style.color).toBe('#0f766e')
+    expect(style.getPropertyValue('--w-accent')).toBe('Travel')
+  })
+
+  it('keeps what’s below it while the data has nothing usable: none, or a value that would load something', () => {
+    const style = styleOf(draw(widget(title({ color: 'story.missing', background: 'story.cover' }))).get('[data-node-id="title"]'))
+    expect(style.color).toBe('var(--w-text)')
+    expect(style.background).toBe('')
+  })
+
+  it('takes no value with a backslash, as a CSS escape can spell url( where no check could see it', () => {
+    const style = styleOf(draw(widget(title({ '--w-accent': 'story.escaped' }))).get('[data-node-id="title"]'))
+    expect(style.getPropertyValue('--w-accent')).toBe('')
+  })
+
+  it('is changed one property at a time in a variant, null taking one away', () => {
+    const quiet = { id: 'quiet', overrides: { title: { bindStyle: { color: null, opacity: 'story.section' } } } }
+    const definition = widget(title({ color: 'story.tint', '--w-accent': 'story.section' }), { variants: [quiet] })
+    const drawn = mount(Widget, { props: { kit: storyKit(), definition, data: story, variant: 'quiet' } })
+    const style = styleOf(drawn.get('[data-node-id="title"]'))
+    expect([style.color, style.getPropertyValue('--w-accent')]).toEqual(['var(--w-text)', 'Travel'])
+  })
+
+  it('is checked: each a path in scope to words or a number', () => {
+    expect(messages(widget(title({ color: 'story.tint' })))).toEqual([])
+    expect(messages(widget(title({ color: 'story.nope', opacity: 'story.isRead', border: 3 })))).toEqual([
+      '"story.nope" isn\'t in scope',
+      'Style opacity can\'t take a boolean ("story.isRead")',
+      'Style border is bound to a value path',
+    ])
+    expect(messages(widget(title('story.tint')))).toEqual(['"bindStyle" maps CSS properties to value paths'])
   })
 })
 

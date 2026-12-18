@@ -27,7 +27,8 @@ function sortChildren(children: readonly TreeNode[], order: readonly string[] | 
   return [...children].sort((a, b) => rankOf(a) - rankOf(b))
 }
 
-const MERGED = ['props', 'bind', 'style', ...STATES] as const
+// What an override merges key by key into its node; the three-way merge compares them key by key too.
+export const OVERRIDE_FIELDS = ['props', 'bind', 'style', 'bindStyle', ...STATES] as const
 
 // Always a copy: applyVariant gives it new children, which must never reach the base.
 function applyOverride(node: TreeNode, override: NodeOverride | undefined): TreeNode {

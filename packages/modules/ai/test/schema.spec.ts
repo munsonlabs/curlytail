@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vite-plus/test'
 import { createEditSchema, createWidgetsSchema } from '@curlytail/ai/requests'
 import { kit } from './fixtures'
 
-type Node = { properties: { type: { const: string }; props: { properties: Record<string, unknown> }; bind: { properties: Record<string, unknown> } } }
+type Node = {
+  properties: {
+    type: { const: string }
+    props: { properties: Record<string, unknown> }
+    bind: { properties: Record<string, unknown> }
+    bindStyle: unknown
+  }
+}
 
 const nodesOf = (schema: { $defs: { node: { anyOf: unknown[] } } }) => schema.$defs.node.anyOf as Node[]
 
@@ -13,7 +20,8 @@ describe('the schema a model answers in', () => {
     const swing = nodes.find((node) => node.properties.type.const === 'Swing')!
     expect(Object.keys(swing.properties.props.properties).sort()).toEqual(['caption', 'party', 'seats'])
     expect(swing.properties.props.properties.party).toEqual({ enum: ['red', 'blue'] })
-    expect(Object.keys(swing.properties.bind.properties).sort()).toEqual(['caption', 'seats', 'style'])
+    expect(Object.keys(swing.properties.bind.properties).sort()).toEqual(['caption', 'seats'])
+    expect(swing.properties.bindStyle).toMatchObject({ additionalProperties: { $ref: '#/$defs/valuePath' } })
   })
 
   it('binds only to the kit’s sources and the paths every widget can read', () => {

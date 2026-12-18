@@ -14,8 +14,10 @@ function usable(styles: unknown, into: StyleValues = {}): StyleValues {
   return into
 }
 
-export function nodeStyle(node: TreeNode, holds: (test: Test) => boolean): StyleValues {
+// A style bound to data goes over the rest while its value is usable, and keeps what's below it while it isn't.
+export function nodeStyle(node: TreeNode, holds: (test: Test) => boolean, read: (path: string) => unknown): StyleValues {
   const merged = usable(node.style)
   for (const rule of Array.isArray(node.styleWhen) ? node.styleWhen : []) if (isRecord(rule) && rule.if && holds(rule.if)) usable(rule.style, merged)
+  for (const [property, path] of Object.entries(node.bindStyle ?? {})) usable({ [property]: read(path) }, merged)
   return merged
 }

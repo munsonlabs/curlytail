@@ -19,7 +19,7 @@ const PROP_TYPES = Object.keys({ string: 1, number: 1, boolean: 1, enum: 1, obje
 >)
 // Props only ever bound, so never given a fixed value.
 const BOUND_ONLY: string[] = ['object', 'list', 'action']
-// What `bind.style` may name: a CSS property or a variable.
+// What `bindStyle` may name: a CSS property or a variable.
 const STYLE_NAME = '^(--[\\w-]+|-?[a-z][a-z-]*)$'
 // `match` reads the raw data, before any source runs, so its paths are the data's own.
 const DATA_PATH = '[\\w$-]+(\\.[\\w$-]+)*'
@@ -52,16 +52,15 @@ const fixedProps = (block: DescribedBlock) => ({
 
 const boundProps = (block: DescribedBlock) => ({
   type: 'object',
-  properties: {
-    ...Object.fromEntries(
-      Object.entries(block.props)
-        .filter(([, prop]) => prop.accepts?.length)
-        .map(([name]) => [name, valuePathRef]),
-    ),
-    style: { type: 'object', propertyNames: { pattern: STYLE_NAME }, additionalProperties: valuePathRef },
-  },
+  properties: Object.fromEntries(
+    Object.entries(block.props)
+      .filter(([, prop]) => prop.accepts?.length)
+      .map(([name]) => [name, valuePathRef]),
+  ),
   additionalProperties: false,
 })
+
+const BOUND_STYLE = { type: 'object', propertyNames: { pattern: STYLE_NAME }, additionalProperties: valuePathRef }
 
 // A node of one of the kit's blocks: only that block's props, a click when it can be tapped, children when it holds any.
 const nodeSchema = (block: DescribedBlock) => ({
@@ -74,6 +73,7 @@ const nodeSchema = (block: DescribedBlock) => ({
     ...(block.clickable && { on: { type: 'object', properties: { click: { $ref: '#/$defs/action' } }, additionalProperties: false } }),
     if: { $ref: '#/$defs/condition' },
     style: STRINGS,
+    bindStyle: BOUND_STYLE,
     styleWhen: {
       type: 'array',
       items: {
@@ -145,7 +145,7 @@ const setEdit = (target: Schema, fields: string) =>
 const named = { type: 'string' }
 
 const EDITS = [
-  setEdit({ node: named }, 'props|bind|on|if|style|styleWhen|hover|pressed|focus|slot'),
+  setEdit({ node: named }, 'props|bind|on|if|style|bindStyle|styleWhen|hover|pressed|focus|slot'),
   setEdit({ variant: named }, 'group|when|vars|overrides'),
   setEdit({}, 'name|match|vars|state|props'),
   edit('add', { parent: named, index: INDEX, node: { $ref: '#/$defs/node' } }, ['parent', 'node']),

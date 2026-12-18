@@ -52,7 +52,7 @@ const states = computed(() => stateStyles(props.node))
 // Nothing at all when there's nothing, so a plain node's element has no empty class or style.
 const orNothing = <T>(list: T[]): T[] | undefined => (list.length ? list : undefined)
 const classes = computed(() => orNothing([...states.value.classes, props.host?.class].filter(Boolean)))
-const own = computed(() => ({ ...nodeStyle(props.node, (test) => ifHolds(test, read)), ...states.value.vars }))
+const own = computed(() => ({ ...nodeStyle(props.node, (test) => ifHolds(test, read), read), ...states.value.vars }))
 const style = computed(() => orNothing([Object.keys(own.value).length ? own.value : undefined, props.host?.style].filter(Boolean)))
 
 // A component's root runs its own click, failing that its use's.

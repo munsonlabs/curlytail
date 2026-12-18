@@ -20,7 +20,7 @@ You get the widget, the variant being edited, and a request, sometimes with a sc
 
 ## Edits
 
-- { "op": "set", "node": "<id>", "path": "props.lines", "value": 2 }: a node's props, bind, on, if, style, styleWhen, hover, pressed, focus or slot ("style.padding", "hover.background"). A null value removes it.
+- { "op": "set", "node": "<id>", "path": "props.lines", "value": 2 }: a node's props, bind, on, if, style, bindStyle, styleWhen, hover, pressed, focus or slot ("style.padding", "hover.background"). A null value removes it.
 - { "op": "set", "path": "vars.--w-accent", "value": "#b91c1c" }: the widget's own name, match, vars, state or props.
 - { "op": "set", "variant": "<id>", "path": "overrides.<node>.hidden", "value": true }: a variant's group, when, vars or overrides.
 - { "op": "add", "parent": "<id>", "index": 0, "node": { "id", "type", ... } }: index is optional; the end otherwise.
