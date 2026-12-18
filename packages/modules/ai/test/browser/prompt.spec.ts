@@ -93,4 +93,28 @@ describe('the AI in the editor, in a browser', () => {
     await expect.poll(() => news.vars).toEqual({ '--w-accent': '#0a7d55', '--w-font': 'Serif, serif' })
     expect(news.fonts).toEqual([font])
   })
+
+  it('asks for new widgets from the open one’s prompt, added with their samples and opened, and discarded all at once', async () => {
+    const quote: Definition = {
+      version: 2,
+      id: 'quote',
+      name: 'Quote',
+      match: [{ path: 'type', op: 'equals', value: 'quote' }],
+      root: { id: 'root', type: 'Text', props: { text: 'Words matter' } },
+    }
+    const widgets = vi.fn((_body: Record<string, unknown>) => ({ widgets: [quote], samples: [{ id: 'q1', type: 'quote' }], note: 'A quote card.' }))
+    const news = serve({ '/api/generate': louder, '/api/widgets': widgets })
+    unmount = mountStudio('/edit/news/card')
+    await page.getByRole('button', { name: 'Ask AI' }).click()
+    await page.getByRole('button', { name: 'Make new widgets' }).click()
+    await expect.element(page.getByRole('button', { name: 'Make new widgets' })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('textbox', { name: 'Prompt' }).fill('A quote card')
+    await page.getByRole('button', { name: /^Make them/ }).click()
+    await expect.element(page.getByText('1 widget added (Quote), 1 sample to preview them with.')).toBeVisible()
+    expect(widgets.mock.calls[0]![0]).toMatchObject({ prompt: 'A quote card', reference: { id: 'card' }, library: [{ id: 'card' }] })
+    await expect.poll(() => news.drafts.map((widget) => widget.id)).toEqual(['card', 'quote'])
+    await expect.element(page.getByText('Words matter').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Discard' }).click()
+    await expect.poll(() => news.drafts.map((widget) => widget.id)).toEqual(['card'])
+  })
 })

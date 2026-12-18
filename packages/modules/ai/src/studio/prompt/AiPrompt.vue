@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { withComponents } from '@curlytail/core/editing'
 import { useStudio } from '@curlytail/editor'
+import type { LibraryWorkspace } from '@curlytail/editor/host'
 import type { AiService } from '../service'
 import PromptBar from './PromptBar.vue'
 import { createRunLog } from './runLog'
+import { useNewWidgets } from './useNewWidgets'
 import { usePrompt } from './usePrompt'
 
-// The prompt in the editor, about the widget open: what's asked goes to the AI connected, and its answer is applied
-// through the editor's own `apply`, one step to undo.
+// The prompt in the editor: about the widget open, its answer applied through the editor's own `apply`, one step to
+// undo; or for new widgets, added to the library with the samples they need, the first of them opened.
+const props = defineProps<{ workspace?: LibraryWorkspace }>()
 const studio = useStudio()
 const ai = studio.service<AiService>('ai')!
+const log = createRunLog()
 const prompt = reactive(
   usePrompt({
     kit: () => withComponents(studio.kit, studio.widgets),
@@ -18,16 +22,49 @@ const prompt = reactive(
     variant: computed(() => studio.pinned ?? 'base'),
     apply: (next) => studio.apply(next),
     call: () => ai.call('generate'),
-    log: createRunLog(),
+    log,
     guide: () => ai.guide,
   }),
 )
+const added = reactive(
+  useNewWidgets({
+    kit: () => studio.kit,
+    samples: () => studio.samples,
+    sampleKey: props.workspace?.sampleKey ?? ((sample) => (sample as { id?: unknown } | undefined)?.id),
+    setSamples: (list) => studio.setSamples(list),
+    widgets: computed(() => studio.widgets),
+    setWidgets: (list) => studio.setWidgets(list),
+    look: { vars: () => studio.vars, setVars: (vars) => studio.setVars(vars) },
+    samplesUrls: () => props.workspace?.feeds?.value.map((feed) => feed.url) ?? [],
+    kitSamples: () => props.workspace?.kitSamples ?? [],
+    layoutSamples: () => props.workspace?.layoutSamples ?? [],
+    reference: () => studio.selected,
+    call: () => ai.call('generateWidgets'),
+    log,
+    guide: () => ai.guide,
+  }),
+)
+watch(
+  () => added.review,
+  (waiting) => waiting?.widgets[0] && studio.select(waiting.widgets[0]),
+)
+
+// With no widget open, new ones are all there is to ask for.
+const makingChosen = ref(false)
+const canMake = computed(() => added.canGenerate)
+const making = computed({
+  get: () => canMake.value && (makingChosen.value || !studio.selected),
+  set: (next) => (makingChosen.value = next),
+})
 </script>
 
 <template>
   <PromptBar
-    v-if="ai.prompt.open && studio.selected"
-    :prompt="prompt"
+    v-if="ai.prompt.open && (studio.selected || canMake)"
+    v-model:making="making"
+    :prompt="making ? added : prompt"
+    :reviewers="{ change: prompt, widgets: added }"
+    :switchable="!!studio.selected && canMake"
     :draft="ai.prompt.draft"
     @draft-used="ai.prompt.draft = ''"
     @close="ai.close()"
