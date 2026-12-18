@@ -2,9 +2,8 @@ import { fileURLToPath } from 'node:url'
 import { mergeConfig } from 'vite-plus'
 import type { Plugin } from 'vite-plus'
 import type { ServerModule } from '@curlytail/server'
-import base from '@munsonlabs/shipkit/vite/vue.config'
+import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
 import { curlytailAiPlugin } from '../ai/src/vite.ts'
-import { appFolder } from '../../packages/vite.app.ts'
 import { packagesFromSource } from '../../packages/vite.source.ts'
 
 // Loaded by the dev server, which reads every package from source: the config's own imports are Node's, which reads only
@@ -27,8 +26,7 @@ function studioServer(folder: string): Plugin {
   }
 }
 
-export default mergeConfig(base, {
-  ...appFolder(import.meta.url),
+export default mergeConfig(vueConfig(import.meta.url), {
   plugins: [curlytailAiPlugin(), studioServer(process.env.STUDIO_DATA || fileURLToPath(new URL('./server/data', import.meta.url)))],
   resolve: { alias: packagesFromSource },
   test: { alias: packagesFromSource },

@@ -1,6 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import base from '@munsonlabs/shipkit/vite/vue.config'
-import { appFolder } from '../../../../packages/vite.app.ts'
+import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
 import { packagesFromSource } from '../../../../packages/vite.source.ts'
 // From its source, as the page's packages are: a config loads before aliases apply, and so needs nothing built first.
 import { curlytail } from '../../../../packages/modules/builds/src/vite/index.ts'
@@ -11,12 +10,11 @@ const kitFromSource = [
   { find: /^stories-kit\/story-page$/, replacement: kitAt('story-page/index.ts') },
 ]
 const alias = [...packagesFromSource, ...kitFromSource]
-const folder = appFolder(import.meta.url)
+const base = vueConfig(import.meta.url)
 const page = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 
 export default {
   ...base,
-  ...folder,
   plugins: [
     ...base.plugins!,
     curlytail({
@@ -30,7 +28,7 @@ export default {
       devStudio: 'http://localhost:5197',
     }),
   ],
-  build: { ...folder.build, rollupOptions: { ...folder.build.rollupOptions, input: { feed: page('index.html'), embed: page('embed.html') } } },
+  build: { ...base.build, rollupOptions: { ...base.build?.rollupOptions, input: { feed: page('index.html'), embed: page('embed.html') } } },
   resolve: { ...base.resolve, alias },
   test: { ...base.test, alias },
 }
