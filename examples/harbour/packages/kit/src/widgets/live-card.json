@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "id": "live-card",
+  "name": "Live card",
+  "match": [{ "path": "kind", "op": "equals", "value": "live" }],
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "on": { "click": "actions.open" },
+    "style": { "border-top": "3px solid var(--w-alert)" },
+    "children": [
+      { "id": "kicker", "type": "Kicker", "slot": "header", "props": { "live": true } },
+      { "id": "headline", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "story.headline" } },
+      { "id": "standfirst", "type": "Text", "bind": { "text": "story.standfirst" } },
+      {
+        "id": "updated",
+        "type": "Time",
+        "slot": "footer",
+        "if": "story.publishedAt",
+        "props": { "prefix": "Updated " },
+        "bind": { "value": "story.publishedAt" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "harbour-story-page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A webview: the page The Harbour Herald's app opens whole for one story, its header and body the parts each library publishes for it, drawn with the app's bridge, built into the app's install by the front page.",
+  "type": "module",
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/releases": "*",
+    "harbour-bridge": "*",
+    "harbour-kit": "*",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.6.0"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "harbour-front",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A stand-in for The Harbour Herald's front page, as the app had it before Curlytail: its bridge, its masthead and its list of stories, drawn with the front page's Curlytail style (harbour-curlytail), and the Herald's app installed beside the page at front/curlytail/ for a studio.",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 5322 --strictPort",
+    "build": "vp build",
+    "preview": "vp preview --port 5323 --strictPort",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/releases": "*",
+    "harbour-bridge": "*",
+    "harbour-curlytail": "*",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@curlytail/builds": "*",
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "harbour-kit": "*",
+    "harbour-story-page": "*"
+  }
+}

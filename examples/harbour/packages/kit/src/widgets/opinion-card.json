@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "id": "opinion-card",
+  "name": "Opinion card",
+  "match": [{ "path": "kind", "op": "equals", "value": "opinion" }],
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "on": { "click": "actions.open" },
+    "children": [
+      { "id": "kicker", "type": "Kicker", "slot": "header", "props": { "opinion": true }, "bind": { "text": "story.byline" } },
+      {
+        "id": "headline",
+        "type": "Text",
+        "props": { "variant": "title" },
+        "style": { "font-style": "italic", "font-weight": "400" },
+        "bind": { "text": "story.headline" }
+      },
+      { "id": "standfirst", "type": "Text", "style": { "color": "var(--w-muted)" }, "bind": { "text": "story.standfirst" } },
+      {
+        "id": "save",
+        "type": "IconButton",
+        "slot": "footer",
+        "props": { "name": "bookmark", "activeName": "bookmark-check", "label": "Save" },
+        "bind": { "active": "story.isSaved" },
+        "on": { "click": "actions.toggleSave" }
+      }
+    ]
+  }
+}

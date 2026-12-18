@@ -8,6 +8,7 @@
     "packages/third-party/*",
     "packages/modules/*",
     "apps/*",
+    "examples/*",
     "examples/*/packages/*",
     "examples/*/apps/*",
     "examples/*/extensions/*"
@@ -15,6 +16,9 @@
   "type": "module",
   "scripts": {
     "dev": "vp run -r dev",
+    "dev:harbour": "vp run harbour#dev",
+    "build:harbour": "vp run harbour-front#build",
+    "preview:harbour": "vp run harbour-front#preview",
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp check",

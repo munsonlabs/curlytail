@@ -1,0 +1,6 @@
+{
+  "name": "harbour",
+  "private": true,
+  "description": "A second example, laid out as a repo that was there before Curlytail: The Harbour Herald's app, its bridge (packages/bridge), its Curlytail kit and studio entry (packages/kit), its front page's Curlytail style as a Vue plugin (packages/curlytail), the front page itself (apps/front) and its story page webview (apps/story-page).",
+  "type": "module"
+}

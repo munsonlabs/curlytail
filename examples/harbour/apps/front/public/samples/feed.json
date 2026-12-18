@@ -1,0 +1,83 @@
+{
+  "stories": [
+    {
+      "id": "night-ferry",
+      "kind": "news",
+      "section": "Harbour",
+      "headline": "Night ferry returns for the summer after a two-year gap",
+      "standfirst": "The last sailing leaves the north quay at 11.40pm, Thursday to Sunday.",
+      "body": "The operator said bookings opened on Monday and the first weekend had already sold out.",
+      "image": "https://picsum.photos/seed/herald-ferry/800/500",
+      "publishedAt": "2026-12-01T17:00:00.000Z"
+    },
+    {
+      "id": "storm-watch",
+      "kind": "live",
+      "section": "Weather",
+      "headline": "Storm watch: gusts of 60mph expected along the bay tonight",
+      "standfirst": "The sea wall at Long Steps is closed; follow the latest here.",
+      "publishedAt": "2026-12-01T17:48:00.000Z"
+    },
+    {
+      "id": "lighthouse-view",
+      "kind": "opinion",
+      "byline": "Mara Quill",
+      "headline": "The lighthouse is worth more than the flats they want to build beside it",
+      "standfirst": "A town that sells its landmarks has nothing left to show its visitors.",
+      "publishedAt": "2026-12-01T15:00:00.000Z"
+    },
+    {
+      "id": "fish-market",
+      "kind": "news",
+      "section": "Business",
+      "headline": "Fish market hall reopens with twelve new stalls",
+      "standfirst": "Traders moved back in on Saturday after an eighteen-month refit.",
+      "image": "https://picsum.photos/seed/herald-market/800/500",
+      "publishedAt": "2026-12-01T14:00:00.000Z"
+    },
+    {
+      "id": "rowing-club",
+      "kind": "news",
+      "section": "Sport",
+      "headline": "Rowing club wins the estuary race for the third year running",
+      "standfirst": "A crew of six beat the favourites by two lengths in choppy water.",
+      "image": "https://picsum.photos/seed/herald-rowing/800/500",
+      "publishedAt": "2026-12-01T13:00:00.000Z"
+    },
+    {
+      "id": "council-budget",
+      "kind": "news",
+      "section": "Politics",
+      "locked": true,
+      "headline": "Inside the council’s plan to close the parking budget gap",
+      "standfirst": "What the new charges on the seafront would raise, and who pays them.",
+      "image": "https://picsum.photos/seed/herald-council/800/500",
+      "publishedAt": "2026-12-01T12:00:00.000Z"
+    },
+    {
+      "id": "tide-tables",
+      "kind": "news",
+      "section": "Harbour",
+      "headline": "This week’s tide tables, and the best times to launch",
+      "standfirst": "Spring tides on Wednesday and Thursday: high water at 7.12am.",
+      "publishedAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "pier-lights",
+      "kind": "news",
+      "section": "Culture",
+      "headline": "Pier lights switched back on for the winter fair",
+      "standfirst": "Four hundred bulbs, restored by volunteers over the summer.",
+      "image": "https://picsum.photos/seed/herald-pier/800/500",
+      "publishedAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "school-run",
+      "kind": "opinion",
+      "byline": "Tomas Reed",
+      "headline": "Close the harbour road at school time, and watch what happens",
+      "standfirst": "Every town that tried it kept it.",
+      "publishedAt": "2026-12-01T08:00:00.000Z"
+    }
+  ]
+}

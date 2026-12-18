@@ -37,9 +37,10 @@ The foundation every app and studio uses, and the hosts that run a studio.
 
 ## Examples
 
-| Example                                | What it is                                                                                                                  |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`examples/stories`](examples/stories) | A kit for news stories (`stories-kit`) and a feed (`stories-feed`) drawing its published library, a widget loaded as needed |
+| Example                                | What it is                                                                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`examples/stories`](examples/stories) | A kit for news stories (`stories-kit`) and a feed (`stories-feed`) drawing its published library, a widget loaded as needed                                   |
+| [`examples/harbour`](examples/harbour) | Curlytail fitted into an app that was there before it: a made-up paper's bridge, kit and front page, its Curlytail style a Vue plugin (`npm run dev:harbour`) |
 
 ## Develop
 
@@ -70,7 +71,8 @@ own `tsconfig` (`vue-tsc` where there are templates), and the build tools'. `npx
 
 Every package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
 with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue left out. Its tests read every other package from source,
-through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`), so nothing is built first.
+through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`; an example's own packages through
+`sourceAliasesIn`), so nothing is built first.
 An app's config (the studio's, the stories feed's) takes its folder, page, `dist/` and the bundler's working folder (which its files' names are hashed from) from `appFolder` (`packages/vite.app.ts`),
 from the config's own folder rather than the shell's, as shipkit's base reads them: so it builds the same run from
 anywhere, `vp build --config examples/stories/apps/feed/vite.config.ts` from the root as `vp build` in the feed's folder.

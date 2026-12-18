@@ -1,0 +1,33 @@
+{
+  "name": "harbour-curlytail",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Harbour Herald front page's Curlytail style, a Vue plugin the app uses (app.use): its StoryContainer and WidgetContainer draw the stories its bridge gives with a published library, laid out by the library's layout for the page, from the studio the install beside the page names.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/releases": "*",
+    "harbour-bridge": "*",
+    "harbour-kit": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}
