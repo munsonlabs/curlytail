@@ -7,6 +7,11 @@ export const USAGE = `Usage: curlytail <command>, run in your app's folder
   curlytail migrate <file>…       Each widget brought up to the version a studio writes and written back, saying
                                   what changed
 
+  curlytail import <from> <to>    Every library of one studio copied to another, with its webviews, images and
+                                  fonts: one the new studio has is left as it is. Releases aren't copied. Each
+                                  studio's login is its own: CURLYTAIL_FROM_PASSWORD (or _TOKEN, or
+                                  _ACCESS_CLIENT_ID and _ACCESS_CLIENT_SECRET) and CURLYTAIL_TO_PASSWORD
+
 A file is one widget, a list of them, or a library's { "widgets": [...] }.
 
   --kit <file>      The kit: a module exporting \`kit\`, a kit as its default, or an app's studio entry. Else the

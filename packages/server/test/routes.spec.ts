@@ -46,11 +46,12 @@ describe('the libraries', () => {
     expect(await makeNews()).toMatchObject({ status: 409, body: { error: 'There\'s already a library "news".' } })
   })
 
-  it('are summed up all at once, each with its drafts, samples and look', async () => {
+  it('are summed up all at once, each with its drafts, samples, look and webviews', async () => {
     await makeNews()
     await ask('PUT', '/api/libraries/news/drafts', { widgets: [{ id: 'card' }] })
     await ask('PUT', '/api/libraries/news/samples', { samples: { list: [{ title: 'Rain' }] } })
     await ask('PUT', '/api/libraries/news/theme', { vars: { '--w-accent': '#07866b' } })
+    await ask('PUT', '/api/libraries/news.player/drafts', { widgets: [{ id: 'clip' }] })
     expect((await ask('GET', '/api/libraries/summary')).body).toEqual({
       libraries: [
         expect.objectContaining({
@@ -59,6 +60,7 @@ describe('the libraries', () => {
           drafts: [{ id: 'card' }],
           samples: [{ title: 'Rain' }],
           look: { vars: { '--w-accent': '#07866b' }, icons: {} },
+          parts: ['player'],
         }),
       ],
     })

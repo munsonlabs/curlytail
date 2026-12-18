@@ -1,9 +1,12 @@
 import { parseArgs } from 'node:util'
 import { describeKit } from '../checks/describe'
 import { withKit } from './kit'
+import { importStudio } from './studios'
 import { Mistyped } from './mistyped'
 import { USAGE } from './usage'
 import { migrate, validate } from './widgets'
+
+export { type Imported, importLibraries } from './import'
 
 export interface Running {
   cwd?: string
@@ -11,6 +14,8 @@ export interface Running {
   err?: (line: string) => void
   // What the icon sets' lists are fetched with.
   fetch?: typeof fetch
+  // Where `import` reads each studio's login.
+  env?: Record<string, string | undefined>
 }
 
 const KIT_COMMANDS = ['describe', 'samples', 'validate', 'migrate']
@@ -34,9 +39,10 @@ async function kitCommand(command: string, args: string[], { cwd, out, fetch: fe
 
 // The `curlytail` command's run: what it prints goes to `out` and `err`, and it answers the exit code.
 export async function run(argv: string[], running: Running = {}): Promise<number> {
-  const { cwd = process.cwd(), out = console.log, err = console.error } = running
+  const { cwd = process.cwd(), out = console.log, err = console.error, env = process.env } = running
   const [command, ...args] = argv
   try {
+    if (command === 'import') return await importStudio(args, { out, env })
     if (KIT_COMMANDS.includes(command!)) return await kitCommand(command!, args, { ...running, cwd, out })
     out(USAGE)
     return command === undefined || command === '--help' || command === 'help' ? 0 : 1
