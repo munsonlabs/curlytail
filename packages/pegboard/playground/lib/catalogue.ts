@@ -250,6 +250,14 @@ export const CATALOGUE = [
         'shell/PageTabsDemo',
       ),
       entry(
+        'entrance',
+        'Entrance',
+        'Entrance',
+        'How the top of a page comes in as it opens: its mark popping in, then its title and line rising into place after it; still, for a reader who’s asked for less motion.',
+        'shell/EntranceDemo',
+        { controls: { of: 'Entrance', values: { motion: 'rise', delay: 200 } } },
+      ),
+      entry(
         'confirm-button',
         'Confirm button',
         'ConfirmButton, useConfirmTwice',

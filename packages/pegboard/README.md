@@ -288,24 +288,25 @@ build.
 
 ### Shell (`components/shell`)
 
-| Part                                             | What it is                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `EditorSurface`, `EditorPill`                    | A surface for a panel (`float` for what floats), and a pill for a floating toolbar.  |
-| `EditorPanelHead`, `EditorIconButton`            | A panel's head with its quiet `#actions`, and the small icon button they're made of. |
-| `EditorBrand`                                    | An app's mark and name, first in its top bar; a link home when it's given one.       |
-| `StageFrame`                                     | The stage in a frame: a head (its name, its tools), the dotted stage, a foot.        |
-| `SectionMark`                                    | The mark between two parts of a page.                                                |
-| `SectionPill`                                    | A section's name as a floating pill, its count in a chip, and a control at its end.  |
-| `PageTabs`                                       | Pages as tabs in a pill, the open one's highlight sliding to it; folding to a menu.  |
-| `ThemeButton`, `useThemeMenu`                    | Light or dark, from a button or as menu items, remembered in this browser.           |
-| `usePageScheme`                                  | The theme, `'light'` or `'dark'`: set it, or read it for widgets that follow it.     |
-| `ConfirmButton`, `useConfirmTwice`               | A button that asks before it acts: the first click asks, the second does it.         |
-| `BarPopover`                                     | A toolbar button that opens a popover above it.                                      |
-| `ContextMenu`                                    | The menu a right-click (or a held finger) opens, where it was clicked.               |
-| `ToolToggle`                                     | A toolbar's tools, one chosen, each by a click or its own key.                       |
-| `EditorToolbar`, `EditorToolbarButton`           | A pill of buttons that's one Tab stop, the arrows moving along it.                   |
-| `EditorToolbarToggles`, `EditorToolbarSeparator` | A toolbar's toggles, one or several pressed; a line between its groups.              |
-| `CopyButton`                                     | A button that copies, and says so in place.                                          |
+| Part                                             | What it is                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `EditorSurface`, `EditorPill`                    | A surface for a panel (`float` for what floats), and a pill for a floating toolbar.              |
+| `EditorPanelHead`, `EditorIconButton`            | A panel's head with its quiet `#actions`, and the small icon button they're made of.             |
+| `EditorBrand`                                    | An app's mark and name, first in its top bar; a link home when it's given one.                   |
+| `StageFrame`                                     | The stage in a frame: a head (its name, its tools), the dotted stage, a foot.                    |
+| `SectionMark`                                    | The mark between two parts of a page.                                                            |
+| `SectionPill`                                    | A section's name as a floating pill, its count in a chip, and a control at its end.              |
+| `PageTabs`                                       | Pages as tabs in a pill, the open one's highlight sliding to it; folding to a menu.              |
+| `ThemeButton`, `useThemeMenu`                    | Light or dark, from a button or as menu items, remembered in this browser.                       |
+| `usePageScheme`                                  | The theme, `'light'` or `'dark'`: set it, or read it for widgets that follow it.                 |
+| `ConfirmButton`, `useConfirmTwice`               | A button that asks before it acts: the first click asks, the second does it.                     |
+| `BarPopover`                                     | A toolbar button that opens a popover above it.                                                  |
+| `ContextMenu`                                    | The menu a right-click (or a held finger) opens, where it was clicked.                           |
+| `ToolToggle`                                     | A toolbar's tools, one chosen, each by a click or its own key.                                   |
+| `EditorToolbar`, `EditorToolbarButton`           | A pill of buttons that's one Tab stop, the arrows moving along it.                               |
+| `EditorToolbarToggles`, `EditorToolbarSeparator` | A toolbar's toggles, one or several pressed; a line between its groups.                          |
+| `CopyButton`                                     | A button that copies, and says so in place.                                                      |
+| `Entrance`                                       | How the top of a page comes in: a mark popping in, words rising after it; still for less motion. |
 
 ### Fields (`components/fields`)
 
