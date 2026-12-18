@@ -31,7 +31,7 @@ The foundation every app and studio uses, the hosts that run a studio, and the U
 
 Each feature a studio can leave out is a module in `packages/modules/`, given to the studio's pages and its server
 (`apps/studio`): `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`. The packages in
-`packages/third-party/` know nothing of Curlytail: `jsonpad`, `ghostwriter`, `sitereader`, `sitefolder`, `lastgood`,
+`packages/third-party/` know nothing of Curlytail: `jsonpad`, `ghostwriter`, `sitereader`, `sitefolder`, `thinwire`, `lastgood`,
 `feedshape` and `mcpline`.
 
 ## Apps
@@ -141,7 +141,7 @@ the branch by **Prune previews**.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                                                                                                                                                                                          |
 | `packages/modules/`     | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews                                                                                                                                                                                  |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, sitefolder                                                                                                                                                                           |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, sitefolder, thinwire                                                                                                                                                                 |
 | `apps/`                 | What's deployed: the studio, and the AI's command                                                                                                                                                                                                                                             |
 | `examples/`             | Apps to read and test against                                                                                                                                                                                                                                                                 |
 | `buildtools/`           | The repo's own scripts: checks, previews, deploying, the marks                                                                                                                                                                                                                                |
