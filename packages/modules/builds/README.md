@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/builds.svg" width="176" height="176" alt="Curlytail Builds">
+
 # @curlytail/builds
+
+</div>
 
 Each library's app, read where it's installed: `app.json`, the one file a studio reads an app by, `defineApp`, its
 studio entry checked, the server's part, where each library's app is installed, and the studio's, loading it from

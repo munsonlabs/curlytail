@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/editor.svg" width="176" height="176" alt="Curlytail Editor">
+
 # @curlytail/editor
+
+</div>
 
 A tiny editor for Curlytail widgets, as a component: the canvas, a block's props, the widget as JSON, what's wrong with
 it, and undo.

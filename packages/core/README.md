@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/core.svg" width="176" height="176" alt="Curlytail Core">
+
 # @curlytail/core
+
+</div>
 
 Widgets as data: JSON trees of blocks bound to an app's composables, drawn by `<Widget>`.
 

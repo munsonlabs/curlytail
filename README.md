@@ -137,4 +137,4 @@ the branch by **Prune previews**.
 | `apps/`                 | What's deployed: the studio, and the AI's command                                                                   |
 | `examples/`             | Apps to read and test against                                                                                       |
 | `buildtools/`           | The repo's own scripts: checks, previews, deploying                                                                 |
-| `docs/`                 | The docs site; `docs/public/brand/` has the logo and favicon                                                        |
+| `docs/`                 | The docs site; `docs/public/brand/` has the logo, the favicon and each package's mark (`buildtools/brand/`)         |

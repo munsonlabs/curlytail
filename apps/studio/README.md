@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/studio-app.svg" width="176" height="176" alt="Curlytail Studio app">
+
 # apps/studio
+
+</div>
 
 The studio as it's deployed: [`@curlytail/studio`](../../packages/studio)'s `createStudioApp` with the modules it lists
 (`src/modules.ts`), built to static files, and its server, [`@curlytail/server`](../../packages/server), with the same

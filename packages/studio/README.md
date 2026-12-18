@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/studio.svg" width="176" height="176" alt="Curlytail Studio">
+
 # @curlytail/studio
+
+</div>
 
 The whole studio as an app: its libraries, its settings, and the modules it's given.
 
