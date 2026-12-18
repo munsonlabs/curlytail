@@ -13,6 +13,7 @@ export interface StudioProps {
   kit: Kit
   widgets?: readonly Definition[]
   selectedId?: string
+  selectedNode?: string
   samples?: readonly unknown[]
   context?: Record<string, unknown>
   plugins?: readonly StudioPlugin[]

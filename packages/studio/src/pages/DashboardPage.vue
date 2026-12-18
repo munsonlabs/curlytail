@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
+import { describeChange, retiredUses, updateToKit } from '@curlytail/core/editing'
 import {
   AppPage,
   DraftCard,
@@ -17,6 +18,7 @@ import { useHost } from '@curlytail/editor/host'
 import {
   BaseBadge,
   BaseButton,
+  BaseDropdownMenu,
   BaseEmpty,
   BaseTooltip,
   Entrance,
@@ -29,7 +31,7 @@ import {
   useToaster,
 } from '@curlytail/pegboard'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
-import { type Overview, draftGroups, overviewSeen, rememberOverview } from './dashboard'
+import { type Overview, draftGroups, overviewSeen, rememberOverview, retiredSummary } from './dashboard'
 
 const route = useRoute()
 const router = useRouter()
@@ -82,6 +84,36 @@ const applyTemplate = useAction(async () => {
     await client.saveDrafts(library, next)
     overview.value = { ...overview.value, drafts: next }
     toast.add({ title: `Added ${added} widget${added === 1 ? '' : 's'} from the template`, icon: 'i-lucide-layout-template' })
+  } catch (error) {
+    notify.failed(error)
+  }
+})
+
+// Drafts still drawing blocks the kit has retired: each opens the editor on its block.
+const retired = computed(() => (loaded.value ? retiredSummary(retiredUses(kit.value, drafts.value)) : undefined))
+const retiredItems = computed(() =>
+  (retired.value?.lines ?? []).map((line) => ({
+    label: line.label,
+    description: line.description,
+    icon: 'i-lucide-archive',
+    onSelect: () => router.push({ name: 'edit', params: { library, widget: line.id }, query: { node: line.nodeId } }),
+  })),
+)
+
+// What the kit has renamed or taken out since the drafts were saved: the drafts brought up to it when asked.
+const kitChanges = computed(() => (loaded.value ? updateToKit(kit.value, drafts.value).changes : []))
+const kitChangesSaid = computed(() => kitChanges.value.map(describeChange).join('; '))
+const updateDrafts = useAction(async () => {
+  const { drafts: updated, changes } = updateToKit(kit.value, drafts.value)
+  const next = [...updated]
+  try {
+    await client.saveDrafts(library, next)
+    overview.value = { ...overview.value, drafts: next }
+    toast.add({
+      title: `Made ${changes.length} change${changes.length === 1 ? '' : 's'} to bring the drafts up to the kit`,
+      description: changes.map(describeChange).join('; '),
+      icon: 'i-lucide-wand-sparkles',
+    })
   } catch (error) {
     notify.failed(error)
   }
@@ -145,8 +177,22 @@ const reload = () => {
       <div v-if="groups.length" class="dashboard-divider"><SectionMark icon="i-lucide-layout-grid" /></div>
       <section v-for="group in groups" :key="group.id" class="dashboard-group">
         <SectionPill :label="group.label" :count="group.items.length">
-          <template v-if="group.id === 'widgets' && fromTemplate.length" #control>
-            <BaseTooltip :text="`Adds what this library hasn’t got: ${fromTemplateNames}`">
+          <template v-if="group.id === 'widgets' && (retired || kitChanges.length || fromTemplate.length)" #control>
+            <BaseDropdownMenu v-if="retired" :items="retiredItems" :content="{ align: 'end' }">
+              <BaseButton :label="retired.label" icon="i-lucide-triangle-alert" size="xs" color="warning" variant="soft" />
+            </BaseDropdownMenu>
+            <BaseTooltip v-if="kitChanges.length" :text="`What the kit has renamed or taken out: ${kitChangesSaid}`">
+              <BaseButton
+                label="Update to the kit"
+                icon="i-lucide-wand-sparkles"
+                size="xs"
+                color="warning"
+                variant="soft"
+                :loading="updateDrafts.running"
+                @click="updateDrafts.run"
+              />
+            </BaseTooltip>
+            <BaseTooltip v-if="fromTemplate.length" :text="`Adds what this library hasn’t got: ${fromTemplateNames}`">
               <BaseButton
                 label="Apply template"
                 icon="i-lucide-layout-template"

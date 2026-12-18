@@ -1,10 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
+import type { Definition, Kit } from '@curlytail/core'
 import { defineModule } from '@curlytail/editor/host'
 import { card, kit, mountStudio, scores, serve } from './studioApp'
 
 const stories = { id: 'stories', kit, samples: [{ id: 'one' }], widgets: [card, scores] }
+
+// Since the drafts were saved, the kit has retired Text, and renamed Button's `activeLabel` to `pressedLabel`.
+function kitMovedOn(): Kit {
+  const { activeLabel, ...rest } = kit.blocks.Button!.props
+  const Button = { ...kit.blocks.Button!, props: { ...rest, pressedLabel: { ...activeLabel!, renamedFrom: 'activeLabel' } } }
+  return { ...kit, blocks: { ...kit.blocks, Text: { ...kit.blocks.Text!, retired: true }, Button } }
+}
+const save: Definition = { version: 2, id: 'save', name: 'Save', root: { id: 'go', type: 'Button', props: { label: 'Save', activeLabel: 'Saved' } } }
 
 let unmount = () => {}
 afterEach(() => {
@@ -66,6 +75,26 @@ describe('home and a library’s overview, in a browser', () => {
     await expect.element(page.getByText('Full time')).toBeVisible()
     expect(libraries[0]!.drafts.map((widget) => widget.id)).toEqual(['card', 'scores'])
     await expect.element(page.getByRole('button', { name: 'Apply template' })).not.toBeInTheDocument()
+  })
+
+  it('lists the drafts on blocks the kit has retired, each opening the editor on its block', async () => {
+    serve([{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card, save] }])
+    unmount = mountStudio('/libraries/news', { app: { ...stories, kit: kitMovedOn() } })
+    await page.getByRole('button', { name: '1 uses a retired block' }).click()
+    await page.getByRole('menuitem', { name: /Card: Text/ }).click()
+    await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Card')
+    await expect.poll(() => document.querySelector('.selection-frame-tag-detail')?.textContent).toBe('words')
+  })
+
+  it('brings the drafts up to the kit, saying what it changed, and offers it only while there’s something to change', async () => {
+    const [news] = serve([{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card, save] }])
+    unmount = mountStudio('/libraries/news', { app: { ...stories, kit: kitMovedOn() } })
+    await page.getByRole('button', { name: 'Update to the kit' }).click()
+    await expect.element(page.getByText('Made 1 change to bring the drafts up to the kit')).toBeVisible()
+    await expect.element(page.getByText('Save: Button\'s "activeLabel" is "pressedLabel"')).toBeVisible()
+    await expect.poll(() => news!.drafts[1]!.root.props).toEqual({ label: 'Save', pressedLabel: 'Saved' })
+    await expect.element(page.getByRole('button', { name: 'Update to the kit' })).not.toBeInTheDocument()
+    await expect.element(page.getByRole('button', { name: '1 uses a retired block' })).toBeVisible()
   })
 
   it('draws home before the app is in, and a library’s overview in its shape under the header until it is', async () => {

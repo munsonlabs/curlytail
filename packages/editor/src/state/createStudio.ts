@@ -27,7 +27,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
   const widgets = shallowRef<readonly Definition[]>(props.widgets ?? [])
   const selectedId = ref<string | undefined>(props.selectedId ?? widgets.value[0]?.id)
   const selected = computed(() => widgets.value.find((widget) => widget.id === selectedId.value))
-  const node = ref<string>()
+  // A node it opens on (a link to where something needs doing), picked if the open widget has it.
+  const node = ref(props.selectedNode && selected.value && findNode(selected.value.root, props.selectedNode) ? props.selectedNode : undefined)
   const hovered = ref<string>()
   const pointer = ref<Pointer>('select')
   const canvas = shallowRef<HTMLElement>()

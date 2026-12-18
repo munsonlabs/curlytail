@@ -43,6 +43,7 @@ const retry = () => Promise.all(synced.filter((each) => each.saveError.value).ma
 const reload = () => location.reload()
 
 const selectedId = ref(typeof route.params.widget === 'string' ? route.params.widget : undefined)
+const selectedNode = typeof route.query.node === 'string' ? route.query.node : undefined
 watch(selectedId, (id) => id && route.params.widget !== id && void router.replace({ name: 'edit', params: { library, widget: id } }))
 // Opened on the library alone, it opens on its first widget.
 watch(loaded, (ready) => ready && !selectedId.value && (selectedId.value = widgets.value[0]?.id), { immediate: true })
@@ -65,6 +66,7 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
     v-model:vars="vars"
     v-model:icons="icons"
     v-model:selected-id="selectedId"
+    :selected-node="selectedNode"
     :kit="kit"
     :samples="workspace.samples.value"
     :context="workspace.context"
