@@ -41,7 +41,7 @@ function memoryStorage() {
 }
 
 // The studio's server in the page, a library on an app whose install has the reels webview's page.
-async function studioAt(at: string, { pages = { reels: PAGE }, modules = [] as StudioModule[] } = {}) {
+async function studioAt(at: string, { pages = { reels: PAGE } as Record<string, string>, modules = [] as StudioModule[] } = {}) {
   const storage = memoryStorage()
   const handler = createHandler({ auth: () => true })
   const real = globalThis.fetch
@@ -67,6 +67,8 @@ async function studioAt(at: string, { pages = { reels: PAGE }, modules = [] as S
   studio.mount(host)
   return {
     client,
+    go: (to: string) => studio.config.globalProperties.$router.push(to),
+    path: () => studio.config.globalProperties.$router.currentRoute.value.path,
     unmount: () => {
       studio.unmount()
       host.remove()
@@ -120,6 +122,21 @@ describe('webviews in the studio, in a browser', () => {
     await expect.poll(picking).toBe(true)
     await page.frameLocator(frame).getByText('Tide turns').click()
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
+  })
+
+  it('opens the page in the Page panel at the address Settings keeps for it, for an app that installs none', async () => {
+    const studio = await studioAt('/settings', { pages: {} })
+    unmount = studio.unmount
+    const reelsAddress = page.getByRole('textbox', { name: 'Reels' })
+    await reelsAddress.fill(PAGE)
+    await page.elementLocator(reelsAddress.element().closest('form')!).getByRole('button', { name: 'Save', exact: true }).click()
+    await expect.element(page.getByText('Addresses saved')).toBeVisible()
+    await studio.client.saveDrafts('gazette.reels', [card, overlay])
+    await studio.go('/edit/gazette.reels/card')
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const frame = page.getByTitle('The page')
+    await expect.element(frame).toBeVisible()
+    expect(frame.element().getAttribute('src')).toBe(`${PAGE}?preview=&library=gazette&channel=drafts`)
   })
 
   it('redraws the page in the Page panel as a part of it is edited, before anything is published', async () => {

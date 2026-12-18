@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { shallowRef } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { createKit, type Definition } from '@curlytail/core'
-import type { Host } from '@curlytail/editor/host'
-import { pageDrafts, pageOf, webviewsService } from '../src/studio/webviews'
+import type { Host, PluginContext } from '@curlytail/editor/host'
+import type { PageChannel } from '@curlytail/sdk/api'
 import { missingParts, webviewLibrary } from '@curlytail/webviews/client'
 import webviewsModule, { type AppWebview, type WebviewsService } from '@curlytail/webviews/studio'
 import { pageDrafts } from '../src/studio/webviews'
@@ -30,11 +30,20 @@ function hostWith(
     client = {},
     extensions,
     services = {},
-  }: { pages?: Record<string, string>; client?: object; extensions?: Host['kitFor']; services?: Record<string, unknown> } = {},
+    addresses = {},
+  }: {
+    pages?: Record<string, string>
+    client?: object
+    extensions?: Host['kitFor']
+    services?: Record<string, unknown>
+    addresses?: Record<string, string>
+  } = {},
 ) {
-  const app: WebviewsApp = { kit: createKit(), webviews, webviewPages: pages }
+  const app = { kit: createKit(), webviews, webviewPages: pages }
   const host = {
     appOf: () => app,
+    libraries: ref([{ id: 'gazette' }, { id: 'tribune' }]),
+    settings: { addressOf: (name: string) => addresses[name] },
     origin: () => 'https://studio.example.com',
     service: (name: string) => services[name],
     client: { drafts: async () => [], layouts: async () => null, theme: async () => ({}), ...client },
@@ -74,10 +83,22 @@ describe('a library’s webviews', () => {
   })
 
   it('open where the library’s app installs their page, tried with ?preview, on a channel', () => {
-    const webview = hostWith([reels], { pages: { reels: PAGE } }).webviewOf('gazette.reels')!
-    expect(pageOf(webview)).toBe(`${PAGE}?preview=&library=gazette`)
-    expect(pageOf(webview, 'preview')).toBe(`${PAGE}?preview=&library=gazette&channel=preview`)
-    expect(pageOf(hostWith([reels]).webviewOf('gazette.reels')!)).toBeUndefined()
+    const webviews = hostWith([reels], { pages: { reels: PAGE } })
+    expect(pageAt(webviews, 'gazette.reels')).toBe(`${PAGE}?preview=&library=gazette`)
+    expect(pageAt(webviews, 'gazette.reels', 'preview')).toBe(`${PAGE}?preview=&library=gazette&channel=preview`)
+    expect(pageAt(hostWith([reels]), 'gazette.reels')).toBeUndefined()
+  })
+
+  it('open, for an app that installs no page of one, at the address Settings keeps for it, a row there for each', () => {
+    const addresses = { 'webview-reels': 'https://pages.example.com/reels/' }
+    const webviews = hostWith([reels, { ...reels, id: 'stories', name: 'Stories' }], { addresses })
+    expect(pageAt(webviews, 'gazette.reels')).toBe('https://pages.example.com/reels/?preview=&library=gazette')
+    expect(webviews.workspaceFor('gazette.reels')!.page?.url).toBe('https://pages.example.com/reels/?preview=&library=gazette')
+    expect(pageAt(hostWith([reels], { pages: { reels: PAGE }, addresses }), 'gazette.reels')).toBe(`${PAGE}?preview=&library=gazette`)
+    expect(webviews.addressRows().map((row) => [row.name, row.label])).toEqual([
+      ['webview-reels', 'Reels'],
+      ['webview-stories', 'Stories'],
+    ])
   })
 
   it('go with a release, its drafts or its own to start from, in its own look, unless its page would miss a part', async () => {
