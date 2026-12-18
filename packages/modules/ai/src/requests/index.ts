@@ -7,6 +7,7 @@ export { narrowAdvice } from './narrow'
 export { spacingAdvice } from './spacing'
 export { coverageAdvice, kindField, repetitionAdvice, scoreLibrary, splitAdvice } from './coverage'
 export { checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from './newWidgets'
+export { type SampleAnswer, type SampleAsked, askForSample, checkSample, sampleRequest } from './newSample'
 export { checkChangedLayout, checkNewLayout, newLayoutRequest, slotChanges } from './newLayout'
 export { AI_BLOCK_GROUP, aiBlocksFiles, askForBlock, blockCodeProblems, blockName, blockSpecProblems } from './newBlock'
 export type {
