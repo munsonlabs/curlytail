@@ -219,6 +219,9 @@ const reload = () => {
             <template #actions>
               <ModuleParts place="draft-card" :library="library" :definition="definition" :drafts="drafts" />
             </template>
+            <template #empty>
+              <ModuleParts place="draft-card-empty" :library="library" :definition="definition" :drafts="drafts" />
+            </template>
           </DraftCard>
         </div>
       </section>

@@ -86,4 +86,19 @@ describe('the AI’s ask boxes, in a browser', () => {
     await expect.element(page.getByRole('textbox', { name: 'What to ask for' })).toBeVisible()
     await expect.element(page.getByRole('link', { name: 'Layouts' })).not.toBeInTheDocument()
   })
+
+  it('makes a sample for a widget with none on its card, asked again until it’s one the widget draws, and saves it', async () => {
+    const sample = vi
+      .fn((_body: Record<string, unknown>) => ({ sample: { id: 'q1', type: 'quote' }, note: 'A quote.' }))
+      .mockReturnValueOnce({ sample: { id: 's1', type: 'quote' }, note: 'A quote.' })
+    const news = serve({ '/api/sample': sample })
+    news.drafts = [...news.drafts, quote()]
+    unmount = mountStudio('/libraries/news')
+    await page.getByRole('button', { name: 'Make a sample' }).click()
+    await expect.poll(() => news.samples?.list?.map((each) => (each as { id: string }).id)).toEqual(['s1', 'q1'])
+    expect(sample.mock.calls[0]![0]).toMatchObject({ definition: { id: 'quote' }, library: [{ id: 'card' }, { id: 'quote' }] })
+    expect(sample.mock.calls[1]![0]).toMatchObject({ attempt: { problems: ['Another sample has the id "s1": give it a new one.'] } })
+    await expect.element(page.getByText('Words matter')).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Make a sample' })).not.toBeInTheDocument()
+  })
 })
