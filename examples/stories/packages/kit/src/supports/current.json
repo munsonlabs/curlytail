@@ -537,6 +537,7 @@
       "props": {
         "name": {
           "type": "string",
+          "format": "icon",
           "default": "star",
           "accepts": [
             "string"

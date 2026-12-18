@@ -59,6 +59,8 @@ export interface NewWidgetsChecked {
   prompt?: string
   samplesUrls?: readonly string[]
   advise?: boolean
+  // The names the kit's icon set draws (`iconNamesFor`), to advise of an icon it hasn't got.
+  iconNames?: Set<string>
 }
 
 // New widgets that passed: the widgets to add, the samples they bring, and the look to set.

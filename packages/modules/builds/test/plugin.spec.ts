@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -118,6 +118,21 @@ describe('the curlytail() plugin', () => {
     await new Promise((resolve) => setTimeout(resolve, 3_000))
     expect(version()).toBe(built)
   }, 60_000)
+
+  it('names its studio entry, and keeps no install for a server that watches nothing, which only loads modules', async () => {
+    const root = anApp()
+    const server = await createServer({
+      ...config(root),
+      appType: 'custom',
+      plugins: [curlytail({ id: 'news', entry: './studio.ts' })],
+      server: { middlewareMode: true, watch: null },
+    })
+    closing.push(() => server.close())
+    const plugin = server.config.plugins.find((each) => each.name === 'curlytail')!
+    expect(plugin.api.studioEntry()).toBe(join(server.config.root, 'studio.ts'))
+    await new Promise((resolve) => setTimeout(resolve, 1_000))
+    expect(existsSync(join(root, 'node_modules', '.curlytail'))).toBe(false)
+  })
 
   it('writes the install into the site in vite build, its files in a folder of their version and app.json saying which', async () => {
     const root = anApp()

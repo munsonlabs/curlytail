@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { FORMATS } from '@curlytail/core/editing'
 import type { Definition } from '@curlytail/core'
+import { createKit } from '@curlytail/core'
+import { iconBlock } from '@curlytail/core/icon'
 import { checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from '@curlytail/ai/requests'
 import { kit, ofType, widget } from './fixtures'
 
@@ -13,7 +15,7 @@ const samples = [
 const plain = (id: string, type: string) => widget(id, type, [])
 const asked = { kit, widgets: [] as Definition[], samples, sampleKey }
 const passed = (checked: ReturnType<typeof checkNewWidgets>) => ('passed' in checked ? checked.passed : undefined)
-const issues = (checked: ReturnType<typeof checkNewWidgets>) => ('issues' in checked ? checked.issues : [])
+const problems = (checked: ReturnType<typeof checkNewWidgets>) => ('problems' in checked ? checked.problems : [])
 
 describe('new widgets asked for', () => {
   it('send the kit described and its schema, the app’s guide whole, and refuse a guide that isn’t text', () => {
@@ -43,7 +45,7 @@ describe('new widgets asked for', () => {
 describe('new widgets answered', () => {
   it('are asked again for a block the kit hasn’t got, each problem said at its widget', () => {
     const odd = { ...plain('article', 'article'), root: { id: 'odd', type: 'Hologram' } }
-    expect(issues(checkNewWidgets(asked, { widgets: [odd] }))).toEqual([expect.stringMatching(/^"article" #odd: .*Hologram/)])
+    expect(problems(checkNewWidgets(asked, { widgets: [odd] }))).toEqual([expect.stringMatching(/^"article" #odd: .*Hologram/)])
   })
 
   it('that pass are admitted at the version the studio writes', () => {
@@ -53,20 +55,20 @@ describe('new widgets answered', () => {
   })
 
   it('are refused with no widgets, an id in use, one another before it shadows, or one no sample draws', () => {
-    expect(issues(checkNewWidgets(asked, { widgets: [] }))).toEqual(['No widgets came back.'])
-    expect(issues(checkNewWidgets({ ...asked, widgets: [plain('article', 'article')] }, { widgets: [plain('article', 'video')] }))).toEqual([
+    expect(problems(checkNewWidgets(asked, { widgets: [] }))).toEqual(['No widgets came back.'])
+    expect(problems(checkNewWidgets({ ...asked, widgets: [plain('article', 'article')] }, { widgets: [plain('article', 'video')] }))).toEqual([
       '"article": another widget has this id',
     ])
     const marked = { ...plain('video-story', 'article'), match: [...ofType('article'), { path: 'video', op: 'equals' as const, value: true }] }
     expect(
-      issues(
+      problems(
         checkNewWidgets(
           { ...asked, samples: [...samples, { id: 'v', type: 'article', video: true }] },
           { widgets: [plain('article', 'article'), marked] },
         ),
       ),
     ).toEqual([expect.stringContaining('"article" is before it and takes the same data first')])
-    expect(issues(checkNewWidgets(asked, { widgets: [plain('poll', 'poll')] }))).toEqual([
+    expect(problems(checkNewWidgets(asked, { widgets: [plain('poll', 'poll')] }))).toEqual([
       expect.stringContaining('"poll": no sample has data its match takes'),
     ])
   })
@@ -74,10 +76,10 @@ describe('new widgets answered', () => {
   it('take the samples they bring that are new, refusing one with an id in use and a theme token the kit hasn’t got', () => {
     const extra = { id: 'p', type: 'poll' }
     expect(passed(checkNewWidgets(asked, { widgets: [plain('poll', 'poll')], samples: [samples[0], extra] }))!.added).toEqual([extra])
-    expect(issues(checkNewWidgets(asked, { widgets: [plain('article', 'article')], samples: [{ id: 'a', type: 'other' }] }))).toEqual([
+    expect(problems(checkNewWidgets(asked, { widgets: [plain('article', 'article')], samples: [{ id: 'a', type: 'other' }] }))).toEqual([
       'Sample "a": another sample has this id',
     ])
-    expect(issues(checkNewWidgets(asked, { widgets: [plain('article', 'article')], theme: { '--w-glow': 'red' } }))).toEqual([
+    expect(problems(checkNewWidgets(asked, { widgets: [plain('article', 'article')], theme: { '--w-glow': 'red' } }))).toEqual([
       '"theme": --w-glow isn\'t one of the kit\'s tokens',
     ])
   })
@@ -86,8 +88,25 @@ describe('new widgets answered', () => {
     const whole = { ...asked, prompt: 'Build widgets like example.com', samplesUrls: ['https://app.example.com/feed.json'] }
     const answer = { widgets: [plain('article', 'article')] }
     const advised = checkNewWidgets({ ...whole, advise: true }, answer)
-    expect(issues(advised)).toEqual([expect.stringContaining('"type" is "video"'), expect.stringContaining('"type" is "quote"')])
-    expect(advised.advice).toBe(true)
+    expect(problems(advised)).toEqual([expect.stringContaining('"type" is "video"'), expect.stringContaining('"type" is "quote"')])
+    expect(advised).toMatchObject({ advice: true })
     expect(passed(checkNewWidgets(whole, answer))!.next).toHaveLength(1)
+  })
+
+  it('naming an icon the kit’s set hasn’t got are sent back once with the names nearest it', () => {
+    const withIcons = createKit({ id: 'votes', blocks: [iconBlock], icons: { base: 'lucide' } })
+    const card = {
+      version: 2,
+      id: 'card',
+      match: [{ path: 'type', op: 'equals', value: 'article' }],
+      root: { id: 'next', type: 'Icon', props: { name: 'arrow-rigth' } },
+    } as Definition
+    const asking = { kit: withIcons, widgets: [] as Definition[], samples, sampleKey, iconNames: new Set(['arrow-right']) }
+    const advised = checkNewWidgets({ ...asking, advise: true }, { widgets: [card] })
+    expect(problems(advised)).toEqual([
+      expect.stringContaining('"next" names the icon "arrow-rigth" (name), which lucide hasn\'t got, so it draws nothing: "arrow-right"'),
+    ])
+    expect(advised).toMatchObject({ advice: true })
+    expect(passed(checkNewWidgets(asking, { widgets: [card] }))!.next).toHaveLength(1)
   })
 })

@@ -1,17 +1,17 @@
 import type { Definition, Kit, LayoutDefinition } from '@curlytail/core'
 import { withComponents } from '@curlytail/core/editing'
+import { iconNamesFor } from '@curlytail/sdk/checks'
 import { MAX_ATTEMPTS, askUntilItFits } from '../../requests/asking'
 import { checkNewLayout, layoutFrom, newLayoutRequest } from '../../requests/newLayout'
 import { checkNewWidgets, newWidgetsRequest } from '../../requests/newWidgets'
-import type { LayoutAnswer, Loaded, NewWidgetsAsked, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../../types/index'
+import type { LayoutAnswer, OrProblem, NewWidgetsAsked, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../../types/index'
 import { generateLayout } from '../layout'
 import type { AiTools } from '../tools'
 import { generateWidgets } from '../widgets'
 
-// Asking for a library's widgets and its layout with no studio page open, as the page asks: the same requests, the same
-// checks, the same tries, each said as a step.
+// Asking for a library's widgets and its layout as the studio's page asks, each try said as a step.
 
-export interface Asking {
+export interface BuildTools {
   tools: AiTools
   step: (text: string) => void
 }
@@ -23,25 +23,21 @@ export interface WidgetsMade extends NewWidgetsPassed {
   tries: number
 }
 
-const tried = (issues: string[], what: string) => `Gave up on ${what} after ${MAX_ATTEMPTS} tries: ${issues.join('; ')}`
+const tried = (problems: string[], what: string) => `Gave up on ${what} after ${MAX_ATTEMPTS} tries: ${problems.join('; ')}`
 
 // A whole library's first answer with nothing wrong is sent back once with what would make it better, never the last try's.
-export async function askForWidgets(asked: WidgetsAsking, { tools, step }: Asking): Promise<Loaded<WidgetsMade>> {
+export async function askForWidgets(asked: WidgetsAsking, { tools, step }: BuildTools): Promise<OrProblem<WidgetsMade>> {
   const { prompt, kit, samples, sampleKey, samplesUrls, widgets } = asked
-  let advised = false
-  let tries = 0
+  // Read while the model answers, not before: an answer checked before it's here is advised of no icons.
+  let iconNames: Set<string> | undefined
+  void iconNamesFor(kit).then((names) => (iconNames = names))
   const made = await askUntilItFits<WidgetsAnswer, NewWidgetsPassed>({
-    asking: 'Asking for new widgets',
+    firstStep: 'Asking for new widgets',
     onStep: step,
-    ask: (attempt) => generateWidgets(newWidgetsRequest({ ...asked, attempt }) as never, undefined, undefined, tools) as Promise<WidgetsAnswer>,
-    check: (answer) => {
-      const advise = !advised && ++tries < MAX_ATTEMPTS
-      const checked = checkNewWidgets({ kit, widgets, samples, sampleKey, prompt, samplesUrls, advise }, answer)
-      advised ||= !!checked.advice
-      return checked
-    },
+    ask: (attempt) => generateWidgets(newWidgetsRequest({ ...asked, attempt }), undefined, undefined, tools),
+    check: (answer, { advise }) => checkNewWidgets({ kit, widgets, samples, sampleKey, prompt, samplesUrls, advise, iconNames }, answer),
   })
-  if ('issues' in made) return { problem: tried(made.issues, 'the widgets') }
+  if ('problems' in made) return { problem: tried(made.problems, 'the widgets') }
   return { ...made.passed, note: made.answer.note, tries: made.tries }
 }
 
@@ -55,7 +51,7 @@ export interface LayoutAsking {
 }
 
 // A layout of the library's widgets as `site`'s front page, its components blocks to it as they are to its widgets.
-export async function askForLayout(asked: LayoutAsking, { tools, step }: BuildTools): Promise<Loaded<{ layout: LayoutDefinition }>> {
+export async function askForLayout(asked: LayoutAsking, { tools, step }: BuildTools): Promise<OrProblem<{ layout: LayoutDefinition }>> {
   const { widgets, layouts, samples, sampleKey, site } = asked
   const kit = withComponents(asked.kit, [...widgets])
   const prompt = layoutFrom(site)
@@ -65,5 +61,5 @@ export async function askForLayout(asked: LayoutAsking, { tools, step }: BuildTo
     ask: (attempt) => generateLayout(newLayoutRequest({ prompt, kit, samples, sampleKey, widgets, layouts, attempt }), undefined, undefined, tools),
     check: (answer, { advise }) => checkNewLayout({ kit, widgets, layouts, samples, advise }, answer),
   })
-  return 'issues' in made ? { problem: tried(made.issues, 'a layout') } : made.passed
+  return 'problems' in made ? { problem: tried(made.problems, 'a layout') } : made.passed
 }

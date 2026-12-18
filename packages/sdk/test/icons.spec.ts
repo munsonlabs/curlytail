@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { createKit } from '@curlytail/core'
+import type { Definition, IconSet, TreeNode } from '@curlytail/core'
+import { iconBlock, iconButtonBlock } from '@curlytail/core/icon'
+import { describeKit, iconAdvice, iconNamesFor, nearestIcons } from '@curlytail/sdk/checks'
+
+const kitWith = (icons?: IconSet) => createKit({ id: 'shop', blocks: [iconBlock, iconButtonBlock], ...(icons && { icons }) })
+const names = new Set(['circle-chevron-right', 'chevron-right', 'share-2', 'bookmark', 'bird', 'play'])
+const widget = (...children: TreeNode[]): Definition => ({ version: 2, id: 'card', root: { id: 'root', type: 'Stack', children } })
+const icon = (id: string, props: Record<string, unknown>, more: Partial<TreeNode> = {}): TreeNode => ({ id, type: 'Icon', props, ...more })
+
+describe("the kit's icons, for a model", () => {
+  it("says the kit's set, the library's own icons, and which props are icons", () => {
+    const described = describeKit(kitWith({ base: 'lucide', custom: { logo: '<svg/>' } }))
+    expect(described.icons).toEqual({ set: 'lucide', own: ['logo'] })
+    expect(described.blocks.find((block) => block.type === 'Icon')!.props.name!.format).toBe('icon')
+    expect(described.blocks.find((block) => block.type === 'IconButton')!.props.activeName!.format).toBe('icon')
+    expect(describeKit(kitWith()).icons).toBeUndefined()
+  })
+
+  it("has a set's names to check against, and none for a kit with no set or a list that won't load", async () => {
+    const listed = async () => new Response(JSON.stringify({ play: ['video'], 'share-2': [] }))
+    expect([...(await iconNamesFor(kitWith({ base: 'lucide' }), listed))!]).toEqual(['play', 'share-2'])
+    expect(await iconNamesFor(kitWith(), listed)).toBeUndefined()
+    const failing = async () => new Response('', { status: 500 })
+    expect(await iconNamesFor(kitWith({ base: 'tabler' }), failing)).toBeUndefined()
+  })
+})
+
+describe('the icon advice', () => {
+  const kit = kitWith({ base: 'lucide', custom: { logo: '<svg/>' }, map: { save: 'bookmark' } })
+
+  it("says each icon the set hasn't got, with the names nearest it", () => {
+    const share = { id: 'share', type: 'IconButton', props: { name: 'share2' } }
+    const said = iconAdvice([widget(icon('next', { name: 'chevron-circle-right' }), icon('eagle', { name: 'eagle' }), share)], {
+      kit,
+      iconNames: names,
+    })
+    expect(said).toEqual([
+      `"card": "next" names the icon "chevron-circle-right" (name), which lucide hasn't got, so it draws nothing: "circle-chevron-right"`,
+      `"card": "eagle" names the icon "eagle" (name), which lucide hasn't got, so it draws nothing: name one it has`,
+      `"card": "share" names the icon "share2" (name), which lucide hasn't got, so it draws nothing: "share-2"`,
+    ])
+  })
+
+  it("takes the set's names, the library's own and its map's, and a bound name, and says nothing without the set's names", () => {
+    const fine = widget(
+      icon('a', { name: 'play' }),
+      icon('b', { name: 'logo' }),
+      icon('c', { name: 'save' }),
+      icon('d', { name: 'nope' }, { bind: { name: 'story.icon' } }),
+    )
+    expect(iconAdvice([fine], { kit, iconNames: names })).toEqual([])
+    expect(iconAdvice([widget(icon('x', { name: 'nope' }))], { kit, iconNames: undefined })).toEqual([])
+  })
+
+  it('finds the nearest names: the same words in another order, else a few letters off', () => {
+    expect(nearestIcons('chevron-circle-right', names)).toEqual(['circle-chevron-right'])
+    expect(nearestIcons('bookmarks', names)).toEqual(['bookmark'])
+    expect(nearestIcons('zzzzzz', names)).toEqual([])
+  })
+})

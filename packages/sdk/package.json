@@ -8,8 +8,11 @@
     "url": "git+https://github.com/munsonlabs/curlytail.git",
     "directory": "packages/sdk"
   },
+  "bin": {
+    "curlytail": "./bin/curlytail.js"
+  },
   "files": [
-    "src",
+    "bin",
     "dist"
   ],
   "type": "module",
@@ -44,6 +47,11 @@
       "curlytail-source": "./src/checks/index.ts",
       "import": "./dist/checks.mjs",
       "types": "./dist/checks.d.mts"
+    },
+    "./command": {
+      "curlytail-source": "./src/command/index.ts",
+      "import": "./dist/command.mjs",
+      "types": "./dist/command.d.mts"
     }
   },
   "publishConfig": {
