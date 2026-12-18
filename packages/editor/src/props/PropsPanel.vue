@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PropSpec, Test } from '@curlytail/core'
-import { findNode, valuesInScope } from '@curlytail/core/editing'
+import { findNode } from '@curlytail/core/editing'
 import { BaseCaption, BaseEmpty, InspectorRow } from '@curlytail/pegboard'
 import IfField from '../match/IfField.vue'
 import '../editorIcons'
@@ -16,10 +16,10 @@ const pickerOf = (name: string, prop: PropSpec) =>
   prop.format === 'icon' ? 'icon' : node.value?.type === 'Image' && name === 'src' ? 'image' : undefined
 const spec = computed(() => (node.value ? studio.kit.blocks[node.value.type] : undefined))
 
-const inScope = computed(() => (studio.selected && node.value ? valuesInScope(studio.kit, studio.selected, node.value.id) : []))
+const inScope = computed(() => (studio.selected && node.value ? studio.valuesAt(studio.kit, studio.selected, node.value.id) : []))
 
 function setIf(nodeId: string, test: Test | undefined) {
-  studio.apply((draft) => {
+  editor.apply((draft) => {
     const found = findNode(draft.root, nodeId)
     if (!found) return
     if (test) found.if = test

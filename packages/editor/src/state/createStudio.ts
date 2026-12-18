@@ -6,6 +6,7 @@ import { useNotify, useStored } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import { useEditableDocument } from '@munsonlabs/jsonpad'
 import { usePreview } from '../canvas/usePreview'
+import { useTried } from '../fetch/useTried'
 import { useReader } from '../canvas/useReader'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import { widgetProblem } from '../json/widgetProblem'
@@ -211,6 +212,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     setWidgets,
     setSamples,
     ...useWidgetList({ widgets, selectedId, setWidgets, select }),
+    ...useTried(),
     shown: docks.shown,
     showPanel: docks.showPanel,
     togglePanel: docks.togglePanel,

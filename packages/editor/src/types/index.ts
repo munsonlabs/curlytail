@@ -1,4 +1,4 @@
-import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode } from '@curlytail/core'
+import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode, ValueInScope } from '@curlytail/core'
 import type { Client } from '@curlytail/sdk/client'
 import type { Component } from 'vue'
 import type { BaseColour, BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
@@ -8,6 +8,7 @@ import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
 import type { EditorMode } from '../shell/editorModes'
 import type { LoggedCall } from '../canvas/useReader'
+import type { AnswerPath } from '../fetch/answerPaths'
 import type { ThemeScope } from '../state/useLook'
 
 export interface StudioProps {
@@ -193,6 +194,8 @@ export interface Editor {
   showPanel(id: string): void
   togglePanel(id: string): void
   showInJson(id: string): Promise<void>
+  setTried(widget: string, name: string, paths: AnswerPath[]): void
+  valuesAt(kit: Kit, definition: Definition, nodeId: string): ValueInScope[]
 }
 
 export interface LibraryLook {

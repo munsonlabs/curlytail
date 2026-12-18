@@ -218,3 +218,31 @@ describe('following the drawn variant', () => {
     expect([state.drawnIds, state.pinned]).toEqual([[], undefined])
   })
 })
+
+describe('a tried fetch', () => {
+  const photos: Definition = {
+    version: 2,
+    id: 'photos',
+    fetch: { gallery: { url: 'https://example.com/photos.json' } },
+    root: { id: 'list', type: 'Repeat', bind: { items: 'fetch.gallery.data.items' }, children: [{ id: 'caption', type: 'Text' }] },
+  }
+  const answered = [
+    { label: 'fetch.gallery.data.items', value: 'a list of 2', type: 'list' as const },
+    { label: 'fetch.gallery.data.items.0.title', value: 'Harbour', type: 'string' as const },
+  ]
+  const paths = (state: ReturnType<typeof createStudio>, nodeId: string) => state.valuesAt(kit, photos, nodeId).map((value) => value.path)
+
+  it('offers what it answered to bind, and a repeat’s item’s fields as the first item had them, for a fetch the widget still has', () => {
+    const state = createStudio({ kit, widgets: [photos] })
+    expect(paths(state, 'caption')).not.toContain('item.title')
+    state.setTried('photos', 'gallery', answered)
+    state.setTried('photos', 'gone', [{ label: 'fetch.gone.data.title', value: 'Old', type: 'string' }])
+    expect(paths(state, 'caption')).toEqual(expect.arrayContaining(['item.title', 'fetch.gallery.data.items', 'fetch.gallery.data.items.0.title']))
+    expect(paths(state, 'list')).not.toContain('item.title')
+    expect(paths(state, 'caption')).not.toContain('fetch.gone.data.title')
+    expect(state.valuesAt(kit, photos, 'caption').find((value) => value.path === 'item.title')).toMatchObject({
+      type: 'string',
+      description: 'e.g. Harbour',
+    })
+  })
+})

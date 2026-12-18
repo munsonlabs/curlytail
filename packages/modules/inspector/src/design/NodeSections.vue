@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import type { Definition, Kit, StyleRule, TokenValues } from '@curlytail/core'
-import { valuesInScope } from '@curlytail/core/editing'
-import { IfField } from '@curlytail/editor'
+import { IfField, useStudio } from '@curlytail/editor'
 import { BaseButton, BaseTooltip, EditorSection } from '@curlytail/pegboard'
 import { effectiveNode, setStyleWhen } from '../model/fields'
 import ActionSection from './ActionSection.vue'
@@ -19,7 +18,8 @@ const emit = defineEmits<{ change: [definition: Definition] }>()
 
 const node = computed(() => effectiveNode(props.definition, props.variant, props.nodeId))
 const spec = computed(() => (node.value ? props.kit.blocks[node.value.type] : undefined))
-const values = computed(() => valuesInScope(props.kit, props.definition, props.nodeId))
+const studio = useEditor()
+const values = computed(() => studio.valuesAt(props.kit, props.definition, props.nodeId))
 const edit = computed(() => nodeEdits(props.definition, props.variant, props.nodeId, (next) => emit('change', next)))
 const layoutNames = computed(() => layoutPropsOf(spec.value))
 const STYLE_FIELDS = ['style', 'hover', 'pressed', 'focus'] as const

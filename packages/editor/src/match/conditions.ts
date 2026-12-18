@@ -38,7 +38,7 @@ const OPS_BY_TYPE: Partial<Record<ValueType, ConditionOp[]>> = {
 export const opsFor = (type: ValueType | undefined): ConditionOp[] =>
   (type && OPS_BY_TYPE[type]) || ['equals', 'in', 'includes', 'includesAny', 'exists']
 
-const typeOf = (value: unknown): ValueType =>
+export const typeOf = (value: unknown): ValueType =>
   Array.isArray(value)
     ? 'list'
     : value === null
