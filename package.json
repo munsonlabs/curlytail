@@ -32,7 +32,7 @@
     "marks": "node buildtools/brand/marks.ts"
   },
   "devDependencies": {
-    "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@dbd4b5c",
+    "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@a49e4dd",
     "@types/node": "25.9.9",
     "@vitejs/devtools": "0.7.3",
     "@vitest/browser-playwright": "5.1.2",

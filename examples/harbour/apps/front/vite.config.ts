@@ -1,16 +1,14 @@
 import { fileURLToPath } from 'node:url'
-import base from '@munsonlabs/shipkit/vite/vue.config'
-import { appFolder } from '../../../../packages/vite.app.ts'
+import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
 import { packagesFromSource, sourceAliasesIn } from '../../../../packages/vite.source.ts'
 // From its source, as the page's packages are: a config loads before aliases apply, and so needs nothing built first.
 import { curlytail } from '../../../../packages/modules/builds/src/vite/index.ts'
 
 const alias = [...packagesFromSource, ...sourceAliasesIn(fileURLToPath(new URL('../../packages/', import.meta.url)))]
-const folder = appFolder(import.meta.url)
+const base = vueConfig(import.meta.url)
 
 export default {
   ...base,
-  ...folder,
   plugins: [
     ...base.plugins!,
     curlytail({
@@ -24,7 +22,6 @@ export default {
       devStudio: 'http://localhost:5197',
     }),
   ],
-  build: { ...folder.build, rollupOptions: { ...folder.build.rollupOptions, input: fileURLToPath(new URL('front.html', import.meta.url)) } },
   resolve: { ...base.resolve, alias },
   test: { ...base.test, alias },
 }

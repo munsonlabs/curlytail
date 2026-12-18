@@ -34,7 +34,7 @@ folder of their own, and `app.json` names the studio its libraries are published
 (5197). It's the `app` site in `buildtools/deploy/sites.ts`, at `curlytail-app.pages.dev`, built with the live studio as
 `STUDIO`. A build of the feed is the same files wherever it's served: the studio it reads is the install's, so one
 build goes to staging and production, each naming its own (`nameStudio`). `vp build --config
-examples/stories/apps/feed/vite.config.ts` from the repo's root builds the same as `vp build` here (`appFolder`).
+examples/stories/apps/feed/vite.config.ts` from the repo's root builds the same as `vp build` here (shipkit's `vueConfig(import.meta.url)`).
 
 | File                                       | What it is                                                                                                                                      |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
