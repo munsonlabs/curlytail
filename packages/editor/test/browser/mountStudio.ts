@@ -9,20 +9,28 @@ export interface Mounted {
   widgets: readonly Definition[]
 }
 
-export async function mountStudio(props: {
-  kit: Kit
-  widgets: readonly Definition[]
-  samples?: readonly unknown[]
-  context?: Record<string, unknown>
-  plugins?: readonly StudioPlugin[]
-  tour?: boolean
-}) {
+export async function mountStudio(
+  props: {
+    kit: Kit
+    widgets: readonly Definition[]
+    samples?: readonly unknown[]
+    context?: Record<string, unknown>
+    plugins?: readonly StudioPlugin[]
+    tour?: boolean
+    kept?: Record<string, string>
+  },
+  { transitions = false } = {},
+) {
   const mounted: Mounted = { widgets: props.widgets }
-  const screen = await render({
-    render: () =>
-      h(BaseApp, null, () =>
-        h(CurlytailStudio, { tour: false, ...props, 'onUpdate:widgets': (widgets: readonly Definition[]) => (mounted.widgets = widgets) }),
-      ),
-  })
+  const screen = await render(
+    {
+      render: () =>
+        h(BaseApp, null, () =>
+          h(CurlytailStudio, { tour: false, ...props, 'onUpdate:widgets': (widgets: readonly Definition[]) => (mounted.widgets = widgets) }),
+        ),
+    },
+    // Test Utils stands a stub in for <Transition>, which runs no hooks: a test of what one animates draws it for real.
+    transitions ? { global: { stubs: { transition: false } } } : {},
+  )
   return { screen, mounted }
 }

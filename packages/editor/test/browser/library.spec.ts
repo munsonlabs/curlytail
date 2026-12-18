@@ -7,15 +7,19 @@ import { mountStudio } from './mountStudio'
 
 const withVariant = (): Definition => ({ ...card, variants: [{ id: 'compact', overrides: { summary: { hidden: true } } }] })
 const nodeIds = (definition: Definition) => [definition.root.id, ...(definition.root.children ?? []).map((child) => child.id)]
-const widgetMenu = () => page.getByRole('button', { name: 'This widget' })
+// The open widget's ⋯, in the foot of the list its name opens.
+async function openWidgetMenu() {
+  await page.getByRole('button', { name: 'Widgets' }).click()
+  await page.getByRole('button', { name: /^More for / }).click()
+}
 
 afterEach(() => vi.restoreAllMocks())
 
 describe('new, import and export, in a browser', () => {
   it('makes a new widget under a free id from its name, at the version written, and opens it', async () => {
     const { mounted } = await mountStudio({ kit, widgets: [card, quote], samples })
-    await widgetMenu().click()
-    await page.getByRole('menuitem', { name: 'New widget…' }).click()
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await page.getByRole('button', { name: 'New widget or component' }).click()
     await page.getByRole('textbox', { name: 'Name' }).fill('Podcast row')
     await page.getByRole('button', { name: 'Create' }).click()
     await expect.poll(() => mounted.widgets.map((widget) => widget.id)).toEqual(['card', 'quote', 'podcast-row'])
@@ -25,8 +29,8 @@ describe('new, import and export, in a browser', () => {
 
   it('makes a copy with a new id for every node, its variants following them', async () => {
     const { mounted } = await mountStudio({ kit, widgets: [withVariant(), quote], samples })
-    await widgetMenu().click()
-    await page.getByRole('menuitem', { name: 'New widget…' }).click()
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await page.getByRole('button', { name: 'New widget or component' }).click()
     await page.getByRole('textbox', { name: 'Name' }).fill('Card copy')
     await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: 'A copy of card' }).click()
@@ -40,7 +44,7 @@ describe('new, import and export, in a browser', () => {
 
   it('brings JSON in through admit, its problems shown before it’s added', async () => {
     const { mounted } = await mountStudio({ kit, widgets: [card], samples })
-    await widgetMenu().click()
+    await openWidgetMenu()
     await page.getByRole('menuitem', { name: 'Import…' }).click()
     const old = { id: 'teaser', root: { id: 'words', type: 'Text', bind: { text: 'story.nothing' } } }
     const file = new File([JSON.stringify(old)], 'teaser.widget.json', { type: 'application/json' })
@@ -60,7 +64,7 @@ describe('new, import and export, in a browser', () => {
       clicked.at(-1)!.name = this.download
     })
     await mountStudio({ kit, widgets: [card, quote], samples })
-    await widgetMenu().click()
+    await openWidgetMenu()
     await page.getByRole('menuitem', { name: 'Export…' }).click()
     await page.getByRole('radio', { name: 'Every widget (2)' }).click()
     await page.getByRole('button', { name: 'Download widgets.widgets.json' }).click()

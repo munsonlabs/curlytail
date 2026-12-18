@@ -152,4 +152,32 @@ describe('the shell, in a browser', () => {
     const paper = () => document.querySelector('[data-frame-focused] .canvas-frame-paper')!.getBoundingClientRect()
     await expect.poll(() => paper().right <= floating()!.left).toBe(true)
   })
+
+  it('grows a side out of the button that opens it, and drags a panel as its icon and label', async () => {
+    await page.viewport(1280, 800)
+    await mountStudio({ kit, widgets: [card], samples }, { transitions: true })
+    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    jsonButton()!.click()
+    await expect.poll(() => document.querySelector('[data-dock-side="end"]')).toBeNull()
+    const animated: Animation[] = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (this: Element, ...given: Parameters<Element['animate']>) {
+      const animation = animate.apply(this, given)
+      if (this.matches('[data-dock-side="end"]')) animated.push(animation)
+      return animation
+    }
+    jsonButton()!.click()
+    await expect.poll(() => document.querySelector('[data-dock-side="end"]')).toBeTruthy()
+    await expect.poll(() => animated.length).toBeGreaterThan(0)
+    Element.prototype.animate = animate
+    const head = document.querySelector<HTMLElement>('[data-dock-side="end"] .dock-group-head')!
+    const at = head.getBoundingClientRect()
+    const pointer = (type: string, target: EventTarget, clientX: number, clientY: number) =>
+      target.dispatchEvent(new PointerEvent(type, { clientX, clientY, button: 0, bubbles: true, cancelable: true }))
+    pointer('pointerdown', head, at.left + 20, at.top + 10)
+    pointer('pointermove', window, at.left - 100, at.top + 100)
+    await expect.poll(() => document.querySelector('.studio-drag-label')?.textContent).toBe('JSON')
+    expect(document.querySelector('.studio-drag-label .studio-drag-icon')).toBeTruthy()
+    pointer('pointerup', window, at.left - 100, at.top + 100)
+  })
 })

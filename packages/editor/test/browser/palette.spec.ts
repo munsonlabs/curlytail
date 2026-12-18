@@ -28,7 +28,8 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
 
   it('draws a plugin’s items in the widget’s ⋯, and runs one', async () => {
     await mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
-    await page.getByRole('button', { name: 'This widget' }).click()
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await page.getByRole('button', { name: /^More for / }).click()
     await page.getByRole('menuitem', { name: 'Count this widget' }).click()
     await expect.poll(() => countedOne.mock.calls.length).toBe(1)
   })

@@ -10,3 +10,15 @@ export function describeTest(test: Test): string {
 
 export const describeMatch = (match: readonly Test[] | undefined): string =>
   match?.length ? `Data whose ${match.map(describeTest).join(' and ')}` : 'Any data'
+
+// A widget's match in a word or two, as the switcher lists it: each test's value, or the last part of the path it
+// checks is there, “not” before one turned round; “any data” with none.
+export function matchSummary(match: readonly Test[] | undefined): string {
+  const words = (match ?? []).map((test) => {
+    const rule = ruleOf(test)
+    if (!rule) return describeTest(test)
+    const said = rule.op === 'exists' || !rule.text ? (rule.path.split('.').at(-1) ?? rule.path) : rule.text
+    return rule.negate ? `not ${said}` : said
+  })
+  return words.filter(Boolean).join(' · ') || 'any data'
+}
