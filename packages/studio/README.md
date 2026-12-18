@@ -42,7 +42,9 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   the open page's own actions (`AppPage`'s `actions`). Short of room, they fold a step at a time on one row.
 - The phone opens the open library's page (`phoneFor(library)`), or the studio's feed with none open, on a phone or a
   tablet, upright or on its side, iOS or Android, turned in 3D or flat, each remembered in this browser; Live, or
-  Preview where the library has a release there; any one of its feeds or all of them; reloaded, or opened in a tab.
+  Preview where the library has a release there; any one of its feeds or all of them; on any of the apps it's installed
+  in, each app's own page (the one it's edited with first; the one picked remembered in this browser); reloaded, or
+  opened in a tab.
 - Home has each module's `home-ask` part under its greeting, and lists every library from the server's one summary, each
   a card drawn by its first widget a sample takes, with each module's `library-card` part (given `library` and
   `summary`, what the module said of it), ordered by when it was made or by name, and a card to make another after them;
@@ -98,8 +100,8 @@ page and part reaches with `useHost()`:
 - `fonts` and `images`, each library's uploads: `fonts.familiesOf(library)`, `stylesheetsOf(library)` (linked while it's
   open), `madeStylesheet(library)`, `saveFonts`, `addFonts` and `removeFont`; `images.of(library)`, its pictures listed
   (`images()`, `read()`), added (`add(files)`) and removed (`remove(file)`).
-- `feedFor(library, channel, feed)`, the app's page on a library (`{studio}` in its address this studio's), its
-  preview's files saved as it's asked for; `phoneFor(library)`, the phone it's shown on, saving nothing.
+- `feedFor(library, channel, feed, app)`, the app's page on a library (one of its apps', by name, else the one it's
+  edited with; `{studio}` in its address this studio's), its preview's files saved as it's asked for; `phoneFor(library)`, the phone it's shown on, saving nothing.
 - `service(name)` and `servicesWith(name)`; `partsAt(place)` and `partsReady(place)`; `go(to)` and `openLibrary()`, by the `router`; and
   `pluginsFor(context)`, what each module adds to the editor.
 

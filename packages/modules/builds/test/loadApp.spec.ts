@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { builtInApp } from '@curlytail/builds/studio'
+import builds, { type BuildsAppService, builtInApp } from '@curlytail/builds/studio'
+import type { Host } from '@curlytail/editor/host'
 import { ADDRESS, appJson, entry } from './fixtures/installed/app'
 
 const entries = vi.hoisted(() => new Map<string, unknown>())
@@ -24,11 +25,18 @@ afterEach(() => {
 describe('an app, loaded from where it’s installed', () => {
   it('is its own build’s studio entry, its files from its base, with its app.json’s id, name and version', async () => {
     const at = `${ADDRESS}/first`
-    installedAt(at, { ...appJson, base: 'a1b2c3d4e5f6/', label: '5.20.0', webviews: { 'story-page': '../pages/story/' } })
+    installedAt(at, {
+      ...appJson,
+      base: 'a1b2c3d4e5f6/',
+      label: '5.20.0',
+      webviews: { 'story-page': '../pages/story/' },
+      preview: '/front.html?library={library}&from={studio}',
+    })
     entries.set(`${at}/a1b2c3d4e5f6/studio/index.js`, { ...entry, inspector: { fieldHints: {} } })
     const app = await builtInApp(at)!()
     expect(app).toMatchObject({ id: 'sample', name: 'Sample', address: at, version: 'a1b2c3d4e5f6', label: '5.20.0', kit: entry.kit })
     expect(app).toMatchObject({ webviewPages: { 'story-page': new URL('../pages/story/', `${at}/`).href } })
+    expect(app.preview).toBe(`${new URL(at).origin}/front.html?library={library}&from={studio}`)
     expect([app.widgets?.map((widget) => widget.id), (app as { inspector?: unknown }).inspector]).toEqual([['quote', 'sample'], { fieldHints: {} }])
   })
 
@@ -50,5 +58,36 @@ describe('an app, loaded from where it’s installed', () => {
   it('is none built in without an address', () => {
     expect(builtInApp(undefined)).toBeUndefined()
     expect(builtInApp('')).toBeUndefined()
+  })
+})
+
+describe('another of a library’s apps', () => {
+  it('is read for the pages its install opens alone, once, nothing while it’s read', async () => {
+    const production = `${ADDRESS}/production`
+    const asked = installedAt(production, { ...appJson, preview: '/?library={library}', webviews: { 'story-page': 'webviews/story-page/' } })
+    const apps = {
+      news: {
+        apps: [
+          { name: 'Staging', address: `${ADDRESS}/staging` },
+          { name: 'Production', address: production },
+        ],
+        edit: 'Staging',
+      },
+    }
+    const host = { client: { requests: { api: async () => ({ apps }) } } } as unknown as Host
+    const service = builds.provides!(host).app as BuildsAppService
+    await service.load()
+    expect(service.pagesOf('news', 'Production')).toBeNull()
+    await vi.waitFor(() =>
+      expect(service.pagesOf('news', 'Production')).toEqual({
+        preview: `${new URL(ADDRESS).origin}/?library={library}`,
+        webviewPages: { 'story-page': `${production}/webviews/story-page/` },
+      }),
+    )
+    expect([service.pagesOf('news.story-page', 'Production')?.preview, service.pagesOf('news', 'Elsewhere')]).toEqual([
+      `${new URL(ADDRESS).origin}/?library={library}`,
+      null,
+    ])
+    expect(asked).toHaveBeenCalledOnce()
   })
 })

@@ -186,6 +186,11 @@ export interface LoadedApp extends HostApp {
   webviewPages?: Record<string, string>
 }
 
+export interface InstalledPages {
+  preview?: string
+  webviewPages: Record<string, string>
+}
+
 // An app loaded in Node with no studio page open, its webviews with it for a release.
 export interface NodeApp extends LoadedApp {
   webviews?: AppWebview[]
@@ -202,6 +207,7 @@ export interface BuildsAppService extends Required<AppService> {
   setApps(library: string, apps: LibraryApps): Promise<ReadLibraryApps>
   setAddress(library: string, address: string): Promise<ReadLibraryApps>
   libraryApps(library: string): Promise<ReadLibraryApps>
+  pagesOf(library: string, app: string): InstalledPages | null | undefined
 }
 
 export interface FollowInstalls {

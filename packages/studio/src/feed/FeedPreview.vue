@@ -26,7 +26,7 @@ const NOTE = 'Only a preview of the feed’s contents, not the whole app'
 const props = defineProps<{ phone: Phone }>()
 const open = defineModel<boolean>('open', { default: false })
 
-const { channel, feedLabel, feedItems, src } = useFeedChoice(toRef(props, 'phone'))
+const { channel, feedLabel, feedItems, app, appItems, src } = useFeedChoice(toRef(props, 'phone'))
 const { deviceId, device, platform, tilted, zoom, onWhat, width, dragged, resize, release, step } = useFeedDevice()
 const reload = ref(0)
 const spins = ref(0)
@@ -84,6 +84,20 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
                 variant="ghost"
                 class="feed-pick-button"
                 aria-label="Which feed"
+              />
+            </BaseDropdownMenu>
+          </EditorPill>
+          <EditorPill v-if="phone.apps.length > 1" class="feed-pick">
+            <BaseDropdownMenu :items="appItems" :content="{ align: 'start' }">
+              <BaseButton
+                :label="app?.name"
+                icon="i-lucide-server"
+                trailing-icon="i-lucide-chevrons-up-down"
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                class="feed-pick-button"
+                aria-label="Which app"
               />
             </BaseDropdownMenu>
           </EditorPill>
@@ -188,6 +202,7 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
 }
 .feed-title {
   min-width: 0;
+  flex-shrink: 3;
   gap: 0.5rem;
   padding-inline: 0.625rem 0.75rem;
 }
@@ -205,6 +220,7 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
   white-space: nowrap;
 }
 .feed-title-name {
+  flex-shrink: 0;
   font-weight: 500;
   color: var(--editor-text);
 }

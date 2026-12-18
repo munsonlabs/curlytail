@@ -1,9 +1,9 @@
 import { ref } from 'vue'
 import type { TokenValues } from '@curlytail/core'
-import { type Host, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
+import { type AppService, type ExtensionsContract, type Host, type LibraryWorkspace, type WebviewParts, madeOnce } from '@curlytail/editor/host'
 import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import { keptPartsOf, savedDrafts, webviewLibrary, webviewParts } from '../parts'
-import type { AppWebview, Webview, WebviewParts, WebviewsApp } from '../types/index'
+import type { AppWebview, Webview, WebviewsApp } from '../types/index'
 
 export interface PageLook {
   look: TokenValues
@@ -54,7 +54,7 @@ function workspaceOf(host: Host, webview: Webview, switcher: () => unknown[]): P
     samples: ref(webview.samples ?? []),
     // Its library's look, under its own.
     look,
-    readLook: async () => void (look.value = ((await host.client.theme(owner).catch(() => ({}))) ?? {}) as TokenValues),
+    readLook: async () => void (look.value = (await host.client.theme(owner).catch(() => ({}))) as TokenValues),
     title: webview.name ?? webview.id,
     group: { label: 'Webviews', to: { name: 'webviews', params: { library: owner } } },
     switcher,
@@ -62,6 +62,11 @@ function workspaceOf(host: Host, webview: Webview, switcher: () => unknown[]): P
     page: {
       get url() {
         return pageOf(webview)
+      },
+      // On another of its library's apps: where that one's install has its page.
+      urlIn: (app: string) => {
+        const page = host.service<AppService>('app')?.pagesOf?.(owner, app)?.webviewPages[webview.id]
+        return page && pageOf({ owner, page })
       },
       label: 'The webview',
       icon: webview.icon ?? 'i-lucide-app-window',
@@ -112,7 +117,7 @@ export function webviewsService(host: Host) {
 
   // Its library's kept extensions, by address, where a module keeps them: a dev link is only the studio's, as no release names it.
   async function keptExtensions(owner: string): Promise<string[]> {
-    const extensions = host.service('extensions') as { keptPaths(library: string): Promise<string[]> } | undefined
+    const extensions = host.service<ExtensionsContract>('extensions')
     const paths = (await extensions?.keptPaths(owner).catch(() => [])) ?? []
     const published = `${host.origin().replace(/\/+$/, '')}${PUBLISHED_BASE}/${owner}/`
     return paths.map((path) => new URL(path, published).href)

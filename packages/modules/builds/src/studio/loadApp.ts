@@ -1,7 +1,8 @@
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
-import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry } from '../installedApp'
-import type { AppJson, LoadedApp, Read, StudioEntry } from '../types/index'
+import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry, webviewPagesOf } from '../installedApp'
+import { previewAt } from '../previewPage'
+import type { AppJson, InstalledPages, LoadedApp, Read, StudioEntry } from '../types/index'
 import { addStylesheet } from './addStylesheet'
 import { importEntry } from './importEntry'
 
@@ -14,6 +15,12 @@ export async function readInstalled(address: string): Promise<Read<{ appJson: Ap
   if (!answer.ok) return { problem: `The app at ${address} answered ${answer.status} for its app.json: check its address.` }
   return readAppJson(await answer.json().catch(() => undefined), address)
 }
+
+// The pages an install opens, whole: the site's for a library, and each webview's.
+export const installedPages = (appJson: AppJson, address: string): InstalledPages => ({
+  preview: previewAt(appJson.preview, address),
+  webviewPages: webviewPagesOf(appJson, address),
+})
 
 const isEntry = (entry: unknown): entry is StudioEntry => typeof (entry as StudioEntry | undefined)?.kit === 'object'
 
@@ -37,5 +44,6 @@ export async function loadAppAt(address: string): Promise<Read<{ app: LoadedApp 
   if (problem) return { problem }
   const loaded = await loadEntry(baseOf(address, appJson), appJson)
   if (loaded.problem !== undefined) return loaded
-  return { app: appFrom(loaded.entry, appJson, address) }
+  const preview = previewAt(appJson.preview, address)
+  return { app: { ...appFrom(loaded.entry, appJson, address), ...(preview && { preview }) } }
 }

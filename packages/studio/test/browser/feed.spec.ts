@@ -70,4 +70,29 @@ describe('the feed on a phone, from the header', () => {
     await expect.poll(shownAt).toBe(`${feedPage()}?library=news`)
     expect(page.getByRole('radio', { name: 'Preview' }).query()).toBeNull()
   })
+
+  it('picks one of the apps a library’s installed in, its page from its own install, remembered in this browser', async () => {
+    const pageOf = (app: string) => `${location.origin}/${app}/`
+    const apps = defineModule({
+      name: 'builds',
+      provides: () => ({
+        app: {
+          appsOf: () => ({ apps: [{ name: 'Staging' }, { name: 'Production' }], edit: 'Staging' }),
+          appOf: () => ({ ...stories, preview: `${pageOf('staging')}?library={library}` }),
+          pagesOf: (_library: string, app: string) => ({ preview: `${pageOf(app.toLowerCase())}?library={library}`, webviewPages: {} }),
+        },
+      }),
+    })
+    serve()
+    unmount = mountStudio('/libraries/news', { app: stories, feedUrl: feedPage(), modules: [apps] })
+    await openPhone()
+    await expect.poll(shownAt).toBe(`${pageOf('staging')}?library=news`)
+    await page.getByRole('button', { name: 'Which app' }).click()
+    await page.getByRole('menuitemcheckbox', { name: /^Production/ }).click()
+    await expect.poll(shownAt).toBe(`${pageOf('production')}?library=news`)
+    unmount()
+    unmount = mountStudio('/libraries/news', { app: stories, feedUrl: feedPage(), modules: [apps] })
+    await openPhone()
+    await expect.poll(shownAt).toBe(`${pageOf('production')}?library=news`)
+  })
 })
