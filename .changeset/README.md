@@ -25,21 +25,33 @@ next, because nothing an app uses has changed.
 ## Releasing
 
 Each push to `main` runs Release (`.github/workflows/release.yml`): CI, then, once the repository variable
-`PUBLISH_PACKAGES` is `true`, the changesets waiting here open (or refresh) a **Version Packages** pull request. It runs `npm run version-packages`, which turns them into version bumps
-and each package's `CHANGELOG.md`, deletes them, and updates the lockfile. Merging that pull request publishes, to npm,
-every public package whose version moved, from the build CI made. A `private` package is versioned and gets its
-changelog, but is never published. `@curlytail/core` and `@curlytail/sdk` are public, what an app installs,
-`@curlytail/pegboard`, the UI kit, and `@curlytail/ai-cli` (`packages/ai-cli`), the AI's command as one bundle carrying what
-isn't on npm yet; the rest are private. Their first changeset waits here, so their first release is a Version Packages pull request, never a
-`0.0.0` published as it is.
+`PUBLISH_PACKAGES` is `true`, the changesets waiting here open (or refresh) a **Version Packages** pull request. It runs
+`npm run version-packages`, which turns them into version bumps and each package's `CHANGELOG.md`, deletes them, and
+updates the lockfile. Merging that pull request publishes, to npm, every public package whose version npm hasn't got,
+from the `dist` CI built and tested on that commit (downloaded, never built again), each with npm's provenance: which
+commit and run made it. A `private` package is versioned and gets its changelog, but is never published. One run waits
+for another on `main`, so two never publish at once.
 
-Before a package is published:
+`@curlytail/core` and `@curlytail/sdk` are public, what an app installs, `@curlytail/pegboard`, the UI kit, and
+`@curlytail/ai-cli` (`packages/ai-cli`), the AI's command as one bundle carrying what isn't on npm yet; the rest are private.
+Their first changeset waits here, so their first release is a Version Packages pull request, never a `0.0.0` published
+as it is. A package that only peers on one that moved is left as it is while the new version is in its range
+(`onlyUpdatePeerDependentsWhenOutOfRange`): Changesets would otherwise make it a major.
 
-- The repository variable `PUBLISH_PACKAGES` is `true` (Settings → Secrets and variables → Actions → Variables).
-- It drops `"private": true` and says `"publishConfig": { "access": "public" }`.
-- The repository has an `NPM_TOKEN` secret that may publish it. A `CHANGESETS_TOKEN` (a token that may open pull
-  requests) lets the Version Packages pull request run CI; with only the workflow's own token it won't.
-- Settings → Actions → General allows GitHub Actions to create pull requests.
+### Turning publishing on
+
+Off until a person turns it on, so nothing reaches npm before the packages, the token and the person are ready. Each is
+set on the repository on GitHub, never in a file:
+
+1. **Settings → Secrets and variables → Actions → Secrets**: `NPM_TOKEN`, an npm token that may publish the
+   `@curlytail` packages. Without it, the release job stops and says so.
+2. **Settings → Secrets and variables → Actions → Secrets** (optional): `CHANGESETS_TOKEN`, a token that may open pull
+   requests, so the Version Packages pull request runs CI; with only the workflow's own token it won't.
+3. **Settings → Actions → General → Workflow permissions**: Allow GitHub Actions to create and approve pull requests.
+4. **Settings → Secrets and variables → Actions → Variables**: `PUBLISH_PACKAGES`, `true`. Last, as it's the switch.
+
+A package becomes public by dropping `"private": true` and saying `"publishConfig": { "access": "public" }` and its
+`repository` (`buildtools/test/release.spec.ts` holds every public package to both).
 
 Previews come before a release, and need no changeset: each green push to a branch (and each pull request as it
 opens) publishes every public

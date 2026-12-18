@@ -13,5 +13,6 @@ npx https://pkg.pr.new/munsonlabs/curlytail/@curlytail/ai-cli@<commit> serve --o
 CI's build uploads each package's `dist/` and `packages/ai-cli/dist/` as one artifact, kept where each is from the repo's root,
 which the workflows that publish download there.
 
-Publishing to npm is Changesets', in the Release workflow, and off until the repository variable `PUBLISH_PACKAGES` is
-`true` (`.changeset/README.md`).
+Publishing to npm is Changesets', in the Release workflow, from the same downloaded build, and off until a person sets
+the repository variable `PUBLISH_PACKAGES` to `true` and an `NPM_TOKEN` secret (`.changeset/README.md`, Turning
+publishing on). `buildtools/test/release.spec.ts` holds the workflow to that.
