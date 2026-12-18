@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { PropSpec, Test } from '@curlytail/core'
 import { findNode } from '@curlytail/core/editing'
+import { ownIconSet } from '@curlytail/sdk/checks'
 import { BaseCaption, BaseEmpty, InspectorRow } from '@curlytail/pegboard'
 import IfField from '../match/IfField.vue'
 import '../editorIcons'
@@ -10,13 +11,13 @@ import { setOverrideProp } from '../variants/variantEdits'
 import { setProp } from './propsEdit'
 import { useEditor } from '../state/createEditor'
 
-const studio = useStudio()
-const node = computed(() => studio.selectedNode)
-const pickerOf = (name: string, prop: PropSpec) =>
-  prop.format === 'icon' ? 'icon' : node.value?.type === 'Image' && name === 'src' ? 'image' : undefined
-const spec = computed(() => (node.value ? studio.kit.blocks[node.value.type] : undefined))
+const editor = useEditor()
+const node = computed(() => editor.selectedNode)
+const pickerOf = (name: string, prop: PropSpec) => prop.format ?? (node.value?.type === 'Image' && name === 'src' ? 'image' : undefined)
+const iconSet = computed(() => (node.value ? ownIconSet(node.value, editor.kit) : undefined))
+const spec = computed(() => (node.value ? editor.kit.blocks[node.value.type] : undefined))
 
-const inScope = computed(() => (studio.selected && node.value ? studio.valuesAt(studio.kit, studio.selected, node.value.id) : []))
+const inScope = computed(() => (editor.selected && node.value ? editor.valuesAt(editor.kit, editor.selected, node.value.id) : []))
 
 function setIf(nodeId: string, test: Test | undefined) {
   editor.apply((draft) => {
@@ -59,7 +60,8 @@ function set(nodeId: string, name: string, value: unknown) {
         :value="valueOf(name)"
         :bound="node.bind?.[name]"
         :picker="pickerOf(name, prop)"
-        :read-only="studio.simple && !!node.bind?.[name]"
+        :icon-set="iconSet"
+        :read-only="editor.simple && !!node.bind?.[name]"
         @change="set(node.id, name, $event)"
       />
       <InspectorRow v-if="!editor.simple" class="props-panel-if" label="Shown when" top>

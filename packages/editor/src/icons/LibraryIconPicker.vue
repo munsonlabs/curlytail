@@ -4,16 +4,16 @@ import { iconLibraryFor } from '@curlytail/core/icon'
 import { IconPicker } from '@curlytail/pegboard'
 import type { IconGiven } from '@curlytail/pegboard'
 import { Sigil } from '@munsonlabs/sigil/vue'
-import { useStudio } from '../state/createStudio'
+import { useEditor } from '../state/createEditor'
 import { ICON_NAME, iconsUsed } from './iconSet'
 
-const props = defineProps<{ modelValue?: string; placeholder?: string; label?: string }>()
+const props = defineProps<{ modelValue?: string; placeholder?: string; label?: string; base?: string }>()
 const emit = defineEmits<{ change: [name: string] }>()
-const studio = useStudio()
-const library = computed(() => iconLibraryFor(studio.kit))
+const editor = useEditor()
+const library = computed(() => iconLibraryFor(editor.kit, props.base))
 const choices = computed((): IconGiven[] => [
-  ...Object.keys(studio.icons.custom ?? {}).map((name) => ({ name, mark: 'primary', markLabel: 'Your own' })),
-  ...[...iconsUsed(studio.widgets, studio.kit).keys()].filter((name) => !studio.icons.custom?.[name]),
+  ...Object.keys(editor.icons.custom ?? {}).map((name) => ({ name, mark: 'primary', markLabel: 'Your own' })),
+  ...[...iconsUsed(editor.widgets, editor.kit).keys()].filter((name) => !editor.icons.custom?.[name]),
 ])
 const pick = (name: string) => name !== props.modelValue && emit('change', name)
 </script>

@@ -1,6 +1,6 @@
 import type { Definition, IconSet, Kit, TreeNode } from '@curlytail/core'
 import { ICON_SETS } from '@curlytail/core/icon'
-import { sureIcon } from '@curlytail/sdk/checks'
+import { ownIconSet, sureIcon } from '@curlytail/sdk/checks'
 
 export const APP = '@app'
 export const ADDRESS = '@address'
@@ -18,15 +18,18 @@ const iconProps = (kit: Kit, type: string) =>
 const namesIn = (props: Record<string, unknown> | undefined, named: readonly string[]) =>
   named.map((key) => props?.[key]).filter((name): name is string => typeof name === 'string' && !!name)
 
-// Each icon a widget names, from any prop that's an icon (`format: 'icon'`), its variants' too, with the widgets naming it.
+// Each icon a widget names from the library's set, from any prop that's an icon (`format: 'icon'`), its variants' too,
+// with the widgets naming it; a node drawing from a set of its own names none of the library's.
 export function iconsUsed(widgets: readonly Definition[], kit: Kit): Map<string, string[]> {
   const used = new Map<string, string[]>()
   const add = (name: string, widget: string) => used.set(name, [...new Set([...(used.get(name) ?? []), widget])])
   for (const widget of widgets) {
     const types = new Map<string, string>()
     const visit = (node: TreeNode) => {
-      types.set(node.id, node.type)
-      namesIn(node.props, iconProps(kit, node.type)).forEach((name) => add(name, widget.id))
+      if (!ownIconSet(node, kit)) {
+        types.set(node.id, node.type)
+        namesIn(node.props, iconProps(kit, node.type)).forEach((name) => add(name, widget.id))
+      }
       node.children?.forEach(visit)
     }
     visit(widget.root)

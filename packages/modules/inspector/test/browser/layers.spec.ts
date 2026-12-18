@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { drawn, mountInspector, rowOf, story } from './mountInspector'
+import { defineBlock, extendKit } from '@curlytail/core'
+import { drawn, kit, mountInspector, rowOf, story } from './mountInspector'
 
 const childIds = (widgets: readonly Definition[], id: string) => {
   const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
@@ -20,6 +21,14 @@ describe('Layers, in a browser', () => {
     await userEvent.hover(page.elementLocator(rowOf('title')))
     await expect.poll(id).not.toBe('none')
     expect(Math.round(document.querySelector('[data-dock-side="start"]')!.getBoundingClientRect().width)).toBe(232)
+  })
+
+  it('marks a row whose block the kit has retired, saying what to use instead', async () => {
+    const widget = story()
+    widget.root.children!.push({ id: 'old', type: 'OldBox' })
+    const retiring = extendKit(kit, { blocks: [defineBlock({ type: 'OldBox', retired: 'Stack', props: {}, component: { render: () => null } })] })
+    await mountInspector([widget], { kit: retiring })
+    await expect.poll(() => rowOf('old')?.textContent).toContain('Retired')
   })
 
   it('in a variant says so in its head, dims what’s inside a hidden row, and keeps that row’s eye to show it again', async () => {
