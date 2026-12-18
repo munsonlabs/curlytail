@@ -20,5 +20,5 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: dist
-          path: packages
+          path: .
       - run: node buildtools/publish/previews.ts

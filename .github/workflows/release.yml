@@ -37,7 +37,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: dist
-          path: packages
+          path: .
       - uses: changesets/action@v2
         with:
           pr-title: 'chore(release): version packages'
