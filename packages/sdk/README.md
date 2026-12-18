@@ -17,7 +17,7 @@ It's part of the foundation: it knows the server's own paths, never a module's. 
 | `./login`   | `serverHeaders()`: what a script sends a locked server, from its environment (`CURLYTAIL_TOKEN`, `CURLYTAIL_PASSWORD`, or an Access service token's `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`), so no secret is in a command's arguments.                                                                                                                                                                                                                                                                                 |
 | `./client`  | `createClient({ base, headers })`: a studio's server as plain functions (its libraries, the trash, settings, and what each library keeps while it's edited), each save sent with the revision last read or saved, drafts brought up to the version this Curlytail reads, what the server refused a `ServerError` with its sentence and status; its `requests` and `revisions`, which a module's own client is built over; `fetchSamples` and `samplesFrom`, an app's samples; `fileAsBase64` and `bytesAsBase64`, a file to upload. |
 | `./checks`  | `describeKit(kit, { components })`, a kit as plain JSON for a model writing widgets (its blocks, sources, themes, tokens and icons, which props are icons, and the library's components), keys in a fixed order; `formatIssue(problem, { severity, prefix })`, one of the validator's problems as a line; `iconNamesFor(kit)`, `iconAdvice(widgets, { kit, iconNames })` and `nearestIcons`, an icon the kit's set hasn't got said with the names nearest it. It imports core's `./editing`.                                        |
-| `./command` | `run(argv, { cwd, out, err })`: the `curlytail` command (below) as a function, for Node.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `./command` | `run(argv, { cwd, out, err, env })`: the `curlytail` command (below) as a function, for Node; `importLibraries(from, to)`, one studio's libraries copied to another, each a client.                                                                                                                                                                                                                                                                                                                                                 |
 
 ## The `curlytail` command
 
@@ -35,3 +35,16 @@ npx curlytail migrate widgets/*.json          # each brought up to the version a
 A file is one widget, a list, or a library's `{ "widgets": [...] }`. `validate` ends with 1 only on an error: a
 warning, or an icon the kit's set hasn't got (said with the names nearest it), is a widget a studio would still save.
 `migrate` writes a file back only when something changed, saying what.
+
+```sh
+npx curlytail import https://old.example.com https://new.example.com
+```
+
+`import` copies every library of one studio to another, from anywhere: its drafts, layouts, look, icons and samples,
+its images and fonts (uploaded again, so a widget's address of one finds it in the new studio), and each of its
+webviews. A library the new studio has already is left as it is: nothing of someone's work there is written over.
+Releases aren't copied, nor where each library's app is installed or what other modules keep: a release names files
+the old studio published, so each library names its app in the new studio and is published again from there. Each
+studio's login is its own variables, never the other's and never an argument: `CURLYTAIL_FROM_TOKEN` or
+`CURLYTAIL_FROM_PASSWORD`, or `CURLYTAIL_FROM_ACCESS_CLIENT_ID` and `CURLYTAIL_FROM_ACCESS_CLIENT_SECRET`, and the same
+with `TO`, set in your own shell beforehand.

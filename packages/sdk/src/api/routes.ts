@@ -25,7 +25,7 @@ export const SERVER_ROUTES: RouteGroup[] = [
       {
         method: 'GET',
         path: PATHS.librarySummaries,
-        does: 'Every library at once, with its drafts, the samples it keeps, its look and what each module says of it.',
+        does: 'Every library at once, with its drafts, the samples it keeps, its look, its webviews’ parts and what each module says of it.',
       },
       { method: 'POST', path: PATHS.libraries, does: 'Makes a library, empty.', body: { id: 'news', name: 'News' } },
       {
