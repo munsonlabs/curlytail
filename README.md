@@ -72,9 +72,9 @@ Every package builds and tests the same way: its `vite.config.ts` is a call to `
 with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue left out. Its tests read every other package from source,
 through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`; an example's own packages through
 `sourceAliasesIn`), so nothing is built first.
-An app's config (the studio's, the stories feed's) takes its folder, page, `dist/` and the bundler's working folder (which its files' names are hashed from) from `appFolder` (`packages/vite.app.ts`),
-from the config's own folder rather than the shell's, as shipkit's base reads them: so it builds the same run from
-anywhere, `vp build --config examples/stories/apps/feed/vite.config.ts` from the root as `vp build` in the feed's folder.
+An app's config (the studio's, the stories feed's) is shipkit's `vueConfig(import.meta.url)`: its folder, `base`, page,
+`dist/` and the bundler's working folder (which its files' names are hashed from) come from the config's own folder
+rather than the shell's, so it builds the same run from anywhere, `vp build --config examples/stories/apps/feed/vite.config.ts` from the root as `vp build` in the feed's folder.
 `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request, through Branch, Pull request and Release (`main`),
