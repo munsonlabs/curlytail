@@ -31,6 +31,7 @@ const props = withDefaults(
     variant?: string
     theme?: string
     scheme?: SchemePreference
+    eager?: boolean
   }>(),
   {
     kit: undefined,
@@ -42,6 +43,7 @@ const props = withDefaults(
     variant: undefined,
     theme: undefined,
     scheme: 'auto',
+    eager: false,
   },
 )
 const emit = defineEmits<{ variant: [id: string] }>()
@@ -111,6 +113,7 @@ const renderer = createRenderer({
   fetches: () => definition.value?.fetch,
   state: () => definition.value?.state,
   placeholder: () => placeholder.value as Slot<Placeholder> | undefined,
+  eager: () => props.eager || !!parent?.eager,
 })
 provideRenderer(renderer)
 
@@ -167,6 +170,9 @@ provideNesting({
   },
   get scheme() {
     return scheme.value
+  },
+  get eager() {
+    return renderer.eager()
   },
 })
 

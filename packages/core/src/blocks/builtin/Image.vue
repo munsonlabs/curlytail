@@ -15,10 +15,12 @@ export const spec = {
 </script>
 
 <script setup lang="ts">
+import { useRenderer } from '../../render/renderer'
 import { blockProps, isBlank, safeAddress, toText } from './shared'
 
 defineOptions({ name: 'CurlytailImage' })
 const props = defineProps(blockProps(spec))
+const { eager } = useRenderer()
 </script>
 
 <template>
@@ -26,7 +28,8 @@ const props = defineProps(blockProps(spec))
     <img
       :src="safeAddress(props.src, ['http', 'https'])"
       :alt="toText(props.alt)"
-      loading="lazy"
+      :loading="eager() ? 'eager' : 'lazy'"
+      :fetchpriority="eager() ? 'high' : undefined"
       decoding="async"
       :style="{ objectFit: props.fit }"
     />

@@ -10,7 +10,7 @@
 | `Repeat`   | once per item  | `items`, bound to a list; `limit` (0 for all), `direction`, `gap`                                                                             |
 | `Text`     | no             | `text`, `variant` (title, subtitle, body, caption), `lines` to clamp to, `prefix`, `suffix`, `html`                                           |
 | `Time`     | no             | `value`, a date; `format` (relative, compact, date, time, datetime, schedule, day, month, weekday), `timeZone`, `variant`, `prefix`, `suffix` |
-| `Image`    | no             | `src` (http or https), `alt`, `ratio` (16/9, 4/3, 1/1, 3/4, auto), `fit` (cover, contain)                                                     |
+| `Image`    | no             | `src` (http or https), `alt`, `ratio` (16/9, 4/3, 1/1, 3/4, auto), `fit` (cover, contain); lazy unless its widget's `eager`                   |
 | `Avatar`   | no             | `src` (http or https), `name`, its initials without a picture, `size` (sm, md, lg)                                                            |
 | `Badge`    | no             | `text`, `tone` (accent, neutral, alert)                                                                                                       |
 | `Rating`   | no             | `value`, stars filled to it, a part star in part; `max` (5), `showValue`                                                                      |

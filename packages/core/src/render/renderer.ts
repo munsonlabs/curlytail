@@ -14,6 +14,7 @@ interface Renderer {
   nested: boolean
   scheme: () => Scheme
   kit: () => Kit
+  eager: () => boolean
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
   eventHandlers: (node: TreeNode, locals: Locals, block: Block) => EventHandlers
@@ -37,6 +38,7 @@ interface RendererOptions {
   fetches: () => Definition['fetch']
   state: () => Definition['state']
   placeholder: () => Slot<Placeholder> | undefined
+  eager: () => boolean
 }
 
 const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
@@ -45,7 +47,7 @@ const RENDERER: InjectionKey<Renderer> = Symbol('curlytail-renderer')
 export const NO_LOCALS: Locals = Object.freeze({})
 
 // Made in a component's setup, its scope is the component's, so it stops when the widget unmounts.
-export function createRenderer({ nested, scheme, kit, data, index, context, widget, fetches, state, placeholder }: RendererOptions): Renderer {
+export function createRenderer({ nested, scheme, kit, data, index, context, widget, fetches, state, placeholder, eager }: RendererOptions): Renderer {
   const scope = effectScope()
   const source = sourcesIn(
     scope,
@@ -124,7 +126,7 @@ export function createRenderer({ nested, scheme, kit, data, index, context, widg
     kit().track?.({ type: 'error', error, drawing, widget: widget(), ...(node && { node: node.id }) })
   }
 
-  return { nested, scheme, kit, readValue, clickHandler, eventHandlers, placeholder, report }
+  return { nested, scheme, kit, eager, readValue, clickHandler, eventHandlers, placeholder, report }
 }
 
 export const provideRenderer = (renderer: Renderer): void => provide(RENDERER, renderer)
