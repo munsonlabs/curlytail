@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { AddCard, BaseButton, BaseDropdownMenu, BaseSkeleton, PreviewCard, StatusDot } from '@curlytail/pegboard'
+import { AddCard, BaseButton, BaseDropdownMenu, BaseEmpty, BaseSkeleton, PreviewCard, StatusDot } from '@curlytail/pegboard'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const opened = ref('')
@@ -44,6 +44,17 @@ const MENU = [[{ label: 'Duplicate', icon: 'i-lucide-copy' }], [{ label: 'Delete
           <template #stage><BaseSkeleton class="preview-card-demo-loading" /></template>
         </PreviewCard>
       </SpecimenItem>
+      <SpecimenItem label="Nothing to draw yet">
+        <PreviewCard title="Quote" description="quote" class="preview-card-demo" @open="opened = 'Quote'">
+          <template #stage>
+            <BaseEmpty variant="none" size="sm" icon="i-lucide-square-dashed" title="No sample for this one yet" class="preview-card-demo-empty">
+              <template #actions>
+                <BaseButton label="Make one" icon="i-lucide-sparkles" size="xs" color="neutral" variant="soft" @click="opened = 'Make one'" />
+              </template>
+            </BaseEmpty>
+          </template>
+        </PreviewCard>
+      </SpecimenItem>
       <SpecimenItem label="Making another">
         <AddCard label="New library" description="A set of widgets an app loads" class="preview-card-demo" @click="opened = 'New library'" />
       </SpecimenItem>
@@ -74,6 +85,9 @@ const MENU = [[{ label: 'Duplicate', icon: 'i-lucide-copy' }], [{ label: 'Delete
   position: absolute;
   inset: 0;
   border-radius: 0;
+}
+.preview-card-demo-empty {
+  height: 100%;
 }
 .preview-card-demo-said {
   color: var(--editor-text-muted);
