@@ -15,7 +15,7 @@
 | `Badge`    | no             | `text`, `tone` (accent, neutral, alert)                                                                                                       |
 | `Rating`   | no             | `value`, stars filled to it, a part star in part; `max` (5), `showValue`                                                                      |
 | `Progress` | no             | `value` of `max` (100), a bar; `tone` (accent, success, alert), `label`                                                                       |
-| `Button`   | no             | `label`, `variant` (solid, outline, ghost), `active`, `activeLabel`                                                                           |
+| `Button`   | no             | `label`, `variant` (solid, outline, ghost), `active`, `activeLabel`, `icon`, `activeIcon`, `iconPosition` (start, end)                        |
 | `Link`     | no             | `text`, `href` (relative, http, https, mailto or tel)                                                                                         |
 | `Spacer`   | no             | `size`, `grow`                                                                                                                                |
 | `Divider`  | no             | none                                                                                                                                          |
@@ -27,7 +27,7 @@ renderer draws its children for each. Its `items` `accepts` only a list, so it t
 widget; anything but a list draws nothing. A Repeat inside a Grid or a Carousel draws its items as their cells or
 slides (`display: contents`), so a list of cards lays out as the cards would. A prop takes a binding only when its spec says what it `accepts`: a Text's
 and a Link's `text` and a Button's `label` a string or a number, an Image's `src` and `alt`, a Link's `href` and a
-Button's `activeLabel` a string, a Button's `active` a boolean; a Time's `value` a string or a number, an Avatar's
+Button's `activeLabel`, `icon` and `activeIcon` a string, a Button's `active` a boolean; a Time's `value` a string or a number, an Avatar's
 `src` and `name` a string, a Badge's `text` a string or a number and its `tone` a string, a Rating's and a Progress's
 `value` a number, a Progress's `label` a string or a number, and a Carousel's `dots` a boolean and `arrowsAt` a string.
 A value out of its range is held to it: a Rating's between none and its `max`, a Progress's between none and its `max`
@@ -62,6 +62,10 @@ with entities alone through the browser's own parser, and cleans markup with DOM
 a link's `href`, on a scheme a Link may have or the page's own site; every other tag is unwrapped to its text, and a
 script goes with what's in it. Until DOMPurify is in, markup draws as its text, then again once it is. Without `html`,
 tags are drawn as the words they are.
+
+A Button's `icon` (its `activeIcon` while it's `active`) is drawn beside its label by the kit's `Icon` block, before it
+or, with `iconPosition: end`, after, `button-icon-size` across and `button-icon-gap` from it. Icons are
+`@curlytail/core/icon`'s, so a kit without them pays nothing for a Button: its buttons draw their words alone.
 
 `index.ts` gathers them as `builtinBlocks`, each spec with its `component`. `shared.ts` holds `blockProps` and what the
 blocks read their props through: `toText`, `isBlank`, `toFlexAlign`, `clamp`, `gridColumns` (a Grid's columns, fixed

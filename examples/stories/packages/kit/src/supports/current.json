@@ -464,6 +464,30 @@
           "accepts": [
             "string"
           ]
+        },
+        "icon": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "activeIcon": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "iconPosition": {
+          "type": "enum",
+          "options": [
+            "start",
+            "end"
+          ],
+          "default": "start"
         }
       }
     },

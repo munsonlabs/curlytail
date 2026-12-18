@@ -60,6 +60,15 @@ describe('Design, in a browser', () => {
     await expect.poll(() => nodeIn(mounted.widgets, 'inside').props).toEqual({ widget: 'promo' })
   })
 
+  it('picks a Button’s icon from the library’s icons, as any prop of icons is', async () => {
+    const widget = story()
+    widget.root.children!.push({ id: 'follow', type: 'Button', props: { label: 'Follow', icon: 'plus' } })
+    await mountInspector([widget])
+    await select('follow')
+    await expect.element(page.getByRole('button', { name: 'Icon: plus' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Active icon: none' })).toBeVisible()
+  })
+
   it('shows the path to what’s selected, a crumb picked selecting it', async () => {
     await mountInspector()
     await select('kicker')

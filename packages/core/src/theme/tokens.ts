@@ -67,6 +67,8 @@ export const tokens: readonly Token[] = [
   token('image-bg', varOf('surface')),
   token('button-radius', varOf('radius-full')),
   token('button-padding', `${varOf('space-1')} ${varOf('space-3')}`),
+  token('button-icon-size', '1.15em', 'A button’s icon, against its words: 1em is as tall as them'),
+  token('button-icon-gap', varOf('space-1'), 'Between a button’s icon and its words'),
   token('card-bg', varOf('surface')),
   token('card-padding', varOf('space-3')),
   token('card-radius', varOf('radius-md')),

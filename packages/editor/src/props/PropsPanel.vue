@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Test } from '@curlytail/core'
+import type { PropSpec, Test } from '@curlytail/core'
 import { findNode, valuesInScope } from '@curlytail/core/editing'
 import { BaseCaption, BaseEmpty, InspectorRow } from '@curlytail/pegboard'
 import IfField from '../match/IfField.vue'
@@ -11,13 +11,9 @@ import { setProp } from './propsEdit'
 import { useStudio } from '../state/createStudio'
 
 const studio = useStudio()
-const PICKERS: Record<string, 'icon' | 'image'> = {
-  'Icon.name': 'icon',
-  'IconButton.name': 'icon',
-  'IconButton.activeName': 'icon',
-  'Image.src': 'image',
-}
 const node = computed(() => studio.selectedNode)
+const pickerOf = (name: string, prop: PropSpec) =>
+  prop.format === 'icon' ? 'icon' : node.value?.type === 'Image' && name === 'src' ? 'image' : undefined
 const spec = computed(() => (node.value ? studio.kit.blocks[node.value.type] : undefined))
 
 const inScope = computed(() => (studio.selected && node.value ? valuesInScope(studio.kit, studio.selected, node.value.id) : []))
@@ -62,7 +58,7 @@ function set(nodeId: string, name: string, value: unknown) {
         :prop="prop"
         :value="valueOf(name)"
         :bound="node.bind?.[name]"
-        :picker="PICKERS[`${node.type}.${name}`]"
+        :picker="pickerOf(name, prop)"
         @change="set(node.id, name, $event)"
       />
       <InspectorRow class="props-panel-if" label="Shown when" top>
