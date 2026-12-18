@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util'
 import { type Tunnel, openTunnel } from '@munsonlabs/ghostwriter'
 import type { AiTools } from '@curlytail/ai/node'
+import { agentTools, appAt, editSchema, readJson, serveAgent } from './agent'
 import { serveAi } from './serve'
 import { USAGE } from './usage'
 
@@ -12,6 +13,9 @@ export interface Running {
   env?: Record<string, string | undefined>
   // Stops what's running: `serve`'s server, as Ctrl+C would.
   signal?: AbortSignal
+  // `mcp`'s protocol, and `edit`'s edits given as `-`: stdin and stdout.
+  input?: NodeJS.ReadableStream
+  output?: NodeJS.WritableStream
 }
 
 const AIS = ['claude', 'codex']
@@ -95,6 +99,45 @@ What it's doing shows below. Stop with Ctrl+C.
   return stopped
 }
 
+const KIT_OPTIONS = { app: { type: 'string' }, studio: { type: 'string' } } as const
+
+type KitCommand = 'mcp' | 'schema' | 'edit'
+
+// The kit's commands, which ask no AI: the kit's tools for an agent over MCP (`mcp`), and from a terminal the edits the
+// kit allows (`schema`) and edits applied to a widget's file (`edit`).
+async function kitCommand(
+  command: KitCommand,
+  args: string[],
+  { out, input = process.stdin, output = process.stdout }: Running & { out: (line: string) => void },
+) {
+  const { values, positionals } = parseArgs({ args, options: KIT_OPTIONS, allowPositionals: true, strict: true })
+  const studio = values.studio === undefined ? undefined : originOf(values.studio, '--studio')
+  const loaded = await appAt(values.app)
+  if (loaded.problem !== undefined) throw new Mistyped(loaded.problem)
+  if (command === 'schema') {
+    out(editSchema(loaded.app))
+    return 0
+  }
+  const tools = agentTools(loaded.app, studio)
+  if (command === 'mcp') {
+    // stdout carries the protocol: anything else printed goes to stderr.
+    if (output === process.stdout) console.log = console.info = console.error
+    await serveAgent(tools, { input, output })
+    return 0
+  }
+  const [path, edits = '-'] = positionals
+  if (!path) throw new Mistyped('Name the widget file to edit, then the edits: a file, or - for stdin.')
+  const read = await readJson(edits, input)
+  if (read.problem !== undefined) throw new Mistyped(read.problem)
+  const answer = await tools.find((tool) => tool.name === 'edit_widget')!.run({ path, edits: read.json })
+  const { text, isError } = typeof answer === 'string' ? { text: answer, isError: false } : answer
+  if (isError) throw new Mistyped(text)
+  out(text)
+  return 0
+}
+
+const KIT_COMMANDS: string[] = ['mcp', 'schema', 'edit'] satisfies KitCommand[]
+
 // The command's run: what it prints goes to `out` and `err`, and it resolves the exit code once it's done (`serve` once
 // its server stops).
 export async function run(argv: string[], running: Running = {}): Promise<number> {
@@ -102,10 +145,11 @@ export async function run(argv: string[], running: Running = {}): Promise<number
   const [command, ...args] = argv
   try {
     if (command === 'serve') return await serve(args, { ...running, out, err, env })
+    if (KIT_COMMANDS.includes(command!)) return await kitCommand(command as KitCommand, args, { ...running, out })
     out(USAGE)
     return command === undefined || command === '--help' || command === 'help' ? 0 : 1
   } catch (error) {
-    if (!(error instanceof Mistyped) && (error as NodeJS.ErrnoException).code !== 'ERR_PARSE_ARGS_UNKNOWN_OPTION') throw error
+    if (!(error instanceof Mistyped) && !((error as NodeJS.ErrnoException).code ?? '').startsWith('ERR_PARSE_ARGS')) throw error
     err((error as Error).message)
     return 1
   }

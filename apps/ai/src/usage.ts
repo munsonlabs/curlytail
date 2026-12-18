@@ -15,4 +15,15 @@ export const USAGE = `Usage:
 
       --ai codex, or CURLYTAIL_AI=codex, answers with Codex on your ChatGPT login instead. --model, or
       CURLYTAIL_AI_MODEL, asks one model for every job.
+
+  curlytail-ai mcp --app https://app.example.com/curlytail [--studio https://studio.example.com]
+      The kit of the app installed there, as an MCP server on stdio for Claude Code, Claude Desktop or an editor:
+      describe_kit, list_samples, validate_widget and edit_widget, checked as the studio checks them. With --studio,
+      its libraries too: list_libraries, list_drafts, save_draft, publish (drafts, layouts and look together, on
+      Preview) and make_live, signed in as serve's builds are. It asks no AI.
+
+  curlytail-ai schema --app https://app.example.com/curlytail
+      The edits the kit allows, as a JSON Schema.
+  curlytail-ai edit <widget.json> <edits.json | -> --app https://app.example.com/curlytail
+      Applies the edits (a JSON list, a file or stdin) and writes the widget back if it's still valid.
 `
