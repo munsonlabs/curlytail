@@ -41,6 +41,12 @@ describe('the curlytail command', { timeout: 30_000 }, () => {
     expect(Object.keys(described)).toEqual(expect.arrayContaining(['blocks', 'sources', 'themes', 'tokens', 'icons']))
   })
 
+  it("finds the kit in a kit's own package, from the entry its package.json exports", async () => {
+    const { exitCode, output } = await curlytail(['samples'], fileURLToPath(new URL('./fixtures/kit-package/', import.meta.url)))
+    expect(exitCode).toBe(0)
+    expect(JSON.parse(output)).toEqual([{ title: 'A kettle' }])
+  })
+
   it("prints the kit's samples, from the studio entry the app's config names", async () => {
     const { exitCode, output } = await curlytail(['samples', '--config', 'named.config.ts'])
     expect(exitCode).toBe(0)
