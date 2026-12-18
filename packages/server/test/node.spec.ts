@@ -33,6 +33,27 @@ function ask(port: number, path: string, { method = 'GET', host, body }: { metho
   })
 }
 
+// A body sent in pieces with no Content-Length, as a chunked upload is; what the server answers, though it may close
+// before the last piece is sent.
+function askInPieces(port: number, path: string, pieces: string[]) {
+  return new Promise<Answer & { closed: boolean }>((resolve, reject) => {
+    let answered = false
+    const sent = nodeRequest({ port, path, method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => {
+      answered = true
+      const chunks: Buffer[] = []
+      res.on('data', (chunk) => chunks.push(chunk))
+      res.on('end', () => {
+        const bytes = Buffer.concat(chunks)
+        const closed = res.headers.connection === 'close'
+        resolve({ status: res.statusCode ?? 0, headers: res.headers, bytes, text: bytes.toString('utf8'), closed })
+      })
+    })
+    sent.on('error', (error) => answered || reject(error))
+    for (const piece of pieces) sent.write(piece)
+    sent.end()
+  })
+}
+
 const closing: (() => Promise<unknown>)[] = []
 afterEach(async () => {
   while (closing.length) await closing.pop()!()
@@ -81,6 +102,30 @@ describe('the server as Node middleware', () => {
 
     expect(answer.headers['content-type']).toBe('image/png')
     expect([...answer.bytes]).toEqual([...bytes])
+  })
+
+  it('refuses a chunked body over its limit having read no more than that, closing the connection, and answers the next', async () => {
+    const { port } = await serving(toNodeMiddleware(createHandler({ auth: letEveryoneIn, bodyLimit: 1024 }), fileStorage(aFolder())))
+    const refused = await askInPieces(port, '/api/published/big.json', ['{"words":"', 'a'.repeat(2000), '"}'])
+    expect(refused.status).toBe(413)
+    expect(JSON.parse(refused.text).error).toBe('This request’s body is over 1 KB, the most this studio takes.')
+    expect(refused.closed).toBe(true)
+    expect((await ask(port, '/api/health')).status).toBe(200)
+  })
+
+  it('leaves the body of a request it passes on to next()', async () => {
+    const handler = createHandler({ auth: letEveryoneIn })
+    const server: Server = createServer((req, res) =>
+      toNodeMiddleware(handler, fileStorage(aFolder()))(req, res, () => {
+        const chunks: Buffer[] = []
+        req.on('data', (chunk) => chunks.push(chunk))
+        req.on('end', () => res.end(Buffer.concat(chunks)))
+      }),
+    )
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    closing.push(() => new Promise((resolve) => server.close(resolve)))
+    const { port } = server.address() as AddressInfo
+    expect((await ask(port, '/elsewhere', { method: 'POST', body: 'kept' })).text).toBe('kept')
   })
 })
 

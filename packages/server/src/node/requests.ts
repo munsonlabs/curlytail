@@ -2,10 +2,20 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 
 const HAS_NO_BODY = ['GET', 'HEAD']
 
-async function bodyOf(req: IncomingMessage): Promise<Uint8Array<ArrayBuffer>> {
-  const chunks: Uint8Array[] = []
-  for await (const chunk of req) chunks.push(chunk)
-  return new Uint8Array(Buffer.concat(chunks))
+// Read only as the handler reads it (none waiting ahead), so a body over its limit is never held whole, and one passed
+// on to next() is still there.
+function bodyStreamOf(req: IncomingMessage): ReadableStream<Uint8Array> {
+  const chunks = req[Symbol.asyncIterator]()
+  return new ReadableStream(
+    {
+      async pull(stream) {
+        const { done, value } = await chunks.next()
+        if (done) stream.close()
+        else stream.enqueue(new Uint8Array(value))
+      },
+    },
+    { highWaterMark: 0 },
+  )
 }
 
 function headersOf(req: IncomingMessage): Headers {
@@ -17,12 +27,14 @@ function headersOf(req: IncomingMessage): Headers {
 export async function toRequest(req: IncomingMessage): Promise<Request> {
   const method = req.method ?? 'GET'
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
-  const body = HAS_NO_BODY.includes(method) ? undefined : await bodyOf(req)
-  return new Request(url, { method, headers: headersOf(req), body })
+  const body = HAS_NO_BODY.includes(method) ? undefined : bodyStreamOf(req)
+  return new Request(url, { method, headers: headersOf(req), body, duplex: 'half' } as RequestInit)
 }
 
 export async function sendResponse(response: Response, res: ServerResponse): Promise<void> {
   res.statusCode = response.status
+  // A body left unread (one over the limit) would hold the connection: it closes once this is sent.
+  if (!res.req.complete) res.setHeader('connection', 'close')
   for (const [name, value] of response.headers) if (name !== 'set-cookie') res.setHeader(name, value)
   const cookies = response.headers.getSetCookie()
   if (cookies.length) res.setHeader('set-cookie', cookies)

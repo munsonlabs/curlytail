@@ -41,10 +41,18 @@ export function cloudflarePages({
   folder = (env) => env.STUDIO_FOLDER,
   modules = [],
   edgeCache = cloudflareCache,
-}: { auth?: Auth; bucket?: string; folder?: Folder; modules?: readonly ServerModule[]; edgeCache?: () => ResponseCache | undefined } = {}) {
+  bodyLimit,
+}: {
+  auth?: Auth
+  bucket?: string
+  folder?: Folder
+  modules?: readonly ServerModule[]
+  edgeCache?: () => ResponseCache | undefined
+  bodyLimit?: number
+} = {}) {
   // The routes are made once an isolate, as the Function loads; each request gets a store of its own, as the next may
   // be in another isolate, and only the bucket's lock is shared.
-  const handle = createHandler({ auth, modules })
+  const handle = createHandler({ auth, modules, bodyLimit })
   return (context: PagesContext) => {
     const { request, env, next } = context
     const storage = studioStorage(env, { bucket, folder: previewFolder(request, env) || folder })

@@ -39,6 +39,33 @@ describe('the studio’s server, on any host', () => {
     expect((await ask('/api/health', { headers: asEditor, method: 'DELETE' }))?.status).toBe(404)
   })
 
+  it('refuses a body over its limit with a 413 saying so, by its Content-Length or as it’s counted', async () => {
+    const storage = memoryStorage()
+    const ask = serverOver(storage, { bodyLimit: 1024 * 1024 })
+    const put = (body: BodyInit) =>
+      ask('/api/published/big.json', {
+        headers: { ...asEditor, 'content-type': 'application/json' },
+        method: 'PUT',
+        body,
+        duplex: 'half',
+      } as RequestInit)
+    const over = await put(JSON.stringify({ words: 'a'.repeat(1024 * 1024) }))
+    expect(over?.status).toBe(413)
+    expect(await over?.json()).toEqual({ error: 'This request’s body is over 1 MB, the most this studio takes.' })
+    const streamed = new Blob([JSON.stringify({ words: 'a'.repeat(1024 * 1024) })]).stream()
+    expect((await put(streamed))?.status).toBe(413)
+    expect(storage.files.has('published/big.json')).toBe(false)
+    expect((await put(JSON.stringify({ words: 'a'.repeat(1000) })))?.status).toBe(201)
+  })
+
+  it('takes a body of up to 10 MB unless told otherwise, and throws a sentence for a limit that isn’t one', async () => {
+    const ask = serverOver()
+    const tenMegabytes = JSON.stringify({ words: 'a'.repeat(10 * 1024 * 1024 - 12) })
+    expect((await ask('/api/published/big.json', { headers: asEditor, method: 'PUT', body: tenMegabytes }))?.status).toBe(201)
+    expect((await ask('/api/published/big.json', { headers: asEditor, method: 'PUT', body: `${tenMegabytes} ` }))?.status).toBe(413)
+    expect(() => createHandler({ auth: byHeader, bodyLimit: 0 })).toThrow('[curlytail] createHandler’s bodyLimit is a number of bytes')
+  })
+
   it('registers every route the sdk lists in SERVER_ROUTES, and none it doesn’t', () => {
     const listed = SERVER_ROUTES.flatMap((group) => group.routes.map(({ method, path }) => ({ method, path })))
     const byPath = (a: Route, b: Route) => `${a.path} ${a.method}`.localeCompare(`${b.path} ${b.method}`)
