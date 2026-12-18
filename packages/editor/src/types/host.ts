@@ -105,6 +105,11 @@ export interface AppService {
   load?(): Promise<void>
   appOf?(library: string): HostApp | null | undefined
   problemOf?(library: string): string | undefined
+  // Where a new library's app is offered, the app installed at an address and why there's none, and naming it a library's.
+  offeredAddress?(): string
+  appAt?(address: string, options?: { retry?: boolean }): Promise<HostApp | undefined>
+  problemAt?(address: string): string | undefined
+  setAddress?(library: string, address: string): Promise<unknown>
 }
 
 export interface KitFor {

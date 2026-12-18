@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import type { Host } from '@curlytail/editor/host'
 import { isTyping, pageHeld } from '@curlytail/pegboard'
 import { ownerOf } from '@curlytail/sdk/api'
-import { editedApp, withEditedAt } from '../appList'
+import { editedApp, trimmed, withEditedAt } from '../appList'
 import type { BuildsAppService, LibraryApps } from '../types/index'
 import { addressToOffer } from './offeredAddress'
 import { appAt, loaded } from './appAt'
@@ -66,6 +66,7 @@ export function appService(host: Host, { followInstalls: following = false } = {
       const address = addressOf(library)
       return address ? loaded.get(address)?.problem : undefined
     },
+    problemAt: (address) => loaded.get(trimmed(address))?.problem,
     appAt: async (address, options) => {
       const read = await appAt(address, options)
       return read.problem === undefined ? read.app : undefined

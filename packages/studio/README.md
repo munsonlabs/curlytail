@@ -81,7 +81,8 @@ page and part reaches with `useHost()`:
 - `app`, the one built in (`app`, or its studio entry as `() => import(…)`), read by `readApp()` as the `app`
   service's `load()` runs, the two at once; `appOf(library)`,
   a library's own where a module gives it one (the `app` service), else the one built in; `appWaiting` and
-  `appProblemOf`.
+  `appProblemOf`. Where the `app` service can (`appAt`, `setAddress`), New library asks where the new one's app is
+  installed, offering its `offeredAddress()`, and starts it from that app's template.
 - `workspaceFor(library)`, made once: what a library is edited with, its kit with its own blocks (the `extensions`
   service's, where there is one), its widgets and layouts from the app's template, its samples (kept with it on the
   server, else the app's, its feeds loaded) and their helpers (`sampleKey`, `kitSamples`, `layoutSamples`,

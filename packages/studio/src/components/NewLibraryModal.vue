@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BaseFormField, EditorSegmented, NameIdModal, useAction, useNotify } from '@curlytail/pegboard'
+import { BaseFormField, BaseInput, EditorSegmented, NameIdModal, useAction, useNotify } from '@curlytail/pegboard'
 import { startLibrary, templateOf } from '@curlytail/editor'
-import { useHost } from '@curlytail/editor/host'
-import { newLibraryProblem, startWithNote } from './newLibrary'
+import { type AppService, type HostApp, useHost } from '@curlytail/editor/host'
+import { webAddressProblem } from '@munsonlabs/sitereader/names'
+import { addressError, addressNote, cleanAddress, newLibraryProblem, startWithNote } from './newLibrary'
 
 const open = defineModel<boolean>('open', { default: false })
 const router = useRouter()
@@ -14,7 +15,39 @@ const host = useHost()
 const name = ref('')
 const id = ref('')
 const problem = computed(() => newLibraryProblem(id.value, host.libraries.value))
-const template = computed(() => templateOf(host.app.value))
+
+// Where a module gives each library its own app (builds), a new one says where it's installed, and starts from its template.
+const apps = host.service<AppService>('app')
+const asksForApp = !!(apps?.appAt && apps.setAddress)
+const address = ref('')
+const addressApp = shallowRef<HostApp>()
+const reading = ref(false)
+watch(open, (opened) => opened && asksForApp && !address.value && (address.value = apps!.offeredAddress?.() ?? ''))
+watch(address, (typed, _before, onCleanup) => {
+  const given = cleanAddress(typed)
+  addressApp.value = undefined
+  reading.value = !!given && !webAddressProblem(given)
+  if (!asksForApp || !reading.value) return
+  let stale = false
+  const wait = setTimeout(async () => {
+    const app = await apps!.appAt!(given, { retry: true })
+    if (stale) return
+    addressApp.value = app
+    reading.value = false
+  }, 400)
+  onCleanup(() => ((stale = true), clearTimeout(wait)))
+})
+const read = computed(() => ({
+  address: address.value,
+  loading: reading.value,
+  app: addressApp.value,
+  problem: apps?.problemAt?.(cleanAddress(address.value)),
+}))
+const addressSaid = computed(() => addressNote(read.value))
+const addressWrong = computed(() => (asksForApp ? addressError(read.value, !!host.app.value) : undefined))
+
+const startingApp = computed(() => (asksForApp && cleanAddress(address.value) ? addressApp.value : host.app.value))
+const template = computed(() => templateOf(startingApp.value))
 const startWith = ref('template')
 const START_WITH = [
   { value: 'template', label: 'The template', icon: 'i-lucide-layout-template' },
@@ -22,10 +55,12 @@ const START_WITH = [
 ]
 const fromTemplate = computed(() => startWith.value === 'template')
 
-// Made, started, listed, then opened: a few round trips on a deployed studio, so Create says it's busy.
+// Made, named its app, started, listed, then opened: a few round trips on a deployed studio, so Create says it's busy.
 const create = useAction(async () => {
   try {
     const library = await host.client.createLibrary(id.value, name.value)
+    const given = cleanAddress(address.value)
+    if (asksForApp && given) await apps!.setAddress!(library.id, given)
     await startLibrary(host.client, library.id, template.value, fromTemplate.value)
     await host.refreshLibraries()
     open.value = false
@@ -49,10 +84,20 @@ const create = useAction(async () => {
     :error="problem"
     :limit="63"
     :busy="create.running"
+    :ready="!addressWrong && !reading"
     @create="create.run"
   >
+    <BaseFormField v-if="asksForApp" label="Its app" :description="addressSaid" :error="addressWrong">
+      <BaseInput v-model="address" type="url" placeholder="https://app.example.com/curlytail" aria-label="Its app" class="new-library-address" />
+    </BaseFormField>
     <BaseFormField v-if="template.widgets.length" label="Start with" :description="startWithNote(fromTemplate, template.widgets.length)">
       <EditorSegmented v-model="startWith" label="Start with" :items="START_WITH" fill />
     </BaseFormField>
   </NameIdModal>
 </template>
+
+<style scoped>
+.new-library-address {
+  width: 100%;
+}
+</style>
