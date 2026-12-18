@@ -53,6 +53,7 @@ const trying = useAction(async () => {
   } catch (error) {
     answer.value = { failed: (error as Error).message }
   }
+  if (studio.selectedId) studio.setTried(studio.selectedId, props.name, answer.value.paths ?? [])
 })
 const tryingNow = computed(() => trying.running)
 const tryIt = () => void trying.run()
