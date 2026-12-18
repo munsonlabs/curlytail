@@ -19,11 +19,35 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
     await mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
     await expect.element(page.getByRole('button', { name: 'More' })).toBeVisible()
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
-    const search = page.getByPlaceholder('Find a widget, or run a command…')
+    const search = page.getByPlaceholder('Jump to a widget or an element, or run a command…')
     await expect.element(search).toBeVisible()
     await userEvent.fill(search, 'count the')
     await page.getByRole('option', { name: 'Count the words' }).click()
     await expect.poll(() => counted.mock.calls.length).toBe(1)
+  })
+
+  it('opens when it draws, the variants and each variant from ⌘K', async () => {
+    const varied = { ...card, variants: [{ id: 'roomy', when: { size: ['wide' as const] }, overrides: {} }] }
+    await mountStudio({ kit, widgets: [varied], samples })
+    await expect.element(page.getByRole('button', { name: 'More' })).toBeVisible()
+    const run = async (typed: string, name: string | RegExp) => {
+      await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
+      await userEvent.fill(page.getByPlaceholder('Jump to a widget or an element, or run a command…'), typed)
+      await page.getByRole('option', { name }).click()
+    }
+    await run('when it draws', 'When it draws…')
+    await expect.element(page.getByRole('dialog', { name: 'When it draws' })).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await run('variant: roomy', 'Variant: roomy')
+    await expect.poll(() => document.querySelector<HTMLElement>('[data-frame-focused]')?.dataset.frameVariant).toBe('roomy')
+    await run('new widget', 'New widget or component…')
+    await expect.element(page.getByRole('dialog', { name: /New/ })).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await run('theme', /^Theme\s*T?$/)
+    await expect.poll(() => document.querySelector('[data-panel-button="theme"]')?.getAttribute('aria-pressed')).toBe('true')
+    await run('variants and rules', 'Variants and rules…')
+    await expect.element(page.getByRole('group', { name: 'The variant the canvas draws' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Add a variant' })).toBeVisible()
   })
 
   it('draws a plugin’s items in the widget’s ⋯, and runs one', async () => {

@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { BaseButton, BaseDropdownMenu, BaseSeparator, BaseTooltip, EditorPill, ToolToggle } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import ActionsPopover from '../canvas/ActionsPopover.vue'
 import ContextPopover from '../canvas/ContextPopover.vue'
 import { POINTERS } from '../canvas/options'
-import { useStudio } from '../state/createStudio'
+import { useStudioState } from '../state/createStudio'
 import type { StudioPanel } from '../types'
 import { describeMatch } from '../match/describeMatch'
-import MatchModal from '../match/MatchModal.vue'
 import FramesPopover from './FramesPopover.vue'
 import SamplePopover from './SamplePopover.vue'
 import PluginSlot from '../plugins/PluginSlot.vue'
@@ -16,8 +15,7 @@ import VariantsPopover from '../variants/VariantsPopover.vue'
 import ComponentProps from '../component/ComponentProps.vue'
 import UsedByPopover from '../component/UsedByPopover.vue'
 
-const studio = useStudio()
-const matching = ref(false)
+const studio = useStudioState()
 const pointer = computed({ get: () => studio.pointer, set: (value: string) => (studio.pointer = value as typeof studio.pointer) })
 const tools = POINTERS.map(({ label, value, icon, tip, key }) => ({
   label,
@@ -68,11 +66,10 @@ const anyShown = computed(() => panels.value.some((panel) => studio.shown(panel.
           color="neutral"
           variant="ghost"
           aria-label="When it draws"
-          @click="matching = true"
+          @click="studio.open.match = true"
         />
       </BaseTooltip>
     </template>
-    <MatchModal v-model:open="matching" />
     <SamplePopover />
     <ContextPopover v-if="studio.readerContext" :context="studio.context" :kit="studio.kit" />
     <VariantsPopover v-if="studio.selected && !studio.simple" />
