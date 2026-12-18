@@ -1,11 +1,12 @@
 import type { TreeNode } from '../../types'
+import { isRecord } from '../isRecord'
 import { isStateProperty, STATE_LABELS, STATE_PROPERTIES, STATES } from '../states'
 import type { StateName } from '../states'
 import { isStyleValue } from '../styles'
 import type { TypeOf } from '../valuesInScope'
 import { ifProblems } from './conditions'
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+import { outOfScope } from './outOfScope'
+import { article } from './props'
 
 // An empty value is one still being written: it does nothing yet, so isn't wrong.
 const isWritten = (value: unknown): boolean => value !== '' && !isStyleValue(value)
@@ -43,9 +44,21 @@ function styleWhenProblems(rules: unknown, typeOf: TypeOf): string[] {
   return rules.flatMap((rule, index) => ruleProblems(rule, index + 1, typeOf))
 }
 
+function bindStyleProblems(bound: unknown, typeOf: TypeOf): string[] {
+  if (bound === undefined) return []
+  if (!isRecord(bound)) return ['"bindStyle" maps CSS properties to value paths']
+  return Object.entries(bound).flatMap(([property, path]) => {
+    if (typeof path !== 'string' || !path) return [`Style ${property} is bound to a value path`]
+    const type = typeOf(path)
+    if (!type) return [outOfScope(path)]
+    return type === 'string' || type === 'number' || type === 'any' ? [] : [`Style ${property} can't take ${article(type)} ${type} ("${path}")`]
+  })
+}
+
 export function styleProblems(node: TreeNode, typeOf: TypeOf): string[] {
   return [
     ...ownStyleProblems(node.style),
+    ...bindStyleProblems(node.bindStyle, typeOf),
     ...styleWhenProblems(node.styleWhen, typeOf),
     ...STATES.flatMap((state) => stateProblems(state, node[state])),
   ]

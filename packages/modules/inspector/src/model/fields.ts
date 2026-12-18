@@ -5,7 +5,7 @@ import type { Field, NodeField } from '../types'
 type Keyed = Record<string, unknown>
 
 // What a variant can change of a node, as core draws a variant; the rest is the base's in every variant.
-const OVERRIDDEN = ['props', 'bind', 'style', 'hover', 'pressed', 'focus'] as const
+const OVERRIDDEN = ['props', 'bind', 'style', 'bindStyle', 'hover', 'pressed', 'focus'] as const
 
 type OverriddenField = (typeof OVERRIDDEN)[number]
 

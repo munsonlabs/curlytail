@@ -94,5 +94,38 @@ export const tokenProps = (spec: BlockSpec | undefined): string[] =>
     .filter(([name, prop]) => prop.type === 'string' && (String(prop.default ?? '').startsWith('var(--w-') || STYLE_NAME.test(name)))
     .map(([name]) => name)
 
-export const styleRows = (node: TreeNode, field: 'style' | 'hover' | 'pressed' | 'focus') =>
-  Object.entries(node[field] ?? {}).filter(([property]) => field !== 'style' || !isBoxSide(property))
+// A state's styles; or the node's own, each bound to data with no value of its own too, but the box's sides and the
+// block's own tokens, which have places of their own.
+type StyleRow = [property: string, value: string | number | undefined]
+
+export function styleRows(node: TreeNode, field: 'style' | 'hover' | 'pressed' | 'focus', own: readonly string[] = []): StyleRow[] {
+  if (field !== 'style') return Object.entries(node[field] ?? {})
+  const values = node.style ?? {}
+  const boundOnly = Object.keys(node.bindStyle ?? {}).filter((property) => !(property in values))
+  return [...Object.entries(values), ...boundOnly.map((property): StyleRow => [property, undefined])].filter(
+    ([property]) => !isBoxSide(property) && !own.includes(property),
+  )
+}
+
+// What a token is where the node's drawn before the node sets it: the library's look, else its default.
+export function themedValue(property: string, kit: Kit, vars?: TokenValues): string | undefined {
+  const name = property.replace(/^--w-/, '')
+  return vars?.[name] ?? allTokens(kit).find((token) => token.name === name)?.default
+}
+
+// A block's own token under its name, as its rows' heading says whose: a Card's `--w-card-padding` is `padding`.
+export function ownTokenLabel(property: string, type: string): string {
+  const name = property.replace(/^--w-/, '')
+  const prefix = `${type.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}-`
+  return name.startsWith(prefix) ? name.slice(prefix.length) : name
+}
+
+// Typing padding on a block that pads with a token of its own points to it, so a Card's body pads as every card's does
+// and its picture still runs to the edge; padding and margin otherwise are the box above.
+export function typedStyle(property: string, node: TreeNode, own: readonly string[]): { add: string } | { note: string } {
+  const token = `--w-${node.type.toLowerCase()}-padding`
+  if (/^padding(-(top|right|bottom|left))?$/.test(property) && own.includes(token))
+    return { note: `A ${node.type} pads with its ${token.slice(4)}, in its own rows below.` }
+  if (isBoxSide(property)) return { note: 'Padding and margin are the box above: click a side to set it.' }
+  return { add: property }
+}

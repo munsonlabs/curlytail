@@ -22,7 +22,7 @@ const studio = useStudio()
 const values = computed(() => studio.valuesAt(props.kit, props.definition, props.nodeId))
 const edit = computed(() => nodeEdits(props.definition, props.variant, props.nodeId, (next) => emit('change', next)))
 const layoutNames = computed(() => layoutPropsOf(spec.value))
-const STYLE_FIELDS = ['style', 'hover', 'pressed', 'focus'] as const
+const STYLE_FIELDS = ['style', 'bindStyle', 'hover', 'pressed', 'focus'] as const
 const opened = reactive({ content: true, layout: true, action: true, if: false, style: true, styleWhen: false })
 const setRules = (rules: StyleRule[]) => emit('change', setStyleWhen(props.definition, props.variant, props.nodeId, rules))
 
@@ -91,7 +91,17 @@ const changedIn = computed(() => {
       :vars="vars"
       :changed="changedIn.style"
     />
-    <StyleSection v-else v-model:open="opened.style" :node="node" :edit="edit" :kit="kit" :vars="vars" :changed="changedIn.style" />
+    <StyleSection
+      v-else
+      v-model:open="opened.style"
+      :node="node"
+      :edit="edit"
+      :kit="kit"
+      :values="values"
+      :label="spec.label"
+      :vars="vars"
+      :changed="changedIn.style"
+    />
     <StyleWhenSection
       v-if="!simple"
       v-model:open="opened.styleWhen"

@@ -9,6 +9,7 @@ export interface NodeEdits {
   overridden(field: Field, key?: string): boolean
   editable(field: Field): boolean
   bindProp(name: string, path: string | undefined): void
+  bindStyle(property: string, path: string | undefined): void
   resetProp(name: string): void
 }
 
@@ -23,6 +24,7 @@ export function nodeEdits(definition: Definition, variant: string | undefined, i
     overridden: (field, key) => isOverridden(definition, variant, id, field, key),
     editable: (field) => !variant || overridable(field),
     bindProp: (name, path) => changed(bindProp(definition, variant, id, name, path)),
+    bindStyle: (property, path) => changed(setField(definition, variant, id, 'bindStyle', property, path || undefined)),
     resetProp: (name) => changed(resetField(resetField(definition, variant, id, 'props', name), variant, id, 'bind', name)),
   }
 }

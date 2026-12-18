@@ -22,7 +22,7 @@ export interface EditIssue {
 
 type Bag = Record<string, unknown>
 
-const NODE_FIELDS = ['props', 'bind', 'on', 'if', 'style', 'styleWhen', 'hover', 'pressed', 'focus', 'slot']
+const NODE_FIELDS = ['props', 'bind', 'on', 'if', 'style', 'bindStyle', 'styleWhen', 'hover', 'pressed', 'focus', 'slot']
 // A widget's own `props` are a component's: what its uses can give it.
 const WIDGET_FIELDS = ['name', 'match', 'vars', 'state', 'fixedColors', 'props']
 
