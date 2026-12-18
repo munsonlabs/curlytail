@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "id": "video-card",
+  "name": "Video card",
+  "match": [{ "path": "kind", "op": "equals", "value": "video" }],
+  "root": {
+    "id": "frame",
+    "type": "media-frame",
+    "bind": { "section": "story.section", "headline": "story.headline" },
+    "children": [{ "id": "player", "type": "Video", "bind": { "src": "story.video", "poster": "story.image", "label": "story.headline" } }]
+  }
+}

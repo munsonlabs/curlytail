@@ -1,6 +1,6 @@
 export interface HeraldStory {
   id: string
-  kind: 'news' | 'opinion' | 'live'
+  kind: 'news' | 'opinion' | 'live' | 'video' | 'webcam' | 'notice' | 'tides'
   headline: string
   standfirst?: string
   body?: string
@@ -9,6 +9,10 @@ export interface HeraldStory {
   image?: string
   publishedAt?: string
   locked?: boolean
+  video?: string
+  embed?: string
+  html?: string
+  tides?: string
 }
 
 export interface HeraldBridge {

@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "id": "webcam-card",
+  "name": "Webcam card",
+  "match": [{ "path": "kind", "op": "equals", "value": "webcam" }],
+  "root": {
+    "id": "frame",
+    "type": "media-frame",
+    "bind": { "section": "story.section", "headline": "story.headline" },
+    "children": [
+      {
+        "id": "view",
+        "type": "Iframe",
+        "props": { "height": "240", "allowFullscreen": true },
+        "bind": { "src": "story.embed", "title": "story.headline" }
+      }
+    ]
+  }
+}

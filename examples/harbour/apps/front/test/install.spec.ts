@@ -34,7 +34,7 @@ afterAll(() => rmSync(dist, { recursive: true, force: true }))
 describe('the front page’s build', () => {
   it('is the Herald’s site: its front page and its samples, the app installed beside the page where the site keeps it', () => {
     const files = filesUnder(dist)
-    expect(files).toEqual(expect.arrayContaining(['front.html', 'samples/feed.json', 'front/curlytail/app.json']))
+    expect(files).toEqual(expect.arrayContaining(['front.html', 'embed.html', 'samples/feed.json', 'front/curlytail/app.json']))
     expect(files.some((file) => file.startsWith('curlytail/'))).toBe(false)
   })
 
@@ -51,11 +51,22 @@ describe('the front page’s build', () => {
     })
     expect(files).toEqual(filesUnder(install(base)).sort())
     expect(files).toEqual(
-      expect.arrayContaining(['studio/index.js', 'studio/kit.json', 'webviews/story-page/index.html', 'webviews/story-page/kit.json']),
+      expect.arrayContaining([
+        'studio/index.js',
+        'studio/kit.json',
+        'webviews/story-page/index.html',
+        'webviews/story-page/kit.json',
+        'element/build.js',
+      ]),
     )
     expect(Object.keys(JSON.parse(readFileSync(install(`${base}studio/kit.json`), 'utf8')).blocks)).toEqual(
-      expect.arrayContaining(['Kicker', 'Icon', 'IconButton']),
+      expect.arrayContaining(['Kicker', 'SectionLabel', 'Icon', 'IconButton', 'Video', 'Iframe', 'Html']),
     )
+  })
+
+  it('has the harbour trust’s page, loading the element from the install, which loads the version app.json names', () => {
+    expect(readFileSync(join(dist, 'embed.html'), 'utf8')).toContain('<script type="module" src="/front/curlytail/element.js"')
+    expect(readFileSync(install('element.js'), 'utf8')).toContain("new URL('element/build.js', base)")
   })
 
   it('builds the kit’s studio entry to draw with the page’s own Vue and Curlytail', async () => {

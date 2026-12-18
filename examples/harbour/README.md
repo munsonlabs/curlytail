@@ -14,12 +14,16 @@ packages/     what the app's pages import
               WidgetContainer draw with a published library
 apps/         what's served
   front/      harbour-front: a stand-in for the front page, using the style, its vite.config.ts installing the
-              Herald's app beside the page (front/curlytail/)
+              Herald's app beside the page (front/curlytail/), and the harbour trust's page, another site's showing
+              the Herald's widgets (embed.html)
   story-page/ harbour-story-page: a webview, one story read whole, built into the install
 scripts/      its pipeline: build, pack, check against each environment's studio, deploy; and checking before a switch
 ```
 
-What a widget can be (its sources, blocks, look and widgets) is in `packages/kit`; what a studio edits with,
+What a widget can be (its sources, blocks, look and widgets) is in `packages/kit`: a video and a webcam's live page
+each in the library's own component, `media-frame`, a notice's HTML cleaned as it's drawn, today's tides fetched by the
+widget itself, and `SectionLabel`, the Herald's first kicker, retired for `Kicker` but still drawing what's published
+with it; what a studio edits with,
 `packages/kit/src/studio.ts`; what readers open, `apps/`. The kit's context is the bridge as it is, so the app
 changes nowhere but in using the style: `app.use(heraldCurlytail, { bridge })`.
 
@@ -34,6 +38,8 @@ In the studio, a library called **Herald** (its id `herald`, the publication the
 the front page's; under **Webviews**, **Start** the story page; then **Publish** and **Make it live**. `http://localhost:5322/front.html`, reloaded, draws it: the
 sample stories of `apps/front/public/samples/` laid out by the library's front page layout, a story tapped opening on
 its story page. `?subscriber` reads as a subscriber: a locked story opens, and the layout leads with the opinion.
+`http://localhost:5322/embed.html` is the harbour trust's page, with no Vue of its own, showing the Herald's tides and
+webcam through the install's element.
 
 ## Built for a host
 

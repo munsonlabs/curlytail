@@ -24,7 +24,7 @@ export default defineApp({
       widgets: storyPageWidgets,
       layouts: [],
       parts: storyPageParts,
-      samples: samples.filter((story) => story.kind !== 'live'),
+      samples: samples.filter((story) => story.kind === 'news' || story.kind === 'opinion'),
       context: developmentBridge(),
     },
   ],

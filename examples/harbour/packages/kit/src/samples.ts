@@ -67,4 +67,32 @@ export const samples: HeraldStory[] = [
     standfirst: 'Spring tides on Wednesday and Thursday: high water at 7.12am.',
     publishedAt: minutesAgo(460),
   },
+  {
+    id: 'regatta-film',
+    kind: 'video',
+    section: 'Sport',
+    headline: 'Watch: the regatta’s closing race, from the harbour wall',
+    image: photo('regatta'),
+    video: 'https://media.example.com/herald/regatta.mp4',
+    publishedAt: minutesAgo(520),
+  },
+  {
+    id: 'harbour-cam',
+    kind: 'webcam',
+    section: 'Harbour',
+    headline: 'The harbour mouth, live',
+    embed: 'https://cams.example.com/harbour-mouth',
+  },
+  {
+    id: 'harbour-notice',
+    kind: 'notice',
+    headline: 'Notice to mariners',
+    html: '<p>The <strong>north quay</strong> is closed to moorings until Friday.</p><p><a href="https://herald.example.com/notices">Every notice</a></p>',
+  },
+  {
+    id: 'tides-today',
+    kind: 'tides',
+    headline: 'Tides today',
+    tides: 'https://tides.example.com/harbour/today.json',
+  },
 ]

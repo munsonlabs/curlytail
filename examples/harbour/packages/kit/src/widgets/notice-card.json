@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "notice-card",
+  "name": "Notice card",
+  "match": [{ "path": "kind", "op": "equals", "value": "notice" }],
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "style": { "border-left": "3px solid var(--w-accent)" },
+    "children": [
+      { "id": "kicker", "type": "Kicker", "slot": "header", "bind": { "text": "story.headline" } },
+      { "id": "notice", "type": "Html", "bind": { "html": "story.html" } }
+    ]
+  }
+}

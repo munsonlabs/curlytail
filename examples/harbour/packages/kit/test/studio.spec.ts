@@ -42,6 +42,10 @@ describe('the front page’s layout', () => {
       ['middle', ['rowing-club']],
       ['right', ['council-budget']],
       ['left', ['tide-tables']],
+      ['middle', ['regatta-film']],
+      ['right', ['harbour-cam']],
+      ['left', ['harbour-notice']],
+      ['middle', ['tides-today']],
     ])
   })
 

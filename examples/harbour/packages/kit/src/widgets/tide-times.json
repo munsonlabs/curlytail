@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "id": "tide-times",
+  "name": "Tide times",
+  "match": [{ "path": "kind", "op": "equals", "value": "tides" }],
+  "fetch": { "tides": { "bind": { "url": "tides" }, "every": 900 } },
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "children": [
+      { "id": "kicker", "type": "Kicker", "slot": "header", "bind": { "text": "story.headline" } },
+      { "id": "waiting", "type": "Text", "if": "fetch.tides.loading", "props": { "text": "Asking the harbour master…" } },
+      {
+        "id": "high",
+        "type": "Text",
+        "if": "fetch.tides.data.high",
+        "props": { "variant": "title", "prefix": "High water " },
+        "bind": { "text": "fetch.tides.data.high" }
+      },
+      { "id": "low", "type": "Text", "if": "fetch.tides.data.low", "props": { "prefix": "Low water " }, "bind": { "text": "fetch.tides.data.low" } },
+      { "id": "missing", "type": "Text", "if": "fetch.tides.failed", "props": { "text": "Tide times aren’t in yet." } }
+    ]
+  }
+}

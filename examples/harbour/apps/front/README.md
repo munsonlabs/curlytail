@@ -4,11 +4,12 @@ A stand-in for The Harbour Herald's front page, as the app had it before Curlyta
 list of stories. Using the front page's Curlytail style (`harbour-curlytail`) is the one change that draws them with a
 published library, and `curlytail()` in its `vite.config.ts` installs the Herald's app beside the page for a studio.
 
-| File                 | What it is                                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `front.html`, `src/` | The page, the build's entry (`src/README.md`)                                                                                                                                                     |
-| `vite.config.ts`     | `curlytail()` (`@curlytail/builds/vite`) installing the Herald's app at `front/curlytail/`, beside the page, where the site keeps it: the kit's studio entry and the story page (`../story-page`) |
-| `public/samples/`    | A sample live domain, `feed.json`: the stories the development bridge reads in a browser, as the native side would give them                                                                      |
+| File                 | What it is                                                                                                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `front.html`, `src/` | The page, the build's entry (`src/README.md`)                                                                                                                                                                  |
+| `embed.html`         | The harbour trust's page, another site's, with no Vue and no build: `/front/curlytail/element.js` from the install, the tides by id and the webcam its story picks, each action heard by the page              |
+| `vite.config.ts`     | `curlytail()` (`@curlytail/builds/vite`) installing the Herald's app at `front/curlytail/`, beside the page, where the site keeps it: the kit's studio entry, the story page (`../story-page`) and the element |
+| `public/samples/`    | A sample live domain, `feed.json`: the stories the development bridge reads in a browser, as the native side would give them                                                                                   |
 
 ## Running it
 
@@ -16,7 +17,7 @@ published library, and `curlytail()` in its `vite.config.ts` installs the Herald
 npm run dev       # the front page on 5322, the app installed at /front/curlytail/ and rebuilt as you save, its app.json naming the studio on 5197
 npm run build     # the site in dist/, the app installed in dist/front/curlytail/ for the studio STUDIO names
 npm run preview   # serves dist/ on 5323, as the Herald's domain would
-npm test          # its build, and where a story opens
+npm test          # its build, the embed page and the element, and where a story opens
 ```
 
 The page draws the library its bridge names as its publication: `herald`, or `?publication=` in a browser; with

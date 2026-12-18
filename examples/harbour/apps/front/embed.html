@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Herald on the harbour trust's page</title>
+    <!-- Another site's page, with no Vue and no build: the element from the Herald's install, as it's served. -->
+    <script type="module" src="/front/curlytail/element.js" vite-ignore></script>
+    <style>
+      /* The page's own styles, rough on purpose: none of them reaches inside a widget. */
+      body {
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+        color: #1d2b36;
+        background: #f2f7f9;
+      }
+      p {
+        color: #8a1c1c;
+      }
+      curlytail-widget::part(widget) {
+        margin: 1.5rem 0;
+      }
+      curlytail-widget:not(:defined) {
+        display: block;
+        min-height: 6rem;
+      }
+      .events {
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The harbour trust</h1>
+    <p>The trust's own paragraphs are dark red. The Herald's widgets below aren't: their styles are their own.</p>
+
+    <!-- A widget by id, its story in the page as JSON. -->
+    <curlytail-widget id="tides" library="herald" widget="tide-times">
+      <script type="application/json">
+        { "id": "tides-today", "kind": "tides", "headline": "Tides today", "tides": "https://tides.example.com/harbour/today.json" }
+      </script>
+    </curlytail-widget>
+
+    <!-- The widget its story matches: the webcam, in the Herald's media frame. -->
+    <curlytail-widget id="webcam" library="herald">
+      <script type="application/json">
+        {
+          "id": "harbour-cam",
+          "kind": "webcam",
+          "section": "Harbour",
+          "headline": "The harbour mouth, live",
+          "embed": "https://cams.example.com/harbour-mouth"
+        }
+      </script>
+    </curlytail-widget>
+
+    <h2>What the widgets said</h2>
+    <ol class="events" id="events"></ol>
+
+    <script type="module" vite-ignore>
+      // Every action, before it runs: the trust's page has no app to open a story in, so it says so instead.
+      const events = document.querySelector('#events')
+      const say = (line) => events.append(Object.assign(document.createElement('li'), { textContent: line }))
+      document.addEventListener('curlytail-action', (event) => {
+        say(`${event.target.id}: ${event.detail.action} (the page handles it)`)
+        event.preventDefault()
+      })
+      document.addEventListener('curlytail-track', (event) => event.detail.type === 'error' && say(`${event.target.id}: couldn't draw`))
+    </script>
+  </body>
+</html>

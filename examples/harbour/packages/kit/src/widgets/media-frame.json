@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "media-frame",
+  "name": "Media frame",
+  "description": "A card around a story’s media: its kicker and headline over what it’s given, a video or a live page",
+  "props": {
+    "section": { "type": "string", "description": "Its kicker", "example": "Harbour" },
+    "headline": { "type": "string", "description": "Its headline", "example": "The harbour mouth, live" }
+  },
+  "root": {
+    "id": "frame",
+    "type": "Card",
+    "children": [
+      { "id": "frame-kicker", "type": "Kicker", "slot": "header", "if": "props.section", "bind": { "text": "props.section" } },
+      { "id": "frame-headline", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "props.headline" } },
+      { "id": "media", "type": "Slot" }
+    ]
+  }
+}
