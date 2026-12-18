@@ -1,0 +1,14 @@
+{
+  "name": "studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The studio: createStudioApp with the modules it lists, the app built in, and the same modules' server parts in its server.",
+  "dependencies": {
+    "@curlytail/builds": "*",
+    "@curlytail/core": "*",
+    "@curlytail/notes": "*",
+    "@curlytail/server": "*",
+    "@curlytail/studio": "*"
+  }
+}

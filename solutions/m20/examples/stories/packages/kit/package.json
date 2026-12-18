@@ -1,0 +1,14 @@
+{
+  "name": "stories-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small Curlytail kit for news stories: two sources (the story, and what a reader can do with it), three widgets, and sample stories.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/builds": "*"
+  }
+}

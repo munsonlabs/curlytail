@@ -205,6 +205,19 @@ export const PARTS = [
       },
     ],
   },
+  {
+    title: 'The AI',
+    chapters: [
+      {
+        slug: 'ai',
+        milestone: 20,
+        title: 'The AI',
+        summary: 'A model told what the kit has, its answer held to the kit’s own checks, and asked again, told what was wrong, until it fits.',
+        minutes: 40,
+        page: defineAsyncComponent(() => import('./C20Ai.vue')),
+      },
+    ],
+  },
 ]
 
 export const CHAPTERS = PARTS.flatMap((part) => part.chapters.map((chapter) => ({ ...chapter, part: part.title })))

@@ -1,0 +1,18 @@
+{
+  "name": "@curlytail/notes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A library's notes, as a module: a Notes tab to write them in, their first line on the library's overview, and the server keeping them with the library.",
+  "exports": {
+    "./studio": "./src/studio.js",
+    "./server": "./src/server.js"
+  },
+  "dependencies": {
+    "@curlytail/editor": "*",
+    "@curlytail/sdk": "*"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}
