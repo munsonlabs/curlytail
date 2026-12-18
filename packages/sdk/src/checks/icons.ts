@@ -36,14 +36,18 @@ function editsApart(a: string, b: string): number {
   return row[b.length]!
 }
 
+function inAnotherOrder(name: string, all: readonly string[]): string[] {
+  const words = wordsOf(name)
+  return all.filter((other) => {
+    const theirs = wordsOf(other)
+    return other !== name && theirs.length === words.length && words.every((word) => theirs.includes(word))
+  })
+}
+
 // The set's names nearest one it hasn't got: its words in another order first, then the fewest edits away.
 export function nearestIcons(name: string, names: Iterable<string>, most = 3): string[] {
-  const words = wordsOf(name)
   const all = [...names]
-  const sameWords = all.filter((other) => {
-    const theirs = wordsOf(other)
-    return theirs.length === words.length && words.every((word) => theirs.includes(word))
-  })
+  const sameWords = inAnotherOrder(name, all)
   if (sameWords.length) return sameWords.slice(0, most)
   const near = Math.max(2, Math.floor(name.length / 3))
   return all
@@ -52,6 +56,15 @@ export function nearestIcons(name: string, names: Iterable<string>, most = 3): s
     .sort((a, b) => a.apart - b.apart || (a.other < b.other ? -1 : 1))
     .slice(0, most)
     .map(({ other }) => other)
+}
+
+// The one name a set surely means by one it hasn't got: the word plural or singular, how a set names its plain or media
+// version (`bookmark-simple`, `player-play`), or the same words in another order. Nothing when it's only near.
+export function sureIcon(name: string, names: Iterable<string>): string | undefined {
+  const all = [...names]
+  const known = new Set(all)
+  const singular = name.endsWith('s') ? name.slice(0, -1) : undefined
+  return [`${name}s`, singular, `${name}-simple`, `player-${name}`].find((other) => other && known.has(other)) ?? inAnotherOrder(name, all)[0]
 }
 
 // Each icon the widgets name that their library can't draw, with the names nearest it: none without the set's names.

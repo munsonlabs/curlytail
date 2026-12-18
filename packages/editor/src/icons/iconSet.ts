@@ -1,5 +1,6 @@
 import type { Definition, IconSet, Kit, TreeNode } from '@curlytail/core'
 import { ICON_SETS } from '@curlytail/core/icon'
+import { sureIcon } from '@curlytail/sdk/checks'
 
 export const APP = '@app'
 export const ADDRESS = '@address'
@@ -36,6 +37,17 @@ export function iconsUsed(widgets: readonly Definition[], kit: Kit): Map<string,
   return new Map([...used].sort(([one], [other]) => one.localeCompare(other)))
 }
 
+// The icons the set hasn't got, once its names are known: neither the library's own nor drawn as another of its names.
+export const missingIcons = (used: readonly string[], icons: IconSet, known: ReadonlySet<string>) =>
+  known.size ? used.filter((name) => !icons.custom?.[name] && !icons.map?.[name] && !known.has(name)) : []
+
+// Each missing icon with the one name the set surely means by it: what Match draws it as.
+export const sureMatches = (missing: readonly string[], known: ReadonlySet<string>) =>
+  missing.flatMap((ours) => {
+    const theirs = sureIcon(ours, known)
+    return theirs ? [[ours, theirs] as const] : []
+  })
+
 export function withBase(icons: IconSet, base: string): IconSet {
   const { base: old, map, ...rest } = icons
   return { ...rest, ...(base && { base }), ...(map && base === old && { map }) }
@@ -52,3 +64,6 @@ export const withCustom = (icons: IconSet, name: string, svg?: string) => withEn
 
 export const withMap = (icons: IconSet, name: string, theirs?: string) =>
   withEntry(icons, 'map', name, theirs && theirs !== name ? theirs : undefined)
+
+export const withMatches = (icons: IconSet, matches: readonly (readonly [string, string])[]) =>
+  matches.reduce((set, [ours, theirs]) => withMap(set, ours, theirs), icons)
