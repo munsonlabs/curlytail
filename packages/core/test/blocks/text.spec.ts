@@ -35,3 +35,15 @@ describe('a Text’s inline HTML', () => {
     expect(purifier.loads).toBe(1)
   })
 })
+
+describe('a Text’s prefix and suffix', () => {
+  it('draw around its text, and nothing without it', () => {
+    expect(words({ text: '12', prefix: 'Read in ', suffix: ' min' }).get('p').text()).toBe('Read in 12 min')
+    expect(words({ text: '', prefix: 'Read in ', suffix: ' min' }).find('p').exists()).toBe(false)
+  })
+
+  it('are words, never markup, when the text itself is HTML', () => {
+    const text = words({ text: 'Plain', prefix: '<b>', suffix: ' & more', html: true })
+    expect(text.get('p').element.innerHTML).toBe('&lt;b&gt;Plain &amp; more')
+  })
+})

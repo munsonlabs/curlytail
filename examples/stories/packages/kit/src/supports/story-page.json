@@ -218,6 +218,14 @@
           "type": "number",
           "default": 0
         },
+        "prefix": {
+          "type": "string",
+          "default": ""
+        },
+        "suffix": {
+          "type": "string",
+          "default": ""
+        },
         "html": {
           "type": "boolean",
           "default": false
