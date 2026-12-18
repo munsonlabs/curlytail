@@ -1,0 +1,14 @@
+{
+  "name": "my-curlytail",
+  "private": true,
+  "type": "module",
+  "description": "Curlytail, built from nothing: the same packages, names and folders as its prototype, lighter.",
+  "workspaces": [
+    "packages/*",
+    "packages/modules/*",
+    "packages/third-party/*",
+    "apps/*",
+    "examples/*/packages/*",
+    "examples/*/apps/*"
+  ]
+}

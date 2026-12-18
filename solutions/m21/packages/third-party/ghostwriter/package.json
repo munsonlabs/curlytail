@@ -1,0 +1,10 @@
+{
+  "name": "@munsonlabs/ghostwriter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A model asked for an answer: until one passes, each try told what was wrong with the last. Knows nothing of Curlytail.",
+  "exports": {
+    "./asking": "./src/asking.js"
+  }
+}

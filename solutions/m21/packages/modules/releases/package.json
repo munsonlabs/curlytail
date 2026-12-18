@@ -1,0 +1,13 @@
+{
+  "name": "@curlytail/releases",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Publishing a library, as a module: each publish a release that never changes, and Live and Preview pointing at one.",
+  "exports": {
+    "./server": "./src/server.js"
+  },
+  "dependencies": {
+    "@curlytail/sdk": "*"
+  }
+}

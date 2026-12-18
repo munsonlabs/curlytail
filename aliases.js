@@ -29,7 +29,9 @@ function studioImportEntry(tree) {
  * builds module's others, the extensions and webviews modules', and what their server parts fetch and cache with,
  * `@munsonlabs/lastgood` and `@munsonlabs/sitereader/hosts` (from 19), the AI module's entries, the SDK's checks, what
  * the AI asks with, `@munsonlabs/ghostwriter/asking`, `@munsonlabs/feedshape` and `@munsonlabs/sitereader/names`, an
- * agent's tools, `@munsonlabs/mcpline`, and an app loaded in Node, `@curlytail/builds/node` (from 20), and the stories
+ * agent's tools, `@munsonlabs/mcpline`, and an app loaded in Node, `@curlytail/builds/node` (from 20), a built site's
+ * folder answered as fetch answers, `@munsonlabs/sitefolder`, which the studio served whole reads its pages with (from
+ * 21), and the stories
  * example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
@@ -87,6 +89,7 @@ export function curlytailAliases(tree) {
     { find: /^@munsonlabs\/ghostwriter\/asking$/, replacement: sourceIn(tree, 'packages/third-party/ghostwriter/src/asking') },
     { find: /^@munsonlabs\/feedshape$/, replacement: sourceIn(tree, 'packages/third-party/feedshape/src/index') },
     { find: /^@munsonlabs\/mcpline$/, replacement: sourceIn(tree, 'packages/third-party/mcpline/src/index') },
+    { find: /^@munsonlabs\/sitefolder$/, replacement: sourceIn(tree, 'packages/third-party/sitefolder/src/index') },
     { find: /^@curlytail\/ai\/requests$/, replacement: sourceIn(tree, 'packages/modules/ai/src/requests/index') },
     { find: /^@curlytail\/ai\/node$/, replacement: sourceIn(tree, 'packages/modules/ai/src/node/index') },
     { find: /^@curlytail\/ai\/server$/, replacement: sourceIn(tree, 'packages/modules/ai/src/server') },

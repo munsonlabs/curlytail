@@ -1,0 +1,15 @@
+{
+  "name": "@curlytail/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The AI, a module of the studio: widgets asked for in words, each answer held to the kit before it's kept, and asked again until it fits.",
+  "exports": {
+    "./requests": "./src/requests/index.js"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/sdk": "*",
+    "@munsonlabs/ghostwriter": "*"
+  }
+}
