@@ -13,6 +13,9 @@ enough to rely on, not yet hardened for strangers.
   the repo's root to the same files as one from its folder (#151, #154).
 - **The whole loop in a browser.** One test starts the feed's and the studio's dev servers, loads the kit by the feed's
   address, edits and saves a prop, publishes and sees the feed draw it, in `verify` and in CI (#155).
+- **Pictures for the first screen.** An Image's size that fits is measured before it's drawn and followed as it's
+  drawn wider, and `<curlytail-widget eager>` says a widget's on the first screen
+  too (#164, #165).
 - **An install's shared modules, nothing read at build time.** The studio entry's imports of Vue and Curlytail become
   lookups on the page's own copy by the names the bundler wrote, so no module runner stays open and a missing name
   throws only where it's used (#152).

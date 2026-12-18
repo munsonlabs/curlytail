@@ -41,6 +41,12 @@ describe('createKit', () => {
     expect(() => createKit({ sources: [misspelt] })).toThrow('source "story": field "title" needs a type')
   })
 
+  it('keeps how to ask for a picture’s other sizes, refusing one that isn’t a function in a sentence', () => {
+    const srcsetFor = (src: string) => `${src}?w=480 480w`
+    expect(createKit({ srcsetFor }).srcsetFor).toBe(srcsetFor)
+    expect(() => createKit({ srcsetFor: '?w=480' as never })).toThrow('[curlytail] srcsetFor is a function')
+  })
+
   it('keeps sources and blocks in lookups with no prototype, so "toString" is neither', () => {
     const kit = createKit()
     expect(kit.sources.toString).toBeUndefined()
