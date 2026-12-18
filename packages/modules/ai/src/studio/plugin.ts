@@ -18,7 +18,7 @@ export function aiPlugin(ai: AiService, { library, workspace }: PluginContext) {
     provides: { ai },
     setup: () => void ai.checkOwn(),
     top: [AskButton],
-    overlays: [AiPrompt],
+    overlays: [{ component: AiPrompt, props: { workspace } }],
     themeTools: [
       {
         component: MatchSite,

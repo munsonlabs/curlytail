@@ -14,7 +14,7 @@ useShortcuts([{ keys: ['meta', 'j'], run: toggle, whileTyping: true }])
 
 <template>
   <EditorPill data-top-bar :data-morph="ai.prompt.open ? undefined : ''">
-    <BaseTooltip text="Ask for a change to this widget" :kbds="['meta', 'j']">
+    <BaseTooltip text="Ask for a change to this widget, or for new ones" :kbds="['meta', 'j']">
       <BaseButton
         data-tour="prompt"
         size="md"
