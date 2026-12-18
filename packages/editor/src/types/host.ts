@@ -28,6 +28,15 @@ export interface PluginContext extends Host {
   workspace?: LibraryWorkspace
 }
 
+// An address the studio's Settings lists, kept under `name` in its settings.
+export interface AddressRow {
+  name: string
+  label: string
+  description: string
+  icon: string
+  built?: string
+}
+
 export interface StudioModule {
   name: string
   pages?: ModulePage[]
@@ -37,11 +46,15 @@ export interface StudioModule {
   provides?: (host: Host) => Record<string, unknown>
   setup?: (host: Host) => void
   plugin?: (context: PluginContext) => StudioPlugin | undefined
+  // What the host asks of the modules, each answered by the first that gives one.
+  kitFor?: (host: Host, library: string, kit: Kit) => KitFor
+  workspaceFor?: (host: Host, library: string) => Partial<LibraryWorkspace> | undefined
+  channelsOf?: (host: Host, library: string) => Partial<Record<Channel, boolean>>
+  addressRows?: (host: Host) => AddressRow[]
 }
 
 export interface Services {
   service<Service = unknown>(name: string): Service | undefined
-  servicesWith<Service = Record<string, unknown>>(name: string): Service[]
   add(provided?: Record<string, unknown>): void
 }
 
@@ -63,14 +76,15 @@ export interface Host {
   kitFor(library: string, kit: Kit): KitFor
   workspaceFor(library: string): LibraryWorkspace | undefined
   settings: StudioSettings
-  service: Services['service']
-  servicesWith: Services['servicesWith']
+  service: ServiceOf
   branding: Branding
   fonts: LibraryFonts
   images: LibraryImages
-  feedFor(library?: string, channel?: Channel, feed?: string): string | undefined
+  pageFor(library?: string, channel?: Channel, feed?: string, app?: string): string | undefined
   phoneFor(library?: string): Phone | undefined
   partsAt(place: string): Component[]
+  // Fetches the code of the modules' parts at a place, once however often it's asked; `partsReady` says when it's in.
+  fetchParts(place: string): Promise<void>
   partsReady(place: string): boolean
   go(to: GoTo): Promise<void>
   openLibrary(): string | undefined
@@ -102,18 +116,6 @@ export interface HostApp {
   branding?: { name?: string; logo?: string; paw?: string }
 }
 
-export interface AppService {
-  load(): Promise<void>
-  // `null` while its app is read, `undefined` for none of its own (the one built in is used then).
-  appOf(library: string): HostApp | null | undefined
-  problemOf(library: string): string | undefined
-  // Where a new library's app is offered, the app installed at an address and why there's none, and naming it a library's.
-  offeredAddress?(): string
-  appAt?(address: string, options?: { retry?: boolean }): Promise<HostApp | undefined>
-  problemAt?(address: string): string | undefined
-  setAddress?(library: string, address: string): Promise<unknown>
-}
-
 export interface KitFor {
   kit: Ref<Kit>
   extensionsRead: Promise<void>
@@ -141,10 +143,8 @@ export interface LibraryWorkspace {
   extensionsRead?: Promise<void>
   owner?: string
   title?: string
-  group?: { label: string; to: unknown }
-  switcher?: () => unknown[]
   keptParts?: Record<string, string>
-  page?: { url?: string; label?: string; icon?: string }
+  page?: { url?: string; label?: string; icon?: string; urlIn?(app: string): string | undefined }
 }
 
 export interface StudioSettings {
@@ -205,9 +205,11 @@ export interface LibraryImages {
 }
 
 export interface Phone {
-  at(channel?: Channel, feed?: string): string | undefined
+  at(channel?: Channel, feed?: string, app?: string): string | undefined
   channels: Record<string, unknown>
   feeds: { id: string; label?: string; url: string }[]
+  // The library's apps to pick between, when it has more than one.
+  apps: { name: string; edited: boolean }[]
   label: string
   icon: string
 }

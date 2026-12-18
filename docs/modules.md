@@ -11,4 +11,4 @@ Written by `node buildtools/checks/modules.ts --write`: what each package uses a
 | @curlytail/layouts    | releases                     | layouts               |
 | @curlytail/releases   | builds, extensions, webviews | releases              |
 | @curlytail/studio     | app, extensions, releases    | —                     |
-| @curlytail/webviews   | extensions, releases         | webviewPage, webviews |
+| @curlytail/webviews   | app, extensions, releases    | webviewPage, webviews |
