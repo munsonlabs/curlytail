@@ -2,7 +2,7 @@
 
 The bars floating round the canvas, each an `EditorPill`, and how they fold. Along the top, in a row that never
 wraps: `IdentityBar.vue` top left (the widget's name opening a `BaseCommandPalette` of the widgets, each marked when
-it's changed or never picked, and ⋯ to move it earlier or later, make a new one, import or export, what the plugins' `widgetMenu` give, or delete it, undone from the toast that says so),
+it's changed or never picked, and “Not published yet” under them, no change marked, while the studio's `published` is false, and ⋯ to move it earlier or later, make a new one, import or export, what the plugins' `widgetMenu` give, or delete it, undone from the toast that says so),
 `ViewportBar.vue` in the middle (the width, in px beside it, and light or dark, pegboard's `EditorChoice`), and `ToolBar.vue` top right
 (undo and redo from pegboard's `undoControls`, the plugins' `toolbarStart`, the issues, the page's theme, ⋯ with every
 command, the shortcuts and the tour, and the plugins' `toolbar`); the plugins' `top` sit beside the middle one. Along the bottom, between the

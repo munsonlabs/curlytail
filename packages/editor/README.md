@@ -86,14 +86,14 @@ pressed or typed for a moment and focus is in no field, unless the studio's `tou
 Everything a plugin, or a part drawn in the studio, may lean on, in one place (`useStudio()`); anything else may
 change.
 
-| Reads                                                                                  | Writes                                                                                |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `selected`, `selectedId`, `widgets`, `kit`, `props` (the studio's: `samples`…)         | `apply(edit)`: the open widget, with undo and the JSON following; `select(id)`        |
-| `node` (the node picked), `selectedNode`, `hovered`, `pointer`, `canvas` (its element) | `node`, `pointer` (`'select'` or `'try'`)                                             |
-| `variant`, `pinned` (the variant edits go to)                                          | `variant` (`'auto'`, `'base'` or a variant's id)                                      |
-| `issues`, `shadowed`, `text`, `parseError`                                             | `edit(text)`: JSON typed, applied when it's a widget                                  |
-| `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                  |
-| `changed` (ids marked in the widget menu)                                              | `changed`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
+| Reads                                                                                  | Writes                                                                                             |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `selected`, `selectedId`, `widgets`, `kit`, `props` (the studio's: `samples`…)         | `apply(edit)`: the open widget, with undo and the JSON following; `select(id)`                     |
+| `node` (the node picked), `selectedNode`, `hovered`, `pointer`, `canvas` (its element) | `node`, `pointer` (`'select'` or `'try'`)                                                          |
+| `variant`, `pinned` (the variant edits go to)                                          | `variant` (`'auto'`, `'base'` or a variant's id)                                                   |
+| `issues`, `shadowed`, `text`, `parseError`                                             | `edit(text)`: JSON typed, applied when it's a widget                                               |
+| `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                               |
+| `changed` (ids marked in the widget menu), `published` (none marked while it's false)  | `changed`, `published`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
 When a widget draws is its rules, from the bottom bar: each a path in the samples, a test its type allows and a value,
 read back as a sentence (“Data whose type is video”), each saying which samples it takes. A node's `if` is one such rule

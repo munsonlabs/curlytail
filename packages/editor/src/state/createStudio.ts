@@ -51,6 +51,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     () => props.context,
   )
   const changed = ref<string[]>([])
+  const published = ref<boolean>()
   const compact = ref(0)
   const bottomCompact = ref(0)
   const jsonBox = shallowRef<JsonEditorExposed>()
@@ -154,6 +155,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     issues,
     shadowed,
     changed,
+    published,
     kept: computed(() => props.kept ?? {}),
     compact,
     bottomCompact,
