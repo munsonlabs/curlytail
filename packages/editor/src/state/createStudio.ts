@@ -36,14 +36,23 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
   const simple = computed(() => mode.value === 'simple')
   const canvas = shallowRef<HTMLElement>()
   const variant = ref<VariantChoice>('auto')
+  const following = computed(() => variant.value === 'follow')
   const pinnedVariant = () =>
-    variant.value === 'auto' || variant.value === 'base' ? undefined : selected.value?.variants?.find((each) => each.id === variant.value)
-  const pinned = computed(() => pinnedVariant()?.id)
+    variant.value === 'auto' || variant.value === 'base' || following.value
+      ? undefined
+      : selected.value?.variants?.find((each) => each.id === variant.value)
   const [samples, setSamples] = useModel(
     () => props.samples ?? [],
     (list) => emit('update:samples', list),
   )
   const preview = usePreview({ selected, samples, variant, pinnedVariant })
+  const drawnIds = computed(() => {
+    const frame = preview.frames.value.find((each) => each.focused)
+    const drawn = frame && (frame.variant ?? preview.drawnWith.value[frame.key])
+    return (drawn ?? '').split(' ').filter((id) => id && id !== 'base')
+  })
+  // Following, edits go to the variant the focused frame draws (the first, when groups combine), so a width past its rules moves them on.
+  const pinned = computed(() => (following.value ? drawnIds.value[0] : pinnedVariant()?.id))
   // A variant is Full's: going Simple edits the base again.
   watch(simple, (on) => on && (variant.value = 'auto'))
   const look = useLook({
@@ -152,6 +161,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     simple,
     canvas,
     variant,
+    following,
+    drawnIds,
     pinned,
     samples,
     ...preview,

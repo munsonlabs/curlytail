@@ -41,7 +41,7 @@ export function usePreview({ selected, samples, variant, pinnedVariant }: Previe
       sample: sample.value,
       width: drawnWidth.value,
       scheme: scheme.value === 'auto' ? pageScheme.value : scheme.value,
-      variant: variant.value === 'auto' ? undefined : variant.value,
+      variant: variant.value === 'auto' || variant.value === 'follow' ? undefined : variant.value,
       focusSample: (data) => (focusedSample.value = data),
       focusWidth: (next) => (width.value = next),
       focusScheme: (next) => (scheme.value = next),

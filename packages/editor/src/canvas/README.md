@@ -3,7 +3,8 @@
 `StudioCanvas.vue` is the studio's `canvas`: the open widget drawn with `<Widget>` as an app does, in a frame for each
 of `studio.frames`, side by side in a row, each pegboard's `CanvasFrame` (its tag naming it, its width and its scheme,
 the focused one drawn out, a quieter one's label focusing it), marked `data-frame-focused` and `data-frame-variant`
-(the variant pinned, else the one its rules drew, which the widget says); or what its slot draws instead. The focused
+(the variant pinned, else the one its rules drew, which the widget says, and which the frame's tag says beside its width
+but where the frames are each a variant); or what its slot draws instead. The focused
 frame's edges drag the width to any between 240 and 1200 (or the arrow keys nudge it), snapping onto the presets, the
 width on the frame and in the bar following and the variants with it; not while the frames are each a width or a
 variant, whose widths are what they show. A drag from the left edge moves the view with it, so the edge stays under the pointer. No widget, or

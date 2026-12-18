@@ -75,6 +75,12 @@ function resize(frame: Frame, width: number, side: FrameSide) {
   if (side === 'left' && canvas.value) canvas.value.scrollLeft += grown * studio.scale
 }
 
+// What each frame draws by its rules, but where the frames are each a variant already, which their labels say.
+function drawnVariant(frame: Frame): string | undefined {
+  const drawn = studio.frameMode === 'variants' ? undefined : (frame.variant ?? studio.drawnWith[frame.key])
+  return drawn && drawn !== 'base' ? drawn.split(' ').join(' + ') : undefined
+}
+
 function addSample() {
   if (studio.selected) studio.setSamples([...studio.samples, sampleFromMatch(studio.selected)])
 }
@@ -156,6 +162,9 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
               @dragging="dragging = $event"
             />
             <template #meta>
+              <span v-if="drawnVariant(frame)" class="studio-canvas-variant" :title="`Drawn as ${drawnVariant(frame)}`">
+                <BaseIcon name="i-lucide-git-branch" />{{ drawnVariant(frame) }}
+              </span>
               {{ frame.width }}
               <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
             </template>
@@ -210,6 +219,12 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
 /* Following the pointer as an edge is dragged, not easing after it. */
 :deep(.studio-canvas-paper-dragged) {
   transition: none;
+}
+
+.studio-canvas-variant {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
 }
 
 /* Room all round to scroll into: zoomed about any point, it stays where it was. */

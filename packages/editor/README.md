@@ -87,15 +87,15 @@ pressed or typed for a moment and focus is in no field, unless the studio's `tou
 Everything a plugin, or a part drawn in the studio, may lean on, in one place (`useStudio()`); anything else may
 change.
 
-| Reads                                                                                  | Writes                                                                                             |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `selected`, `selectedId`, `widgets`, `kit`, `props` (the studio's: `samples`…)         | `apply(edit)`: the open widget, with undo and the JSON following; `select(id)`                     |
-| `node` (the node picked), `selectedNode`, `hovered`, `pointer`, `canvas` (its element) | `node`, `pointer` (`'select'` or `'try'`)                                                          |
-| `mode` (`'simple'` or `'full'`), `simple`                                              | `mode`                                                                                             |
-| `variant`, `pinned` (the variant edits go to)                                          | `variant` (`'auto'`, `'base'` or a variant's id)                                                   |
-| `issues`, `shadowed`, `text`, `parseError`                                             | `edit(text)`: JSON typed, applied when it's a widget                                               |
-| `shown(id)` (whether a panel's showing), `notify(title)`                               | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                               |
-| `changed` (ids marked in the widget menu), `published` (none marked while it's false)  | `changed`, `published`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
+| Reads                                                                                                 | Writes                                                                                             |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `selected`, `selectedId`, `widgets`, `kit`, `props` (the studio's: `samples`…)                        | `apply(edit)`: the open widget, with undo and the JSON following; `select(id)`                     |
+| `node` (the node picked), `selectedNode`, `hovered`, `pointer`, `canvas` (its element)                | `node`, `pointer` (`'select'` or `'try'`)                                                          |
+| `mode` (`'simple'` or `'full'`), `simple`                                                             | `mode`                                                                                             |
+| `variant`, `following`, `drawnIds` (what the focused frame draws), `pinned` (the variant edits go to) | `variant` (`'auto'`, `'follow'`, `'base'` or a variant's id)                                       |
+| `issues`, `shadowed`, `text`, `parseError`                                                            | `edit(text)`: JSON typed, applied when it's a widget                                               |
+| `shown(id)` (whether a panel's showing), `notify(title)`                                              | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                               |
+| `changed` (ids marked in the widget menu), `published` (none marked while it's false)                 | `changed`, `published`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
 When a widget draws is its rules, from the bottom bar: each a path in the samples, a test its type allows and a value,
 read back as a sentence (“Data whose type is video”), each saying which samples it takes. A node's `if`, and a variant's rule on the data, is one such rule or any of several
@@ -104,7 +104,8 @@ over what it can read, in the Props panel and the Variants tab. `IfField` and `M
 A widget's variants are the Variants tab's, tried in order (the first whose rules hold draws, one with none only
 while pinned): added, named, moved, removed, each a size, a width and a rule on the data. Pinning one from the bottom
 bar draws it at a width where it applies and sends the Props panel's edits to its overrides, said in an amber hint with
-Back to base; the frames can draw each variant side by side.
+Back to base; Follow sends them to whichever the rules draw at the focused frame's width, and with neither a hint says
+which draws there, each frame's tag saying the variant it draws; the frames can draw each variant side by side.
 
 A component's props (name, type, options, default, required; renaming one renames what reads it) and what uses it are
 in the bottom bar while it's open. A widget's own data from URLs is the Data tab's: each fetch's URL typed or bound,

@@ -7,6 +7,7 @@ import { hasRule } from './variantEdits'
 const studio = useStudio()
 const choices = computed(() => [
   { value: 'auto', label: 'Automatic', note: 'As an app picks it: the first whose rules hold, in each group' },
+  { value: 'follow', label: 'Follow', note: 'Edits go to whichever the rules draw at the width' },
   { value: 'base', label: 'Base', note: 'No variant' },
   ...(studio.selected?.variants ?? []).map((variant) => ({
     value: variant.id,
@@ -22,7 +23,7 @@ const current = computed(() => choices.value.find((choice) => choice.value === s
     icon="i-lucide-git-branch"
     label="Variant"
     :tip="`Variant: ${current.label}`"
-    :active="!!studio.pinned"
+    :active="!!studio.pinned || studio.following"
     width="18rem"
     :ui="{ button: 'variants-popover-button' }"
   >
