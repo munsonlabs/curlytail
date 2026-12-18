@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Scheme, Size, Test, Variant } from '@curlytail/core'
-import { SIZES, valuesInScope } from '@curlytail/core/editing'
+import { SIZES } from '@curlytail/core/editing'
 import {
   BaseBadge,
   BaseButton,
@@ -21,7 +21,7 @@ import { addVariant, groupsOf, hasRule, moveVariant, removeVariant, renameVarian
 
 const studio = useStudio()
 const variants = computed(() => studio.selected?.variants ?? [])
-const inScope = computed(() => (studio.selected ? valuesInScope(studio.kit, studio.selected, studio.selected.root.id) : []))
+const inScope = computed(() => (studio.selected ? studio.valuesAt(studio.kit, studio.selected, studio.selected.root.id) : []))
 function range({ min, max }: { min: number; max: number | null }) {
   if (max === null) return `${min}px and wider`
   if (min === 0) return `under ${max + 1}px`

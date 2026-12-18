@@ -100,6 +100,7 @@ change.
 | `variant`, `following`, `drawnIds` (what the focused frame draws), `pinned` (the variant edits go to) | `variant` (`'auto'`, `'follow'`, `'base'` or a variant's id)                                       |
 | `theme`, `themes` (the kit's themes the canvas can draw with, none a light one's dark partner)        | `theme` (a theme's id; its first when none)                                                        |
 | `issues`, `shadowed`, `text`, `parseError`                                                            | `edit(text)`: JSON typed, applied when it's a widget                                               |
+| `valuesAt(kit, widget, node)` (what a node can read, a tried fetch's answer too)                      | `setTried(widget, fetch, paths)`                                                                   |
 | `shown(id)` (whether a panel's showing), `notify(title)`                                              | `showPanel(id)`, `togglePanel(id)`, `showInJson(id)`                                               |
 | `changed` (ids marked in the widget menu), `published` (none marked while it's false)                 | `changed`, `published`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
@@ -115,7 +116,7 @@ which draws there, each frame's tag saying the variant it draws; the frames can 
 
 A component's props (name, type, options, default, required; renaming one renames what reads it) and what uses it are
 in the bottom bar while it's open. A widget's own data from URLs is the Data tab's: each fetch's URL typed or bound,
-how often it's asked again and its reader, what's wrong with it, and tried live with its answer listed to bind.
+how often it's asked again and its reader, what's wrong with it, and tried live with its answer listed, then offered in every picker that binds.
 
 The library's look is the Theme tab's: its tokens for every widget (`v-model:vars`), or one widget's own `vars` over
 them, a colour light and dark apart, a font offered the library's own families first (a plugin's `fonts` service); its
