@@ -6,10 +6,10 @@ export const spec = {
   container: false,
   clickable: true,
   props: {
-    name: { type: 'string', default: 'star', accepts: ['string'] },
+    name: { type: 'string', format: 'icon', default: 'star', accepts: ['string'] },
     label: { type: 'string', default: 'Button', accepts: ['string'] },
     active: { type: 'boolean', default: false, accepts: ['boolean'] },
-    activeName: { type: 'string', default: '', accepts: ['string'] },
+    activeName: { type: 'string', format: 'icon', default: '', accepts: ['string'] },
   },
   tokens: [
     { name: 'icon-button-size', default: '36px', description: 'An icon button’s tap target, across' },

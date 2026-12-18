@@ -6,7 +6,7 @@ export const spec = {
   container: false,
   clickable: true,
   props: {
-    name: { type: 'string', default: 'star', accepts: ['string'] },
+    name: { type: 'string', format: 'icon', default: 'star', accepts: ['string'] },
     label: { type: 'string', default: '', accepts: ['string'] },
     size: { type: 'string', default: '1.25em' },
     color: { type: 'string', default: 'currentColor' },

@@ -1,5 +1,6 @@
 import type { Definition, Kit, LayoutDefinition } from '@curlytail/core'
 import { withComponents } from '@curlytail/core/editing'
+import { iconNamesFor } from '@curlytail/sdk/checks'
 import { MAX_ATTEMPTS, askUntilItFits } from '../../requests/asking'
 import { checkNewLayout, layoutFrom, newLayoutRequest } from '../../requests/newLayout'
 import { checkNewWidgets, newWidgetsRequest } from '../../requests/newWidgets'
@@ -29,6 +30,9 @@ const tried = (issues: string[], what: string) => `Gave up on ${what} after ${MA
 // A whole library's first answer with nothing wrong is sent back once with what would make it better, never the last try's.
 export async function askForWidgets(asked: WidgetsAsking, { tools, step, signal }: Asking): Promise<Loaded<WidgetsMade>> {
   const { prompt, kit, samples, sampleKey, samplesUrls, widgets } = asked
+  // Read while the model answers, not before: an answer checked before it's here is advised of no icons.
+  let iconNames: Set<string> | undefined
+  void iconNamesFor(kit).then((names) => (iconNames = names))
   let advised = false
   let tries = 0
   const made = await askUntilItFits<WidgetsAnswer, NewWidgetsPassed>({
@@ -37,7 +41,7 @@ export async function askForWidgets(asked: WidgetsAsking, { tools, step, signal 
     ask: (attempt) => generateWidgets(newWidgetsRequest({ ...asked, attempt }) as never, signal, undefined, tools) as Promise<WidgetsAnswer>,
     check: (answer) => {
       const advise = !advised && ++tries < MAX_ATTEMPTS
-      const checked = checkNewWidgets({ kit, widgets, samples, sampleKey, prompt, samplesUrls, advise }, answer)
+      const checked = checkNewWidgets({ kit, widgets, samples, sampleKey, prompt, samplesUrls, advise, iconNames }, answer)
       advised ||= !!checked.advice
       return checked
     },

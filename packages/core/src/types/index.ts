@@ -198,6 +198,8 @@ export interface PropSpec {
   default: unknown
   options?: readonly string[]
   accepts?: readonly FieldType[]
+  // An icon's name, which a checker can hold to the set the kit draws from.
+  format?: 'icon'
   renamedFrom?: string
   required?: boolean
 }
