@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition, IconSet, TreeNode } from '@curlytail/core'
 import { iconBlock, iconButtonBlock } from '@curlytail/core/icon'
-import { describeKit, iconAdvice, iconNamesFor, nearestIcons } from '@curlytail/sdk/checks'
+import { describeKit, iconAdvice, iconNamesFor, nearestIcons, sureIcon } from '@curlytail/sdk/checks'
 
 const kitWith = (icons?: IconSet) => createKit({ id: 'shop', blocks: [iconBlock, iconButtonBlock], ...(icons && { icons }) })
 const names = new Set(['circle-chevron-right', 'chevron-right', 'share-2', 'bookmark', 'bird', 'play'])
@@ -58,5 +58,16 @@ describe('the icon advice', () => {
     expect(nearestIcons('chevron-circle-right', names)).toEqual(['circle-chevron-right'])
     expect(nearestIcons('bookmarks', names)).toEqual(['bookmark'])
     expect(nearestIcons('zzzzzz', names)).toEqual([])
+  })
+
+  it('is sure of a name only when it’s the same word another way, never when it’s merely near', () => {
+    const set = ['bookmark', 'player-play', 'quotes', 'heart-simple', 'circle-chevron-right', 'bird']
+    expect(sureIcon('bookmarks', set)).toBe('bookmark')
+    expect(sureIcon('quote', set)).toBe('quotes')
+    expect(sureIcon('play', set)).toBe('player-play')
+    expect(sureIcon('heart', set)).toBe('heart-simple')
+    expect(sureIcon('chevron-circle-right', set)).toBe('circle-chevron-right')
+    expect(sureIcon('birds-eye', set)).toBeUndefined()
+    expect(sureIcon('bard', set)).toBeUndefined()
   })
 })
