@@ -3,13 +3,18 @@ import type { Auth } from './types/index'
 
 export const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers })
 
-export const locked = () =>
-  json({ error: "This studio is locked, and this request didn't come through its lock: open the studio's address to sign in." }, 403)
+const NOT_THROUGH_THE_LOCK = "This studio is locked, and this request didn't come through its lock: open the studio's address to sign in."
+const SIGN_IN = 'This studio is locked: send its password or token to come in.'
 
-const askedToSignIn = (asksFor: string) =>
-  json({ error: 'This studio is locked: send its password or token to come in.' }, 401, { 'WWW-Authenticate': asksFor })
+export const refused = (auth: Auth) =>
+  auth.asksFor ? json({ error: SIGN_IN }, 401, { 'WWW-Authenticate': auth.asksFor }) : json({ error: NOT_THROUGH_THE_LOCK }, 403)
 
-export const refused = (auth: Auth) => (auth.asksFor ? askedToSignIn(auth.asksFor) : locked())
+// A page refused is read by a person, who sees it once they close the browser's login box: a sentence, not JSON.
+export const refusedPage = (auth: Auth) =>
+  new Response(auth.asksFor ? SIGN_IN : NOT_THROUGH_THE_LOCK, {
+    status: auth.asksFor ? 401 : 403,
+    headers: { 'content-type': 'text/plain; charset=utf-8', ...(auth.asksFor && { 'WWW-Authenticate': auth.asksFor }) },
+  })
 
 // A browser sends any site's POST of text or a form without asking first: one that changes something must say it's JSON.
 export const notSaidJson = (request: Request) => request.method === 'POST' && !request.headers.get('content-type')?.startsWith('application/json')
