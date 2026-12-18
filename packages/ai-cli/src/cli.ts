@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util'
 import { type Tunnel, openTunnel } from '@munsonlabs/ghostwriter'
 import type { AiTools } from '@curlytail/ai/node'
+import { agentTools, appAt, editSchema, readJson, serveAgent } from './agent'
 import { serveAi } from './serve'
 import { USAGE } from './usage'
 
@@ -12,12 +13,19 @@ export interface Running {
   env?: Record<string, string | undefined>
   // Stops what's running: `serve`'s server, as Ctrl+C would.
   signal?: AbortSignal
+  // `mcp`'s protocol, and `edit`'s edits given as `-`: stdin and stdout.
+  input?: NodeJS.ReadableStream
+  output?: NodeJS.WritableStream
 }
 
-const AIS = ['claude', 'codex']
+// A token of its own is long and random; a kept one shorter could be guessed, and --tunnel puts it on the internet.
+const SHORTEST_TOKEN = 24
 
 // What the person typed wrong, said in a sentence: the command ends with 1.
 class Mistyped extends Error {}
+
+const isWebAddress = (given: string) => URL.canParse(given) && /^https?:$/.test(new URL(given).protocol)
+const isAi = (given: string) => Object.hasOwn(AIS, given)
 
 function originOf(given: string, option: string): string {
   if (!isWebAddress(given)) throw new Mistyped(`${option} is the studio's address, http or https: ${given} isn't one.`)
@@ -34,6 +42,13 @@ function portOf(given: string): number {
   const port = Number(given)
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Mistyped(`--port is a number from 0 to 65535: ${given} isn't one.`)
   return port
+}
+
+function keptToken(env: Running['env'] & object): string | undefined {
+  const token = env.CURLYTAIL_AI_TOKEN || undefined
+  if (token !== undefined && token.length < SHORTEST_TOKEN)
+    throw new Mistyped(`CURLYTAIL_AI_TOKEN is at least ${SHORTEST_TOKEN} characters, so it can't be guessed: make a longer one.`)
+  return token
 }
 
 function chooseAi(env: Running['env'] & object, { ai, model }: { ai?: string; model?: string }) {
@@ -62,12 +77,14 @@ async function serve(
   const studio = values.studio === undefined ? undefined : originOf(values.studio, '--studio')
   const origins = [...new Set([...(values.origin ?? []).map((given) => originOf(given, '--origin')), ...(studio ? [studio] : [])])]
   if (!origins.length) throw new Mistyped('Name the studio whose pages it answers: --origin https://studio.example.com. It answers no other site.')
+  const apps = (values.app ?? []).map(appOf)
+  if (studio && !apps.length)
+    throw new Mistyped('A build runs its app’s code on this machine: name each app it may load, --app https://app.example.com/curlytail.')
   const port = portOf(values.port)
-  const served = await serveAi({ port, token: env.CURLYTAIL_AI_TOKEN || undefined, origins, studio, log: out, tools }).catch(
-    (error: NodeJS.ErrnoException) => {
-      throw error.code === 'EADDRINUSE' ? new Mistyped(`Port ${port} is taken: stop what's on it, or pick another with --port.`) : error
-    },
-  )
+  const token = keptToken(env)
+  const served = await serveAi({ port, token, origins, studio, apps, log: out, tools }).catch((error: NodeJS.ErrnoException) => {
+    throw error.code === 'EADDRINUSE' ? new Mistyped(`Port ${port} is taken: stop what's on it, or pick another with --port.`) : error
+  })
   let code = 0
   const stopped = new Promise<number>((resolve) => served.server.once('close', () => resolve(code)))
   signal?.addEventListener('abort', () => served.server.close())
@@ -103,6 +120,45 @@ What it's doing shows below. Stop with Ctrl+C.
   return stopped
 }
 
+const KIT_OPTIONS = { app: { type: 'string' }, studio: { type: 'string' }, 'allow-live': { type: 'boolean' } } as const
+
+type KitCommand = 'mcp' | 'schema' | 'edit'
+
+// The kit's commands, which ask no AI: the kit's tools for an agent over MCP (`mcp`), and from a terminal the edits the
+// kit allows (`schema`) and edits applied to a widget's file (`edit`).
+async function kitCommand(
+  command: KitCommand,
+  args: string[],
+  { out, input = process.stdin, output = process.stdout }: Running & { out: (line: string) => void },
+) {
+  const { values, positionals } = parseArgs({ args, options: KIT_OPTIONS, allowPositionals: true, strict: true })
+  const studio = values.studio === undefined ? undefined : originOf(values.studio, '--studio')
+  const loaded = await appOfOption(values.app)
+  if (loaded.problem !== undefined) throw new Mistyped(loaded.problem)
+  if (command === 'schema') {
+    out(editSchema(loaded.app))
+    return 0
+  }
+  const tools = agentTools(loaded.app, studio, values['allow-live'])
+  if (command === 'mcp') {
+    // stdout carries the protocol: anything else printed goes to stderr.
+    if (output === process.stdout) console.log = console.info = console.error
+    await serveAgent(tools, { input, output })
+    return 0
+  }
+  const [path, edits = '-'] = positionals
+  if (!path) throw new Mistyped('Name the widget file to edit, then the edits: a file, or - for stdin.')
+  const read = await readJson(edits, input)
+  if (read.problem !== undefined) throw new Mistyped(read.problem)
+  const answer = await tools.find((tool) => tool.name === 'edit_widget')!.run({ path, edits: read.json })
+  const { text, isError } = typeof answer === 'string' ? { text: answer, isError: false } : answer
+  if (isError) throw new Mistyped(text)
+  out(text)
+  return 0
+}
+
+const KIT_COMMANDS: string[] = ['mcp', 'schema', 'edit'] satisfies KitCommand[]
+
 // The command's run: what it prints goes to `out` and `err`, and it resolves the exit code once it's done (`serve` once
 // its server stops).
 export async function run(argv: string[], running: Running = {}): Promise<number> {
@@ -110,10 +166,11 @@ export async function run(argv: string[], running: Running = {}): Promise<number
   const [command, ...args] = argv
   try {
     if (command === 'serve') return await serve(args, { ...running, out, err, env })
+    if (KIT_COMMANDS.includes(command!)) return await kitCommand(command as KitCommand, args, { ...running, out })
     out(USAGE)
     return command === undefined || command === '--help' || command === 'help' ? 0 : 1
   } catch (error) {
-    if (!(error instanceof Mistyped) && (error as NodeJS.ErrnoException).code !== 'ERR_PARSE_ARGS_UNKNOWN_OPTION') throw error
+    if (!(error instanceof Mistyped) && !((error as NodeJS.ErrnoException).code ?? '').startsWith('ERR_PARSE_ARGS')) throw error
     err((error as Error).message)
     return 1
   }

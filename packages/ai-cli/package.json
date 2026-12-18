@@ -26,6 +26,7 @@
     "@curlytail/sdk": "*",
     "@curlytail/webviews": "*",
     "@munsonlabs/ghostwriter": "*",
+    "@munsonlabs/mcpline": "*",
     "@munsonlabs/shipkit": "*",
     "vue": "3.5.42"
   },
