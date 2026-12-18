@@ -7,6 +7,7 @@ import { basicAuth } from '../auth/basicAuth'
 import type { Setting } from '../auth/setting'
 import { createHandler } from '../handler'
 import type { Auth, ServerModule, Settings, Storage } from '../types/index'
+import { leanWhenPublished } from './published'
 import { sendResponse, toRequest } from './requests'
 
 export interface ServeStudioOptions {
@@ -58,7 +59,7 @@ export async function serveStudio({
   const page = siteFolder(pages, { immutable: /^\/assets\// })
   const server = createServer((req, res) => {
     toRequest(req)
-      .then((request) => handle(request, { storage, env, page }))
+      .then(async (request) => leanWhenPublished(request, await handle(request, { storage, env, page })))
       .then((response) => sendResponse(response, res))
       .catch((error: unknown) => {
         console.error('[curlytail-server]', error)

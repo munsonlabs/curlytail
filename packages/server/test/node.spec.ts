@@ -4,6 +4,7 @@ import { type IncomingHttpHeaders, type Server, createServer, request as nodeReq
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gunzipSync } from 'node:zlib'
 import { createServer as createViteServer } from 'vite-plus'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { createHandler } from '../src/index'
@@ -18,9 +19,13 @@ interface Answer {
 }
 
 // Through node:http, as Node's fetch won't send a Host of its own.
-function ask(port: number, path: string, { method = 'GET', host, body }: { method?: string; host?: string; body?: Uint8Array | string } = {}) {
+function ask(
+  port: number,
+  path: string,
+  { method = 'GET', host, body, headers = {} }: { method?: string; host?: string; body?: Uint8Array | string; headers?: Record<string, string> } = {},
+) {
   return new Promise<Answer>((resolve, reject) => {
-    const sent = nodeRequest({ port, path, method, headers: host ? { host } : {} }, (res) => {
+    const sent = nodeRequest({ port, path, method, headers: { ...headers, ...(host && { host }) } }, (res) => {
       const chunks: Buffer[] = []
       res.on('data', (chunk) => chunks.push(chunk))
       res.on('end', () => {
@@ -111,6 +116,24 @@ describe('the server as Node middleware', () => {
     expect(JSON.parse(refused.text).error).toBe('This request’s body is over 1 KB, the most this studio takes.')
     expect(refused.closed).toBe(true)
     expect((await ask(port, '/api/health')).status).toBe(200)
+  })
+
+  it('tags what’s published, a 304 when it’s unchanged, and gzips it for a reader that takes gzip; the API neither', async () => {
+    const { port } = await serving(toNodeMiddleware(createHandler({ auth: letEveryoneIn }), fileStorage(aFolder())))
+    const index = JSON.stringify({ widgets: Array.from({ length: 50 }, (_, at) => ({ id: `widget-${at}`, name: 'A widget' })) })
+    await ask(port, '/api/published/stories/index.json', { method: 'PUT', body: index })
+
+    const zipped = await ask(port, '/published/stories/index.json', { headers: { 'accept-encoding': 'gzip' } })
+    expect(zipped.headers['content-encoding']).toBe('gzip')
+    expect(zipped.headers.vary).toBe('accept-encoding')
+    expect(gunzipSync(zipped.bytes).toString('utf8')).toBe(index)
+    const tag = zipped.headers.etag!
+    expect(tag).toMatch(/^W\//)
+    const unchanged = await ask(port, '/published/stories/index.json', { headers: { 'if-none-match': tag, 'accept-encoding': 'gzip' } })
+    expect([unchanged.status, unchanged.bytes.length]).toEqual([304, 0])
+    expect((await ask(port, '/published/stories/index.json')).text).toBe(index)
+    const api = await ask(port, '/api/health', { headers: { 'accept-encoding': 'gzip' } })
+    expect([api.headers.etag, api.headers['content-encoding']]).toEqual([undefined, undefined])
   })
 
   it('leaves the body of a request it passes on to next()', async () => {

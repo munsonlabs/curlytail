@@ -110,6 +110,9 @@ Unset, it lets nobody in.
   before any route reads it, `/published/` included. `serveStudio`, `curlytailServer` and `cloudflarePages` each take
   `bodyLimit` and hand it on. In Node a body is read only as the handler reads it, so one over the limit is never held
   whole, and its connection closes once the 413 is sent.
+- In Node (`toNodeMiddleware`, `curlytailServer`, `serveStudio`) what's published is tagged with a weak `ETag` of its
+  bytes, a request naming it answered 304 with nothing, and gzipped for a reader that takes gzip, both by
+  `@munsonlabs/thinwire`. On Cloudflare the edge compresses, and its cache (`lastgood`) keeps what never changes.
 - A route that throws a `ServerError(message, status)` answers that status with `{ error: message }`; any other error
   is logged and answers 500 with a sentence, never its stack.
 - Its routes, every path the sdk's `PATHS`: the libraries (list, `summary`, create, delete to the trash, the trash,
