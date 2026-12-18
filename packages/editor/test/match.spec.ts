@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { describe, expect, it } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
-import { CurlytailStudio } from '@curlytail/editor'
+import { CurlytailStudio, describeTest } from '@curlytail/editor'
 import { BaseSelect, EditorModal } from '@curlytail/pegboard'
 import { card, kit, quote, samples } from './fixtures'
 
@@ -80,5 +80,19 @@ describe('a node’s condition', () => {
     await wrapper.get('.props-panel-if .match-rule-remove').trigger('click')
     expect(lastWidgets(wrapper)[0]!.root.children![1]!.if).toBeUndefined()
     wrapper.unmount()
+  })
+})
+
+describe('a test in words', () => {
+  it('says each of several tests, any joined by or and all by and', () => {
+    expect(
+      describeTest({
+        any: [
+          { path: 'type', op: 'equals', value: 'video' },
+          { path: '!tags', op: 'includes', value: 'live' },
+        ],
+      }),
+    ).toBe('type is video or tags doesn’t contain live')
+    expect(describeTest({ all: ['title', { path: 'type', op: 'in', value: ['a', 'b'] }] })).toBe('title is set and type is one of a, b')
   })
 })

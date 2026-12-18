@@ -72,4 +72,16 @@ function set(change: Partial<Rule>) {
 .match-rule-caption {
   grid-column: 1 / -1;
 }
+
+/* In a narrow panel, the path has a row of its own and the test and value share the next. */
+@container (width < 22rem) {
+  .match-rule {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  }
+
+  /* The path's input is SuggestInput's own, which a scoped class doesn't reach. */
+  .match-rule > :deep(:first-child) {
+    grid-column: 1 / -1;
+  }
+}
 </style>
