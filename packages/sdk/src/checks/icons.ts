@@ -9,14 +9,23 @@ export async function iconNamesFor(kit: Kit, fetchFile: typeof fetch = globalThi
 
 const nodesOf = (node: TreeNode): TreeNode[] => [node, ...(node.children ?? []).flatMap(nodesOf)]
 
-// Each icon a widget names as a fixed value; a bound one is the data's.
+// The set a node draws its icons from when it names another than its library's (a prop of `format: 'icon-set'`).
+export function ownIconSet(node: TreeNode, kit: Kit): string | undefined {
+  const prop = Object.entries(kit.blocks[node.type]?.props ?? {}).find(([, spec]) => spec.format === 'icon-set')?.[0]
+  const set = prop && node.props?.[prop]
+  return typeof set === 'string' && set && set !== kit.icons?.base ? set : undefined
+}
+
+// Each icon a widget names as a fixed value from its library's set; a bound one is the data's.
 function namedIcons(widget: Definition, kit: Kit) {
-  return nodesOf(widget.root).flatMap((node) =>
-    Object.entries(kit.blocks[node.type]?.props ?? {}).flatMap(([prop, spec]) => {
-      const name = node.props?.[prop]
-      return spec.format === 'icon' && typeof name === 'string' && name && !node.bind?.[prop] ? [{ node, prop, name }] : []
-    }),
-  )
+  return nodesOf(widget.root)
+    .filter((node) => !ownIconSet(node, kit))
+    .flatMap((node) =>
+      Object.entries(kit.blocks[node.type]?.props ?? {}).flatMap(([prop, spec]) => {
+        const name = node.props?.[prop]
+        return spec.format === 'icon' && typeof name === 'string' && name && !node.bind?.[prop] ? [{ node, prop, name }] : []
+      }),
+    )
 }
 
 const wordsOf = (name: string) =>

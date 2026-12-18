@@ -3,10 +3,19 @@ import type { PropSpec } from '@curlytail/core'
 import { BaseBadge, BaseInput, BaseSelect, BaseSwitch, InspectorRow, NumberField } from '@curlytail/pegboard'
 import '../editorIcons'
 import IconPicker from '../icons/IconPicker.vue'
+import IconSetSelect from '../icons/IconSetSelect.vue'
 import ImagePicker from '../images/ImagePicker.vue'
 import { fieldValue } from './propsEdit'
 
-const props = defineProps<{ name: string; prop: PropSpec; value?: unknown; bound?: string; picker?: 'icon' | 'image'; readOnly?: boolean }>()
+const props = defineProps<{
+  name: string
+  prop: PropSpec
+  value?: unknown
+  bound?: string
+  picker?: 'icon' | 'icon-set' | 'image'
+  iconSet?: string
+  readOnly?: boolean
+}>()
 const emit = defineEmits<{ change: [value: unknown] }>()
 
 const changeText = (event: Event) => emit('change', fieldValue(props.prop.type, (event.target as HTMLInputElement).value))
@@ -69,8 +78,10 @@ const placeholder = () => String(props.prop.default ?? '')
         :label="name"
         :model-value="String(value ?? '')"
         :placeholder="placeholder()"
+        :base="iconSet"
         @change="emit('change', $event || undefined)"
       />
+      <IconSetSelect v-else-if="picker === 'icon-set'" :id="id" :label="name" :model-value="String(value ?? '')" @change="emit('change', $event)" />
       <div v-else class="prop-field-text">
         <ImagePicker v-if="picker === 'image'" :model-value="String(value ?? '')" @change="emit('change', $event || undefined)" />
         <BaseInput :id="id" size="xs" variant="soft" :model-value="String(value ?? '')" :placeholder="placeholder()" @change="changeText" />

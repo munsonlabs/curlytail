@@ -36,6 +36,9 @@ enough to rely on, not yet hardened for strangers.
   what they picked (#84).
 - **A style bound to data, one property at a time.** A node's `bindStyle` is its own field, apart from the props' bindings, so a variant changes or takes away one bound style and leaves the rest,
   and no binding is special (#202).
+- **A node's own icon set, picked from the kit's.** An Icon's or IconButton's `library` names one of the kit's icon
+  sets, cleaned and pinned as the library's are
+  (#169).
 
 ## Now
 

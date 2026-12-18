@@ -1,8 +1,7 @@
 import { getIcon, register, unregister } from '@munsonlabs/sigil'
 import { hashText } from '../../library/format'
 import type { IconSet, Kit, KitIconSet } from '../../types'
-import { loadPurify } from '../purify'
-import { sanitizeSvg } from './sanitizeSvg'
+import { cleanSvg } from './sanitizeSvg'
 import { ICON_SETS, iconSource } from './sets'
 
 // Where a kit's widgets' icons are when nothing else says: its own sigil library, never `lucide`, which a studio's
@@ -10,8 +9,7 @@ import { ICON_SETS, iconSource } from './sets'
 export const WIDGET_ICONS = 'widget-icons'
 
 async function cleaned(svg: string, from: string): Promise<string> {
-  await loadPurify()
-  const clean = sanitizeSvg(svg)
+  const clean = await cleanSvg(svg)
   if (!clean) throw new Error(`[curlytail] ${from} isn't an SVG`)
   return clean
 }
@@ -51,9 +49,10 @@ function registerOnce(name: string, set: IconSet, source: KitIconSet | undefined
   if (registered.length > KEPT) unregister(registered.shift()!)
 }
 
-// The sigil library a kit's icons draw from: its set's (a library's over its own), registered the first time it's asked.
-export function iconLibraryFor(kit: Kit): string {
-  const set = kit.icons
+// The sigil library a kit's icons draw from: its set's (a library's over its own), registered the first time it's asked;
+// or, for a node with a set of its own (`base`), the library's own icons and that set's, whose names aren't the map's.
+export function iconLibraryFor(kit: Kit, base?: string): string {
+  const set = base ? { custom: kit.icons?.custom, base } : kit.icons
   if (!set) return WIDGET_ICONS
   const name = `curlytail-icons-${hashText(`${kitNumber(kit.iconSets ?? ICON_SETS)}|${JSON.stringify(set)}`)}`
   registerOnce(name, set, iconSource(set.base, kit))

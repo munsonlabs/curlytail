@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import type { BlockSpec, Kit, PropSpec, TreeNode, ValueInScope } from '@curlytail/core'
 import { isComponent } from '@curlytail/core/editing'
-import { IconPicker, ImagePicker, useStudio } from '@curlytail/editor'
+import { ownIconSet } from '@curlytail/sdk/checks'
+import { IconPicker, IconSetSelect, ImagePicker, useStudio } from '@curlytail/editor'
 import {
   BaseBadge,
   BaseButton,
@@ -35,9 +36,9 @@ const props = defineProps<{
 }>()
 const open = defineModel<boolean>('open', { default: true })
 
-// Any block's prop of icons, a kit's own too, picks from the library's icons.
-const pickerOf = (name: string) =>
-  props.spec.props[name]?.format === 'icon' ? 'icon' : props.node.type === 'Image' && name === 'src' ? 'image' : undefined
+// Any block's prop of icons, a kit's own too, picks from the library's icons, or the node's own set's.
+const pickerOf = (name: string) => props.spec.props[name]?.format ?? (props.node.type === 'Image' && name === 'src' ? 'image' : undefined)
+const iconSet = computed(() => ownIconSet(props.node, props.kit))
 
 // A Widget block names another of the library's widgets, and one of its variants, from those there are.
 const studio = useStudio()
@@ -198,6 +199,14 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
             :label="propLabel(name)"
             :model-value="String(valueOf(name) ?? '')"
             :placeholder="String(prop.default ?? '')"
+            :base="iconSet"
+            @change="setFixed(name, $event)"
+          />
+          <IconSetSelect
+            v-else-if="pickerOf(name) === 'icon-set'"
+            :id="id"
+            :label="propLabel(name)"
+            :model-value="valueOf(name) as string | undefined"
             @change="setFixed(name, $event)"
           />
           <template v-else>

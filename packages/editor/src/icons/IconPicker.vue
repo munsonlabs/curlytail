@@ -7,10 +7,10 @@ import { Sigil } from '@munsonlabs/sigil/vue'
 import { useStudio } from '../state/createStudio'
 import { ICON_NAME, iconsUsed } from './iconSet'
 
-const props = defineProps<{ modelValue?: string; placeholder?: string; label?: string }>()
+const props = defineProps<{ modelValue?: string; placeholder?: string; label?: string; base?: string }>()
 const emit = defineEmits<{ change: [name: string] }>()
 const studio = useStudio()
-const library = computed(() => iconLibraryFor(studio.kit))
+const library = computed(() => iconLibraryFor(studio.kit, props.base))
 const choices = computed((): IconGiven[] => [
   ...Object.keys(studio.icons.custom ?? {}).map((name) => ({ name, mark: 'primary', markLabel: 'Your own' })),
   ...[...iconsUsed(studio.widgets, studio.kit).keys()].filter((name) => !studio.icons.custom?.[name]),

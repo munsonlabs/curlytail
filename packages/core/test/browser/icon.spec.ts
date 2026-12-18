@@ -103,4 +103,44 @@ describe('the Icon block, in a browser', () => {
     await expect.poll(() => button.element().querySelector('circle')).toBeTruthy()
     expect(button.element().getBoundingClientRect().width).toBe(36)
   })
+
+  it('draws a node’s own set over the library’s, the library’s own SVGs still its own', async () => {
+    serve()
+    const kit = withIcons(kitWith({}), { base: 'lucide', custom: { mark: shape('circle') }, map: { heart: 'heart-straight' } })
+    const draw = (name: string) =>
+      render(Widget, {
+        props: { kit, definition: { version: 2, id: 'w', root: { id: 'icon', type: 'Icon', props: { name, label: name, library: 'phosphor' } } } },
+      })
+    expect((await svgOf(await draw('heart'))).dataset.from).toBe('https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/heart.svg')
+    expect((await svgOf(await draw('mark'))).querySelector('circle')).toBeTruthy()
+  })
+
+  it('swaps its icon and label while active, an outline icon filled', async () => {
+    const kit = createKit({ blocks: [iconBlock], icons: { custom: { heart: shape('path'), 'heart-off': shape('rect') } } })
+    const props = { name: 'heart', label: 'Save', activeName: 'heart-off', activeLabel: 'Saved', activeFill: 'red' }
+    const screen = await render(Widget, {
+      props: { kit, definition: { version: 2, id: 'w', root: { id: 'icon', type: 'Icon', props: { ...props, active: true } } } },
+    })
+    const saved = screen.getByRole('img', { name: 'Saved' })
+    await expect.poll(() => saved.element().querySelector('rect')).toBeTruthy()
+    expect(getComputedStyle(saved.element().querySelector('svg')!).fill).toBe('rgb(255, 0, 0)')
+  })
+
+  it('never fills with a value that would load something', async () => {
+    const kit = createKit({ blocks: [iconBlock], icons: { custom: { heart: shape('path') } } })
+    const props = { name: 'heart', label: 'Save', active: true, activeFill: 'url(https://example.com/paint.svg#p)' }
+    const screen = await render(Widget, { props: { kit, definition: { version: 2, id: 'w', root: { id: 'icon', type: 'Icon', props } } } })
+    await expect.element(screen.getByRole('img', { name: 'Save' })).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Save' }).element().getAttribute('style') ?? '').not.toContain('url(')
+  })
+
+  it('shows an icon button’s label under it, its active label while it’s active', async () => {
+    const kit = createKit({ blocks: [iconButtonBlock], icons: { custom: { flag: shape('circle') } } })
+    const props = { name: 'flag', label: 'Follow', activeLabel: 'Following', showLabel: true, active: true }
+    const screen = await render(Widget, { props: { kit, definition: { version: 2, id: 'w', root: { id: 'b', type: 'IconButton', props } } } })
+    const button = screen.getByRole('button', { name: 'Following' })
+    await expect.element(button).toHaveTextContent('Following')
+    await expect.element(button).toHaveAttribute('aria-pressed', 'true')
+    expect(button.element().querySelector('.w-icon-button-ring')!.getBoundingClientRect().width).toBe(36)
+  })
 })

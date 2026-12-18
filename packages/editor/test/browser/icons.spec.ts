@@ -27,12 +27,12 @@ function serveLucide() {
   )
 }
 
-async function openIcons() {
+async function openIcons(widgets = [row]) {
   const saved: IconSet[] = []
   await render({
     render: () =>
       h(BaseApp, null, () =>
-        h(CurlytailStudio, { kit, widgets: [row], icons: lucide, tour: false, 'onUpdate:icons': (icons: IconSet) => saved.push(icons) }),
+        h(CurlytailStudio, { kit, widgets, icons: lucide, tour: false, 'onUpdate:icons': (icons: IconSet) => saved.push(icons) }),
       ),
   })
   await page.getByRole('button', { name: 'Icons', exact: true }).first().click()
@@ -75,5 +75,13 @@ describe('the Icons tab against its set, in a browser', () => {
     await tile('bird').click()
     expect(saved.at(-1)).toEqual({ base: 'lucide', map: { brid: 'bird' } })
     await expect.element(page.getByText('Not in Lucide, so drawn as its bird.')).toBeVisible()
+  })
+
+  it('leaves out an icon drawn from a node’s own set', async () => {
+    serveLucide()
+    const own = { id: 'own', type: 'Icon', props: { name: 'heart-straight', library: 'phosphor' } }
+    await openIcons([{ ...row, root: { ...row.root, children: [icon('play'), icon('brid'), own] } }])
+    await expect.poll(marked).toEqual(['brid'])
+    expect(document.querySelector('.icons-tab')!.textContent).not.toContain('heart-straight')
   })
 })

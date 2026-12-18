@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
+import { extendKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { mountInspector, rowOf, story } from './mountInspector'
+import { iconBlock } from '@curlytail/core/icon'
+import { kit, mountInspector, rowOf, story } from './mountInspector'
 
 const nodeIn = (widgets: readonly Definition[], id: string) => {
   const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
@@ -90,5 +92,21 @@ describe('Design, in a browser', () => {
     await page.getByRole('menuitem', { name: 'Hide in this variant' }).click()
     await expect.poll(() => mounted.widgets[0]!.variants![0]!.overrides).toEqual({ summary: { hidden: true } })
     expect(nodeIn(mounted.widgets, 'summary')).toEqual({ id: 'summary', type: 'Text', props: { text: 'Words' } })
+  })
+
+  it('offers an icon its own set, and a fill while it’s active from the theme’s colours', async () => {
+    const widget = story()
+    widget.root.children!.push({ id: 'save', type: 'Icon', props: { name: 'heart' } })
+    const mounted = await mountInspector([widget], { kit: extendKit(kit, { blocks: [iconBlock] }) })
+    await select('save')
+    await page.getByRole('button', { name: 'Set another property' }).click()
+    await page.getByRole('menuitem', { name: 'Library' }).click()
+    await page.getByRole('combobox', { name: 'Library' }).click()
+    await page.getByRole('option', { name: 'Phosphor' }).click()
+    await expect.poll(() => nodeIn(mounted.widgets, 'save').props).toEqual({ name: 'heart', library: 'phosphor' })
+    await page.getByRole('button', { name: 'Set another property' }).click()
+    await page.getByRole('menuitem', { name: 'Active fill' }).click()
+    await page.getByRole('combobox', { name: 'Active fill', exact: true }).click()
+    await expect.element(page.getByRole('option', { name: 'var(--w-alert)' })).toBeVisible()
   })
 })

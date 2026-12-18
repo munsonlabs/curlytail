@@ -4,7 +4,7 @@ import type { BlockSpec, Kit, Token, TokenValues, TreeNode } from '@curlytail/co
 const valueOf = (name: string) => `var(--w-${name})`
 const nameOf = (value: string) => value.slice('var(--w-'.length, -1)
 
-const COLOUR_NAME = /(color|colour|background|fill|stroke|-bg|-text|-border|-ring|-link|^link)$|^background|^border-color$/
+const COLOUR_NAME = /(color|colour|background|fill|stroke|-bg|-text|-border|-ring|-link|^link)$|^background|^border-color$/i
 const COLOUR_TOKENS = new Set(['bg', 'surface', 'text', 'muted', 'accent', 'accent-contrast', 'border', 'alert', 'success', 'link'])
 
 export const isColour = (property: string): boolean => COLOUR_NAME.test(property)
@@ -86,7 +86,7 @@ export const isBoxSide = (property: string): boolean => /^(padding|margin)(-(top
 export const boxChange = (style: Record<string, unknown> | undefined, next: Record<string, string | undefined>) =>
   Object.fromEntries(Object.entries(next).filter(([property, value]) => value !== style?.[property]))
 
-const STYLE_NAME = /(gap|padding|margin|radius|colou?r|background|shadow|size|weight|font|width|height)$/i
+const STYLE_NAME = /(gap|padding|margin|radius|colou?r|background|fill|shadow|size|weight|font|width|height)$/i
 
 // A block's props that take a style value, so are offered tokens: those whose default is one, or named for one.
 export const tokenProps = (spec: BlockSpec | undefined): string[] =>

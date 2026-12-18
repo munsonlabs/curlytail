@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition, IconSet, TreeNode } from '@curlytail/core'
 import { iconBlock, iconButtonBlock } from '@curlytail/core/icon'
-import { describeKit, iconAdvice, iconNamesFor, nearestIcons, sureIcon } from '@curlytail/sdk/checks'
+import { describeKit, iconAdvice, iconNamesFor, nearestIcons, ownIconSet, sureIcon } from '@curlytail/sdk/checks'
 
 const kitWith = (icons?: IconSet) => createKit({ id: 'shop', blocks: [iconBlock, iconButtonBlock], ...(icons && { icons }) })
 const names = new Set(['circle-chevron-right', 'chevron-right', 'share-2', 'bookmark', 'bird', 'play'])
@@ -52,6 +52,15 @@ describe('the icon advice', () => {
     )
     expect(iconAdvice([fine], { kit, iconNames: names })).toEqual([])
     expect(iconAdvice([widget(icon('x', { name: 'nope' }))], { kit, iconNames: undefined })).toEqual([])
+  })
+
+  it('leaves out a node drawing from a set of its own, which the library’s names don’t hold', () => {
+    const own = icon('a', { name: 'heart-straight', library: 'phosphor' })
+    const same = icon('b', { name: 'nope', library: 'lucide' })
+    expect([ownIconSet(own, kit), ownIconSet(same, kit)]).toEqual(['phosphor', undefined])
+    expect(iconAdvice([widget(own, same)], { kit, iconNames: names })).toEqual([
+      `"card": "b" names the icon "nope" (name), which lucide hasn't got, so it draws nothing: name one it has`,
+    ])
   })
 
   it('finds the nearest names: the same words in another order, else a few letters off', () => {
