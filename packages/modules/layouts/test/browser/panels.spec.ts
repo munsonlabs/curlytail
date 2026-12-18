@@ -44,7 +44,7 @@ describe('the layout editor’s panels, in a browser', () => {
     await expect.element(page.getByText('no variant holds', { exact: false })).toBeVisible()
     await userEvent.keyboard('{Escape}')
     await page.getByRole('button', { name: 'Slots', exact: true }).first().click()
-    await page.getByRole('button', { name: 'Always: add a rule' }).first().click()
+    await page.getByRole('button', { name: 'Any page: add a rule' }).click()
     await expect.poll(() => state.layout.match?.length).toBe(1)
     expect((state.layout.match![0] as { path: string }).path).toBe('app.isActive')
   })

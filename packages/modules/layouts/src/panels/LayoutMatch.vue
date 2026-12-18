@@ -18,7 +18,12 @@ const tests = computed(() => editor.layout.match ?? [])
       <BaseCaption v-if="at" text="and" />
       <IfField :model-value="test" :values="values" @update:model-value="editor.apply(withMatchTest(editor.layout, at, $event))" />
     </template>
-    <IfField :model-value="undefined" :values="values" @update:model-value="editor.apply(withMatchTest(editor.layout, tests.length, $event))" />
+    <IfField
+      :model-value="undefined"
+      :values="values"
+      :none="tests.length ? 'Always' : 'Any page'"
+      @update:model-value="editor.apply(withMatchTest(editor.layout, tests.length, $event))"
+    />
     <BaseCaption :text="tests.length ? 'Used for pages where all of these hold.' : 'No rules: used for any page no layout before it takes.'" />
   </EditorSection>
 </template>
