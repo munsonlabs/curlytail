@@ -758,6 +758,14 @@ export const CATALOGUE = [
         },
       ),
       entry(
+        'preview-card',
+        'Preview card',
+        'PreviewCard, AddCard',
+        'Something drawn small on a stage as a card: a widget, a layout, a library by its first widget, its name opening it, how it is, what can be done to it and a ⋯ menu, lifting under the pointer; and the card after them that makes another.',
+        'data/PreviewCardDemo',
+        { controls: { of: 'PreviewCard', values: { title: 'Article card', description: 'article-card', scale: 0.5 } } },
+      ),
+      entry(
         'stat-tile',
         'Stat tile',
         'StatTile, StatGrid',
