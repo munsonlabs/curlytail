@@ -1,13 +1,32 @@
 #!/usr/bin/env node
-// Nothing in `packages/` names where an app is served: that's the app's to give, as an option. `node buildtools/checks/agnostic.ts`
+// Nothing in `packages/` names where an app is served, or an example: that's the app's to give, as an option. `node buildtools/checks/agnostic.ts`
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { escapeForRegExp } from '../../packages/vite.source.ts'
 import { report } from '../script.ts'
+
+// Each example's folder, and the name of each package in it: its root's is a plain word (`stories`), so it isn't one.
+function exampleNames(): string[] {
+  const examples = readdirSync('examples', { withFileTypes: true }).filter((entry) => entry.isDirectory())
+  const packagesOf = (example: string) =>
+    ['packages', 'apps', 'extensions']
+      .map((folder) => `examples/${example}/${folder}`)
+      .filter((folder) => existsSync(folder))
+      .flatMap((folder) => readdirSync(folder).map((name) => `${folder}/${name}/package.json`))
+      .filter((file) => existsSync(file))
+      .map((file) => (JSON.parse(readFileSync(file, 'utf8')) as { name: string }).name)
+  return examples.flatMap(({ name }) => [`examples/${name}`, ...packagesOf(name)])
+}
 
 const APP_SPECIFIC = [
   // An address only matters in what runs: a test may serve one, a README may show one.
   { pattern: /\b(?:localhost|127\.0\.0\.1):(\d+)/g, why: 'an app server’s address: take it as an option', onlyInCode: true },
   { pattern: /\bworkers\.dev\b/gi, why: 'a deployed studio’s address', onlyInCode: true },
+  {
+    pattern: new RegExp(`(?<![\\w-])(?:${exampleNames().map(escapeForRegExp).join('|')})(?![\\w-])`, 'g'),
+    why: 'an example: Curlytail knows none',
+    onlyInCode: false,
+  },
 ]
 
 const PICTURES_AND_FONTS = /\.(?:png|jpe?g|svg|gif|webp|woff2?)$/
