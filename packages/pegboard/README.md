@@ -412,13 +412,14 @@ beside it; `flush` is one surface cut by hairlines. A sidebar may have its own `
 
 ### Data (`components/data`)
 
-| Part                    | What it is                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable`, `sortRows` | Rows under their headings: sorted, ticked, opened to show more, loading, empty, under sticky heads.                                                |
-| `Pagination`            | Which page of a list is shown, and the others to go to, numbered or compact.                                                                       |
-| `Card`                  | A part of a page with a heading (an icon in a tile before it), quiet buttons at its end, a body and a footer; raised, or picked.                   |
-| `StatTile`, `StatGrid`  | A number that matters, how it changed (a soft badge, said as a sentence), a chart under or beside it; a row of them, apart or joined in one panel. |
-| `DescriptionList`       | Terms and their values, a row each or in columns.                                                                                                  |
+| Part                     | What it is                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DataTable`, `sortRows`  | Rows under their headings: sorted, ticked, opened to show more, loading, empty, under sticky heads.                                                    |
+| `Pagination`             | Which page of a list is shown, and the others to go to, numbered or compact.                                                                           |
+| `Card`                   | A part of a page with a heading (an icon in a tile before it), quiet buttons at its end, a body and a footer; raised, or picked.                       |
+| `PreviewCard`, `AddCard` | Something drawn small on a stage as a card (a widget, a layout), its name opening it, its status, actions and ⋯ menu; and the card that makes another. |
+| `StatTile`, `StatGrid`   | A number that matters, how it changed (a soft badge, said as a sentence), a chart under or beside it; a row of them, apart or joined in one panel.     |
+| `DescriptionList`        | Terms and their values, a row each or in columns.                                                                                                      |
 
 ### Charts (`components/charts`)
 

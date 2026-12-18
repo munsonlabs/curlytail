@@ -1,0 +1,102 @@
+:where(.preview-card) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--preview-card-height, 15rem);
+  overflow: hidden;
+  border-radius: var(--preview-card-radius, 0.875rem);
+  background: var(--editor-surface);
+  box-shadow: var(--editor-shadow);
+  transition:
+    translate var(--editor-duration) var(--editor-ease-in-out),
+    box-shadow var(--editor-duration) var(--editor-ease-in-out);
+}
+:where(.preview-card-stage) {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-block-end: 1px solid var(--editor-border);
+}
+/* Drawn at its own width and made small, so it looks as it will. */
+:where(.preview-card-preview) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--preview-card-width);
+  pointer-events: none;
+  translate: -50% -50%;
+  scale: var(--preview-card-scale);
+  transition: scale 0.3s var(--editor-ease-in-out);
+}
+:where(.preview-card-foot) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  padding-inline: var(--preview-card-foot-padding-inline, 1rem);
+}
+:where(.preview-card-names) {
+  flex: 1;
+  min-width: 0;
+}
+:where(.preview-card-title) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--editor-text);
+  font-size: var(--preview-card-title-size, 0.875rem);
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The whole card opens it, as its title does. */
+:where(.preview-card-title)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+:where(.preview-card-title:focus-visible) {
+  outline: none;
+}
+:where(.preview-card:has(.preview-card-title:focus-visible)) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 2px;
+}
+:where(.preview-card-description) {
+  overflow: hidden;
+  color: var(--editor-text-muted);
+  font-size: 0.71875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.preview-card-status) {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--editor-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+:where(.preview-card-actions, .preview-card-menu) {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+@media (hover: hover) {
+  :where(.preview-card:hover) {
+    box-shadow: var(--editor-shadow-lg);
+    translate: 0 -0.125rem;
+  }
+  :where(.preview-card:hover .preview-card-preview) {
+    scale: calc(var(--preview-card-scale) + 0.03);
+  }
+}
