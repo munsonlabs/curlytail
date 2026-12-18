@@ -43,6 +43,15 @@ describe('PreviewCard', () => {
     await expect.element(page.getByText('Nothing yet')).toBeVisible()
   })
 
+  it('takes a click on its stage’s own button, not opening', async () => {
+    const open = vi.fn()
+    const make = vi.fn()
+    await mountInApp(() => h(PreviewCard, { title: 'Quote', onOpen: open }, { stage: () => h('button', { onClick: make }, 'Make one') }))
+    await page.getByRole('button', { name: 'Make one' }).click()
+    expect(make).toHaveBeenCalledOnce()
+    expect(open).not.toHaveBeenCalled()
+  })
+
   it('lifts under the pointer, its preview growing', async () => {
     await mountInApp(() => h(PreviewCard, { title: 'Briefing', scale: 0.5 }, { default: () => h('p', 'A widget') }))
     await page.getByRole('button', { name: 'Briefing' }).hover()

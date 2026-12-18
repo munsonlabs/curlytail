@@ -29,6 +29,10 @@
   scale: var(--preview-card-scale);
   transition: scale 0.3s var(--editor-ease-in-out);
 }
+:where(.preview-card-stage :is(a, button)) {
+  position: relative;
+  z-index: 1;
+}
 :where(.preview-card-foot) {
   display: flex;
   align-items: center;
