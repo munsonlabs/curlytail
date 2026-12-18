@@ -26,4 +26,10 @@ export const USAGE = `Usage:
       The edits the kit allows, as a JSON Schema.
   curlytail-ai edit <widget.json> <edits.json | -> --app https://app.example.com/curlytail
       Applies the edits (a JSON list, a file or stdin) and writes the widget back if it's still valid.
+
+  curlytail-ai eval <feed address>… --app https://app.example.com/curlytail [--site example.com] [--cover kit] [--json] [--ai …] [--model …]
+      Builds a library for each feed as "based on their site" would, with the kit of the app installed at --app and
+      the model the AI's settings name, saves nothing, and scores it: its widgets, components and variants, how much
+      of the feed it draws, how many tries; then a total, to compare one version of the AI's rules with another. One
+      that fails is scored as failed and the rest still run. Each is a real build: minutes, and the model's time.
 `
