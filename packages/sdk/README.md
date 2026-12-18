@@ -29,7 +29,8 @@ It's part of the foundation: it knows the server's own paths, never a module's. 
 
 Run in an app's folder (`npx curlytail <command>`), it loads the app's kit through the app's own Vite config, as the
 app does, so its `.vue` blocks and aliases work: `--kit`, else the studio entry its `curlytail()` plugin names, else
-`src/kit.ts`, `src/kit/index.ts` or `src/studio.ts`, and `--config` for a config Vite wouldn't find.
+`src/kit.ts`, `src/kit/index.ts` or `src/studio.ts`, else, run in a kit's own package, the entry its `package.json`
+exports; and `--config` for a config Vite wouldn't find.
 
 ```sh
 npx curlytail describe                        # the kit as JSON: blocks, sources, themes, tokens and icons
