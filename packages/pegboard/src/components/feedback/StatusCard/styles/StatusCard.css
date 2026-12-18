@@ -1,0 +1,72 @@
+:where(.status-card) {
+  --status-card-tone: var(--editor-text-dimmed);
+  --status-card-ink: var(--editor-text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: var(--status-card-height, 12rem);
+  padding: 1rem 1.125rem 0.875rem;
+  border-radius: var(--status-card-radius, 1.125rem);
+  background: color-mix(in srgb, var(--status-card-tone) 10%, var(--editor-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-card-tone) 20%, transparent);
+}
+:where(.status-card-name) {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.5rem;
+  color: var(--status-card-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+:where(.status-card-aside) {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+:where(.status-card-title) {
+  margin-block-start: 0.125rem;
+  color: var(--editor-text);
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+:where(.status-card-detail) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--editor-text-muted);
+  font-size: 0.75rem;
+}
+/* A soft button in it is the surface, so it reads on the tint. */
+:where(.status-card-actions) {
+  --base-button-soft-background: var(--editor-surface);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  margin-block-start: auto;
+  padding-block-start: 0.875rem;
+}
+
+:where(.status-card[data-color='primary']) {
+  --status-card-tone: var(--editor-primary);
+  --status-card-ink: var(--editor-primary);
+}
+:where(.status-card[data-color='info']) {
+  --status-card-tone: var(--editor-info);
+  --status-card-ink: var(--editor-info);
+}
+:where(.status-card[data-color='success']) {
+  --status-card-tone: var(--editor-success);
+  --status-card-ink: var(--editor-success);
+}
+:where(.status-card[data-color='warning']) {
+  --status-card-tone: var(--editor-warning-fill);
+  --status-card-ink: var(--editor-warning);
+}
+:where(.status-card[data-color='error']) {
+  --status-card-tone: var(--editor-error);
+  --status-card-ink: var(--editor-error);
+}
