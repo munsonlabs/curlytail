@@ -137,6 +137,8 @@ export interface Studio {
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   changed: string[]
+  // Whether anything's been released yet: before, every widget is new and a mark on each says nothing. Unknown without a plugin.
+  published: boolean | undefined
   readonly kept: Record<string, string>
   compact: number
   bottomCompact: number

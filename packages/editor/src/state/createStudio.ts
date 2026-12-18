@@ -58,7 +58,6 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     () => look.lookKit.value,
     () => props.context,
   )
-  const changed = ref<string[]>([])
   const compact = ref(0)
   const bottomCompact = ref(0)
   const jsonBox = shallowRef<JsonEditorExposed>()
@@ -125,8 +124,9 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     })
   }
 
-  // The JSON's editor loads with its panel the first time it opens, so it's waited for.
+  // The JSON's editor loads with its panel the first time it opens, so it's waited for. It's Full's, so Simple shows nothing.
   async function showInJson(id: string) {
+    if (simple.value) return
     docks.showPanel('json')
     ;(await jsonOpened()).reveal(id)
   }
@@ -163,7 +163,6 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     clearActionsLog: reader.clearActionsLog,
     issues,
     shadowed,
-    changed,
     kept: computed(() => props.kept ?? {}),
     compact,
     bottomCompact,

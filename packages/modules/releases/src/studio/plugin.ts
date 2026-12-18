@@ -13,7 +13,7 @@ const WidgetHistory = lazy(() => import('./WidgetHistory.vue'))
 // menu, and there a widget's History… and Discard changes, an edit like any other, so undo brings them back.
 export function releasesPlugin({ releases, library }: { releases: ReleasesService; library: string }) {
   const live = releases.useLive(library)
-  const state = reactive({ historyOpen: false })
+  const state = reactive({ historyOpen: false, read: false })
   const openHistory = () => (state.historyOpen = true)
 
   function discard(studio: Studio) {
@@ -65,10 +65,16 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
       },
     ],
     setup(studio) {
-      void live.read().catch(() => undefined)
+      void live.read().then(
+        () => (state.read = true),
+        () => undefined,
+      )
+      // Marked only once what's live is read: before, every widget would be.
       watch(
-        () => [studio.widgets, live.widgets],
+        () => [studio.widgets, live.widgets, state.read, releases.published.releases],
         () => {
+          if (!state.read) return
+          studio.published = releases.published.library === library ? releases.published.releases.length > 0 : undefined
           const since = changesSince(studio.widgets, live.widgets)
           studio.changed = [...since.added, ...since.changed].map((widget) => widget.id)
         },
