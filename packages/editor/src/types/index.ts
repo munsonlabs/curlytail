@@ -171,7 +171,7 @@ export interface Editor {
   jsonBox: JsonEditorExposed | undefined
   readonly docks: Docks
   readonly notify: Notify
-  readonly open: { palette: boolean; shortcuts: boolean; newWidget: boolean; import: boolean; export: boolean; variants: boolean }
+  readonly open: { palette: boolean; shortcuts: boolean; newWidget: boolean; import: boolean; export: boolean; match: boolean; variants: boolean }
   tour: GuidedTour | undefined
   service<Service = unknown>(name: string): Service | undefined
   shownParts(part: PartName): ShownPart[]

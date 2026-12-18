@@ -7,18 +7,21 @@ import { BaseSelect, EditorModal } from '@curlytail/pegboard'
 import { card, kit, quote, samples } from './fixtures'
 
 const tagged = [...samples, { type: 'article', title: 'Live', tags: ['live'] }]
-const mountStudio = (widgets: Definition[] = [card, quote]) =>
-  mount(CurlytailStudio, { props: { kit, widgets, samples: tagged, tour: false }, attachTo: document.body })
-const lastWidgets = (wrapper: ReturnType<typeof mountStudio>) => wrapper.emitted<[Definition[]]>('update:widgets')!.at(-1)![0]
+const mountEditor = (widgets: Definition[] = [card, quote]) =>
+  mount(CurlytailEditor, { props: { kit, widgets, samples: tagged, tour: false }, attachTo: document.body })
+const lastWidgets = (wrapper: ReturnType<typeof mountEditor>) => wrapper.emitted<[Definition[]]>('update:widgets')!.at(-1)![0]
 
-async function openRules(wrapper: ReturnType<typeof mountStudio>) {
+// Among the editor's modals, the one for when it draws.
+const modal = (wrapper: ReturnType<typeof mountEditor>) => wrapper.getComponent({ name: 'MatchModal' }).getComponent(EditorModal)
+
+async function openRules(wrapper: ReturnType<typeof mountEditor>) {
   await wrapper.get('.preview-bar-match').trigger('click')
   await nextTick()
-  return wrapper.getComponent(EditorModal)
+  return modal(wrapper)
 }
-// The modal's drawn outside the studio, so its parts are found as components.
-const rules = (wrapper: ReturnType<typeof mountStudio>) => wrapper.findAllComponents({ name: 'MatchRule' })
-const fields = (wrapper: ReturnType<typeof mountStudio>) => wrapper.getComponent({ name: 'MatchFields' })
+// The modal's drawn outside the editor, so its parts are found as components.
+const rules = (wrapper: ReturnType<typeof mountEditor>) => wrapper.findAllComponents({ name: 'MatchRule' })
+const fields = (wrapper: ReturnType<typeof mountEditor>) => wrapper.getComponent({ name: 'MatchFields' })
 
 describe('the rules of when a widget draws', () => {
   it('shows each rule, and how many of the samples they take, and nothing more', async () => {
@@ -39,7 +42,7 @@ describe('the rules of when a widget draws', () => {
     await nextTick()
     await rules(wrapper)[1]!.get('.match-rule-value input').setValue('live')
     expect(fields(wrapper).get('.match-fields-taken').text()).toBe('Takes 1 of 3 samples')
-    wrapper.getComponent(EditorModal).vm.$emit('confirm')
+    modal(wrapper).vm.$emit('confirm')
     await nextTick()
     expect(lastWidgets(wrapper)[0]!.match).toEqual([
       { path: 'type', op: 'equals', value: 'article' },
@@ -47,7 +50,7 @@ describe('the rules of when a widget draws', () => {
     ])
     await openRules(wrapper)
     await rules(wrapper)[0]!.get('.match-rule-remove').trigger('click')
-    wrapper.getComponent(EditorModal).vm.$emit('confirm')
+    modal(wrapper).vm.$emit('confirm')
     await nextTick()
     expect(lastWidgets(wrapper)[0]!.match).toEqual([{ path: 'tags', op: 'includes', value: 'live' }])
     wrapper.unmount()
