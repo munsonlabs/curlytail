@@ -15,10 +15,12 @@ export const spec = {
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRenderer } from '../../render/renderer'
 import { blockProps, safeAddress, toText } from './shared'
 
 defineOptions({ name: 'CurlytailAvatar' })
 const props = defineProps(blockProps(spec))
+const { eager } = useRenderer()
 
 const src = computed(() => safeAddress(props.src, ['http', 'https']))
 const name = computed(() => toText(props.name).trim())
@@ -34,7 +36,7 @@ const size = computed(() => (props.size === 'sm' || props.size === 'lg' ? props.
 
 <template>
   <span v-if="src || name" class="w-avatar" :class="`is-${size}`" role="img" :aria-label="name || undefined">
-    <img v-if="src" :src="src" alt="" loading="lazy" decoding="async" />
+    <img v-if="src" :src="src" alt="" :loading="eager() ? 'eager' : 'lazy'" :fetchpriority="eager() ? 'high' : undefined" decoding="async" />
     <template v-else>{{ initials }}</template>
   </span>
 </template>

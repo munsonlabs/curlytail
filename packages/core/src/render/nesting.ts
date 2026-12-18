@@ -15,6 +15,7 @@ export interface Nesting {
   context: unknown
   theme: string | undefined
   scheme: Scheme
+  eager: boolean
 }
 
 const NESTING: InjectionKey<Nesting> = Symbol('curlytail-nesting')

@@ -12,6 +12,7 @@ const props = defineProps<{
   data?: unknown
   context?: unknown
   scheme?: SchemePreference
+  eager?: boolean
 }>()
 
 // The one named, else the one its data matches, once it's loaded; what can't be is told to the page, as the track is.
@@ -45,5 +46,6 @@ const kit = computed(() => withPageEvents(props.loader.kit.value, props.host))
     :data="data"
     :context="context"
     :scheme="scheme"
+    :eager="eager"
   />
 </template>
