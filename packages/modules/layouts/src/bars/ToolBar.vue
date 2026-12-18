@@ -22,8 +22,10 @@ const MODES: { value: EditorMode; label: string }[] = [
 ]
 const theme = useThemeMenu()
 const folded = computed(() => editor.compact >= 4)
+const pageMenu = computed(() => (editor.compact >= 5 ? (editor.props.menu?.(editor.apply) ?? []) : []))
 const more = computed((): BaseMenuItem[][] => [
   ...(editor.compact >= 7 ? [editor.history.menu] : []),
+  ...(pageMenu.value.length ? [pageMenu.value] : []),
   [
     { label: 'Editor mode', icon: 'i-lucide-sliders-horizontal', children: choiceItems(MODES, editor.mode, (picked) => (editor.mode = picked)) },
     theme.item.value,

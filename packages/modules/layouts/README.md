@@ -18,18 +18,22 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
 | `.`        | `<LayoutEditor>`, the editor; and the model, no Vue: slots added, removed, renamed and their fields set (`addSlot`, `removeSlot`, `renameSlot`, `setSlotField`, `setAt` for a size at one breakpoint), as a variant draws them (`effectiveSlot`, `isOverridden`); their order and section (`orderIn`, `moveSlot`, `moveToSection`, `moveSection`); sections added, repeated and their band set (`addSection`, `setRepeat`, `sectionStyle`, `setSectionStyle`, `removeSectionStyle`); variants (`addVariant`, `patchVariant`, `removeVariant`); which pages it's for and its full widths (`withMatchTest`, `setFullWidth`); the widgets a slot takes the items of (`addFillWidget`, `setFillOnly`, `removeFillWidget`, `fillWidgetsOf`, `fillWidgetLabel`); and what a band is offered (`bandColours`, `textColours`, `swatchOf`, `PADDINGS`, `CORNERS`, `stepOf`) |
 
 ```vue
-<LayoutEditor v-model:layout="layout" :kit="kit" :samples="samples" :definitions="widgets" :context="context">
+<LayoutEditor v-model:layout="layout" :kit="kit" :samples="samples" :definitions="widgets" :context="context" :menu="(apply) => []">
   <template #leading="{ compact }"><!-- top left, before its name: back to your layouts, say --></template>
   <template #top="{ layout, apply, compact }"><!-- beside the width: Ask AI, say, changing it with apply --></template>
   <template #trailing="{ layout, apply, compact }"><!-- top right, after undo and redo: Publish, say --></template>
 </LayoutEditor>
 ```
 
+`menu`, given `apply`, is the page's own commands in the toolbar's ⋯ once `trailing` is `compact`, so one the page draws
+there while there's room is still there when there isn't.
+
 ## In the studio
 
 `./studio` is the module, as the deployed studio lists it:
 
-- **Layouts**, a tab of every library (`/libraries/<library>/layouts`): each layout a card, its slots drawn small, its
+- **Layouts**, a tab of every app's library, and of a webview's only when its page lays something out
+  (`/libraries/<library>/layouts`): each layout a card, its slots drawn small, its
   name opening it, which pages it's for in words, how many variants it has, and, with more than one, its number in the
   order they're tried, Try it earlier and Try it later. A page is drawn with the first layout whose match holds, so one
   that never would be, an earlier one's tests all among its own, is marked Never used, saying which takes its pages.
@@ -42,7 +46,10 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
   changes, drawn with the library's kit in its look, its samples, its drafts and its app's context. The mark top left
   goes back to every layout; a module's `layout-top` part goes beside the width (given `library`, `layout`, `layouts`,
   `widgets`, `apply` and `compact`), and `layout-trailing` top right (given `library`, `beforePublish`, which saves,
-  and `compact`): Publish, when the module that publishes is there. This module publishes nothing.
+  and `compact`): Publish, when the module that publishes is there. Where it does (the `releases` service), a layout
+  changed since what's live has **Discard changes** there too (in ⋯ short of room), an edit like any other, so undo brings
+  the changes back.
+  This module publishes nothing.
 - **`layouts`**, a service, `{ LayoutCard, usedWhen }`: a layout's card (`layout`, `to`, `number`, `total`,
   `shadowedBy`, `changed`, and `editable` false where it's only shown) and which pages one is for in a line, for another module's
   page that shows a library's layouts as the Layouts page does.
