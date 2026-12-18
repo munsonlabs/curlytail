@@ -60,6 +60,39 @@ describe('home and a library’s overview, in a browser', () => {
     expect(libraries.find((library) => library.id === 'news-weekend')?.drafts.map((widget) => widget.id)).toEqual(['card', 'scores'])
   })
 
+  it('asks where a new library’s app is, offering one, and starts it from the template of the app installed there', async () => {
+    const libraries = serve()
+    const OFFERED = 'https://app.example.com/curlytail'
+    const named = vi.fn(async () => ({}))
+    const apps = defineModule({
+      name: 'builds',
+      provides: () => ({
+        app: {
+          offeredAddress: () => OFFERED,
+          appAt: async (address: string) =>
+            address === OFFERED ? { id: 'stories', name: 'Stories', label: '5.20', kit, widgets: [scores] } : undefined,
+          problemAt: (address: string) => (address === OFFERED ? undefined : `Nothing answered at ${address}.`),
+          setAddress: named,
+        },
+      }),
+    })
+    unmount = mountStudio('/', { modules: [apps], app: stories })
+    await page.getByRole('button', { name: 'New library' }).first().click()
+    await expect.element(page.getByLabelText('Its app')).toHaveValue(OFFERED)
+    await expect.element(page.getByText('Stories 5.20 is installed there.')).toBeVisible()
+    await expect.element(page.getByText('1 widget to change and add to.')).toBeVisible()
+    await page.getByLabelText('Its app').fill('https://elsewhere.example.com')
+    await expect.element(page.getByText('Nothing answered at https://elsewhere.example.com.')).toBeVisible()
+    await userEvent.type(page.getByLabelText('Name'), 'Weekend')
+    await expect.element(page.getByRole('button', { name: 'Create' })).toBeDisabled()
+    await page.getByLabelText('Its app').fill(`${OFFERED}/`)
+    await expect.element(page.getByText('Stories 5.20 is installed there.')).toBeVisible()
+    await page.getByRole('button', { name: 'Create' }).click()
+    await expect.element(page.getByRole('heading', { name: 'Weekend', level: 1 })).toBeVisible()
+    expect(named).toHaveBeenCalledWith('weekend', OFFERED)
+    expect(libraries.find((library) => library.id === 'weekend')?.drafts.map((widget) => widget.id)).toEqual(['scores'])
+  })
+
   it('draws each draft as a card, and opens the editor on the one clicked', async () => {
     serve()
     unmount = mountStudio('/libraries/news', { app: stories })
