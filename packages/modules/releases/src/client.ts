@@ -1,4 +1,4 @@
-import type { Definition, IconSet, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
+import type { BuiltApp, Definition, IconSet, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
 import type { Channel } from '@curlytail/sdk/api'
 import type { Client } from '@curlytail/sdk/client'
@@ -155,8 +155,10 @@ export function releasesClient(client: Client, { kit, build, extensions }: Relea
       (await api<{ versions: WidgetVersion[] }>('GET', releasePaths.versions(library, widget))).versions,
     version: async (library: string, widget: string, version: number) =>
       (await api<{ definition: Definition }>('GET', releasePaths.version(library, widget, version))).definition,
-    rollback: (library: string, widget: string, version: number) => putBack(releasePaths.rollback(library, widget), library, { version }),
+    rollback: async (library: string, widget: string, version: number) =>
+      (await putBack<{ widgets: Definition[] }>(releasePaths.rollback(library, widget), library, { version })).widgets,
     onChannel,
+    builds: async (library: string) => (await api<{ builds: BuiltApp[] }>('GET', releasePaths.builds(library))).builds,
     channelUrl: (library: string, channel: Channel) =>
       `${client.base || globalThis.location?.origin || ''}${releasePaths.channelIndex(library, channel)}`,
   }

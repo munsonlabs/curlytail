@@ -9,6 +9,7 @@ const part = encodeURIComponent
 export const releasePaths = {
   releases: (library: string) => `${API}/${part(library)}`,
   channel: (library: string, channel: Channel) => `${releasePaths.releases(library)}/channels/${part(channel)}`,
+  builds: (library: string) => `${releasePaths.releases(library)}/builds`,
   restore: (library: string, release: number) => `${releasePaths.releases(library)}/${release}/restore`,
   versions: (library: string, widget: string) => `${releasePaths.releases(library)}/widgets/${part(widget)}/versions`,
   version: (library: string, widget: string, version: number) => `${releasePaths.versions(library, widget)}/${version}`,

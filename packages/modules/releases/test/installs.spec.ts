@@ -52,3 +52,22 @@ describe('an install, checked before it goes out', () => {
     expect((await check(studioWith(), { address: ADDRESS, version: 'f6', kit: withoutQuote })).status).toBe(404)
   })
 })
+
+describe('what the builds out there can draw', () => {
+  it('answers what the build installed at each of a library’s apps can draw, named with its version', async () => {
+    const studio = studioOverApp()
+    studio.site.install('a1b2c3d4e5', { kit: withoutQuote, label: '5.20.0' })
+    await studio.named('news')
+    const { status, body } = await studio.send('GET', '/api/releases/news/builds')
+    expect(status).toBe(200)
+    expect(body.builds).toEqual([{ name: 'Production 5.20.0 (a1b2c3d)', manifest: withoutQuote }])
+  })
+
+  it('leaves out an app with nothing readable installed, and answers none for a library naming no app', async () => {
+    const studio = studioOverApp()
+    await studio.named('news')
+    await studio.send('POST', '/api/libraries', { id: 'sport' })
+    expect((await studio.send('GET', '/api/releases/news/builds')).body).toEqual({ builds: [] })
+    expect((await studio.send('GET', '/api/releases/sport/builds')).body).toEqual({ builds: [] })
+  })
+})

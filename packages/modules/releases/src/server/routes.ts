@@ -16,6 +16,7 @@ import { channelCheck } from './channelCheck'
 import { CHANNELS, deploying } from './deploying'
 import { describedReleases } from './described'
 import { installCheck } from './installCheck'
+import { installedBuilds } from './installedBuilds'
 import { drawnBy, publishProblem } from './publication'
 import { puttingBack } from './puttingBack'
 import { releaseReading } from './releaseReading'
@@ -131,9 +132,13 @@ export function releasesRoutes(router: ReleasesRouter, modules: ServerModuleCont
     return Response.json({ widgets, revisions: await context.store.revisions(library) })
   })
 
+  router.get('/:library/builds', async (_request, context) =>
+    Response.json({ builds: await installedBuilds(modules, context, await known(context)) }),
+  )
+
   router.get('/:library/widgets/:widget/versions', async (_request, context) => {
     const library = await known(context)
-    const releases = releasesOf(context.store)
+    const releases = releasesIn(context.store)
     const live = (await releases.channels(library)).live?.release
     return Response.json({ versions: await releases.versionsOf(library, context.params.widget!, live) })
   })
