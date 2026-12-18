@@ -3,7 +3,7 @@ import type { TokenValues } from '@curlytail/core'
 import { type Host, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
 import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import { keptPartsOf, savedDrafts, webviewLibrary, webviewParts } from '../parts'
-import type { Webview, WebviewParts, WebviewsApp } from '../types/index'
+import type { AppWebview, Webview, WebviewParts, WebviewsApp } from '../types/index'
 
 export interface PageLook {
   look: TokenValues
@@ -59,21 +59,32 @@ function workspaceOf(host: Host, webview: Webview, switcher: () => unknown[]): P
     group: { label: 'Webviews', to: { name: 'webviews', params: { library: owner } } },
     switcher,
     keptParts: keptPartsOf(webview),
-    page: { url: pageOf(webview), label: 'The webview', icon: webview.icon ?? 'i-lucide-app-window' },
+    page: {
+      get url() {
+        return pageOf(webview)
+      },
+      label: 'The webview',
+      icon: webview.icon ?? 'i-lucide-app-window',
+    },
   }
 }
+
+export const addressName = (webview: Pick<AppWebview, 'id'>) => `webview-${webview.id}`
 
 // A library's app's webviews, each the library's own (`<library>.<webview>`), what each is edited with, and what a release takes of them.
 export function webviewsService(host: Host) {
   const once = madeOnce()
 
+  // Each opens where its library's app installs its page, else at the address Settings keeps for it.
   function list(owner: string): Webview[] {
     const app = host.appOf(owner) as WebviewsApp | undefined
     return (app?.webviews ?? []).map((given) => ({
       ...given,
       owner,
       library: webviewLibrary(owner, given),
-      ...(app?.webviewPages?.[given.id] && { page: app.webviewPages[given.id] }),
+      get page() {
+        return app?.webviewPages?.[given.id] ?? host.settings.addressOf(addressName(given))
+      },
     }))
   }
 
@@ -123,7 +134,20 @@ export function webviewsService(host: Host) {
   // Each webview's drafts as saved; or why it can't go.
   const releaseParts = (owner: string): Promise<WebviewParts> => webviewParts(host.client, owner, list(owner))
 
-  return { list, webviewOf, workspaceFor, pageLookOf, releaseParts }
+  // Settings' addresses: a row for each webview of any library's app, once each, for an app that installs no page of it.
+  function addressRows() {
+    const apps = [undefined, ...host.libraries.value.map((library) => library.id)].map((library) => host.appOf(library) as WebviewsApp | undefined)
+    const every = apps.flatMap((app) => app?.webviews ?? [])
+    const unique = every.filter((webview, at) => every.findIndex((other) => other.id === webview.id) === at)
+    return unique.map((webview) => ({
+      name: addressName(webview),
+      label: webview.name ?? webview.id,
+      description: 'Its page, for an app that installs none of its own',
+      icon: webview.icon ?? 'i-lucide-app-window',
+    }))
+  }
+
+  return { list, webviewOf, workspaceFor, pageLookOf, releaseParts, addressRows }
 }
 
 export type WebviewsService = ReturnType<typeof webviewsService>
