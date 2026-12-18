@@ -20,6 +20,7 @@ export interface ServeStudioOptions {
   origins?: string[]
   modules?: readonly ServerModule[]
   env?: Settings
+  bodyLimit?: number
 }
 
 export interface ServedStudio {
@@ -47,11 +48,12 @@ export async function serveStudio({
   origins,
   modules,
   env = process.env,
+  bodyLimit,
 }: ServeStudioOptions): Promise<ServedStudio> {
   const lock = lockOf(password, auth)
   if (!existsSync(join(pages, 'index.html')))
     throw new Error(`[curlytail] serveStudio's pages, ${pages}, have no index.html: build the studio first.`)
-  const handle = createHandler({ auth: lock, origins, modules })
+  const handle = createHandler({ auth: lock, origins, modules, bodyLimit })
   // A bundler's hashed files never change.
   const page = siteFolder(pages, { immutable: /^\/assets\// })
   const server = createServer((req, res) => {

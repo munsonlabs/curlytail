@@ -14,11 +14,11 @@ R2, behind Cloudflare Access; `./node` in Vite's dev server, or on any Node host
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
-| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly` |
-| `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`      |
+| Entry          | What it is                                                                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`            |
+| `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`                 |
 
 ## Storage
 
@@ -99,12 +99,17 @@ Unset, it lets nobody in.
 
 ## The handler
 
-`createHandler({ auth, origins })` builds the routes once and answers with a handler, its `fetch` and `routes`:
+`createHandler({ auth, origins, bodyLimit })` builds the routes once and answers with a handler, its `fetch` and `routes`:
 
 - `fetch(request, { storage, env })` answers a request with that request's Storage (a Worker makes one per request), or
   `undefined` when the path isn't the server's (`/api/` and `/published/`), for whatever serves the rest: the page.
 - `/published/` is open: any site may read it (CORS `*`). `/api/` needs `auth`, and answers CORS only to a request from
   one of the studio's own `origins`; a preflight from another gets nothing it may do.
+- A request's body is read only up to `bodyLimit` bytes (10 MB without it), with `@munsonlabs/thinwire`'s `bodyWithin`:
+  one over it, by its `Content-Length` or counted as it arrives, is answered 413 with a sentence saying the limit,
+  before any route reads it, `/published/` included. `serveStudio`, `curlytailServer` and `cloudflarePages` each take
+  `bodyLimit` and hand it on. In Node a body is read only as the handler reads it, so one over the limit is never held
+  whole, and its connection closes once the 413 is sent.
 - A route that throws a `ServerError(message, status)` answers that status with `{ error: message }`; any other error
   is logged and answers 500 with a sentence, never its stack.
 - Its routes, every path the sdk's `PATHS`: the libraries (list, `summary`, create, delete to the trash, the trash,
