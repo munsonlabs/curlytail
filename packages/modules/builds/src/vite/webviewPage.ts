@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import type { InlineConfig } from 'vite'
 
 export interface WebviewPageBuild {
@@ -24,8 +24,25 @@ export function webviewConfig({ page, outDir, install, mode }: WebviewPageBuild)
   }
 }
 
-export const pagesIn = (base: string, webviews: Record<string, string>): Record<string, string> =>
-  Object.fromEntries(Object.keys(webviews).map((webview) => [webview, `${base}webviews/${webview}/`]))
+const pathBetween = (from: string, to: string): string => `${posix.relative(from, to)}/`
+
+export interface PagesAt {
+  at: string
+  webviewsAt?: string
+}
+
+const pageAt = (webview: string, webviewsAt: string) => `${webviewsAt}${webview}/`
+
+// Each webview's page from the install: in its version's folder, or at `webviewsAt` in the site, an address no build
+// changes, for a native app to open.
+export const pagesIn = (base: string, webviews: Record<string, string>, { at, webviewsAt }: PagesAt): Record<string, string> =>
+  Object.fromEntries(
+    Object.keys(webviews).map((webview) => [webview, webviewsAt ? pathBetween(at, pageAt(webview, webviewsAt)) : `${base}webviews/${webview}/`]),
+  )
+
+// The install from a webview's page: back up out of the version's folder (`inVersion`), or across from `webviewsAt`.
+export const installFrom = (webview: string, inVersion: string, { at, webviewsAt }: PagesAt): string =>
+  webviewsAt ? pathBetween(pageAt(webview, webviewsAt), at) : inVersion
 
 export function missingWebview(webviews: Record<string, string>, kits: Record<string, unknown>): string | undefined {
   const missing = Object.keys(webviews).find((webview) => !Object.hasOwn(kits, webview))

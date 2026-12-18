@@ -8,7 +8,7 @@ import { ELEMENT_SCRIPT } from './elementScript'
 import { type Kits, kitOf } from './kitOf'
 import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
-import { missingWebview, pagesIn, webviewConfig } from './webviewPage'
+import { type PagesAt, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, writeAppJson } from './writeAppJson'
 
 export interface DevInstall {
@@ -18,6 +18,7 @@ export interface DevInstall {
   webviews?: Record<string, string>
   alias: Alias[]
   folder: string
+  places: PagesAt
   app: AppJsonFields
   say: (line: string) => void
   warn: (line: string) => void
@@ -60,6 +61,7 @@ export async function devInstall({
   webviews = {},
   alias,
   folder,
+  places,
   app,
   say,
   warn,
@@ -75,8 +77,13 @@ export async function devInstall({
     },
     ...Object.entries(webviews).map(([webview, page]) => ({
       what: `the ${webview} webview`,
-      // A page is opened two folders inside the install while it's worked on: `<at>webviews/<id>/`.
-      config: webviewConfig({ page: join(root, page), outDir: join(folder, 'webviews', webview), install: '../../', mode: 'development' }),
+      // A page is opened two folders inside the install while it's worked on, `<at>webviews/<id>/`, or at `webviewsAt`.
+      config: webviewConfig({
+        page: join(root, page),
+        outDir: join(folder, 'webviews', webview),
+        install: installFrom(webview, '../../', places),
+        mode: 'development',
+      }),
     })),
     ...(element ? [{ what: 'the element', config: elementConfig({ root, module: element, alias, outDir: join(folder, 'element') }) }] : []),
   ]
@@ -91,7 +98,7 @@ export async function devInstall({
         const missing = missingWebview(webviews, kits.webviews)
         if (missing) warn(missing)
         await writeKits(folder, kits)
-        const { version } = await writeAppJson(folder, { ...app, webviews: pagesIn('', webviews) })
+        const { version } = await writeAppJson(folder, { ...app, webviews: pagesIn('', webviews, places) })
         say(`${app.name} ${version} installed (${part.what} built)`)
       } catch (error) {
         warn(`${part.what} built, but app.json wasn't written: ${(error as Error).message}`)
