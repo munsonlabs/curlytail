@@ -29,6 +29,7 @@ describe('the main entry', () => {
         'lightDark',
         'lightTheme',
         'provideKit',
+        'sanitizeHtml',
         'tokens',
       ].sort(),
     )
