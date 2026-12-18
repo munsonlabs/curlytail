@@ -555,6 +555,19 @@ export const CATALOGUE = [
         },
       ),
       entry(
+        'status-card',
+        'Status card',
+        'StatusCard',
+        'How one step of something is, at a glance: tinted its colour, its name by a dot, how it is in a big line, a line more and what to do next; several in a row are the steps on the way, drafts to live.',
+        'feedback/StatusCardDemo',
+        {
+          controls: {
+            of: 'StatusCard',
+            values: { name: 'Live', title: 'Readers see it', detail: 'Release 2, 24 Nov, 18:42', color: 'success', halo: true },
+          },
+        },
+      ),
+      entry(
         'issues',
         'Issues',
         'IssueList',
