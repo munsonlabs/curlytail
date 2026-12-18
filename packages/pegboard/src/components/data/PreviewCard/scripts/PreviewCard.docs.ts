@@ -15,7 +15,7 @@ export const docs: ComponentDocs = {
   events: { open: 'Its name, or the card, clicked, with no `to`.' },
   slots: {
     default: 'Its preview, drawn at `width` and made small; nothing in it can be clicked.',
-    stage: 'On the stage as it is, in place of a preview: a skeleton while it loads, what to say when there’s none.',
+    stage: 'On the stage as it is, in place of a preview: a skeleton while it loads, what to say when there’s none and a button to make one.',
     title: 'In place of its name.',
     description: 'In place of its line: words in two fonts, say.',
     status: 'How it is, before its actions: a `StatusDot` and a word.',
@@ -29,7 +29,7 @@ export const docs: ComponentDocs = {
     '--preview-card-foot-padding-inline': 'The room either side of its name and actions: 1rem.',
   },
   howItWorks: [
-    'Its name’s `::after` covers the card, so a click anywhere opens it; what’s in `status`, `actions` and `menu` sits over that, hovered and clicked on its own.',
+    'Its name’s `::after` covers the card, so a click anywhere opens it; what’s in `status`, `actions` and `menu`, and a link or button on its stage, sits over that, hovered and clicked on its own.',
     'Lifted and grown under a pointer that hovers, never under a finger; with less motion asked for, at once.',
   ],
   usage: `<script setup lang="ts">
