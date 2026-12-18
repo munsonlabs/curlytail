@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createClient } from '@curlytail/sdk/client'
 import { kitManifest } from '@curlytail/core/editing'
-import { createChannelLoader } from '@curlytail/releases/channels'
+import { createChannelLoader, webviewPageAt } from '@curlytail/releases/channels'
 import { releasesClient } from '@curlytail/releases/client'
 import { card, kit, quote, studioOverApp, studioWith, withoutQuote } from './fixtures/studio'
 
@@ -64,5 +64,24 @@ describe('a library’s webviews, released with it', () => {
       /^The player webview in build 5\.20\.0 \(a1b2c3d\) can't draw Pull quote: .*Quote/,
     )
     expect((await releases.publish('news', { widgets: [quote], webviews: { player: { kit, widgets: [card()] } } })).number).toBe(1)
+  })
+})
+
+describe('where an app opens a webview’s page', () => {
+  const app = { webviews: { player: 'v1/webviews/player/' } }
+
+  it('is the page its install lists, from the install’s address, asking for the library and what else the page reads', () => {
+    const options = { install: 'front/curlytail/', library: 'news', href: 'https://news.example.com/front.html', app }
+    expect(webviewPageAt('player', { ...options, params: { episode: 'tides' } })).toBe(
+      'https://news.example.com/front/curlytail/v1/webviews/player/?library=news&episode=tides',
+    )
+    expect(webviewPageAt('player', { ...options, preview: true })).toBe(
+      'https://news.example.com/front/curlytail/v1/webviews/player/?library=news&channel=preview',
+    )
+  })
+
+  it('is nowhere when the install lists no page for it', () => {
+    expect(webviewPageAt('story-page', { install: 'curlytail/', library: 'news', href: 'https://news.example.com/', app })).toBeUndefined()
+    expect(webviewPageAt('player', { install: 'curlytail/', library: 'news', href: 'https://news.example.com/', app: undefined })).toBeUndefined()
   })
 })

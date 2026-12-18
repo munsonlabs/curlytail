@@ -8,6 +8,7 @@ export interface InstalledAppJson {
   studio?: string
   version?: string
   label?: string
+  webviews?: Record<string, string>
 }
 
 export interface Drift {

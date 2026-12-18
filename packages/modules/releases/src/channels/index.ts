@@ -6,9 +6,11 @@ export {
   type InstalledWhere,
   driftOf,
   installedApp,
+  installedSettings,
   useInstalledLibrary,
 } from './installed'
-export { type WebviewOptions, type WebviewPage, type WebviewPartName, useWebview } from './webview'
+export { type WebviewOptions, type WebviewPage, type WebviewPageAtOptions, useWebview, webviewPageAt } from './webview'
+export type { WebviewPartName } from '@curlytail/sdk/api'
 export { type Picked, listenForPicking } from './picking'
 export { default as WebviewPart } from './WebviewPart.vue'
 export { default as WebviewLayout } from './WebviewLayout.vue'
