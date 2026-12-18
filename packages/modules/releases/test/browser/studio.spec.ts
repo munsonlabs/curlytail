@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
 import releases from '@curlytail/releases/studio'
-import { card, extensionsWith, front, quote } from '../fixtures/studio'
+import { buildsServer } from '@curlytail/builds/server'
+import { ADDRESS, appSite, card, extensionsWith, front, quote, withoutQuote } from '../fixtures/studio'
 import { mountStudio, serve } from './studioApp'
 
 let unmount: (() => void) | undefined
@@ -59,6 +60,17 @@ describe('releases in the studio, in a browser', () => {
     await page.getByRole('button', { name: 'Widgets' }).click()
     await expect.poll(chipped).toEqual(['Card', 'Pull quote'])
     await expect.element(page.getByText('Not published yet')).not.toBeInTheDocument()
+  })
+
+  it('warns on the overview when a build installed at one of its apps can’t draw the drafts, naming the build and what', async () => {
+    const site = appSite()
+    site.install('a1b2c3d4e5', { kit: withoutQuote, label: '5.20.0' })
+    await serve({ modules: [buildsServer({ fetch: site.fetch })], widgets: [card(), quote] })
+    const apps = { apps: [{ name: 'Production', address: ADDRESS }] }
+    await fetch('/api/builds/libraries/news', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(apps) })
+    unmount = mountStudio('/libraries/news', [releases])
+    await expect.element(page.getByText('A build out there can’t draw these drafts')).toBeVisible()
+    await expect.element(page.getByRole('listitem').filter({ hasText: /^Production 5\.20\.0 \(a1b2c3d\), Pull quote: .*Quote/ })).toBeVisible()
   })
 
   it('publishes the layouts a library shows, the template’s until it saves its own', async () => {
