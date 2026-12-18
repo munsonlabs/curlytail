@@ -16,6 +16,7 @@ apps/         what's served
   front/      harbour-front: a stand-in for the front page, using the style, its vite.config.ts installing the
               Herald's app beside the page (front/curlytail/)
   story-page/ harbour-story-page: a webview, one story read whole, built into the install
+scripts/      its pipeline: build, pack, check against each environment's studio, deploy; and checking before a switch
 ```
 
 What a widget can be (its sources, blocks, look and widgets) is in `packages/kit`; what a studio edits with,
@@ -50,3 +51,41 @@ npm run preview:harbour                                   # serves it on 5323, a
 Then, in that studio, a library whose app is `https://<the Herald's domain>/front/curlytail`, named for the
 publication the native side gives the page, published and made live. A change to the app is a new build deployed; the
 studio sees the version installed has changed, and the library's next release is checked against it.
+
+## As its pipeline does it
+
+One build goes to every environment: built once, checked, then copied to each, where only one file differs, the
+install's `app.json`, naming that environment's studio. `npm run pipeline:harbour` (`scripts/`) does each step here,
+uploading nothing:
+
+```bash
+npm run pipeline:harbour
+ENVIRONMENTS="staging production" CURLYTAIL_STUDIO_STAGING=https://staging.studio.example.com \
+  CURLYTAIL_STUDIO_PRODUCTION=https://studio.example.com npm run pipeline:harbour
+```
+
+1. **Build**: the front page, the app installed beside it, labelled with the version it goes out as (`APP_LABEL`): the
+   commit's tag, what the studio shows for it and a rollback names.
+2. **Pack**: its `dist/` into `examples/harbour/dist/`, with `version.txt`.
+3. **Check**: each environment's studio is asked whether every library running the Herald's app still draws what's
+   live and in preview with this build (`checkInstall`). One that doesn't stops the pipeline, naming the environment,
+   the library, the release and what it can't draw; so does a studio that can't be asked. An environment with no
+   studio named isn't checked, and says so.
+4. **Deploy**: `deploy/<environment>/<version>/` for each, `dist/` with its `app.json` naming that environment's
+   studio (`nameStudio`, which refuses one on this machine); one with none named gets a stand-in on `example.com`.
+
+Before an environment switches to a version already uploaded, or rolls back to one, whatever switches it asks again,
+where it's served, with that environment's studio:
+
+```bash
+CURLYTAIL_STUDIO=https://studio.example.com node scripts/activate.ts https://herald.example.com/5.2.0/front/curlytail
+```
+
+It only warns, so a rollback in a hurry is never held up; `CURLYTAIL_CHECK=block` stops instead, and
+`CURLYTAIL_DEPLOY_FORCE="<why>"` lets a block through, printing why.
+
+In a real pipeline, each step is the same with the deploy an upload: `deploy/<environment>/<version>/` copied to the
+environment's bucket or site, and the switch the deploy repo's. Each environment's studio is a variable of its
+deployment (`CURLYTAIL_STUDIO_<ENVIRONMENT>`), and the studio's login comes from the environment the same way
+(`CURLYTAIL_TOKEN`, or an Access service token, `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`), set as the CI
+service's secrets, never in the repo or a command's arguments.

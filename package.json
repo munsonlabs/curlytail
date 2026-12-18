@@ -19,6 +19,7 @@
     "dev:harbour": "vp run harbour#dev",
     "build:harbour": "vp run harbour-front#build",
     "preview:harbour": "vp run harbour-front#preview",
+    "pipeline:harbour": "vp run harbour#pipeline",
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp check",
