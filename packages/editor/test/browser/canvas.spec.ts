@@ -70,8 +70,72 @@ describe('the canvas, in a browser', () => {
     expect(frames()[0]!.querySelector('[data-node-id="summary"]')).toBeNull()
   })
 
+  it('drags the focused frame’s edge to any width, the width said and the variants following, and the arrow keys nudge it', async () => {
+    await mountEditor({ kit, widgets: [adaptive], samples })
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('base')
+    const edge = () => document.querySelector<HTMLElement>('[data-frame-focused] .frame-edge[data-side="right"]')!
+    const pointer = (type: string, target: EventTarget, clientX: number) =>
+      target.dispatchEvent(new PointerEvent(type, { clientX, clientY: 0, button: 0, bubbles: true, cancelable: true }))
+    pointer('pointerdown', edge(), 500)
+    pointer('pointermove', window, 400)
+    pointer('pointerup', window, 403)
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(263)
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
+    expect(document.querySelector('.viewport-bar-width')?.textContent).toBe('263')
+    expect(frames()[0]!.querySelector('.editor-canvas-width')).toBeNull()
+    edge().focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(273)
+  })
+
+  it('shows the width handles only while the frame is pointed at or one has focus', async () => {
+    await mountEditor({ kit, widgets: [adaptive], samples })
+    const edge = () => document.querySelector<HTMLElement>('[data-frame-focused] .frame-edge[data-side="right"]')!
+    await expect.poll(() => edge()).toBeTruthy()
+    const away = page.elementLocator(document.querySelector('.tool-bar')!)
+    await userEvent.hover(away)
+    await expect.poll(() => getComputedStyle(edge()).opacity).toBe('0')
+    await userEvent.hover(page.elementLocator(frames()[0]!.querySelector('.canvas-frame-paper')!))
+    await expect.poll(() => getComputedStyle(edge()).opacity).toBe('1')
+    await userEvent.hover(away)
+    await expect.poll(() => getComputedStyle(edge()).opacity).toBe('0')
+    edge().focus()
+    await expect.poll(() => getComputedStyle(edge()).opacity).toBe('1')
+    expect(Math.round(edge().getBoundingClientRect().height)).toBe(48)
+  })
+
+  it('snaps a dragged width onto where a size starts, unless Alt is held', async () => {
+    await mountEditor({ kit, widgets: [adaptive], samples })
+    const edge = () => document.querySelector<HTMLElement>('[data-frame-focused] .frame-edge[data-side="right"]')!
+    await expect.poll(() => edge()).toBeTruthy()
+    const pointer = (type: string, target: EventTarget, clientX: number, altKey = false) =>
+      target.dispatchEvent(new PointerEvent(type, { clientX, clientY: 0, button: 0, altKey, bubbles: true, cancelable: true }))
+    pointer('pointerdown', edge(), 500)
+    pointer('pointermove', window, 445)
+    pointer('pointerup', window, 445)
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(300)
+    pointer('pointerdown', edge(), 500)
+    pointer('pointermove', window, 505, true)
+    pointer('pointerup', window, 505, true)
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(305)
+  })
+
+  it('keeps the frame’s left edge in view as it’s dragged wider from there', async () => {
+    await mountEditor({ kit, widgets: [adaptive], samples })
+    const edge = () => document.querySelector<HTMLElement>('[data-frame-focused] .frame-edge[data-side="left"]')!
+    await expect.poll(() => edge()).toBeTruthy()
+    const pointer = (type: string, target: EventTarget, clientX: number) =>
+      target.dispatchEvent(new PointerEvent(type, { clientX, clientY: 0, button: 0, bubbles: true, cancelable: true }))
+    pointer('pointerdown', edge(), 500)
+    pointer('pointermove', window, 100)
+    pointer('pointerup', window, 100)
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(760)
+    const left = frames()[0]!.querySelector('.canvas-frame-paper')!.getBoundingClientRect().left
+    expect(left).toBeGreaterThanOrEqual(0)
+  })
+
   it('zooms about the point under the pointer once the frame is bigger than the canvas, the point staying where it was', async () => {
-    await mountStudio({ kit, widgets: [card], samples })
+    await mountEditor({ kit, widgets: [card], samples })
     await expect.poll(() => frames().length).toBe(1)
     const canvas = document.querySelector<HTMLElement>('.editor-canvas')!
     const wheel = (deltaY: number, clientX: number, clientY: number) =>

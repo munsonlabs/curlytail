@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BaseSeparator, EditorChoice, EditorChoicesMenu, EditorPill } from '@curlytail/pegboard'
+import { BaseSeparator, BaseTooltip, EditorChoice, EditorChoicesMenu, EditorPill } from '@curlytail/pegboard'
 import type { ChoiceGroup } from '@curlytail/pegboard'
 import { SCHEMES, WIDTHS } from '../canvas/options'
-import { useStudio } from '../state/createStudio'
+import { useEditor } from '../state/createEditor'
 
 const editor = useEditor()
 const widths = WIDTHS.map((each) => ({ ...each, tip: `${each.label}, ${each.value}px` }))
@@ -26,12 +26,14 @@ const widthIcon = computed(() => (WIDTHS.find((each) => each.value === editor.wi
     role="toolbar"
     aria-label="Width and light or dark"
   >
-    <EditorChoicesMenu v-if="studio.compact >= 7" :groups="both" label="Width and light or dark" :icon="widthIcon" :text="String(studio.width)" />
+    <EditorChoicesMenu v-if="editor.compact >= 7" :groups="both" label="Width and light or dark" :icon="widthIcon" :text="String(editor.width)" />
     <template v-else>
-      <EditorChoice v-model="width" :items="widths" label="Width" :as="studio.compact >= 3 ? 'menu' : 'buttons'" :text="String(studio.width)" />
-      <span v-if="studio.compact < 3" class="viewport-bar-width">{{ studio.width }}</span>
+      <EditorChoice v-model="width" :items="widths" label="Width" :as="editor.compact >= 3 ? 'menu' : 'buttons'" :text="String(editor.width)" />
+      <BaseTooltip v-if="editor.compact < 3" text="Drag a frame’s edge for any width">
+        <span class="viewport-bar-width" tabindex="0">{{ editor.width }}</span>
+      </BaseTooltip>
       <BaseSeparator orientation="vertical" />
-      <EditorChoice v-model="scheme" :items="schemes" label="Light or dark" :as="studio.compact >= 2 ? 'cycle' : 'buttons'" />
+      <EditorChoice v-model="scheme" :items="schemes" label="Light or dark" :as="editor.compact >= 2 ? 'cycle' : 'buttons'" />
     </template>
   </EditorPill>
 </template>
