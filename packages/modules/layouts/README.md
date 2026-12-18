@@ -44,7 +44,7 @@ and the layout as data, edited by pure, variant-aware functions. The app keeps t
   `widgets`, `apply` and `compact`), and `layout-trailing` top right (given `library`, `beforePublish`, which saves,
   and `compact`): Publish, when the module that publishes is there. This module publishes nothing.
 - **`layouts`**, a service, `{ LayoutCard, usedWhen }`: a layout's card (`layout`, `to`, `number`, `total`,
-  `shadowedBy`, and `editable` false where it's only shown) and which pages one is for in a line, for another module's
+  `shadowedBy`, `changed`, and `editable` false where it's only shown) and which pages one is for in a line, for another module's
   page that shows a library's layouts as the Layouts page does.
 
 ## The editor

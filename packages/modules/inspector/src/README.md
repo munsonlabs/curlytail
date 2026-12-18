@@ -11,5 +11,6 @@ icons it draws beyond pegboard's and the editor's. Each folder is one part.
 | `editing/` | What every part shares: the studio, its kit with the library's components, and adding a block   |
 | `layers/`  | The Layers tab: the tree, and its head's Add                                                    |
 | `insert/`  | The Insert tab: every block to add, in its group                                                |
-| `canvas/`  | Dropping on the canvas                                                                          |
+| `design/`  | The Design tab: the selected element's sections, or with none the widget's settings             |
+| `canvas/`  | Dropping on the canvas, a state drawn on it, and editing on it with Select                      |
 | `types/`   | A node's fields, a drop's position, a place to add, what's dragged, and an app's field hints    |
