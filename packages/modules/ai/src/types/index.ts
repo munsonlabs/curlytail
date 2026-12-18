@@ -244,3 +244,14 @@ export interface BuildJob extends Partial<Built> {
   steps: BuildStep[]
   error?: string
 }
+
+// What an agent's tool answers: its text, and whether it's the agent's to put right.
+export type AgentAnswer = string | { text: string; isError?: boolean }
+
+// A tool an agent calls (through MCP, say): what it sees of it, and what runs.
+export interface AgentTool {
+  name: string
+  description: string
+  inputSchema: Record<string, unknown>
+  run: (args: Record<string, unknown>) => AgentAnswer | Promise<AgentAnswer>
+}

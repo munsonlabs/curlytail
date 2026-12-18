@@ -39,6 +39,27 @@ the page does, saved to the studio and released when asked (`createBuilder`, in 
 login the request brings, else as this machine: `CURLYTAIL_TOKEN`, `CURLYTAIL_PASSWORD`, or an Access service token's
 `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`, from its environment.
 
+## A kit's tools for an agent
+
+```sh
+curlytail-ai mcp --app https://app.example.com/curlytail [--studio https://studio.example.com]
+```
+
+The kit of the app installed at `--app`, as an MCP server on stdio (`@munsonlabs/mcpline`), for Claude Code, Claude
+Desktop or an editor to run: `describe_kit`, `list_samples`, `validate_widget` (against the library's components too)
+and `edit_widget`, held to the checks the studio holds its own AI to, so an agent's widget opens in the studio as if
+it had been made there. With `--studio`, the studio's libraries too: `list_libraries`, `list_drafts`, `save_draft` (a
+valid widget only), `publish`, as the studio's Publish does, the drafts, layouts and look together in one release on
+Preview, so what's live never mixes one widget's new version with an old layout, and `make_live`; signed in as
+`serve`'s builds are, from the environment. It asks no AI.
+
+```json
+{ "mcpServers": { "curlytail": { "command": "npx", "args": ["curlytail-ai", "mcp", "--app", "https://app.example.com/curlytail"] } } }
+```
+
+`curlytail-ai schema --app …` prints the edits the kit allows, as a JSON Schema, and `curlytail-ai edit <widget.json>
+<edits.json | -> --app …` applies edits to a widget's file and writes it back while it's valid.
+
 ## In the studio's dev server
 
 `curlytailAiPlugin()` (`src/vite.ts`) is the same AI in `apps/studio`'s dev server, for the studio it serves: its routes,

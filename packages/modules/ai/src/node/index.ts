@@ -3,4 +3,6 @@ export { type AiId, type Ask, type Job, MODELS, currentAi, modelFor } from './mo
 export type { AiTools } from './tools'
 export { type Log, timed } from './activity'
 export { type Builder, type BuilderOptions, buildRoutes, createBuilder } from './building/builder'
-export type { BuildApp, BuildJob, BuildRequest, BuildStep, BuildStudio, Built } from '../types/index'
+export type { AgentAnswer, AgentTool, BuildApp, BuildJob, BuildRequest, BuildStep, BuildStudio, Built } from '../types/index'
+export { type KitToolsOptions, kitTools } from './agent/kitTools'
+export { studioTools } from './agent/studioTools'

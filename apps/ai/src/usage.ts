@@ -2,7 +2,8 @@ export const USAGE = `Usage:
   curlytail-ai serve --origin https://studio.example.com [--studio https://studio.example.com] [--port 4317] [--tunnel] [--ai claude|codex] [--model …]
       Runs the Curlytail AI on this machine, on your own Claude Code login, for a studio hosted elsewhere: paste the
       address and token it prints into the studio's Settings → AI. It listens on 127.0.0.1 only, wants its token on
-      every request, and answers only the studio's pages (--origin). CURLYTAIL_AI_TOKEN keeps one token between runs.
+      every request, and answers only the studio's pages (--origin). CURLYTAIL_AI_TOKEN keeps one token between runs,
+      24 characters or more.
       Needs Node and a signed-in Claude Code; reading a site with pictures needs Playwright's Chromium.
 
       --studio builds whole libraries for that studio too (/api/ai/build there, or /api/build here), saving as whoever
@@ -15,4 +16,15 @@ export const USAGE = `Usage:
 
       --ai codex, or CURLYTAIL_AI=codex, answers with Codex on your ChatGPT login instead. --model, or
       CURLYTAIL_AI_MODEL, asks one model for every job.
+
+  curlytail-ai mcp --app https://app.example.com/curlytail [--studio https://studio.example.com] [--allow-live]
+      The kit of the app installed there, as an MCP server on stdio for Claude Code, Claude Desktop or an editor:
+      describe_kit, list_samples, validate_widget and edit_widget, checked as the studio checks them. With --studio,
+      its libraries too: list_libraries, list_drafts, save_draft, publish (drafts, layouts and look together, on
+      Preview), signed in as serve's builds are, and make_live with --allow-live. It asks no AI.
+
+  curlytail-ai schema --app https://app.example.com/curlytail
+      The edits the kit allows, as a JSON Schema.
+  curlytail-ai edit <widget.json> <edits.json | -> --app https://app.example.com/curlytail
+      Applies the edits (a JSON list, a file or stdin) and writes the widget back if it's still valid.
 `
