@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { SchemePreference } from '@curlytail/core'
 import { Layout } from '@curlytail/core/layout'
+import { webviewPageAt } from '@curlytail/releases/channels'
 import { samples } from 'stories-kit'
 import type { Story } from 'stories-kit'
 import { computed, ref, watchEffect } from 'vue'
-import { storyPageAt, tryingIt } from './install'
+import { INSTALL, tryingIt } from './install'
 import LazyStory from './LazyStory.vue'
 import { libraryAsked, useFeedLibrary } from './library'
 import { createReader } from './reader'
@@ -19,7 +20,7 @@ const { kit, definitions, placing, loadFor, failed, skipped, home, ready, drift 
 const opened = ref<Story>()
 const { library, preview } = libraryAsked()
 function open(story: Story) {
-  const page = storyPageAt(globalThis.curlytailApp as Parameters<typeof storyPageAt>[0], { href: location.href, library, story: story.id, preview })
+  const page = webviewPageAt('story-page', { install: INSTALL, library, params: { story: story.id }, preview })
   if (page) props.openPage(page)
   else opened.value = story
 }
