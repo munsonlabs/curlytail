@@ -18,7 +18,17 @@ describe('a library’s icons, in a browser', () => {
     await userEvent.fill(page.getByRole('textbox', { name: 'spark as an SVG of your own' }), pasted)
     await page.getByRole('button', { name: 'Keep this SVG' }).click()
     await expect.poll(() => kept.mock.calls.at(-1)?.[0].custom?.spark).toMatch(/^<svg[^>]*><path d="M2 2h20v20z"><\/path><\/svg>$/)
-    await expect.poll(() => document.querySelector('.icons-tab .icon-tile svg')).not.toBeNull()
+    await expect.poll(() => document.querySelector('.icons-tab [data-own="spark"] svg')).not.toBeNull()
+    await page.getByRole('button', { name: 'Remove spark' }).click()
+    await expect.poll(() => kept.mock.calls.at(-1)?.[0].custom?.spark).toBeUndefined()
+  })
+
+  it('picks where they come from in a row of choices, saying what each means', async () => {
+    await render({ render: () => h(BaseApp, null, () => h(CurlytailStudio, { kit, widgets: [card], samples, tour: false })) })
+    await page.getByRole('button', { name: 'Icons', exact: true }).first().click()
+    await expect.element(page.getByText('Every widget’s icons come from the app’s own.', { exact: false })).toBeVisible()
+    await page.getByRole('radiogroup', { name: 'Where the icons come from' }).getByRole('radio', { name: 'An address' }).click()
+    await expect.element(page.getByText('Where each icon’s SVG is', { exact: false })).toBeVisible()
   })
 })
 

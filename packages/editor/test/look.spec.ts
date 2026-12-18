@@ -102,8 +102,8 @@ describe('the Icons tab', () => {
   it('takes the library’s icons from another set, the kit drawing from it', async () => {
     const wrapper = mountStudio({ widgets: [iconned] })
     await openTab(wrapper, 'Icons')
-    const select = wrapper.getComponent({ name: 'BaseSelect' })
-    await select.setValue('tabler')
+    wrapper.getComponent({ name: 'EditorSegmented' }).vm.$emit('update:modelValue', 'tabler')
+    await nextTick()
     expect(wrapper.emitted('update:icons')!.at(-1)).toEqual([{ base: 'tabler' }])
     wrapper.unmount()
   })

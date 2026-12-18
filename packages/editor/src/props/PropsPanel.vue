@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { PropSpec, Test } from '@curlytail/core'
 import { findNode } from '@curlytail/core/editing'
+import { ownIconSet } from '@curlytail/sdk/checks'
 import { BaseCaption, BaseEmpty, InspectorRow } from '@curlytail/pegboard'
 import IfField from '../match/IfField.vue'
 import '../editorIcons'
@@ -12,8 +13,8 @@ import { useStudio } from '../state/createStudio'
 
 const studio = useStudio()
 const node = computed(() => studio.selectedNode)
-const pickerOf = (name: string, prop: PropSpec) =>
-  prop.format === 'icon' ? 'icon' : node.value?.type === 'Image' && name === 'src' ? 'image' : undefined
+const pickerOf = (name: string, prop: PropSpec) => prop.format ?? (node.value?.type === 'Image' && name === 'src' ? 'image' : undefined)
+const iconSet = computed(() => (node.value ? ownIconSet(node.value, studio.kit) : undefined))
 const spec = computed(() => (node.value ? studio.kit.blocks[node.value.type] : undefined))
 
 const inScope = computed(() => (studio.selected && node.value ? studio.valuesAt(studio.kit, studio.selected, node.value.id) : []))
@@ -59,6 +60,7 @@ function set(nodeId: string, name: string, value: unknown) {
         :value="valueOf(name)"
         :bound="node.bind?.[name]"
         :picker="pickerOf(name, prop)"
+        :icon-set="iconSet"
         :read-only="studio.simple && !!node.bind?.[name]"
         @change="set(node.id, name, $event)"
       />

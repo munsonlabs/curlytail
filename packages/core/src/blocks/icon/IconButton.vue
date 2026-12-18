@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { BlockSpec } from '../../types'
+import { ICON_STATE_PROPS } from './iconState'
 
 export const spec = {
   type: 'IconButton',
@@ -8,8 +9,8 @@ export const spec = {
   props: {
     name: { type: 'string', format: 'icon', default: 'star', accepts: ['string'] },
     label: { type: 'string', default: 'Button', accepts: ['string'] },
-    active: { type: 'boolean', default: false, accepts: ['boolean'] },
-    activeName: { type: 'string', format: 'icon', default: '', accepts: ['string'] },
+    showLabel: { type: 'boolean', default: false },
+    ...ICON_STATE_PROPS,
   },
   tokens: [
     { name: 'icon-button-size', default: '36px', description: 'An icon button’s tap target, across' },
@@ -21,41 +22,54 @@ export const spec = {
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { Sigil } from '@munsonlabs/sigil/vue'
-import { useRenderer } from '../../render/renderer'
-import { blockProps, toText } from '../builtin/shared'
-import { iconLibraryFor } from './iconLibrary'
+import { blockProps } from '../builtin/shared'
+import { useIconState } from './iconState'
 
 defineOptions({ name: 'CurlytailIconButton' })
 const props = defineProps(blockProps(spec))
-
-const { kit } = useRenderer()
-const library = computed(() => iconLibraryFor(kit()))
-const active = computed(() => !!props.active)
-const name = computed(() => toText((active.value && props.activeName) || props.name))
+const { active, library, name, label, fill } = useIconState(props)
 </script>
 
 <template>
-  <button type="button" class="w-icon-button" :class="{ 'is-active': active }" :aria-label="toText(props.label)" :aria-pressed="active">
-    <Sigil :name="name" :library="library" />
+  <button
+    type="button"
+    class="w-icon-button"
+    :class="{ 'is-active': active, 'is-filled': fill }"
+    :aria-label="label"
+    :aria-pressed="active"
+    :style="{ fill }"
+  >
+    <span class="w-icon-button-ring"><Sigil :name="name" :library="library" /></span>
+    <span v-if="props.showLabel">{{ label }}</span>
   </button>
 </template>
 
 <style>
 .w-icon-button {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
   flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--w-space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--w-text);
+  font: var(--w-weight-medium) var(--w-text-xs) / 1.2 var(--w-font);
+  cursor: pointer;
+}
+
+.w-icon-button-ring {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
   width: var(--w-icon-button-size);
   height: var(--w-icon-button-size);
-  padding: 0;
   border: 1px solid var(--w-icon-button-ring);
   border-radius: var(--w-radius-full);
-  background: transparent;
   color: var(--w-icon-button-color);
   font-size: var(--w-icon-button-icon-size);
-  cursor: pointer;
 }
 
 .w-icon-button svg {
@@ -63,11 +77,19 @@ const name = computed(() => toText((active.value && props.activeName) || props.n
   height: 1em;
 }
 
-.w-icon-button.is-active {
+.w-icon-button.is-active .w-icon-button-ring {
   color: var(--w-accent);
 }
 
+.w-icon-button.is-filled svg {
+  fill: inherit;
+}
+
 .w-icon-button:focus-visible {
+  outline: none;
+}
+
+.w-icon-button:focus-visible .w-icon-button-ring {
   outline: 2px solid var(--w-accent);
   outline-offset: 2px;
 }

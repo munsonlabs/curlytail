@@ -589,6 +589,34 @@
         "color": {
           "type": "string",
           "default": "currentColor"
+        },
+        "library": {
+          "type": "string",
+          "format": "icon-set",
+          "default": ""
+        },
+        "active": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "activeName": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "activeLabel": {
+          "type": "string",
+          "default": ""
+        },
+        "activeFill": {
+          "type": "string",
+          "default": ""
         }
       }
     },

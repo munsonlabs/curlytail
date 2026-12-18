@@ -6,7 +6,7 @@ export interface DescribedProp {
   default: unknown
   options?: readonly string[]
   accepts?: readonly string[]
-  format?: 'icon'
+  format?: PropSpec['format']
   description?: string
 }
 

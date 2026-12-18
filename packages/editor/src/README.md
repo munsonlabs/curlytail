@@ -20,8 +20,8 @@ own README.
 | `component/` | A component's own props and what uses it, in the bottom bar                                                             |
 | `fetch/`     | The Data tab: the open widget's own data from URLs                                                                      |
 | `theme/`     | The Theme tab: the library's look, or the open widget's own `vars` over it                                              |
-| `icons/`     | The Icons tab: the library's icon set, and `IconPicker`                                                                 |
-| `images/`    | `ImagePicker`: a picture from the library's own images                                                                  |
+| `icons/`     | The Icons tab: the library's icon set, `StudioIconPicker` and `IconSetSelect`                                           |
+| `images/`    | `LibraryImagePicker`: a picture from the library's own images                                                           |
 | `shell/`     | The bars round the canvas, and how they fold as the window narrows                                                      |
 | `plugins/`   | `definePlugin`, what plugins give the studio, and `<PluginSlot>` where their parts are drawn                            |
 | `commands/`  | ⌘K's commands and the keys, and the sheet that lists them                                                               |
