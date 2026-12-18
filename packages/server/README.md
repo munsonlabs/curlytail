@@ -12,7 +12,7 @@ whole server, with the libraries' routes, each module's, and Node.
 | Entry          | What it is                                                                                                                                                                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.`            | `createHandler({ auth, origins, modules })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
-| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                                             |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly` |
 | `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`      |
 
 ## Storage
@@ -144,6 +144,50 @@ In Node the process lasts, so one Storage serves every request. `curlytailServer
 runs it in the dev server, over `fileStorage(folder)`, the files in a folder on disk. Its auth is `localOnly` unless
 it's given another: a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
 to any other host is refused.
+
+### The studio on any Node host or container
+
+`serveStudio({ storage, pages, password, modules })` serves the built studio's pages (`pages`, its `dist/`) and its
+server from one Node process, on `port` (8787): the same handler a Worker runs, called itself, its page the folder's
+files (`@munsonlabs/sitefolder`), a hashed `assets/` file cached for good and any page address it hasn't its
+`index.html`, for the studio's router, while a missing file is a 404. Its storage is any: `fileStorage(folder)` on a
+disk that lasts, or `s3Storage(…)`, a bucket that speaks S3, for a container that keeps nothing.
+
+```ts
+// server.ts, beside the studio's build
+import { s3Storage } from '@curlytail/server'
+import { serveStudio } from '@curlytail/server/node'
+import releases from '@curlytail/releases/server'
+
+const { env } = process
+const storage = s3Storage({
+  endpoint: env.S3_ENDPOINT!,
+  bucket: env.S3_BUCKET!,
+  accessKeyId: env.S3_KEY_ID!,
+  secretAccessKey: env.S3_SECRET!,
+  region: 'auto',
+})
+const studio = await serveStudio({ storage, pages: 'dist', password: (env) => env.STUDIO_PASSWORD, modules: [releases] })
+console.log(`The studio is at ${studio.url}`)
+```
+
+Everything but `/published/` is behind its lock: `password`, the password lock (above), or `auth`, any other (a
+`cloudflareAccess(…)` when Access is in front of it). It takes one, and won't start with none: Node can't tell a request
+from this machine from one a proxy in front of it forwarded, so `localOnly` is no lock here. It won't start without
+the build either. Its `env`, where a setting is read, is the process's. In a container:
+
+```dockerfile
+FROM node:24-slim
+WORKDIR /studio
+COPY . .
+RUN npm ci && npm run build
+EXPOSE 8787
+CMD ["node", "server.ts"]
+```
+
+`docker run -p 8787:8787 --env-file studio.env studio`, where `studio.env` (kept out of git and out of the image) sets
+`STUDIO_PASSWORD` and the bucket's keys. Serve it over HTTPS (a platform's, or a proxy in front): the password is sent
+with every request.
 
 On Cloudflare, what's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
 `throughCache`), so readers keep their widgets when the studio can't answer: a file that never changes (a release's,
