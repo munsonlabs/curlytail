@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { BaseButton, BaseFormField, BaseInput, BaseTextarea, Card, ColourField, useAction, useNotify } from '@curlytail/pegboard'
-import { AppMark, svgMark } from '@curlytail/editor'
+import { AppMark } from '@curlytail/editor'
+import CurlytailPaw from './CurlytailPaw.vue'
+import { svgMark } from './svgMark'
 import { type BrandingParts, useHost } from '@curlytail/editor/host'
 import { type TypedBranding, accentHint, brandingFrom, brandingProblems, typedFrom } from './brandingForm'
 
@@ -66,10 +68,10 @@ const save = useAction(async () => {
             <AppMark :mark="logo ?? undefined" class="branding-mark-preview" />
           </div>
         </BaseFormField>
-        <BaseFormField label="Paw" description="An SVG: over a library’s name on its overview. None when empty." :error="problems.paw">
+        <BaseFormField label="Paw" description="An SVG: on a library’s overview, behind ask boxes. Curlytail’s if empty." :error="problems.paw">
           <div class="branding-mark">
             <BaseTextarea v-model="typed.paw" :rows="4" placeholder="<svg viewBox=…>" class="branding-field" />
-            <component :is="paw" v-if="paw" class="branding-mark-preview" />
+            <component :is="paw ?? CurlytailPaw" class="branding-mark-preview" />
           </div>
         </BaseFormField>
       </div>

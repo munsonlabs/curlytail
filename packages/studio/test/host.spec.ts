@@ -2,6 +2,7 @@ import { shallowRef } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import { defineModule } from '@curlytail/editor/host'
+import { CurlytailPaw } from '@curlytail/editor'
 import { createHost } from '@curlytail/studio'
 
 const kit = createKit({ sources: [] })
@@ -163,6 +164,22 @@ describe('createHost', () => {
     const fromApp = createHost({ app: { id: 'stories', kit, branding: { name: 'Stories' } } })
     await fromApp.readApp()
     expect(fromApp.branding.name.value).toBe('Stories')
+  })
+
+  it('walks Curlytail’s own paw where nothing gives one, an app’s or the settings’ paw drawn over it', async () => {
+    const paw = '<svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>'
+    serve()
+    const plain = createHost({ app: { id: 'stories', kit } })
+    await plain.readApp()
+    await vi.waitFor(() => expect(plain.branding.paw.value).toBe(CurlytailPaw))
+    serve()
+    const fromApp = createHost({ app: { id: 'stories', kit, branding: { paw } } })
+    await fromApp.readApp()
+    await vi.waitFor(() => expect(fromApp.branding.paw.value).toMatchObject({ name: 'StudioPaw' }))
+    serve({ '/api/settings': { settings: { branding: { paw } } } })
+    const fromSettings = createHost({ paw: CurlytailPaw, app: { id: 'stories', kit } })
+    await fromSettings.readApp()
+    await vi.waitFor(() => expect(fromSettings.branding.paw.value).toMatchObject({ name: 'StudioPaw' }))
   })
 
   it('keeps a library’s fonts: a file uploaded adds its family and the stylesheet made from it, asked for again as its faces change', async () => {
