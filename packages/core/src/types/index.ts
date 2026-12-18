@@ -393,14 +393,18 @@ export type Guard = (action: GuardedAction) => boolean | void | Promise<boolean 
 
 export type Track = (event: TrackEvent) => void
 
+/** A picture's other sizes, as a `srcset` (`"…/w=480 480w, …/w=960 960w"`), from its address and the widget's data. */
+export type SrcsetFor = (src: string, data: unknown) => string | undefined
+
 export interface KitAdditions {
   sources?: SourceSpec[]
   blocks?: Block[]
 }
 
-export interface KitHooks {
+interface KitHooks {
   guard?: Guard
   track?: Track
+  srcsetFor?: SrcsetFor
 }
 
 export interface KitOptions extends KitAdditions, KitHooks {

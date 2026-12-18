@@ -1,25 +1,25 @@
 # core/src/blocks/builtin
 
-| Block      | Holds children | Props                                                                                                                                         |
-| ---------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Stack`    | yes            | `direction` (column, row), `gap`, `align`, `justify`, `wrap`                                                                                  |
-| `Box`      | yes            | `direction`, `gap`, `align`; a padded, rounded box                                                                                            |
-| `Card`     | yes, by slot   | `gap`; a body, and a `header`, `media` and `footer` by name                                                                                   |
-| `Grid`     | yes            | `columns` (2), or `minWidth` for as many as fit it, `gap`, `align`                                                                            |
-| `Carousel` | yes            | `itemWidth` (a slide's), `gap`, `snap`, `arrows`, `dots`, `arrowsAt` (auto, row, bar)                                                         |
-| `Repeat`   | once per item  | `items`, bound to a list; `limit` (0 for all), `direction`, `gap`                                                                             |
-| `Text`     | no             | `text`, `variant` (title, subtitle, body, caption), `lines` to clamp to, `prefix`, `suffix`, `html`                                           |
-| `Time`     | no             | `value`, a date; `format` (relative, compact, date, time, datetime, schedule, day, month, weekday), `timeZone`, `variant`, `prefix`, `suffix` |
-| `Image`    | no             | `src` (http or https), `alt`, `ratio` (16/9, 4/3, 1/1, 3/4, auto), `fit` (cover, contain); lazy unless its widget's `eager`                   |
-| `Avatar`   | no             | `src` (http or https), `name`, its initials without a picture, `size` (sm, md, lg)                                                            |
-| `Badge`    | no             | `text`, `tone` (accent, neutral, alert)                                                                                                       |
-| `Rating`   | no             | `value`, stars filled to it, a part star in part; `max` (5), `showValue`                                                                      |
-| `Progress` | no             | `value` of `max` (100), a bar; `tone` (accent, success, alert), `label`                                                                       |
-| `Button`   | no             | `label`, `variant` (solid, outline, ghost), `active`, `activeLabel`, `icon`, `activeIcon`, `iconPosition` (start, end)                        |
-| `Link`     | no             | `text`, `href` (relative, http, https, mailto or tel)                                                                                         |
-| `Spacer`   | no             | `size`, `grow`                                                                                                                                |
-| `Divider`  | no             | none                                                                                                                                          |
-| `Widget`   | no             | `widget`, another of the library's by id, else the first `data` matches; `data`, else the widget's own; `variant` to pin                      |
+| Block      | Holds children | Props                                                                                                                                                                       |
+| ---------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Stack`    | yes            | `direction` (column, row), `gap`, `align`, `justify`, `wrap`                                                                                                                |
+| `Box`      | yes            | `direction`, `gap`, `align`; a padded, rounded box                                                                                                                          |
+| `Card`     | yes, by slot   | `gap`; a body, and a `header`, `media` and `footer` by name                                                                                                                 |
+| `Grid`     | yes            | `columns` (2), or `minWidth` for as many as fit it, `gap`, `align`                                                                                                          |
+| `Carousel` | yes            | `itemWidth` (a slide's), `gap`, `snap`, `arrows`, `dots`, `arrowsAt` (auto, row, bar)                                                                                       |
+| `Repeat`   | once per item  | `items`, bound to a list; `limit` (0 for all), `direction`, `gap`                                                                                                           |
+| `Text`     | no             | `text`, `variant` (title, subtitle, body, caption), `lines` to clamp to, `prefix`, `suffix`, `html`                                                                         |
+| `Time`     | no             | `value`, a date; `format` (relative, compact, date, time, datetime, schedule, day, month, weekday), `timeZone`, `variant`, `prefix`, `suffix`                               |
+| `Image`    | no             | `src` (http or https), `alt`, `ratio` (16/9, 4/3, 1/1, 3/4, auto), `fit` (cover, contain); lazy unless its widget's `eager`, in the size that fits where the kit has others |
+| `Avatar`   | no             | `src` (http or https), `name`, its initials without a picture, `size` (sm, md, lg)                                                                                          |
+| `Badge`    | no             | `text`, `tone` (accent, neutral, alert)                                                                                                                                     |
+| `Rating`   | no             | `value`, stars filled to it, a part star in part; `max` (5), `showValue`                                                                                                    |
+| `Progress` | no             | `value` of `max` (100), a bar; `tone` (accent, success, alert), `label`                                                                                                     |
+| `Button`   | no             | `label`, `variant` (solid, outline, ghost), `active`, `activeLabel`, `icon`, `activeIcon`, `iconPosition` (start, end)                                                      |
+| `Link`     | no             | `text`, `href` (relative, http, https, mailto or tel)                                                                                                                       |
+| `Spacer`   | no             | `size`, `grow`                                                                                                                                                              |
+| `Divider`  | no             | none                                                                                                                                                                        |
+| `Widget`   | no             | `widget`, another of the library's by id, else the first `data` matches; `data`, else the widget's own; `variant` to pin                                                    |
 
 A Card's spec names its `slots`: a child saying `"slot": "footer"` draws in its footer, one saying none in its body,
 and a place no child goes in isn't drawn. A Repeat's spec says `repeats`: it hands its slot each item it draws, with its `index` and the `count` drawn, and the
@@ -67,6 +67,12 @@ always words, `html` or not.
 A Button's `icon` (its `activeIcon` while it's `active`) is drawn beside its label by the kit's `Icon` block, before it
 or, with `iconPosition: end`, after, `button-icon-size` across and `button-icon-gap` from it. Icons are
 `@curlytail/core/icon`'s, so a kit without them pays nothing for a Button: its buttons draw their words alone.
+
+Where the kit knows how to ask for a picture at other widths (`createKit({ srcsetFor })`, `(src, data) => srcset`,
+given the address and the widget's data, answering `undefined` for a picture it can't), an Image sets that `srcset`,
+and `sizes` to the width it's drawn at (`../../render/useWidth.ts`), so the browser loads the smallest that fills it
+at the screen's density, and a larger one if it's drawn wider. It waits to be measured before it's drawn, so only the
+one that fits is ever loaded.
 
 `index.ts` gathers them as `builtinBlocks`, each spec with its `component`. `shared.ts` holds `blockProps` and what the
 blocks read their props through: `toText`, `isBlank`, `toFlexAlign`, `clamp`, `gridColumns` (a Grid's columns, fixed
