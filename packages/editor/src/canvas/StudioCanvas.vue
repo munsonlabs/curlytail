@@ -112,6 +112,12 @@ function resize(frame: Frame, width: number, side: FrameSide) {
   if (side === 'left' && canvas.value) canvas.value.scrollLeft += grown * studio.scale
 }
 
+// What each frame draws by its rules, but where the frames are each a variant already, which their labels say.
+function drawnVariant(frame: Frame): string | undefined {
+  const drawn = studio.frameMode === 'variants' ? undefined : (frame.variant ?? studio.drawnWith[frame.key])
+  return drawn && drawn !== 'base' ? drawn.split(' ').join(' + ') : undefined
+}
+
 // The frames wrap into rows as wide as the canvas shows at its zoom; while it fits, as at 100%, or fitting would change
 // the rows, and the rows what fits, round and round. A row is never narrower than the widest frame and its padding.
 const rows = computed(() => ({
@@ -215,6 +221,9 @@ const pickedLabel = computed(() =>
               @dragging="dragging = $event"
             />
             <template #meta>
+              <span v-if="drawnVariant(frame)" class="studio-canvas-variant" :title="`Drawn as ${drawnVariant(frame)}`">
+                <BaseIcon name="i-lucide-git-branch" />{{ drawnVariant(frame) }}
+              </span>
               <span v-if="otherWidth(frame)" class="studio-canvas-width" title="The width it’s drawn at">{{ frame.width }}</span>
               <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
             </template>
@@ -275,6 +284,13 @@ const pickedLabel = computed(() =>
 /* Following the pointer as an edge is dragged, not easing after it. */
 :deep(.studio-canvas-paper-dragged) {
   transition: none;
+}
+
+.studio-canvas-variant {
+  color: var(--editor-warning);
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
 }
 
 /* Rows as wide as the canvas shows at its zoom, so several frames wrap onto the next rather than running off it. */

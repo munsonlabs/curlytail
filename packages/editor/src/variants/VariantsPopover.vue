@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { BarPopover, BaseButton, BaseCaption } from '@curlytail/pegboard'
-import { useStudio } from '../state/createStudio'
+import { useStudioState } from '../state/createStudio'
 import { hasRule, hiddenIn, unhide } from './variantEdits'
 import VariantsPanel from './VariantsPanel.vue'
 
-const studio = useStudio()
+const studio = useStudioState()
 const choices = computed(() => [
   { value: 'auto', label: 'Automatic', note: 'As an app picks it: the first whose rules hold, in each group' },
+  { value: 'follow', label: 'Follow', note: 'Edits go to whichever the rules draw at the width' },
   { value: 'base', label: 'Base', note: 'No variant' },
   ...(studio.selected?.variants ?? []).map((variant) => ({
     value: variant.id,
@@ -29,7 +30,7 @@ const show = (nodeId: string) => {
     icon="i-lucide-git-branch"
     label="Variant"
     :tip="`Variant: ${current.label}`"
-    :active="!!studio.pinned"
+    :active="!!studio.pinned || studio.following"
     width="24rem"
     :ui="{ button: 'variants-popover-button', content: 'variants-popover-content' }"
   >
