@@ -9,11 +9,11 @@ on any host.
 A secret is a **setting**: the value itself, or a function reading it from `env` (`(env) => env.STUDIO_TOKEN`), as a
 Worker is given its secrets with each request, never when it starts. Unset, it lets nobody in.
 
-| File             | What it is                                                                                                                       |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `bearerToken.ts` | `bearerToken(token)`: `Authorization: Bearer <token>`, for scripts                                                               |
-| `basicAuth.ts`   | `basicAuth(password)`: the browser's own login box (`Authorization: Basic`), any user's name and this password                   |
-| `localOnly.ts`   | `localOnly`: a request addressed to this machine (`localhost`, `127.0.0.1`), as a dev server's are; any other host refused       |
-| `anyOf.ts`       | `anyOf(...auths)`: in when any of them lets it in; a refusal asks for what the first that asks wants                             |
-| `sameToken.ts`   | Two tokens compared as SHA-256 digests, every byte of both, so a wrong one takes as long to refuse whatever its length or prefix |
-| `setting.ts`     | `Setting`, a secret or how to read it from `env`, and `settingIn`, its value for a request                                       |
+| File             | What it is                                                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bearerToken.ts` | `bearerToken(token)`: `Authorization: Bearer <token>`, for scripts                                                                                                            |
+| `basicAuth.ts`   | `basicAuth(password)`: the browser's own login box (`Authorization: Basic`), any user's name and this password: the password lock, the page's too when the handler answers it |
+| `localOnly.ts`   | `localOnly`: a request addressed to this machine (`localhost`, `127.0.0.1`), as a dev server's are; any other host refused                                                    |
+| `anyOf.ts`       | `anyOf(...auths)`: in when any of them lets it in; a refusal asks for what the first that asks wants                                                                          |
+| `sameToken.ts`   | Two tokens compared as SHA-256 digests, every byte of both, so a wrong one takes as long to refuse whatever its length or prefix                                              |
+| `setting.ts`     | `Setting`, a secret or how to read it from `env`, and `settingIn`, its value for a request                                                                                    |

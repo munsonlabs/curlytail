@@ -68,6 +68,30 @@ there's nothing to send to (Access, `localOnly`). A `POST` must say it's JSON (4
 site's form or text `POST` without asking first, and this way it can't change anything. On the other side,
 `serverHeaders()` (`@curlytail/sdk/login`) reads what a script sends from its environment.
 
+### The password lock
+
+`basicAuth((env) => env.STUDIO_PASSWORD)` locks a studio with one shared password, for a studio without Access: in
+Node (`serveStudio`), or a Worker or Pages project of your own. Called itself, the handler puts its page behind the
+same lock as its API, so every address but `/published/` asks: a page asked for without it is answered 401 with
+`WWW-Authenticate: Basic`, and the browser shows its own login box (any name, the password), then sends it with every
+request to the studio after, its API's too. A person who closes the box reads a sentence, not JSON. There's no login
+page to build or keep safe, and nothing kept in a cookie.
+
+It gives up what Access has: one password for everyone, so no one's own login, nothing to take back from one person
+but changing it for all, and no record of who did what. Keep it long and random, and serve it only over HTTPS: the
+browser sends it with every request.
+
+Set it yourself, never in code or a file in git:
+
+- **A Worker or Pages project**: `npx wrangler secret put STUDIO_PASSWORD` (a Worker) or
+  `npx wrangler pages secret put STUDIO_PASSWORD --project-name <project>` (Pages) asks for it, out of your shell's
+  history. On Pages, send the Function every path (`"include": ["/*"]` in `_routes.json`), so the page goes through the
+  lock too, and pass `cloudflarePages({ auth: basicAuth((env) => env.STUDIO_PASSWORD) })`.
+- **Node or a container**: the host's own secret settings (a platform's environment variables, `docker run --env-file`
+  with a file you keep out of git), read as `process.env.STUDIO_PASSWORD`.
+
+Unset, it lets nobody in.
+
 ## The handler
 
 `createHandler({ auth, origins })` builds the routes once and answers with a handler, its `fetch` and `routes`:
@@ -88,7 +112,7 @@ site's form or text `POST` without asking first, and this way it can't change an
   lists every route as data; a test fails when it and `routes()` differ. `ServerError` is the sdk's too
   (`@curlytail/sdk/server`), so a module's server part throws the one the handler answers.
 - Called itself, `handler(request, { storage, env, page })` answers every request: the server's paths as `fetch` does,
-  anything else with the host's `page`, as `cloudflarePages` does.
+  anything else with the host's `page`, behind the same lock as `/api/`, as `cloudflarePages` does.
 
 ## Modules
 

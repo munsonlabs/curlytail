@@ -1,7 +1,6 @@
 import { type ResponseCache, throughCache } from '@munsonlabs/lastgood'
 import { anyOf } from '../auth/anyOf'
 import { localOnly } from '../auth/localOnly'
-import { refused } from '../answers'
 import { isPublishedPath } from '../paths'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
@@ -46,13 +45,11 @@ export function cloudflarePages({
   // The routes are made once an isolate, as the Function loads; each request gets a store of its own, as the next may
   // be in another isolate, and only the bucket's lock is shared.
   const handle = createHandler({ auth, modules })
-  // _routes.json sends only the server's paths here; should it send more, the page is as locked as the API.
-  const lockedPage = (env: Settings, next: () => Promise<Response>) => async (request: Request) =>
-    (await auth(request, env)) ? next() : refused(auth)
   return (context: PagesContext) => {
     const { request, env, next } = context
     const storage = studioStorage(env, { bucket, folder: previewFolder(request, env) || folder })
-    const answer = () => handle(request, { storage, env, page: lockedPage(env, next) })
+    // `_routes.json` sends only the server's paths here; sent every path, the page is behind the same lock as the API.
+    const answer = () => handle(request, { storage, env, page: next })
     // What's published goes through the edge, so readers keep their widgets while the studio can't answer.
     const cache = isPublishedPath(new URL(request.url).pathname) ? edgeCache() : undefined
     const waitUntil = context.waitUntil && ((keeping: Promise<unknown>) => context.waitUntil!(keeping))
