@@ -49,7 +49,8 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   **New library** names one, its id made from its name and refused in a sentence when it's taken, and starts it with the
   app's template or from scratch.
 - A library's overview draws each draft as a card on a sample it takes, a click opening the editor on it, each module's
-  `draft-card` part at its foot (given `library`, `definition` and `drafts` to change, `v-model`), and **New**
+  `draft-card` part at its foot (given `library`, `definition` and `drafts` to change, `v-model`) and, on one with no
+  sample to draw, its `draft-card-empty` part (given the same), and **New**
   beside Open the studio (the editor's `NewWidgetModal`), saved with its drafts before the editor opens on it; under each
   module's `library-pills` and `library-overview` parts (given `library`, `drafts`, `vars` and `icons`), and before
   them each module's `library-ask` part, given `library` with `drafts` and `vars` to change (`v-model`); **Apply
