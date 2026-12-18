@@ -18,7 +18,7 @@ export function feedsAsked(request: Pick<BuildRequest, 'feed' | 'feeds'>, kept: 
 }
 
 // One feed down is said and left out; none loading is the build's problem.
-async function readFeeds(feeds: Feed[], app: BuildApp, say: (text: string) => void): Promise<Loaded<BuildData>> {
+export async function readFeeds(feeds: Feed[], app: BuildApp, say: (text: string) => void): Promise<Loaded<BuildData>> {
   const read = await Promise.all(feeds.map(async (feed) => ({ feed, read: await fetchSamples(feed.url, { from: app.samplesFrom }) })))
   const failed = read.filter(({ read: each }) => each.error !== undefined)
   for (const { feed, read: each } of failed) say(`Left out ${feed.label ?? feed.url}: ${each.error}`)

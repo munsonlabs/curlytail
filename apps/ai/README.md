@@ -60,6 +60,21 @@ Preview, so what's live never mixes one widget's new version with an old layout,
 `curlytail-ai schema --app …` prints the edits the kit allows, as a JSON Schema, and `curlytail-ai edit <widget.json>
 <edits.json | -> --app …` applies edits to a widget's file and writes it back while it's valid.
 
+## Comparing versions of the AI's rules
+
+```sh
+curlytail-ai eval https://example.com/feed.json https://example.org/feed.json --app https://app.example.com/curlytail
+```
+
+Builds a library for each feed as "based on their site" does (`evaluate`, in `@curlytail/ai/node`), with the kit of
+the app installed at `--app` and the model the AI's settings name (`--ai`, `--model` as `serve`'s), and saves nothing:
+no library, no draft, no file but the app's studio entry kept in the temp folder, as every load keeps it. It prints a
+score for each as it's done (its widgets, components and variants, how much of the feed it draws, how many tries) and
+a total; `--json` prints them as JSON. Several feeds, because one site can flatter one version of the rules and not
+another. A feed that can't be built is scored as failed with its reason, the rest still run, and it ends with 1.
+`--site` names the site whose look and outline each is built from (each feed's own, else); `--cover kit` adds the
+kinds the app can send that a feed hasn't. Each is a real build: minutes, and the model's time.
+
 ## In the studio's dev server
 
 `curlytailAiPlugin()` (`src/vite.ts`) is the same AI in `apps/studio`'s dev server, for the studio it serves: its routes,
