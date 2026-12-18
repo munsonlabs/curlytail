@@ -454,7 +454,8 @@ const questions = [
     </Callout>
     <p>
       That’s milestone 7. What’s published goes out as releases, tried on Preview and made live, each app read where it’s
-      installed and each release checked against it.
+      installed and each release checked against it. Everything so far is made by hand; the AI, in
+      <a href="#/chapter/ai">chapter 20</a>, asks for it in words.
     </p>
   </Step>
 

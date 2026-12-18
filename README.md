@@ -90,6 +90,7 @@ chapter's code and its solution must agree: when you change one, change the othe
 1. Write its solution, `solutions/mNN/`: the previous milestone's files, plus what this chapter adds.
 2. Write its finish line, `tests/mNN.spec.js`, importing Curlytail only by its package names (`@curlytail/core`,
    `@curlytail/core/editing`, `@curlytail/core/layout`, `@curlytail/editor`, `@curlytail/server`, `@curlytail/sdk/client`,
-   `@curlytail/studio`, `@curlytail/inspector`, `@curlytail/releases/server`), and `npm run test:solutions`.
+   `@curlytail/studio`, `@curlytail/inspector`, `@curlytail/releases/server`, `@curlytail/ai/requests`), and
+   `npm run test:solutions`.
 3. Write its page, `site/chapters/CNNName.vue`, from the parts in `site/components/` (Step, CodeBlock, Callout, TryIt,
    YourTurn, FinishLine, SolutionPeek, CompareReal, CheckYourself), and give it its `page` in `site/chapters/index.js`.

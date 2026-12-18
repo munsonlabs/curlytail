@@ -27,7 +27,9 @@ function studioImportEntry(tree) {
  * as an app, and the notes module's two parts, `@curlytail/notes/studio` and `/server` (from 16), the inspector's model,
  * `@curlytail/inspector` (from 17), core's optional and server entries (from 18), the releases module's entries, the
  * builds module's others, the extensions and webviews modules', and what their server parts fetch and cache with,
- * `@munsonlabs/lastgood` and `@munsonlabs/sitereader/hosts` (from 19), and the stories
+ * `@munsonlabs/lastgood` and `@munsonlabs/sitereader/hosts` (from 19), the AI module's entries, the SDK's checks, what
+ * the AI asks with, `@munsonlabs/ghostwriter/asking`, `@munsonlabs/feedshape` and `@munsonlabs/sitereader/names`, an
+ * agent's tools, `@munsonlabs/mcpline`, and an app loaded in Node, `@curlytail/builds/node` (from 20), and the stories
  * example's kit, `stories-kit` (from milestone 10). The longer
  * names first, so `@curlytail/core/editing` isn't read as `@curlytail/core`.
  */
@@ -57,6 +59,7 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/sdk\/api$/, replacement: sourceIn(tree, 'packages/sdk/src/api/index') },
     { find: /^@curlytail\/sdk\/server$/, replacement: sourceIn(tree, 'packages/sdk/src/server/index') },
     { find: /^@curlytail\/sdk\/client$/, replacement: sourceIn(tree, 'packages/sdk/src/client/index') },
+    { find: /^@curlytail\/sdk\/checks$/, replacement: sourceIn(tree, 'packages/sdk/src/checks/index') },
     { find: /^@curlytail\/sdk\/login$/, replacement: sourceIn(tree, 'packages/sdk/src/login/index') },
     { find: /^@curlytail\/sdk$/, replacement: sourceIn(tree, 'packages/sdk/src/index') },
     { find: /^@curlytail\/server\/cloudflare$/, replacement: sourceIn(tree, 'packages/server/src/cloudflare/index') },
@@ -65,6 +68,7 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/builds\/app$/, replacement: sourceIn(tree, 'packages/modules/builds/src/app') },
     { find: /^@curlytail\/builds\/deploy$/, replacement: sourceIn(tree, 'packages/modules/builds/src/deploy/index') },
     { find: /^@curlytail\/builds\/element$/, replacement: sourceIn(tree, 'packages/modules/builds/src/element/index') },
+    { find: /^@curlytail\/builds\/node$/, replacement: sourceIn(tree, 'packages/modules/builds/src/node/index') },
     { find: /^@curlytail\/builds\/server$/, replacement: sourceIn(tree, 'packages/modules/builds/src/server') },
     { find: /^@curlytail\/builds\/studio$/, replacement: sourceIn(tree, 'packages/modules/builds/src/studio') },
     { find: /^@curlytail\/builds\/vite$/, replacement: sourceIn(tree, 'packages/modules/builds/src/vite/index') },
@@ -79,6 +83,14 @@ export function curlytailAliases(tree) {
     { find: /^@curlytail\/webviews\/studio$/, replacement: sourceIn(tree, 'packages/modules/webviews/src/studio') },
     { find: /^@munsonlabs\/lastgood$/, replacement: sourceIn(tree, 'packages/third-party/lastgood/src/index') },
     { find: /^@munsonlabs\/sitereader\/hosts$/, replacement: sourceIn(tree, 'packages/third-party/sitereader/src/hosts') },
+    { find: /^@munsonlabs\/sitereader\/names$/, replacement: sourceIn(tree, 'packages/third-party/sitereader/src/names') },
+    { find: /^@munsonlabs\/ghostwriter\/asking$/, replacement: sourceIn(tree, 'packages/third-party/ghostwriter/src/asking') },
+    { find: /^@munsonlabs\/feedshape$/, replacement: sourceIn(tree, 'packages/third-party/feedshape/src/index') },
+    { find: /^@munsonlabs\/mcpline$/, replacement: sourceIn(tree, 'packages/third-party/mcpline/src/index') },
+    { find: /^@curlytail\/ai\/requests$/, replacement: sourceIn(tree, 'packages/modules/ai/src/requests/index') },
+    { find: /^@curlytail\/ai\/node$/, replacement: sourceIn(tree, 'packages/modules/ai/src/node/index') },
+    { find: /^@curlytail\/ai\/server$/, replacement: sourceIn(tree, 'packages/modules/ai/src/server') },
+    { find: /^@curlytail\/ai\/studio$/, replacement: sourceIn(tree, 'packages/modules/ai/src/studio') },
     { find: /^@curlytail\/inspector$/, replacement: sourceIn(tree, 'packages/modules/inspector/src/index') },
     { find: /^@curlytail\/notes\/studio$/, replacement: sourceIn(tree, 'packages/modules/notes/src/studio') },
     { find: /^@curlytail\/notes\/server$/, replacement: sourceIn(tree, 'packages/modules/notes/src/server') },

@@ -50,6 +50,7 @@ Stuck? Run `npm run check N -- --solution` to watch the reference solution pass,
 | 17  | Inspector and layouts | #38, #40–#42, #51, #100–#108, #89 | `npm run check 17` | `npm run dev` (its live part) |
 | 18  | Core, complete     | #32, #37, #148, #158, #50, #46, #48, #53, #159, #52, #44, #45, #54 | `npm run check 18` | `npm run dev` (its live part) |
 | 19  | Releases           | #74, #109, #110, #73, #111, #112, #116, #117, #115, #118–#121, #139–#141 | `npm run check 19` | `npm run dev` (its live part) |
+| 20  | The AI             | #160–#162, #122–#127, #130, #129, #131, #133, #144 | `npm run check 20` | `npm run dev` (its live part) |
 
 The apps run on http://localhost:5310; `npm run app live` serves the feed's build on 5311 beside the studio, and
 `npm run app local` the feed's dev server there, its kit rebuilt as you save. From chapter 15 the studio's server keeps
@@ -66,7 +67,7 @@ libraries too: ask its API on 5310 (`/api/libraries`) as the chapter shows. From
 - **#5–#9 The checks:** later, once there's code to check. Do #5 and #6 after a few chapters, #8 after chapter 12, #7
   when modules arrive, and #9 any time.
 
-## After chapter 19
+## After chapter 20
 
 A chapter comes with each milestone as it's built. Until the next one, and for the tickets a chapter only tours, each
 ticket's **Reference** and **Understand it** sections are your guide:

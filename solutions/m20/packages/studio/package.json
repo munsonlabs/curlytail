@@ -1,0 +1,19 @@
+{
+  "name": "@curlytail/studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The whole studio as an app: its libraries, each one's widgets edited and published, and the modules it's given.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/sdk": "*",
+    "vue-router": "4.6.4"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}

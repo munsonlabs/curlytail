@@ -9,6 +9,7 @@ const real = import.meta.glob(
     '../../curlytail-prototype/packages/studio/src/**/*.{js,vue,css}',
     '../../curlytail-prototype/packages/server/src/**/*.js',
     '../../curlytail-prototype/packages/sdk/src/**/*.js',
+    '../../curlytail-prototype/packages/modules/ai/src/**/*.{js,vue}',
     '../../curlytail-prototype/packages/modules/app-builds/src/**/*.{js,vue}',
     '../../curlytail-prototype/packages/modules/extensions/src/**/*.{js,vue}',
     '../../curlytail-prototype/packages/modules/inspector/src/**/*.{js,vue}',
