@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
 import { mountInspector, rowOf, story } from './mountInspector'
 
@@ -51,6 +51,17 @@ describe('Design, in a browser', () => {
     await select('follow')
     await expect.element(page.getByRole('button', { name: 'Icon: plus' })).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Active icon: none' })).toBeVisible()
+  })
+
+  it('offers a Text’s prefix and suffix from +, set as words around its text', async () => {
+    const mounted = await mountInspector()
+    await select('summary')
+    await page.getByRole('button', { name: 'Set another property' }).click()
+    await expect.element(page.getByRole('menuitem', { name: 'Suffix' })).toBeVisible()
+    await page.getByRole('menuitem', { name: 'Prefix' }).click()
+    await userEvent.fill(page.getByRole('textbox', { name: 'Prefix' }), 'Read: ')
+    await userEvent.keyboard('{Enter}')
+    await expect.poll(() => nodeIn(mounted.widgets, 'summary').props).toEqual({ text: 'Words', prefix: 'Read: ' })
   })
 
   it('shows the path to what’s selected, a crumb picked selecting it', async () => {

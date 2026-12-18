@@ -8,7 +8,7 @@
 | `Grid`     | yes            | `columns` (2), or `minWidth` for as many as fit it, `gap`, `align`                                                                            |
 | `Carousel` | yes            | `itemWidth` (a slide's), `gap`, `snap`, `arrows`, `dots`, `arrowsAt` (auto, row, bar)                                                         |
 | `Repeat`   | once per item  | `items`, bound to a list; `limit` (0 for all), `direction`, `gap`                                                                             |
-| `Text`     | no             | `text`, `variant` (title, subtitle, body, caption), `lines` to clamp to, `html`                                                               |
+| `Text`     | no             | `text`, `variant` (title, subtitle, body, caption), `lines` to clamp to, `prefix`, `suffix`, `html`                                           |
 | `Time`     | no             | `value`, a date; `format` (relative, compact, date, time, datetime, schedule, day, month, weekday), `timeZone`, `variant`, `prefix`, `suffix` |
 | `Image`    | no             | `src` (http or https), `alt`, `ratio` (16/9, 4/3, 1/1, 3/4, auto), `fit` (cover, contain)                                                     |
 | `Avatar`   | no             | `src` (http or https), `name`, its initials without a picture, `size` (sm, md, lg)                                                            |
@@ -61,7 +61,8 @@ A Text with `html` draws a few inline tags of its text (`b`, `strong`, `i`, `em`
 with entities alone through the browser's own parser, and cleans markup with DOMPurify (`../purify.ts`), keeping only
 a link's `href`, on a scheme a Link may have or the page's own site; every other tag is unwrapped to its text, and a
 script goes with what's in it. Until DOMPurify is in, markup draws as its text, then again once it is. Without `html`,
-tags are drawn as the words they are.
+tags are drawn as the words they are. A Text's `prefix` and `suffix` draw around its text, never alone, and are
+always words, `html` or not.
 
 A Button's `icon` (its `activeIcon` while it's `active`) is drawn beside its label by the kit's `Icon` block, before it
 or, with `iconPosition: end`, after, `button-icon-size` across and `button-icon-gap` from it. Icons are
