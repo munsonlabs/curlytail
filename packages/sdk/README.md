@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/sdk.svg" width="176" height="176" alt="Curlytail SDK">
+
 # @curlytail/sdk
+
+</div>
 
 Curlytail without a screen: the server's paths and what its routes answer with, then its client, checking a kit or a
 widget, and the `curlytail` command.

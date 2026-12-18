@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/ai.svg" width="176" height="176" alt="Curlytail AI">
+
 # @curlytail/ai
+
+</div>
 
 The AI, a module of the studio: widgets, layouts, a site's look and blocks of a library's own asked for in words, each
 answer held to the kit before it's kept, and asked again until it fits. Leave it out and everything is made by hand.

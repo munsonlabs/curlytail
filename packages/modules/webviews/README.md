@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/webviews.svg" width="176" height="176" alt="Curlytail Webviews">
+
 # @curlytail/webviews
+
+</div>
 
 Webviews, a module of the studio: the pages an app opens whole (a story page, a player), edited in the studio as
 libraries of their own. Each library has its own copy of each webview (`news.story-page`), in its look, released with

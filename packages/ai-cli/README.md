@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/ai-cli.svg" width="176" height="176" alt="Curlytail AI command">
+
 # packages/ai-cli
+
+</div>
 
 `@curlytail/ai-cli`, the `curlytail-ai` command: the Curlytail AI on your own Claude Code login (or Codex's), for a
 studio hosted elsewhere, and building its libraries.

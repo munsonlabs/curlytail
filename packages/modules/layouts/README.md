@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/layouts.svg" width="176" height="176" alt="Curlytail Layouts">
+
 # @curlytail/layouts
+
+</div>
 
 Layouts for Curlytail, a module of the studio: `<LayoutEditor>`, a layout's sections and slots edited on the canvas,
 and the layout as data, edited by pure, variant-aware functions. The app keeps the layout, loading and saving it;
