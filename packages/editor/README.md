@@ -104,8 +104,8 @@ change.
 | `changed` (ids marked in the widget menu), `published` (none marked while it's false)          | `changed`, `published`, `setWidgets(list)`, `setSamples(list)`, `moveWidget(by)`, `removeWidget()` |
 
 When a widget draws is its rules, from the bottom bar: each a path in the samples, a test its type allows and a value,
-with how many of the samples they take; the bottom bar's button says them as a sentence (“Data whose type is video”). A node's `if` is one such rule
-over what it can read, in the Props panel. `IfField` and `MatchFields` are the same for another editor.
+with how many of the samples they take; the bottom bar's button says them as a sentence (“Data whose type is video”). A node's `if`, and a variant's rule on the data, is one such rule or any of several
+over what it can read, in the Props card and the Variant popover. `IfField` and `MatchFields` are the same for another editor.
 
 A widget's variants are the bottom bar's Variant popover's (Full's), tried in order (the first whose rules hold draws, one with none only
 while pinned): added, named, moved, removed, each a size, a width and a rule on the data, under the choice of what's drawn

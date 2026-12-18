@@ -82,6 +82,22 @@ describe('variants in the editor', () => {
     wrapper.unmount()
   })
 
+  it('test the data any of several ways: one added under any, drawing when either holds, and one taken out back to one', async () => {
+    const wrapper = mountEditor()
+    const variant = await panel(wrapper)
+    const orAnother = () =>
+      variant('titled')
+        .findAll('button')
+        .find((button) => button.text() === 'Or another rule')!
+    await orAnother().trigger('click')
+    expect(lastWidgets(wrapper)[0]!.variants![0]!.when).toEqual({ if: { any: ['story.title', { path: 'story.title', op: 'exists' }] } })
+    await nextTick()
+    expect(drawnWith(wrapper)).toBe('titled')
+    await variant('titled').findAll('.match-rule-remove')[0]!.trigger('click')
+    expect(lastWidgets(wrapper)[0]!.variants![0]!.when).toEqual({ if: { path: 'story.title', op: 'exists' } })
+    wrapper.unmount()
+  })
+
   it('list what the pinned one hides, each shown again from there', async () => {
     const hiding: Definition = {
       ...card,

@@ -102,3 +102,12 @@ export const rulesOf = (match: readonly Test[] | undefined): Rule[] => (match ??
 export const matchOf = (rules: readonly Rule[]): Condition[] => rules.flatMap((rule) => testOf(rule) ?? [])
 
 export const emptyRule = (): Rule => ({ path: '', op: 'equals', text: '', negate: false })
+
+export const anyTests = (test: Test | undefined): Test[] =>
+  test === undefined || test === '' ? [] : typeof test === 'object' && 'any' in test ? test.any : [test]
+
+// One test is the rule as it always was, several `{ any }`, none no rule.
+export function testsWith(tests: readonly Test[], at: number, test: Test | undefined): Test | undefined {
+  const kept = [...tests.slice(0, at), ...(test === undefined ? [] : [test]), ...tests.slice(at + 1)]
+  return kept.length > 1 ? { any: kept } : kept[0]
+}
