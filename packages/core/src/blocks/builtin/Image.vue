@@ -15,18 +15,29 @@ export const spec = {
 </script>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { useRenderer } from '../../render/renderer'
+import { useWidth } from '../../render/useWidth'
 import { blockProps, isBlank, safeAddress, toText } from './shared'
 
 defineOptions({ name: 'CurlytailImage' })
 const props = defineProps(blockProps(spec))
-const { eager } = useRenderer()
+const { eager, kit, data } = useRenderer()
+
+const src = computed(() => safeAddress(props.src, ['http', 'https']))
+const srcset = computed(() => (src.value && kit().srcsetFor?.(src.value, data.value)) || undefined)
+const box = ref<HTMLElement>()
+// Until it's measured, a picture with other sizes waits, so only the one that fits its drawn width loads.
+const width = useWidth(box)
 </script>
 
 <template>
-  <div v-if="!isBlank(props.src)" class="w-image" :style="{ aspectRatio: props.ratio === 'auto' ? undefined : toText(props.ratio) }">
+  <div v-if="!isBlank(props.src)" ref="box" class="w-image" :style="{ aspectRatio: props.ratio === 'auto' ? undefined : toText(props.ratio) }">
     <img
-      :src="safeAddress(props.src, ['http', 'https'])"
+      v-if="!srcset || width != null"
+      :src="src"
+      :srcset="srcset"
+      :sizes="srcset && `${width}px`"
       :alt="toText(props.alt)"
       :loading="eager() ? 'eager' : 'lazy'"
       :fetchpriority="eager() ? 'high' : undefined"

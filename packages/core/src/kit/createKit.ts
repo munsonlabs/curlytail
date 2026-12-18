@@ -43,7 +43,26 @@ function checkedFetch(fetch: KitOptions['fetch']): KitOptions['fetch'] {
   return fetch
 }
 
-export const createKit = ({ id, sources, blocks, themes, tokens, readers, fetch, icons, iconSets, guard, track }: KitOptions = {}): Kit => ({
+function checkedSrcsetFor(srcsetFor: KitOptions['srcsetFor']): KitOptions['srcsetFor'] {
+  if (srcsetFor !== undefined && typeof srcsetFor !== 'function')
+    throw new Error('[curlytail] srcsetFor is a function, (src, data) => a picture’s srcset')
+  return srcsetFor
+}
+
+export const createKit = ({
+  id,
+  sources,
+  blocks,
+  themes,
+  tokens,
+  readers,
+  fetch,
+  icons,
+  iconSets,
+  guard,
+  track,
+  srcsetFor,
+}: KitOptions = {}): Kit => ({
   id,
   sources: sourcesFrom(sources),
   blocks: blocksFrom(blocks),
@@ -55,6 +74,7 @@ export const createKit = ({ id, sources, blocks, themes, tokens, readers, fetch,
   iconSets: checkedIconSets(iconSets),
   guard,
   track,
+  srcsetFor: checkedSrcsetFor(srcsetFor),
 })
 
 export const extendKit = (kit: Kit, { sources, blocks }: KitAdditions = {}): Kit => ({

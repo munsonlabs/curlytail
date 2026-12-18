@@ -15,6 +15,7 @@ export interface Renderer {
   scheme: () => Scheme
   kit: () => Kit
   eager: () => boolean
+  data: Readonly<Ref<unknown>>
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
   eventHandlers: (node: TreeNode, locals: Locals, block: Block) => EventHandlers
@@ -121,7 +122,7 @@ export function createRenderer({ nested, scheme, kit, data, index, context, widg
     kit().track?.({ type: 'error', error, drawing, widget: widget(), ...(node && { node: node.id }) })
   }
 
-  return { nested, scheme, kit, eager, readValue, clickHandler, eventHandlers, placeholder, report }
+  return { nested, scheme, kit, eager, data, readValue, clickHandler, eventHandlers, placeholder, report }
 }
 
 export const provideRenderer = (renderer: Renderer): void => provide(RENDERER, renderer)

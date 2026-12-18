@@ -101,6 +101,7 @@ export type {
   SchemePreference,
   SearchQuery,
   SkippedWidget,
+  SrcsetFor,
   StateValues,
   StyleRule,
   StyleValues,
