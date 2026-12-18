@@ -1,5 +1,5 @@
 import { type Component, type Ref, computed, watch } from 'vue'
-import { svgMark } from '@curlytail/editor'
+import { CurlytailPaw, svgMark } from '@curlytail/editor'
 import type { Branding, BrandingParts, HostApp } from '@curlytail/editor/host'
 import { markSvg, rememberMark, rememberedMark } from './brandingMark'
 
@@ -18,8 +18,9 @@ export function useBranding(
     return components.get(svg)!
   }
 
-  // What the studio's given beats its app's: the app's mark is only for a studio given none.
-  function brandingMark(key: 'logo' | 'paw', name: string, given: Component | undefined) {
+  // What the studio's given beats its app's: the app's mark is only for a studio given none. Curlytail's own logo is
+  // AppMark's to draw where none is given; its paw, drawn wherever a page puts one, is the last word here.
+  function brandingMark(key: 'logo' | 'paw', name: string, given: Component | undefined, curlytails?: Component) {
     const remembered = rememberedMark(key)
     const reading = computed(() =>
       markSvg({
@@ -34,14 +35,14 @@ export function useBranding(
     return computed(() => {
       const { svg, known } = reading.value
       if (svg) return componentFor(svg, name)
-      return known ? given : null
+      return known ? (given ?? curlytails) : null
     })
   }
 
   return {
     name: computed(() => own.value.name || given.name || fromApp.value.name || 'Curlytail'),
     mark: brandingMark('logo', 'StudioMark', given.mark),
-    paw: brandingMark('paw', 'StudioPaw', given.paw),
+    paw: brandingMark('paw', 'StudioPaw', given.paw, CurlytailPaw),
     accent: computed(() => own.value.accent || undefined),
     welcome: computed(() => ({ heading: own.value.heading ?? '', line: own.value.line ?? '' })),
     appBranding: fromApp,
