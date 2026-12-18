@@ -133,12 +133,9 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup
       - run: vp run --cache checks
+      # The build tools' own tests: what Release publishes, and when.
+      - run: vp run --cache test:buildtools
       # Every package's types, each by its own tsconfig, and the build tools' (the root's typecheck).
       - run: vp run -r --cache typecheck
-      # No high or critical advisory against a dependency, but those the script lists with why they can wait.
-      - run: node buildtools/checks/audit.ts
-      - if: success()
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.setup.outputs.task-cache-key }}
+      # No high or critical advisory against a dependency (.npmrc's audit-level).
+      - run: npm audit
