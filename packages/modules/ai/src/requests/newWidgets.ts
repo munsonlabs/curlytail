@@ -1,6 +1,6 @@
 import { admit, isComponent, kitTokens, matchDefinition, shadowedWidgets, validateDefinition, withComponents } from '@curlytail/core/editing'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
-import { describeKit, formatIssue } from '@curlytail/sdk/checks'
+import { describeKit, formatIssue, iconAdvice } from '@curlytail/sdk/checks'
 import type { Checked } from '@munsonlabs/ghostwriter/asking'
 import { spreadOf, summariseFeed } from '@munsonlabs/feedshape'
 import { sameSite, siteIn } from '@munsonlabs/sitereader/names'
@@ -161,7 +161,7 @@ export function checkNewWidgets(
   checked: NewWidgetsChecked,
   { widgets: given, samples: sent = [], theme }: WidgetsAnswer,
 ): Checked<NewWidgetsPassed, string[]> & { advice?: true } {
-  const { kit, widgets, samples, sampleKey, advise = false } = checked
+  const { kit, widgets, samples, sampleKey, advise = false, iconNames } = checked
   if (!Array.isArray(given) || !given.length) return { issues: ['No widgets came back.'] }
   if (!Array.isArray(sent)) return { issues: ['"samples" must be a list.'] }
   const definitions = given.filter(isRecord) as unknown as Definition[]
@@ -179,7 +179,12 @@ export function checkNewWidgets(
   ]
   if (issues.length) return { issues }
   const advice = advise
-    ? [...libraryAdvice(checked, context.library), ...narrowAdvice(list, { kit, look: theme }), ...spacingAdvice(list, { kit, look: theme })]
+    ? [
+        ...libraryAdvice(checked, context.library),
+        ...narrowAdvice(list, { kit, look: theme }),
+        ...spacingAdvice(list, { kit, look: theme }),
+        ...iconAdvice(list, { kit, iconNames }),
+      ]
     : []
   return advice.length ? { issues: advice, advice: true } : { passed: { next: list, added, ...(theme && { theme }) } }
 }

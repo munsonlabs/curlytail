@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { FORMATS } from '@curlytail/core/editing'
 import type { Definition } from '@curlytail/core'
+import { createKit } from '@curlytail/core'
+import { iconBlock } from '@curlytail/core/icon'
 import { checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from '@curlytail/ai/requests'
 import { kit, ofType, widget } from './fixtures'
 
@@ -89,5 +91,22 @@ describe('new widgets answered', () => {
     expect(issues(advised)).toEqual([expect.stringContaining('"type" is "video"'), expect.stringContaining('"type" is "quote"')])
     expect(advised.advice).toBe(true)
     expect(passed(checkNewWidgets(whole, answer))!.next).toHaveLength(1)
+  })
+
+  it('naming an icon the kit’s set hasn’t got are sent back once with the names nearest it', () => {
+    const withIcons = createKit({ id: 'votes', blocks: [iconBlock], icons: { base: 'lucide' } })
+    const card = {
+      version: 2,
+      id: 'card',
+      match: [{ path: 'type', op: 'equals', value: 'article' }],
+      root: { id: 'next', type: 'Icon', props: { name: 'arrow-rigth' } },
+    } as Definition
+    const asking = { kit: withIcons, widgets: [] as Definition[], samples, sampleKey, iconNames: new Set(['arrow-right']) }
+    const advised = checkNewWidgets({ ...asking, advise: true }, { widgets: [card] })
+    expect(issues(advised)).toEqual([
+      expect.stringContaining('"next" names the icon "arrow-rigth" (name), which lucide hasn\'t got, so it draws nothing: "arrow-right"'),
+    ])
+    expect(advised.advice).toBe(true)
+    expect(passed(checkNewWidgets(asking, { widgets: [card] }))!.next).toHaveLength(1)
   })
 })

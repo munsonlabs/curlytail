@@ -24,12 +24,14 @@ export function curlytail(options: CurlytailOptions): Plugin {
 
   return {
     name: 'curlytail',
+    // Where the app's kit is, for whatever loads it through the app's own config (the `curlytail` command).
+    api: { studioEntry: entry },
     configResolved(resolved) {
       config = resolved
     },
     configureServer(server) {
-      // A test runner's server draws no pages: there's nothing to install.
-      if (config.mode === 'test') return
+      // A test runner's server draws no pages, and one that watches nothing only loads modules: neither needs an install.
+      if (config.mode === 'test' || config.server.watch === null) return
       const folder = join(config.root, 'node_modules', '.curlytail', options.id)
       const say = (line: string) => config.logger.info(`  curlytail: ${line} at ${at}`, { timestamp: true })
       const warn = (line: string) => config.logger.error(`  curlytail: ${line}`, { timestamp: true })

@@ -1,0 +1,16 @@
+export const USAGE = `Usage: curlytail <command>, run in your app's folder
+
+  curlytail describe              The kit as JSON: its blocks, sources, themes, tokens and icons
+  curlytail samples               The kit's samples, as JSON
+  curlytail validate <file>…      Every problem with each widget, and each icon its set hasn't got, or "ok"; ends
+                                  with 1 on any error
+  curlytail migrate <file>…       Each widget brought up to the version a studio writes and written back, saying
+                                  what changed
+
+A file is one widget, a list of them, or a library's { "widgets": [...] }.
+
+  --kit <file>      The kit: a module exporting \`kit\`, a kit as its default, or an app's studio entry. Else the
+                    studio entry the app's curlytail() plugin names, else src/kit.ts, src/kit/index.ts or src/studio.ts
+  --config <file>   The app's Vite config, else the one Vite finds
+
+The kit loads through your app's own Vite config, as the app does, so its .vue blocks and aliases work.`

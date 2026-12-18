@@ -6,6 +6,7 @@ export interface DescribedProp {
   default: unknown
   options?: readonly string[]
   accepts?: readonly string[]
+  format?: 'icon'
   description?: string
 }
 
@@ -55,12 +56,13 @@ export interface DescribedKit {
 // Keys in a fixed order, so a prompt that starts with a kit keeps matching what a model's cache holds.
 const sortedEntries = <Value>(object: Record<string, Value>): [string, Value][] => Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1))
 
-const describeProp = ({ type, default: value, options, accepts, description }: PropSpec & { description?: string }): DescribedProp => ({
+const describeProp = ({ type, default: value, options, accepts, format, description }: PropSpec & { description?: string }): DescribedProp => ({
   type,
   ...(description && { description }),
   default: value,
   ...(options && { options }),
   ...(accepts && { accepts }),
+  ...(format && { format }),
 })
 
 const describeBlock = ([type, block]: [string, Block]): DescribedBlock => ({

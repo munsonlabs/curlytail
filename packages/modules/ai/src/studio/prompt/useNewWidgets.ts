@@ -1,5 +1,6 @@
 import { type Ref, toRaw, watch } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
+import { iconNamesFor } from '@curlytail/sdk/checks'
 import { siteIn, siteName } from '@munsonlabs/sitereader/names'
 import { MAX_ATTEMPTS, checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from '../../requests/index'
 import { plural } from '../../requests/plural'
@@ -78,6 +79,9 @@ export function useNewWidgets(options: NewWidgetsOptions) {
       kinds: options.kitSamples?.() ?? [],
       cover,
     })
+    // Read while the model answers, not before: an answer checked before it's here is advised of no icons.
+    let iconNames: Set<string> | undefined
+    void iconNamesFor(kit()).then((names) => (iconNames = names))
     // What would make a whole library better is said once, of an answer with nothing wrong, and never of the last try's.
     let advised = false
     let tries = 0
@@ -105,7 +109,7 @@ export function useNewWidgets(options: NewWidgetsOptions) {
         logged.step('Checking them against the kit', plural(list.length, 'widget'))
         const advise = !advised && ++tries < MAX_ATTEMPTS
         const checked = checkNewWidgets(
-          { kit: kit(), widgets: [...widgets.value], samples: building, sampleKey, prompt, samplesUrls, advise },
+          { kit: kit(), widgets: [...widgets.value], samples: building, sampleKey, prompt, samplesUrls, advise, iconNames },
           answer,
         )
         advised ||= !!checked.advice
