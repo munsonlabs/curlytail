@@ -5,8 +5,9 @@ import type { Definition, LayoutDefinition } from '@curlytail/core'
 import { AppMark, EditorSkeleton, LoadError, ModuleParts, libraryKit, readLibraryLook, useLayouts } from '@curlytail/editor'
 import type { LibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseEmpty, BaseTooltip, SaveProblem } from '@curlytail/pegboard'
+import { BaseButton, BaseEmpty, BaseTooltip, SaveProblem, useToaster } from '@curlytail/pegboard'
 import LayoutEditor from '../LayoutEditor.vue'
+import { useLiveLayouts } from './liveLayouts'
 
 const host = useHost()
 const route = useRoute()
@@ -32,6 +33,19 @@ const layout = computed({
   get: () => layouts.value.find((each) => each.id === id),
   set: (next) => next && (synced.layouts.value = layouts.value.map((each) => (each.id === id ? next : each))),
 })
+
+// Back to how readers have it, where a module publishes layouts: an edit like any other, so undo brings the changes back.
+const toast = useToaster()
+const liveOf = useLiveLayouts(host, library)
+const live = computed(() => liveOf(layout.value))
+function discard(apply: (next: LayoutDefinition) => void) {
+  const back = live.value!
+  apply(back)
+  toast.add({ title: `${back.name ?? back.id} is back to how it’s live`, description: 'Undo brings your changes back.', icon: 'i-lucide-undo-dot' })
+}
+// Short of room, it's in the toolbar's ⋯.
+const discardMenu = (apply: (next: LayoutDefinition) => void) =>
+  live.value ? [{ label: 'Discard changes', icon: 'i-lucide-undo-dot', onSelect: () => discard(apply) }] : []
 </script>
 
 <template>
@@ -46,7 +60,15 @@ const layout = computed({
       :actions="[{ label: 'Every layout', color: 'neutral' as const, to: { name: 'layouts', params: { library } } }]"
     />
   </div>
-  <LayoutEditor v-else v-model:layout="layout" :kit="kit" :samples="workspace.samples.value" :definitions="definitions" :context="workspace.context">
+  <LayoutEditor
+    v-else
+    v-model:layout="layout"
+    :kit="kit"
+    :samples="workspace.samples.value"
+    :definitions="definitions"
+    :context="workspace.context"
+    :menu="discardMenu"
+  >
     <template #leading="{ compact }">
       <BaseTooltip text="Every layout">
         <BaseButton :to="{ name: 'layouts', params: { library } }" color="neutral" variant="ghost" size="sm" square aria-label="Every layout">
@@ -66,7 +88,10 @@ const layout = computed({
         :compact="compact"
       />
     </template>
-    <template #trailing="{ compact }">
+    <template #trailing="{ apply, compact }">
+      <BaseTooltip v-if="live && !compact" text="Discard its changes: back to how it’s live">
+        <BaseButton icon="i-lucide-undo-dot" color="neutral" variant="ghost" aria-label="Discard changes" @click="discard(apply)" />
+      </BaseTooltip>
       <ModuleParts place="layout-trailing" :library="library" :before-publish="synced.save" :compact="compact" />
     </template>
   </LayoutEditor>

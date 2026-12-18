@@ -10,6 +10,16 @@ import { mountStudio, serve } from './studioApp'
 
 const app = { id: 'stories', kit, samples, context: { isActive: true } }
 const members = (): LayoutDefinition => ({ ...home(), id: 'members', name: 'Members', match: ['app.isActive'] })
+const live = { ...home(), name: 'Home as it’s live' }
+const discarding = defineModule({
+  name: 'releases',
+  provides: () => ({
+    releases: {
+      liveLayouts: async () => [live],
+      discardable: (layout: LayoutDefinition) => (layout.id === 'home' && layout.name !== live.name ? { live } : { why: 'Nothing’s changed' }),
+    },
+  }),
+})
 const releases = defineModule({
   name: 'releases',
   parts: { 'layout-trailing': async () => defineComponent(() => () => h('button', { type: 'button' }, 'Publish')) },
@@ -46,16 +56,6 @@ describe('the layouts module, in a browser', () => {
   })
 
   it('puts a layout changed since what’s live back to how it is there, where a module publishes them', async () => {
-    const live = { ...home(), name: 'Home as it’s live' }
-    const discarding = defineModule({
-      name: 'releases',
-      provides: () => ({
-        releases: {
-          liveLayouts: async () => [live],
-          discardable: (layout: LayoutDefinition) => (layout.id === 'home' ? { live } : { why: 'It was never made live' }),
-        },
-      }),
-    })
     const news = serve({ drafts: definitions, layouts: [home(), members()] })
     unmount = mountStudio('/libraries/news/layouts', { modules: [layouts, discarding], app })
     await expect.element(page.getByText('Changed since live')).toBeVisible()
@@ -65,6 +65,40 @@ describe('the layouts module, in a browser', () => {
     await page.getByRole('menuitem', { name: 'Discard its changes?' }).click()
     await expect.poll(() => news.layouts?.map((layout) => layout.name)).toEqual(['Home as it’s live', 'Members'])
     expect(page.getByRole('button', { name: 'More for Members' }).elements()).toHaveLength(1)
+  })
+
+  it('discards a layout’s changes in its editor, back to how it’s live, and undo brings them back', async () => {
+    const news = serve({ drafts: definitions, layouts: [home()] })
+    unmount = mountStudio('/layouts/news/home', { modules: [layouts, discarding], app })
+    await page.getByRole('button', { name: 'Discard changes' }).click()
+    await expect.element(page.getByText('Home as it’s live is back to how it’s live')).toBeVisible()
+    await expect.poll(() => news.layouts?.map((layout) => layout.name)).toEqual(['Home as it’s live'])
+    await expect.element(page.getByRole('button', { name: 'Discard changes' })).not.toBeInTheDocument()
+    await page.getByRole('button', { name: 'Undo', exact: true }).first().click()
+    await expect.poll(() => news.layouts?.map((layout) => layout.name)).toEqual(['Home'])
+  })
+
+  it('keeps Discard changes in the toolbar’s ⋯ when there isn’t room for it beside Publish', async () => {
+    await page.viewport(390, 800)
+    const news = serve({ drafts: definitions, layouts: [home()] })
+    unmount = mountStudio('/layouts/news/home', { modules: [layouts, discarding, releases], app })
+    await expect.element(page.getByRole('button', { name: 'Publish' })).toBeVisible()
+    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('menuitem', { name: 'Discard changes' }).click()
+    await expect.poll(() => news.layouts?.map((layout) => layout.name)).toEqual(['Home as it’s live'])
+    expect(page.getByRole('button', { name: 'Discard changes' }).elements()).toHaveLength(0)
+    unmount()
+    unmount = undefined
+    await page.viewport(1280, 800)
+  })
+
+  it('has a Layouts tab for every app’s library, and a webview’s only when its page lays something out', () => {
+    const shows = layouts.pages![0]!.tab!.shows!
+    const hostWith = (workspace: { owner?: string; layouts: unknown[] }) =>
+      ({ workspaceFor: () => workspace }) as unknown as Parameters<typeof shows>[0]
+    expect(shows(hostWith({ layouts: [] }), 'news')).toBe(true)
+    expect(shows(hostWith({ owner: 'news', layouts: [] }), 'news.player')).toBe(false)
+    expect(shows(hostWith({ owner: 'news', layouts: [home()] }), 'news.reels')).toBe(true)
   })
 
   it('draws Publish at layout-trailing only with a module that puts it there', async () => {

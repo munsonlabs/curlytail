@@ -18,6 +18,7 @@ import {
   useToaster,
 } from '@curlytail/pegboard'
 import LayoutCard from './LayoutCard.vue'
+import { useLiveLayouts } from './liveLayouts'
 import { moved, newLayout } from './layouts'
 
 const host = useHost()
@@ -42,17 +43,7 @@ const shadowed = computed(() => shadowedLayouts(layouts.value))
 const move = (at: number, by: number) => (layouts.value = moved(layouts.value, at, by))
 
 // The layouts readers have, where a module publishes them (releases): one changed since can go back to how it is there.
-interface Releases {
-  liveLayouts(library: string): Promise<LayoutDefinition[]>
-  discardable(layout: LayoutDefinition, live: readonly LayoutDefinition[]): { live?: LayoutDefinition }
-}
-const releases = host.service('releases') as Releases | undefined
-const live = ref<LayoutDefinition[]>([])
-void releases?.liveLayouts(library).then(
-  (list) => (live.value = list),
-  () => undefined,
-)
-const liveOf = (layout: LayoutDefinition) => releases?.discardable(layout, live.value).live
+const liveOf = useLiveLayouts(host, library)
 function discard(layout: LayoutDefinition) {
   const back = liveOf(layout)
   if (!back) return

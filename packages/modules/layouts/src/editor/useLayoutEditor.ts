@@ -4,6 +4,7 @@ import { SCREENS } from '@curlytail/core/layout'
 import { clone, validateLayout } from '@curlytail/core/editing'
 import { useEditableDocument } from '@munsonlabs/jsonpad'
 import { NARROW_BELOW, undoControls, usePageScheme, useStored } from '@curlytail/pegboard'
+import type { BaseMenuItem } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
 import { addFillWidget } from '../model/fillWidgets'
@@ -17,6 +18,8 @@ export interface LayoutEditorProps {
   samples?: readonly unknown[]
   definitions?: readonly Definition[]
   context?: Record<string, unknown>
+  // The page's own commands, given the layout's undoable `apply`: in the toolbar's ⋯ once its trailing slot is compact.
+  menu?: (apply: (next: LayoutDefinition) => void) => BaseMenuItem[]
 }
 
 export interface LayoutEditorOptions {
