@@ -14,7 +14,7 @@ From the repo's root, the studio (5197) and the feed (5320) together, the app in
 you save:
 
 ```bash
-vp run --filter studio-app --filter stories-feed --parallel --log labeled dev
+npm run dev:stories
 ```
 
 Then, in the studio, a library called **Stories** (its id `stories`, what the feed draws), naming the feed's install as
