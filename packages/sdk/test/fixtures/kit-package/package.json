@@ -1,0 +1,11 @@
+{
+  "name": "example-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "curlytail-source": "./lib/kit.ts",
+      "import": "./dist/index.mjs"
+    }
+  }
+}
