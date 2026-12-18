@@ -1,13 +1,13 @@
 import { type Feed, type KeptSamples, feedOfSample, feedsOf, feedsWithIds, keptSamples, mergeSamples } from '@curlytail/sdk/api'
 import { type SamplesRead, samplesFrom } from '@curlytail/sdk/client'
-import type { BuildApp, BuildRequest, Loaded, SampleKey } from '../../types/index'
+import type { BuildApp, BuildRequest, OrProblem, SampleKey } from '../../types/index'
+import { anyHostBytes } from '../../site'
 import type { AiTools } from '../tools'
-
-// The app's data a build is for: the samples sent, else its feeds', else the kit's samples.
 
 export interface BuildData {
   feeds: Feed[]
-  fromFeeds: unknown[]
+  // The samples sent, else the feeds', else the kit's.
+  startingSamples: unknown[]
   feedOf?: (sample: unknown) => string | undefined
 }
 
@@ -17,16 +17,39 @@ export function feedsAsked(request: Pick<BuildRequest, 'feed' | 'feeds'>, kept: 
   return feedsOf(kept)
 }
 
+// The most of a feed that's read: a feed over it is left out.
+const MAX_FEED_BYTES = 5_000_000
+
+// A feed is read as a site is (`../../site`): only from a public address, unless whoever runs the build named it on this
+// machine; for ten seconds at most, and none of it when it's over the limit.
+export interface FeedReading {
+  site: AiTools['site']
+  onThisMachine?: boolean
+}
+
+async function readFeed(url: string, app: BuildApp, { site, onThisMachine }: FeedReading): Promise<SamplesRead> {
+  const bytesOf = onThisMachine ? anyHostBytes : site.publicBytes
+  let json: unknown
+  try {
+    const { bytes } = await bytesOf(url, undefined, MAX_FEED_BYTES)
+    json = JSON.parse(new TextDecoder().decode(bytes))
+  } catch (error) {
+    return { error: error instanceof SyntaxError ? `${url} didn’t send JSON.` : (error as Error).message }
+  }
+  const own = app.samplesFrom?.(json, url)
+  return own ? { list: own } : samplesFrom(json)
+}
+
 // One feed down is said and left out; none loading is the build's problem.
-async function readFeeds(feeds: Feed[], app: BuildApp, say: (text: string) => void): Promise<Loaded<BuildData>> {
-  const read = await Promise.all(feeds.map(async (feed) => ({ feed, read: await fetchSamples(feed.url, { from: app.samplesFrom }) })))
+export async function readFeeds(feeds: Feed[], app: BuildApp, reading: FeedReading, say: (text: string) => void): Promise<OrProblem<BuildData>> {
+  const read = await Promise.all(feeds.map(async (feed) => ({ feed, read: await readFeed(feed.url, app, reading) })))
   const failed = read.filter(({ read: each }) => each.error !== undefined)
   for (const { feed, read: each } of failed) say(`Left out ${feed.label ?? feed.url}: ${each.error}`)
   const loaded = read.flatMap(({ feed, read: each }) => (each.list ? [{ ...feed, list: each.list as unknown[] }] : []))
   if (!loaded.length) return { problem: failed.map(({ read: each }) => each.error).join('; ') }
   return {
     feeds: loaded.map(({ list: _list, ...feed }) => feed),
-    fromFeeds: mergeSamples(
+    startingSamples: mergeSamples(
       loaded.map((feed) => feed.list),
       app.sampleKey,
     ),
@@ -38,20 +61,20 @@ export async function dataFor(
   request: BuildRequest,
   kept: KeptSamples,
   app: BuildApp,
-  site: AiTools['site'],
+  reading: FeedReading,
   say: (text: string) => void,
-): Promise<Loaded<BuildData>> {
+): Promise<OrProblem<BuildData>> {
   if (request.samples) {
     say(`Using the ${request.samples.length} samples sent`)
-    return { feeds: [], fromFeeds: [...request.samples] }
+    return { feeds: [], startingSamples: [...request.samples] }
   }
   const feeds = feedsAsked(request, kept)
   if (!feeds.length) {
     say("Using the kit's samples")
-    return { feeds: [], fromFeeds: [...(app.samples ?? [])] }
+    return { feeds: [], startingSamples: [...(app.samples ?? [])] }
   }
   say(`Reading ${feeds.length === 1 ? feeds[0]!.url : `${feeds.length} feeds`}`)
-  return readFeeds(feeds, app, site, say)
+  return readFeeds(feeds, app, reading, say)
 }
 
 // What the library keeps so the studio draws it as it was built: where its data loads from, and the samples the build
@@ -59,18 +82,18 @@ export async function dataFor(
 // kit's own.
 export function samplesToKeep({
   feeds,
-  fromFeeds,
+  startingSamples,
   samples,
   added,
   sent,
 }: {
   feeds: Feed[]
-  fromFeeds: readonly unknown[]
+  startingSamples: readonly unknown[]
   samples: readonly unknown[]
   added: readonly unknown[]
   sent: boolean
 }): KeptSamples | undefined {
-  const beside = [...samples.slice(fromFeeds.length), ...added]
+  const beside = [...samples.slice(startingSamples.length), ...added]
   if (feeds.length) return keptSamples({ feeds, list: beside })
   return sent || added.length ? { list: [...samples, ...added] } : undefined
 }

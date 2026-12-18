@@ -1,7 +1,8 @@
 import { parseArgs } from 'node:util'
 import { type Tunnel, openTunnel } from '@munsonlabs/ghostwriter'
-import type { AiTools } from '@curlytail/ai/node'
+import { type AiTools, evaluate } from '@curlytail/ai/node'
 import { agentTools, appAt, editSchema, readJson, serveAgent } from './agent'
+import { scoredInWords, totalInWords } from './scores'
 import { serveAi } from './serve'
 import { USAGE } from './usage'
 
@@ -157,6 +158,32 @@ async function kitCommand(
   return 0
 }
 
+const EVAL_OPTIONS = {
+  app: { type: 'string' },
+  site: { type: 'string' },
+  cover: { type: 'string' },
+  json: { type: 'boolean' },
+  ai: { type: 'string' },
+  model: { type: 'string' },
+} as const
+
+// A library built for each feed with the app's kit and the AI's settings, nothing saved, each scored as it's done and
+// then a total: 1 when any failed.
+async function evalFeeds(args: string[], { out, tools, env }: Running & { out: (line: string) => void; env: NonNullable<Running['env']> }) {
+  const { values, positionals: feeds } = parseArgs({ args, options: EVAL_OPTIONS, allowPositionals: true, strict: true })
+  chooseAi(env, values)
+  if (!feeds.length) throw new Mistyped('Name a feed to build for: curlytail-ai eval <feed address>… --app <address>.')
+  const bad = feeds.find((feed) => !isWebAddress(feed))
+  if (bad) throw new Mistyped(`A feed is an http or https address: ${bad} isn't one.`)
+  if (values.cover !== undefined && values.cover !== 'kit') throw new Mistyped(`--cover is kit: ${values.cover} isn't it.`)
+  const loaded = await appAt(values.app)
+  if (loaded.problem !== undefined) throw new Mistyped(loaded.problem)
+  const onScored = values.json ? undefined : (scored: Parameters<typeof scoredInWords>[0]) => out(scoredInWords(scored))
+  const evaluated = await evaluate({ feeds, app: loaded.app, site: values.site, cover: values.cover && 'kit', tools, onScored })
+  out(values.json ? JSON.stringify(evaluated, null, 2) : totalInWords(evaluated))
+  return evaluated.total.built === evaluated.total.feeds ? 0 : 1
+}
+
 const KIT_COMMANDS: string[] = ['mcp', 'schema', 'edit'] satisfies KitCommand[]
 
 // The command's run: what it prints goes to `out` and `err`, and it resolves the exit code once it's done (`serve` once
@@ -166,6 +193,7 @@ export async function run(argv: string[], running: Running = {}): Promise<number
   const [command, ...args] = argv
   try {
     if (command === 'serve') return await serve(args, { ...running, out, err, env })
+    if (command === 'eval') return await evalFeeds(args, { ...running, out, env })
     if (KIT_COMMANDS.includes(command!)) return await kitCommand(command as KitCommand, args, { ...running, out })
     out(USAGE)
     return command === undefined || command === '--help' || command === 'help' ? 0 : 1
