@@ -416,7 +416,8 @@ const questions = [
     </Callout>
     <p>
       That’s milestone 8. Widgets, layouts, a look and blocks are asked for in words, each answer held to the kit before
-      it’s kept, and asked again until it fits.
+      it’s kept, and asked again until it fits. What’s left is shipping it: the studio on any host, behind a password, in
+      <a href="#/chapter/shipping">chapter 21</a>, the last.
     </p>
   </Step>
 

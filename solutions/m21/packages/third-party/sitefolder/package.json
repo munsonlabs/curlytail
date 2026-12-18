@@ -1,0 +1,10 @@
+{
+  "name": "@munsonlabs/sitefolder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A built site's folder answered as fetch answers: its files with their types and caching, and any other page address its index.html, for a single-page app's router. Knows nothing of Curlytail.",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}

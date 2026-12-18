@@ -19,7 +19,9 @@ npm run check 1      # milestone 1's tests (and every earlier one's) against you
 npm run app feed     # from milestone 10: the stories feed your Curlytail draws, at http://localhost:5310
 ```
 
-[GUIDE.md](GUIDE.md) says how to follow it, chapter by chapter, with the tickets for each.
+[GUIDE.md](GUIDE.md) says how to follow it, chapter by chapter, with the tickets for each. It's complete through
+Curlytail's milestone 9 in 22 chapters (0 to 21): the engine, the studio, releases, the AI, and shipping it, a studio
+served from one Node process behind a password. Where to go after the last is in GUIDE.md's "The end of the road".
 
 ## How it's laid out
 
@@ -90,7 +92,8 @@ chapter's code and its solution must agree: when you change one, change the othe
 1. Write its solution, `solutions/mNN/`: the previous milestone's files, plus what this chapter adds.
 2. Write its finish line, `tests/mNN.spec.js`, importing Curlytail only by its package names (`@curlytail/core`,
    `@curlytail/core/editing`, `@curlytail/core/layout`, `@curlytail/editor`, `@curlytail/server`, `@curlytail/sdk/client`,
-   `@curlytail/studio`, `@curlytail/inspector`, `@curlytail/releases/server`, `@curlytail/ai/requests`), and
+   `@curlytail/studio`, `@curlytail/inspector`, `@curlytail/releases/server`, `@curlytail/ai/requests`,
+   `@curlytail/server/node`, `@munsonlabs/sitefolder`), a package that's new given its alias in `aliases.js`, and
    `npm run test:solutions`.
 3. Write its page, `site/chapters/CNNName.vue`, from the parts in `site/components/` (Step, CodeBlock, Callout, TryIt,
    YourTurn, FinishLine, SolutionPeek, CompareReal, CheckYourself), and give it its `page` in `site/chapters/index.js`.

@@ -40,7 +40,7 @@ const firstUnread = computed(() => WRITTEN.find((chapter) => !isDone(chapter.slu
           <a class="hero-ghost" href="#road">See the road</a>
         </div>
         <ul class="hero-facts">
-          <li><strong>12</strong> milestones</li>
+          <li><strong>22</strong> milestones</li>
           <li><strong>~2k</strong> lines you write</li>
           <li><strong>0</strong> libraries but Vue</li>
         </ul>

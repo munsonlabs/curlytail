@@ -218,6 +218,19 @@ export const PARTS = [
       },
     ],
   },
+  {
+    title: 'Shipping',
+    chapters: [
+      {
+        slug: 'shipping',
+        milestone: 21,
+        title: 'Shipping',
+        summary: 'The studio served whole from one Node process, behind a password the browser asks for, its page as locked as its API, and the road’s end.',
+        minutes: 45,
+        page: defineAsyncComponent(() => import('./C21Shipping.vue')),
+      },
+    ],
+  },
 ]
 
 export const CHAPTERS = PARTS.flatMap((part) => part.chapters.map((chapter) => ({ ...chapter, part: part.title })))
