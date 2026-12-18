@@ -42,7 +42,15 @@ const selected = computed({ get: () => studio.node, set: (id: TreeId | undefined
       </div>
     </div>
     <SelectionPath v-if="path.length > 1" v-model="selected" :path="path" class="selection-panel-path" />
-    <NodeSections :kit="kit" :definition="studio.selected" :node-id="node.id" :variant="studio.pinned" :vars="studio.vars" @change="studio.apply" />
+    <NodeSections
+      :kit="kit"
+      :definition="studio.selected"
+      :node-id="node.id"
+      :variant="studio.pinned"
+      :vars="studio.vars"
+      :simple="studio.simple"
+      @change="studio.apply"
+    />
   </div>
 </template>
 

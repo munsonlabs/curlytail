@@ -44,26 +44,28 @@ const anyShown = computed(() => panels.value.some((panel) => studio.shown(panel.
     <PluginSlot part="bottomBar" />
     <EditorChoice v-model="pointer" :items="POINTERS" label="Pointer" />
     <BaseSeparator orientation="vertical" />
-    <ActionsPopover />
+    <ActionsPopover v-if="!studio.simple" />
     <FramesPopover />
-    <template v-if="studio.selected?.kind === 'component'">
-      <ComponentProps />
-      <UsedByPopover />
+    <template v-if="!studio.simple">
+      <template v-if="studio.selected?.kind === 'component'">
+        <ComponentProps />
+        <UsedByPopover />
+      </template>
+      <BaseTooltip v-else-if="studio.selected" :text="`When it draws: ${describeMatch(studio.selected?.match)}`">
+        <BaseButton
+          class="preview-bar-match"
+          data-tour="match"
+          icon="i-lucide-filter"
+          color="neutral"
+          variant="ghost"
+          aria-label="When it draws"
+          @click="matching = true"
+        />
+      </BaseTooltip>
     </template>
-    <BaseTooltip v-else-if="studio.selected" :text="`When it draws: ${describeMatch(studio.selected?.match)}`">
-      <BaseButton
-        class="preview-bar-match"
-        data-tour="match"
-        icon="i-lucide-filter"
-        color="neutral"
-        variant="ghost"
-        aria-label="When it draws"
-        @click="matching = true"
-      />
-    </BaseTooltip>
     <MatchModal v-model:open="matching" />
     <SamplePopover />
-    <VariantsPopover v-if="studio.selected" />
+    <VariantsPopover v-if="studio.selected && !studio.simple" />
     <ContextPopover v-if="studio.readerContext" :context="studio.context" />
     <BaseSeparator orientation="vertical" />
     <BaseDropdownMenu v-if="panelsFolded" :items="panelItems" :content="{ side: 'top', sideOffset: 10 }">

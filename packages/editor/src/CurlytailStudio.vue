@@ -3,7 +3,6 @@ import { computed, markRaw, toRef, useTemplateRef, watch } from 'vue'
 import type { Definition, IconSet, Kit, TokenValues } from '@curlytail/core'
 import { CommandPalette, ShortcutsSheet, useFitLevel, useShortcuts } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
-import type { DockPanel } from '@curlytail/pegboard/docks'
 import { TourCard } from '@curlytail/pegboard/tour'
 import { paletteGroups } from './commands/paletteGroups'
 import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
@@ -26,7 +25,7 @@ import ThemeTab from './theme/ThemeTab.vue'
 import VariantHint from './variants/VariantHint.vue'
 import VariantsPanel from './variants/VariantsPanel.vue'
 import { useStudioTour } from './tour/useStudioTour'
-import type { StudioPlugin } from './types'
+import type { StudioPanel, StudioPlugin } from './types'
 import './editorIcons'
 
 defineOptions({ name: 'CurlytailStudio' })
@@ -69,7 +68,7 @@ const emit = defineEmits<{
   'update:icons': [icons: IconSet]
 }>()
 
-const PANELS: DockPanel[] = [
+const PANELS: StudioPanel[] = [
   {
     id: 'props',
     label: 'Props',
@@ -83,9 +82,9 @@ const PANELS: DockPanel[] = [
   },
   { id: 'theme', label: 'Theme', icon: 'i-lucide-palette', side: 'end', group: 'look', key: 't', component: markRaw(ThemeTab) },
   { id: 'icons', label: 'Icons', icon: 'i-lucide-shapes', side: 'end', group: 'look', key: 'g', component: markRaw(IconsTab) },
-  { id: 'variants', label: 'Variants', icon: 'i-lucide-git-branch', side: 'end', group: 'look', component: markRaw(VariantsPanel) },
-  { id: 'data', label: 'Data', icon: 'i-lucide-cloud-download', side: 'end', group: 'look', key: 'u', component: markRaw(FetchPanel) },
-  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, component: markRaw(JsonPanel) },
+  { id: 'variants', label: 'Variants', icon: 'i-lucide-git-branch', side: 'end', group: 'look', full: true, component: markRaw(VariantsPanel) },
+  { id: 'data', label: 'Data', icon: 'i-lucide-cloud-download', side: 'end', group: 'look', key: 'u', full: true, component: markRaw(FetchPanel) },
+  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, full: true, component: markRaw(JsonPanel) },
 ]
 
 const studio = createStudio(props, { emit, panels: PANELS })

@@ -10,7 +10,8 @@ import type { DockPanel } from '@curlytail/pegboard/docks'
 import { addFillWidget } from '../model/fillWidgets'
 import { moveSlot, orderIn, sectionOf } from '../model/order'
 import { effectiveSlot, removeSlot, setAt, setSlotField } from '../model/slots'
-import type { EditorMode, Pinned, SlotFillDrop, SlotMove, SlotResize } from '../types'
+import type { EditorMode } from '@curlytail/editor'
+import type { Pinned, SlotFillDrop, SlotMove, SlotResize } from '../types'
 
 export interface LayoutEditorProps {
   layout: LayoutDefinition

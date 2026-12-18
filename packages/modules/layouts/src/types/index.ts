@@ -20,8 +20,6 @@ export interface Step {
 
 export type Pinned = 'auto' | 'base' | (string & {})
 
-export type EditorMode = 'simple' | 'full'
-
 export interface SlotResize {
   id: string
   field: SizeField

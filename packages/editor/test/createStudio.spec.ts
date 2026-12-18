@@ -175,3 +175,27 @@ describe('a studio’s variant', () => {
     expect(state.variant).toBe('auto')
   })
 })
+
+describe('a studio’s mode', () => {
+  const panels = [
+    { id: 'props', label: 'Props' },
+    { id: 'json', label: 'JSON', full: true },
+  ]
+  const shownIds = (state: ReturnType<typeof createStudio>) => state.docks.panelList.value.map((panel) => panel.id)
+
+  it('is Full until Simple is picked, which is remembered in this browser', () => {
+    const state = createStudio({ kit, widgets: [card] })
+    expect([state.mode, state.simple]).toEqual(['full', false])
+    state.mode = 'simple'
+    expect(createStudio({ kit, widgets: [card] }).simple).toBe(true)
+  })
+
+  it('leaves out Full’s panels while Simple, and edits the base again', async () => {
+    const state = createStudio({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }] }, { panels })
+    state.variant = 'wide'
+    expect(shownIds(state)).toEqual(['props', 'json'])
+    state.mode = 'simple'
+    await nextTick()
+    expect([shownIds(state), state.pinned]).toEqual([['props'], undefined])
+  })
+})

@@ -59,9 +59,10 @@ function set(nodeId: string, name: string, value: unknown) {
         :value="valueOf(name)"
         :bound="node.bind?.[name]"
         :picker="pickerOf(name, prop)"
+        :read-only="studio.simple && !!node.bind?.[name]"
         @change="set(node.id, name, $event)"
       />
-      <InspectorRow class="props-panel-if" label="Shown when" top>
+      <InspectorRow v-if="!studio.simple" class="props-panel-if" label="Shown when" top>
         <IfField :model-value="node.if" :values="inScope" @update:model-value="setIf(node.id, $event)" />
       </InspectorRow>
     </div>

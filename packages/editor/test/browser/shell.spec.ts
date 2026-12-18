@@ -99,4 +99,16 @@ describe('the shell, in a browser', () => {
     await mountStudio({ kit, widgets: [card], samples })
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
   })
+
+  it('switches between Simple and Full from the toolbar, Simple leaving out when it draws and the JSON, and remembers it', async () => {
+    const first = await mountStudio({ kit, widgets: [card], samples })
+    await expect.element(page.getByRole('button', { name: 'When it draws' })).toBeVisible()
+    await page.getByRole('radio', { name: 'Simple' }).click()
+    await expect.poll(() => document.querySelector('.preview-bar-match')).toBeNull()
+    expect(jsonButton()).toBeNull()
+    await first.screen.unmount()
+    await mountStudio({ kit, widgets: [card], samples })
+    await expect.element(page.getByRole('radio', { name: 'Simple' })).toBeChecked()
+    expect(document.querySelector('.preview-bar-match')).toBeNull()
+  })
 })

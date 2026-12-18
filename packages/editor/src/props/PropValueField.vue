@@ -6,7 +6,7 @@ import IconPicker from '../icons/IconPicker.vue'
 import ImagePicker from '../images/ImagePicker.vue'
 import { fieldValue } from './propsEdit'
 
-const props = defineProps<{ name: string; prop: PropSpec; value?: unknown; bound?: string; picker?: 'icon' | 'image' }>()
+const props = defineProps<{ name: string; prop: PropSpec; value?: unknown; bound?: string; picker?: 'icon' | 'image'; readOnly?: boolean }>()
 const emit = defineEmits<{ change: [value: unknown] }>()
 
 const changeText = (event: Event) => emit('change', fieldValue(props.prop.type, (event.target as HTMLInputElement).value))
@@ -44,6 +44,7 @@ const placeholder = () => String(props.prop.default ?? '')
           :title="`${name} comes from ${bound}`"
         />
         <BaseInput
+          v-if="!readOnly"
           :id="id"
           :ui="{ root: 'prop-field-fallback-box', base: 'prop-field-fallback' }"
           size="xs"

@@ -6,6 +6,7 @@ import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
+import type { EditorMode } from '../shell/editorModes'
 import type { LoggedCall } from '../canvas/useReader'
 import type { ThemeScope } from '../state/useLook'
 
@@ -35,7 +36,7 @@ export interface PluginPartWith {
 }
 
 export interface PluginGifts {
-  panels: DockPanel
+  panels: StudioPanel
   widgetMenu: BaseMenuItem
   commands: PaletteGroup
   shortcuts: ShortcutGroup
@@ -49,9 +50,14 @@ export interface ShownPart {
   menu?: (studio: Studio) => BaseMenuItem
 }
 
+// One marked `full` is Full's, left out while the studio is Simple.
+export interface StudioPanel extends DockPanel {
+  full?: boolean
+}
+
 export interface StudioPlugin extends Partial<Record<PartName, PluginPart[]>> {
   name: string
-  panels?: DockPanel[]
+  panels?: StudioPanel[]
   widgetMenu?: (studio: Studio) => BaseMenuItem[]
   commands?: (studio: Studio) => PaletteGroup[]
   shortcuts?: ShortcutGroup[]
@@ -70,7 +76,7 @@ export interface StudioEmit {
 
 export interface StudioSetup {
   emit?: StudioEmit
-  panels?: DockPanel[]
+  panels?: StudioPanel[]
 }
 
 export type Edit = Definition | ((draft: Definition) => void)
@@ -93,7 +99,7 @@ export interface Frame {
   focus(): void
 }
 
-export type { FrameMode, LoggedCall }
+export type { EditorMode, FrameMode, LoggedCall }
 
 export interface Studio {
   readonly props: StudioProps
@@ -110,6 +116,8 @@ export interface Studio {
   readonly selectedNode: TreeNode | undefined
   hovered: string | undefined
   pointer: Pointer
+  mode: EditorMode
+  readonly simple: boolean
   canvas: HTMLElement | undefined
   variant: VariantChoice
   readonly pinned: string | undefined
