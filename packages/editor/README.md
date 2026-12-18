@@ -108,7 +108,8 @@ bar draws it at a width where it applies and sends the Props panel's edits to it
 Back to base; Follow sends them to whichever the rules draw at the focused frame's width, and with neither a hint says
 which draws there, each frame's tag saying the variant it draws; the frames can draw each variant side by side.
 
-A component's props (name, type, options, default, required; renaming one renames what reads it) and what uses it are
+A component's props (name, description, type, options, default, example, required; renaming one renames what reads it,
+and Delete saying how many uses set it), drawn on its own with each one's example, and what uses it are
 in the bottom bar while it's open. A widget's own data from URLs is the Data tab's: each fetch's URL typed or bound,
 how often it's asked again and its reader, what's wrong with it, and tried live with its answer listed, then offered in every picker that binds.
 

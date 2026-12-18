@@ -7,6 +7,7 @@ import type { FrameSide } from './FrameEdges.vue'
 import { pickedNode } from './pickedNode'
 import { placeholderNote } from './placeholderNote'
 import { sampleFromMatch } from './sampleFromMatch'
+import { withPropValues } from '../component/withPropValues'
 import { useStudio } from '../state/createStudio'
 import type { Frame } from '../types'
 
@@ -64,6 +65,8 @@ function pick(event: MouseEvent) {
 }
 
 const hover = (event: MouseEvent) => (studio.hovered = pickedNode(event.target)?.nodeId)
+
+const drawnKit = computed(() => withPropValues(studio.readerKit, () => studio.selected))
 
 // Every frame but those whose widths are what they show draws at the width picked, so the one being edited drags it.
 const resizable = computed(() => studio.frameMode !== 'widths' && studio.frameMode !== 'variants')
@@ -137,7 +140,7 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
             @focus="frame.focus"
           >
             <Widget
-              :kit="studio.readerKit"
+              :kit="drawnKit"
               :context="studio.readerContext"
               :definition="studio.selected"
               :definitions="studio.widgets"

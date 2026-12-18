@@ -47,3 +47,13 @@ export function usedBy(widgets: readonly Definition[], id: string): Definition[]
     return uses && widget.id !== id
   })
 }
+
+// How many uses in the library give a component's prop a value, fixed or bound: what deleting it leaves them giving nothing.
+export function propSetBy(widgets: readonly Definition[], id: string, name: string): number {
+  let count = 0
+  for (const widget of widgets)
+    walk(widget.root, (node) => {
+      if (node.type === id && (node.props?.[name] !== undefined || node.bind?.[name] !== undefined)) count++
+    })
+  return count
+}

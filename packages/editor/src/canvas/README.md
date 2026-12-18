@@ -7,7 +7,7 @@ the focused one drawn out, a quieter one's label focusing it), marked `data-fram
 but where the frames are each a variant); or what its slot draws instead. The focused
 frame's edges drag the width to any between 240 and 1200 (or the arrow keys nudge it), snapping onto the presets, the
 width on the frame and in the bar following and the variants with it; not while the frames are each a width or a
-variant, whose widths are what they show. A drag from the left edge moves the view with it, so the edge stays under the pointer. No widget, or
+variant, whose widths are what they show. A drag from the left edge moves the view with it, so the edge stays under the pointer. A component is drawn with its props' examples (`component/withPropValues.ts`), which pick its variants too. No widget, or
 no sample its match takes, is said in a `BaseEmpty`, the second with a button adding a sample it takes
 (`sampleFromMatch.ts`, made from its tests). Zoomed by pegboard's `useCanvasView` (⌘ and the wheel, or a pinch, about
 the point under the pointer, with room all round to scroll into; Space and drag to pan), its dots following the zoom;

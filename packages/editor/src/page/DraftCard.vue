@@ -4,6 +4,7 @@ import { Widget, type Definition, type Kit } from '@curlytail/core'
 import { BaseEmpty, PreviewCard, StatusDot, useNear, usePageScheme } from '@curlytail/pegboard'
 import '../editorIcons'
 import type { DraftStatus } from '../types'
+import { withPropValues } from '../component/withPropValues'
 import { sampleFor } from './sampleFor'
 
 const props = withDefaults(
@@ -26,13 +27,14 @@ const sample = computed(() => sampleFor(props.samples, props.definition))
 const card = useTemplateRef<{ $el: HTMLElement }>('card')
 const near = useNear(computed(() => card.value?.$el))
 const drawn = computed(() => near.value && sample.value !== undefined)
+const drawnKit = computed(() => withPropValues(props.kit, () => props.definition))
 </script>
 
 <template>
   <PreviewCard ref="card" :title="definition.name ?? definition.id" :scale="0.55" class="draft-card" @open="emit('open')">
     <template #description><span class="draft-card-id">{{ definition.id }}</span></template>
     <template v-if="drawn" #default>
-      <Widget :kit="kit" :definition="definition" :definitions="definitions" :data="sample" :context="context" :scheme="scheme" />
+      <Widget :kit="drawnKit" :definition="definition" :definitions="definitions" :data="sample" :context="context" :scheme="scheme" />
     </template>
     <template v-if="near && !drawn" #stage>
       <BaseEmpty variant="none" size="sm" icon="i-lucide-square-dashed" title="No sample for this one yet" class="draft-card-empty">
