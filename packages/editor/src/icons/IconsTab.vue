@@ -9,7 +9,7 @@ import { ADDRESS, APP, basesFor, ICON_NAME, iconsUsed, withBase } from './iconSe
 
 const studio = useStudio()
 const library = computed(() => iconLibraryFor(studio.kit))
-const used = computed(() => [...iconsUsed(studio.widgets)])
+const used = computed(() => [...iconsUsed(studio.widgets, studio.kit)])
 const own = computed(() => Object.keys(studio.icons.custom ?? {}).filter((name) => !used.value.some(([used]) => used === name)))
 const bases = computed(() => basesFor(studio.props.kit))
 const isAddress = (base: string) => /^https?:\/\//.test(base)

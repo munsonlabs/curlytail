@@ -24,6 +24,8 @@ enough to rely on, not yet hardened for strangers.
   preview published to before its previews, and never the live bucket (#153).
 - **Examples that name no real product.** Harbour, Curlytail fitted into an app that was there before it, is a
   made-up paper's, and the agnostic check covers the examples' folders and packages too (#142).
+- **Any prop of icons picked as one.** A block's prop of `format: 'icon'`, a kit's own as well as Button's, Icon's and
+  IconButton's, gets the icon picker (#168).
 - **Brand marks drawn by a script.** Each package, module and app has its mark, drawn from one construction by
   `npm run marks` and held to it by the build tools' tests (#138).
 - **A guided tour that waits its turn.** It starts on a first visit only once the person is idle, and never un-picks

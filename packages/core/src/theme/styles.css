@@ -65,6 +65,8 @@
   --w-image-bg: var(--w-surface);
   --w-button-radius: var(--w-radius-full);
   --w-button-padding: var(--w-space-1) var(--w-space-3);
+  --w-button-icon-size: 1.15em;
+  --w-button-icon-gap: var(--w-space-1);
   --w-card-bg: var(--w-surface);
   --w-card-padding: var(--w-space-3);
   --w-card-radius: var(--w-radius-md);

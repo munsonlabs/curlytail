@@ -65,6 +65,7 @@ const placeholder = () => String(props.prop.default ?? '')
       />
       <IconPicker
         v-else-if="picker === 'icon'"
+        :label="name"
         :model-value="String(value ?? '')"
         :placeholder="placeholder()"
         @change="emit('change', $event || undefined)"
