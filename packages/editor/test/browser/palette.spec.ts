@@ -26,6 +26,24 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
     await expect.poll(() => counted.mock.calls.length).toBe(1)
   })
 
+  it('opens when it draws, the variants and each variant from ⌘K', async () => {
+    const varied = { ...card, variants: [{ id: 'roomy', when: { size: ['wide' as const] }, overrides: {} }] }
+    await mountStudio({ kit, widgets: [varied], samples })
+    await expect.element(page.getByRole('button', { name: 'More' })).toBeVisible()
+    const run = async (typed: string, name: string) => {
+      await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}')
+      await userEvent.fill(page.getByPlaceholder('Find a widget, or run a command…'), typed)
+      await page.getByRole('option', { name }).click()
+    }
+    await run('when it renders', 'When it renders…')
+    await expect.element(page.getByRole('dialog', { name: 'When it draws' })).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await run('variant: roomy', 'Variant: roomy')
+    await expect.poll(() => document.querySelector<HTMLElement>('[data-frame-focused]')?.dataset.frameVariant).toBe('roomy')
+    await run('variants and rules', 'Variants and rules')
+    await expect.element(page.getByRole('button', { name: 'Add a variant' })).toBeVisible()
+  })
+
   it('draws a plugin’s items in the widget’s ⋯, and runs one', async () => {
     await mountStudio({ kit, widgets: [card], samples, plugins: [counter] })
     await page.getByRole('button', { name: 'This widget' }).click()
