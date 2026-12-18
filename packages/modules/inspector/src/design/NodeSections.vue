@@ -10,10 +10,11 @@ import ContentSection from './ContentSection.vue'
 import LayoutSection from './LayoutSection.vue'
 import { layoutPropsOf } from './layoutProps'
 import { nodeEdits } from './nodeEdits'
+import SimpleStyleSection from './SimpleStyleSection.vue'
 import StyleSection from './StyleSection.vue'
 import StyleWhenSection from './StyleWhenSection.vue'
 
-const props = defineProps<{ kit: Kit; definition: Definition; nodeId: string; variant?: string; vars?: TokenValues }>()
+const props = defineProps<{ kit: Kit; definition: Definition; nodeId: string; variant?: string; vars?: TokenValues; simple?: boolean }>()
 const emit = defineEmits<{ change: [definition: Definition] }>()
 
 const node = computed(() => effectiveNode(props.definition, props.variant, props.nodeId))
@@ -49,6 +50,7 @@ const changedIn = computed(() => {
       :kit="kit"
       :changed="changedIn.content"
       :except="layoutNames"
+      :simple="simple"
     />
     <LayoutSection
       v-if="layoutNames.length"
@@ -60,25 +62,38 @@ const changedIn = computed(() => {
       :kit="kit"
       :changed="changedIn.layout"
     />
-    <ActionSection v-model:open="opened.action" :node="node" :spec="spec" :values="values" :edit="edit" />
-    <EditorSection v-model:open="opened.if" label="Show when">
-      <template v-if="node.if !== undefined && edit.editable('if')" #actions>
-        <BaseTooltip text="Always show it">
-          <BaseButton
-            icon="i-lucide-x"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            aria-label="Always show it"
-            @click="edit.set('if', undefined, undefined)"
-          />
-        </BaseTooltip>
-      </template>
-      <p v-if="!edit.editable('if')" class="node-sections-note">The base’s, in every variant: hide it in this one from its menu instead.</p>
-      <IfField v-else :model-value="node.if" :values="values" @update:model-value="edit.set('if', undefined, $event)" />
-    </EditorSection>
-    <StyleSection v-model:open="opened.style" :node="node" :edit="edit" :kit="kit" :vars="vars" :changed="changedIn.style" />
+    <template v-if="!simple">
+      <ActionSection v-model:open="opened.action" :node="node" :spec="spec" :values="values" :edit="edit" />
+      <EditorSection v-model:open="opened.if" label="Show when">
+        <template v-if="node.if !== undefined && edit.editable('if')" #actions>
+          <BaseTooltip text="Always show it">
+            <BaseButton
+              icon="i-lucide-x"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              aria-label="Always show it"
+              @click="edit.set('if', undefined, undefined)"
+            />
+          </BaseTooltip>
+        </template>
+        <p v-if="!edit.editable('if')" class="node-sections-note">The base’s, in every variant: hide it in this one from its menu instead.</p>
+        <IfField v-else :model-value="node.if" :values="values" @update:model-value="edit.set('if', undefined, $event)" />
+      </EditorSection>
+    </template>
+    <SimpleStyleSection
+      v-if="simple"
+      v-model:open="opened.style"
+      :node="node"
+      :spec="spec"
+      :edit="edit"
+      :kit="kit"
+      :vars="vars"
+      :changed="changedIn.style"
+    />
+    <StyleSection v-else v-model:open="opened.style" :node="node" :edit="edit" :kit="kit" :vars="vars" :changed="changedIn.style" />
     <StyleWhenSection
+      v-if="!simple"
       v-model:open="opened.styleWhen"
       :node="node"
       :values="values"

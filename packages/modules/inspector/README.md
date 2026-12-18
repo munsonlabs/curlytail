@@ -37,7 +37,7 @@ What it adds:
   their edge.
 
 - **Design**, a tab of the right panel (`D`), floating by what's selected and opened as an element is, in the place of
-  the studio's Props, under one head of its own: its block and id (the kit's description its tooltip), + to add inside or after it, ⋯ to ask the AI, duplicate, wrap, move, select its container,
+  the studio's Props (`replaces: 'props'`), under one head of its own: its block and id (the kit's description its tooltip), + to add inside or after it, ⋯ to ask the AI, duplicate, wrap, move, select its container,
   copy it as JSON, show it in the JSON, delete or (in a pinned variant) hide it, or open Theme or the JSON, the path to it from the root (pegboard's `SelectionPath`, a crumb picked to
   select it), and its sections: Content (each prop fixed or bound to the data in scope), Layout, Action (one of the
   kit's actions in scope, and what it passes), Show when, Style (the theme's tokens offered first, a colour the

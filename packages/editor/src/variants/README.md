@@ -2,7 +2,7 @@
 
 A widget's variants: tried in order, the first whose rules all hold in each group draws (those in none a group
 together), the groups' together, and one with no rules draws only while it's pinned. Pinning one (`studio.variant`) draws it whatever its rules, at a width where its width rules hold, and sends
-the Props panel's edits to its overrides; Back to base edits the base again.
+the Props card's edits to its overrides; Back to base edits the base again.
 
 | File                  | What it is                                                                                                                                                                                                                                                                    |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

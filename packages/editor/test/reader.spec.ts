@@ -5,11 +5,11 @@ import { CurlytailEditor } from '@curlytail/editor'
 import { readerKit as kit, story, track } from './fixtures'
 import type { Reader } from './fixtures'
 
-const mountStudio = (context: Reader) =>
-  mount(CurlytailStudio, { props: { kit, widgets: [story], samples: [{ id: 'rail' }], context }, attachTo: document.body })
+const mountEditor = (context: Reader) =>
+  mount(CurlytailEditor, { props: { kit, widgets: [story], samples: [{ id: 'rail' }], context }, attachTo: document.body })
 
-async function tapInTry(wrapper: ReturnType<typeof mountStudio>) {
-  await wrapper.get('[aria-label="Pointer: Try"]').trigger('click')
+async function tapInTry(wrapper: ReturnType<typeof mountEditor>) {
+  await wrapper.get('[aria-label="Try"]').trigger('click')
   await wrapper.get('[data-frame-focused] [data-node-id="card"]').trigger('click')
   await wrapper.get('.actions-popover-button').trigger('click')
   await nextTick()

@@ -24,7 +24,7 @@ export const FRAME_MODES: { label: string; value: FrameMode; icon: string }[] = 
   { label: 'Variants', value: 'variants', icon: 'i-lucide-git-branch' },
 ]
 
-export const POINTERS: { label: string; value: Pointer; icon: string; tip: string }[] = [
-  { label: 'Select', value: 'select', icon: 'i-lucide-mouse-pointer-2', tip: 'Select: a click picks what’s under it' },
-  { label: 'Try', value: 'try', icon: 'i-lucide-hand', tip: 'Try: a tap does what it would for a reader, logged, not run' },
+export const POINTERS: { label: string; value: Pointer; icon: string; tip: string; key: string }[] = [
+  { label: 'Select', value: 'select', icon: 'i-lucide-mouse-pointer-2', tip: 'Select: a click picks what’s under it', key: 'v' },
+  { label: 'Try', value: 'try', icon: 'i-lucide-hand', tip: 'Try: a tap does what it would for a reader, logged, not run', key: 'h' },
 ]

@@ -4,6 +4,7 @@ import type { BlockSpec, Kit, PropSpec, TreeNode, ValueInScope } from '@curlytai
 import { isComponent } from '@curlytail/core/editing'
 import { IconPicker, ImagePicker, useStudio } from '@curlytail/editor'
 import {
+  BaseBadge,
   BaseButton,
   BaseCombobox,
   BaseDropdownMenu,
@@ -20,6 +21,7 @@ import {
 } from '@curlytail/pegboard'
 import { asItems, bindableFor, propLabel } from './fieldLabels'
 import type { NodeEdits } from './nodeEdits'
+import { simpleOffer } from './simpleStyle'
 import { isColour, swatchFor, tokenProps, tokensFor } from './styleTokens'
 
 const props = defineProps<{
@@ -30,6 +32,7 @@ const props = defineProps<{
   kit: Kit
   changed?: string
   except: readonly string[]
+  simple?: boolean
 }>()
 const open = defineModel<boolean>('open', { default: true })
 
@@ -53,9 +56,13 @@ const binding = usePending(() => props.node.id)
 const revealed = usePending(() => props.node.id)
 const isBound = (name: string) => !!props.node.bind?.[name] || binding.has(name)
 const valueOf = (name: string) => props.node.props?.[name]
+const BOUND_ONLY = ['object', 'list', 'action']
 
+// Simple: words, pictures and choices, and what's bound, never a value only data gives.
+const simpleShows = (name: string, prop: PropSpec) =>
+  isBound(name) || (!BOUND_ONLY.includes(prop.type) && (!!prop.accepts?.length || prop.type === 'enum' || valueOf(name) !== undefined))
 // What the block draws from data and its choices always; the rest once set, or asked for from +.
-const shows = (name: string, prop: PropSpec) =>
+const fullShows = (name: string, prop: PropSpec) =>
   !!prop.accepts?.length ||
   prop.type === 'enum' ||
   valueOf(name) !== undefined ||
@@ -63,9 +70,16 @@ const shows = (name: string, prop: PropSpec) =>
   revealed.has(name) ||
   props.edit.overridden('props', name) ||
   props.edit.overridden('bind', name)
+const shows = (name: string, prop: PropSpec) => (props.simple ? simpleShows(name, prop) : fullShows(name, prop))
 
 const ownProps = computed(() => Object.entries(props.spec.props).filter(([name]) => !props.except.includes(name)))
-const shownProps = computed(() => ownProps.value.filter(([name, prop]) => shows(name, prop)))
+// In Simple, what the block says Simple offers (`inspector.simple.props`) when it says, and what's bound.
+const offeredProps = computed(() => (props.simple ? simpleOffer(props.spec).props : undefined))
+const shownProps = computed(() =>
+  offeredProps.value
+    ? ownProps.value.filter(([name]) => offeredProps.value!.includes(name) || isBound(name))
+    : ownProps.value.filter(([name, prop]) => shows(name, prop)),
+)
 const moreProps = computed(() =>
   ownProps.value.filter(([name, prop]) => !shows(name, prop)).map(([name]) => ({ label: propLabel(name), onSelect: () => revealed.add(name) })),
 )
@@ -89,14 +103,13 @@ const isChanged = (name: string, prop: PropSpec) =>
   overridden(name) || (!isBound(name) && valueOf(name) !== undefined && valueOf(name) !== prop.default)
 const resetProp = (name: string) => (overridden(name) ? props.edit.resetProp(name) : props.edit.set('props', name, undefined))
 const segments = (prop: PropSpec) => (prop.options ?? []).map((option) => ({ value: option, label: option }))
-const BOUND_ONLY = ['object', 'list', 'action']
 const styleLike = computed(() => tokenProps(props.spec))
 const colourOf = (value: string) => swatchFor(value, props.kit)
 </script>
 
 <template>
-  <EditorSection v-if="ownProps.length" v-model:open="open" label="Content" :changed="changed">
-    <template v-if="moreProps.length" #actions>
+  <EditorSection v-if="simple ? shownProps.length : ownProps.length" v-model:open="open" label="Content" :changed="changed">
+    <template v-if="moreProps.length && !simple" #actions>
       <BaseDropdownMenu :items="moreProps" :content="{ align: 'end' }">
         <BaseButton icon="i-lucide-plus" size="xs" color="neutral" variant="ghost" aria-label="Set another property" />
       </BaseDropdownMenu>
@@ -111,8 +124,18 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
         @reset="resetProp(name)"
       >
         <template #default="{ id }">
+          <BaseBadge
+            v-if="simple && isBound(name)"
+            class="content-section-from"
+            icon="i-lucide-link"
+            :label="node.bind?.[name]"
+            color="primary"
+            variant="soft"
+            size="sm"
+            :title="`Comes from ${node.bind?.[name]}: change it in Full`"
+          />
           <BaseCombobox
-            v-if="isBound(name)"
+            v-else-if="isBound(name)"
             :model-value="node.bind?.[name]"
             :items="asItems(bindableFor(values, prop.accepts ?? []))"
             placeholder="Pick a value"
@@ -196,7 +219,7 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
             />
           </template>
         </template>
-        <template #actions>
+        <template v-if="!simple" #actions>
           <BaseTooltip v-if="isBound(name)" text="Unbind: a value of its own">
             <BaseButton icon="i-lucide-unlink" size="xs" color="neutral" variant="ghost" :aria-label="`Unbind ${name}`" @click="unbind(name)" />
           </BaseTooltip>
@@ -206,7 +229,7 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
         </template>
       </InspectorRow>
       <InspectorRow
-        v-if="node.bind?.[name] && (prop.type === 'string' || prop.type === 'number')"
+        v-if="!simple && node.bind?.[name] && (prop.type === 'string' || prop.type === 'number')"
         label="If it's empty"
         :name="`${propLabel(name)} if it's empty`"
         :changed="valueOf(name) !== undefined"
@@ -237,7 +260,11 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
   color: var(--editor-primary);
   font-family: var(--editor-font-mono);
 }
-:deep(.content-section-bound .base-combobox-icon) {
+:deep(.content-section-bound .base-select-icon) {
   color: inherit;
+}
+
+.content-section-from {
+  max-width: 100%;
 }
 </style>

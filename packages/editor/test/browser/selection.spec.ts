@@ -17,7 +17,7 @@ describe('what’s picked on the canvas, in a browser', () => {
     document.querySelector<HTMLElement>('[data-frame-focused] [data-node-id="words"]')!.click()
     await expect.poll(() => outlines().length).toBe(1)
     expect(outlines()[0]!.querySelector('.selection-frame-tag')?.textContent).toContain(kit.blocks.Text!.label ?? 'Text')
-    await page.getByRole('button', { name: 'Pointer: Try' }).click()
+    await page.getByRole('button', { name: 'Try', exact: true }).click()
     await expect.poll(() => outlines().length).toBe(0)
   })
 

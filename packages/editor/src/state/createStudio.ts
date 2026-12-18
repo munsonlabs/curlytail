@@ -2,14 +2,15 @@ import { computed, inject, provide, reactive, ref, shallowRef, toRaw, watch } fr
 import type { InjectionKey } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { clone, findNode } from '@curlytail/core/editing'
-import { useNotify } from '@curlytail/pegboard'
+import { useNotify, useStored } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import { useEditableDocument } from '@munsonlabs/jsonpad'
 import { usePreview } from '../canvas/usePreview'
 import { useReader } from '../canvas/useReader'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import { widgetProblem } from '../json/widgetProblem'
-import type { Edit, Pointer, Studio, StudioProps, StudioSetup, VariantChoice } from '../types'
+import type { EditorMode } from '../shell/editorModes'
+import type { Edit, Pointer, Studio, StudioPanel, StudioProps, StudioSetup, VariantChoice } from '../types'
 import { usePlugins } from '../plugins/usePlugins'
 import { useIssues } from './useIssues'
 import { useLook } from './useLook'
@@ -31,6 +32,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
   const node = ref(props.selectedNode && selected.value && findNode(selected.value.root, props.selectedNode) ? props.selectedNode : undefined)
   const hovered = ref<string>()
   const pointer = ref<Pointer>('select')
+  const mode = useStored<EditorMode>('curlytail-editor:mode', 'full')
+  const simple = computed(() => mode.value === 'simple')
   const canvas = shallowRef<HTMLElement>()
   const variant = ref<VariantChoice>('auto')
   const pinnedVariant = () =>
@@ -41,6 +44,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     (list) => emit('update:samples', list),
   )
   const preview = usePreview({ selected, samples, variant, pinnedVariant })
+  // A variant is Full's: going Simple edits the base again.
+  watch(simple, (on) => on && (variant.value = 'auto'))
   const look = useLook({
     kit: () => props.kit,
     vars: () => props.vars,
@@ -112,7 +117,12 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     () => props.plugins ?? [],
     () => studio,
   )
-  const docks = useDocks({ panels: () => [...plugins.fromPlugins('panels'), ...panels], storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
+  const shownPanels = (): StudioPanel[] => {
+    const all = [...plugins.fromPlugins('panels'), ...panels]
+    const replaced = new Set(all.map((panel) => panel.replaces))
+    return all.filter((panel) => !replaced.has(panel.id) && !(simple.value && panel.full))
+  }
+  const docks = useDocks({ panels: shownPanels, storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
 
   function jsonOpened(): Promise<JsonEditorExposed> {
     return new Promise((resolve) => {
@@ -149,6 +159,8 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
     selectedNode: computed(() => (selected.value && node.value ? findNode(selected.value.root, node.value) : undefined)),
     hovered,
     pointer,
+    mode,
+    simple,
     canvas,
     variant,
     pinned,

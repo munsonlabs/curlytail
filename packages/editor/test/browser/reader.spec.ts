@@ -14,7 +14,7 @@ describe('who’s reading, in a browser', () => {
     await page.getByRole('button', { name: 'Who’s reading' }).click()
     await page.getByRole('switch').click()
     await expect.poll(words).toBe('For subscribers')
-    await page.getByRole('button', { name: 'Pointer: Try' }).click()
+    await page.getByRole('button', { name: 'Try', exact: true }).click()
     await page.elementLocator(document.querySelector('[data-frame-focused] [data-node-id="words"]')!).click()
     await page.getByRole('button', { name: 'Actions' }).click()
     await expect.element(page.getByText('read("rail")')).toBeVisible()

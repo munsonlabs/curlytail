@@ -34,19 +34,19 @@ const SHORTCUTS: ShortcutGroup[] = [
 ]
 
 // Every element to select, and, in the base, every block that goes by what's selected.
-function commands(studio: Editor, fieldHints: FieldHints | undefined): PaletteGroup[] {
-  const widget = studio.selected
+function commands(editor: Editor, fieldHints: FieldHints | undefined): PaletteGroup[] {
+  const widget = editor.selected
   if (!widget) return []
-  const kit = withComponents(studio.kit, studio.widgets)
+  const kit = withComponents(editor.kit, editor.widgets)
   const select = (id: string) => {
-    studio.pointer = 'select'
-    studio.selectNode(id)
+    editor.pointer = 'select'
+    editor.selectNode(id)
   }
   const add = (type: string) => {
-    const added = studio.selected && insertBlock(kit, studio.selected, studio.node, type, undefined, fieldHints)
+    const added = editor.selected && insertBlock(kit, editor.selected, editor.node, type, undefined, fieldHints)
     if (!added) return
-    studio.apply(added.definition)
-    studio.selectNode(added.id)
+    editor.apply(added.definition)
+    editor.selectNode(added.id)
   }
   const elements: PaletteGroup = {
     id: 'elements',
@@ -58,13 +58,13 @@ function commands(studio: Editor, fieldHints: FieldHints | undefined): PaletteGr
       onSelect: () => select(node.id),
     })),
   }
-  if (studio.pinned) return [elements]
-  const blocks = addableBlocks(kit, widget).filter(({ type }) => placeFor(kit, widget, studio.node, type))
+  if (editor.pinned) return [elements]
+  const blocks = addableBlocks(kit, widget).filter(({ type }) => placeFor(kit, widget, editor.node, type))
   return [
     elements,
     {
       id: 'add',
-      label: studio.node ? `Add by #${studio.node}` : 'Add a block',
+      label: editor.node ? `Add by #${editor.node}` : 'Add a block',
       items: blocks.map(({ type, label, icon }) => ({ label, icon, onSelect: () => add(type) })),
     },
   ]
@@ -103,19 +103,18 @@ export function visualEditing({ fieldHints }: VisualEditingOptions = {}): Editor
         float: true,
         width: '17rem',
         head: false,
+        replaces: 'props',
         component: DesignPanel,
       },
     ],
     overlays: [CanvasDrop, StateOnCanvas, CanvasEditing],
-    commands: (studio) => commands(studio, fieldHints),
+    commands: (editor) => commands(editor, fieldHints),
     shortcuts: SHORTCUTS,
     tour,
-    setup(studio) {
-      // Design edits what Props would, and more, so it takes Props' place while the studio has it.
-      if (studio.shown('props')) studio.togglePanel('props')
+    setup(editor) {
       watch(
-        () => studio.node,
-        (id) => id && studio.pointer === 'select' && !studio.shown('design') && studio.showPanel('design'),
+        () => editor.node,
+        (id) => id && editor.pointer === 'select' && !editor.shown('design') && editor.showPanel('design'),
       )
     },
   })

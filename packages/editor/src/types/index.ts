@@ -6,6 +6,7 @@ import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
+import type { EditorMode } from '../shell/editorModes'
 import type { LoggedCall } from '../canvas/useReader'
 import type { ThemeScope } from '../state/useLook'
 
@@ -31,14 +32,21 @@ export type PluginPart = Component | PluginPartWith
 
 export interface PluginPartWith {
   component: Component
-  props?: Record<string, unknown> | ((studio: Studio) => Record<string, unknown>)
-  show?: (studio: Studio) => boolean
-  menu?: (studio: Studio) => BaseMenuItem
+  props?: Record<string, unknown> | ((editor: Editor) => Record<string, unknown>)
+  show?: (editor: Editor) => boolean
+  menu?: (editor: Editor) => BaseMenuItem
+}
+
+// The widgets a plugin marks in the widget list, and a line it says under the list.
+export interface WidgetMarks {
+  marked: readonly string[]
+  note?: string
 }
 
 export interface PluginGifts {
-  panels: DockPanel
+  panels: EditorPanel
   widgetMenu: BaseMenuItem
+  widgetMarks: WidgetMarks
   commands: PaletteGroup
   shortcuts: ShortcutGroup
   tour: GuidedTourStep
@@ -48,14 +56,24 @@ export interface ShownPart {
   key: string
   component: Component
   props: Record<string, unknown>
-  menu?: (studio: Studio) => BaseMenuItem
+  menu?: (editor: Editor) => BaseMenuItem
 }
 
-export interface StudioPlugin extends Partial<Record<PartName, PluginPart[]>> {
+// One marked `full` is Full's, left out while the editor is Simple.
+export interface EditorPanel extends DockPanel {
+  full?: boolean
+  /** The id of a panel it takes the place of, left out while this one's given. */
+  replaces?: string
+  /** `false`: no button in the bottom bar or ⌘K, and no key; it opens itself. */
+  button?: boolean
+}
+
+export interface EditorPlugin extends Partial<Record<PartName, PluginPart[]>> {
   name: string
-  panels?: DockPanel[]
-  widgetMenu?: (studio: Studio) => BaseMenuItem[]
-  commands?: (studio: Studio) => PaletteGroup[]
+  panels?: EditorPanel[]
+  widgetMenu?: (editor: Editor) => BaseMenuItem[]
+  widgetMarks?: (editor: Editor) => WidgetMarks | undefined
+  commands?: (editor: Editor) => PaletteGroup[]
   shortcuts?: ShortcutGroup[]
   tour?: (studio: Studio) => GuidedTourStep[]
   setup?: (studio: Studio) => void
@@ -70,9 +88,9 @@ export interface StudioEmit {
   (event: 'update:icons', icons: IconSet): void
 }
 
-export interface StudioSetup {
-  emit?: StudioEmit
-  panels?: DockPanel[]
+export interface EditorSetup {
+  emit?: EditorEmit
+  panels?: EditorPanel[]
 }
 
 export type Edit = Definition | ((draft: Definition) => void)
@@ -95,10 +113,10 @@ export interface Frame {
   focus(): void
 }
 
-export type { FrameMode, LoggedCall }
+export type { EditorMode, FrameMode, LoggedCall }
 
-export interface Studio {
-  readonly props: StudioProps
+export interface Editor {
+  readonly props: EditorProps
   readonly kit: Kit
   readonly vars: TokenValues
   setVars(vars: TokenValues): void
@@ -112,6 +130,8 @@ export interface Studio {
   readonly selectedNode: TreeNode | undefined
   hovered: string | undefined
   pointer: Pointer
+  mode: EditorMode
+  readonly simple: boolean
   canvas: HTMLElement | undefined
   variant: VariantChoice
   readonly pinned: string | undefined
@@ -139,9 +159,6 @@ export interface Studio {
   clearActionsLog(): void
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
-  changed: string[]
-  // Whether anything's been released yet: before, every widget is new and a mark on each says nothing. Unknown without a plugin.
-  published: boolean | undefined
   readonly kept: Record<string, string>
   compact: number
   bottomCompact: number

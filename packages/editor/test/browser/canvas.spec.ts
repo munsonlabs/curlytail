@@ -135,7 +135,7 @@ describe('the canvas, in a browser', () => {
     const placeholder = page.getByText('story.title is empty here')
     await expect.element(placeholder).toBeVisible()
     expect(placeholder.element().closest('[data-node-id]')?.getAttribute('data-node-id')).toBe('photo')
-    await page.getByRole('button', { name: 'Pointer: Try' }).click()
+    await page.getByRole('button', { name: 'Try', exact: true }).click()
     await expect.element(placeholder).not.toBeInTheDocument()
   })
 

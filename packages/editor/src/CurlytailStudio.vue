@@ -3,7 +3,6 @@ import { computed, markRaw, toRef, useTemplateRef, watch } from 'vue'
 import type { Definition, IconSet, Kit, TokenValues } from '@curlytail/core'
 import { BaseIcon, CommandPalette, returnTo, ShortcutsSheet, spawnFrom, useFitLevel, useShortcuts } from '@curlytail/pegboard'
 import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
-import type { DockPanel } from '@curlytail/pegboard/docks'
 import { TourCard } from '@curlytail/pegboard/tour'
 import { paletteGroups } from './commands/paletteGroups'
 import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
@@ -26,7 +25,7 @@ import { createStudio, provideStudio } from './state/createStudio'
 import ThemeTab from './theme/ThemeTab.vue'
 import VariantHint from './variants/VariantHint.vue'
 import { useStudioTour } from './tour/useStudioTour'
-import type { StudioPlugin } from './types'
+import type { StudioPanel, StudioPlugin } from './types'
 import './editorIcons'
 
 defineOptions({ name: 'CurlytailStudio' })
@@ -61,30 +60,25 @@ defineSlots<{
   leading?(props: { compact: boolean }): unknown
   actions?(props: { compact: boolean }): unknown
 }>()
-const emit = defineEmits<{
-  'update:widgets': [widgets: readonly Definition[]]
-  'update:selectedId': [id: string | undefined]
-  'update:samples': [samples: readonly unknown[]]
-  'update:vars': [vars: TokenValues]
-  'update:icons': [icons: IconSet]
-}>()
+const emit = defineEmits<StudioEmit>()
 
-const PANELS: DockPanel[] = [
+const PANELS: StudioPanel[] = [
+  // Beside what's picked, opened as it's picked, where the eye already is.
   {
     id: 'props',
     label: 'Props',
     icon: 'i-lucide-sliders-horizontal',
     side: 'end',
-    key: 'p',
-    open: true,
     fit: true,
-    float: false,
+    float: true,
+    width: '17rem',
+    button: false,
     component: markRaw(PropsPanel),
   },
   { id: 'theme', label: 'Theme', icon: 'i-lucide-palette', side: 'end', group: 'look', key: 't', component: markRaw(ThemeTab) },
   { id: 'icons', label: 'Icons', icon: 'i-lucide-shapes', side: 'end', group: 'look', key: 'g', component: markRaw(IconsTab) },
-  { id: 'data', label: 'Data', icon: 'i-lucide-cloud-download', side: 'end', group: 'look', key: 'u', component: markRaw(FetchPanel) },
-  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, component: markRaw(JsonPanel) },
+  { id: 'data', label: 'Data', icon: 'i-lucide-cloud-download', side: 'end', group: 'look', key: 'u', full: true, component: markRaw(FetchPanel) },
+  { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, full: true, component: markRaw(JsonPanel) },
 ]
 
 const studio = createStudio(props, { emit, panels: PANELS })
@@ -94,13 +88,18 @@ watch(
   (id) => id !== undefined && id !== studio.selectedId && studio.select(id),
 )
 
+watch(
+  () => studio.node,
+  (id) => id && studio.pointer === 'select' && studio.docks.panelList.value.some((panel) => panel.id === 'props') && studio.showPanel('props'),
+)
+
 useShortcuts(() => studioShortcuts(studio))
 const commands = computed(() => paletteGroups(studio))
 const shortcuts = computed(() => shortcutSheet(studio))
 studio.tour = useStudioTour(studio, { autoStart: props.tour })
 
 const root = useTemplateRef<HTMLElement>('root')
-useFitLevel({ levels: 9, root: () => root.value, selector: '[data-top-bar]', level: toRef(studio, 'compact') })
+useFitLevel({ levels: 10, root: () => root.value, selector: '[data-top-bar]', level: toRef(studio, 'compact') })
 useFitLevel({ levels: 2, root: () => root.value, selector: '[data-bottom-bar]', level: toRef(studio, 'bottomCompact') })
 
 const docks = studio.docks

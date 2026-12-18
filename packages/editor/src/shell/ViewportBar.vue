@@ -19,25 +19,19 @@ const widthIcon = computed(() => (WIDTHS.find((each) => each.value === editor.wi
 
 <template>
   <EditorPill
-    v-if="studio.selected && studio.compact < 8"
+    v-if="editor.selected && editor.compact < 9"
     class="viewport-bar"
     data-top-bar
     data-tour="viewport"
     role="toolbar"
     aria-label="Width and light or dark"
   >
-    <EditorChoicesMenu
-      v-if="studio.compact >= 4"
-      :groups="both"
-      label="Width and light or dark"
-      :icon="widthIcon"
-      :text="studio.compact >= 7 ? undefined : String(studio.width)"
-    />
+    <EditorChoicesMenu v-if="studio.compact >= 7" :groups="both" label="Width and light or dark" :icon="widthIcon" :text="String(studio.width)" />
     <template v-else>
-      <EditorChoice v-model="width" :items="widths" label="Width" :as="studio.compact >= 2 ? 'menu' : 'buttons'" :text="String(studio.width)" />
-      <span v-if="studio.compact < 2" class="viewport-bar-width">{{ studio.width }}</span>
+      <EditorChoice v-model="width" :items="widths" label="Width" :as="studio.compact >= 3 ? 'menu' : 'buttons'" :text="String(studio.width)" />
+      <span v-if="studio.compact < 3" class="viewport-bar-width">{{ studio.width }}</span>
       <BaseSeparator orientation="vertical" />
-      <EditorChoice v-model="scheme" :items="schemes" label="Light or dark" :as="studio.compact >= 1 ? 'cycle' : 'buttons'" />
+      <EditorChoice v-model="scheme" :items="schemes" label="Light or dark" :as="studio.compact >= 2 ? 'cycle' : 'buttons'" />
     </template>
   </EditorPill>
 </template>

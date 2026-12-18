@@ -9,7 +9,8 @@ app passes in are taken as they are, with no undo step, and the open one stays o
 changed), else the first opens. `select` opens another with nothing picked and nothing to undo. `selected` and
 `selectedNode` are worked out from ids, never stored. `pinned` is the variant `variant` names when the open widget has
 it. The samples are a `v-model` (`useModel.ts`: shown at once, told to the app, replaced by what it passes later), and
-how the canvas draws is `canvas/usePreview.ts`'s. The panels are pegboard's docks (`useDocks`), kept in this browser, `shown`, `showPanel` and `togglePanel` theirs;
+how the canvas draws is `canvas/usePreview.ts`'s. `mode` is Simple or Full, remembered in this browser: Simple leaves out the panels marked `full` (Variants, Data, JSON, and a
+plugin's so marked) and edits the base again. The panels are pegboard's docks (`useDocks`), kept in this browser, `shown`, `showPanel` and `togglePanel` theirs;
 `showInJson` opens the JSON and selects a node's id in it, waiting for its editor to load. `provideStudio` shares a
 studio with the parts below, and `useStudio` finds it.
 
