@@ -38,6 +38,19 @@ describe('<curlytail-widget>', () => {
     await expect.poll(() => getComputedStyle(rootOf(element)!).color).toBe('rgb(4, 5, 6)')
   })
 
+  it('draws its pictures at once and first when it says it’s eager, on the first screen, else lazily', async () => {
+    const photographed = { ...kettle, photo: `${location.origin}/kettle.jpg` }
+    const pictureIn = async (html: string) => {
+      const element = inPage<WidgetElement>(html)
+      element.data = photographed
+      await expect.poll(() => element.shadowRoot?.querySelector('img')).toBeTruthy()
+      const img = element.shadowRoot!.querySelector('img')!
+      return [img.getAttribute('loading'), img.getAttribute('fetchpriority')]
+    }
+    expect(await pictureIn('<curlytail-widget library="shop" widget="product-card" eager></curlytail-widget>')).toEqual(['eager', 'high'])
+    expect(await pictureIn('<curlytail-widget library="shop" widget="product-card"></curlytail-widget>')).toEqual(['lazy', null])
+  })
+
   it('draws the widget its data matches when it names none, again when its data changes', async () => {
     const element = inPage<WidgetElement>('<curlytail-widget library="shop"></curlytail-widget>')
     element.data = kettle

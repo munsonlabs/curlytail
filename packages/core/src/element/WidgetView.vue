@@ -12,18 +12,24 @@ const props = defineProps<{
   data?: unknown
   context?: unknown
   scheme?: SchemePreference
+  eager?: boolean
 }>()
 
 // The one named, else the one its data matches, once it's loaded; what can't be is told to the page, as the track is.
+// A load asked for since wins, however slow this one is.
 const definition = shallowRef<Definition>()
 watch(
   () => [props.loader, props.widget, props.data] as const,
-  async ([loader, widget, data]) => {
+  async ([loader, widget, data], _, onCleanup) => {
+    let stale = false
+    onCleanup(() => (stale = true))
     try {
       const loaded = widget ? await loader.load(widget) : await loader.loadFor(data)
+      if (stale) return
       if (widget && !loaded) throw new Error(`The library has no widget "${widget}" this app can draw`)
       definition.value = loaded
     } catch (error) {
+      if (stale) return
       definition.value = undefined
       tellPage(props.host, { type: 'error', error, drawing: true, ...(widget && { widget }) })
     }
@@ -45,5 +51,6 @@ const kit = computed(() => withPageEvents(props.loader.kit.value, props.host))
     :data="data"
     :context="context"
     :scheme="scheme"
+    :eager="eager"
   />
 </template>

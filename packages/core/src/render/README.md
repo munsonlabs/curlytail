@@ -8,7 +8,9 @@ may arrive after it mounts) and the scheme it's drawn in, following each as it c
 prop, `light` or `dark`, else the device's (`auto`, `theme/scheme.ts`). It sets its look on its root as CSS variables,
 last winning: its `color-scheme`, its kit's own tokens' defaults, the kit's theme its `theme` prop names (else its
 first) swapped for its partner in that scheme (`themeForScheme`), the definition's `vars`, then the variant's; and
-marks it `data-theme` and `data-scheme`. Its kit is its `kit`
+marks it `data-theme` and `data-scheme`. A widget on the first screen is drawn `eager`: its pictures (an Image's, an
+Avatar's, those of a widget drawn inside it) load at once and before the rest (`loading="eager"`,
+`fetchpriority="high"`), where any other's load lazily, as they near the screen. Its kit is its `kit`
 prop, else what `provideKit` gave (with neither, a `[curlytail] …` sentence); its `data` is the item it draws, its
 `index` where it sits, and its `context` the app's, else what `provideKit` gave. It makes the widget's renderer
 (`renderer.ts`) and provides it to every node below: the kit, and reading a value path through the kit's sources, each
@@ -25,7 +27,7 @@ the one it matches (`library.loadFor`), never one drawn around it, and draws it 
 what its items need, nor know which widgets draw others.
 
 A widget can draw another inside it (`nesting.ts`): each `<Widget>` provides what a Widget block inside it draws with,
-its kit, its `definitions`, its data, context, theme and scheme, how deep it is and the widgets drawn around it, and its
+its kit, its `definitions`, its data, context, theme, scheme and whether it's eager, how deep it is and the widgets drawn around it, and its
 own component, handed down because the block importing it would be a cycle. A widget already drawn around it, directly
 or through others, draws nothing there, nor does one deeper than `MAX_DEPTH` (4) under the outermost: matching by data,
 the first that matches of the rest. A nested widget's nodes are marked `data-nested-node-id` (its renderer is

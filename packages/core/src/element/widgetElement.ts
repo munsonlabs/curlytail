@@ -10,12 +10,12 @@ export function defineWidgetElement(options: ElementOptions): CustomElementConst
   const defined = customElements.get(tag)
   if (defined) return defined
   const WidgetElement = pageElementClass({
-    attributes: ['library', 'widget', 'channel', 'scheme'],
+    attributes: ['library', 'widget', 'channel', 'scheme', 'eager'],
     properties: ['data', 'context'],
     fromPage: 'data',
     stylesheet: options.stylesheet,
     view({ attributes, properties, host }) {
-      const { library, widget, channel = 'live', scheme = 'auto' } = attributes
+      const { library, widget, channel = 'live', scheme = 'auto', eager } = attributes
       if (!library) return null
       return h(WidgetView, {
         loader: loaderFor(options, library, channel),
@@ -24,6 +24,7 @@ export function defineWidgetElement(options: ElementOptions): CustomElementConst
         data: properties.data,
         context: properties.context ?? options.context,
         scheme: scheme as SchemePreference,
+        eager: eager !== undefined,
       })
     },
   })

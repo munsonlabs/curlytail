@@ -13,7 +13,7 @@ export const shop = { open: vi.fn() }
 
 export const kit = createKit({
   sources: [
-    { id: 'product', fields: { title: { type: 'string' } }, setup: ({ data }) => data },
+    { id: 'product', fields: { title: { type: 'string' }, photo: { type: 'string' } }, setup: ({ data }) => data },
     { id: 'shop', fields: { open: { type: 'action' } }, setup: () => shop },
   ],
 })
@@ -22,7 +22,15 @@ export const productCard: Definition = {
   version: 2,
   id: 'product-card',
   match: [{ path: 'kind', op: 'equals', value: 'product' }],
-  root: { id: 'card', type: 'Stack', on: { click: 'shop.open' }, children: [{ id: 'title', type: 'Text', bind: { text: 'product.title' } }] },
+  root: {
+    id: 'card',
+    type: 'Stack',
+    on: { click: 'shop.open' },
+    children: [
+      { id: 'title', type: 'Text', bind: { text: 'product.title' } },
+      { id: 'photo', type: 'Image', bind: { src: 'product.photo' } },
+    ],
+  },
 }
 
 // The element reads a stylesheet by its address, as a page would; a blob of it stands in for the app's.
