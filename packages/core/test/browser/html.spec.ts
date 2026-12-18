@@ -1,7 +1,8 @@
 import DOMPurify from 'dompurify'
 import { render } from 'vitest-browser-vue'
 import { beforeAll, describe, expect, it } from 'vite-plus/test'
-import { Widget, createKit } from '@curlytail/core'
+import { defineComponent, h } from 'vue'
+import { Widget, createKit, defineBlock, sanitizeHtml } from '@curlytail/core'
 import { loadPurify } from '../../src/blocks/purify'
 
 // DOMPurify loads the first time a Text has markup; these are about what it keeps, so it's in first.
@@ -39,5 +40,27 @@ describe('a Text’s inline HTML, in a browser', () => {
   it('cleans with an instance of its own, leaving the app’s DOMPurify as it was', async () => {
     await drawn('<span href="https://example.com">Odd</span>')
     expect(DOMPurify.sanitize('<span href="https://example.com">Odd</span>')).toBe('<span href="https://example.com">Odd</span>')
+  })
+})
+
+describe('sanitizeHtml, for a kit’s own block', () => {
+  const Headline = defineComponent({
+    props: { title: { type: String, default: '' } },
+    setup: (props) => () => h('h2', { innerHTML: sanitizeHtml(props.title) }),
+  })
+  const headline = defineBlock({ type: 'Headline', props: { title: { type: 'string', default: '' } }, component: Headline })
+  const withHeadline = createKit({ blocks: [headline] })
+
+  async function headlineDrawn(title: string): Promise<string> {
+    const definition = { version: 2, id: 'headline', root: { id: 'title', type: 'Headline', props: { title } } }
+    const screen = await render(Widget, { props: { kit: withHeadline, definition } })
+    return screen.container.querySelector('h2')!.innerHTML
+  }
+
+  it('cleans a kit block’s HTML as a Text’s: scripts and handlers go, its inline tags and links stay', async () => {
+    expect(await headlineDrawn('<em>Storm</em> warning<script>alert(1)</script>')).toBe('<em>Storm</em> warning')
+    expect(await headlineDrawn('<a href="https://example.com" onclick="steal()">Tides</a><img src="x" onerror="alert(1)">')).toBe(
+      '<a href="https://example.com">Tides</a>',
+    )
   })
 })
