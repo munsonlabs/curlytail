@@ -100,3 +100,20 @@
 :where(.base-badge[data-color='neutral'][data-variant='outline']) {
   background: var(--editor-surface);
 }
+:where(.base-badge[data-variant='quiet']) {
+  --base-badge-quiet-tone: var(--base-badge-fill);
+  --base-badge-quiet-ink: var(--base-badge-tone);
+  --base-badge-step-padding-block: 0;
+  --base-badge-step-padding-inline: 0.5625rem;
+  --base-badge-step-gap: 0.3125rem;
+  --base-badge-step-radius: 0.4375rem;
+  --base-badge-step-icon-size: 0.75rem;
+  height: 1.5rem;
+  background: color-mix(in srgb, var(--base-badge-quiet-tone) 12%, var(--editor-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--base-badge-quiet-tone) 22%, transparent);
+  color: var(--base-badge-quiet-ink);
+}
+:where(.base-badge[data-variant='quiet'][data-color='neutral']) {
+  --base-badge-quiet-tone: var(--editor-text-muted);
+  --base-badge-quiet-ink: var(--editor-text-muted);
+}

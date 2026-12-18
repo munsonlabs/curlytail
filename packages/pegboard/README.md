@@ -234,34 +234,34 @@ vaul-vue's drawer, under pegboard's tokens. Each marks its parts with `data-slot
 panel's head or dense fields size and quiet the parts in them by setting their custom properties (`cssVariables` in
 each one's reference).
 
-| Part                                         | What it is                                                                                           |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `BaseButton`, `BaseIcon`                     | A button in a colour, a variant and a size, or a link drawn as one; an icon, by name.                |
-| `BaseKbd`, `BaseBadge`, `BaseSkeleton`       | A key as the keyboard shows it (`keyLabel`); a small label; a shape while it loads.                  |
-| `BaseSeparator`, `BaseAlert`                 | A line between parts, across or upright; a note that stands out from the page.                       |
-| `BaseCaption`, `BaseVisuallyHidden`          | Small, quiet words about what they're under; words a screen reader says and the page hides.          |
-| `BaseTooltip`, `BasePopover`                 | A name and its keys for what's pointed at; a surface opened by a trigger, or at a point.             |
-| `BaseDropdownMenu`                           | A menu of items, in groups, ticked or one of several, with submenus.                                 |
-| `BaseMenubar`                                | File, Edit and View: a bar of menus, each with a dropdown menu's items.                              |
-| `BaseModal`, `BaseDrawer`, `BaseSlideover`   | A dialog over the page; a sheet dragged from an edge, to snap points; a panel at a side.             |
-| `BaseInput`, `BaseTextarea`, `BaseFormField` | A line; lines that grow; the label, description and error a field is named by, over it or beside it. |
-| `useFormField`, `provideFormField`           | The form field a control is in, for an app's own control to join; or the app's own field.            |
-| `BaseInputNumber`                            | A number typed in, or stepped with − and + at its ends.                                              |
-| `BaseSlider`                                 | A value along a track, a thumb for each of its values.                                               |
-| `BaseSelect`, `BaseCombobox`                 | One of a list, from a button; or one or several, from a list searched as it's typed.                 |
-| `BaseSwitch`, `BaseCheckbox`                 | A setting on or off; a box ticked, or part-ticked, each with its label.                              |
-| `BaseRadioGroup`                             | One of a few choices, as dots or as cards, each with its label and description.                      |
-| `BaseTabs`                                   | Panels one at a time, chosen by their tabs: filled on a track, or underlined.                        |
-| `BaseSplitPanes`                             | Panes resized by the handles between them, folded away, their sizes remembered.                      |
-| `BaseToaster`, `useToaster`                  | Toasts from anywhere in a `BaseApp`, and where they show.                                            |
-| `BaseEmpty`                                  | What a place says with nothing in it, and what to do about it.                                       |
-| `BaseProgress`, `BaseSpinner`                | How far something has got, or a bar that moves; a ring turning while a place waits.                  |
-| `BaseApp`, `useLabels`, `fillLabel`          | What an app wraps pegboard's parts in: the reset's root, the toaster, the words they say, filled in. |
-| `usePortalTarget`                            | Where pegboard's parts open, for an app's own overlays to open there too.                            |
-| `BaseCommandPalette`                         | Commands searched as they're typed, near matches too (Fuse), in groups.                              |
-| `BaseAvatar`, `BaseAvatarGroup`              | Someone as a round picture, their initials or an icon; several overlapping, the rest counted.        |
-| `BaseBreadcrumb`                             | Where a page is, as the steps to it, each a link back, the last the page.                            |
-| `SiteIcon`                                   | A website's icon from its address, or an icon in its place when there's none or it fails.            |
+| Part                                         | What it is                                                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `BaseButton`, `BaseIcon`                     | A button in a colour, a variant and a size, or a link drawn as one; an icon, by name.                           |
+| `BaseKbd`, `BaseBadge`, `BaseSkeleton`       | A key as the keyboard shows it (`keyLabel`); a small label, or a quiet pill of a state; a shape while it loads. |
+| `BaseSeparator`, `BaseAlert`                 | A line between parts, across or upright; a note that stands out from the page.                                  |
+| `BaseCaption`, `BaseVisuallyHidden`          | Small, quiet words about what they're under; words a screen reader says and the page hides.                     |
+| `BaseTooltip`, `BasePopover`                 | A name and its keys for what's pointed at; a surface opened by a trigger, or at a point.                        |
+| `BaseDropdownMenu`                           | A menu of items, in groups, ticked or one of several, with submenus.                                            |
+| `BaseMenubar`                                | File, Edit and View: a bar of menus, each with a dropdown menu's items.                                         |
+| `BaseModal`, `BaseDrawer`, `BaseSlideover`   | A dialog over the page; a sheet dragged from an edge, to snap points; a panel at a side.                        |
+| `BaseInput`, `BaseTextarea`, `BaseFormField` | A line; lines that grow; the label, description and error a field is named by, over it or beside it.            |
+| `useFormField`, `provideFormField`           | The form field a control is in, for an app's own control to join; or the app's own field.                       |
+| `BaseInputNumber`                            | A number typed in, or stepped with − and + at its ends.                                                         |
+| `BaseSlider`                                 | A value along a track, a thumb for each of its values.                                                          |
+| `BaseSelect`, `BaseCombobox`                 | One of a list, from a button; or one or several, from a list searched as it's typed.                            |
+| `BaseSwitch`, `BaseCheckbox`                 | A setting on or off; a box ticked, or part-ticked, each with its label.                                         |
+| `BaseRadioGroup`                             | One of a few choices, as dots or as cards, each with its label and description.                                 |
+| `BaseTabs`                                   | Panels one at a time, chosen by their tabs: filled on a track, or underlined.                                   |
+| `BaseSplitPanes`                             | Panes resized by the handles between them, folded away, their sizes remembered.                                 |
+| `BaseToaster`, `useToaster`                  | Toasts from anywhere in a `BaseApp`, and where they show.                                                       |
+| `BaseEmpty`                                  | What a place says with nothing in it, and what to do about it.                                                  |
+| `BaseProgress`, `BaseSpinner`                | How far something has got, or a bar that moves; a ring turning while a place waits.                             |
+| `BaseApp`, `useLabels`, `fillLabel`          | What an app wraps pegboard's parts in: the reset's root, the toaster, the words they say, filled in.            |
+| `usePortalTarget`                            | Where pegboard's parts open, for an app's own overlays to open there too.                                       |
+| `BaseCommandPalette`                         | Commands searched as they're typed, near matches too (Fuse), in groups.                                         |
+| `BaseAvatar`, `BaseAvatarGroup`              | Someone as a round picture, their initials or an icon; several overlapping, the rest counted.                   |
+| `BaseBreadcrumb`                             | Where a page is, as the steps to it, each a link back, the last the page.                                       |
+| `SiteIcon`                                   | A website's icon from its address, or an icon in its place when there's none or it fails.                       |
 
 **Icons** are named as a class (`i-lucide-undo-2`) or with a colon (`lucide:undo-2`), and drawn by
 [`@munsonlabs/sigil`](https://munsonlabs.pages.dev/sigil/)'s registry, offline: the Lucide icons pegboard's own parts

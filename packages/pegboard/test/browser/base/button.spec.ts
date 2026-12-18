@@ -130,6 +130,18 @@ describe('BaseKbd, BaseBadge and BaseSkeleton', () => {
     expect(getComputedStyle(page.getByText('↵').element()).backgroundColor).toBe('rgba(255, 255, 255, 0.18)')
   })
 
+  it('draws a quiet badge faint in its colour, its words in it, its icon small; a neutral one grey', async () => {
+    await mountInApp(() => [
+      h(BaseBadge, { label: 'Release 2 live', icon: 'i-lucide-check', color: 'success', variant: 'quiet' }),
+      h(BaseBadge, { label: '3 widgets', color: 'neutral', variant: 'quiet' }),
+    ])
+    const live = page.getByText('Release 2 live').element().parentElement!
+    const count = page.getByText('3 widgets').element().parentElement!
+    expect(getComputedStyle(live)).toMatchObject({ height: '24px', fontSize: '12px' })
+    expect(getComputedStyle(live.querySelector('.base-badge-icon')!).width).toBe('12px')
+    expect(getComputedStyle(live).color).not.toBe(getComputedStyle(count).color)
+  })
+
   it('take the custom properties set around them, and a badge a class for each of its parts', async () => {
     const around = '--base-kbd-height: 1.125rem; --base-kbd-ring: none; --base-badge-font-size: 9px; --base-skeleton-radius: 0px'
     mountInApp(() =>

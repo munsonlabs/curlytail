@@ -13,7 +13,7 @@ import {
 import { SpecimenGrid, SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const VARIANTS: BaseButtonVariant[] = ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link']
-const BADGE_VARIANTS: ('solid' | 'outline' | 'soft' | 'subtle')[] = ['solid', 'outline', 'soft', 'subtle']
+const BADGE_VARIANTS: ('solid' | 'outline' | 'soft' | 'subtle' | 'quiet')[] = ['solid', 'outline', 'soft', 'subtle', 'quiet']
 const KEY_VARIANTS: ('outline' | 'soft' | 'tint')[] = ['outline', 'soft', 'tint']
 const COLOURS: BaseColour[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
 const SIZES: BaseSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
