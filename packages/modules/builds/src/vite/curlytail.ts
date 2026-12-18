@@ -13,6 +13,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
   const problem = optionsProblem(options)
   if (problem) throw new Error(`[curlytail] curlytail(): ${problem}.`)
   const at = options.at ?? '/curlytail/'
+  const places = { at, webviewsAt: options.webviewsAt }
   // The studio its libraries are published from: `STUDIO` where a site's built for its host, else the one you work with.
   const studio = (process.env.STUDIO?.trim() || options.devStudio)?.replace(/\/+$/, '')
   const app = { id: options.id, name: options.name ?? options.id, preview: options.preview, studio }
@@ -36,6 +37,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
       const say = (line: string) => config.logger.info(`  curlytail: ${line} at ${at}`, { timestamp: true })
       const warn = (line: string) => config.logger.error(`  curlytail: ${line}`, { timestamp: true })
       server.middlewares.use(serveFolder(at, folder))
+      if (options.webviewsAt) server.middlewares.use(serveFolder(options.webviewsAt, join(folder, 'webviews')))
       // Not awaited: the app's own pages are served while its install builds.
       const running = devInstall({
         root: config.root,
@@ -44,6 +46,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
         webviews: options.webviews,
         alias: alias(),
         folder,
+        places,
         app,
         say,
         warn,
@@ -64,7 +67,6 @@ export function curlytail(options: CurlytailOptions): Plugin {
       async handler() {
         // Only once a site's built: a dev server closing calls this too.
         if (config.command !== 'build' || config.mode === 'test') return
-        const install = join(pathOf(config.build.outDir), at)
         const label = buildLabel(config.root, options.label)
         const built = await buildInstall({
           root: config.root,
@@ -72,7 +74,8 @@ export function curlytail(options: CurlytailOptions): Plugin {
           element: element(),
           webviews: options.webviews,
           alias: alias(),
-          install,
+          site: pathOf(config.build.outDir),
+          places,
           app: { ...app, label },
         }).catch((error: Error) => this.error(error.message))
         if (isLocalStudio(studio))
