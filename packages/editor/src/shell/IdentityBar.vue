@@ -8,6 +8,7 @@ import { useStudio } from '../state/createStudio'
 const studio = useStudio()
 const open = ref(false)
 const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
+const marked = computed(() => new Set(studio.published === false ? [] : studio.changed))
 
 function pick(id: string) {
   studio.select(id)
@@ -24,7 +25,7 @@ const groups = computed((): BasePaletteGroup[] => [
       suffix: studio.shadowed.has(widget.id) ? 'never picked' : undefined,
       icon: studio.shadowed.has(widget.id) ? 'i-lucide-eye-off' : 'i-lucide-layout-template',
       active: widget.id === studio.selectedId,
-      ...(studio.changed.includes(widget.id) && { chip: { color: 'primary' as const } }),
+      ...(marked.value.has(widget.id) && { chip: { color: 'primary' as const } }),
       onSelect: () => pick(widget.id),
     })),
   },
@@ -87,7 +88,11 @@ const more = computed((): BaseMenuItem[][] => {
         aria-label="Widgets"
       />
       <template #content>
-        <BaseCommandPalette class="identity-bar-palette" :groups="groups" placeholder="Find a widget…" label="Widgets" />
+        <BaseCommandPalette class="identity-bar-palette" :groups="groups" placeholder="Find a widget…" label="Widgets">
+          <template v-if="studio.published === false" #footer>
+            <p class="identity-bar-unpublished">Not published yet</p>
+          </template>
+        </BaseCommandPalette>
       </template>
     </BasePopover>
     <BaseDropdownMenu :items="more" :content="{ align: 'start' }">
@@ -113,5 +118,11 @@ const more = computed((): BaseMenuItem[][] => {
 .identity-bar-palette {
   width: min(22rem, calc(100vw - 2rem));
   max-height: min(24rem, 60vh);
+}
+.identity-bar-unpublished {
+  padding: 0.25rem 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--editor-text-muted);
 }
 </style>

@@ -39,6 +39,28 @@ describe('releases in the studio, in a browser', () => {
     expect([channels.live?.release, list[0]?.note]).toEqual([2, 'A new quote'])
   })
 
+  it('marks the widgets changed since what’s live in the widget list, and none before a first release, saying so', async () => {
+    const chipped = () =>
+      page
+        .getByRole('option')
+        .elements()
+        .filter((option) => option.querySelector('[data-slot="itemLeadingChip"]'))
+        .map((option) => option.querySelector('[data-slot="itemLabelBase"]')!.textContent)
+    const server = await serve({ widgets: [card(), quote] })
+    unmount = mountStudio('/edit/news/card', [releases])
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await expect.element(page.getByText('Not published yet')).toBeVisible()
+    expect(chipped()).toEqual([])
+    unmount()
+    await server.releases.publish('news', { widgets: [card()] })
+    await server.releases.deploy('news', 'live', 1)
+    await server.client.saveDrafts('news', [card('Edited'), quote])
+    unmount = mountStudio('/edit/news/card', [releases])
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await expect.poll(chipped).toEqual(['Card', 'Pull quote'])
+    await expect.element(page.getByText('Not published yet')).not.toBeInTheDocument()
+  })
+
   it('publishes the layouts a library shows, the template’s until it saves its own', async () => {
     const server = await serve()
     unmount = mountStudio('/edit/news/card', [releases], { layouts: [front] })
