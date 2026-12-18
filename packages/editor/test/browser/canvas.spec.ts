@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
 import { card, kit, quote, samples } from '../fixtures'
 import { mountStudio } from './mountStudio'
@@ -27,6 +27,24 @@ describe('the canvas, in a browser', () => {
     await page.getByRole('button', { name: 'Width: Narrow' }).click()
     await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
     expect(frames()[0]!.querySelector('[data-node-id="summary"]')).toBeNull()
+  })
+
+  it('drags the focused frame’s edge to any width, the width said and the variants following, and the arrow keys nudge it', async () => {
+    await mountStudio({ kit, widgets: [adaptive], samples })
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('base')
+    const edge = () => document.querySelector<HTMLElement>('[data-frame-focused] .frame-edge[data-side="right"]')!
+    const pointer = (type: string, target: EventTarget, clientX: number) =>
+      target.dispatchEvent(new PointerEvent(type, { clientX, clientY: 0, button: 0, bubbles: true, cancelable: true }))
+    pointer('pointerdown', edge(), 500)
+    pointer('pointermove', window, 400)
+    pointer('pointerup', window, 403)
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(263)
+    await expect.poll(() => frames()[0]?.dataset.frameVariant).toBe('tight')
+    expect(document.querySelector('.viewport-bar-width')?.textContent).toBe('263')
+    expect(frames()[0]!.querySelector('.canvas-frame-meta')?.textContent).toContain('263')
+    edge().focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => drawnWidth(frames()[0]!)).toBe(273)
   })
 
   it('zooms about the point under the pointer, which stays where it was', async () => {

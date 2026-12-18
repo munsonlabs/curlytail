@@ -41,7 +41,7 @@ something to change). `kept` names the widgets a page around them draws by name 
 widget's menu says so in place of Delete, so they stay under their ids.
 
 Every part reads the one state and changes the widget only through `apply`, or the JSON through `edit`. The canvas
-draws the open widget on every sample its match takes, a frame each, at the width picked (a pinned variant's, where its
+draws the open widget on every sample its match takes, a frame each, at the width picked, or dragged to from the focused frame's edge (a pinned variant's, where its
 rules hold), light, dark or the page's, zoomed about the pointer; or the sample it's on bent into edge cases, or at each
 width, or light and dark. Who's reading is the app's `context`, its values set in a popover to see what that reader gets; in Try, a tap does
 what it would for a reader, its guard asked first, and what the widget asks of the app is logged instead of run, the app's own

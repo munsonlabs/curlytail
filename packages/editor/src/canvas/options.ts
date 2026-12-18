@@ -7,6 +7,10 @@ export const WIDTHS = [
   { label: 'Wide', value: 520, icon: 'i-lucide-monitor' },
 ]
 
+// How far a frame's edge drags it.
+export const MIN_WIDTH = 240
+export const MAX_WIDTH = 1200
+
 export const SCHEMES: { label: string; value: SchemePreference; icon: string }[] = [
   { label: 'Page', value: 'auto', icon: 'i-lucide-sun-moon' },
   { label: 'Light', value: 'light', icon: 'i-lucide-sun' },

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { Widget } from '@curlytail/core'
 import { BaseEmpty, BaseIcon, CanvasFrame, CanvasPlaceholder, SelectionFrame, useCanvasView } from '@curlytail/pegboard'
+import FrameEdges from './FrameEdges.vue'
+import type { FrameSide } from './FrameEdges.vue'
 import { pickedNode } from './pickedNode'
 import { placeholderNote } from './placeholderNote'
 import { sampleFromMatch } from './sampleFromMatch'
 import { useStudio } from '../state/createStudio'
+import type { Frame } from '../types'
 
 const studio = useStudio()
 const canvas = useTemplateRef<HTMLElement>('canvas')
@@ -62,6 +65,16 @@ function pick(event: MouseEvent) {
 
 const hover = (event: MouseEvent) => (studio.hovered = pickedNode(event.target)?.nodeId)
 
+// Every frame but those whose widths are what they show draws at the width picked, so the one being edited drags it.
+const resizable = computed(() => studio.frameMode !== 'widths' && studio.frameMode !== 'variants')
+const dragging = ref(false)
+// The frames sit from their left, so a drag from the left edge moves the view with it, the edge staying under the pointer.
+function resize(frame: Frame, width: number, side: FrameSide) {
+  const grown = width - frame.width
+  studio.width = width
+  if (side === 'left' && canvas.value) canvas.value.scrollLeft += grown * studio.scale
+}
+
 function addSample() {
   if (studio.selected) studio.setSamples([...studio.samples, sampleFromMatch(studio.selected)])
 }
@@ -112,6 +125,7 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
             :width="frame.width"
             :scheme="frame.scheme"
             :focused="frame.focused"
+            :ui="{ paper: dragging ? 'studio-canvas-paper-dragged' : undefined }"
             :data-frame-focused="frame.focused || undefined"
             :data-frame-variant="frame.variant ?? studio.drawnWith[frame.key] ?? 'base'"
             @focus="frame.focus"
@@ -134,6 +148,13 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
                 />
               </template>
             </Widget>
+            <FrameEdges
+              v-if="frame.focused && resizable"
+              :width="frame.width"
+              :scale="studio.scale"
+              @resize="(width, side) => resize(frame, width, side)"
+              @dragging="dragging = $event"
+            />
             <template #meta>
               {{ frame.width }}
               <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
@@ -184,6 +205,11 @@ const pickedElements = () => (studio.node && canvas.value ? [...canvas.value.que
   width: fit-content;
   min-width: 100%;
   margin: auto;
+}
+
+/* Following the pointer as an edge is dragged, not easing after it. */
+:deep(.studio-canvas-paper-dragged) {
+  transition: none;
 }
 
 /* Room all round to scroll into: zoomed about any point, it stays where it was. */
