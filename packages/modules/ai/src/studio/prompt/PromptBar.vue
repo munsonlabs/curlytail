@@ -20,12 +20,24 @@ import { nodesOf } from '../../requests/nodes'
 import type { AiService } from '../service'
 import { QUICK_COMMANDS } from './quickCommands'
 import { type RunEntry, runLabel, runOf, waitingRun } from './runLog'
+import type { NewWidgets } from './useNewWidgets'
 import type { Picture, Prompt } from './usePrompt'
 
 // The prompt, grown out of Ask AI: what it's about as chips (the widget, the element picked), things to ask while it's
 // empty, `@` to name an element, a design to copy; under it, what's been asked and how each went, with Keep, Discard or
-// Try another on the change waiting. With no AI to ask, quick commands, and where to connect one.
-const props = defineProps<{ prompt: UnwrapNestedRefs<Prompt>; draft?: string }>()
+// Try another on the change waiting. With no AI to ask, quick commands, and where to connect one. `making`, it asks for
+// new widgets instead, switched to and from where both can be asked; what's waiting from either is kept or discarded by
+// the one that made it (`reviewers`, by the run's mode).
+type Asker = UnwrapNestedRefs<Prompt> | UnwrapNestedRefs<NewWidgets>
+const props = defineProps<{
+  prompt: Asker
+  draft?: string
+  switchable?: boolean
+  reviewers?: Partial<Record<RunEntry['mode'], Asker>>
+  // The library's app, whose own ideas for new widgets (`ai.suggestions`) come first.
+  app?: HostApp
+}>()
+const making = defineModel<boolean>('making', { default: false })
 const emit = defineEmits<{ close: []; 'draft-used': [] }>()
 const studio = useStudio()
 const ai = studio.service<AiService>('ai')!
@@ -44,18 +56,24 @@ watch(text, (typed) => {
 })
 
 const canAsk = computed(() => props.prompt.canGenerate)
-const placeholder = computed(() =>
-  canAsk.value ? 'Describe a change, or attach a design to copy…' : `Quick commands: ${QUICK_COMMANDS.map((command) => command.example).join(', ')}`,
-)
+const placeholder = computed(() => {
+  if (making.value) return 'Describe the widgets to add, or name a website to base them on…'
+  return canAsk.value
+    ? 'Describe a change, or attach a design to copy…'
+    : `Quick commands: ${QUICK_COMMANDS.map((command) => command.example).join(', ')}`
+})
+const newWidgets = computed(() => (appStarters(props.app) ?? WIDGET_STARTERS).slice(0, 4).map(({ icon, prompt }) => ({ icon, text: prompt })))
 const suggestions = computed(() =>
-  canAsk.value
-    ? [
-        { icon: 'i-lucide-panel-left-dashed', text: 'A compact version for a sidebar, the title on two lines' },
-        { icon: 'i-lucide-moon', text: 'Add a variant for dark mode' },
-        { icon: 'i-lucide-accessibility', text: 'Fix what a screen reader would miss' },
-        { icon: 'i-lucide-zap', text: 'A louder treatment for breaking news' },
-      ]
-    : QUICK_COMMANDS.slice(0, 4).map((command) => ({ icon: 'i-lucide-terminal', text: command.example })),
+  making.value
+    ? newWidgets.value
+    : canAsk.value
+      ? [
+          { icon: 'i-lucide-panel-left-dashed', text: 'A compact version for a sidebar, the title on two lines' },
+          { icon: 'i-lucide-moon', text: 'Add a variant for dark mode' },
+          { icon: 'i-lucide-accessibility', text: 'Fix what a screen reader would miss' },
+          { icon: 'i-lucide-zap', text: 'A louder treatment for breaking news' },
+        ]
+      : QUICK_COMMANDS.slice(0, 4).map((command) => ({ icon: 'i-lucide-terminal', text: command.example })),
 )
 
 function attach(event: Event) {
@@ -72,7 +90,7 @@ function attach(event: Event) {
 }
 
 // The element picked on the canvas, unless it's the widget itself or it's been left out.
-const element = computed(() => (studio.node && studio.node !== studio.selected?.root.id ? studio.node : undefined))
+const element = computed(() => (!making.value && studio.node && studio.node !== studio.selected?.root.id ? studio.node : undefined))
 const leftOut = ref<string>()
 watch(element, () => (leftOut.value = undefined))
 const aboutElement = computed(() => element.value && leftOut.value !== element.value)
@@ -81,7 +99,7 @@ const aboutElement = computed(() => element.value && leftOut.value !== element.v
 const mention = computed(() => text.value.match(/@([\w-]*)$/)?.[1])
 const mentions = computed(() => {
   const typed = mention.value
-  if (typed === undefined || !studio.selected) return []
+  if (typed === undefined || making.value || !studio.selected) return []
   return nodesOf(studio.selected.root)
     .map((node: TreeNode) => node.id)
     .filter((id) => id.startsWith(typed))
@@ -121,8 +139,10 @@ async function tryAnother(entry: RunEntry) {
   await props.prompt.run(anotherTake(entry.prompt))
 }
 
-const entries = computed(() => props.prompt.history.map((entry) => ({ ...entry, prompt: entry.prompt.replace(ANOTHER, ''), label: runLabel(entry) })))
+const entries = computed(() => props.prompt.history.map((entry) => ({ ...entry, prompt: promptShown(entry.prompt), label: runLabel(entry) })))
 const waiting = computed(() => waitingRun(props.prompt.history))
+const reviewerOf = (entry: RunEntry) => props.reviewers?.[entry.mode] ?? props.prompt
+const current = computed(() => (making.value ? 'widgets' : 'change'))
 </script>
 
 <template>
@@ -134,7 +154,7 @@ const waiting = computed(() => waitingRun(props.prompt.history))
       keep
       label="Prompt"
       :placeholder="placeholder"
-      action="Generate"
+      :action="making ? 'Make them' : 'Generate'"
       :locked="prompt.running"
       :running="prompt.running"
       autofocus
@@ -146,18 +166,32 @@ const waiting = computed(() => waitingRun(props.prompt.history))
         <div class="prompt-bar-head">
           <AiOrb :thinking="prompt.running" />
           <span class="prompt-bar-title">Ask AI</span>
-          <span class="prompt-bar-about">about {{ studio.selected?.name ?? 'this widget' }}</span>
+          <span class="prompt-bar-about">{{ making ? 'new widgets' : `about ${studio.selected?.name ?? 'this widget'}` }}</span>
+          <BaseTooltip
+            v-if="switchable"
+            :text="making ? 'Making new widgets: switch to changing this one' : 'Changing this widget: switch to making new ones'"
+          >
+            <EditorIconButton
+              icon="i-lucide-copy-plus"
+              label="Make new widgets"
+              class="prompt-bar-switch"
+              :aria-pressed="making"
+              :disabled="prompt.running"
+              @click="making = !making"
+            />
+          </BaseTooltip>
           <BaseTooltip text="Close" :kbds="['escape']">
-            <EditorIconButton icon="i-lucide-x" label="Close the prompt" class="prompt-bar-close" @click="emit('close')" />
+            <EditorIconButton icon="i-lucide-x" label="Close the prompt" :class="!switchable && 'prompt-bar-close'" @click="emit('close')" />
           </BaseTooltip>
         </div>
         <div class="prompt-bar-chips">
-          <BaseBadge :label="studio.selected?.name" icon="i-lucide-layout-template" color="neutral" variant="soft" />
+          <BaseBadge v-if="making" label="Added to the library" icon="i-lucide-copy-plus" color="neutral" variant="soft" />
+          <BaseBadge v-else :label="studio.selected?.name" icon="i-lucide-layout-template" color="neutral" variant="soft" />
           <span v-if="aboutElement" class="prompt-bar-element">
             <BaseBadge :label="`#${element}`" icon="i-lucide-mouse-pointer-2" color="primary" variant="soft" />
             <EditorIconButton icon="i-lucide-x" :label="`Leave #${element} out`" @click="leftOut = element" />
           </span>
-          <template v-if="canAsk">
+          <template v-if="canAsk && !making">
             <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="prompt-bar-file" @change="attach" />
             <BaseTooltip text="Attach a screenshot or design to copy">
               <EditorIconButton icon="i-lucide-paperclip" label="Attach a design" :disabled="prompt.running" @click="fileInput?.click()" />
@@ -192,7 +226,7 @@ const waiting = computed(() => waitingRun(props.prompt.history))
           <BaseButton label="Connect one in Settings" size="xs" color="neutral" variant="soft" @click="ai.connectInSettings()" />
         </p>
       </template>
-      <template #foot>
+      <template v-if="!making" #foot>
         <BaseCaption class="prompt-bar-hint"><BaseKbd value="@" variant="soft" /> names an element</BaseCaption>
       </template>
     </PromptField>
@@ -200,10 +234,10 @@ const waiting = computed(() => waitingRun(props.prompt.history))
     <PromptThread v-if="entries.length" :entries="entries" class="prompt-bar-thread">
       <template #entry="{ entry }">
         <div v-if="waiting?.id === entry.id" class="prompt-bar-actions">
-          <BaseButton label="Keep" size="sm" color="neutral" @click="prompt.keep()" />
-          <BaseButton label="Discard" size="sm" color="neutral" variant="ghost" @click="prompt.discard()" />
+          <BaseButton label="Keep" size="sm" color="neutral" @click="reviewerOf(entry).keep()" />
+          <BaseButton label="Discard" size="sm" color="neutral" variant="ghost" @click="reviewerOf(entry).discard()" />
           <BaseButton
-            v-if="prompt.canGenerate"
+            v-if="prompt.canGenerate && entry.mode === current"
             label="Try another"
             icon="i-lucide-refresh-cw"
             size="sm"
@@ -254,7 +288,8 @@ const waiting = computed(() => waitingRun(props.prompt.history))
   white-space: nowrap;
   color: var(--editor-text-muted);
 }
-.prompt-bar-close {
+.prompt-bar-close,
+.prompt-bar-switch {
   margin-inline-start: auto;
 }
 .prompt-bar-chips,
