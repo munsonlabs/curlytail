@@ -21,6 +21,11 @@ export const notSaidJson = (request: Request) => request.method === 'POST' && !r
 
 export const sayJson = () => json({ error: 'Send JSON, and say so: Content-Type: application/json.' }, 415)
 
+const inWords = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${Math.round(bytes / 104857.6) / 10} MB` : bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} bytes`
+
+export const tooLarge = (bodyLimit: number) => json({ error: `This request’s body is over ${inWords(bodyLimit)}, the most this studio takes.` }, 413)
+
 export const notHere = (request: Request, path: string) => json({ error: `No ${request.method} ${path} here.` }, 404)
 
 // What failed unexpectedly is told to the log, never to whoever asked: a stack names the server's insides.

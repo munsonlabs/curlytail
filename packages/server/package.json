@@ -38,6 +38,7 @@
     "@curlytail/sdk": "*",
     "@munsonlabs/lastgood": "*",
     "@munsonlabs/sitefolder": "*",
+    "@munsonlabs/thinwire": "*",
     "aws4fetch": "1.0.20"
   },
   "devDependencies": {

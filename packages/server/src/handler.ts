@@ -1,4 +1,5 @@
-import { answerError, notHere, notSaidJson, refused, refusedPage, sayJson } from './answers'
+import { bodyWithin } from '@munsonlabs/thinwire'
+import { answerError, notHere, notSaidJson, refused, refusedPage, sayJson, tooLarge } from './answers'
 import { answerPreflight, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
 import { checkedModules, moduleContext, mountPublished, mountRoutes } from './modules/mountModules'
@@ -16,7 +17,18 @@ import { uploadedRoutes } from './routes/uploaded'
 import { type Store, createStore } from './store/index'
 import type { Auth, Handler, Host, HostWithPage, ServerModule, Storage } from './types/index'
 
-export function createHandler({ auth, origins = [], modules = [] }: { auth: Auth; origins?: string[]; modules?: readonly ServerModule[] }): Handler {
+const TEN_MB = 10 * 1024 * 1024
+
+export interface HandlerOptions {
+  auth: Auth
+  origins?: string[]
+  modules?: readonly ServerModule[]
+  // The most a request's body may be, in bytes.
+  bodyLimit?: number
+}
+
+export function createHandler({ auth, origins = [], modules = [], bodyLimit = TEN_MB }: HandlerOptions): Handler {
+  if (!(bodyLimit > 0)) throw new Error(`[curlytail] createHandler’s bodyLimit is a number of bytes over 0, not ${bodyLimit}.`)
   const router = createRouter()
   const mounted = checkedModules(modules)
   const context = moduleContext(mounted)
@@ -41,10 +53,12 @@ export function createHandler({ auth, origins = [], modules = [] }: { auth: Auth
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)
-    if (isPublishedPath(path)) return answerRoute(request, path, host)
-    if (!(await auth(request, host.env ?? {}))) return refused(auth)
-    if (notSaidJson(request)) return sayJson()
-    return answerRoute(request, path, host)
+    if (!isPublishedPath(path)) {
+      if (!(await auth(request, host.env ?? {}))) return refused(auth)
+      if (notSaidJson(request)) return sayJson()
+    }
+    const read = await bodyWithin(request, bodyLimit)
+    return read ? answerRoute(read, path, host) : tooLarge(bodyLimit)
   }
 
   async function answerRoute(request: Request, path: string, host: Host): Promise<Response> {

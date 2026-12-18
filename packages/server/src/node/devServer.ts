@@ -16,17 +16,19 @@ export function curlytailServer({
   auth = localOnly,
   origins,
   modules,
+  bodyLimit,
 }: {
   folder: string
   auth?: Auth
   origins?: string[]
   modules?: readonly ServerModule[]
+  bodyLimit?: number
 }): DevServerPlugin {
   return {
     name: 'curlytail:server',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(toNodeMiddleware(createHandler({ auth, origins, modules }), fileStorage(folder)))
+      server.middlewares.use(toNodeMiddleware(createHandler({ auth, origins, modules, bodyLimit }), fileStorage(folder)))
     },
   }
 }
