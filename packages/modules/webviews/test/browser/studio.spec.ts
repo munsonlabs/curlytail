@@ -156,7 +156,8 @@ describe('webviews in the studio, in a browser', () => {
     unmount = studio.unmount
     await studio.client.saveDrafts('gazette.reels', [card, overlay])
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
-    await page.getByRole('button', { name: 'This widget' }).click()
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await page.getByRole('button', { name: /^More for / }).click()
     await expect.element(page.getByRole('menuitem', { name: 'The page draws it as its overlay' })).toBeVisible()
   })
 })

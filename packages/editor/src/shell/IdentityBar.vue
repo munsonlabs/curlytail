@@ -3,52 +3,73 @@ import { computed, ref } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { BaseButton, BaseCommandPalette, BaseDropdownMenu, BasePopover, EditorPill } from '@curlytail/pegboard'
 import type { BaseMenuItem, BasePaletteGroup } from '@curlytail/pegboard'
-import { useStudio } from '../state/createStudio'
+import { isComponent } from '@curlytail/core/editing'
+import { useEditor } from '../state/createEditor'
+import { deleteRefusal, widgetGroups } from './widgetGroups'
 
-const studio = useStudio()
+const editor = useEditor()
 const open = ref(false)
+const search = ref('')
 const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
-const marked = computed(() => new Set(studio.published === false ? [] : studio.changed))
+const marks = computed(() => editor.fromPlugins('widgetMarks'))
+const marked = computed(() => new Set(marks.value.flatMap((each) => each.marked)))
+const notes = computed(() => marks.value.flatMap((each) => (each.note ? [each.note] : [])))
 
 function pick(id: string) {
-  studio.select(id)
+  editor.select(id)
   open.value = false
 }
 
-const groups = computed((): BasePaletteGroup[] => [
-  {
-    id: 'widgets',
-    label: `Widgets · ${studio.widgets.length}`,
-    items: studio.widgets.map((widget) => ({
+const groups = computed((): BasePaletteGroup[] =>
+  widgetGroups(editor.widgets, { kept: editor.kept, shadowed: editor.shadowed }).map((group) => ({
+    id: group.id,
+    label: group.label,
+    items: group.items.map(({ widget, suffix, icon }) => ({
       id: widget.id,
       label: nameOf(widget),
-      suffix: studio.shadowed.has(widget.id) ? 'never picked' : undefined,
-      icon: studio.shadowed.has(widget.id) ? 'i-lucide-eye-off' : 'i-lucide-layout-template',
-      active: widget.id === studio.selectedId,
+      suffix,
+      icon,
+      active: widget.id === editor.selectedId,
       ...(marked.value.has(widget.id) && { chip: { color: 'primary' as const } }),
       onSelect: () => pick(widget.id),
     })),
-  },
-])
+  })),
+)
 
 // A page around it draws it by name: it stays, under its id.
-const keptAs = computed(() => (studio.selectedId ? studio.kept[studio.selectedId] : undefined))
+const keptAs = computed(() => (editor.selectedId ? editor.kept[editor.selectedId] : undefined))
+const refusal = computed(() => (editor.selected ? deleteRefusal(editor.selected, editor.widgets) : undefined))
 
 function removeOpen() {
-  const before = studio.widgets
-  const removed = studio.selected
-  if (!removed || keptAs.value) return
-  studio.removeWidget()
-  studio.notify.undoable(`Deleted “${nameOf(removed)}”`, () => {
-    studio.setWidgets(before)
-    studio.select(removed.id)
+  const before = editor.widgets
+  const removed = editor.selected
+  if (!removed || keptAs.value || refusal.value) return
+  editor.removeWidget()
+  editor.notify.undoable(`Deleted “${nameOf(removed)}”`, () => {
+    editor.setWidgets(before)
+    editor.select(removed.id)
   })
 }
 
-const fromPlugins = computed(() => studio.fromPlugins('widgetMenu').map((item) => ({ ...item, disabled: item.disabled || !studio.selected })))
+const fromPlugins = computed(() => editor.fromPlugins('widgetMenu').map((item) => ({ ...item, disabled: item.disabled || !editor.selected })))
 
-const more = computed((): BaseMenuItem[][] => {
-  const at = studio.widgets.findIndex((widget) => widget.id === studio.selectedId)
+// Run from the foot of the list, each closes the list too.
+const closing = (groups: BaseMenuItem[][]): BaseMenuItem[][] =>
+  groups.map((group) =>
+    group.map((item) => ({
+      ...item,
+      ...(item.onSelect && {
+        onSelect: (event: Event) => {
+          open.value = false
+          item.onSelect!(event)
+        },
+      }),
+    })),
+  )
+
+const more = computed((): BaseMenuItem[][] => closing(menuGroups()))
+function menuGroups(): BaseMenuItem[][] {
+  const at = editor.widgets.findIndex((widget) => widget.id === editor.selectedId)
   return [
     [
       { label: 'Move earlier', icon: 'i-lucide-arrow-up', disabled: at <= 0, onSelect: () => editor.moveWidget(-1) },
@@ -60,18 +81,30 @@ const more = computed((): BaseMenuItem[][] => {
       },
     ],
     [
-      { label: 'New widget…', icon: 'i-lucide-plus', onSelect: () => (studio.open.newWidget = true) },
-      { label: 'Import…', icon: 'i-lucide-import', onSelect: () => (studio.open.import = true) },
-      { label: 'Export…', icon: 'i-lucide-download', onSelect: () => (studio.open.export = true) },
+      { label: 'Import…', icon: 'i-lucide-import', onSelect: () => (editor.open.import = true) },
+      { label: 'Export…', icon: 'i-lucide-download', onSelect: () => (editor.open.export = true) },
     ],
     ...(fromPlugins.value.length ? [fromPlugins.value] : []),
     [
       keptAs.value
         ? { label: `The page draws it as its ${keptAs.value}`, icon: 'i-lucide-lock', disabled: true }
-        : { label: 'Delete this widget', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen },
+        : {
+            label: editor.selected && isComponent(editor.selected) ? 'Delete this component' : 'Delete this widget',
+            icon: 'i-lucide-trash-2',
+            color: 'error',
+            disabled: at < 0 || !!refusal.value,
+            ...(refusal.value && { description: refusal.value }),
+            onSelect: removeOpen,
+          },
     ],
   ]
-})
+}
+
+function create() {
+  open.value = false
+  editor.open.newWidget = true
+}
+const component = computed(() => !!editor.selected && isComponent(editor.selected))
 </script>
 
 <template>
@@ -82,22 +115,40 @@ const more = computed((): BaseMenuItem[][] => {
         class="identity-bar-name"
         :class="{ 'identity-bar-name-short': studio.compact >= 7, 'identity-bar-name-shorter': studio.compact >= 9 }"
         :label="nameOf(studio.selected)"
+        :icon="component && studio.compact < 6 ? 'i-lucide-puzzle' : undefined"
         :trailing-icon="studio.compact >= 6 ? undefined : 'i-lucide-chevrons-up-down'"
         color="neutral"
         variant="ghost"
         aria-label="Widgets"
       />
       <template #content>
-        <BaseCommandPalette class="identity-bar-palette" :groups="groups" placeholder="Find a widget…" label="Widgets">
-          <template v-if="studio.published === false" #footer>
-            <p class="identity-bar-unpublished">Not published yet</p>
+        <BaseCommandPalette
+          v-model:search-term="search"
+          class="identity-bar-palette"
+          :groups="groups"
+          placeholder="Find a widget or component…"
+          label="Widgets"
+        >
+          <template #empty>Nothing called “{{ search }}”.</template>
+          <template #footer>
+            <div class="identity-bar-foot">
+              <BaseButton label="New widget or component" icon="i-lucide-plus" size="sm" color="neutral" variant="ghost" @click="create" />
+              <span v-for="note in notes" :key="note" class="identity-bar-note">{{ note }}</span>
+              <BaseDropdownMenu :items="more" :content="{ align: 'end' }">
+                <BaseButton
+                  class="identity-bar-more"
+                  icon="i-lucide-ellipsis"
+                  size="sm"
+                  color="neutral"
+                  variant="ghost"
+                  :aria-label="`More for ${nameOf(editor.selected)}`"
+                />
+              </BaseDropdownMenu>
+            </div>
           </template>
         </BaseCommandPalette>
       </template>
     </BasePopover>
-    <BaseDropdownMenu :items="more" :content="{ align: 'start' }">
-      <BaseButton class="identity-bar-more" icon="i-lucide-ellipsis" color="neutral" variant="ghost" aria-label="This widget" />
-    </BaseDropdownMenu>
   </EditorPill>
 </template>
 
@@ -119,8 +170,15 @@ const more = computed((): BaseMenuItem[][] => {
   width: min(22rem, calc(100vw - 2rem));
   max-height: min(24rem, 60vh);
 }
-.identity-bar-unpublished {
-  padding: 0.25rem 0.375rem;
+.identity-bar-foot {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.identity-bar-foot > :last-child {
+  margin-inline-start: auto;
+}
+.identity-bar-note {
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--editor-text-muted);

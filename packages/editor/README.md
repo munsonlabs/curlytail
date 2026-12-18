@@ -47,7 +47,7 @@ what it would for a reader, its guard asked first, and what the widget asks of t
 track never hearing it. In Select, a click picks the node of its `data-node-id` and runs no action, the props panel sets the picked block's props, and
 the JSON panel applies each widget typed into it. Undo and redo follow both; the widgets it was given are never
 changed. What's wrong with the open widget is listed under the JSON and counted in the toolbar, each issue picking
-its node (and, under the JSON, showing it there). The widget's menu opens another, moves it earlier or later in the order they're
+its node (and, under the JSON, showing it there). The list the widget's name opens opens another, and its foot's ⋯ moves it earlier or later in the order they're
 tried, or deletes it (undone from the toast that says so); and makes a **new** widget or component (blank, or a copy
 with a new id for every node), under an id from its name no widget has, at the version written; **imports** a widget
 or a list of them as JSON, pasted or a file, each through `admit` and its problems shown before it's added (one with
