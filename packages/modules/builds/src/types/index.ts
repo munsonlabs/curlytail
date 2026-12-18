@@ -75,6 +75,7 @@ export interface CurlytailOptions {
   entry: string
   webviews?: Record<string, string>
   at?: string
+  webviewsAt?: string
   preview?: string
   element?: boolean | string
   devStudio?: string

@@ -52,8 +52,6 @@ The first public release, each its own step.
 
 ## Known gaps
 
-- **A webview served by the studio can't reach a native app.** iOS and Android give their bridge only to pages on the
-  app's own trusted domains, so a webview that talks to the app needs its `url` on one.
 - **One server process per storage, but on R2.** Changes take turns within a process, and across processes only on R2's
   lock, so two Node servers on one S3 bucket or folder can overwrite each other's change.
 - **One login for everyone.** A password, a token or Cloudflare Access, and every login can do everything.
