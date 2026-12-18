@@ -3,7 +3,9 @@ import { computed, ref } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { BaseButton, BaseCommandPalette, BaseDropdownMenu, BasePopover, EditorPill } from '@curlytail/pegboard'
 import type { BaseMenuItem, BasePaletteGroup } from '@curlytail/pegboard'
+import { isComponent } from '@curlytail/core/editing'
 import { useStudio } from '../state/createStudio'
+import { deleteRefusal, widgetGroups } from './widgetGroups'
 
 const studio = useStudio()
 const open = ref(false)
@@ -15,29 +17,30 @@ function pick(id: string) {
   open.value = false
 }
 
-const groups = computed((): BasePaletteGroup[] => [
-  {
-    id: 'widgets',
-    label: `Widgets · ${studio.widgets.length}`,
-    items: studio.widgets.map((widget) => ({
+const groups = computed((): BasePaletteGroup[] =>
+  widgetGroups(studio.widgets, { kept: studio.kept, shadowed: studio.shadowed }).map((group) => ({
+    id: group.id,
+    label: group.label,
+    items: group.items.map(({ widget, suffix, icon }) => ({
       id: widget.id,
       label: nameOf(widget),
-      suffix: studio.shadowed.has(widget.id) ? 'never picked' : undefined,
-      icon: studio.shadowed.has(widget.id) ? 'i-lucide-eye-off' : 'i-lucide-layout-template',
+      suffix,
+      icon,
       active: widget.id === studio.selectedId,
       ...(marked.value.has(widget.id) && { chip: { color: 'primary' as const } }),
       onSelect: () => pick(widget.id),
     })),
-  },
-])
+  })),
+)
 
 // A page around it draws it by name: it stays, under its id.
 const keptAs = computed(() => (studio.selectedId ? studio.kept[studio.selectedId] : undefined))
+const refusal = computed(() => (studio.selected ? deleteRefusal(studio.selected, studio.widgets) : undefined))
 
 function removeOpen() {
   const before = studio.widgets
   const removed = studio.selected
-  if (!removed || keptAs.value) return
+  if (!removed || keptAs.value || refusal.value) return
   studio.removeWidget()
   studio.notify.undoable(`Deleted “${nameOf(removed)}”`, () => {
     studio.setWidgets(before)
@@ -68,7 +71,14 @@ const more = computed((): BaseMenuItem[][] => {
     [
       keptAs.value
         ? { label: `The page draws it as its ${keptAs.value}`, icon: 'i-lucide-lock', disabled: true }
-        : { label: 'Delete this widget', icon: 'i-lucide-trash-2', color: 'error', disabled: at < 0, onSelect: removeOpen },
+        : {
+            label: studio.selected && isComponent(studio.selected) ? 'Delete this component' : 'Delete this widget',
+            icon: 'i-lucide-trash-2',
+            color: 'error',
+            disabled: at < 0 || !!refusal.value,
+            ...(refusal.value && { description: refusal.value }),
+            onSelect: removeOpen,
+          },
     ],
   ]
 })

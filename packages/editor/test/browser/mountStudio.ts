@@ -16,6 +16,7 @@ export async function mountStudio(props: {
   context?: Record<string, unknown>
   plugins?: readonly StudioPlugin[]
   tour?: boolean
+  kept?: Record<string, string>
 }) {
   const mounted: Mounted = { widgets: props.widgets }
   const screen = await render({
