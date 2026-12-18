@@ -15,14 +15,15 @@ async function modulesSay(storage: Storage, store: Store, library: string, modul
 }
 
 async function summaryOf(storage: Storage, store: Store, library: ListedLibrary, modules: readonly ServerModule[]) {
-  const [drafts, samples, vars, icons, said] = await Promise.all([
+  const [drafts, samples, vars, icons, parts, said] = await Promise.all([
     store.drafts(library.id),
     store.samples(library.id),
     store.theme(library.id),
     store.icons(library.id),
+    store.parts(library.id),
     modulesSay(storage, store, library.id, modules),
   ])
-  return { ...library, drafts, samples: samples.list ?? [], look: { vars, icons }, modules: said }
+  return { ...library, drafts, samples: samples.list ?? [], look: { vars, icons }, parts, modules: said }
 }
 
 export function libraryRoutes(router: Router, modules: readonly ServerModule[] = []) {

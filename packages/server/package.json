@@ -31,7 +31,7 @@
     "dev": "vp pack --watch",
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit",
     "check": "vp check"
   },
   "dependencies": {

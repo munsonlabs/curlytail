@@ -54,5 +54,7 @@ export interface LibrarySummary extends ListedLibrary {
   drafts: unknown[]
   samples: unknown[]
   look: { vars: Record<string, unknown>; icons: Record<string, unknown> }
+  // Each of its webviews that keeps drafts or a look of its own, by name: `player` is `news.player`.
+  parts: string[]
   modules: Record<string, unknown>
 }
