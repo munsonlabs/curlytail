@@ -54,8 +54,8 @@ describe('the deploy command', () => {
     expect(deploy(['studio', '--provider', 'nowhere'])).toMatchObject({ status: 1, said: expect.stringContaining('No provider called "nowhere"') })
   })
 
-  it('says the studio isn’t deployed to AWS yet, and why', () => {
-    expect(deploy(['studio', '--provider', 'aws'])).toMatchObject({ status: 1, said: expect.stringContaining('#56') })
+  it('says the studio isn’t deployed to AWS, and how to run it there', () => {
+    expect(deploy(['studio', '--provider', 'aws'])).toMatchObject({ status: 1, said: expect.stringContaining('serveStudio') })
   })
 
   it('stops and names the variable it’s missing, before anything else', () => {

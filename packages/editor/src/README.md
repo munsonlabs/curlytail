@@ -9,18 +9,25 @@ by the picked block when floated, `DockDropZones` while one's dragged, and on a 
 `editorIcons.ts` adds the Lucide icons the parts draw that pegboard doesn't bundle. Each folder is one part, with its
 own README.
 
-| Folder      | What it holds                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `types/`    | A studio, its options and an edit: the shapes every part shares                                                         |
-| `state/`    | `createStudio`: the open widget and node, `apply` and `edit`, undo and redo, the issues, the panels, the widgets' order |
-| `canvas/`   | The open widget drawn on a sample it takes, or several frames side by side, zoomed, a click on it picking a node        |
-| `props/`    | The picked block's props, a field for each its spec has                                                                 |
-| `shell/`    | The bars round the canvas, and how they fold as the window narrows                                                      |
-| `plugins/`  | `definePlugin`, what plugins give the studio, and `<PluginSlot>` where their parts are drawn                            |
-| `commands/` | ⌘K's commands and the keys, and the sheet that lists them                                                               |
-| `tour/`     | The guided tour                                                                                                         |
-| `page/`     | The frame a studio's pages share, a module's too: a page, the mark, a widget as a card, loading and failing, a phone    |
-| `host/`     | A module's studio part (`defineModule`), the host's context (`useHost`), services and the parts drawn at a place        |
-| `sync/`     | A library's drafts, layouts, look and icons kept in step with the server                                                |
-| `library/`  | A new widget or component, blank or a copy; JSON imported through `admit`; the widgets exported                         |
-| `json/`     | The open widget as JSON to type into, and what's wrong with it, under it and in the toolbar                             |
+| Folder       | What it holds                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `types/`     | A studio, its options and an edit: the shapes every part shares                                                         |
+| `state/`     | `createStudio`: the open widget and node, `apply` and `edit`, undo and redo, the issues, the panels, the widgets' order |
+| `canvas/`    | The open widget drawn on a sample it takes, or several frames side by side, zoomed, a click on it picking a node        |
+| `props/`     | The picked block's props, a field for each its spec has                                                                 |
+| `match/`     | Which data a widget is for, as rules: the bottom bar's fields, `IfField` and `MatchFields`, and a test in words         |
+| `variants/`  | The Variants tab: a widget's variants, tried in order, and pinning one                                                  |
+| `component/` | A component's own props and what uses it, in the bottom bar                                                             |
+| `fetch/`     | The Data tab: the open widget's own data from URLs                                                                      |
+| `theme/`     | The Theme tab: the library's look, or the open widget's own `vars` over it                                              |
+| `icons/`     | The Icons tab: the library's icon set, and `IconPicker`                                                                 |
+| `images/`    | `ImagePicker`: a picture from the library's own images                                                                  |
+| `shell/`     | The bars round the canvas, and how they fold as the window narrows                                                      |
+| `plugins/`   | `definePlugin`, what plugins give the studio, and `<PluginSlot>` where their parts are drawn                            |
+| `commands/`  | ⌘K's commands and the keys, and the sheet that lists them                                                               |
+| `tour/`      | The guided tour                                                                                                         |
+| `page/`      | The frame a studio's pages share, a module's too: a page, the mark, a widget as a card, loading and failing, a phone    |
+| `host/`      | A module's studio part (`defineModule`), the host's context (`useHost`), services and the parts drawn at a place        |
+| `sync/`      | A library's drafts, layouts, look and icons kept in step with the server                                                |
+| `library/`   | A new widget or component, blank or a copy; JSON imported through `admit`; the widgets exported                         |
+| `json/`      | The open widget as JSON to type into, and what's wrong with it, under it and in the toolbar                             |

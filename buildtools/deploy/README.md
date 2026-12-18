@@ -59,11 +59,11 @@ picks one.
 
 In `aws/`, untried against a real account but tested here with a bucket in memory:
 
-| File       | What's in it                                                                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts` | The provider: its settings (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`), the sites, and the studio not yet: it needs an AWS host in `@curlytail/server` first (#56, #65). |
-| `sites.ts` | Each site to its own bucket (its `project`): `main` at the top level, a branch under `previews/<branch>/`; pruning a branch's.                                                            |
-| `s3.ts`    | S3 for one account (signed with aws4fetch): whether a bucket answers, uploading a folder, listing and deleting what's under a prefix.                                                     |
+| File       | What's in it                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.ts` | The provider: its settings (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`), the sites, and the studio not yet: on AWS it runs as any Node host does, with `serveStudio` (`@curlytail/server/node`) over S3, which this provider doesn't deploy. |
+| `sites.ts` | Each site to its own bucket (its `project`): `main` at the top level, a branch under `previews/<branch>/`; pruning a branch's.                                                                                                                               |
+| `s3.ts`    | S3 for one account (signed with aws4fetch): whether a bucket answers, uploading a folder, listing and deleting what's under a prefix.                                                                                                                        |
 
 A site's bucket is made, and served (as a website, or through CloudFront), by a person: the deploy stops when it isn't
 there. A preview's pages find their files only when the site is built with relative paths.

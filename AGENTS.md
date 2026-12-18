@@ -10,15 +10,15 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder                  | What it is                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                |
-| `packages/modules/`     | Each feature a studio can leave out, a package each                                                                 |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, sitefolder |
-| `apps/`                 | What's deployed                                                                                                     |
-| `examples/`             | Apps to read and test against                                                                                       |
-| `buildtools/`           | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README        |
-| `docs/`                 | The docs site; `docs/modules.md` is the map `buildtools/checks/modules.ts` writes                                   |
+| Folder                  | What it is                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                                                               |
+| `packages/modules/`     | Each feature a studio can leave out, a package each                                                                                                                |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, sitefolder                                                |
+| `apps/`                 | What's deployed                                                                                                                                                    |
+| `examples/`             | Apps to read and test against                                                                                                                                      |
+| `buildtools/`           | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README                                                       |
+| `docs/`                 | Not a docs site (the READMEs are the docs): `docs/modules.md`, the map `buildtools/checks/modules.ts` writes; `docs/improvements.md`, what's next; the brand marks |
 
 Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
 README starts with its purpose in a line and has a table of its entries.

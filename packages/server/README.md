@@ -9,9 +9,8 @@
 The studio's server: its API and what's published, behind its auth, on any host.
 
 It knows no host. Where it runs gives it, for each request, a **Storage** (where what's published is kept) and the
-studio's page, and it's given an **auth** (whether a request may in); `./cloudflare` is the first host, Cloudflare Pages
-over R2, behind Cloudflare Access. Started in phase 0 as the deployed studio's stand-in: the tickets grow it into the
-whole server, with the libraries' routes, each module's, and Node.
+studio's page, and it's given an **auth** (whether a request may in). `./cloudflare` runs it on Cloudflare Pages over
+R2, behind Cloudflare Access; `./node` in Vite's dev server, or on any Node host or container.
 
 ## Entries
 
@@ -202,5 +201,5 @@ a channel's index first, is read fresh every time while the bucket answers, its 
 only when reading fails (an error, or a 5xx), `no-cache` and saying it's a kept copy (`X-Served-From`). A 404 is never
 kept, nor anything under `/api/`.
 
-`apps/studio` runs it in `npm run dev` (its `vite.config.ts`). Deployed, it runs as Cloudflare: its `functions/[[path]].ts` is `export const onRequest = cloudflarePages()`, and its
+`apps/studio` runs it in `npm run dev` (its `vite.config.ts`). Deployed, it runs as Cloudflare: its `functions/[[path]].ts` is `export const onRequest = cloudflarePages({ modules })`, and its
 `public/_routes.json` sends the Function only `/api/*` and `/published/*`, the page served as static files.
