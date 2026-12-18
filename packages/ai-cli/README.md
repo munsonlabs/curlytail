@@ -81,7 +81,25 @@ kinds the app can send that a feed hasn't. Each is a real build: minutes, and th
 `/api/ai/build` building there, only for this machine. Node runs a Vite config's imports as they are, so it imports
 only Node's and loads the rest through the dev server, at its first request.
 
+## Published as one bundle
+
+It's published on its own as `@curlytail/ai-cli`, so it runs with nothing else installed, from a preview before any
+release:
+
+```sh
+npx https://pkg.pr.new/munsonlabs/curlytail/@curlytail/ai-cli@<commit> serve --origin https://studio.example.com
+```
+
+`vp run build` here bundles it into `dist/` (`vite.config.ts`'s `pack`), building first each package it carries:
+Curlytail's that aren't on npm yet (`CARRIED`: core, the sdk, the ai, builds, extensions, releases and webviews modules'
+entries it uses, ghostwriter, sitereader, feedshape and mcpline), each from its own build. What's on npm is installed
+with it (`ON_NPM`: its `dependencies`, Vue, Hono, DOMPurify, fflate and sigil, and its optional peers, Playwright for
+reading a site's pictures and the video player, which only drawing needs). So the bundle holds one Curlytail, which an
+app's studio entry is handed as a studio's page hands it its own: a second copy would make blocks and kits the entry
+can't use. When one of the carried packages is published, its line leaves `CARRIED` and joins `dependencies`.
+
 ## In the repo
 
-`bin/curlytail-ai.js` runs `src/cli.ts` through Vite, so a change runs with nothing built:
-`npx curlytail-ai serve --origin http://localhost:5197`. `npm test` runs its tests, with no model: a stand-in answers.
+`bin/curlytail-ai.js` runs `src/cli.ts` through Vite where there's source, so a change runs with nothing built
+(`npx curlytail-ai serve --origin http://localhost:5197`), and the bundle, `dist/cli.mjs`, where there isn't, once
+installed. `npm test` runs its tests, with no model: a stand-in answers.

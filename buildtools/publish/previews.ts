@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Every public package in `packages/` to pkg.pr.new, for this commit: an address an app can install from before a
-// release. Run after CI's build, with its dist in place.
+// Every public package to pkg.pr.new, for this commit: an address to install from before a release. Run after CI's
+// build, with its dist in place.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const PACKAGE_FOLDERS = ['packages', 'packages/modules', 'packages/third-party']
+const PACKAGE_FOLDERS = ['packages', 'packages/modules', 'packages/third-party', 'apps']
 
 function publicPackages(): string[] {
   return PACKAGE_FOLDERS.filter((parent) => existsSync(parent)).flatMap((parent) =>

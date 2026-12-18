@@ -1,7 +1,6 @@
 {
   "name": "@curlytail/ai-cli",
   "version": "0.0.0",
-  "private": true,
   "description": "The Curlytail AI as a command, curlytail-ai: Claude Code or Codex on your own login answering a studio's pages, and building its libraries.",
   "license": "MIT",
   "repository": {
@@ -12,10 +11,25 @@
   "bin": {
     "curlytail-ai": "./bin/curlytail-ai.js"
   },
+  "files": [
+    "bin",
+    "dist"
+  ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test": "vp test",
     "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.6",
+    "@munsonlabs/sigil": "^0.1.0",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.2",
+    "hono": "^4.13.16",
+    "vue": "^3.5.42"
   },
   "devDependencies": {
     "@curlytail/ai": "*",
@@ -28,8 +42,19 @@
     "@munsonlabs/ghostwriter": "*",
     "@munsonlabs/mcpline": "*",
     "@munsonlabs/shipkit": "*",
-    "@munsonlabs/sitereader": "*",
-    "vue": "3.5.42"
+    "@munsonlabs/sitereader": "*"
+  },
+  "peerDependencies": {
+    "@munsonlabs/video-player": "^0.3.6",
+    "playwright": "*"
+  },
+  "peerDependenciesMeta": {
+    "@munsonlabs/video-player": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
   },
   "engines": {
     "node": "^22.18.0 || ^24.11.0 || >=26.0.0"

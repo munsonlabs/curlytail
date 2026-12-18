@@ -98,8 +98,8 @@ Changesets drive it: a change to a package comes with a changeset, written by `n
 much, and the line for their changelogs) and committed with the change; merge, then merge the **Version Packages** pull
 request to publish the public packages to npm. Every green push to a branch previews them on
 [pkg.pr.new](https://pkg.pr.new) first, and `main` too, at `@main`, until npm releases are on. `@curlytail/core` and
-`@curlytail/sdk` are public, what an app installs, and `@curlytail/pegboard`, the UI kit; every other package is
-private, and never published.
+`@curlytail/sdk` are public, what an app installs, `@curlytail/pegboard`, the UI kit, and `@curlytail/ai-cli`, the
+`curlytail-ai` command, one bundle; every other package is private, and never published.
 [`.changeset/README.md`](.changeset/README.md) says when a changeset's needed, how a release is made, and what a package
 needs before it's published.
 
