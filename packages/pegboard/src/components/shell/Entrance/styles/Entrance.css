@@ -1,0 +1,21 @@
+/* Only for a reader who hasn't asked for less motion: otherwise it's simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.entrance[data-motion='pop']) {
+    animation: entrance-pop 0.6s var(--editor-bounce) var(--entrance-delay, 0ms) both;
+  }
+  :where(.entrance[data-motion='rise']) {
+    animation: entrance-rise 0.5s var(--editor-ease) var(--entrance-delay, 200ms) both;
+  }
+}
+@keyframes entrance-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem) scale(0.4) rotate(-20deg);
+  }
+}
+@keyframes entrance-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
