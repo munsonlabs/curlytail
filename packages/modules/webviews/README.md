@@ -39,7 +39,8 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
   **Start** saves the webview's own widgets and layouts as its library's drafts the first time; then **Open** goes to
   its overview, a library of its own: named for both (`News · Reels`), its library's look under its own, its library's
   extensions' blocks in its kit.
-- **Its page**: where the library's app installs it (`app.json`'s `webviews`, `webviewPages`), tried with `?preview`
+- **Its page**: where the library's app installs it (`app.json`'s `webviews`, `webviewPages`), else, for an app that
+  installs none, the address Settings keeps for it (a row a webview, by its id, under Addresses), tried with `?preview`
   on the drafts or a channel (`?library=…&channel=…`), on a phone, a tablet or a desktop, scaled to fit: on a webview's
   overview (`library-overview`), and in the editor's **Page** panel (P), where, with the pointer on Select, a click on
   the page opens the widget it lands on with its node picked (`listenForPicking` on the page's side). On **Drafts**,
@@ -50,7 +51,7 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
 - **Kept parts**: the widgets its page draws by name can't be deleted in the editor (`keptParts`).
 - **`webviews`**, the service: `list(library)`, the library's webviews; `webviewOf(id)`; `workspaceFor(id)`, what a
   webview's library is edited with (its kit, widgets, layouts, samples, context, look, `owner`, `title`, `group`,
-  `switcher` and `keptParts`), made again for another build of its app; `pageLookOf(id)`, what its page draws its drafts with besides them (its library's look, icons and kept extensions, by address, its layouts); and
+  `switcher` and `keptParts`), made again for another build of its app; `addressRows()`, Settings' row for each webview of any library's app; `pageLookOf(id)`, what its page draws its drafts with besides them (its library's look, icons and kept extensions, by address, its layouts); and
   `releaseParts(library)`, what a release
   takes of each, its drafts (else its own widgets) and layouts in its own look (a release puts it over its library's), or why it can't go: a part its page
   draws that its drafts haven't got. The releases module publishes them with the library, each checked against what
