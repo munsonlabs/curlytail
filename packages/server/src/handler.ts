@@ -1,4 +1,4 @@
-import { answerError, notHere, notSaidJson, refused, sayJson } from './answers'
+import { answerError, notHere, notSaidJson, refused, refusedPage, sayJson } from './answers'
 import { answerPreflight, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
 import { checkedModules, moduleContext, mountPublished, mountRoutes } from './modules/mountModules'
@@ -60,6 +60,9 @@ export function createHandler({ auth, origins = [], modules = [] }: { auth: Auth
     return withCors(response, request, path, origins)
   }
 
-  const answerEvery = async (request: Request, host: HostWithPage) => (await fetch(request, host)) ?? host.page(request)
+  // The page is behind the same lock as the API: only what's published is open.
+  const lockedPage = async (request: Request, host: HostWithPage) => ((await auth(request, host.env ?? {})) ? host.page(request) : refusedPage(auth))
+
+  const answerEvery = async (request: Request, host: HostWithPage) => (await fetch(request, host)) ?? lockedPage(request, host)
   return Object.assign(answerEvery, { fetch, routes: router.routes })
 }
