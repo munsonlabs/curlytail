@@ -1,14 +1,14 @@
-import { ref } from 'vue'
+import { ref, shallowReactive } from 'vue'
 import type { Host } from '@curlytail/editor/host'
 import { isTyping, pageHeld } from '@curlytail/pegboard'
 import { ownerOf } from '@curlytail/sdk/api'
 import { editedApp, trimmed, withEditedAt } from '../appList'
-import type { BuildsAppService, LibraryApps } from '../types/index'
+import type { BuildsAppService, InstalledPages, LibraryApps } from '../types/index'
 import { addressToOffer } from './offeredAddress'
 import { appAt, loaded } from './appAt'
 import { buildsClient } from '../buildsClient'
 import { followInstalls } from './followInstalls'
-import { readInstalled } from './loadApp'
+import { installedPages, readInstalled } from './loadApp'
 
 const NONE: LibraryApps = { apps: [] }
 
@@ -33,6 +33,19 @@ export function appService(host: Host, { followInstalls: following = false } = {
     void appAt(address)
     const read = loaded.get(address)
     return read?.problem === undefined ? (read?.app ?? null) : null
+  }
+
+  // Each app's pages, by its address, once its app.json is read (null when it can't be): nothing else of an app the
+  // library isn't edited with is loaded.
+  const pages = shallowReactive(new Map<string, InstalledPages | null>())
+  function pagesOf(library: string, name: string) {
+    const address = appsOf(library).apps.find((app) => app.name === name)?.address
+    if (!address) return null
+    if (!pages.has(address)) {
+      pages.set(address, null)
+      void readInstalled(address).then((read) => pages.set(address, read.problem === undefined ? installedPages(read.appJson, address) : null))
+    }
+    return pages.get(address)
   }
 
   async function setApps(library: string, apps: LibraryApps) {
@@ -79,5 +92,6 @@ export function appService(host: Host, { followInstalls: following = false } = {
     setApps,
     setAddress: (library, address) => setApps(library, withEditedAt(appsOf(library), address)),
     libraryApps: (library) => client.libraryApps(ownerOf(library)),
+    pagesOf,
   }
 }

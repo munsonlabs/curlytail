@@ -53,6 +53,7 @@
   },
   "curlytail": {
     "uses": [
+      "app",
       "extensions",
       "releases"
     ],

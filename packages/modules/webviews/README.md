@@ -40,7 +40,8 @@ An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name
   its overview, a library of its own: named for both (`News · Reels`), its library's look under its own, its library's
   extensions' blocks in its kit.
 - **Its page**: where the library's app installs it (`app.json`'s `webviews`, `webviewPages`), else, for an app that
-  installs none, the address Settings keeps for it (a row a webview, by its id, under Addresses), tried with `?preview`
+  installs none, the address Settings keeps for it (a row a webview, by its id, under Addresses), or, on the phone, where
+  another of its library's apps installs it (`urlIn`), tried with `?preview`
   on the drafts or a channel (`?library=…&channel=…`), on a phone, a tablet or a desktop, scaled to fit: on a webview's
   overview (`library-overview`), and in the editor's **Page** panel (P), where, with the pointer on Select, a click on
   the page opens the widget it lands on with its node picked (`listenForPicking` on the page's side). On **Drafts**,

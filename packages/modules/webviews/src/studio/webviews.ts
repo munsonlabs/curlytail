@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import type { TokenValues } from '@curlytail/core'
-import { type Host, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
+import { type AppService, type Host, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
 import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import { keptPartsOf, savedDrafts, webviewLibrary, webviewParts } from '../parts'
 import type { AppWebview, Webview, WebviewParts, WebviewsApp } from '../types/index'
@@ -62,6 +62,11 @@ function workspaceOf(host: Host, webview: Webview, switcher: () => unknown[]): P
     page: {
       get url() {
         return pageOf(webview)
+      },
+      // On another of its library's apps: where that one's install has its page.
+      urlIn: (app: string) => {
+        const page = (host.service('app') as AppService | undefined)?.pagesOf?.(owner, app)?.webviewPages[webview.id]
+        return page && pageOf({ owner, page })
       },
       label: 'The webview',
       icon: webview.icon ?? 'i-lucide-app-window',

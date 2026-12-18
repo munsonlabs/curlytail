@@ -104,14 +104,21 @@ export function createHost({
     )
   }
 
-  function previewAddress(library?: string) {
-    const own = library ? appOf(library)?.preview : undefined
+  // The page an app shows a library on: one of its apps' (`app`), else the one it's edited with; else the studio's feed.
+  function previewAddress(library?: string, app?: string) {
+    const chosen = library && app ? appService()?.pagesOf?.(library, app) : undefined
+    const own = library ? (chosen ? chosen.preview : appOf(library)?.preview) : undefined
     return (own || settings.feedAddress())?.replaceAll(STUDIO_PLACEHOLDER, origin())
   }
 
-  function feedFor(library: string | undefined, channel: Channel = 'live', feed?: string) {
+  function feedFor(library: string | undefined, channel: Channel = 'live', feed?: string, app?: string) {
     if (library) void workspaceFor(library)?.savePreview?.()
-    return pageAt(previewAddress(library), library, channel, feed)
+    return pageAt(previewAddress(library, app), library, channel, feed)
+  }
+
+  function previewAppsOf(library: string) {
+    const { apps = [], edit } = appService()?.appsOf?.(library) ?? {}
+    return apps.length > 1 ? apps.map(({ name }) => ({ name, edited: name === (edit ?? apps[0]!.name) })) : []
   }
 
   function previewFeedsOf(library: string) {
@@ -125,10 +132,12 @@ export function createHost({
     if (library && !workspace) return undefined
     const shown = workspace?.owner ? workspace.page?.url : pageAt(previewAddress(library), library)
     if (!shown) return undefined
+    const pageIn = (app?: string) => (app && workspace?.page?.urlIn?.(app)) || workspace?.page?.url
     return {
-      at: (channel = 'live', feed) => (workspace?.owner ? workspace.page?.url : feedFor(library, channel, feed)),
+      at: (channel = 'live', feed, app) => (workspace?.owner ? pageIn(app) : feedFor(library, channel, feed, app)),
       channels: (library && (service('releases') as { channelsOf(library: string): Record<string, unknown> } | undefined)?.channelsOf(library)) || {},
       feeds: library ? previewFeedsOf(library) : [],
+      apps: library ? previewAppsOf(library) : [],
       label: workspace?.page?.label ?? 'The feed',
       icon: workspace?.page?.icon ?? 'i-lucide-smartphone',
     }
