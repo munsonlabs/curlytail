@@ -103,6 +103,7 @@ export function visualEditing({ fieldHints }: VisualEditingOptions = {}): Studio
         float: true,
         width: '17rem',
         head: false,
+        replaces: 'props',
         component: DesignPanel,
       },
     ],
@@ -111,8 +112,6 @@ export function visualEditing({ fieldHints }: VisualEditingOptions = {}): Studio
     shortcuts: SHORTCUTS,
     tour,
     setup(studio) {
-      // Design edits what Props would, and more, so it takes Props' place while the studio has it.
-      if (studio.shown('props')) studio.togglePanel('props')
       watch(
         () => studio.node,
         (id) => id && studio.pointer === 'select' && !studio.shown('design') && studio.showPanel('design'),

@@ -6,6 +6,7 @@ import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
 import type { FrameMode } from '../canvas/options'
+import type { EditorMode } from '../shell/editorModes'
 import type { LoggedCall } from '../canvas/useReader'
 import type { ThemeScope } from '../state/useLook'
 
@@ -34,9 +35,16 @@ export interface PluginPartWith {
   menu?: (studio: Studio) => BaseMenuItem
 }
 
+// The widgets a plugin marks in the widget list, and a line it says under the list.
+export interface WidgetMarks {
+  marked: readonly string[]
+  note?: string
+}
+
 export interface PluginGifts {
-  panels: DockPanel
+  panels: StudioPanel
   widgetMenu: BaseMenuItem
+  widgetMarks: WidgetMarks
   commands: PaletteGroup
   shortcuts: ShortcutGroup
   tour: GuidedTourStep
@@ -49,10 +57,20 @@ export interface ShownPart {
   menu?: (studio: Studio) => BaseMenuItem
 }
 
+// One marked `full` is Full's, left out while the studio is Simple.
+export interface StudioPanel extends DockPanel {
+  full?: boolean
+  /** The id of a panel it takes the place of, left out while this one's given. */
+  replaces?: string
+  /** `false`: no button in the bottom bar or ⌘K, and no key; it opens itself. */
+  button?: boolean
+}
+
 export interface StudioPlugin extends Partial<Record<PartName, PluginPart[]>> {
   name: string
-  panels?: DockPanel[]
+  panels?: StudioPanel[]
   widgetMenu?: (studio: Studio) => BaseMenuItem[]
+  widgetMarks?: (studio: Studio) => WidgetMarks | undefined
   commands?: (studio: Studio) => PaletteGroup[]
   shortcuts?: ShortcutGroup[]
   tour?: (studio: Studio) => GuidedTourStep[]
@@ -70,7 +88,7 @@ export interface StudioEmit {
 
 export interface StudioSetup {
   emit?: StudioEmit
-  panels?: DockPanel[]
+  panels?: StudioPanel[]
 }
 
 export type Edit = Definition | ((draft: Definition) => void)
@@ -93,7 +111,7 @@ export interface Frame {
   focus(): void
 }
 
-export type { FrameMode, LoggedCall }
+export type { EditorMode, FrameMode, LoggedCall }
 
 export interface Studio {
   readonly props: StudioProps
@@ -110,6 +128,8 @@ export interface Studio {
   readonly selectedNode: TreeNode | undefined
   hovered: string | undefined
   pointer: Pointer
+  mode: EditorMode
+  readonly simple: boolean
   canvas: HTMLElement | undefined
   variant: VariantChoice
   readonly pinned: string | undefined
@@ -137,9 +157,6 @@ export interface Studio {
   clearActionsLog(): void
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
-  changed: string[]
-  // Whether anything's been released yet: before, every widget is new and a mark on each says nothing. Unknown without a plugin.
-  published: boolean | undefined
   readonly kept: Record<string, string>
   compact: number
   bottomCompact: number

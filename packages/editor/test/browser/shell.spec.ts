@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { definePlugin, useStudio } from '@curlytail/editor'
 import type { Studio } from '@curlytail/editor'
 import { BaseButton, EditorPill } from '@curlytail/pegboard'
+import type { Definition } from '@curlytail/core'
 import { card, kit, quote, samples } from '../fixtures'
 import { mountStudio } from './mountStudio'
 
@@ -106,7 +107,9 @@ describe('the shell, in a browser', () => {
     await page.getByRole('menuitemcheckbox', { name: 'JSON' }).click()
     await expect.element(page.getByRole('textbox', { name: 'The widget as JSON' })).toBeVisible()
     await page.viewport(1280, 800)
-    await expect.poll(() => document.querySelectorAll('[data-dock-side="end"] .dock-group-title').length).toBe(2)
+    await expect
+      .poll(() => [...document.querySelectorAll('[data-dock-side="end"] .dock-group-title')].map((title) => title.textContent))
+      .toEqual(['JSON'])
   })
 
   it('remembers where its panels are, and which are open, in this browser', async () => {
@@ -117,6 +120,61 @@ describe('the shell, in a browser', () => {
     await first.screen.unmount()
     await mountStudio({ kit, widgets: [card], samples })
     await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('switches between Simple and Full from the toolbar, Simple leaving out when it draws and the JSON, and remembers it', async () => {
+    const first = await mountStudio({ kit, widgets: [card], samples })
+    await expect.element(page.getByRole('button', { name: 'When it draws' })).toBeVisible()
+    await page.getByRole('radio', { name: 'Simple' }).click()
+    await expect.poll(() => document.querySelector('.preview-bar-match')).toBeNull()
+    expect(jsonButton()).toBeNull()
+    await first.screen.unmount()
+    await mountStudio({ kit, widgets: [card], samples })
+    await expect.element(page.getByRole('radio', { name: 'Simple' })).toBeChecked()
+    expect(document.querySelector('.preview-bar-match')).toBeNull()
+  })
+
+  it('offers a component’s own props from the bottom bar, only while a component is open and only in Full', async () => {
+    const teaser: Definition = {
+      version: 2,
+      id: 'teaser',
+      kind: 'component',
+      props: { title: { type: 'string' } },
+      root: { id: 'line', type: 'Text', bind: { text: 'props.title' } },
+    }
+    const propsButton = () => page.getByRole('button', { name: 'Its props', exact: true })
+    await mountStudio({ kit, widgets: [card, teaser], samples })
+    await expect.element(page.getByRole('button', { name: 'When it draws' })).toBeVisible()
+    await expect.element(propsButton()).not.toBeInTheDocument()
+    await page.getByRole('button', { name: 'Widgets' }).click()
+    await page.getByRole('option', { name: /^teaser/ }).click()
+    await expect.element(propsButton()).toBeVisible()
+    await propsButton().click()
+    await expect.element(page.getByText('What each use of it is given, read inside as props.<name>')).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await page.getByRole('radio', { name: 'Simple' }).click()
+    await expect.element(propsButton()).not.toBeInTheDocument()
+  })
+
+  it('lays the bottom bar out as Select or Try and the actions, then what’s drawn, the reader before the variant, the panels and the zoom', async () => {
+    await mountStudio({ kit, widgets: [card], samples, context: { subscriber: true } })
+    const bar = document.querySelector<HTMLElement>('[data-bottom-bar]')!
+    const parts = () =>
+      [...bar.querySelectorAll<HTMLElement>('button, [role="separator"]')].map((part) =>
+        part.getAttribute('role') === 'separator' ? '|' : (part.getAttribute('aria-label') ?? ''),
+      )
+    await expect.poll(parts).toContain('Variant')
+    const laidOut = parts()
+    expect(laidOut.slice(0, laidOut.indexOf('|'))).toEqual(['Select', 'Try', 'Actions'])
+    expect(laidOut.indexOf('Who’s reading')).toBeLessThan(laidOut.indexOf('Variant'))
+    const select = bar.querySelector<HTMLElement>('[data-tour="pointer"]')!
+    expect(select.getAttribute('aria-pressed')).toBe('true')
+    expect(select.dataset.variant).toBe('solid')
+    expect(bar.querySelector('[data-tour="panel-button-json"]')).toBeTruthy()
+    await userEvent.keyboard('h')
+    await expect.poll(() => select.getAttribute('aria-pressed')).toBe('false')
+    await userEvent.hover(page.getByRole('button', { name: 'Zoom' }))
+    await expect.element(page.getByRole('tooltip', { name: 'Zoom' })).toBeVisible()
   })
 
   it('centres one frame that fits both ways in what the panels leave, with nothing to scroll, and scrolls to every edge of one zoomed past it', async () => {

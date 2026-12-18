@@ -63,14 +63,7 @@ describe('<CurlytailStudio>', () => {
       'Studio',
       'Canvas',
     ])
-    expect(wrapper.findAll('[data-panel-button]').map((button) => button.attributes('aria-label'))).toEqual([
-      'Props',
-      'Theme',
-      'Icons',
-      'Variants',
-      'Data',
-      'JSON',
-    ])
+    expect(wrapper.findAll('[data-panel-button]').map((button) => button.attributes('aria-label'))).toEqual(['Theme', 'Icons', 'Data', 'JSON'])
     await wrapper.get('[data-panel-button="theme"]').trigger('click')
     expect(wrapper.find('.theme-tab').exists()).toBe(true)
     wrapper.unmount()
@@ -101,14 +94,15 @@ describe('<CurlytailStudio>', () => {
 
   it('docks its panels at the side, each under a head naming it', () => {
     const wrapper = mountStudio()
-    expect(wrapper.findAll('[data-dock-side="end"] .dock-group-title').map((title) => title.text())).toEqual(['Props', 'JSON'])
+    expect(wrapper.findAll('[data-dock-side="end"] .dock-group-title').map((title) => title.text())).toEqual(['JSON'])
     wrapper.unmount()
   })
 
-  it('picks the block clicked on the canvas by its data-node-id, and runs no action', async () => {
+  it('picks the block clicked on the canvas by its data-node-id, its props in a card floating beside it, and runs no action', async () => {
     const wrapper = mountStudio()
+    expect(wrapper.find('.props-panel').exists()).toBe(false)
     await wrapper.get('.studio-canvas [data-node-id="summary"]').trigger('click')
-    expect(wrapper.get('.props-panel-title').text()).toBe('Text · summary')
+    expect(wrapper.get('.dock-floating .props-panel-title').text()).toBe('Text · summary')
     expect(opened).toEqual([])
     wrapper.unmount()
   })

@@ -1,7 +1,7 @@
 import type { PaletteGroup } from '@curlytail/pegboard'
 import { describeSample } from '../canvas/describeSample'
 import { FRAME_MODES, POINTERS, SCHEMES, WIDTHS } from '../canvas/options'
-import type { Studio } from '../types'
+import type { Studio, StudioPanel } from '../types'
 
 export function paletteGroups(studio: Studio): PaletteGroup[] {
   return [
@@ -28,12 +28,14 @@ function studioCommands(studio: Studio) {
     { label: 'Export…', icon: 'i-lucide-download', onSelect: () => (studio.open.export = true) },
     { label: 'Undo', icon: 'i-lucide-undo-2', kbds: ['meta', 'z'], disabled: !studio.canUndo, onSelect: studio.undo },
     { label: 'Redo', icon: 'i-lucide-redo-2', kbds: ['shift', 'meta', 'z'], disabled: !studio.canRedo, onSelect: studio.redo },
-    ...studio.docks.panelList.value.map((panel) => ({
-      label: `${studio.shown(panel.id) ? 'Hide' : 'Show'} ${panel.label}`,
-      icon: panel.icon,
-      kbds: panel.key ? [panel.key] : undefined,
-      onSelect: () => studio.togglePanel(panel.id),
-    })),
+    ...studio.docks.panelList.value
+      .filter((panel: StudioPanel) => panel.button !== false)
+      .map((panel) => ({
+        label: `${studio.shown(panel.id) ? 'Hide' : 'Show'} ${panel.label}`,
+        icon: panel.icon,
+        kbds: panel.key ? [panel.key] : undefined,
+        onSelect: () => studio.togglePanel(panel.id),
+      })),
     { label: 'Put the panels back where they start', icon: 'i-lucide-layout-panel-left', onSelect: studio.resetDocks },
     { label: 'Keyboard shortcuts', icon: 'i-lucide-keyboard', kbds: ['?'], onSelect: () => (studio.open.shortcuts = true) },
     { label: 'Take the tour', icon: 'i-lucide-circle-help', onSelect: () => studio.tour?.start() },

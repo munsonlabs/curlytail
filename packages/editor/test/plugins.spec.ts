@@ -46,6 +46,19 @@ describe('a plugin in the studio', () => {
     wrapper.unmount()
   })
 
+  it('leaves out the studio’s panel one of its panels replaces', async () => {
+    const wrapper = mountWith(
+      definePlugin({
+        name: 'design',
+        panels: [{ id: 'design', label: 'Design', icon: 'i-lucide-pencil-ruler', side: 'end', float: true, replaces: 'props', component: Note }],
+      }),
+    )
+    await wrapper.get('.studio-canvas [data-node-id="summary"]').trigger('click')
+    expect(wrapper.find('.props-panel').exists()).toBe(false)
+    expect(wrapper.findAll('[data-panel-button]').map((button) => button.attributes('aria-label'))).toContain('Design')
+    wrapper.unmount()
+  })
+
   it('draws a part with its props, and one with a rule only while it holds', async () => {
     const wrapper = mountWith(
       definePlugin({
@@ -57,7 +70,7 @@ describe('a plugin in the studio', () => {
       }),
     )
     expect(wrapper.findAll('.note').map((note) => note.text())).toEqual(['Open: card'])
-    await wrapper.get('[aria-label="Pointer: Try"]').trigger('click')
+    await wrapper.get('[aria-label="Try"]').trigger('click')
     expect(wrapper.findAll('.note').map((note) => note.text())).toEqual(['Open: card', 'Trying'])
     wrapper.unmount()
   })

@@ -15,6 +15,7 @@ export { default as ModuleParts } from './host/ModuleParts.vue'
 export { moduleParts } from './host/moduleParts'
 export { createServices } from './host/services'
 export { createStudio, useStudio } from './state/createStudio'
+export { EDITOR_MODES, editorModeItem } from './shell/editorModes'
 export { default as AppPage } from './page/AppPage.vue'
 export { default as AppMark } from './page/AppMark.vue'
 export { default as CurlytailPaw } from './page/CurlytailPaw.vue'
@@ -36,12 +37,14 @@ export type {
   AppTemplate,
   DraftStatus,
   Edit,
+  EditorMode,
   LibraryLook,
   LookClient,
   TemplateClient,
   PluginPart,
   Pointer,
   Studio,
+  StudioPanel,
   StudioPlugin,
   StudioProps,
   VariantChoice,
