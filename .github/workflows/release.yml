@@ -6,11 +6,11 @@ on:
   # By hand too, from the Actions tab: for a push made while the workflow was off.
   workflow_dispatch:
 
+# Every job reads; only `release` may write, and only once a person has turned it on.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
-# Two runs racing on main could both try to publish, or to deploy.
+# Two runs racing on main could both try to publish, or to deploy: one waits for the other.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -26,7 +26,16 @@ jobs:
     needs: verify
     if: vars.PUBLISH_PACKAGES == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      # npm's provenance: each version says, signed, which commit and run made it.
+      id-token: write
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
+      - if: env.NPM_TOKEN == ''
+        run: echo "::error::PUBLISH_PACKAGES is true but there's no NPM_TOKEN secret to publish with (.changeset/README.md)" && exit 1
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -48,8 +57,8 @@ jobs:
           publish-script: vp exec changeset publish
           github-token: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'
 
   # main's public packages on pkg.pr.new too, as every branch's are, at `@main`: the one address for the latest merged
   # code while nothing is on npm. Once PUBLISH_PACKAGES is `true`, npm is where main's packages are, so this stops on its

@@ -23,6 +23,7 @@ export default defineConfig({
           'vp check',
           'vp run -r --cache --concurrency-limit 1 test',
           'vp run --cache studio-app#test:loop',
+          'vp run --cache test:buildtools',
           'vp run -r --cache build',
           'node buildtools/checks/size.ts',
           'vp run --cache @curlytail/pegboard#size',

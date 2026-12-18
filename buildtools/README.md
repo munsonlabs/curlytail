@@ -8,4 +8,5 @@ no build), checked by `buildtools/tsconfig.json`. None ships in a package.
 | [`checks/`](checks)      | What a change must pass: CI and `npx vp run verify` run them.                                       |
 | [`publish/`](publish)    | Publishing packages' previews: CI runs it on every push.                                            |
 | [`deploy/`](deploy)      | Deploying the studio behind Cloudflare Access, and the static sites on Pages; taking previews down. |
+| [`test/`](test)          | The build tools' own tests: `npm run test:buildtools`, in `verify` and CI.                          |
 | [`script.ts`](script.ts) | What the scripts share: `stop`, `report`, the workspaces, a file walker.                            |
