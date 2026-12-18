@@ -2,7 +2,7 @@ import type { Definition } from '@curlytail/core'
 
 export type StyleField = 'style' | 'hover' | 'pressed' | 'focus'
 
-export type NodeField = 'props' | 'bind' | 'on' | StyleField
+export type NodeField = 'props' | 'bind' | 'on' | 'bindStyle' | StyleField
 
 export type Field = NodeField | 'if' | 'styleWhen'
 

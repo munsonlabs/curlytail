@@ -10,6 +10,7 @@ export interface TreeNode {
   slot?: string
   children?: TreeNode[]
   style?: StyleValues
+  bindStyle?: Record<string, string>
   hover?: StyleValues
   pressed?: StyleValues
   focus?: StyleValues
@@ -102,6 +103,7 @@ export interface NodeOverride {
   props?: Record<string, unknown>
   bind?: Record<string, string | null>
   style?: StyleOverride
+  bindStyle?: Record<string, string | null>
   hover?: StyleOverride
   pressed?: StyleOverride
   focus?: StyleOverride

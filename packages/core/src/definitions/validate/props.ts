@@ -31,7 +31,7 @@ export function propProblems(node: TreeNode, block: Block): Problem[] {
   return problems
 }
 
-const article = (type: string): string => (/^[aeiou]/.test(type) ? 'an' : 'a')
+export const article = (type: string): string => (/^[aeiou]/.test(type) ? 'an' : 'a')
 
 function bindProblem(node: TreeNode, block: Block, name: string, path: string, typeOf: TypeOf): string | undefined {
   const prop = block.props[name]

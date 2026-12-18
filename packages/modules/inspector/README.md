@@ -41,7 +41,8 @@ What it adds:
   delete or (in a pinned variant) hide it, the path to it from the root (pegboard's `SelectionPath`, a crumb picked to
   select it), and its sections: Content (each prop fixed or bound to the data in scope), Layout, Action (one of the
   kit's actions in scope, and what it passes), Show when, Style (the theme's tokens offered first, a colour the
-  theme's colours, its Hover, Pressed and Focus edited as states and drawn on the canvas as they're edited) and Style
+  theme's colours, a block's own tokens rows of their own, any value bound to data, its Hover, Pressed and Focus
+  edited as states and drawn on the canvas as they're edited) and Style
   when (`styleWhen`, each rule's condition an `IfField`). With nothing selected, the widget's settings (its `state`).
 
 - **On the canvas**, with Select (the studio's own, `V`; Try, `H`, leaves a click to the widget): a click picks an
@@ -55,6 +56,6 @@ Every edit is given a definition and returns a new one, never changing what it w
 studio's `apply`, and undo follows. One that can't be made returns the definition it was given, the same object.
 
 **In a variant** (its id given), an edit lands in its `overrides`, as core draws a variant: a prop or a binding
-changed, its styles, its states and its Style when (a value taken away a `null` over the base's), a node hidden or
+changed, its styles and those bound to data, its states and its Style when (a value taken away a `null` over the base's), a node hidden or
 reordered among its siblings. Structure is the base's, the same in every variant, so a move to another parent, a new
 block, and a change to a node's action or rule are refused there.

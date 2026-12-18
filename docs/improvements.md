@@ -34,6 +34,8 @@ enough to rely on, not yet hardened for strangers.
   `npm run marks` and held to it by the build tools' tests (#138).
 - **A guided tour that waits its turn.** It starts on a first visit only once the person is idle, and never un-picks
   what they picked (#84).
+- **A style bound to data, one property at a time.** A node's `bindStyle` is its own field, apart from the props' bindings, so a variant changes or takes away one bound style and leaves the rest,
+  and no binding is special (#202).
 
 ## Now
 

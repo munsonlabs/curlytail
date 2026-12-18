@@ -42,6 +42,8 @@ function overridesProblem(overrides: unknown): string | undefined {
   for (const override of Object.values(overrides) as Json[]) {
     if (override.props !== undefined && !isRecord(override.props)) return 'An override\'s "props" is an object of values, by prop'
     if (override.bind !== undefined && !isRecord(override.bind)) return 'An override\'s "bind" is an object of value paths, by prop'
+    if (override.bindStyle !== undefined && !isRecord(override.bindStyle))
+      return 'An override\'s "bindStyle" is an object of value paths, by CSS property'
     if (override.order !== undefined && !isListOf(override.order, isName)) return 'An override\'s "order" is a list of its children\'s ids'
   }
   return undefined

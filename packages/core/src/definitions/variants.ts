@@ -27,7 +27,7 @@ function sortChildren(children: readonly TreeNode[], order: readonly string[] | 
   return [...children].sort((a, b) => rankOf(a) - rankOf(b))
 }
 
-const MERGED = ['props', 'bind', 'style', ...STATES] as const
+const MERGED = ['props', 'bind', 'style', 'bindStyle', ...STATES] as const
 
 // Always a copy: applyVariant gives it new children, which must never reach the base.
 function applyOverride(node: TreeNode, override: NodeOverride | undefined): TreeNode {

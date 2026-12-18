@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
-import { tokens } from '@curlytail/core'
+import { createKit, tokens } from '@curlytail/core'
 import { createHtmlBlock, createIframeBlock, createTweetBlock } from '@curlytail/core/embeds'
 import { searchBlock } from '@curlytail/core/forms'
 import { iconButtonBlock } from '@curlytail/core/icon'
 import { videoBlock } from '@curlytail/core/video'
-import { STABLE_TOKENS, tokenVars } from '@curlytail/core/editing'
+import { STABLE_TOKENS, blockTokens, tokenVars } from '@curlytail/core/editing'
 
 // Read from disk: Vitest blanks a CSS import, `?raw` included.
 const source = resolve(import.meta.dirname, '../../src')
@@ -62,5 +62,28 @@ describe('the tokens a block of a library’s own relies on', () => {
   it('are each one of Curlytail’s own', () => {
     const names = new Set(tokens.map((token) => token.name))
     expect(STABLE_TOKENS.filter((name) => !names.has(name))).toEqual([])
+  })
+})
+
+describe('a block’s own tokens', () => {
+  const kit = createKit({ blocks: [iconButtonBlock] })
+
+  it('are those named for it, each one its own CSS reads, and those its spec gives', () => {
+    expect(blockTokens(kit, 'Card')).toEqual(['card-bg', 'card-padding', 'card-radius', 'card-shadow', 'card-border'])
+    expect(blockTokens(kit, 'IconButton')).toEqual(['icon-button-size', 'icon-button-icon-size', 'icon-button-color', 'icon-button-ring'])
+    for (const type of ['Avatar', 'Badge', 'Box', 'Button', 'Card', 'Carousel', 'Image', 'Progress']) {
+      const css = readdirSync(resolve(source, 'blocks/builtin'))
+        .filter((file) => file.startsWith(type))
+        .map((file) => read(`blocks/builtin/${file}`))
+        .join('\n')
+      expect(
+        blockTokens(kit, type).filter((name) => !readTokens(css).includes(name)),
+        type,
+      ).toEqual([])
+    }
+  })
+
+  it('aren’t the scales every block shares', () => {
+    expect([blockTokens(kit, 'Text'), blockTokens(kit, 'Icon'), blockTokens(kit, 'Nothing')]).toEqual([[], [], []])
   })
 })
