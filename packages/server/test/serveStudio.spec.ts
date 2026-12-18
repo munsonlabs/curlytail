@@ -55,7 +55,10 @@ describe('serveStudio', () => {
     expect(made.status).toBe(201)
     expect((await (await ask('/api/libraries', { headers: SIGNED_IN })).json()).libraries).toEqual([expect.objectContaining({ id: 'news' })])
     await storage.write('published/news/index.json', '{"widgets":[]}')
-    expect(await (await ask('/published/news/index.json')).json()).toEqual({ widgets: [] })
+    const published = await ask('/published/news/index.json')
+    expect(await published.json()).toEqual({ widgets: [] })
+    const unchanged = await ask('/published/news/index.json', { headers: { 'if-none-match': published.headers.get('etag')! } })
+    expect(unchanged.status).toBe(304)
   })
 
   it('asks for the password on everything but what’s published', async () => {
