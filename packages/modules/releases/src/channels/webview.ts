@@ -1,12 +1,10 @@
 import { type InjectionKey, type Ref, computed, inject, onScopeDispose, provide, ref, shallowRef } from 'vue'
 import type { Definition, Kit, LayoutDefinition, LibraryLoader } from '@curlytail/core'
+import { type WebviewPartName, isLayoutPart } from '@curlytail/sdk/api'
 import { createDraftsLoader } from './drafts'
-import { installAt, studioAsked } from './installed'
+import { type InstalledAppJson, installAt, installedApp, studioAsked } from './installed'
 import { createChannelLoader } from './loaders'
 import { listenForPicking } from './picking'
-
-// A part is a widget, by its id, or a layout (`{ layout: id }`).
-export type WebviewPartName = string | { layout: string }
 
 export interface WebviewOptions {
   webview: string
@@ -30,10 +28,16 @@ export interface WebviewPage {
   context?: unknown
 }
 
-const WEBVIEW: InjectionKey<WebviewPage> = Symbol('curlytail-webview')
+export interface WebviewPageAtOptions {
+  install: string
+  library: string
+  params?: Record<string, string>
+  preview?: boolean
+  href?: string
+  app?: InstalledAppJson
+}
 
-export const isLayoutPart = (part: unknown): part is { layout: string } =>
-  typeof part === 'object' && part !== null && typeof (part as { layout?: unknown }).layout === 'string'
+const WEBVIEW: InjectionKey<WebviewPage> = Symbol('curlytail-webview')
 
 // The studio its install names, else `base`; another from the address only in a development build (`studioAsked`).
 export async function webviewStudio({ install, search = '', base = '' }: Pick<WebviewOptions, 'install' | 'search' | 'base'>): Promise<string> {
@@ -41,6 +45,19 @@ export async function webviewStudio({ install, search = '', base = '' }: Pick<We
   if (named) return named
   const app = install ? await installAt(install).catch(() => undefined) : undefined
   return app?.studio?.replace(/\/+$/, '') ?? base
+}
+
+// Where an app opens one of its webviews' pages: the page its install's `app.json` lists, from the install's address,
+// asking for the library, what else the page reads, and Preview when the app's page is on it; nothing when it has none.
+export function webviewPageAt(
+  webview: string,
+  { install, library, params = {}, preview = false, href = globalThis.location?.href, app = installedApp() }: WebviewPageAtOptions,
+): string | undefined {
+  const page = app?.webviews?.[webview]
+  if (!page) return undefined
+  const address = new URL(page, new URL(install, href))
+  address.search = new URLSearchParams({ library, ...params, ...(preview && { channel: 'preview' }) }).toString()
+  return address.href
 }
 
 // The drafts need no studio to read from: the one framing the page posts them.
