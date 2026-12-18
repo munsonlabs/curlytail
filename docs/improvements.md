@@ -21,8 +21,9 @@ enough to rely on, not yet hardened for strangers.
   throws only where it's used (#152).
 - **Nothing waved through the audit.** `buildtools/checks/audit.ts` knows no advisory (#157).
 - **Generic parts in packages that know nothing of Curlytail.** The edge cache's last good answer (`lastgood`), a built
-  site's folder answered as fetch answers (`sitefolder`), what a feed of JSON items is made of (`feedshape`) and tools
-  over MCP on stdio (`mcpline`) are each a third-party package.
+  site's folder answered as fetch answers (`sitefolder`), what a feed of JSON items is made of (`feedshape`), tools
+  over MCP on stdio (`mcpline`) and a body read within a limit, an answer tagged and gzipped (`thinwire`, #190, #191)
+  are each a third-party package.
 - **A branch's preview pruned with what it published.** `prune studio --branch` deletes the folder the branch's
   preview published to before its previews, and never the live bucket (#153).
 - **Examples that name no real product.** Harbour, Curlytail fitted into an app that was there before it, is a
