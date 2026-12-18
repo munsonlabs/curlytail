@@ -1,9 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget, builtinBlocks, createKit } from '@curlytail/core'
-import type { TreeNode } from '@curlytail/core'
+import type { Kit, TreeNode } from '@curlytail/core'
+import { iconBlock } from '@curlytail/core/icon'
 
-const draw = (root: TreeNode) => mount(Widget, { props: { kit: createKit(), definition: { version: 2, id: 'test', root } } })
+const draw = (root: TreeNode, kit: Kit = createKit()) => mount(Widget, { props: { kit, definition: { version: 2, id: 'test', root } } })
 
 describe('the built-in blocks', () => {
   it('are each with its type, whether it holds children, its props and its component', () => {
@@ -70,6 +71,28 @@ describe('the built-in blocks', () => {
     const wrapper = draw({ id: 'follow', type: 'Button', props: { label: 'Follow', activeLabel: 'Following', active: true } })
     expect(wrapper.text()).toBe('Following')
     expect(wrapper.get('button').classes()).toContain('is-active')
+  })
+
+  it('draw a Button’s icon before its label with the kit’s Icon, its active icon when it’s active', () => {
+    const follow: TreeNode = { id: 'follow', type: 'Button', props: { label: 'Follow', activeLabel: 'Following', icon: 'plus', activeIcon: 'check' } }
+    const withIcons = createKit({ blocks: [iconBlock] })
+    const off = draw(follow, withIcons)
+    expect(off.findComponent({ name: 'CurlytailIcon' }).props()).toMatchObject({ name: 'plus', size: 'var(--w-button-icon-size)' })
+    expect(off.get('button').text()).toBe('Follow')
+    const on = draw({ ...follow, props: { ...follow.props, active: true } }, withIcons)
+    expect(on.findComponent({ name: 'CurlytailIcon' }).props('name')).toBe('check')
+    expect(on.get('button').text()).toBe('Following')
+  })
+
+  it('draw a Button’s label alone when the kit has no Icon, and its icon after the label when asked', () => {
+    const next: TreeNode = { id: 'next', type: 'Button', props: { label: 'Next', icon: 'arrow-right' } }
+    const plain = draw(next)
+    expect(plain.find('.w-icon').exists()).toBe(false)
+    expect(plain.get('button').text()).toBe('Next')
+    expect(plain.get('button').classes()).not.toContain('is-icon-end')
+    const after = draw({ ...next, props: { ...next.props, iconPosition: 'end' } }, createKit({ blocks: [iconBlock] }))
+    expect(after.get('button').classes()).toContain('is-icon-end')
+    expect(after.find('.w-icon').exists()).toBe(true)
   })
 
   it('link only to an address on the page’s site or a safe scheme', () => {

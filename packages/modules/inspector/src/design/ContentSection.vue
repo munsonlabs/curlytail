@@ -33,13 +33,9 @@ const props = defineProps<{
 }>()
 const open = defineModel<boolean>('open', { default: true })
 
-const PICKERS: Record<string, 'icon' | 'image'> = {
-  'Icon.name': 'icon',
-  'IconButton.name': 'icon',
-  'IconButton.activeName': 'icon',
-  'Image.src': 'image',
-}
-const pickerOf = (name: string) => PICKERS[`${props.node.type}.${name}`]
+// Any block's prop of icons, a kit's own too, picks from the library's icons.
+const pickerOf = (name: string) =>
+  props.spec.props[name]?.format === 'icon' ? 'icon' : props.node.type === 'Image' && name === 'src' ? 'image' : undefined
 
 // A Widget block names another of the library's widgets, and one of its variants, from those there are.
 const studio = useStudio()
@@ -183,6 +179,7 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
           />
           <IconPicker
             v-else-if="pickerOf(name) === 'icon'"
+            :label="propLabel(name)"
             :model-value="String(valueOf(name) ?? '')"
             :placeholder="String(prop.default ?? '')"
             @change="setFixed(name, $event)"

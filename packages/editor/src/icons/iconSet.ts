@@ -12,26 +12,26 @@ export const basesFor = (kit: Kit) => [
   { value: ADDRESS, label: 'An address' },
 ]
 
-const NAMED = ['name', 'activeName']
-const namesIn = (props: Record<string, unknown> | undefined) =>
-  NAMED.map((key) => props?.[key]).filter((name): name is string => typeof name === 'string' && !!name)
+const iconProps = (kit: Kit, type: string) =>
+  Object.entries(kit.blocks[type]?.props ?? {}).flatMap(([prop, spec]) => (spec.format === 'icon' ? [prop] : []))
+const namesIn = (props: Record<string, unknown> | undefined, named: readonly string[]) =>
+  named.map((key) => props?.[key]).filter((name): name is string => typeof name === 'string' && !!name)
 
-export function iconsUsed(widgets: readonly Definition[]): Map<string, string[]> {
+// Each icon a widget names, from any prop that's an icon (`format: 'icon'`), its variants' too, with the widgets naming it.
+export function iconsUsed(widgets: readonly Definition[], kit: Kit): Map<string, string[]> {
   const used = new Map<string, string[]>()
   const add = (name: string, widget: string) => used.set(name, [...new Set([...(used.get(name) ?? []), widget])])
   for (const widget of widgets) {
-    const icons = new Set<string>()
+    const types = new Map<string, string>()
     const visit = (node: TreeNode) => {
-      if (node.type === 'Icon' || node.type === 'IconButton') {
-        icons.add(node.id)
-        namesIn(node.props).forEach((name) => add(name, widget.id))
-      }
+      types.set(node.id, node.type)
+      namesIn(node.props, iconProps(kit, node.type)).forEach((name) => add(name, widget.id))
       node.children?.forEach(visit)
     }
     visit(widget.root)
     for (const variant of widget.variants ?? [])
       for (const [id, override] of Object.entries(variant.overrides ?? {}))
-        if (icons.has(id)) namesIn(override.props).forEach((name) => add(name, widget.id))
+        namesIn(override.props, iconProps(kit, types.get(id) ?? '')).forEach((name) => add(name, widget.id))
   }
   return new Map([...used].sort(([one], [other]) => one.localeCompare(other)))
 }

@@ -7,13 +7,13 @@ import { Sigil } from '@munsonlabs/sigil/vue'
 import { useStudio } from '../state/createStudio'
 import { ICON_NAME, iconsUsed } from './iconSet'
 
-const props = defineProps<{ modelValue?: string; placeholder?: string }>()
+const props = defineProps<{ modelValue?: string; placeholder?: string; label?: string }>()
 const emit = defineEmits<{ change: [name: string] }>()
 const studio = useStudio()
 const library = computed(() => iconLibraryFor(studio.kit))
 const choices = computed((): IconGiven[] => [
   ...Object.keys(studio.icons.custom ?? {}).map((name) => ({ name, mark: 'primary', markLabel: 'Your own' })),
-  ...[...iconsUsed(studio.widgets).keys()].filter((name) => !studio.icons.custom?.[name]),
+  ...[...iconsUsed(studio.widgets, studio.kit).keys()].filter((name) => !studio.icons.custom?.[name]),
 ])
 const pick = (name: string) => name !== props.modelValue && emit('change', name)
 </script>
@@ -21,6 +21,7 @@ const pick = (name: string) => name !== props.modelValue && emit('change', name)
 <template>
   <IconPicker
     :model-value="modelValue"
+    :label="label"
     :icons="choices"
     :placeholder="placeholder"
     :typed-name="ICON_NAME"
