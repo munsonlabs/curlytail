@@ -13,9 +13,12 @@ export interface StudioProps {
   kit: Kit
   widgets?: readonly Definition[]
   selectedId?: string
+  selectedNode?: string
   samples?: readonly unknown[]
   context?: Record<string, unknown>
-  plugins?: readonly StudioPlugin[]
+  plugins?: readonly EditorPlugin[]
+  // The guided tour on a first visit, once the person is idle; on unless `false`.
+  tour?: boolean
   vars?: TokenValues
   icons?: IconSet
   // The widgets a page around them draws by name, which stay: `{ <widget>: <its part's name> }`.

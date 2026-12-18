@@ -41,8 +41,11 @@ const conflict = computed(() => synced.some((each) => each.conflict.value))
 const saveError = computed(() => synced.map((each) => each.saveError.value).find(Boolean) ?? '')
 const retry = () => Promise.all(synced.filter((each) => each.saveError.value).map((each) => each.retry()))
 const reload = () => location.reload()
+const notify = useNotify()
+const setSamples = (list: readonly unknown[]) => workspace.setSamples(list).catch(notify.failed)
 
 const selectedId = ref(typeof route.params.widget === 'string' ? route.params.widget : undefined)
+const selectedNode = typeof route.query.node === 'string' ? route.query.node : undefined
 watch(selectedId, (id) => {
   if (id && route.params.widget !== id) void router.replace({ name: 'edit', params: { library, widget: id } })
 })
@@ -65,6 +68,7 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
     v-model:vars="vars"
     v-model:icons="icons"
     v-model:selected-id="selectedId"
+    :selected-node="selectedNode"
     :kit="kit"
     :samples="workspace.samples.value"
     :context="workspace.context"

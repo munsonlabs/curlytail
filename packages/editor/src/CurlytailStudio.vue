@@ -37,6 +37,7 @@ const props = withDefaults(
     widgets: readonly Definition[]
     samples?: readonly unknown[]
     selectedId?: string
+    selectedNode?: string
     context?: Record<string, unknown>
     plugins?: readonly StudioPlugin[]
     tour?: boolean
@@ -47,6 +48,7 @@ const props = withDefaults(
   {
     samples: () => [],
     selectedId: undefined,
+    selectedNode: undefined,
     context: undefined,
     plugins: () => [],
     tour: true,
