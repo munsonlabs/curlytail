@@ -13,7 +13,7 @@ under its own stylesheet: it needs no component library and no CSS framework.
 
 | Entry                           | What it is                                                                                                                          |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `@curlytail/pegboard`           | The parts below: base parts, the shell, fields, overlays, feedback, panels, the canvas, the AI, dashboards.                         |
+| `@curlytail/pegboard`           | The parts below: base parts, the shell, fields, overlays, feedback, panels, the canvas, the AI, dashboards, data, charts.           |
 | `@curlytail/pegboard/drag`      | Drag and drop over Pragmatic drag and drop ([`src/features/drag`](src/features/drag/README.md)).                                    |
 | `@curlytail/pegboard/docks`     | Dockable panels, dragged between sides, floated, remembered ([`src/features/docks`](src/features/docks/README.md)).                 |
 | `@curlytail/pegboard/tree`      | A tree of layers, and the breadcrumbs to what's selected ([`src/features/tree`](src/features/tree/README.md)).                      |

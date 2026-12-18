@@ -9,6 +9,10 @@
 `@curlytail/ai-cli`, the `curlytail-ai` command: the Curlytail AI on your own Claude Code login (or Codex's), for a
 studio hosted elsewhere, and building its libraries.
 
+| Entry                                       | What it is                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `curlytail-ai` (bin, `bin/curlytail-ai.js`) | The command: `serve`, `mcp`, `schema`, `edit` and `eval`, each below; `curlytail-ai` alone says how it's used |
+
 ```sh
 curlytail-ai serve --origin https://studio.example.com
 ```

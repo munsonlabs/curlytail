@@ -35,7 +35,7 @@ const selected = ref()
 | Keys                                               | ↑ ↓ step through the rows, Home and End to the ends, → opens then steps in, ← closes then steps out; Alt and ↑ ↓ → ← move the row up, down, in and out.                                                                                              |
 
 The plain functions under it: `treeRows(nodes, { collapsed, accessors })` (the rows shown, each with its `depth`,
-`parent`, `index`), `moveTo(moving, target, position)` (a drop's move), `stepMove(rows, row, direction, canNest)` (Alt and
+`parent`, `index`; `PLAIN_NODES` the accessors when none are given), `moveTo(moving, target, position)` (a drop's move), `stepMove(rows, row, direction, canNest)` (Alt and
 an arrow's), `landingPosition(fraction, nestable)`, `ancestorsOf(nodes, id)`, `keyAction(rows, id, event)` and
 `moveNode(nodes, move)`. On a phone, the rows are tall enough for a finger.
 

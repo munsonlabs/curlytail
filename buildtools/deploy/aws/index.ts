@@ -1,11 +1,11 @@
-// The static sites to S3. Not the studio yet: its server needs an AWS host in @curlytail/server first (#56, #65).
+// The static sites to S3. Not the studio: on AWS it runs as on any Node host, serveStudio over s3Storage.
 import type { Provider } from '../cli.ts'
 import { stop } from '../../script.ts'
 import { deploySites, pruneSites } from './sites.ts'
 
 const notYet = () =>
   stop(
-    "The studio isn't deployed to AWS yet: its server needs an AWS host in @curlytail/server first (s3Storage, #56, and a Node or Lambda entry, #65). Use --provider cloudflare.",
+    "The studio isn't deployed to AWS by this script: run it on any Node host with serveStudio over s3Storage (@curlytail/server/node), or use --provider cloudflare.",
   )
 
 const aws: Provider = {

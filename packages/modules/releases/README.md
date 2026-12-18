@@ -186,6 +186,7 @@ draws from the last visit's index at once:
 - **A release's extensions**: with the extensions module there, a release names the library's kept copies
   (`extensions/<id>/`, its `keptPaths`), so an app loads the very code it went out with.
 - **`releases`**, the service: `clientFor(library)`, `draftedLayouts(library)` (what it saved, else the template's), `published` (the open library's releases, channels and deploys)
-  and `refreshPublished`, `useLive(library)` (what's live of it, the same for every page), `deploy`, `restore`,
+  and `refreshPublished`, `useChannel(library, channel)` (what's on a channel of it, the same for every page) and
+  `useLive(library)`, Live's, `webviewParts(library)` (what each of its webviews sends), `deploy`, `restore`,
   `discardable(draft, live)` and `liveLayouts(library)` (the layouts module's Discard changes uses them),
   `channelsOf(library)` (which the phone offers) and `channelUrl`.
