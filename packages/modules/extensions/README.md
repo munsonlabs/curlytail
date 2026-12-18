@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/extensions.svg" width="176" height="176" alt="Curlytail Extensions">
+
 # @curlytail/extensions
+
+</div>
 
 A library's kit extensions, a module of the studio: blocks of its own (a client's chart, say), added with no new app
 build. Each is a zip of a build, kept with the library and published beside it, so a release brings the very code it

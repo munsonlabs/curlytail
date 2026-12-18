@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/inspector.svg" width="176" height="176" alt="Curlytail Inspector">
+
 # @curlytail/inspector
+
+</div>
 
 Visual editing for Curlytail widgets, a module of the studio: the widget as data, edited by pure, variant-aware
 functions; its layers, every block to add, the Design panel for what's selected, and editing on the canvas. Left out,

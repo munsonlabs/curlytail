@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/releases.svg" width="176" height="176" alt="Curlytail Releases">
+
 # @curlytail/releases
+
+</div>
 
 Publishing a library, a module of the studio. Each publish is a release that never changes, checked first against the
 build the library's app has installed, and recording what it carries, each part hashed, so a list can say what changed

@@ -23,7 +23,8 @@
     "test:buildtools": "vp test run --root buildtools",
     "prepare": "vp config --no-agent",
     "version-packages": "changeset version && npm install --package-lock-only",
-    "deploy": "node buildtools/deploy/cli.ts"
+    "deploy": "node buildtools/deploy/cli.ts",
+    "marks": "node buildtools/brand/marks.ts"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "https://pkg.pr.new/@munsonlabs/shipkit@dbd4b5c",
