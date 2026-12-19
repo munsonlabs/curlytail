@@ -25,6 +25,24 @@ const home = (): LayoutDefinition => ({
   sections: [{ repeat: true, slots: [{ id: 'card', span: { md: 6 }, fill: { take: 1 } }] }],
 })
 
+// Where a part is on the page, to the pixel: its top and its height.
+const place = (element: Element | null | undefined) => {
+  const { top, height } = element!.getBoundingClientRect()
+  return { top: Math.round(top), height: Math.round(height) }
+}
+
+// The library list held back until `arrive`, so the overview stays in its skeleton until then.
+function holdLibraries() {
+  const served = globalThis.fetch
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+    if (new URL(String(url), location.origin).pathname === '/api/libraries') await arrived
+    return served(url, init)
+  })
+  return arrive
+}
+
 describe('the AI’s ask boxes, in a browser', () => {
   it('asks on home in the library picked, and the overview adds the widgets the kit passes to its drafts, each with a sample', async () => {
     const widgets = vi.fn((_body: Record<string, unknown>) => ({
@@ -47,6 +65,34 @@ describe('the AI’s ask boxes, in a browser', () => {
     await expect.poll(() => news.samples?.list?.map((sample) => (sample as { id: string }).id)).toContain('q1')
     await page.getByRole('button', { name: 'Discard' }).click()
     await expect.poll(() => news.drafts.map((widget) => widget.id)).toEqual(['card'])
+  })
+
+  it.each([
+    ['with an AI', { '/api/widgets': () => ({}) }],
+    ['with none, offering to connect one in its foot', {}],
+  ])('draws the overview’s ask box and starters where its skeleton stood, %s', async (_, answers) => {
+    serve(answers)
+    const arrive = holdLibraries()
+    unmount = mountStudio('/libraries/news')
+    await expect.element(page.getByLabelText('Loading the library')).toBeInTheDocument()
+    const skeleton = document.querySelector('[aria-label="Loading the library"]')!
+    const skeletonBox = place(skeleton.firstElementChild?.firstElementChild)
+    const skeletonStarter = place(skeleton.firstElementChild?.lastElementChild?.firstElementChild)
+    const askless: string[] = []
+    const watching = new MutationObserver(() => {
+      const drawn = !document.querySelector('[aria-label="Loading the library"]') && document.body.textContent?.includes('Harbour reopens')
+      if (drawn && !page.getByRole('textbox', { name: 'What to ask for' }).query()) askless.push('the widgets drawn without the ask box')
+    })
+    watching.observe(document.body, { childList: true, subtree: true })
+    arrive()
+    const box = page.getByRole('textbox', { name: 'What to ask for' })
+    await expect.element(box).toBeVisible()
+    if (!Object.keys(answers).length) await expect.element(page.getByRole('button', { name: 'Connect an AI' })).toBeVisible()
+    expect(place(box.element().closest('form'))).toEqual(skeletonBox)
+    expect(place(page.getByRole('button', { name: /^Live scores/ }).element())).toEqual(skeletonStarter)
+    await expect.element(page.getByText('Harbour reopens')).toBeVisible()
+    watching.disconnect()
+    expect(askless).toEqual([])
   })
 
   it('changes the layout open in the layout editor through its own apply, so it undoes', async () => {

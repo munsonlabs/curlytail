@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseCaption, MarkTrail, PromptField } from '@curlytail/pegboard'
+import { BaseButton, BaseTooltip, MarkTrail, PromptField } from '@curlytail/pegboard'
 import type { AiService } from '../service'
 
 // Asking the AI, as a card on a page: what to ask, sent with its button or ⌘↵, the studio's paw walking faintly behind it
 // (pressed in while it answers). Its default slot is beside the button (what it's asked in); `#answer` is under it all.
-// With no AI to ask, it says where to connect one.
+// With no AI to ask, its foot says where to connect one, so the card is as tall either way and nothing moves when it
+// learns which.
 withDefaults(defineProps<{ placeholder: string; action?: string; running?: boolean; single?: boolean; disabled?: boolean; trail?: boolean }>(), {
   action: 'Make it',
   trail: true,
@@ -39,14 +40,33 @@ defineExpose({ focus: () => field.value?.focus() })
       @stop="emit('stop')"
     >
       <template v-if="$slots.lead" #lead><slot name="lead" /></template>
-      <template #foot><slot /></template>
-      <template #after>
-        <p v-if="ai.answering.value === 'no'" class="ask-card-none">
-          <BaseCaption text="No AI is connected to ask." />
-          <BaseButton label="Connect one in Settings" size="xs" color="neutral" variant="soft" @click="ai.connectInSettings()" />
-        </p>
-        <slot name="answer" />
+      <template #foot>
+        <slot />
+        <BaseTooltip v-if="ai.answering.value === 'no'" text="No AI is connected to ask: connect one in Settings">
+          <span class="ask-card-none">
+            <BaseButton
+              class="ask-card-none-wide"
+              label="Connect an AI"
+              icon="i-lucide-plug"
+              size="xs"
+              color="neutral"
+              variant="soft"
+              @click="ai.connectInSettings()"
+            />
+            <BaseButton
+              class="ask-card-none-narrow"
+              aria-label="Connect an AI"
+              icon="i-lucide-plug"
+              size="xs"
+              color="neutral"
+              variant="soft"
+              square
+              @click="ai.connectInSettings()"
+            />
+          </span>
+        </BaseTooltip>
       </template>
+      <template #after><slot name="answer" /></template>
     </PromptField>
   </div>
 </template>
@@ -57,12 +77,21 @@ defineExpose({ focus: () => field.value?.focus() })
   isolation: isolate;
   width: 100%;
   max-width: 40rem;
+  container-type: inline-size;
 }
 .ask-card-none {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-inline-start: auto;
+}
+.ask-card-none-narrow {
+  display: none;
+}
+@container (max-width: 30rem) {
+  .ask-card-none-wide {
+    display: none;
+  }
+  .ask-card-none-narrow {
+    display: inline-flex;
+  }
 }
 </style>

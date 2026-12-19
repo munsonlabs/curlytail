@@ -29,8 +29,11 @@ const steps = host.partsAt('library-overview').length > 0
       <div class="overview-skeleton-starters">
         <div v-for="starter in 4" :key="starter" class="overview-skeleton-starter">
           <BaseSkeleton class="overview-skeleton-starter-icon" />
-          <BaseSkeleton class="overview-skeleton-starter-title" />
-          <BaseSkeleton class="overview-skeleton-starter-line" />
+          <span class="overview-skeleton-starter-title"><BaseSkeleton class="overview-skeleton-starter-bar" /></span>
+          <span class="overview-skeleton-starter-lines">
+            <BaseSkeleton class="overview-skeleton-starter-bar" />
+            <BaseSkeleton class="overview-skeleton-starter-bar overview-skeleton-starter-bar-short" />
+          </span>
         </div>
       </div>
     </div>
@@ -85,7 +88,7 @@ const steps = host.partsAt('library-overview').length > 0
 }
 .overview-skeleton-box {
   display: flex;
-  min-height: 8.9rem;
+  min-height: 8.8125rem;
   flex-direction: column;
   justify-content: space-between;
   padding: 0.75rem;
@@ -117,15 +120,15 @@ const steps = host.partsAt('library-overview').length > 0
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
+/* A starter's own sizes (pegboard's PromptStarters): its padding, icon, a line of title and two of description. */
 .overview-skeleton-starter {
   display: flex;
-  min-height: 9.25rem;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 0.875rem;
+  gap: 0.25rem;
+  padding: 1rem 0.875rem 0.9375rem;
   border-radius: 1rem;
   background: var(--editor-surface);
   box-shadow: var(--editor-shadow);
@@ -133,16 +136,36 @@ const steps = host.partsAt('library-overview').length > 0
 .overview-skeleton-starter-icon {
   width: 2.25rem;
   height: 2.25rem;
+  margin-bottom: 0.375rem;
   border-radius: 0.75rem;
 }
-.overview-skeleton-starter-title {
-  width: 70%;
-  height: 0.875rem;
-  margin-top: 0.25rem;
-}
-.overview-skeleton-starter-line {
+.overview-skeleton-starter-title,
+.overview-skeleton-starter-lines {
+  display: flex;
   width: 85%;
-  height: 0.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+}
+.overview-skeleton-starter-title {
+  height: 1lh;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.overview-skeleton-starter-lines {
+  height: 2lh;
+  font-size: 0.71875rem;
+  line-height: 1.35;
+}
+.overview-skeleton-starter-bar {
+  width: 100%;
+  height: 0.625rem;
+}
+.overview-skeleton-starter-title .overview-skeleton-starter-bar {
+  width: 80%;
+}
+.overview-skeleton-starter-bar-short {
+  width: 70%;
 }
 .overview-skeleton-mark {
   opacity: 0.6;
@@ -180,7 +203,7 @@ const steps = host.partsAt('library-overview').length > 0
   margin-top: auto;
   margin-inline-start: auto;
 }
-@media (min-width: 48rem) {
+@media (min-width: 40rem) {
   .overview-skeleton-starters {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
