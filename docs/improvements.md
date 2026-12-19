@@ -54,7 +54,8 @@ The first public release, each its own step.
 
 - **One server process per storage, but on R2.** Changes take turns within a process, and across processes only on R2's
   lock, so two Node servers on one S3 bucket or folder can overwrite each other's change.
-- **One login for everyone.** A password, a token or Cloudflare Access, and every login can do everything.
+- **Every login can do everything.** Each person signs in with the studio's OIDC provider, and anyone it lets in can
+  do anything: there are no roles yet.
 - **`curlytail validate` knows only a file's own components,** so a widget using a component kept in another file fails
   it.
 

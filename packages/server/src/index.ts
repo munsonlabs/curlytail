@@ -1,6 +1,4 @@
 export { anyOf } from './auth/anyOf'
-export { basicAuth } from './auth/basicAuth'
-export { bearerToken } from './auth/bearerToken'
 export { localOnly } from './auth/localOnly'
 export { type OidcAllow, type OidcOptions, oidc, oidcFromEnv } from './auth/oidc'
 export { createHandler } from './handler'

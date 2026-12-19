@@ -54,5 +54,4 @@ Releases aren't copied, nor where each library's app is installed or what other 
 the old studio published, so each library names its app in the new studio and is published again from there. Each
 studio's login is its own variables, never the other's and never an argument: `CURLYTAIL_FROM_OIDC_ISSUER`,
 `CURLYTAIL_FROM_CLIENT_ID` and `CURLYTAIL_FROM_CLIENT_SECRET` (and `_OIDC_AUDIENCE`), a client of that studio's
-provider, or `CURLYTAIL_FROM_TOKEN`, and the same with `TO`, set in your own shell beforehand. (A studio still locked
-with a password or Access takes `CURLYTAIL_FROM_PASSWORD`, or `_ACCESS_CLIENT_ID` and `_ACCESS_CLIENT_SECRET`.)
+provider, or `CURLYTAIL_FROM_TOKEN`, and the same with `TO`, set in your own shell beforehand.

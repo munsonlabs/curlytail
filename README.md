@@ -117,11 +117,10 @@ needs before it's published.
 ## Deploying the studio
 
 `vp run deploy studio` builds `apps/studio` and deploys it to Cloudflare Pages, as the static sites are, at
-`curlytail.pages.dev`: its page as static files, its server a Function on `/api/*` and `/published/*` over R2, all
-behind Cloudflare Access. Only the emails in `ACCESS_EMAIL` sign in, `/published/` is open to apps, and the server
-checks Access's token itself. Then it
-checks from outside: the API asks for a login, and, with an Access service token, what it publishes reads back from
-`/published/` with none. It reads every setting from the environment, and never asks for one. `--branch feat/x` deploys
+`curlytail.pages.dev`: its page as static files, signing people in with any OIDC provider (`OIDC_ISSUER`), its server a
+Function on `/api/*` and `/published/*` over R2, letting in only that provider's tokens, `/published/` open to apps.
+Then it checks from outside: the API asks for a login, and, signed in as the deploy's own client of the provider, what
+it publishes reads back from `/published/` with none. It reads every setting from the environment, and never asks for one. `--branch feat/x` deploys
 that branch's preview beside the live studio, and `vp run deploy prune --branch feat/x` takes it down; `vp run deploy`
 alone lists every command. From GitHub, **Deploy studio** does the
 same: by hand from the Actions tab (a branch's preview when one's named), or after each green push to `main` once the repository
@@ -130,8 +129,8 @@ variable `DEPLOY_STUDIO` is `true`. With `DEPLOY_PREVIEWS` `true`, each branch g
 to set up).
 
 Anywhere else that runs Node, or in a container, `serveStudio` (`@curlytail/server/node`) serves the built studio and
-its server from one process, over files or any bucket that speaks S3, behind one shared password you set in the
-host's own secrets ([`packages/server`](packages/server#the-studio-on-any-node-host-or-container)).
+its server from one process, over files or any bucket that speaks S3, letting in the same provider's tokens, its
+settings the host's own ([`packages/server`](packages/server#the-studio-on-any-node-host-or-container)).
 
 The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, and the stories
 app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load), deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
