@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { JsonHandlers } from '@munsonlabs/ghostwriter'
+import type { SentHeaders } from '@curlytail/sdk/client'
 import type { BuildApp, BuildJob, BuildRequest, BuildStudio, Built, Loaded } from '../../types/index'
 import { type AiTools, defaultTools } from '../tools'
 import { type Step, build } from './build'
@@ -13,9 +14,9 @@ export interface BuilderOptions<App extends BuildApp> {
   // The app installed at an address, loaded here.
   load: (address: string) => Promise<Loaded<{ app: App }>>
   // The studio as a build reads it and saves to it, signed in with `headers`.
-  studioFor: (at: { base: string; headers: Record<string, string> }, app?: App) => BuildStudio
+  studioFor: (at: { base: string; headers: SentHeaders }, app?: App) => BuildStudio
   // What it saves with when the request brings no login: this machine's own.
-  headers?: Record<string, string>
+  headers?: SentHeaders
   tools?: Partial<AiTools>
   log?: (line: string) => void
 }
@@ -44,7 +45,7 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
   const studioNow = () => (typeof studio === 'function' ? studio() : studio)?.replace(/\/+$/, '')
 
   // The app is found and loaded before anything's saved, so a build that can't start leaves no library behind.
-  async function run(request: BuildRequest, base: string, saving: Record<string, string>, step: Step): Promise<Loaded<Built>> {
+  async function run(request: BuildRequest, base: string, saving: SentHeaders, step: Step): Promise<Loaded<Built>> {
     const library = libraryOf(request)!
     const studio = studioFor({ base, headers: saving })
     const isNew = !(await studio.libraries()).some((each) => each.id === library.id)

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { done, required, step, stop } from '../../script.ts'
 import { lockStudio, serviceTokenId, zeroTrustTeam } from './access.ts'
 import { type Login, cloudflareApi, ensureBucket } from './api.ts'
-import { type ServiceToken, checkLocked, checkPublishing, checkServiceToken, untilItsUp } from './checks.ts'
+import { checkLocked, checkPublishing, checkSignedIn, untilItsUp } from './checks.ts'
 import { addressOf, configureProject, deletePreviews, deployToPages, ensureProject, previewsOrNone } from './pages.ts'
 import { deletePreviewFolder, keptUnder, previewFolders } from './r2.ts'
 import { STUDIO_FOLDER_ON_DISK, lockedHost, projectSettings, studioBuildEnv, whichStudio } from './which.ts'
@@ -15,7 +15,15 @@ function readLogin(): Login {
   }
 }
 
-function readDeploySettings(): { login: Login; emails: string[]; serviceToken?: ServiceToken } {
+// What a script sends, read from the environment by the sdk as its build has it: built by then, as the deploy builds
+// every package before it checks.
+async function scriptHeaders(): Promise<Record<string, string>> {
+  const login = '@curlytail/sdk/login'
+  const { serverHeaders } = (await import(login)) as { serverHeaders: () => Promise<Record<string, string>> }
+  return serverHeaders()
+}
+
+function readDeploySettings(): { login: Login; emails: string[]; serviceToken?: { id: string; secret: string } } {
   const login = readLogin()
   const emails = required('ACCESS_EMAIL', 'the email(s) that may sign in to the studio, comma-separated')
     .split(',')
@@ -63,11 +71,12 @@ export async function deployStudio(which: { branch?: string }): Promise<void> {
 
     step('Checking the lock, signed out')
     await checkLocked(address, studio.lockName)
-    if (serviceToken) {
-      step('Checking the service token, and publishing with it, from outside')
-      await checkServiceToken(address, studio.lockName, serviceToken)
-      await checkPublishing(address, serviceToken)
-    } else console.log('\n  No service token set, so publishing is checked by you: sign in and press Publish a sample.')
+    const headers = await scriptHeaders()
+    if (Object.keys(headers).length) {
+      step('Checking a script gets in, and publishing as one, from outside')
+      await checkSignedIn(address, studio.lockName, headers)
+      await checkPublishing(address, headers)
+    } else console.log('\n  No script login set, so publishing is checked by you: sign in and press Publish a sample.')
   } catch (error) {
     stop((error as Error).message)
   }

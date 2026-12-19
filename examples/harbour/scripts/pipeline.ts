@@ -13,7 +13,7 @@ const problems = await pipeline({
   out: example,
   version,
   environments: environmentsFrom(),
-  headers: serverHeaders(),
+  headers: await serverHeaders(),
   build: () => buildFront(example, version),
   say: (line) => console.log(line),
 })

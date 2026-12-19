@@ -15,7 +15,7 @@ const { switching, said } = await checkBeforeSwitching({
   studio,
   block: process.env.CURLYTAIL_CHECK === 'block',
   forcedBecause: process.env.CURLYTAIL_DEPLOY_FORCE,
-  headers: serverHeaders(),
+  headers: await serverHeaders(),
 })
 for (const line of said) (switching ? console.log : console.error)(line)
 if (!switching) process.exit(1)

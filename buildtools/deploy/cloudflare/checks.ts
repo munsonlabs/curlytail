@@ -12,14 +12,7 @@ async function retry<T>(attempt: () => Promise<T>, isDone: (answer: T) => boolea
   }
 }
 
-export interface ServiceToken {
-  id: string
-  secret: string
-}
-
 const sentToAccess = (response: Response) => /cloudflareaccess\.com/.test(response.headers.get('location') ?? '')
-
-const serviceHeaders = ({ id, secret }: ServiceToken) => ({ 'CF-Access-Client-Id': id, 'CF-Access-Client-Secret': secret })
 
 // A new address is Cloudflare's own 404 for its first few seconds, which a check would take for a studio with no lock.
 export async function untilItsUp(studioUrl: string): Promise<void> {
@@ -41,20 +34,21 @@ export async function checkLocked(studioUrl: string, lockName: string): Promise<
   if (sentToAccess(published)) stop(`/published/ asks for a login, so apps can't read it: check "${lockName}: published" in Zero Trust.`)
 }
 
-export async function checkServiceToken(studioUrl: string, lockName: string, serviceToken: ServiceToken): Promise<void> {
-  const signedIn = () => fetch(`${studioUrl}/api/health`, { headers: serviceHeaders(serviceToken), redirect: 'manual' })
+/** `headers`, what a script sends (`serverHeaders()`, `@curlytail/sdk/login`), let in. */
+export async function checkSignedIn(studioUrl: string, lockName: string, headers: Record<string, string>): Promise<void> {
+  const signedIn = () => fetch(`${studioUrl}/api/health`, { headers, redirect: 'manual' })
   // A policy just changed takes Access a moment to apply.
   const answer = await retry(signedIn, (response) => response.ok, { tries: 6, wait: 5000 })
-  if (!answer.ok) stop(`/api/health with the service token answered ${answer.status}: check "${lockName}: its scripts" in Zero Trust.`)
-  console.log(`  /api/health with it: answers ${tick()}`)
+  if (!answer.ok) stop(`/api/health signed in as a script answered ${answer.status}: check "${lockName}: its scripts" in Zero Trust.`)
+  console.log(`  /api/health signed in as a script: answers ${tick()}`)
 }
 
-/** Publishes a file with the service token and reads it back with no login: the whole way through. */
-export async function checkPublishing(studioUrl: string, serviceToken: ServiceToken): Promise<void> {
+/** Publishes a file signed in as a script and reads it back with no login: the whole way through. */
+export async function checkPublishing(studioUrl: string, headers: Record<string, string>): Promise<void> {
   const check = { deployedAt: new Date().toISOString() }
   const put = await fetch(`${studioUrl}/api/published/deploy-check.json`, {
     method: 'PUT',
-    headers: { ...serviceHeaders(serviceToken), 'content-type': 'application/json' },
+    headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify(check),
   })
   console.log(`  publishing deploy-check.json: ${put.status === 201 ? `stored ${tick()}` : `answered ${put.status} ${cross()}`}`)

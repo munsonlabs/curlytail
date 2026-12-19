@@ -93,5 +93,5 @@ It only warns, so a rollback in a hurry is never held up; `CURLYTAIL_CHECK=block
 In a real pipeline, each step is the same with the deploy an upload: `deploy/<environment>/<version>/` copied to the
 environment's bucket or site, and the switch the deploy repo's. Each environment's studio is a variable of its
 deployment (`CURLYTAIL_STUDIO_<ENVIRONMENT>`), and the studio's login comes from the environment the same way
-(`CURLYTAIL_TOKEN`, or an Access service token, `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`), set as the CI
-service's secrets, never in the repo or a command's arguments.
+(a client of the studio's OIDC provider, `CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and
+`CURLYTAIL_OIDC_AUDIENCE`, or a token, `CURLYTAIL_TOKEN`), set as the CI service's secrets, never in the repo or a command's arguments.

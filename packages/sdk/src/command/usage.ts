@@ -9,8 +9,9 @@ export const USAGE = `Usage: curlytail <command>, run in your app's folder
 
   curlytail import <from> <to>    Every library of one studio copied to another, with its webviews, images and
                                   fonts: one the new studio has is left as it is. Releases aren't copied. Each
-                                  studio's login is its own: CURLYTAIL_FROM_PASSWORD (or _TOKEN, or
-                                  _ACCESS_CLIENT_ID and _ACCESS_CLIENT_SECRET) and CURLYTAIL_TO_PASSWORD
+                                  studio's login is its own: CURLYTAIL_FROM_OIDC_ISSUER, _CLIENT_ID and
+                                  _CLIENT_SECRET (and _OIDC_AUDIENCE), a client of its provider, or _TOKEN; the
+                                  same with CURLYTAIL_TO_
 
 A file is one widget, a list of them, or a library's { "widgets": [...] }.
 

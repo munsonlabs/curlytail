@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
+import type { SentHeaders } from '@curlytail/sdk/client'
 import { type BuildJob, type BuildRequest, type BuildStudio, type Builder, buildRoutes, createAiApp, createBuilder } from '@curlytail/ai/node'
 import { kit, ofType } from '../fixtures'
 import { localSite, readerOfLocalSites, standIn } from './fakes'
@@ -41,7 +42,7 @@ function memoryStudio({ app }: { app?: string } = {}) {
     headers: [],
   } as Record<string, any>
   if (app) Object.assign(kept, { libraries: ['sport'], apps: { sport: app } })
-  const studioFor = ({ headers }: { headers: Record<string, string> }): BuildStudio => {
+  const studioFor = ({ headers }: { headers: SentHeaders }): BuildStudio => {
     kept.headers.push(headers)
     return {
       libraries: async () => kept.libraries.map((id: string) => ({ id })),

@@ -6,8 +6,8 @@ export const USAGE = `Usage:
       Needs Node and a signed-in Claude Code; reading a site with pictures needs Playwright's Chromium.
 
       --studio builds whole libraries for that studio too (/api/ai/build there, or /api/build here), saving as whoever
-      asked, else as this machine: CURLYTAIL_TOKEN, CURLYTAIL_PASSWORD, or CF_ACCESS_CLIENT_ID and
-      CF_ACCESS_CLIENT_SECRET, an Access service token.
+      asked, else as this machine: a client of the studio's provider (CURLYTAIL_OIDC_ISSUER, CURLYTAIL_CLIENT_ID,
+      CURLYTAIL_CLIENT_SECRET and CURLYTAIL_OIDC_AUDIENCE), or a token it has, CURLYTAIL_TOKEN.
 
       --tunnel makes it reachable from the internet through a Cloudflare quick tunnel and prints that address: no
       account, a new address each run, cloudflared if it's installed, else Cloudflare's through npx. If the tunnel

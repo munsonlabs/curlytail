@@ -78,7 +78,7 @@ Docker, as a deployed studio does (`apps/studio/oidc/README.md`).
 own `tsconfig` (`vue-tsc` where there are templates), and the build tools'. `npx vp run` lists every task. A package's own README says what it holds and how its parts work together.
 
 Every Curlytail package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
-with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue left out (pegboard and the third-party packages, knowing nothing of Curlytail, build on shipkit's own config). Its tests read every other package from source,
+with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue and the repo's packages left out but a private one a public package carries in its build (`bundled`: the sdk's `@munsonlabs/tokengate`) (pegboard and the third-party packages, knowing nothing of Curlytail, build on shipkit's own config). Its tests read every other package from source,
 through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`; an example's own packages through
 `sourceAliasesIn`), so nothing is built first.
 An app's config (the studio's, the stories feed's) is shipkit's `vueConfig(import.meta.url)`: its folder, `base`, page,

@@ -19,7 +19,7 @@ export async function appAt(address: string | undefined): Promise<{ app: NodeApp
 
 // The kit's tools, and the studio's beside them when one's named, signed in as this machine.
 export function agentTools(app: NodeApp, studioAddress?: string): Tool[] {
-  const studio = studioAddress && buildStudio({ base: studioAddress, headers: serverHeaders() }, app)
+  const studio = studioAddress && buildStudio({ base: studioAddress, headers: () => serverHeaders() }, app)
   const componentsOf = studio ? async (library: string) => ((await studio.drafts(library)) as Definition[]).filter(isComponent) : undefined
   return [...kitTools({ kit: app.kit, samples: app.samples, componentsOf }), ...(studio ? studioTools({ kit: app.kit, studio }) : [])]
 }

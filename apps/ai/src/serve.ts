@@ -22,7 +22,7 @@ export function serveAi({ port, token, origins, studio, log, tools }: ServeOptio
   const say = timed(log)
   const routes = studio
     ? buildRoutes(
-        createBuilder({ studio, load: (address) => kitFromApp(address), studioFor: buildStudio, headers: serverHeaders(), tools, log: say }),
+        createBuilder({ studio, load: (address) => kitFromApp(address), studioFor: buildStudio, headers: () => serverHeaders(), tools, log: say }),
       )
     : undefined
   let reached = false

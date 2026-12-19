@@ -46,7 +46,7 @@ In `cloudflare/`:
 | `api.ts`    | Cloudflare's API for one account, and the bucket.                                                                                                                                                              |
 | `r2.ts`     | The previews bucket's files, through R2's API: the folder a preview published to, from its alias, and deleting it (untried against a real account, tested with the API in memory).                             |
 | `access.ts` | The Access lock: the team, the service token, locking a studio and unlocking it.                                                                                                                               |
-| `checks.ts` | The checks from outside: the studio's up, the API asks for a login, a service token gets in and publishes.                                                                                                     |
+| `checks.ts` | The checks from outside: the studio's up, the API asks for a login, a script (`serverHeaders()`) gets in and publishes.                                                                                        |
 
 `sites.ts` lists the static sites: pegboard's playground, and `app`, the stories example's feed
 (`examples/stories/apps/feed`) at `curlytail-app.pages.dev`, its kit installed beside it at `/curlytail/` for a studio

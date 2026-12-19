@@ -78,7 +78,8 @@ so a wrong one takes as long to refuse whatever its length or how much of it is 
 401 asking for what the lock wants (`WWW-Authenticate`), which makes a browser show its login box, or 403 by a lock
 there's nothing to send to (Access, `localOnly`). A `POST` must say it's JSON (415 if not): a browser sends another
 site's form or text `POST` without asking first, and this way it can't change anything. On the other side,
-`serverHeaders()` (`@curlytail/sdk/login`) reads what a script sends from its environment.
+`serverHeaders()` (`@curlytail/sdk/login`) reads what a script sends from its environment: a token from the same
+provider by client credentials, so people and scripts come in one way.
 
 ### Signing in with any OIDC provider
 
