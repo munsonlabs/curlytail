@@ -2,8 +2,9 @@
 
 The `./client` entry: a studio's server as plain functions over `fetch`, its paths the ones the server registers
 (`apiPaths`, from `PATHS`). `createClient({ base, headers })` asks the server at `base` (the page's own by default),
-sending `headers` with every request: an object, or a function read afresh each time; from a script, `serverHeaders()`
-(`./login`).
+sending `headers` with every request: an object, or a function read afresh each time, waited for when it answers in
+time (a token being renewed); from a script, `serverHeaders()` (`./login`). `unauthorized()`, when it's given, is told
+of a 401 before it's thrown, so a page signs in again.
 
 What the server refused comes back as a `ServerError` (`./server`'s, the one the server threw), its sentence the
 server's own and its `status` the server's: a 409 is someone else's save since, a sentence to show, never a crash. One

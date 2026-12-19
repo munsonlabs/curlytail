@@ -30,10 +30,12 @@
     "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
     "@munsonlabs/sitereader": "*",
+    "oidc-client-ts": "3.5.0",
     "vue-router": "4.6.4"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
+    "@munsonlabs/tokengate": "*",
     "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },

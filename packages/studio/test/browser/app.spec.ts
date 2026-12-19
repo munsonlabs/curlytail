@@ -143,4 +143,22 @@ describe('the studio as an app, in a browser', () => {
       .poll(() => bars().every((bar, at, all) => bar.right <= 390 && bar.top === all[0]!.top && (at === 0 || bar.left >= all[at - 1]!.right)))
       .toBe(true)
   })
+
+  it('says who’s signed in, and signs them out, from the header', async () => {
+    serve()
+    const signOut = vi.fn(async () => {})
+    const session = { person: () => 'sam@example.com', headers: () => ({}), signInAgain: async () => {}, signOut }
+    unmount = mountStudio('/', { session })
+    await page.getByRole('button', { name: 'Signed in' }).click()
+    await expect.element(page.getByText('sam@example.com')).toBeVisible()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('has no one to sign out with nobody signed in, as on this machine', async () => {
+    serve()
+    unmount = mountStudio('/')
+    await expect.element(page.getByRole('link', { name: 'Every library' })).toBeVisible()
+    expect(page.getByRole('button', { name: 'Signed in' }).query()).toBeNull()
+  })
 })

@@ -9,9 +9,30 @@ export interface StudioRouter {
   push(to: unknown): Promise<unknown>
 }
 
+export interface SignInOptions {
+  issuer: string
+  clientId: string
+  // The API the token is asked for, sent as `audienceParameter` (RFC 8707's `resource` unless told otherwise).
+  audience?: string
+  audienceParameter?: string
+  scope?: string
+  // Where the provider sends the browser back: the page's own address unless told otherwise.
+  redirectUri?: string
+  renewBefore?: number
+}
+
+// Who's signed in, and what the studio sends its server for them.
+export interface Session {
+  person(): string
+  headers(): Record<string, string>
+  signInAgain(): Promise<void>
+  signOut(): Promise<void>
+}
+
 export interface HostOptions {
   server?: string
   headers?: SentHeaders
+  session?: Session
   modules?: readonly StudioModule[]
   app?: HostApp | (() => Promise<HostApp | { default: HostApp }>)
   name?: string

@@ -31,6 +31,7 @@ interface Approval {
   nonce?: string
   resource?: string
   claims: JWTPayload
+  expiresIn: number
 }
 
 const KEY_ID = 'stand-in'
@@ -76,7 +77,7 @@ export async function standInIssuer({ issuer = 'https://issuer.example.com', tok
     void clients.set(id, { secret, claims, expiresIn })
 
   // The provider's sign-in page, the person signed in as `claims`: where it sends the browser back, with a code.
-  function approve(authorizeAddress: string, claims: JWTPayload): string {
+  function approve(authorizeAddress: string, claims: JWTPayload, { expiresIn = 3600 }: { expiresIn?: number } = {}): string {
     const asking = new URL(authorizeAddress).searchParams
     const code = randomId()
     const redirectUri = asking.get('redirect_uri') ?? ''
@@ -88,7 +89,9 @@ export async function standInIssuer({ issuer = 'https://issuer.example.com', tok
       challenge: asking.get('code_challenge') ?? '',
       nonce,
       resource,
-      claims,
+      // Every person the provider signs in has its own id, as an ID token must name one.
+      claims: { sub: randomId(), ...claims },
+      expiresIn,
     })
     const back = new URL(redirectUri)
     back.searchParams.set('code', code)
@@ -101,11 +104,11 @@ export async function standInIssuer({ issuer = 'https://issuer.example.com', tok
     refreshes.set(refreshToken, approval)
     const access = { ...approval.claims, client_id: approval.clientId, aud: approval.resource ?? approval.clientId }
     return json({
-      access_token: await sign(access),
+      access_token: await sign(access, { expiresIn: approval.expiresIn }),
       id_token: await sign({ ...approval.claims, aud: approval.clientId, ...(approval.nonce && { nonce: approval.nonce }) }),
       refresh_token: refreshToken,
       token_type: 'Bearer',
-      expires_in: 3600,
+      expires_in: approval.expiresIn,
       scope: 'openid email offline_access',
     })
   }

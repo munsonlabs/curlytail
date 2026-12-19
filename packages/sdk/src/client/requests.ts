@@ -1,10 +1,12 @@
 import { ServerError } from '../server/serverError'
 
-export type SentHeaders = Record<string, string> | (() => Record<string, string>)
+export type SentHeaders = Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>)
 
 export interface RequestsOptions {
   base?: string
   headers?: SentHeaders
+  // Told of a 401, a sign-in run out, before it's thrown.
+  unauthorized?: () => void
 }
 
 // What's on its way by key is joined, not sent again; once it's answered, the next is sent as ever.
@@ -20,18 +22,22 @@ function inFlight() {
   }
 }
 
-export function createRequests({ base = '', headers = {} }: RequestsOptions = {}) {
+export function createRequests({ base = '', headers = {}, unauthorized }: RequestsOptions = {}) {
   const at = (path: string) => `${base.replace(/\/$/, '')}${path}`
-  const sent = (): Record<string, string> => ({ 'Content-Type': 'application/json', ...(typeof headers === 'function' ? headers() : headers) })
+  const sent = async (): Promise<Record<string, string>> => ({
+    'Content-Type': 'application/json',
+    ...(typeof headers === 'function' ? await headers() : headers),
+  })
 
   // What the server refused is its own sentence, with its status (a 409 is someone's save since); one that never
   // answered is status 0.
   async function send(method: string, path: string, body?: unknown): Promise<Response> {
-    const init = { method, headers: sent(), ...(body !== undefined && { body: JSON.stringify(body) }) }
+    const init = { method, headers: await sent(), ...(body !== undefined && { body: JSON.stringify(body) }) }
     const response = await fetch(at(path), init).catch(() => {
       throw new ServerError(`${at(path) || path} didn’t answer: is the server up?`, 0)
     })
     if (response.ok) return response
+    if (response.status === 401) unauthorized?.()
     const answer = (await response.json().catch(() => ({}))) as { error?: unknown }
     throw new ServerError(typeof answer.error === 'string' ? answer.error : `The server answered ${response.status}.`, response.status)
   }
@@ -60,8 +66,8 @@ export function createRequests({ base = '', headers = {} }: RequestsOptions = {}
   const once = inFlight()
 
   // Sent with the login, its Response as it is, for an answer read as it comes.
-  const raw = (path: string, init: RequestInit = {}) =>
-    fetch(at(path), { ...init, headers: { ...sent(), ...(init.headers as Record<string, string>) } })
+  const raw = async (path: string, init: RequestInit = {}) =>
+    fetch(at(path), { ...init, headers: { ...(await sent()), ...(init.headers as Record<string, string>) } })
 
   return { api, bytes, readShared, readPublished, once, raw }
 }
