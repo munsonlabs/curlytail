@@ -15,6 +15,10 @@ export interface Storage {
 
 export type Settings = Record<string, any>
 
+// The addresses a studio's page may be served from, to be answered with CORS: a list, or read from a host's `env` (a
+// list separated by commas), as a Worker's settings come with each request.
+export type Origins = string[] | ((env: Settings) => string | string[] | undefined)
+
 // Who a request came in as, by the claim its auth reads (an email unless told otherwise); none for a script.
 export interface SignedIn {
   person?: string

@@ -16,6 +16,7 @@ export type {
   ModuleRouteAnswer,
   ModuleRouteContext,
   ModuleRouter,
+  Origins,
   OwnStore,
   Route,
   ServerModule,

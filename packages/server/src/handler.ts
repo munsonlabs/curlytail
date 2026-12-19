@@ -1,6 +1,6 @@
 import { bodyWithin } from '@munsonlabs/thinwire'
 import { answerError, notHere, notSaidJson, refused, refusedPage, sayJson, tooLarge } from './answers'
-import { answerPreflight, withCors } from './cors'
+import { answerPreflight, originsIn, withCors } from './cors'
 import { isPublishedPath, isServerPath } from './paths'
 import { checkedModules, moduleContext, mountPublished, mountRoutes } from './modules/mountModules'
 import { createRouter } from './router'
@@ -15,13 +15,13 @@ import { publishedRoutes } from './routes/published'
 import { settingsRoutes } from './routes/settings'
 import { uploadedRoutes } from './routes/uploaded'
 import { type Store, createStore } from './store/index'
-import type { Auth, Handler, Host, HostWithPage, ServerModule, Storage } from './types/index'
+import type { Auth, Handler, Host, HostWithPage, Origins, ServerModule, Storage } from './types/index'
 
 const TEN_MB = 10 * 1024 * 1024
 
 export interface HandlerOptions {
   auth: Auth
-  origins?: string[]
+  origins?: Origins
   modules?: readonly ServerModule[]
   // The most a request's body may be, in bytes.
   bodyLimit?: number
@@ -49,10 +49,10 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
   imageRoutes(router)
   fontRoutes(router)
   settingsRoutes(router, mounted)
-  mountRoutes(router, mounted, context)
+  mountRoutes(router, mounted, services)
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
-    if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)
+    if (request.method === 'OPTIONS') return answerPreflight(request, path, originsIn(origins, host.env ?? {}))
     let person: string | undefined
     if (!isPublishedPath(path)) {
       const admitted = await auth(request, host.env ?? {})
@@ -74,7 +74,7 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
     const path = new URL(request.url).pathname
     if (!isServerPath(path)) return undefined
     const response = await answer(request, path, host).catch(answerError)
-    return withCors(response, request, path, origins)
+    return withCors(response, request, path, originsIn(origins, host.env ?? {}))
   }
 
   // The page is behind the same lock as the API: only what's published is open.

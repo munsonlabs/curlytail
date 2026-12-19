@@ -1,5 +1,6 @@
 import { createHandler } from '../handler'
-import type { Auth, ServerModule, Settings } from '../types/index'
+import type { ListSetting } from '../auth/listSetting'
+import type { Auth, Env, ServerModule } from '../types/index'
 import { fileStorage } from './fileStorage'
 import { localOnly } from '../auth/localOnly'
 import { type NodeMiddleware, toNodeMiddleware } from './middleware'
@@ -21,10 +22,10 @@ export function curlytailServer({
 }: {
   folder: string
   auth?: Auth
-  origins?: string[]
+  origins?: ListSetting
   modules?: readonly ServerModule[]
   bodyLimit?: number
-  env?: Settings
+  env?: Env
 }): DevServerPlugin {
   return {
     name: 'curlytail:server',

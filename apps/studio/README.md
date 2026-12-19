@@ -66,6 +66,14 @@ Locally there's no Access in front, so `npm run cloudflare` lets in what's addre
 does (Pages never hands a deployed Function such a request), and nothing addressed to any other host without Access.
 Its R2 is kept in `.wrangler/`, which git ignores.
 
+## Its page and its server apart
+
+The page needs nothing of its host but its files: built with `VITE_STUDIO_API`, its server's address, any static host
+serves it (one that answers an address it hasn't a file for with `index.html`, for the studio's router), and the
+server runs at that address on its own (`cloudflareWorker` or `serveStudio` with no pages, `@curlytail/server`),
+answering the page's address with CORS when it's in the server's `STUDIO_ORIGINS`. Unset, the page asks its own
+address, as Pages serves both here.
+
 ## Signing in
 
 Built with a provider, the studio signs a person in before it reads anything (`signIn`, `@curlytail/studio`), and its

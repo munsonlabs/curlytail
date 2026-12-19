@@ -1,4 +1,6 @@
+import { type ListSetting, listIn } from './auth/listSetting'
 import { isPublishedPath } from './paths'
+import type { Env } from './types/index'
 
 // Apps read what's published from other sites than the studio's.
 const OPEN_TO_APPS = { 'Access-Control-Allow-Origin': '*' }
@@ -9,7 +11,9 @@ const STUDIO_ASKS = {
   'Access-Control-Max-Age': '600',
 }
 
-export function corsFor(request: Request, path: string, origins: string[]): Record<string, string> {
+export const originsIn = (origins: ListSetting, env: Env): string[] => listIn(origins, env).map((origin) => origin.replace(/\/+$/, ''))
+
+function corsFor(request: Request, path: string, origins: string[]): Record<string, string> {
   if (isPublishedPath(path)) return OPEN_TO_APPS
   const origin = request.headers.get('origin')
   return origin && origins.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}
