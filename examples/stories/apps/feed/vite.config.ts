@@ -25,7 +25,8 @@ export default {
       // The feed itself is what a studio's phone shows of a library on this app.
       preview: '/?preview&library={library}',
       element: true,
-      devStudio: 'http://localhost:5197',
+      // The studio's API on this machine (apps/api), which it publishes from.
+      devStudio: 'http://localhost:5198',
     }),
   ],
   build: { ...base.build, rollupOptions: { ...base.build?.rollupOptions, input: { feed: page('index.html'), embed: page('embed.html') } } },

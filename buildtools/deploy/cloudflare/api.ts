@@ -1,4 +1,4 @@
-import { stop, tick } from '../../script.ts'
+import { required, stop, tick } from '../../script.ts'
 
 const API = 'https://api.cloudflare.com/client/v4'
 
@@ -9,6 +9,14 @@ export type Call = (method: string, path: string, body?: object) => Promise<any>
 export interface Login {
   token: string
   account: string
+}
+
+/** `tokenHint` says how to make a token the command can use. */
+export function readLogin(tokenHint = 'make one in the dashboard (My Profile → API Tokens), with the permissions apps/api/README.md lists'): Login {
+  return {
+    token: required('CLOUDFLARE_API_TOKEN', tokenHint),
+    account: required('CLOUDFLARE_ACCOUNT_ID', "it's on the dashboard's home page, under Account ID"),
+  }
 }
 
 export function cloudflareApi({ token, account }: Login): Call {

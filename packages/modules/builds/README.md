@@ -25,7 +25,7 @@ A studio has it when it's in both its lists of modules, the pages' and the serve
 import { buildsStudio } from '@curlytail/builds/studio'
 export const studioModules = [buildsStudio({ followInstalls: import.meta.env.DEV })]
 
-// The server's (apps/studio/functions/[[path]].ts)
+// The API's (apps/api/src/modules.ts)
 import builds from '@curlytail/builds/server'
 export const serverModules = [builds]
 ```

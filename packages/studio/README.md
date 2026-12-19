@@ -10,9 +10,9 @@ The whole studio as an app: its libraries, its settings, and the modules it's gi
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                                                                                                                   |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `createStudioApp(options)`, the studio as an app: its router, frame and editor page; `createHost(options)`, the studio's context for every page and module part (`useHost()`, `@curlytail/editor/host`); `signIn(options)`, a person signed in with an OIDC provider first; `StudioAppOptions`, `HostOptions`, `SignInOptions` and `Session` |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `createStudioApp(options)`, the studio as an app: its router, frame and editor page; `createHost(options)`, the studio's context for every page and module part (`useHost()`, `@curlytail/editor/host`); `readStudioConfig()`, its `/studio.json`: its API's address and the provider it signs in with; `signIn(options)`, a person signed in with an OIDC provider first; `StudioAppOptions`, `HostOptions`, `SignInOptions`, `Session` and `StudioConfig` |
 
 ## The app
 
@@ -72,6 +72,14 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
   and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is
   `SaveProblem`, with Try again.
+
+## Its config
+
+`readStudioConfig()` reads `/studio.json` from the page's own origin, `no-cache`, before the app is made: `{ api, oidc }`,
+its API's address and the provider it signs in with (`signIn`'s options), so one build is any studio. With none there
+it's the page's own origin and nobody signed in; an `api` or `oidc.issuer` that isn't `https://` (but `localhost` and
+`127.0.0.1`), or a file that isn't the shape, is a `[curlytail]` sentence in `{ problem }`, never thrown. Nothing in the
+page's own address changes it. It holds no secret.
 
 ## Signing in
 

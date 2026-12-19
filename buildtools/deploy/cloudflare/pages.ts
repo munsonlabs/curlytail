@@ -1,8 +1,9 @@
 // Cloudflare Pages, for the studio and the static sites alike; and the static sites' deploy and prune.
 import { execFileSync } from 'node:child_process'
-import { cross, done, required, step, stop, tick } from '../../script.ts'
+import { cross, done, step, stop, tick } from '../../script.ts'
 import { type ChosenSite, buildSite, chosenSites } from '../sites.ts'
-import { type Call, type Login, cloudflareApi } from './api.ts'
+import { type Call, type Login, cloudflareApi, readLogin } from './api.ts'
+import { apiForSites } from './workers.ts'
 
 export interface Deployment {
   id: string
@@ -88,19 +89,12 @@ async function checkSite(site: ChosenSite, address: string | undefined): Promise
   for (const path of site.checks ?? []) await checkAnswers(site.name, `${address?.replace(/\/$/, '')}/${path}`)
 }
 
-function readLogin(hint: string): Login {
-  return {
-    token: required('CLOUDFLARE_API_TOKEN', hint),
-    account: required('CLOUDFLARE_ACCOUNT_ID', "it's on the dashboard's home page, under Account ID"),
-  }
-}
-
 async function deploySite(call: Call, login: Login, site: ChosenSite, branch: string): Promise<string | undefined> {
   step(`${site.name}: Pages project "${site.project}"`)
   const liveAddress = await ensureProject(call, site.project)
 
   step(`${site.name}: building`)
-  buildSite(site)
+  buildSite(site, await apiForSites(call, branch))
 
   step(`${site.name}: deploying as ${branch === 'main' ? 'the live site' : `${branch}'s preview`}`)
   deployToPages(login, { folder: site.folder, output: site.output, project: site.project, branch })

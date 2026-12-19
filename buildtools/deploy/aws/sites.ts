@@ -36,7 +36,8 @@ export async function deploySites({ site, branch }: { site?: string; branch: str
         stop(`No bucket "${each.project}" these keys reach: make it in ${s3.region}, served as a website or through CloudFront.`)
 
       step(`${each.name}: building`)
-      buildSite(each)
+      // This provider deploys no API, so a site built with its address is told it: where it's deployed elsewhere.
+      buildSite(each, process.env.STUDIO_API?.trim())
 
       const prefix = prefixFor(branch)
       step(`${each.name}: uploading as ${branch === 'main' ? 'the live site' : `${branch}'s preview`}`)
