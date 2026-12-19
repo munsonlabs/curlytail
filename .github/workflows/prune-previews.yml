@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  # Deletes what the branch's preview studio published (its folder in the previews bucket), then its previews on
-  # Pages, with the deploy's token (its Workers R2 Storage Edit covers the files). Never the live studio: the CLI refuses it.
+  # Deletes what the branch's preview API published (its folder in the previews bucket), then its Worker, then the
+  # studio's previews on Pages, with the deploy's token. Never the live ones: the CLI refuses them.
   studio:
     if: >-
       github.event_name == 'workflow_dispatch' ||
@@ -29,12 +29,15 @@ jobs:
       group: deploy-studio-${{ inputs.branch || github.event.ref }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Node alone, no install: the Cloudflare provider needs only fetch, and the repo's Node runs .ts as it is.
-      - uses: actions/setup-node@v7
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - run: node buildtools/deploy/cli.ts prune studio --branch "$BRANCH"
+      - name: Delete the branch's API, then its studio
+        run: node buildtools/deploy/cli.ts prune api --branch "$BRANCH" && node buildtools/deploy/cli.ts prune studio --branch "$BRANCH"
         env:
           BRANCH: ${{ inputs.branch || github.event.ref }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

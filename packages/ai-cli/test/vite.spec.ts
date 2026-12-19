@@ -42,7 +42,7 @@ const asked = (path: string, host: string, body?: unknown, from?: string) =>
     sent.end(body === undefined ? undefined : JSON.stringify(body))
   })
 
-describe('curlytailAiPlugin, the AI in the studio’s dev server', () => {
+describe('curlytailAiPlugin, the AI in the API’s dev server', () => {
   it('answers this machine its ping and its build, saying what a build is missing', async () => {
     expect((await asked('/api/ping', `localhost:${port}`)).json()).toEqual({ ok: true, ai: 'claude' })
     const refused = await asked('/api/ai/build', `localhost:${port}`, { library: 'sport' })

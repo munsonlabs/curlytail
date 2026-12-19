@@ -1,0 +1,11 @@
+# No other site may frame the studio, as its page holds a token that publishes. Its scripts are left open: it imports
+# each app's entry and each library's blocks from the addresses it's given, and the AI tries a block in a srcdoc frame,
+# which takes this page's policy.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+
+/studio.json
+  Cache-Control: no-cache

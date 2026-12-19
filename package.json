@@ -15,7 +15,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp run -r dev",
-    "dev:stories": "vp run --filter studio-app --filter stories-feed --parallel --log labeled dev",
+    "dev:stories": "vp run --filter api-app --filter studio-app --filter stories-feed --parallel --log labeled dev",
     "dev:oidc": "node apps/studio/oidc/devOidc.ts",
     "build": "vp run -r build",
     "test": "vp run -r test",

@@ -21,7 +21,7 @@ needs it is gone, and drafting works as ever.
 import releases from '@curlytail/releases/studio'
 export const studioModules = [releases]
 
-// The server's (apps/studio/functions/[[path]].ts)
+// The API's (apps/api/src/modules.ts)
 import releases from '@curlytail/releases/server'
 export const serverModules = [releases]
 ```

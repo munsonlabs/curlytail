@@ -10,7 +10,7 @@ and the story page it opens whole.
 | `apps/story-page` | `stories-story-page`: a webview, the page a story opens on, drawn from the parts each library publishes for it; built into the install by the feed                                  |
 | `extensions`      | Two kit extensions, blocks a library adds on its **Extensions** page with no new build of the app: `chart-element`, plain JavaScript, and `chart-vue`, Vue built as a web component |
 
-From the repo's root, the studio (5197) and the feed (5320) together, the app installed beside the feed and rebuilt as
+From the repo's root, the studio (5197), its API (5198) and the feed (5320) together, the app installed beside the feed and rebuilt as
 you save:
 
 ```bash

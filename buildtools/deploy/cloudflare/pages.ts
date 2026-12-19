@@ -1,8 +1,6 @@
-// Cloudflare Pages, for the studio and the static sites alike; and the static sites' deploy and prune.
+// Cloudflare Pages, for the studio and the static sites alike.
 import { execFileSync } from 'node:child_process'
-import { cross, done, required, step, stop, tick } from '../../script.ts'
-import { type ChosenSite, buildSite, chosenSites } from '../sites.ts'
-import { type Call, type Login, cloudflareApi } from './api.ts'
+import type { Call, Login } from './client.ts'
 
 export interface Deployment {
   id: string
@@ -75,63 +73,4 @@ export async function deletePreviews(call: Call, project: string, branch: string
     console.log(`  deleted ${preview.url}`)
   }
   return previews.length
-}
-
-async function checkAnswers(name: string, address: string | undefined): Promise<void> {
-  const answer = address ? await fetch(address).catch(() => undefined) : undefined
-  console.log(`  ${address}: ${answer?.ok ? `answers ${tick()}` : `answered ${answer?.status ?? 'nothing'} ${cross()}`}`)
-  if (!answer?.ok) stop(`${name} doesn't answer at ${address}: open it in a browser, as a new address can take a minute.`)
-}
-
-async function checkSite(site: ChosenSite, address: string | undefined): Promise<void> {
-  await checkAnswers(site.name, address)
-  for (const path of site.checks ?? []) await checkAnswers(site.name, `${address?.replace(/\/$/, '')}/${path}`)
-}
-
-function readLogin(hint: string): Login {
-  return {
-    token: required('CLOUDFLARE_API_TOKEN', hint),
-    account: required('CLOUDFLARE_ACCOUNT_ID', "it's on the dashboard's home page, under Account ID"),
-  }
-}
-
-async function deploySite(call: Call, login: Login, site: ChosenSite, branch: string): Promise<string | undefined> {
-  step(`${site.name}: Pages project "${site.project}"`)
-  const liveAddress = await ensureProject(call, site.project)
-
-  step(`${site.name}: building`)
-  buildSite(site)
-
-  step(`${site.name}: deploying as ${branch === 'main' ? 'the live site' : `${branch}'s preview`}`)
-  deployToPages(login, { folder: site.folder, output: site.output, project: site.project, branch })
-
-  const address = await addressOf(call, site.project, branch, liveAddress)
-  await checkSite(site, address)
-  return address
-}
-
-export async function deploySites({ site, branch }: { site?: string; branch: string }): Promise<void> {
-  const sites = chosenSites(site)
-  const login = readLogin('make one in the dashboard (My Profile → API Tokens) with Cloudflare Pages · Edit')
-  const call = cloudflareApi(login)
-  try {
-    const deployed: string[] = []
-    for (const each of sites) deployed.push(`${each.name}: ${await deploySite(call, login, each, branch)}`)
-    done(`Deployed:\n  ${deployed.join('\n  ')}`)
-  } catch (error) {
-    stop((error as Error).message)
-  }
-}
-
-/** Only previews are listed, so a live site is never touched. */
-export async function pruneSites({ site, branch }: { site?: string; branch?: string }): Promise<void> {
-  const sites = chosenSites(site)
-  if (!branch) stop('Name the branch whose previews to delete: --branch feat/dark-mode, exactly as named.')
-  const call = cloudflareApi(readLogin('the one the deploy uses'))
-
-  try {
-    for (const each of sites) console.log(`${each.name}: ${await deletePreviews(call, each.project, branch)} preview(s) of ${branch} deleted`)
-  } catch (error) {
-    stop((error as Error).message)
-  }
 }

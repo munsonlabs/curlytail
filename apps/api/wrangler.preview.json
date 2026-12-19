@@ -1,0 +1,6 @@
+{
+  "name": "curlytail-api-preview",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "r2_buckets": [{ "binding": "LIBRARIES", "bucket_name": "curlytail-studio-previews" }]
+}

@@ -21,6 +21,12 @@ export interface SignInOptions {
   renewBefore?: number
 }
 
+// `/studio.json`: where its API is, and the provider it signs in with, if any. It holds no secret.
+export interface StudioConfig {
+  api: string
+  oidc?: SignInOptions
+}
+
 // Who's signed in, and what the studio sends its server for them.
 export interface Session {
   person(): string

@@ -86,9 +86,9 @@ another. A feed that can't be built is scored as failed with its reason, the res
 `--site` names the site whose look and outline each is built from (each feed's own, else); `--cover kit` adds the
 kinds the app can send that a feed hasn't. Each is a real build: minutes, and the model's time.
 
-## In the studio's dev server
+## In the API's dev server
 
-`curlytailAiPlugin()` (`src/vite.ts`) is the same AI in `apps/studio`'s dev server, for the studio it serves: its routes,
+`curlytailAiPlugin()` (`src/vite.ts`) is the same AI in `apps/api`'s dev server, for the studio calling it: its routes,
 `/api/ai/build` building there, only for this machine. Node runs a Vite config's imports as they are, so it imports
 only Node's and loads the rest through the dev server, at its first request.
 

@@ -24,10 +24,10 @@ type Middleware = (req: IncomingMessage, res: ServerResponse, next: () => void) 
 
 const STUDIO_CLIENT = fileURLToPath(new URL('./studioClient.ts', import.meta.url))
 
-// The Curlytail AI in the studio's dev server, for the studio it serves: the AI's routes on the login of whoever runs
-// it, and `/api/ai/build` building a library here, with its app where it's installed; only for this machine, as the
-// server's own API is. Loaded at the first request: what it loads (a kit's blocks and their styles) can't be until the
-// server is up.
+// The Curlytail AI in the API's dev server, for the studio calling it: the AI's routes on the login of whoever runs
+// it, and `/api/ai/build` building a library here, with its app where it's installed, if that's on this machine too.
+// Only for this machine, as the server's own API is. Loaded at the first request: what it loads (a kit's blocks and
+// their styles) can't be until the server is up.
 export function curlytailAiPlugin(): Plugin {
   return {
     name: 'curlytail-ai',

@@ -11,13 +11,19 @@ export interface Site {
   output: string
   /** Its project on the host, and so its address (on Pages, `<project>.pages.dev`). */
   project: string
-  /** Set for the build, over the environment it's run in: what a Vite app reads as `import.meta.env`. */
+  /** Set for the build, over the environment it's run in: what a Vite app reads as `import.meta.env`; `SITES_API` is the address of the API the sites call. */
   env?: Record<string, string>
   /** Paths beside its first page that answer once it's deployed, checked from outside where the host has an address. */
   checks?: string[]
 }
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
+
+/**
+ * Stands in a site's `env` for the address of the API this deploy's sites call: a branch's own with studio previews
+ * on, else the live one. It's known only once the provider says where that API is deployed.
+ */
+export const SITES_API = '{sites-api}'
 
 /** The static sites, open to anyone: `main` live, any other branch a preview. Every command and workflow deploys and prunes each one listed. */
 export const SITES: Record<string, Site> = {
@@ -32,7 +38,7 @@ export const SITES: Record<string, Site> = {
     build: ['vp', 'build'],
     output: 'dist',
     project: 'curlytail-app',
-    env: { STUDIO: 'https://curlytail.pages.dev' },
+    env: { STUDIO: LIVE_API },
     checks: ['curlytail/app.json'],
   },
 }
@@ -46,16 +52,13 @@ export function chosenSites(name?: string): ChosenSite[] {
   return names.map((each) => ({ name: each, ...SITES[each], folder: `${REPO_ROOT}${SITES[each].folder}` }))
 }
 
-export function buildSite({ folder, build: [command, ...args], env }: ChosenSite): void {
-  execFileSync(command, args, { cwd: folder, stdio: 'inherit', env: { ...process.env, ...env } })
-}
+export const callsTheApi = ({ env = {} }: Pick<Site, 'env'>) => Object.values(env).includes(SITES_API)
 
-export function siteProblems(sites: Record<string, Site> = SITES): string[] {
-  const projects = Object.values(sites).map((site) => site.project)
-  return [
-    ...Object.entries(sites)
-      .filter(([, site]) => !existsSync(`${REPO_ROOT}${site.folder}`))
-      .map(([name, site]) => `${name}: no folder ${site.folder}`),
-    ...projects.filter((project, index) => projects.indexOf(project) !== index).map((project) => `two sites share the project ${project}`),
-  ]
+/** `apiAddress` asks the provider where it deployed the API this deploy's sites call, only for a site whose `env` names it. */
+export async function buildSite({ name, folder, build: [command, ...args], env = {} }: ChosenSite, apiAddress: () => Promise<string>): Promise<void> {
+  const needsApi = callsTheApi({ env })
+  const address = needsApi ? await apiAddress() : ''
+  if (needsApi && !address) stop(`${name} is built with the address of the API the sites call, and there's none: deploy the API first.`)
+  const given = Object.fromEntries(Object.entries(env).map(([setting, value]) => [setting, value === SITES_API ? address : value]))
+  execFileSync(command, args, { cwd: folder, stdio: 'inherit', env: { ...process.env, ...given } })
 }

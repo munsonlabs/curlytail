@@ -5,7 +5,7 @@
     {
       "issuerId": "curlytail",
       "tokenExpiry": 300,
-      "requestMappings": [{ "requestParam": "grant_type", "match": "*", "claims": { "aud": ["http://localhost:5197/api"] } }]
+      "requestMappings": [{ "requestParam": "grant_type", "match": "*", "claims": { "aud": ["http://localhost:5198/api"] } }]
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { stop, tick } from '../../script.ts'
+import { required, stop, tick } from '../../script.ts'
 
 const API = 'https://api.cloudflare.com/client/v4'
 
@@ -9,6 +9,22 @@ export type Call = (method: string, path: string, body?: object) => Promise<any>
 export interface Login {
   token: string
   account: string
+}
+
+/** A token's permissions, as the dashboard names them. */
+export const PERMISSION = {
+  pages: 'Cloudflare Pages · Edit',
+  workers: 'Workers Scripts · Edit',
+  workersRead: 'Workers Scripts · Read',
+  r2: 'Workers R2 Storage · Edit',
+}
+
+/** `permissions` are every one the command's calls need, named if the token isn't set. */
+export function readLogin(permissions: string[]): Login {
+  return {
+    token: required('CLOUDFLARE_API_TOKEN', `make one in the dashboard (My Profile → API Tokens) with ${permissions.join(', ')}`),
+    account: required('CLOUDFLARE_ACCOUNT_ID', "it's on the dashboard's home page, under Account ID"),
+  }
 }
 
 export function cloudflareApi({ token, account }: Login): Call {

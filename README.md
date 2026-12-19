@@ -29,17 +29,18 @@ The foundation every app and studio uses, the hosts that run a studio, and the U
 | [`@curlytail/studio`](packages/studio)     | private                                                                                                              | The whole studio as an app: libraries, settings, and the modules it's given                                                             |
 | [`@curlytail/pegboard`](packages/pegboard) | [![npm](https://img.shields.io/npm/v/@curlytail/pegboard?label=)](https://www.npmjs.com/package/@curlytail/pegboard) | The UI kit: what an editor in Vue is made of, on Reka UI; it imports nothing of Curlytail                                               |
 
-Each feature a studio can leave out is a module in `packages/modules/`, given to the studio's pages and its server
-(`apps/studio`): `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`. The packages in
+Each feature a studio can leave out is a module in `packages/modules/`, given to the studio's pages and its API
+(`apps/studio`, `apps/api`): `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`. The packages in
 `packages/third-party/` know nothing of Curlytail: `jsonpad`, `ghostwriter`, `sitereader`, `sitefolder`, `thinwire`, `lastgood`,
 `feedshape`, `mcpline` and `tokengate`.
 
 ## Apps
 
-| App                          | What it is                                                                                                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`apps/studio`](apps/studio) | The studio as it's deployed: its page static on Cloudflare Pages, its server a Function, locked: `@curlytail/studio` and `@curlytail/server` with the modules it lists |
-| [`packages/ai-cli`](packages/ai-cli)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login (`serve`, `mcp`, `eval`, `schema`, `edit`)                                       |
+| App                          | What it is                                                                                                                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio) | The studio as it's deployed: plain static files on Cloudflare Pages, `@curlytail/studio` with the modules it lists, signing in and calling its API at its address |
+| [`apps/api`](apps/api)       | The studio's API as it's deployed: `@curlytail/server` as a Cloudflare Worker over R2 with the modules' server parts, at an address of its own                    |
+| [`packages/ai-cli`](packages/ai-cli)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login (`serve`, `mcp`, `eval`, `schema`, `edit`)                                  |
 
 ## Examples
 
@@ -63,14 +64,15 @@ npx vp run verify                               # every check CI runs, and every
 ### Running locally
 
 ```bash
-vp run --filter studio-app --filter stories-feed --parallel --log labeled dev
+npm run dev:stories
 ```
 
-The whole loop in one command: the stories feed on 5320, its app installed beside it at `/curlytail/` and rebuilt as you
-save (`curlytail()`, `@curlytail/builds/vite`), and the studio on 5197, which opens that install and publishes to its
-own `server/data/`. Change the kit, reload the studio, and it edits with the kit as it is now. Name a library `stories`,
-publish it and make it live, and the feed draws it from there (`examples/stories/README.md`). On this machine the
-studio signs nobody in; `npm run dev:oidc` runs the same loop with the studio signing in through an OIDC provider in
+The whole loop in one command, three processes as they're deployed: the stories feed on 5320, its app installed beside
+it at `/curlytail/` and rebuilt as you save (`curlytail()`, `@curlytail/builds/vite`); the studio's API on 5198
+(`apps/api`), keeping what's published in its own `server/data/`; and the studio on 5197, which opens that install and
+calls the API. Change the kit, reload the studio, and it edits with the kit as it is now. Name a library `stories`,
+publish it and make it live, and the feed draws it from there (`examples/stories/README.md`). On this machine nobody
+signs in; `npm run dev:oidc` runs the same loop with the studio signing in through an OIDC provider in
 Docker, as a deployed studio does (`apps/studio/oidc/README.md`).
 
 `npx vp check` is format, lint and types in one; `npx vp run -r typecheck` checks every package's types, each by its
@@ -91,8 +93,8 @@ on what it reads:
 
 - `vp check`: format, lint and types.
 - Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
-- The whole loop in Chromium (`apps/studio/test/loop/`): the feed's and the studio's dev servers on free ports, a
-  widget of the feed's kit edited in the studio, published through its server, and drawn by the feed.
+- The whole loop in Chromium (`apps/studio/test/loop/`): the feed's, the API's and the studio's dev servers on free
+  ports, a widget of the feed's kit edited in the studio, published through the API, and drawn by the feed.
 - `npm run build`, with core's and pegboard's sizes against their budgets; every package's `dist` kept as one artifact.
 - `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
   `docs/modules.md`), every package's type check, and `node buildtools/checks/audit.ts` (no high or critical advisory but those
@@ -115,12 +117,15 @@ needs before it's published.
 
 ## Deploying the studio
 
-`vp run deploy studio` builds `apps/studio` and deploys it to Cloudflare Pages, as the static sites are, at
-`curlytail.pages.dev`: its page as static files, signing people in with any OIDC provider (`OIDC_ISSUER`), its server a
-Function on `/api/*` and `/published/*` over R2, letting in only that provider's tokens, `/published/` open to apps.
-Then it checks from outside: the API asks for a login, and, signed in as the deploy's own client of the provider, what
-it publishes reads back from `/published/` with none. It reads every setting from the environment, and never asks for one. `--branch feat/x` deploys
-that branch's preview beside the live studio, and `vp run deploy prune --branch feat/x` takes it down; `vp run deploy`
+`vp run deploy api` deploys the studio's API, `apps/api`, as a Cloudflare Worker over R2 on `/api/*` and `/published/*`,
+letting in only its OIDC provider's tokens (`OIDC_ISSUER`), `/published/` open to apps, and answering the studio's
+address with CORS; then it checks from outside: the API asks for a login, and, signed in as the deploy's own client of
+the provider, what it publishes reads back from `/published/` with none. `vp run deploy studio` then builds
+`apps/studio` and deploys it to Cloudflare Pages, as the static sites are, at `curlytail.pages.dev`: plain static
+files, signing people in with the same provider, both named by its committed `apps/studio/studio.json`, which the
+deploy checks against the API's settings and refuses while no provider is filled in. It reads every other setting from
+the environment, and never asks for one. `--branch feat/x` deploys
+that branch's preview of each beside the live one, the branch's studio calling the branch's API, and `vp run deploy prune --branch feat/x` takes it down; `vp run deploy`
 alone lists every command. From GitHub, **Deploy studio** does the
 same: by hand from the Actions tab (a branch's preview when one's named), or after each green push to `main` once the repository
 variable `DEPLOY_STUDIO` is `true`. With `DEPLOY_PREVIEWS` `true`, each branch gets a preview of its own after CI, and
