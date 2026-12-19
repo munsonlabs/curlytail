@@ -3,12 +3,12 @@ import { type NodeApp, buildsClient, editedApp, withEditedAt } from '@curlytail/
 import type { Definition, IconSet, LayoutDefinition, TokenValues } from '@curlytail/core'
 import { extensionsClient } from '@curlytail/extensions/client'
 import { releasesClient } from '@curlytail/releases/client'
-import { createClient } from '@curlytail/sdk/client'
+import { type SentHeaders, createClient } from '@curlytail/sdk/client'
 import { type AppWebview, webviewParts } from '@curlytail/webviews/client'
 
 // A studio as a build with no page open reads it and saves to it: the server's client, with the builds, extensions,
 // releases and webviews modules' beside it, as the studio's page has them. `app` is the library's, loaded.
-export function buildStudio({ base, headers }: { base: string; headers: Record<string, string> }, app?: NodeApp): BuildStudio {
+export function buildStudio({ base, headers }: { base: string; headers: SentHeaders }, app?: NodeApp): BuildStudio {
   const client = createClient({ base, headers })
   const builds = buildsClient(client)
   const extensions = extensionsClient(client)

@@ -46,8 +46,9 @@ A deployed studio's server runs no model: its `/api/ai/build` hands the build to
 (`"ai": { "url", "token" }`, this, reached through `--tunnel`), with the caller's login. Started with `--studio`, this
 builds it: the library's app loaded where it's installed (`kitFromApp`), widgets and a layout asked for and checked as
 the page does, saved to the studio and released when asked (`createBuilder`, in `@curlytail/ai/node`). It saves as the
-login the request brings, else as this machine: `CURLYTAIL_TOKEN`, `CURLYTAIL_PASSWORD`, or an Access service token's
-`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`, from its environment.
+login the request brings, else as this machine, from its environment (`serverHeaders()`): a client of the studio's
+OIDC provider by client credentials (`CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and
+`CURLYTAIL_OIDC_AUDIENCE`), its token renewed as it runs, or a token it has, `CURLYTAIL_TOKEN`.
 
 ## A kit's tools for an agent
 

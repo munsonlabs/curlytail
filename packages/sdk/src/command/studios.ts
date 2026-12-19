@@ -13,12 +13,15 @@ function addressOf(given: string | undefined, which: string): string {
   return given.replace(/\/+$/, '')
 }
 
+const SIGN_IN = ['TOKEN', 'OIDC_ISSUER', 'CLIENT_ID', 'CLIENT_SECRET', 'OIDC_AUDIENCE', 'OIDC_AUDIENCE_PARAMETER', 'OIDC_SCOPE']
+
 // Each studio's login from its own variables only, so neither is ever sent the other's.
-function loginFor(side: 'FROM' | 'TO', env: Environment): Record<string, string> {
+function loginFor(side: 'FROM' | 'TO', env: Environment): () => Promise<Record<string, string>> {
   const of = (name: string) => env[`CURLYTAIL_${side}_${name}`]
   const [token, password, id, secret] = [of('TOKEN'), of('PASSWORD'), of('ACCESS_CLIENT_ID'), of('ACCESS_CLIENT_SECRET')]
   if (token && password) throw new Mistyped(`Set CURLYTAIL_${side}_TOKEN or CURLYTAIL_${side}_PASSWORD, not both: a studio is locked with one.`)
-  return serverHeaders({ CURLYTAIL_TOKEN: token, CURLYTAIL_PASSWORD: password, CF_ACCESS_CLIENT_ID: id, CF_ACCESS_CLIENT_SECRET: secret })
+  const own = Object.fromEntries(SIGN_IN.map((name) => [`CURLYTAIL_${name}`, of(name)]))
+  return () => serverHeaders({ ...own, CURLYTAIL_PASSWORD: password, CF_ACCESS_CLIENT_ID: id, CF_ACCESS_CLIENT_SECRET: secret })
 }
 
 const libraries = (count: number) => `${count} librar${count === 1 ? 'y' : 'ies'}`
