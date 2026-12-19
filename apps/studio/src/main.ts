@@ -17,7 +17,9 @@ async function start() {
   const session = issuer && clientId ? await signIn({ issuer, clientId, audience, audienceParameter, scope }) : undefined
   // A library edits with the app it names (Settings → Apps); one naming none, with the app built in, when there is one.
   const app = builtInApp(import.meta.env.VITE_APP_ADDRESS)
-  createStudioApp({ modules: studioModules, app, session }).mount('#studio')
+  // Its server at an address of its own, when it's built with one; else the page's own, as Pages serves both.
+  const server = import.meta.env.VITE_STUDIO_API || undefined
+  createStudioApp({ modules: studioModules, app, server, session }).mount('#studio')
 }
 
 void start()

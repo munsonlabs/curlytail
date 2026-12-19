@@ -14,11 +14,11 @@ R2, behind Cloudflare Access; `./node` in Vite's dev server, or on any Node host
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                                                                                                                                       |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
-| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                                   |
-| `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`                                        |
+| Entry          | What it is                                                                                                                                                                                                                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host                                                        |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                          |
+| `./cloudflare` | `cloudflarePages({ modules, folder, origins, edgeCache })`, the server as a Pages Function over R2 behind Access; `cloudflareWorker(…)`, the same as a Worker of its own, the studio's page elsewhere; its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage` |
 
 ## Storage
 
@@ -131,7 +131,9 @@ Unset, it lets nobody in.
 - `fetch(request, { storage, env })` answers a request with that request's Storage (a Worker makes one per request), or
   `undefined` when the path isn't the server's (`/api/` and `/published/`), for whatever serves the rest: the page.
 - `/published/` is open: any site may read it (CORS `*`). `/api/` needs `auth`, and answers CORS only to a request from
-  one of the studio's own `origins`; a preflight from another gets nothing it may do.
+  one of the studio's own `origins`; a preflight from another gets nothing it may do. `origins` is a list, or read from
+  a host's `env` (`(env) => env.STUDIO_ORIGINS`, a list separated by commas), as a Worker's settings come with each
+  request; it's what lets a studio whose page is served from another address than its server's (below) ask it.
 - A request's body is read only up to `bodyLimit` bytes (10 MB without it), with `@munsonlabs/thinwire`'s `bodyWithin`:
   one over it, by its `Content-Length` or counted as it arrives, is answered 413 with a sentence saying the limit,
   before any route reads it, `/published/` included. `serveStudio`, `curlytailServer` and `cloudflarePages` each take
@@ -185,6 +187,18 @@ runs it in the dev server, over `fileStorage(folder)`, the files in a folder on 
 environment (`env`). Its auth is `localOnly` unless it's given another (`apps/studio`'s `npm run dev:oidc` gives it
 `oidcFromEnv()`): a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
 to any other host is refused.
+
+### The server at an address of its own
+
+The studio's page is plain static files (`apps/studio`'s build, given its server's address), so any static host
+serves it, and the server answers only its API and what's published, from any host:
+
+- **A Worker**: `export default cloudflareWorker({ modules })` (`./cloudflare`), over the R2 bucket bound as
+  `LIBRARIES`, answering `/api/` and `/published/`, and a 404 in a sentence for anything else.
+- **Node or a container**: `serveStudio({ storage, auth, origins })` with no `pages` (below), the same.
+
+Each answers the studio's page with CORS only from the addresses it's told (`origins`; on Cloudflare its
+`STUDIO_ORIGINS` setting, a list separated by commas), and `/published/` to any app.
 
 ### The studio on any Node host or container
 
