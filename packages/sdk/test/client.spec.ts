@@ -24,7 +24,7 @@ function serving(...answers: Answer[]) {
 describe('a studio’s server, as plain functions', () => {
   it('asks the server at its base, with the headers it’s given', async () => {
     const { sent } = serving([200, { libraries: [{ id: 'news', name: 'News', createdAt: '2026-12-01T09:00:00.000Z', widgets: 2 }] }])
-    const client = createClient({ base: 'https://studio.example.com/', headers: serverHeaders({ CURLYTAIL_TOKEN: 's3cret' }) })
+    const client = createClient({ base: 'https://studio.example.com/', headers: () => serverHeaders({ CURLYTAIL_TOKEN: 's3cret' }) })
     expect(await client.libraries()).toEqual([expect.objectContaining({ id: 'news', widgets: 2 })])
     expect(sent(0)).toMatchObject({
       url: 'https://studio.example.com/api/libraries',

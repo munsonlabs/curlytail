@@ -68,6 +68,7 @@
     "@curlytail/core": "*"
   },
   "devDependencies": {
-    "@munsonlabs/shipkit": "*"
+    "@munsonlabs/shipkit": "*",
+    "@munsonlabs/tokengate": "*"
   }
 }

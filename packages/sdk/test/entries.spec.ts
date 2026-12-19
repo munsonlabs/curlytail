@@ -12,7 +12,8 @@ const importsIn = (folder: string) =>
     .flatMap((file) => [...readFileSync(join(SOURCE, folder, file), 'utf8').matchAll(/from '([^']+)'/g)].map((found) => found[1]))
 
 describe('the sdk’s ./api, ./server and ./login entries', () => {
-  it('import nothing but each other, so a browser, Node or a Worker runs them alike, with no Vue', () => {
-    for (const folder of ['api', 'server', 'login']) expect(importsIn(folder).filter((from) => !from.startsWith('.'))).toEqual([])
+  it('import nothing but each other and tokengate, carried in the build, so a browser, Node or a Worker runs them alike, with no Vue', () => {
+    const elsewhere = (from: string) => !from.startsWith('.') && from !== '@munsonlabs/tokengate'
+    for (const folder of ['api', 'server', 'login']) expect(importsIn(folder).filter(elsewhere)).toEqual([])
   })
 })

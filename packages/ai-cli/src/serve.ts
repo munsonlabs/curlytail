@@ -22,10 +22,10 @@ export interface ServeOptions {
 // token on every request, only the sites given. Its ping says its version, the AI it asks and its routes.
 export function serveAi({ port, token, origins, studio, log, tools }: ServeOptions): Promise<LocalServer> {
   const say = timed(log)
+  const load = async (address: string) =>
+    apps.includes(address) ? kitFromApp(address) : { problem: `This AI loads only the apps it was started with (--app), and ${address} isn't one.` }
   const routes = studio
-    ? buildRoutes(
-        createBuilder({ studio, load: (address) => kitFromApp(address), studioFor: buildStudio, headers: serverHeaders(), tools, log: say }),
-      )
+    ? buildRoutes(createBuilder({ studio, load, studioFor: buildStudio, headers: () => serverHeaders(), tools, log: say }))
     : undefined
   let reached = false
   const ping = () => {

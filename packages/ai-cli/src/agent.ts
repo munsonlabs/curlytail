@@ -10,18 +10,18 @@ import pkg from '../package.json' with { type: 'json' }
 import { buildStudio } from './studioClient'
 
 const INSTRUCTIONS =
-  "Curlytail widgets are JSON drawn by an app's kit. Read describe_kit first; check a widget with validate_widget and change one with edit_widget. With a studio: list_drafts, save_draft, then publish (to Preview) and make_live."
+  "Curlytail widgets are JSON drawn by an app's kit. Read describe_kit first; check a widget with validate_widget and change one with edit_widget. With a studio: list_drafts, save_draft, then publish (to Preview), and make_live where it's allowed."
 
-export async function appAt(address: string | undefined): Promise<{ app: NodeApp; problem?: undefined } | { problem: string }> {
+export async function appOfOption(address: string | undefined): Promise<{ app: NodeApp; problem?: undefined } | { problem: string }> {
   if (!address) return { problem: 'Name the app whose kit it uses: --app, the address of the folder its app.json is in.' }
   return kitFromApp(address)
 }
 
-// The kit's tools, and the studio's beside them when one's named, signed in as this machine.
-export function agentTools(app: NodeApp, studioAddress?: string): Tool[] {
-  const studio = studioAddress && buildStudio({ base: studioAddress, headers: serverHeaders() }, app)
+// The kit's tools, and the studio's beside them when one's named, signed in as this machine: make_live only with `live`.
+export function agentTools(app: NodeApp, studioAddress?: string, live = false): Tool[] {
+  const studio = studioAddress && buildStudio({ base: studioAddress, headers: () => serverHeaders() }, app)
   const componentsOf = studio ? async (library: string) => ((await studio.drafts(library)) as Definition[]).filter(isComponent) : undefined
-  return [...kitTools({ kit: app.kit, samples: app.samples, componentsOf }), ...(studio ? studioTools({ kit: app.kit, studio }) : [])]
+  return [...kitTools({ kit: app.kit, samples: app.samples, componentsOf }), ...(studio ? studioTools({ kit: app.kit, studio, live }) : [])]
 }
 
 export const serveAgent = (tools: Tool[], streams: Parameters<typeof serveMcp>[1]) =>
