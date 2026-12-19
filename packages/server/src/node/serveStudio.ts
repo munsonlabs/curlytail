@@ -6,19 +6,19 @@ import { siteFolder } from '@munsonlabs/sitefolder'
 import { basicAuth } from '../auth/basicAuth'
 import type { Setting } from '../auth/setting'
 import { createHandler } from '../handler'
-import type { Auth, ServerModule, Settings, Storage } from '../types/index'
+import type { Auth, Origins, ServerModule, Settings, Storage } from '../types/index'
 import { leanWhenPublished } from './published'
 import { sendResponse, toRequest } from './requests'
 
 export interface ServeStudioOptions {
   storage: Storage
-  // The built studio's folder (`dist/`).
-  pages: string
+  // The built studio's folder (`dist/`); without it, the API alone, the studio's page served from wherever it's hosted.
+  pages?: string
   port?: number
   host?: string
   password?: Setting
   auth?: Auth
-  origins?: string[]
+  origins?: Origins
   modules?: readonly ServerModule[]
   env?: Settings
   bodyLimit?: number
@@ -29,6 +29,8 @@ export interface ServedStudio {
   url: string
   close: () => Promise<void>
 }
+
+const noPage = () => new Response('This server answers /api/ and /published/; the studio is served from its own address.', { status: 404 })
 
 function lockOf(password: Setting | undefined, auth: Auth | undefined): Auth {
   if (password && auth) throw new Error('[curlytail] serveStudio takes password or auth, not both: a studio is locked with one.')
@@ -52,14 +54,17 @@ export async function serveStudio({
   bodyLimit,
 }: ServeStudioOptions): Promise<ServedStudio> {
   const lock = lockOf(password, auth)
-  if (!existsSync(join(pages, 'index.html')))
+  if (pages && !existsSync(join(pages, 'index.html')))
     throw new Error(`[curlytail] serveStudio's pages, ${pages}, have no index.html: build the studio first.`)
   const handle = createHandler({ auth: lock, origins, modules, bodyLimit })
   // A bundler's hashed files never change.
-  const page = siteFolder(pages, { immutable: /^\/assets\// })
+  const page = pages && siteFolder(pages, { immutable: /^\/assets\// })
+  // With no page, anything but the server's paths is a 404 to anyone, as there's nothing behind the lock to keep.
+  const answer = async (request: Request) =>
+    page ? handle(request, { storage, env, page }) : ((await handle.fetch(request, { storage, env })) ?? noPage())
   const server = createServer((req, res) => {
     toRequest(req)
-      .then(async (request) => leanWhenPublished(request, await handle(request, { storage, env, page })))
+      .then(async (request) => leanWhenPublished(request, await answer(request)))
       .then((response) => sendResponse(response, res))
       .catch((error: unknown) => {
         console.error('[curlytail-server]', error)

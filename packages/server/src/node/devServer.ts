@@ -1,5 +1,5 @@
 import { createHandler } from '../handler'
-import type { Auth, ServerModule, Settings } from '../types/index'
+import type { Auth, Origins, ServerModule, Settings } from '../types/index'
 import { fileStorage } from './fileStorage'
 import { localOnly } from '../auth/localOnly'
 import { type NodeMiddleware, toNodeMiddleware } from './middleware'
@@ -21,7 +21,7 @@ export function curlytailServer({
 }: {
   folder: string
   auth?: Auth
-  origins?: string[]
+  origins?: Origins
   modules?: readonly ServerModule[]
   bodyLimit?: number
   env?: Settings
