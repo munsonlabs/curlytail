@@ -14,11 +14,11 @@ R2, behind Cloudflare Access; `./node` in Vite's dev server, or on any Node host
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                                                                                                                |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
-| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`            |
-| `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`                 |
+| Entry          | What it is                                                                                                                                                                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                                   |
+| `./cloudflare` | `cloudflarePages({ modules, folder, edgeCache })`, the server as a Pages Function over R2 behind Access, its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage`                                        |
 
 ## Storage
 
@@ -61,6 +61,7 @@ any app reads with no login. Each is a function of the request and its host's `e
 - `basicAuth(password)`: the browser's own login box, any user's name and this password.
 - `cloudflareAccess({ teamDomain, audience })` (`./cloudflare`): a request that came through Cloudflare Access, its
   token checked here rather than trusted. The deployed studio's.
+- `oidc({ issuer, audience, allow })`: a bearer token from any standard OIDC provider (below).
 - `localOnly`: a request addressed to this machine. The dev server's, and `wrangler pages dev`'s.
 - `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, cloudflareAccess(…))`:
   Pages never hands a deployed Function a request addressed to `localhost`, so only `wrangler pages dev` is let in that way.
@@ -72,6 +73,26 @@ so a wrong one takes as long to refuse whatever its length or how much of it is 
 there's nothing to send to (Access, `localOnly`). A `POST` must say it's JSON (415 if not): a browser sends another
 site's form or text `POST` without asking first, and this way it can't change anything. On the other side,
 `serverHeaders()` (`@curlytail/sdk/login`) reads what a script sends from its environment.
+
+### Signing in with any OIDC provider
+
+`oidc({ issuer, audience })` lets in a request carrying `Authorization: Bearer <token>` from any provider that speaks
+OIDC (Logto, WorkOS, Auth0, Keycloak and the like), checked here by `@munsonlabs/tokengate` with the standards alone:
+the issuer's keys found through its `/.well-known/openid-configuration` and kept, the signature, the issuer, the expiry
+and the `audience`, the API the token was asked for. A provider whose access tokens carry no audience is given
+`clientId` instead, the client the token must have been given to (`client_id` or `azp`). Nothing in it names a
+provider, so swapping one for another is a change of settings:
+
+- `allow: { emails, domains, groups, clients }` keeps out a good token from anyone else: an email (verified, unless
+  the token says it isn't), an email's domain, a group, or a client that came in by client credentials (a script). With
+  none, every token the issuer signs for the audience is let in.
+- `claims: { email, groups }` names the claims they're read from (`email` and `groups` unless told otherwise), as each
+  provider puts them where it likes.
+
+Each is a setting, the value or read from `env`; `oidcFromEnv()` reads them all from a host's settings: `OIDC_ISSUER`,
+`OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, `OIDC_ALLOW_EMAILS`, `OIDC_ALLOW_DOMAINS`, `OIDC_ALLOW_GROUPS` and
+`OIDC_ALLOW_CLIENTS` (each a list separated by commas), and `OIDC_EMAIL_CLAIM` and `OIDC_GROUPS_CLAIM`. Unset, it lets
+nobody in. A refused request is answered 401 asking for a bearer token.
 
 ### The password lock
 
