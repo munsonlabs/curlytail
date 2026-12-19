@@ -1,12 +1,11 @@
-// The studio on Pages, as the sites are: its page static, `@curlytail/server` a Function, behind Access, never unlocked.
+// The studio on Pages, as the sites are: its page static, `@curlytail/server` a Function, letting in only its provider's tokens.
 import { execFileSync } from 'node:child_process'
 import { done, required, step, stop } from '../../script.ts'
-import { lockStudio, serviceTokenId, zeroTrustTeam } from './access.ts'
 import { type Login, cloudflareApi, ensureBucket } from './api.ts'
 import { checkLocked, checkPublishing, checkSignedIn, untilItsUp } from './checks.ts'
 import { addressOf, configureProject, deletePreviews, deployToPages, ensureProject, previewsOrNone } from './pages.ts'
 import { deletePreviewFolder, keptUnder, previewFolders } from './r2.ts'
-import { STUDIO_FOLDER_ON_DISK, lockedHost, projectSettings, studioBuildEnv, whichStudio } from './which.ts'
+import { STUDIO_FOLDER_ON_DISK, projectSettings, studioBuildEnv, whichStudio } from './which.ts'
 
 function readLogin(): Login {
   return {
@@ -16,49 +15,32 @@ function readLogin(): Login {
 }
 
 // What a script sends, read from the environment by the sdk as its build has it: built by then, as the deploy builds
-// every package before it checks.
+// every package before it checks. The deploy's own client comes in from the provider the studio's server trusts.
 async function scriptHeaders(): Promise<Record<string, string>> {
   const login = '@curlytail/sdk/login'
-  const { serverHeaders } = (await import(login)) as { serverHeaders: () => Promise<Record<string, string>> }
-  return serverHeaders()
+  const { serverHeaders } = (await import(login)) as { serverHeaders: (env: Record<string, string | undefined>) => Promise<Record<string, string>> }
+  const { OIDC_ISSUER, OIDC_AUDIENCE, CURLYTAIL_CLIENT_ID } = process.env
+  const sameProvider = CURLYTAIL_CLIENT_ID ? { CURLYTAIL_OIDC_ISSUER: OIDC_ISSUER, CURLYTAIL_OIDC_AUDIENCE: OIDC_AUDIENCE } : {}
+  return serverHeaders({ ...sameProvider, ...process.env })
 }
 
-function readDeploySettings(): { login: Login; emails: string[]; serviceToken?: { id: string; secret: string } } {
-  const login = readLogin()
-  const emails = required('ACCESS_EMAIL', 'the email(s) that may sign in to the studio, comma-separated')
-    .split(',')
-    .map((email) => email.trim())
-    .filter(Boolean)
-  const id = process.env.CF_ACCESS_CLIENT_ID?.trim()
-  const secret = process.env.CF_ACCESS_CLIENT_SECRET?.trim()
-  if (Boolean(id) !== Boolean(secret)) stop('Set both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, for a service token, or neither.')
-  return { login, emails, serviceToken: id && secret ? { id, secret } : undefined }
-}
-
-/** With a service token set, the deploy also publishes a file with it and reads it back. */
+/** With the deploy's own client of the provider set, it also publishes a file signed in as it and reads it back. */
 export async function deployStudio(which: { branch?: string }): Promise<void> {
   const studio = whichStudio(which)
-  const { login, emails, serviceToken } = readDeploySettings()
+  const login = readLogin()
   const call = cloudflareApi(login)
   let address: string | undefined = ''
+  if (!process.env.OIDC_ISSUER?.trim()) console.log('\n  No OIDC_ISSUER set: the studio lets nobody in but what it publishes until it is.')
 
   try {
-    step('Checking Zero Trust')
-    const teamDomain = await zeroTrustTeam(call)
-
     step(`R2 bucket "${studio.bucket}"`)
     await ensureBucket(call, studio.bucket)
 
     step(`Pages project "${studio.project}"`)
     const liveAddress = await ensureProject(call, studio.project)
 
-    step(`Locking ${lockedHost(studio, liveAddress)} with Cloudflare Access, before anything is deployed to it`)
-    const serviceTokenAccessId = serviceToken && (await serviceTokenId(call, serviceToken.id))
-    const host = lockedHost(studio, liveAddress)
-    const audience = await lockStudio(call, { host, lockName: studio.lockName, emails, serviceToken: serviceTokenAccessId })
-
-    step(`Its ${studio.environment} settings: the bucket, and what the server checks Access's token against`)
-    await configureProject(call, studio.project, studio.environment, projectSettings(studio, { teamDomain, audience }))
+    step(`Its ${studio.environment} settings: the bucket, and the provider whose tokens its server lets in`)
+    await configureProject(call, studio.project, studio.environment, projectSettings(studio))
 
     step(`Building, and deploying as ${studio.isLive ? 'the live studio' : `${studio.branch}'s preview`}`)
     // The Function bundles its modules from their builds, and what those import, so every package is built first.
@@ -70,18 +52,18 @@ export async function deployStudio(which: { branch?: string }): Promise<void> {
     await untilItsUp(address)
 
     step('Checking the lock, signed out')
-    await checkLocked(address, studio.lockName)
+    await checkLocked(address)
     const headers = await scriptHeaders()
     if (Object.keys(headers).length) {
       step('Checking a script gets in, and publishing as one, from outside')
-      await checkSignedIn(address, studio.lockName, headers)
+      await checkSignedIn(address, headers)
       await checkPublishing(address, headers)
-    } else console.log('\n  No script login set, so publishing is checked by you: sign in and press Publish a sample.')
+    } else console.log('\n  No client of the provider set for the deploy, so publishing is checked by you: sign in and press Publish a sample.')
   } catch (error) {
     stop((error as Error).message)
   }
 
-  done(`Deployed: ${address} (sign in with ${emails.join(', ')})`)
+  done(`Deployed: ${address}`)
 }
 
 // Files first, read from the previews' aliases before they're deleted; the previews' shared lock stays.

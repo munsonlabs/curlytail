@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 jobs:
-  # What `vp run deploy studio` does from a shell: locks the address with Cloudflare Access, builds and deploys to Pages,
+  # What `vp run deploy studio` does from a shell: sets the server's sign-in settings, builds and deploys to Pages,
   # and checks from outside, a failed check failing the job.
   deploy:
     runs-on: ubuntu-latest
@@ -43,10 +43,16 @@ jobs:
       - run: vp run deploy studio ${STUDIO_BRANCH:+--branch "$STUDIO_BRANCH"}
         env:
           STUDIO_BRANCH: ${{ inputs.branch }}
-          # Who may sign in, comma-separated.
-          ACCESS_EMAIL: ${{ vars.ACCESS_EMAIL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # An Access service token, so the deploy's checks get in and publish: optional.
-          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          # The OIDC provider people sign in with, the API its tokens are for, the page's client, and who may in.
+          OIDC_ISSUER: ${{ vars.OIDC_ISSUER }}
+          OIDC_AUDIENCE: ${{ vars.OIDC_AUDIENCE }}
+          OIDC_STUDIO_CLIENT_ID: ${{ vars.OIDC_STUDIO_CLIENT_ID }}
+          OIDC_ALLOW_EMAILS: ${{ vars.OIDC_ALLOW_EMAILS }}
+          OIDC_ALLOW_DOMAINS: ${{ vars.OIDC_ALLOW_DOMAINS }}
+          OIDC_ALLOW_GROUPS: ${{ vars.OIDC_ALLOW_GROUPS }}
+          OIDC_ALLOW_CLIENTS: ${{ vars.OIDC_ALLOW_CLIENTS }}
+          # The deploy's own client of the provider, so its checks get in and publish: optional.
+          CURLYTAIL_CLIENT_ID: ${{ secrets.CURLYTAIL_CLIENT_ID }}
+          CURLYTAIL_CLIENT_SECRET: ${{ secrets.CURLYTAIL_CLIENT_SECRET }}

@@ -10,7 +10,8 @@ The studio as it's deployed: [`@curlytail/studio`](../../packages/studio)'s `cre
 (`src/modules.ts`), built to static files, and its server, [`@curlytail/server`](../../packages/server), with the same
 modules (`functions/[[path]].ts`), which answers only `/api/*` and `/published/*`, locked to its editors, with
 `/published/` left open for apps to read what's published. It runs on Cloudflare Pages, at `curlytail.pages.dev`: the
-page as the static files Pages serves, the server a Function over an R2 bucket, all behind Cloudflare Access. A module
+page as the static files Pages serves, signing its editors in with the studio's OIDC provider, the server a Function
+over an R2 bucket letting in only that provider's tokens. A module
 left out of both lists is gone, from the pages and the server alike, and `npm run checks` fails when the two lists name
 different modules.
 
@@ -30,7 +31,7 @@ the page moves to any static host as it is, and the server to any host the packa
 ```bash
 npm run dev          # the page and the server, on 5197: /api/ and /published/ answered from files in server/data/
 npm run cloudflare   # the page and the Function, as Pages runs them (wrangler pages dev, with a local R2), on 8788
-npm test             # its modules, and the deploy's refusals and Access lock (the server's own are the package's)
+npm test             # its modules, and the deploy's refusals and settings (the server's own are the package's)
 npm run test:loop    # the whole loop in Chromium: the stories feed's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
 ```
 
@@ -60,10 +61,10 @@ says how it's going.
 `npm run dev` is the whole studio on one address: the server runs inside Vite's dev server, over files in
 `server/data/`, or the folder `STUDIO_DATA` names (git ignores it; delete it to start again): its libraries, what each keeps while it's edited, and
 what's published. Addressed as `localhost` or `127.0.0.1`, the API needs no login, as the machine is yours; from any
-other host it's refused (a 403). Deployed, nothing of this runs: Access guards the Function.
+other host it's refused (a 403). Deployed, nothing of this runs: the Function lets in only its provider's tokens.
 
-Locally there's no Access in front, so `npm run cloudflare` lets in what's addressed to this machine, as `npm run dev`
-does (Pages never hands a deployed Function such a request), and nothing addressed to any other host without Access.
+`npm run cloudflare` lets in what's addressed to this machine, as `npm run dev` does (Pages never hands a deployed
+Function such a request), and nothing addressed to any other host without a token from its provider.
 Its R2 is kept in `.wrangler/`, which git ignores.
 
 ## Its page and its server apart
@@ -96,31 +97,33 @@ machine. `npm run dev:oidc`, from the repo's root, runs the whole loop signed in
 ## Deploying it
 
 From the repo's root, `vp run deploy studio` (`buildtools/deploy/`, whose README lists its parts): it stops and names any
-setting it's missing, finds the Zero Trust team, makes the R2 bucket and the Pages project (`curlytail`) when they're
-missing, locks the address with Access before anything is deployed to it (the editors' emails, the service token if
-there is one, `/published/*` let through), sets the project's bucket and what the server checks Access's token
-against, builds (with `VITE_APP_ADDRESS`, the stories app's install, for a library naming no app) and deploys with `wrangler pages deploy`, as the static sites are, then checks from outside: `/api/health` sends you to Access's
-login and `/published/` doesn't; with the service token, `/api/health` answers, and a `deploy-check.json` published
-with it reads back from `/published/` with no login. Run again, it updates what's there.
+setting it's missing, makes the R2 bucket and the Pages project (`curlytail`) when they're missing, sets the project's
+bucket and its server's sign-in settings (each `OIDC_*` below that's set; one that isn't is taken off), builds (with
+`VITE_APP_ADDRESS`, the stories app's install, for a library naming no app, and the provider the page signs in with)
+and deploys with `wrangler pages deploy`, as the static sites are, then checks from outside: `/api/health` answers 401
+asking for a bearer token and `/published/` doesn't; with the deploy's own client of the provider, `/api/health`
+answers, and a `deploy-check.json` published as it reads back from `/published/` with no login. Run again, it updates
+what's there. With no `OIDC_ISSUER`, the studio lets nobody in but what it publishes.
 
-| Needs                                            | What it is                                                                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `CLOUDFLARE_API_TOKEN`                           | A token with the permissions below (dashboard → My Profile → API Tokens)                                                             |
-| `CLOUDFLARE_ACCOUNT_ID`                          | On the dashboard's home page                                                                                                         |
-| `ACCESS_EMAIL`                                   | Who may sign in, comma-separated                                                                                                     |
-| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | Optional: an Access service token (Zero Trust → Access → Service Auth), for scripts and pipelines, and the deploy's publishing check |
+| Needs                                                  | What it is                                                                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`                                 | A token with the permissions below (dashboard → My Profile → API Tokens)                                                                         |
+| `CLOUDFLARE_ACCOUNT_ID`                                | On the dashboard's home page                                                                                                                     |
+| `OIDC_ISSUER`, `OIDC_AUDIENCE`                         | The provider people sign in with, and the API its tokens are asked for (`OIDC_CLIENT_ID` instead, for a provider whose tokens carry no audience) |
+| `OIDC_STUDIO_CLIENT_ID`                                | The page's client at the provider: a single-page app, its redirect and sign-out addresses the studio's and its previews'                         |
+| `OIDC_ALLOW_EMAILS`, `_DOMAINS`, `_GROUPS`, `_CLIENTS` | Optional: who of the provider's may in, each a list separated by commas; with none, anyone it signs in                                           |
+| `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`       | Optional: the deploy's own client of the provider (client credentials), for its publishing check; allow it with `OIDC_ALLOW_CLIENTS`             |
 
-The token, on your account: **Access: Apps and Policies** Edit, **Access: Organizations, Identity Providers, and
-Groups** Read, **Access: Service Tokens** Read, **Workers R2 Storage** Edit, and **Cloudflare Pages** Edit. The
-account needs, once each in the dashboard: R2 turned on, and a Zero Trust team on the Free plan.
+The token, on your account: **Workers R2 Storage** Edit and **Cloudflare Pages** Edit. The account needs R2 turned on,
+once, in the dashboard.
 
 A studio sharing its bucket with others keeps to its own folder of it, `studios/<STUDIO_FOLDER>/`, when the Pages project
 sets `STUDIO_FOLDER`.
 
 A preview is a Pages preview deployment, at its branch's own address (`feat-dark-mode.curlytail.pages.dev`), in
 Pages' preview environment: bound to its own bucket (`curlytail-studio-previews`) and, in it, a folder named for that
-address (`studios/feat-dark-mode/`), so no preview can reach the live studio's files. One Access lock covers every
-preview (`*.curlytail.pages.dev`). `vp run deploy studio --branch feat/dark-mode` deploys the branch's, as GitHub does,
+address (`studios/feat-dark-mode/`), so no preview can reach the live studio's files. Each signs in with the same provider, so
+its client takes every preview's address (`*.curlytail.pages.dev`) as a redirect. `vp run deploy studio --branch feat/dark-mode` deploys the branch's, as GitHub does,
 and `vp run deploy prune studio --branch feat/dark-mode` deletes it: first what it published, its folder in the previews
 bucket (named by the alias Pages gave its previews, read before they go), then the previews, saying how many of each.
 It never reaches the live studio's bucket, and refuses a folder that's empty or named `main`. It needs nothing more
@@ -129,8 +132,9 @@ than the deploy's token: **Workers R2 Storage** Edit covers the bucket's files.
 From GitHub, **Deploy studio** (`.github/workflows/deploy-studio.yml`) runs the same command, in the `studio`
 environment (so a deploy can wait for someone's approval):
 
-- `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and the service token's two values if you made one, as repository
-  secrets (Settings → Secrets and variables → Actions); `ACCESS_EMAIL` as a variable;
+- `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and the deploy's client's `CURLYTAIL_CLIENT_ID` and
+  `CURLYTAIL_CLIENT_SECRET` if you made one, as repository secrets (Settings → Secrets and variables → Actions); the
+  `OIDC_*` settings above as variables;
 - run it by hand from the Actions tab, naming a branch for its preview or not, or set the repository variable `DEPLOY_STUDIO` to
   `true` and every green push to `main` deploys the live one;
 - set the repository variable `DEPLOY_PREVIEWS` to `true` and every green push to another branch deploys that

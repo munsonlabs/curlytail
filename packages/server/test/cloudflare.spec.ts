@@ -1,66 +1,73 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
+import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
 import { cloudflarePages } from '../src/cloudflare/index'
-import { AUDIENCE, TEAM, fakeAccess } from './accessTokens'
 import { fakeR2Bucket } from './fakeR2Bucket'
 
-const studio = (overrides = {}) => ({ ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUDIENCE, LIBRARIES: fakeR2Bucket(), ...overrides })
+const API = 'https://api.example.com'
+
+let issuer: StandInIssuer
+
+const studio = (overrides = {}) => ({ OIDC_ISSUER: issuer.issuer, OIDC_AUDIENCE: API, LIBRARIES: fakeR2Bucket(), ...overrides })
 
 /**
- * What the studio's Function answers for `path`, with whatever `init` says (method, headers, body), Access's token if
+ * What the studio's Function answers for `path`, with whatever `init` says (method, headers, body), a bearer token if
  * given, and at `host`. What Pages would serve as a static file, the page, is `next`'s.
  */
 interface Ask extends RequestInit {
-  accessToken?: string
+  token?: string
   host?: string
 }
 
-function ask(path: string, env, { accessToken, host = 'curlytail.example.com', ...init }: Ask = {}) {
-  const headers = { ...(accessToken && { 'cf-access-jwt-assertion': accessToken }), ...(init.headers as Record<string, string>) }
+function ask(path: string, env, { token, host = 'curlytail.example.com', ...init }: Ask = {}) {
+  const headers = { ...(token && { authorization: `Bearer ${token}` }), ...(init.headers as Record<string, string>) }
   const request = new Request(`https://${host}${path}`, { ...init, headers })
   return cloudflarePages()({ request, env, next: async () => new Response('the studio’s page') })
 }
 
-let access
 let signedIn
 beforeAll(async () => {
-  access = await fakeAccess()
-  signedIn = { accessToken: await access.token() }
+  issuer = await standInIssuer()
+  vi.stubGlobal('fetch', issuer.fetch)
+  signedIn = { token: await issuer.sign({ aud: API, email: 'editor@example.com' }) }
 })
 afterAll(() => vi.unstubAllGlobals())
 
 const publish = (name, body, env) => ask(`/api/published/${name}`, env, { ...signedIn, method: 'PUT', body })
 
 describe('the studio’s Function on Pages', () => {
-  it('lets nothing in that didn’t come through Access, the page or the API', async () => {
-    for (const path of ['/', '/api/health']) expect((await ask(path, studio())).status).toBe(403)
+  it('lets nothing in without a token from the studio’s provider, the page or the API, asking for one', async () => {
+    for (const path of ['/', '/api/health']) {
+      const refused = await ask(path, studio())
+      expect([refused.status, refused.headers.get('www-authenticate')]).toEqual([401, 'Bearer realm="Curlytail studio"'])
+    }
   })
 
-  it('lets in what came through Access, and says whether its storage answers', async () => {
+  it('lets in a token the provider signed for its API, and says whether its storage answers', async () => {
     expect(await (await ask('/api/health', studio(), signedIn)).json()).toEqual({ ok: true, storage: true })
     expect(await (await ask('/api/health', studio({ LIBRARIES: undefined }), signedIn)).json()).toEqual({ ok: true, storage: false })
     expect(await (await ask('/', studio(), signedIn)).text()).toBe('the studio’s page')
   })
 
-  it('refuses a token Access didn’t sign, or signed for another studio, or that’s out of date', async () => {
+  it('refuses a token another key signed, or for another API, or that’s out of date', async () => {
     const refused = [
-      await access.token({}, access.otherKeys),
-      await access.token({ aud: ['another-studio'] }),
-      await access.token({ iss: 'https://another-team.cloudflareaccess.com' }),
-      await access.token({ exp: Math.floor(Date.now() / 1000) - 600 }),
-      'not a token',
+      await issuer.sign({ aud: API }, { stranger: true }),
+      await issuer.sign({ aud: 'https://another-api.example.com' }),
+      await issuer.sign({ aud: API }, { issuer: 'https://another-issuer.example.com' }),
+      await issuer.sign({ aud: API }, { expiresIn: -600 }),
+      'not-a-token',
     ]
-    for (const accessToken of refused) expect((await ask('/api/health', studio(), { accessToken })).status).toBe(403)
+    for (const token of refused) expect((await ask('/api/health', studio(), { token })).status).toBe(401)
   })
 
-  it('lets nobody in until the deploy has set what to check Access’s token against', async () => {
-    for (const env of [studio({ ACCESS_TEAM_DOMAIN: undefined }), studio({ ACCESS_AUD: '' })])
-      expect((await ask('/api/health', env, signedIn)).status).toBe(403)
+  it('lets nobody in until its settings name the provider and the API', async () => {
+    for (const env of [studio({ OIDC_ISSUER: undefined }), studio({ OIDC_AUDIENCE: '' })])
+      expect((await ask('/api/health', env, signedIn)).status).toBe(401)
   })
 
-  it('lets in a request addressed to this machine, as `wrangler pages dev` serves it, and no other host without Access', async () => {
+  it('lets in a request addressed to this machine, as `wrangler pages dev` serves it, and no other host without a token', async () => {
     for (const host of ['localhost:8788', '127.0.0.1:8788']) expect((await ask('/api/libraries', studio(), { host })).status).toBe(200)
-    expect((await ask('/api/libraries', studio(), { host: 'localhost.example.com' })).status).toBe(403)
+    expect((await ask('/api/libraries', studio(), { host: 'localhost.example.com' })).status).toBe(401)
   })
 
   it('makes its routes and mounts its modules once, not for every request', async () => {
@@ -81,7 +88,7 @@ describe('the studio’s Function on Pages', () => {
 })
 
 describe('publishing', () => {
-  it('stores what’s published through Access, and any app reads it back without a login', async () => {
+  it('stores what’s published signed in, and any app reads it back without a login', async () => {
     const env = studio()
     expect((await publish('sample.json', '{"title":"Hello"}', env)).status).toBe(201)
     const read = await ask('/published/sample.json', env)
@@ -103,9 +110,9 @@ describe('publishing', () => {
     expect([...env.LIBRARIES.objects.keys()]).toEqual(['studios/newsroom/published/sample.json'])
   })
 
-  it('won’t publish what didn’t come through Access', async () => {
+  it('won’t publish for anyone not signed in', async () => {
     const env = studio()
-    expect((await ask('/api/published/sample.json', env, { method: 'PUT', body: '{}' })).status).toBe(403)
+    expect((await ask('/api/published/sample.json', env, { method: 'PUT', body: '{}' })).status).toBe(401)
     expect(env.LIBRARIES.objects.size).toBe(0)
   })
 

@@ -10,15 +10,15 @@ The studio's server: its API and what's published, behind its auth, on any host.
 
 It knows no host. Where it runs gives it, for each request, a **Storage** (where what's published is kept) and the
 studio's page, and it's given an **auth** (whether a request may in). `./cloudflare` runs it on Cloudflare Pages over
-R2, behind Cloudflare Access; `./node` in Vite's dev server, or on any Node host or container.
+R2, letting in its OIDC provider's tokens; `./node` in Vite's dev server, or on any Node host or container.
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                                                                                                                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `bearerToken`, `basicAuth`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host                                                        |
-| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, password })`, the built studio and its server on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                                                          |
-| `./cloudflare` | `cloudflarePages({ modules, folder, origins, edgeCache })`, the server as a Pages Function over R2 behind Access; `cloudflareWorker(…)`, the same as a Worker of its own, the studio's page elsewhere; its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `cloudflareAccess`; `r2Storage` |
+| Entry          | What it is                                                                                                                                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host                                                                     |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, auth })`, the built studio and its server, or the server alone, on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                         |
+| `./cloudflare` | `cloudflarePages({ modules, folder, origins, edgeCache })`, the server as a Pages Function over R2, signed in by OIDC; `cloudflareWorker(…)`, the same as a Worker of its own, the studio's page elsewhere; its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `r2Storage` |
 
 ## Storage
 
@@ -57,14 +57,11 @@ so an app caches them for good; its fonts get a stylesheet made from their faces
 The handler is given an **auth**: whether a request may in, asked of every request but those for `/published/`, which
 any app reads with no login. Each is a function of the request and its host's `env`, so every lock is the same shape:
 
-- `bearerToken(token)`: `Authorization: Bearer <token>`, for scripts.
-- `basicAuth(password)`: the browser's own login box, any user's name and this password.
-- `cloudflareAccess({ teamDomain, audience })` (`./cloudflare`): a request that came through Cloudflare Access, its
-  token checked here rather than trusted. The deployed studio's.
-- `oidc({ issuer, audience, allow })`: a bearer token from any standard OIDC provider (below).
+- `oidc({ issuer, audience, allow })`: a bearer token from any standard OIDC provider (below), a person's from the
+  studio's sign-in or a script's by client credentials. The deployed studio's.
 - `localOnly`: a request addressed to this machine. The dev server's, and `wrangler pages dev`'s.
-- `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, cloudflareAccess(…))`:
-  Pages never hands a deployed Function a request addressed to `localhost`, so only `wrangler pages dev` is let in that way.
+- `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, oidcFromEnv())`:
+  Cloudflare never hands a deployed Function a request addressed to `localhost`, so only `wrangler pages dev` is let in that way.
 
 An auth that knows who's asking answers `{ person }` rather than `true`, and the handler hands it to every route as
 `context.person`, a module's too, so whatever records someone (an extension's `addedBy`) records them one way:
@@ -72,11 +69,9 @@ An auth that knows who's asking answers `{ person }` rather than `true`, and the
 what's recorded reads the same after the provider is swapped; `localOnly`'s as `this machine`. A token with no such
 claim, a script's by client credentials, is nobody, and what it does is recorded with no one.
 
-A secret is given as itself or as a function reading it from `env` (`bearerToken((env) => env.STUDIO_TOKEN)`), as a
-Worker gets its secrets with each request; unset, it lets nobody in. Tokens are compared as SHA-256 digests, every byte,
-so a wrong one takes as long to refuse whatever its length or how much of it is right. A refused request is answered
-401 asking for what the lock wants (`WWW-Authenticate`), which makes a browser show its login box, or 403 by a lock
-there's nothing to send to (Access, `localOnly`). A `POST` must say it's JSON (415 if not): a browser sends another
+A setting is given as itself or as a function reading it from `env` (`oidc({ issuer: (env) => env.OIDC_ISSUER, … })`),
+as a Worker gets its settings with each request; unset, it lets nobody in. A refused request is answered 401 asking for
+what the lock wants (`WWW-Authenticate`), or 403 by a lock there's nothing to send to (`localOnly`). A `POST` must say it's JSON (415 if not): a browser sends another
 site's form or text `POST` without asking first, and this way it can't change anything. On the other side,
 `serverHeaders()` (`@curlytail/sdk/login`) reads what a script sends from its environment: a token from the same
 provider by client credentials, so people and scripts come in one way.
@@ -100,30 +95,6 @@ Each is a setting, the value or read from `env`; `oidcFromEnv()` reads them all 
 `OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, `OIDC_ALLOW_EMAILS`, `OIDC_ALLOW_DOMAINS`, `OIDC_ALLOW_GROUPS` and
 `OIDC_ALLOW_CLIENTS` (each a list separated by commas), and `OIDC_EMAIL_CLAIM`, `OIDC_GROUPS_CLAIM` and `OIDC_PERSON_CLAIM`. Unset, it lets
 nobody in. A refused request is answered 401 asking for a bearer token.
-
-### The password lock
-
-`basicAuth((env) => env.STUDIO_PASSWORD)` locks a studio with one shared password, for a studio without Access: in
-Node (`serveStudio`), or a Worker or Pages project of your own. Called itself, the handler puts its page behind the
-same lock as its API, so every address but `/published/` asks: a page asked for without it is answered 401 with
-`WWW-Authenticate: Basic`, and the browser shows its own login box (any name, the password), then sends it with every
-request to the studio after, its API's too. A person who closes the box reads a sentence, not JSON. There's no login
-page to build or keep safe, and nothing kept in a cookie.
-
-It gives up what Access has: one password for everyone, so no one's own login, nothing to take back from one person
-but changing it for all, and no record of who did what. Keep it long and random, and serve it only over HTTPS: the
-browser sends it with every request.
-
-Set it yourself, never in code or a file in git:
-
-- **A Worker or Pages project**: `npx wrangler secret put STUDIO_PASSWORD` (a Worker) or
-  `npx wrangler pages secret put STUDIO_PASSWORD --project-name <project>` (Pages) asks for it, out of your shell's
-  history. On Pages, send the Function every path (`"include": ["/*"]` in `_routes.json`), so the page goes through the
-  lock too, and pass `cloudflarePages({ auth: basicAuth((env) => env.STUDIO_PASSWORD) })`.
-- **Node or a container**: the host's own secret settings (a platform's environment variables, `docker run --env-file`
-  with a file you keep out of git), read as `process.env.STUDIO_PASSWORD`.
-
-Unset, it lets nobody in.
 
 ## The handler
 
@@ -203,7 +174,7 @@ Each answers the studio's page with CORS only from the addresses it's told (`ori
 
 ### The studio on any Node host or container
 
-`serveStudio({ storage, pages, password, modules })` serves the built studio's pages (`pages`, its `dist/`) and its
+`serveStudio({ storage, pages, auth, modules })` serves the built studio's pages (`pages`, its `dist/`) and its
 server from one Node process, on `port` (8787): the same handler a Worker runs, called itself, its page the folder's
 files (`@munsonlabs/sitefolder`), a hashed `assets/` file cached for good and any page address it hasn't its
 `index.html`, for the studio's router, while a missing file is a 404. Its storage is any: `fileStorage(folder)` on a
@@ -211,7 +182,7 @@ disk that lasts, or `s3Storage(…)`, a bucket that speaks S3, for a container t
 
 ```ts
 // server.ts, beside the studio's build
-import { s3Storage } from '@curlytail/server'
+import { oidcFromEnv, s3Storage } from '@curlytail/server'
 import { serveStudio } from '@curlytail/server/node'
 import releases from '@curlytail/releases/server'
 
@@ -223,14 +194,14 @@ const storage = s3Storage({
   secretAccessKey: env.S3_SECRET!,
   region: 'auto',
 })
-const studio = await serveStudio({ storage, pages: 'dist', password: (env) => env.STUDIO_PASSWORD, modules: [releases] })
+const studio = await serveStudio({ storage, pages: 'dist', auth: oidcFromEnv(), modules: [releases] })
 console.log(`The studio is at ${studio.url}`)
 ```
 
-Everything but `/published/` is behind its lock: `password`, the password lock (above), or `auth`, any other (a
-`cloudflareAccess(…)` when Access is in front of it). It takes one, and won't start with none: Node can't tell a request
+Everything but `/published/` is behind its lock, `auth` (`oidcFromEnv()`, its provider read from `OIDC_*` settings).
+It won't start with none: Node can't tell a request
 from this machine from one a proxy in front of it forwarded, so `localOnly` is no lock here. It won't start without
-the build either. Its `env`, where a setting is read, is the process's. In a container:
+the build it's named either; with no `pages`, it's the server alone (above). Its `env`, where a setting is read, is the process's. In a container:
 
 ```dockerfile
 FROM node:24-slim
@@ -242,7 +213,7 @@ CMD ["node", "server.ts"]
 ```
 
 `docker run -p 8787:8787 --env-file studio.env studio`, where `studio.env` (kept out of git and out of the image) sets
-`STUDIO_PASSWORD` and the bucket's keys. Serve it over HTTPS (a platform's, or a proxy in front): the password is sent
+the `OIDC_*` settings and the bucket's keys. Serve it over HTTPS (a platform's, or a proxy in front): a token is sent
 with every request.
 
 On Cloudflare, what's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s

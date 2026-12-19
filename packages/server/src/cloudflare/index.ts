@@ -1,14 +1,13 @@
 import { type ResponseCache, throughCache } from '@munsonlabs/lastgood'
 import { anyOf } from '../auth/anyOf'
 import { localOnly } from '../auth/localOnly'
+import { oidcFromEnv } from '../auth/oidc'
 import { isPublishedPath } from '../paths'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
 import type { Auth, Handler, Host, Origins, ServerModule, Settings, Storage } from '../types/index'
-import { cloudflareAccess } from './access'
 import { r2Storage } from './r2'
 
-export { cloudflareAccess } from './access'
 export { LEASE_MS, r2Storage, type R2Bucket, type R2Listing, type R2Object, type R2PutOptions } from './r2'
 
 /** A preview keeps to a folder named for its address: `feat-x.curlytail.pages.dev` → `feat-x`. */
@@ -32,8 +31,8 @@ export interface PagesContext {
 // Cloudflare's cache at the edge, in a Function; none anywhere else.
 const cloudflareCache = () => (globalThis as { caches?: { default?: ResponseCache } }).caches?.default
 
-// Pages never hands a deployed Function a request addressed to this machine: only `wrangler pages dev` does.
-const accessOrThisMachine = anyOf(localOnly, cloudflareAccess({ teamDomain: (env) => env.ACCESS_TEAM_DOMAIN, audience: (env) => env.ACCESS_AUD }))
+// Cloudflare never hands a deployed Function or Worker a request addressed to this machine: only `wrangler dev` does.
+const signedInOrThisMachine = anyOf(localOnly, oidcFromEnv())
 
 export interface CloudflareOptions {
   auth?: Auth
@@ -54,7 +53,7 @@ type Answered = (handle: Handler, host: Host) => Promise<Response>
 // The routes are made once an isolate, as the Function or Worker loads; each request gets a store of its own, as the
 // next may be in another isolate, and only the bucket's lock is shared.
 function cloudflareServer({
-  auth = accessOrThisMachine,
+  auth = signedInOrThisMachine,
   bucket = 'LIBRARIES',
   folder = (env) => env.STUDIO_FOLDER,
   origins = (env) => env.STUDIO_ORIGINS,

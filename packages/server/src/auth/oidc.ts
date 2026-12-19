@@ -52,7 +52,10 @@ function allowedIn(claims: Record<string, unknown>, allow: OidcAllow, env: Setti
  * (or given to `clientId`), in date, and, with `allow`, one of its emails, domains, groups or clients; known by its
  * `person` claim. Each a setting, so the provider is swapped without a change of code; unset, it lets nobody in.
  */
-export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, person = 'email', fetch }: OidcOptions): Auth {
+// Read as it's asked, so whatever `fetch` is then (a test's stand-in, say) is the one used.
+const currentFetch: Fetch = (input, init) => globalThis.fetch(input, init)
+
+export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, person = 'email', fetch = currentFetch }: OidcOptions): Auth {
   if (!issuer) throw new Error('[curlytail] oidc needs the issuer its tokens come from: oidc({ issuer, audience }).')
   if (!audience && !clientId)
     throw new Error('[curlytail] oidc needs an audience, or the clientId of a provider whose tokens carry none: oidc({ issuer, audience }).')

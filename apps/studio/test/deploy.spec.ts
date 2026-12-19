@@ -5,9 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
-import { lockStudio, unlockStudio } from '../../../buildtools/deploy/cloudflare/access.ts'
 import { addressOf, previewsOf } from '../../../buildtools/deploy/cloudflare/pages.ts'
-import { lockedHost, projectSettings, studioBuildEnv, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
+import { projectSettings, studioBuildEnv, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
 import { SITES, buildSite, siteProblems } from '../../../buildtools/deploy/sites.ts'
 
 const CLI = fileURLToPath(new URL('../../../buildtools/deploy/cli.ts', import.meta.url))
@@ -19,26 +18,6 @@ function deploy(args, variables = {}) {
 }
 
 const LOGIN = { CLOUDFLARE_API_TOKEN: 'token', CLOUDFLARE_ACCOUNT_ID: 'account' }
-
-/** Cloudflare's Access API, in memory: what `call` is given, and the applications and policies it keeps. */
-function accessApi() {
-  const kept: Record<'apps' | 'policies', any[]> = { apps: [], policies: [] }
-  let made = 0
-  async function call(method, path, body) {
-    const [, kind, id] = /^\/access\/(apps|policies)(?:\/(.+))?$/.exec(path)! as unknown as [string, 'apps' | 'policies', string | undefined]
-    const list = kept[kind]
-    const at = list.findIndex((item) => item.id === id)
-    if (method === 'GET') return list
-    if (method === 'DELETE') return void list.splice(at, 1)
-    const item = { ...body, id: id ?? `${kind}-${++made}`, aud: `aud-${body.name}` }
-    if (method === 'PUT') list[at] = item
-    else list.push(item)
-    return item
-  }
-  return { call, kept }
-}
-
-const LOCK = { host: 'curlytail.pages.dev', lockName: 'Curlytail studio', emails: ['editor@example.com'] }
 
 describe('the deploy command', () => {
   it('says how it’s used when given no command, and stops at one it doesn’t know', () => {
@@ -64,18 +43,6 @@ describe('the deploy command', () => {
     expect(said).toContain("CLOUDFLARE_API_TOKEN isn't set")
   })
 
-  it('never deploys without someone to let in', () => {
-    const { status, said } = deploy(['studio'], LOGIN)
-    expect(status).toBe(1)
-    expect(said).toContain("ACCESS_EMAIL isn't set")
-  })
-
-  it('wants both halves of a service token, or neither', () => {
-    const { status, said } = deploy(['studio'], { ...LOGIN, ACCESS_EMAIL: 'editor@example.com', CF_ACCESS_CLIENT_ID: 'id' })
-    expect(status).toBe(1)
-    expect(said).toContain('CF_ACCESS_CLIENT_SECRET')
-  })
-
   it('never prunes the live studio, only a preview named by --branch', () => {
     const { status, said } = deploy(['prune', 'studio'], LOGIN)
     expect(status).toBe(1)
@@ -95,56 +62,24 @@ describe('which studio a deploy is for', () => {
       expect(studio).toMatchObject({ project: 'curlytail', branch: 'main', isLive: true, environment: 'production', bucket: 'curlytail-studio' })
   })
 
-  it('puts every preview in the previews bucket, never the live studio’s, under one lock of its own', () => {
-    const preview = whichStudio({ branch: 'feat/dark-mode' })
-    expect(preview).toMatchObject({ branch: 'feat/dark-mode', isLive: false, environment: 'preview', bucket: 'curlytail-studio-previews' })
-    expect(preview.lockName).not.toBe(whichStudio().lockName)
+  it('puts every preview in the previews bucket, never the live studio’s', () => {
+    const preview = whichStudio({ branch: 'feat/x' })
+    expect([preview.bucket, preview.environment, preview.isLive]).toEqual(['curlytail-studio-previews', 'preview', false])
   })
 
-  it('locks the live address, or every preview’s under it at once', () => {
-    expect(lockedHost(whichStudio(), 'curlytail.pages.dev')).toBe('curlytail.pages.dev')
-    expect(lockedHost(whichStudio({ branch: 'feat/x' }), 'curlytail.pages.dev')).toBe('*.curlytail.pages.dev')
-  })
-
-  it('gives the project its bucket and what to check Access’s token against, and previews their own folders', () => {
-    const access = { teamDomain: 'team.cloudflareaccess.com', audience: 'aud' }
-    expect(projectSettings(whichStudio(), access)).toEqual({
-      r2_buckets: { LIBRARIES: { name: 'curlytail-studio' } },
-      env_vars: {
-        ACCESS_TEAM_DOMAIN: { type: 'plain_text', value: 'team.cloudflareaccess.com' },
-        ACCESS_AUD: { type: 'plain_text', value: 'aud' },
-        STUDIO_PREVIEW: null,
-      },
+  it('gives the project its bucket and the provider whose tokens its server lets in, each unset one removed, and previews their own folders', () => {
+    const env = { OIDC_ISSUER: 'https://auth.example.com', OIDC_AUDIENCE: 'https://api.example.com', OIDC_ALLOW_DOMAINS: 'example.com' }
+    const { r2_buckets, env_vars } = projectSettings(whichStudio(), env)
+    expect(r2_buckets).toEqual({ LIBRARIES: { name: 'curlytail-studio' } })
+    expect(env_vars).toMatchObject({
+      OIDC_ISSUER: { type: 'plain_text', value: 'https://auth.example.com' },
+      OIDC_AUDIENCE: { type: 'plain_text', value: 'https://api.example.com' },
+      OIDC_ALLOW_DOMAINS: { type: 'plain_text', value: 'example.com' },
+      OIDC_CLIENT_ID: null,
+      OIDC_ALLOW_EMAILS: null,
+      STUDIO_PREVIEW: null,
     })
-    expect(projectSettings(whichStudio({ branch: 'feat/x' }), access).env_vars.STUDIO_PREVIEW).toEqual({ type: 'plain_text', value: 'true' })
-  })
-})
-
-describe('the Access lock', () => {
-  it('lets in the studio’s editors, lets what’s published through, and answers what the server checks against', async () => {
-    const { call, kept } = accessApi()
-    const audience = await lockStudio(call, LOCK)
-    expect(audience).toBe('aud-Curlytail studio')
-    expect(kept.apps.map((app) => app.domain)).toEqual(['curlytail.pages.dev', 'curlytail.pages.dev/published/*'])
-    const editors = kept.policies.find((policy) => policy.name.endsWith('its editors'))
-    expect(editors).toMatchObject({ decision: 'allow', include: [{ email: { email: 'editor@example.com' } }] })
-    expect(kept.policies.find((policy) => policy.name.endsWith('published'))).toMatchObject({ decision: 'bypass' })
-  })
-
-  it('lets a service token in too, when there is one, and updates rather than doubles when run again', async () => {
-    const { call, kept } = accessApi()
-    await lockStudio(call, LOCK)
-    await lockStudio(call, { ...LOCK, serviceToken: 'token-id' })
-    expect(kept.apps).toHaveLength(2)
-    expect(kept.apps[0].policies).toHaveLength(2)
-    expect(kept.policies.find((policy) => policy.name.endsWith('its scripts'))).toMatchObject({ decision: 'non_identity' })
-  })
-
-  it('takes the lock away again, applications and policies', async () => {
-    const { call, kept } = accessApi()
-    await lockStudio(call, LOCK)
-    await unlockStudio(call, LOCK)
-    expect(kept).toEqual({ apps: [], policies: [] })
+    expect(projectSettings(whichStudio({ branch: 'feat/x' }), env).env_vars.STUDIO_PREVIEW).toEqual({ type: 'plain_text', value: 'true' })
   })
 })
 
@@ -170,8 +105,16 @@ describe('the static sites’ deploy', () => {
     expect(siteProblems(clash)).toEqual(['c: no folder packages/nowhere', 'two sites share the project curlytail-pegboard'])
   })
 
-  it('builds the studio to open the stories app’s install first', () => {
-    expect(studioBuildEnv()).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
+  it('builds the studio to open the stories app’s install first, signing in with the provider when there is one', () => {
+    expect(studioBuildEnv({})).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
+    expect(
+      studioBuildEnv({ OIDC_ISSUER: 'https://auth.example.com', OIDC_STUDIO_CLIENT_ID: 'studio', OIDC_AUDIENCE: 'https://api.example.com' }),
+    ).toEqual({
+      VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail',
+      VITE_OIDC_ISSUER: 'https://auth.example.com',
+      VITE_OIDC_CLIENT_ID: 'studio',
+      VITE_OIDC_AUDIENCE: 'https://api.example.com',
+    })
   })
 
   it('lists the stories app, reading its widgets from the studio’s /published/stories/, its install naming that studio and checked', () => {

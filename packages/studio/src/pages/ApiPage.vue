@@ -33,8 +33,8 @@ type Row = ServerRoute & { key: string; curl: string }
   >
     <p class="api-intro">
       What’s under <code>{{ base }}/published/</code> is open to anyone, as apps load it. Every other route is behind the studio’s lock: the requests
-      send a token from <code>$CURLYTAIL_TOKEN</code>; a studio locked another way takes what that lock asks (a password, or an Access service token),
-      as <code>serverHeaders()</code> in <code>@curlytail/sdk/login</code> sends it. In development, on this machine, there’s none.
+      send a token from <code>$CURLYTAIL_TOKEN</code>, one the studio’s sign-in provider gave, as <code>serverHeaders()</code> in
+      <code>@curlytail/sdk/login</code> gets one by client credentials. In development, on this machine, there’s none.
     </p>
     <Card v-for="group in groups" :key="group.id" :title="group.title" :description="group.about" variant="raised">
       <template v-if="group.open" #actions><BaseBadge label="Open" color="success" variant="soft" size="sm" /></template>
