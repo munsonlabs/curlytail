@@ -20,6 +20,7 @@ export type {
   Route,
   ServerModule,
   Settings,
+  SignedIn,
   Storage,
 } from './types/index'
 export type { ModuleStore } from './store/moduleStore'

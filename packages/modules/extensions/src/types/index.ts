@@ -73,6 +73,7 @@ export interface ExtensionsRouteContext {
   params: Record<string, string>
   rest: string
   store: ExtensionsStore
+  person?: string
 }
 
 export type ExtensionsRouteAnswer = (request: Request, context: ExtensionsRouteContext) => Promise<Response>

@@ -21,7 +21,7 @@ function serverLockedWith(auth: Auth) {
 describe('any of several locks', () => {
   it('lets in what any of them lets in, and asks for what the first that asks wants', async () => {
     const auth = anyOf(localOnly, basicAuth('s3cret'))
-    expect(await auth(new Request('http://localhost:5197/api/health'), {})).toBe(true)
+    expect(await auth(new Request('http://localhost:5197/api/health'), {})).toEqual({ person: 'this machine' })
     expect(await auth(signedInWith(basic('me', 's3cret')), {})).toBe(true)
     expect(await auth(signedInWith(), {})).toBe(false)
     expect(auth.asksFor).toBe(basicAuth('s3cret').asksFor)

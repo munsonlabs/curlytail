@@ -53,18 +53,21 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, origins)
+    let person: string | undefined
     if (!isPublishedPath(path)) {
-      if (!(await auth(request, host.env ?? {}))) return refused(auth)
+      const admitted = await auth(request, host.env ?? {})
+      if (!admitted) return refused(auth)
       if (notSaidJson(request)) return sayJson()
+      person = admitted === true ? undefined : admitted.person
     }
     const read = await bodyWithin(request, bodyLimit)
-    return read ? answerRoute(read, path, host) : tooLarge(bodyLimit)
+    return read ? answerRoute(read, path, host, person) : tooLarge(bodyLimit)
   }
 
-  async function answerRoute(request: Request, path: string, host: Host): Promise<Response> {
+  async function answerRoute(request: Request, path: string, host: Host, person?: string): Promise<Response> {
     const route = router.find(request.method, path)
     if (!route) return notHere(request, path)
-    return route.answer(request, { ...host, rest: route.rest, params: route.params, store: storeOf(host.storage) })
+    return route.answer(request, { ...host, rest: route.rest, params: route.params, store: storeOf(host.storage), ...(person && { person }) })
   }
 
   async function fetch(request: Request, host: Host): Promise<Response | undefined> {
