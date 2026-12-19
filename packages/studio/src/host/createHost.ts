@@ -24,6 +24,7 @@ function withSampleHelpers(workspace: Partial<LibraryWorkspace>): LibraryWorkspa
 export function createHost({
   server = '',
   headers,
+  session,
   modules = [],
   app: givenApp,
   name,
@@ -33,7 +34,7 @@ export function createHost({
   samplesHeaders,
   router,
 }: HostOptions = {}): Host {
-  const client = createClient({ base: server, headers })
+  const client = createClient({ base: server, headers: session?.headers ?? headers, unauthorized: session && (() => void session.signInAgain()) })
   const settings = studioSettings(client, { feedUrl })
   const libraries = ref<ListedLibrary[]>([])
   const app = shallowRef<HostApp>()

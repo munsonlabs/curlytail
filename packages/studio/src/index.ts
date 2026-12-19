@@ -1,3 +1,4 @@
 export { createStudioApp } from './createStudioApp'
 export { createHost } from './host/createHost'
-export type { HostOptions, StudioAppOptions } from './types'
+export { signIn } from './signIn/signIn'
+export type { HostOptions, Session, SignInOptions, StudioAppOptions } from './types'

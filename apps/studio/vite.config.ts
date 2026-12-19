@@ -16,12 +16,15 @@ function studioServer(folder: string): Plugin {
     apply: 'serve',
     async configureServer(server) {
       const { curlytailServer } = (await server.ssrLoadModule('@curlytail/server/node')) as typeof import('@curlytail/server/node')
+      const { oidcFromEnv } = (await server.ssrLoadModule('@curlytail/server')) as typeof import('@curlytail/server')
       const { serverModules } = (await server.ssrLoadModule(fileURLToPath(new URL('./functions/[[path]].ts', import.meta.url)))) as {
         serverModules: ServerModule[]
       }
       const { buildsServer } = (await server.ssrLoadModule('@curlytail/builds/server')) as typeof import('@curlytail/builds/server')
       const modules = serverModules.map((module) => (module.name === 'builds' ? buildsServer({ suggested: process.env.CURLYTAIL_APP }) : module))
-      curlytailServer({ folder, modules }).configureServer(server)
+      // `npm run dev:oidc` signs in with a provider, as a deployed studio does; `npm run dev`, nobody, on this machine.
+      const auth = process.env.OIDC_ISSUER ? oidcFromEnv() : undefined
+      curlytailServer({ folder, modules, auth }).configureServer(server)
     },
   }
 }

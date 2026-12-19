@@ -22,6 +22,7 @@ the page moves to any static host as it is, and the server to any host the packa
 | `index.html`, `src/`    | The studio's page (`src/README.md`): `createStudioApp` with `src/modules.ts`'s modules, each library edited with the app it names (`@curlytail/builds`, Settings → Apps), and one built in for a library naming none when `VITE_APP_ADDRESS` names it. The icons the studio names are built in by the packages that name them; any other is fetched from `lucide-static`, and nothing from Iconify                                                                                                                                                                                                    |
 | `vite.config.ts`        | The dev server, with the Curlytail AI in it for this machine (`curlytailAiPlugin()`, from `packages/ai-cli`: Claude Code on the login of whoever runs it, or Codex with `CURLYTAIL_AI=codex`, and `/api/ai/build` building a library here), and the server in it (`curlytailServer` from `@curlytail/server/node`, loaded by the dev server from source, as the server imports the sdk and a config's own imports read only what's built), its modules the Function's (builds offering `CURLYTAIL_APP`, when it's set, as a new library's app), keeping what's published in `server/data/`, which git ignores |
 | `functions/[[path]].ts` | Where Pages looks for the server: `serverModules` (ai, a build handed to the Curlytail AI it names; builds, each library's apps; extensions, each library's own blocks; releases, publishing), then `cloudflarePages({ modules })` from `@curlytail/server/cloudflare`                                                                                                                                                                                                                                                                                                                                |
+| `oidc/`                 | `npm run dev:oidc`: the stories loop signing in through a stand-in OIDC provider in Docker (`oidc/README.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `public/_routes.json`   | Which paths Pages sends the server: `/api/*` and `/published/*`; every other is a static file                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Running it
@@ -64,6 +65,25 @@ other host it's refused (a 403). Deployed, nothing of this runs: Access guards t
 Locally there's no Access in front, so `npm run cloudflare` lets in what's addressed to this machine, as `npm run dev`
 does (Pages never hands a deployed Function such a request), and nothing addressed to any other host without Access.
 Its R2 is kept in `.wrangler/`, which git ignores.
+
+## Signing in
+
+Built with a provider, the studio signs a person in before it reads anything (`signIn`, `@curlytail/studio`), and its
+server lets in only that provider's tokens (`oidcFromEnv()`, `@curlytail/server`), so the provider is any that speaks
+OIDC, swapped by settings alone. The page's, each read as it's built:
+
+| Setting                        | What it is                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_OIDC_ISSUER`             | The provider's issuer, whose `/.well-known/openid-configuration` says the rest                                            |
+| `VITE_OIDC_CLIENT_ID`          | The studio's client at the provider: a single-page app, its redirect and sign-out addresses the studio's own              |
+| `VITE_OIDC_AUDIENCE`           | The API the token is asked for, the one the server checks                                                                 |
+| `VITE_OIDC_AUDIENCE_PARAMETER` | Optional: what the provider calls that parameter, when it isn't RFC 8707's `resource`                                     |
+| `VITE_OIDC_SCOPE`              | Optional: the scopes asked for, `openid email profile offline_access` unless set (`offline_access` for the refresh token) |
+
+The server's are its own settings (`OIDC_ISSUER`, `OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, and who's allowed: the
+server's README). With neither, as `npm run dev` here, nobody's signed in and the API answers what's addressed to this
+machine. `npm run dev:oidc`, from the repo's root, runs the whole loop signed in, with a provider in Docker
+(`oidc/README.md`).
 
 ## Deploying it
 

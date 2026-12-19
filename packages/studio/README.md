@@ -10,9 +10,9 @@ The whole studio as an app: its libraries, its settings, and the modules it's gi
 
 ## Entries
 
-| Entry | What it is                                                                                                                                                                                                                                    |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`   | `createStudioApp(options)`, the studio as an app: its router, frame and editor page; `createHost(options)`, the studio's context for every page and module part (`useHost()`, `@curlytail/editor/host`); `StudioAppOptions` and `HostOptions` |
+| Entry | What it is                                                                                                                                                                                                                                                                                                                                   |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`   | `createStudioApp(options)`, the studio as an app: its router, frame and editor page; `createHost(options)`, the studio's context for every page and module part (`useHost()`, `@curlytail/editor/host`); `signIn(options)`, a person signed in with an OIDC provider first; `StudioAppOptions`, `HostOptions`, `SignInOptions` and `Session` |
 
 ## The app
 
@@ -24,7 +24,7 @@ import notes from './notes/studio'
 createStudioApp({ modules: [notes], app: () => import('./app/studio'), server: 'https://studio.example.com' }).mount('#studio')
 ```
 
-`createStudioApp({ modules, app, server, headers, base, history, name, mark, paw, feedUrl, samplesHeaders })` makes the
+`createStudioApp({ modules, app, server, session, headers, base, history, name, mark, paw, feedUrl, samplesHeaders })` makes the
 host (below) and a router: home at `/`, a library's overview at `/libraries/<library>`, the editor at
 `/edit/<library>/<widget>` (its first widget for `/edit/<library>`), each module's `pages` at their paths, and home
 for any other address. The router names no module's page, and each change of page is a view transition (pegboard's
@@ -73,12 +73,32 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   and the library's fonts and images as the `fonts` and `images` services; a failed save or someone else's first is
   `SaveProblem`, with Try again.
 
+## Signing in
+
+The studio signs a person in with any provider that speaks OIDC (Logto, WorkOS, Auth0, Keycloak…), the provider a
+matter of settings alone, before it reads anything:
+
+```ts
+const session = await signIn({ issuer: 'https://auth.example.com', clientId: 'studio', audience: 'https://api.example.com' })
+createStudioApp({ modules, server: 'https://api.example.com', session }).mount('#studio')
+```
+
+`signIn` (`oidc-client-ts`) runs the code flow with PKCE: with nobody signed in in this tab, the page goes to the
+provider, and back to the page it was on once they are; it answers only then. The token is asked for `audience`, the
+API, sent as RFC 8707's `resource` (or `audienceParameter`, for a provider that names it otherwise), with `scope`
+(`openid email profile offline_access` unless told otherwise), and renewed `renewBefore` (60) seconds before it runs
+out with its refresh token. Given the `session`, the host's client sends `Authorization: Bearer` with every request,
+a 401 sends the page to sign in again (once, however many were refused), and the header has the person's menu: who's
+signed in, and **Sign out**, which signs out at the provider too where it has an end-session endpoint. With no session,
+as on this machine (`localOnly`), it signs nobody in and the header has no menu.
+
 ## The host's context
 
-`createHost({ server, headers, modules, app, name, mark, paw, feedUrl, samplesHeaders, router })` makes what every
+`createHost({ server, session, headers, modules, app, name, mark, paw, feedUrl, samplesHeaders, router })` makes what every
 page and part reaches with `useHost()`:
 
-- `client`, the server's (`@curlytail/sdk/client`, at `server`, this page's own by default, sending `headers`);
+- `client`, the server's (`@curlytail/sdk/client`, at `server`, this page's own by default, sending the `session`'s
+  headers, or `headers`, and signing in again on a 401);
   `libraries` and `refreshLibraries()` (one read at a time, however many ask), `libraryName(id)` (a webview's library
   named for both, `News · Story page`), and `origin()`.
 - `app`, the one built in (`app`, or its studio entry as `() => import(…)`), read by `readApp()` as the `app`

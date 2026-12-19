@@ -3,7 +3,7 @@ import { vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
-import { createStudioApp } from '@curlytail/studio'
+import { type Session, createStudioApp } from '@curlytail/studio'
 
 export const kit = createKit({ sources: [] })
 
@@ -100,13 +100,18 @@ export function serve(
 
 export function mountStudio(
   at: string,
-  { modules = [], app, feedUrl }: { modules?: StudioModule[]; app?: HostApp | (() => Promise<HostApp>); feedUrl?: string } = {},
+  {
+    modules = [],
+    app,
+    pageUrl,
+    session,
+  }: { modules?: StudioModule[]; app?: HostApp | (() => Promise<HostApp>); pageUrl?: string; session?: Session } = {},
 ) {
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
   history.replace(at)
-  const studio = createStudioApp({ modules, app, history, feedUrl })
+  const studio = createStudioApp({ modules, app, history, pageUrl, session })
   studio.mount(host)
   return () => {
     studio.unmount()
