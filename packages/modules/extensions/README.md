@@ -43,8 +43,8 @@ by path, only what a page loads) and its manifest (its module and stylesheets), 
 `bundleProblem`, as anything can send them, and keeps them under a name for what's in them: `extensions/<name>.<fingerprint>/`
 beside what the library publishes, with an `extension.json` saying its module, stylesheets, name, files and size. The
 same build is the same copy; one called the same takes the other's place on the list. It answers the list,
-`{ extensions }`, each `{ name, id, entry, styles, files, size, from, addedAt, addedBy, blocks }` (`addedBy` where the
-studio's behind Cloudflare Access, which says who's signed in). At most `MOST_EXTENSIONS` a library.
+`{ extensions }`, each `{ name, id, entry, styles, files, size, from, addedAt, addedBy, blocks }` (`addedBy`, the person
+the server's auth let the request in as, its `person`: an email by default, `this machine` in development). At most `MOST_EXTENSIONS` a library.
 
 A copy's files are served at `/published/<library>/extensions/<id>/<path>`, to any app, kept for good, as they never
 change. A copy taken off the list (`DELETE /api/extensions/<library>/<id>`) or replaced stays while a release names it,

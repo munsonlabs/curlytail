@@ -66,6 +66,12 @@ any app reads with no login. Each is a function of the request and its host's `e
 - `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, cloudflareAccess(…))`:
   Pages never hands a deployed Function a request addressed to `localhost`, so only `wrangler pages dev` is let in that way.
 
+An auth that knows who's asking answers `{ person }` rather than `true`, and the handler hands it to every route as
+`context.person`, a module's too, so whatever records someone (an extension's `addedBy`) records them one way:
+`oidc()`'s by the claim it names, `person` (`email` unless told otherwise), never the provider's own id (`sub`), so
+what's recorded reads the same after the provider is swapped; `localOnly`'s as `this machine`. A token with no such
+claim, a script's by client credentials, is nobody, and what it does is recorded with no one.
+
 A secret is given as itself or as a function reading it from `env` (`bearerToken((env) => env.STUDIO_TOKEN)`), as a
 Worker gets its secrets with each request; unset, it lets nobody in. Tokens are compared as SHA-256 digests, every byte,
 so a wrong one takes as long to refuse whatever its length or how much of it is right. A refused request is answered
@@ -87,11 +93,11 @@ provider, so swapping one for another is a change of settings:
   the token says it isn't), an email's domain, a group, or a client that came in by client credentials (a script). With
   none, every token the issuer signs for the audience is let in.
 - `claims: { email, groups }` names the claims they're read from (`email` and `groups` unless told otherwise), as each
-  provider puts them where it likes.
+  provider puts them where it likes; `person`, the claim a person is known by (above).
 
 Each is a setting, the value or read from `env`; `oidcFromEnv()` reads them all from a host's settings: `OIDC_ISSUER`,
 `OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, `OIDC_ALLOW_EMAILS`, `OIDC_ALLOW_DOMAINS`, `OIDC_ALLOW_GROUPS` and
-`OIDC_ALLOW_CLIENTS` (each a list separated by commas), and `OIDC_EMAIL_CLAIM` and `OIDC_GROUPS_CLAIM`. Unset, it lets
+`OIDC_ALLOW_CLIENTS` (each a list separated by commas), and `OIDC_EMAIL_CLAIM`, `OIDC_GROUPS_CLAIM` and `OIDC_PERSON_CLAIM`. Unset, it lets
 nobody in. A refused request is answered 401 asking for a bearer token.
 
 ### The password lock

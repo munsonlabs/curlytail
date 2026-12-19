@@ -7,7 +7,7 @@ import { bundle, publication, studioWith } from './fixtures'
 
 const CHART = { 'chart.js': 'export default { blocks: [] }', 'chart.css': '.chart{color:red}' }
 const CHART_MANIFEST = { entry: 'chart.js', styles: ['chart.css'] }
-const SIGNED_IN = { 'cf-access-authenticated-user-email': 'sam@example.com' }
+const SIGNED_IN = { 'x-signed-in': 'sam@example.com' }
 
 async function aLibrary(studio = studioWith(), id = 'news') {
   await studio.send('POST', '/api/libraries', { id })
