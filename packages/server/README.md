@@ -181,8 +181,9 @@ Unset, it lets nobody in.
 `toNodeMiddleware(handler, storage)` is the handler as `(req, res, next)`, for Vite's dev server or Connect: a request's
 body carried in and an answer's bytes carried out as they are, and a path that isn't the server's passed to `next()`.
 In Node the process lasts, so one Storage serves every request. `curlytailServer({ folder })` is a Vite plugin that
-runs it in the dev server, over `fileStorage(folder)`, the files in a folder on disk. Its auth is `localOnly` unless
-it's given another: a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
+runs it in the dev server, over `fileStorage(folder)`, the files in a folder on disk, its settings the process's
+environment (`env`). Its auth is `localOnly` unless it's given another (`apps/studio`'s `npm run dev:oidc` gives it
+`oidcFromEnv()`): a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
 to any other host is refused.
 
 ### The studio on any Node host or container

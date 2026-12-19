@@ -14,6 +14,7 @@ import {
 import { AppMark } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import FeedButton from '../feed/FeedButton.vue'
+import { useSession } from '../signIn/session'
 import { libraryMenu, libraryTabs, studioTabs } from '../router/libraryTabs'
 
 const props = defineProps<{ library?: string; setActions: (element: HTMLElement | null) => void }>()
@@ -40,6 +41,16 @@ const moreItems = computed<BaseMenuItem[]>(() => [
   ...(phone.value ? [{ label: `${phone.value.label}, on a phone`, icon: phone.value.icon, onSelect: () => (feedOpen.value = true) }] : []),
   theme.item.value,
 ])
+
+const session = useSession()
+const accountItems = computed<BaseMenuItem[][]>(() =>
+  session
+    ? [
+        [{ label: session.person() || 'Signed in', type: 'label' as const }],
+        [{ label: 'Sign out', icon: 'i-lucide-log-out', onSelect: () => void session.signOut() }],
+      ]
+    : [],
+)
 
 const head = useTemplateRef<HTMLElement>('head')
 // Short of room, a step at a time: 1 the tabs their icons, 2 the tabs one menu, 3 the page's actions their icons, 4
@@ -79,6 +90,9 @@ const { level: folded } = useFitLevel({ levels: 5, root: () => head.value, selec
       <ThemeButton v-if="folded < 5" />
       <BaseDropdownMenu v-else :items="moreItems" :content="{ align: 'end' }">
         <BaseButton icon="i-lucide-ellipsis" size="sm" color="neutral" variant="ghost" aria-label="More" />
+      </BaseDropdownMenu>
+      <BaseDropdownMenu v-if="session" :items="accountItems" :content="{ align: 'end' }">
+        <BaseButton icon="i-lucide-circle-user" size="sm" color="neutral" variant="ghost" aria-label="Signed in" />
       </BaseDropdownMenu>
       <div
         :ref="(element) => setActions(element as HTMLElement | null)"

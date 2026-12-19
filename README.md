@@ -70,7 +70,9 @@ vp run --filter studio-app --filter stories-feed --parallel --log labeled dev
 The whole loop in one command: the stories feed on 5320, its app installed beside it at `/curlytail/` and rebuilt as you
 save (`curlytail()`, `@curlytail/builds/vite`), and the studio on 5197, which opens that install and publishes to its
 own `server/data/`. Change the kit, reload the studio, and it edits with the kit as it is now. Name a library `stories`,
-publish it and make it live, and the feed draws it from there (`examples/stories/README.md`).
+publish it and make it live, and the feed draws it from there (`examples/stories/README.md`). On this machine the
+studio signs nobody in; `npm run dev:oidc` runs the same loop with the studio signing in through an OIDC provider in
+Docker, as a deployed studio does (`apps/studio/oidc/README.md`).
 
 `npx vp check` is format, lint and types in one; `npx vp run -r typecheck` checks every package's types, each by its
 own `tsconfig` (`vue-tsc` where there are templates), and the build tools'. `npx vp run` lists every task. A package's own README says what it holds and how its parts work together.

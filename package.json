@@ -17,6 +17,7 @@
   "scripts": {
     "dev": "vp run -r dev",
     "dev:stories": "vp run --filter studio-app --filter stories-feed --parallel --log labeled dev",
+    "dev:oidc": "node apps/studio/oidc/devOidc.ts",
     "dev:harbour": "vp run harbour#dev",
     "build:harbour": "vp run harbour-front#build",
     "preview:harbour": "vp run harbour-front#preview",

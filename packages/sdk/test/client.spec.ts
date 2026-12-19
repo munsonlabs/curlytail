@@ -43,6 +43,22 @@ describe('a studio’s server, as plain functions', () => {
     expect([sent(0).headers, sent(1).headers]).toMatchObject([{ Authorization: 'Bearer first' }, { Authorization: 'Bearer second' }])
   })
 
+  it('waits for headers a function answers in time, as a token being renewed', async () => {
+    const { sent } = serving([200, { settings: {} }])
+    const client = createClient({ headers: async () => ({ Authorization: 'Bearer renewed' }) })
+    await client.settings()
+    expect(sent(0).headers).toMatchObject({ Authorization: 'Bearer renewed' })
+  })
+
+  it('tells whoever asked of a 401, a sign-in run out, before it throws', async () => {
+    serving([401, { error: 'This studio is locked.' }], [403, { error: 'Not here.' }])
+    const unauthorized = vi.fn()
+    const client = createClient({ unauthorized })
+    await expect(client.settings()).rejects.toMatchObject({ status: 401 })
+    await expect(client.libraries()).rejects.toMatchObject({ status: 403 })
+    expect(unauthorized).toHaveBeenCalledTimes(1)
+  })
+
   it('makes, deletes and brings back a library at the paths the server answers', async () => {
     const { sent } = serving(
       [201, { library: { id: 'news' } }],
