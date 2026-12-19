@@ -24,9 +24,6 @@ function filesOf(sent: unknown): Record<string, Uint8Array> | undefined {
 const isBlocks = (blocks: unknown): blocks is Record<string, BlockSpec> =>
   typeof blocks === 'object' && blocks !== null && !Array.isArray(blocks) && JSON.stringify(blocks).length <= MOST_BLOCKS_JSON
 
-// Who added it, where the studio's behind Cloudflare Access, which says who's signed in.
-const addedBy = (request: Request) => request.headers.get('cf-access-authenticated-user-email') ?? undefined
-
 // A webview has its library's extensions, so its id isn't one here.
 const known = (context: ExtensionsRouteContext) => knownLibrary(context, { webviews: false })
 
@@ -40,11 +37,11 @@ export function extensionsRoutes(router: ExtensionsRouter, { fetch }: Required<E
   router.post('/:library', async (request, context) => {
     const library = await known(context)
     const body = (await bodyOf(request)) as { url?: unknown; name?: unknown; files?: unknown; manifest?: unknown; from?: unknown }
-    const files = extensionFiles(context.store)
+    const list = extensionList(context.store)
     const change = context.store.oneAtATime
     const name = typeof body.name === 'string' ? body.name : undefined
-    const by = addedBy(request)
-    if (isModuleAddress(body.url)) return Response.json({ extensions: await change(files.addDevLink)(library, { url: body.url, name, by }) })
+    const by = context.person
+    if (isModuleAddress(body.url)) return Response.json({ extensions: await change(list.addDevLink)(library, { url: body.url, name, by }) })
     const sent = filesOf(body.files)
     if (!sent) throw new ServerError('Send its files, unzipped, as base64 by path: { name, files, manifest }.')
     const from = isExtensionAddress(body.from) ? body.from : undefined

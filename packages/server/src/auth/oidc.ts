@@ -22,6 +22,9 @@ export interface OidcOptions {
   allow?: OidcAllow
   // The claims an email and groups are read from.
   claims?: { email?: Setting; groups?: Setting }
+  // The claim a person is known by wherever the studio records one: never the provider's own id, so what's recorded
+  // reads the same after the provider is swapped.
+  person?: Setting
   fetch?: Fetch
 }
 
@@ -44,12 +47,19 @@ function allowedIn(claims: Record<string, unknown>, allow: OidcAllow, env: Setti
   )
 }
 
+// Answered 503, not refused, so a studio doesn't send its person to sign in again, and again, to a provider that's down.
+function providerFailed(problem: string): ServerError {
+  const said = `The sign-in provider failed: ${problem}`
+  console.error('[curlytail-server]', said)
+  return new ServerError(said, 503)
+}
+
 /**
  * Lets in a request carrying a bearer token from any standard OIDC provider: signed by `issuer`'s keys, for `audience`
- * (or given to `clientId`), in date, and, with `allow`, one of its emails, domains, groups or clients. Each a setting,
- * so the provider is swapped without a change of code; unset, it lets nobody in.
+ * (or given to `clientId`), in date, and, with `allow`, one of its emails, domains, groups or clients; known by its
+ * `person` claim. Each a setting, so the provider is swapped without a change of code; unset, it lets nobody in.
  */
-export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, fetch }: OidcOptions): Auth {
+export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, person = 'email', fetch }: OidcOptions): Auth {
   if (!issuer) throw new Error('[curlytail] oidc needs the issuer its tokens come from: oidc({ issuer, audience }).')
   if (!audience && !clientId)
     throw new Error('[curlytail] oidc needs an audience, or the clientId of a provider whose tokens carry none: oidc({ issuer, audience }).')
@@ -73,7 +83,9 @@ export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, fetc
     const checked = await check(token)
     const emailClaim = settingIn(claims.email ?? 'email', env) || 'email'
     const groupsClaim = settingIn(claims.groups ?? 'groups', env) || 'groups'
-    return !!checked.claims && allowedIn(checked.claims, allow, env, emailClaim, groupsClaim)
+    if (!checked.claims || !allowedIn(checked.claims, allow, env, emailClaim, groupsClaim)) return false
+    const known = checked.claims[settingIn(person, env) || 'email']
+    return typeof known === 'string' ? { person: known.toLowerCase() } : {}
   }
   return Object.assign(signedIn, { asksFor: 'Bearer realm="Curlytail studio"' })
 }
@@ -85,6 +97,7 @@ export const oidcFromEnv = (fetch?: Fetch): Auth =>
     audience: (env) => env.OIDC_AUDIENCE,
     clientId: (env) => env.OIDC_CLIENT_ID,
     claims: { email: (env) => env.OIDC_EMAIL_CLAIM, groups: (env) => env.OIDC_GROUPS_CLAIM },
+    person: (env) => env.OIDC_PERSON_CLAIM,
     allow: {
       emails: (env) => env.OIDC_ALLOW_EMAILS,
       domains: (env) => env.OIDC_ALLOW_DOMAINS,

@@ -15,8 +15,13 @@ export interface Storage {
 
 export type Settings = Record<string, any>
 
+// Who a request came in as, by the claim its auth reads (an email unless told otherwise); none for a script.
+export interface SignedIn {
+  person?: string
+}
+
 export interface Auth {
-  (request: Request, env: Settings): boolean | Promise<boolean>
+  (request: Request, env: Env): boolean | SignedIn | Promise<boolean | SignedIn>
   // What a refused request is asked to send (`WWW-Authenticate`), answered 401; without it, a 403.
   asksFor?: string
 }
@@ -36,11 +41,13 @@ export interface Route {
   path: string
 }
 
-// `rest` is what a path ending in `*` matched, `params` each `:name` in it, decoded.
+// `rest` is what a path ending in `*` matched, `params` each `:name` in it, decoded; `person`, who's signed in, for a
+// route that records who did something.
 export interface RouteContext extends Host {
   rest: string
   params: Record<string, string>
   store: Store
+  person?: string
 }
 
 export type RouteAnswer = (request: Request, context: RouteContext) => Promise<Response>

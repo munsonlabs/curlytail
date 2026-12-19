@@ -40,7 +40,7 @@ describe('a bearer token from an OIDC provider', () => {
 
   it('takes, for a provider whose tokens carry no audience, one given to its client', async () => {
     const auth = oidc({ issuer: issuer.issuer, clientId: 'studio', fetch: issuer.fetch })
-    expect(await auth(carrying(await issuer.sign({ client_id: 'studio' })), {})).toBe(true)
+    expect(await auth(carrying(await issuer.sign({ client_id: 'studio' })), {})).toBeTruthy()
     expect(await auth(carrying(await issuer.sign({ client_id: 'another' })), {})).toBe(false)
   })
 
@@ -53,10 +53,11 @@ describe('a bearer token from an OIDC provider', () => {
       fetch: issuer.fetch,
     })
     const lets = async (claims: Record<string, unknown>) => auth(carrying(await signedAs(claims)), {})
-    expect(await lets({ email: 'sam@example.com' })).toBe(true)
-    expect(await lets({ email: 'kit@desk.example.com' })).toBe(true)
-    expect(await lets({ email: 'kit@other.example.com', roles: ['editors'] })).toBe(true)
-    expect(await lets({ client_id: 'pipeline' })).toBe(true)
+    expect(await lets({ email: 'sam@example.com' })).toBeTruthy()
+    expect(await lets({ email: 'kit@desk.example.com' })).toBeTruthy()
+    expect(await lets({ email: 'kit@other.example.com', roles: ['editors'] })).toBeTruthy()
+    expect(await lets({ client_id: 'pipeline' })).toBeTruthy()
+    expect(await lets({ email: 'kit@other.example.com', azp: 'pipeline' })).toBe(false)
     expect(await lets({ email: 'kit@other.example.com', groups: ['editors'] })).toBe(false)
     expect(await lets({ email: 'sam@example.com', email_verified: false })).toBe(false)
     expect(await lets({})).toBe(false)
@@ -65,7 +66,7 @@ describe('a bearer token from an OIDC provider', () => {
   it('reads each setting from a host’s env with each request, and lets nobody in while they’re unset', async () => {
     const auth = oidcFromEnv(issuer.fetch)
     const token = await signedAs({ email: 'sam@example.com' })
-    expect(await auth(carrying(token), { OIDC_ISSUER: issuer.issuer, OIDC_AUDIENCE: API })).toBe(true)
+    expect(await auth(carrying(token), { OIDC_ISSUER: issuer.issuer, OIDC_AUDIENCE: API })).toBeTruthy()
     expect(await auth(carrying(token), { OIDC_ISSUER: issuer.issuer, OIDC_AUDIENCE: API, OIDC_ALLOW_DOMAINS: 'other.example.com' })).toBe(false)
     expect(await auth(carrying(token), { OIDC_ISSUER: issuer.issuer })).toBe(false)
     expect(await auth(carrying(token), {})).toBe(false)
