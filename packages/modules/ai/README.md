@@ -19,7 +19,7 @@ routes as middleware (`createAiMiddleware`, from `./node`, as `curlytailAiPlugin
 import ai from '@curlytail/ai/studio'
 export const studioModules = [ai]
 
-// The server's (apps/studio/functions/[[path]].ts)
+// The API's (apps/api/src/modules.ts)
 import ai from '@curlytail/ai/server'
 export const serverModules = [ai]
 ```
@@ -71,7 +71,7 @@ file. Install Claude Code and sign in to it yourself, once (`claude`, then `/log
 `codex` command instead, on its own login. Which model each job is asked of is `MODELS`, in `src/node/models.ts`;
 `CURLYTAIL_AI_MODEL` names one for every job.
 
-The studio's dev server (`apps/studio`, `npm run dev`) answers the AI's routes so, on this machine only: signed in to
+The API's dev server (`apps/api`, `npm run dev`) answers the AI's routes so, on this machine only: signed in to
 `claude` yourself, open a widget and press Ask AI, or Match a website in the Theme tab. Settings → AI says whether the
 studio's own answers. A deployed studio's server runs no model, so there Settings → AI connects one on your machine: `curlytail-ai serve`
 (`apps/ai`).
@@ -83,7 +83,7 @@ the library's app where it's installed (`load`, `kitFromApp` from `@curlytail/bu
 it with, not a copy of the app's source), asks for widgets and checks them with the same requests, checks and tries,
 saves them to the drafts with the look and samples, lays it out as the site the prompt names, and publishes it to
 Preview, or makes it live, when asked. `buildRoutes` makes it `POST /api/build` (a job, at once) and
-`/api/build/status` (its steps, each `{ at, text, phase }`, then what it made or why it failed). The studio's dev server
+`/api/build/status` (its steps, each `{ at, text, phase }`, then what it made or why it failed). The API's dev server
 answers `/api/ai/build` so; a deployed studio hands it to the Curlytail AI the request names.
 
 `evaluate({ feeds, app })` builds a library for each feed the same way, with the model `MODELS` names (or

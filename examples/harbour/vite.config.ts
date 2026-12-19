@@ -16,9 +16,9 @@ export default defineConfig({
   },
   run: {
     tasks: {
-      // The studio and the front page together, the app rebuilt on every change, offered to a new library as its app.
+      // The studio, its API and the front page together, the app rebuilt on every change, offered to a new library as its app.
       dev: {
-        command: `CURLYTAIL_APP=${APP} vp run --filter studio-app --filter harbour-front --parallel --log labeled dev`,
+        command: `CURLYTAIL_APP=${APP} vp run --filter api-app --filter studio-app --filter harbour-front --parallel --log labeled dev`,
         cache: false,
       },
       // Build, pack, check against each environment's studio, deploy into deploy/: never cached, as it asks studios

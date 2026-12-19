@@ -59,9 +59,9 @@ any app reads with no login. Each is a function of the request and its host's `e
 
 - `oidc({ issuer, audience, allow })`: a bearer token from any standard OIDC provider (below), a person's from the
   studio's sign-in or a script's by client credentials. The deployed studio's.
-- `localOnly`: a request addressed to this machine. The dev server's, and `wrangler pages dev`'s.
+- `localOnly`: a request addressed to this machine. The dev server's, and `wrangler dev`'s.
 - `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, oidcFromEnv())`:
-  Cloudflare never hands a deployed Function a request addressed to `localhost`, so only `wrangler pages dev` is let in that way.
+  Cloudflare never hands a deployed Worker or Function a request addressed to `localhost`, so only `wrangler dev` is let in that way.
 
 An auth that knows who's asking answers `{ person }` rather than `true`, and the handler hands it to every route as
 `context.person`, a module's too, so whatever records someone (an extension's `addedBy`) records them one way:
@@ -156,14 +156,14 @@ nobody in. A refused request is answered 401 asking for a bearer token.
 body carried in and an answer's bytes carried out as they are, and a path that isn't the server's passed to `next()`.
 In Node the process lasts, so one Storage serves every request. `curlytailServer({ folder })` is a Vite plugin that
 runs it in the dev server, over `fileStorage(folder)`, the files in a folder on disk, its settings the process's
-environment (`env`). Its auth is `localOnly` unless it's given another (`apps/studio`'s `npm run dev:oidc` gives it
+environment (`env`). Its auth is `localOnly` unless it's given another (`npm run dev:oidc` gives `apps/api`'s
 `oidcFromEnv()`): a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
 to any other host is refused.
 
 ### The server at an address of its own
 
 The studio's page is plain static files (`apps/studio`'s build, given its server's address), so any static host
-serves it, and the server answers only its API and what's published, from any host:
+serves it (`apps/api` is the server so), and the server answers only its API and what's published, from any host:
 
 - **A Worker**: `export default cloudflareWorker({ modules })` (`./cloudflare`), over the R2 bucket bound as
   `LIBRARIES`, answering `/api/` and `/published/`, and a 404 in a sentence for anything else.
@@ -223,5 +223,6 @@ a channel's index first, is read fresh every time while the bucket answers, its 
 only when reading fails (an error, or a 5xx), `no-cache` and saying it's a kept copy (`X-Served-From`). A 404 is never
 kept, nor anything under `/api/`.
 
-`apps/studio` runs it in `npm run dev` (its `vite.config.ts`). Deployed, it runs as Cloudflare: its `functions/[[path]].ts` is `export const onRequest = cloudflarePages({ modules })`, and its
-`public/_routes.json` sends the Function only `/api/*` and `/published/*`, the page served as static files.
+`apps/api` runs it in `npm run dev` (its `vite.config.ts`) and deployed as a Worker of its own: its `src/worker.ts` is
+`export default cloudflareWorker({ modules })`, and the studio's page, `apps/studio`, is static files elsewhere calling
+it. `cloudflarePages` is the same server as a Pages Function, the page and the API on one address.

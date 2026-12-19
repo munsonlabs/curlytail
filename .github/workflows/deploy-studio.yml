@@ -22,8 +22,8 @@ permissions:
   contents: read
 
 jobs:
-  # What `vp run deploy studio` does from a shell: sets the server's sign-in settings, builds and deploys to Pages,
-  # and checks from outside, a failed check failing the job.
+  # What `vp run deploy api` and `vp run deploy studio` do from a shell: the API as a Worker with its sign-in settings,
+  # then the studio's page on Pages calling it, each checked from outside, a failed check failing the job.
   deploy:
     runs-on: ubuntu-latest
     # An environment, so a deploy can be made to wait for someone's approval (Settings, Environments, studio).
@@ -36,8 +36,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           task-cache: 'false'
-      # A branch's preview answers at its own address on Pages, as Prune previews finds it; no branch is the live studio.
-      - run: vp run deploy studio ${STUDIO_BRANCH:+--branch "$STUDIO_BRANCH"}
+      # A branch's preview is its own API and its studio at its own address on Pages, as Prune previews finds them; no
+      # branch is the live ones. The API first, as the studio's page is built with its address.
+      - run: vp run deploy api ${STUDIO_BRANCH:+--branch "$STUDIO_BRANCH"} && vp run deploy studio ${STUDIO_BRANCH:+--branch "$STUDIO_BRANCH"}
         env:
           STUDIO_BRANCH: ${{ inputs.branch }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

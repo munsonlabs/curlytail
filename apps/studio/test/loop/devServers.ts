@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { type ViteDevServer, createServer } from 'vite'
 
 const STUDIO = fileURLToPath(new URL('../../', import.meta.url))
+const API = fileURLToPath(new URL('../../../api/', import.meta.url))
 const FEED = fileURLToPath(new URL('../../../../examples/stories/apps/feed/', import.meta.url))
 
 function freePort() {
@@ -32,24 +33,29 @@ const serve = (root: string, port: number, cacheDir: string) =>
 
 export interface Loop {
   studio: string
+  api: string
   feed: string
   folder: string
   close(): Promise<void>
 }
 
 /**
- * The stories feed's dev server and the studio's, each on a free port, the studio keeping its files in a folder of the
- * test's own; the feed's install naming that studio (`STUDIO`), so the feed reads what it publishes. The studio has no
- * app built in: a library names the feed's.
+ * The stories feed's dev server, the API's and the studio's, each on a free port, as they're deployed apart: the API
+ * keeping its files in a folder of the test's own and answering the studio's address (`STUDIO_ORIGINS`), the studio
+ * calling it (`VITE_STUDIO_API`), and the feed's install naming it (`STUDIO`), so the feed reads what it publishes. The
+ * studio has no app built in: a library names the feed's.
  */
 export async function startLoop(): Promise<Loop> {
   const folder = mkdtempSync(join(tmpdir(), 'curlytail-loop-'))
-  const [studioPort, feedPort] = [await freePort(), await freePort()]
+  const [studioPort, apiPort, feedPort] = [await freePort(), await freePort(), await freePort()]
   const studio = `http://localhost:${studioPort}`
+  const api = `http://localhost:${apiPort}`
   const feed = `http://localhost:${feedPort}`
   const settings = {
     STUDIO_DATA: join(folder, 'data'),
-    STUDIO: studio,
+    STUDIO_ORIGINS: studio,
+    VITE_STUDIO_API: api,
+    STUDIO: api,
   }
   const before = Object.fromEntries(Object.keys(settings).map((name) => [name, process.env[name]]))
   Object.assign(process.env, settings)
@@ -65,10 +71,13 @@ export async function startLoop(): Promise<Loop> {
     const feedServer = await serve(FEED, feedPort, join(folder, 'feed-cache'))
     servers.push(feedServer)
     await feedServer.listen()
+    const apiServer = await serve(API, apiPort, join(folder, 'api-cache'))
+    servers.push(apiServer)
+    await apiServer.listen()
     const studioServer = await serve(STUDIO, studioPort, join(folder, 'studio-cache'))
     servers.push(studioServer)
     await studioServer.listen()
-    return { studio, feed, folder, close }
+    return { studio, api, feed, folder, close }
   } catch (error) {
     await close()
     throw error

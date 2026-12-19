@@ -12,12 +12,20 @@ async function retry<T>(attempt: () => Promise<T>, isDone: (answer: T) => boolea
   }
 }
 
-// A new address is Cloudflare's own 404 for its first few seconds, which a check would take for a studio with no lock.
+// A new address is Cloudflare's own 404 for its first few seconds, which a check would take for an API with no lock.
 export async function untilItsUp(studioUrl: string): Promise<void> {
   const reach = () => fetch(`${studioUrl}/api/health`, { redirect: 'manual' }).catch(() => undefined)
   const answer = await retry(reach, (response) => Boolean(response) && response?.status !== 404, { tries: 24, wait: 5000 })
   if (!answer || answer.status === 404)
     stop(`${studioUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser, then run this again.`)
+}
+
+/** The studio's page answers, once its new address has reached the edge. */
+export async function untilThePageAnswers(studioUrl: string): Promise<void> {
+  const reach = () => fetch(studioUrl).catch(() => undefined)
+  const answer = await retry(reach, (response) => Boolean(response?.ok), { tries: 24, wait: 5000 })
+  console.log(`  ${studioUrl}: ${answer?.ok ? `answers ${tick()}` : `answered ${answer?.status ?? 'nothing'} ${cross()}`}`)
+  if (!answer?.ok) stop(`${studioUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser.`)
 }
 
 /** The API asks for a bearer token, signed out; what's published answers anyone. */

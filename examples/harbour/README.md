@@ -30,7 +30,7 @@ changes nowhere but in using the style: `app.use(heraldCurlytail, { bridge })`.
 ## Running it
 
 ```bash
-npm run dev:harbour    # from the repo's root (vp run dev here): the studio on 5197, the front page on 5322
+npm run dev:harbour    # from the repo's root (vp run dev here): the studio on 5197, its API on 5198, the front page on 5322
 ```
 
 In the studio, a library called **Herald** (its id `herald`, the publication the bridge names), its app

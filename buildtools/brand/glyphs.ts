@@ -24,5 +24,6 @@ export const GLYPHS: Record<string, Glyph> = {
   releases: { name: 'Releases', line: 'M2.1 4.1L3.4 5.4L5.9 2.6' },
   webviews: { name: 'Webviews', line: 'M1.9 2.2H6.1V5.8H1.9ZM1.9 3.4H6.1' },
   'ai-cli': { name: 'AI command', line: 'M2 2.6L3.4 4L2 5.4M4.2 5.6H6.1' },
+  'api-app': { name: 'API app', line: 'M3 2.3L1.7 4L3 5.7M5 2.3L6.3 4L5 5.7' },
   'studio-app': { name: 'Studio app', line: 'M2.3 5.8V3.1L4 2.1L5.7 3.1V5.8' },
 }

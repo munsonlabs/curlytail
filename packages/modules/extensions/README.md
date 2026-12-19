@@ -20,7 +20,7 @@ A studio has it when it's in both its lists of modules, the pages' and the serve
 import extensions from '@curlytail/extensions/studio'
 export const studioModules = [extensions]
 
-// The server's (apps/studio/functions/[[path]].ts)
+// The API's (apps/api/src/modules.ts)
 import extensions from '@curlytail/extensions/server'
 export const serverModules = [extensions]
 ```

@@ -21,7 +21,8 @@ export default {
       at: '/front/curlytail/',
       preview: '/front.html?preview&library={library}',
       element: true,
-      devStudio: 'http://localhost:5197',
+      // The studio's API on this machine (apps/api), which it publishes from.
+      devStudio: 'http://localhost:5198',
     }),
   ],
   build: { ...base.build, rollupOptions: { ...base.build?.rollupOptions, input: { front: page('front.html'), embed: page('embed.html') } } },

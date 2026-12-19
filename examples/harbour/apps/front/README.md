@@ -14,7 +14,7 @@ published library, and `curlytail()` in its `vite.config.ts` installs the Herald
 ## Running it
 
 ```bash
-npm run dev       # the front page on 5322, the app installed at /front/curlytail/ and rebuilt as you save, its app.json naming the studio on 5197
+npm run dev       # the front page on 5322, the app installed at /front/curlytail/ and rebuilt as you save, its app.json naming the studio's API on 5198
 npm run build     # the site in dist/, the app installed in dist/front/curlytail/ for the studio STUDIO names
 npm run preview   # serves dist/ on 5323, as the Herald's domain would
 npm test          # its build, the embed page and the element, and where a story opens
@@ -28,6 +28,6 @@ try another library or Preview. A story tapped opens on the story page installed
 
 `vite dev` builds the install with each save, and `vite build` writes it into `dist/front/curlytail/`, each version's
 files in a folder of their own and `app.json` naming the studio its libraries are published from: `STUDIO`, else
-`devStudio` (5197). Each version's folder never changes, so a host may cache it for good; `app.json` says which
+`devStudio` (the studio's API on this machine, 5198). Each version's folder never changes, so a host may cache it for good; `app.json` says which
 version a page loads, so it's cached briefly, a minute at most. A build is the same files wherever it's served, but
 for `app.json`'s studio: `../../README.md` says how one build goes to each environment.

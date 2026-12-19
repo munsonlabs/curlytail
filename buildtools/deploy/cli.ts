@@ -10,6 +10,8 @@ export interface Provider {
   name: string
   /** Each `[names, when they're needed]`, for the help. */
   settings: string[][]
+  deployApi: (which: { branch?: string }) => Promise<void>
+  pruneApi: (which: { branch?: string }) => Promise<void>
   deployStudio: (which: { branch?: string }) => Promise<void>
   pruneStudio: (which: { branch?: string }) => Promise<void>
   deploySites: (options: { site?: string; branch: string }) => Promise<void>
@@ -43,12 +45,14 @@ const helpFor = (provider: Provider): string =>
   [
     `Deploys Curlytail to ${provider.name}, and takes a branch's previews down.`,
     section('Commands, after vp run deploy', [
-      ['studio', 'the live studio, locked to its editors'],
-      ['studio --branch feat/x', "that branch's preview studio, beside the live one"],
+      ['api', "the live API, letting in its provider's tokens: deploy it before the studio"],
+      ['api --branch feat/x', "that branch's preview API, beside the live one"],
+      ['studio', 'the live studio, its page calling the live API'],
+      ['studio --branch feat/x', "that branch's preview studio, calling that branch's API"],
       ['sites', 'every static site, as this branch (main is the live sites)'],
       ['sites pegboard --branch main', 'one site, as a branch'],
-      ['prune --branch feat/x', "a branch's previews, its studio (and what it published) and its sites; never what's live"],
-      ['prune studio --branch feat/x', 'only its studio (or prune sites, only its sites)'],
+      ['prune --branch feat/x', "a branch's previews: its API (and what it published), its studio and its sites; never what's live"],
+      ['prune api --branch feat/x', 'only its API (or prune studio, or prune sites, only those)'],
     ]),
     section('Options', [
       ['--branch <name>', 'the branch a preview is for, or main for the live sites'],
@@ -64,13 +68,15 @@ const currentBranch = () => execFileSync('git', ['rev-parse', '--abbrev-ref', 'H
 type Command = (provider: Provider, rest: string[], options: { branch?: string }) => Promise<void>
 
 const COMMANDS: Record<string, Command> = {
+  api: (provider, _, { branch }) => provider.deployApi({ branch }),
   studio: (provider, _, { branch }) => provider.deployStudio({ branch }),
   sites: (provider, [site], { branch }) => provider.deploySites({ site, branch: branch ?? currentBranch() }),
   prune: async (provider, [which, site], { branch }) => {
-    if (which && which !== 'studio' && which !== 'sites') stop(`prune takes studio or sites, not "${which}".`)
+    if (which && !['api', 'studio', 'sites'].includes(which)) stop(`prune takes api, studio or sites, not "${which}".`)
     if (branch === 'main') stop("main is what's live: prune only takes down another branch's previews.")
-    if (which !== 'sites') await provider.pruneStudio({ branch })
-    if (which !== 'studio') await provider.pruneSites({ site, branch })
+    if (!which || which === 'api') await provider.pruneApi({ branch })
+    if (!which || which === 'studio') await provider.pruneStudio({ branch })
+    if (!which || which === 'sites') await provider.pruneSites({ site, branch })
   },
 }
 

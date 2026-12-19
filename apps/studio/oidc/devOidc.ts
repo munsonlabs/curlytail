@@ -4,13 +4,14 @@ import { fileURLToPath } from 'node:url'
 const COMPOSE = fileURLToPath(new URL('./compose.yaml', import.meta.url))
 const ISSUER = 'http://localhost:8089/curlytail'
 
-// The studio's page signs in with the provider, and its server lets in only what that provider signed for the API.
+// The studio's page signs in with the provider, and its API (apps/api, on 5198) lets in only what that provider signed
+// for it: its own address, an absolute one, as the provider takes an audience sent as `resource` only so.
 export const DEV_OIDC = {
   VITE_OIDC_ISSUER: ISSUER,
   VITE_OIDC_CLIENT_ID: 'curlytail-studio',
-  VITE_OIDC_AUDIENCE: 'http://localhost:5197/api',
+  VITE_OIDC_AUDIENCE: 'http://localhost:5198/api',
   OIDC_ISSUER: ISSUER,
-  OIDC_AUDIENCE: 'http://localhost:5197/api',
+  OIDC_AUDIENCE: 'http://localhost:5198/api',
 }
 
 const compose = (...args: string[]) => execFileSync('docker', ['compose', '-f', COMPOSE, ...args], { stdio: 'inherit' })
@@ -31,10 +32,14 @@ if (!dockerAnswers()) {
 
 compose('up', '--detach', '--wait')
 console.log(`The provider is at ${ISSUER}: sign in with any name, and claims such as {"email": "editor@example.com"}.`)
-const loop = spawn('npx', ['vp', 'run', '--filter', 'studio-app', '--filter', 'stories-feed', '--parallel', '--log', 'labeled', 'dev'], {
-  stdio: 'inherit',
-  env: { ...process.env, ...DEV_OIDC },
-})
+const loop = spawn(
+  'npx',
+  ['vp', 'run', '--filter', 'api-app', '--filter', 'studio-app', '--filter', 'stories-feed', '--parallel', '--log', 'labeled', 'dev'],
+  {
+    stdio: 'inherit',
+    env: { ...process.env, ...DEV_OIDC },
+  },
+)
 process.on('SIGINT', () => loop.kill('SIGINT'))
 loop.on('exit', (code) => {
   compose('down')

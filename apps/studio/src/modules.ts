@@ -7,7 +7,7 @@ import layouts from '@curlytail/layouts/studio'
 import releases from '@curlytail/releases/studio'
 import webviews from '@curlytail/webviews/studio'
 
-// The server's are in functions/[[path]].ts: `npm run checks` keeps the two lists naming the same modules.
+// The API's are in apps/api/src/modules.ts: `npm run checks` keeps the two lists naming the same modules.
 export const studioModules: StudioModule[] = [
   ai,
   buildsStudio({ followInstalls: import.meta.env.DEV }),

@@ -2,14 +2,13 @@
   "name": "studio-app",
   "version": "0.0.0",
   "private": true,
-  "description": "The studio as it's deployed: its page as static files on Cloudflare Pages, its server a Function on /api and /published, locked, and /published/ open to apps.",
+  "description": "The studio as it's deployed: its page as plain static files on Cloudflare Pages, signing its editors in and calling its API (apps/api) at that app's address.",
   "type": "module",
   "scripts": {
     "dev": "vp dev --port 5197 --strictPort",
     "build": "vp build",
     "test": "vp test --exclude 'test/loop/**'",
     "test:loop": "vp test test/loop",
-    "cloudflare": "vp run -r --cache build && wrangler pages dev dist --r2 LIBRARIES --port 8788",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
@@ -22,7 +21,6 @@
     "@curlytail/layouts": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/releases": "*",
-    "@curlytail/server": "*",
     "@curlytail/studio": "*",
     "@curlytail/webviews": "*",
     "vue": "3.5.42"
@@ -30,7 +28,6 @@
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
     "@vue/test-utils": "2.6.0",
-    "playwright": "*",
-    "wrangler": "4.156.0"
+    "playwright": "*"
   }
 }

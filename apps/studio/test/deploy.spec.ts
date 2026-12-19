@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
 import { addressOf, previewsOf } from '../../../buildtools/deploy/cloudflare/pages.ts'
-import { projectSettings, studioBuildEnv, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
-import { SITES, buildSite, siteProblems } from '../../../buildtools/deploy/sites.ts'
+import { apiVars, branchSlug, studioAddressOf, studioBuildEnv, whichApi, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
+import { LIVE_API, SITES, buildSite, siteProblems } from '../../../buildtools/deploy/sites.ts'
 
 const CLI = fileURLToPath(new URL('../../../buildtools/deploy/cli.ts', import.meta.url))
 
@@ -43,10 +43,10 @@ describe('the deploy command', () => {
     expect(said).toContain("CLOUDFLARE_API_TOKEN isn't set")
   })
 
-  it('never prunes the live studio, only a preview named by --branch', () => {
-    const { status, said } = deploy(['prune', 'studio'], LOGIN)
-    expect(status).toBe(1)
-    expect(said).toContain('is the live studio')
+  it('never prunes the live studio or the live API, only a preview named by --branch', () => {
+    expect(deploy(['prune', 'studio'], LOGIN).said).toContain('is the live studio')
+    expect(deploy(['prune', 'api'], LOGIN).said).toContain('is the live API')
+    expect(deploy(['prune', 'everything', '--branch', 'feat/x'], LOGIN).said).toContain('prune takes api, studio or sites')
   })
 
   it('finds a branch’s preview from the branch alone, as Prune previews does', () => {
@@ -66,20 +66,39 @@ describe('which studio a deploy is for', () => {
     const preview = whichStudio({ branch: 'feat/x' })
     expect([preview.bucket, preview.environment, preview.isLive]).toEqual(['curlytail-studio-previews', 'preview', false])
   })
+})
 
-  it('gives the project its bucket and the provider whose tokens its server lets in, each unset one removed, and previews their own folders', () => {
-    const env = { OIDC_ISSUER: 'https://auth.example.com', OIDC_AUDIENCE: 'https://api.example.com', OIDC_ALLOW_DOMAINS: 'example.com' }
-    const { r2_buckets, env_vars } = projectSettings(whichStudio(), env)
-    expect(r2_buckets).toEqual({ LIBRARIES: { name: 'curlytail-studio' } })
-    expect(env_vars).toMatchObject({
-      OIDC_ISSUER: { type: 'plain_text', value: 'https://auth.example.com' },
-      OIDC_AUDIENCE: { type: 'plain_text', value: 'https://api.example.com' },
-      OIDC_ALLOW_DOMAINS: { type: 'plain_text', value: 'example.com' },
-      OIDC_CLIENT_ID: null,
-      OIDC_ALLOW_EMAILS: null,
-      STUDIO_PREVIEW: null,
+describe('which API a deploy is for', () => {
+  it('is the live API’s Worker on the live bucket, answering the live studio', () => {
+    const api = whichApi()
+    expect([api.worker, api.bucket, api.folder]).toEqual(['curlytail-api', 'curlytail-studio', ''])
+    expect(studioAddressOf(api, 'curlytail.pages.dev')).toBe('https://curlytail.pages.dev')
+  })
+
+  it('is a Worker of a branch’s own on the previews bucket, in a folder and answering a studio named as Pages names its alias', () => {
+    const api = whichApi({ branch: 'feat/Dark.Mode' })
+    expect([api.worker, api.bucket, api.folder]).toEqual(['curlytail-api-feat-dark-mode', 'curlytail-studio-previews', 'feat-dark-mode'])
+    expect(studioAddressOf(api, 'curlytail.pages.dev')).toBe('https://feat-dark-mode.curlytail.pages.dev')
+    expect(branchSlug('fix/a-very-long-branch-name-indeed-it-is')).toBe('fix-a-very-long-branch-name')
+  })
+
+  it('tells the API its studio’s address, a preview its folder, and each sign-in setting that’s set', () => {
+    const env = {
+      OIDC_ISSUER: 'https://auth.example.com',
+      OIDC_AUDIENCE: 'https://api.example.com',
+      OIDC_ALLOW_DOMAINS: ' example.com ',
+      OIDC_CLIENT_ID: '',
+    }
+    expect(apiVars(whichApi(), 'https://curlytail.pages.dev', env)).toEqual({
+      STUDIO_ORIGINS: 'https://curlytail.pages.dev',
+      OIDC_ISSUER: 'https://auth.example.com',
+      OIDC_AUDIENCE: 'https://api.example.com',
+      OIDC_ALLOW_DOMAINS: 'example.com',
     })
-    expect(projectSettings(whichStudio({ branch: 'feat/x' }), env).env_vars.STUDIO_PREVIEW).toEqual({ type: 'plain_text', value: 'true' })
+    expect(apiVars(whichApi({ branch: 'feat/x' }), 'https://feat-x.curlytail.pages.dev', {})).toEqual({
+      STUDIO_ORIGINS: 'https://feat-x.curlytail.pages.dev',
+      STUDIO_FOLDER: 'feat-x',
+    })
   })
 })
 
@@ -105,11 +124,13 @@ describe('the static sites’ deploy', () => {
     expect(siteProblems(clash)).toEqual(['c: no folder packages/nowhere', 'two sites share the project curlytail-pegboard'])
   })
 
-  it('builds the studio to open the stories app’s install first, signing in with the provider when there is one', () => {
-    expect(studioBuildEnv({})).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
+  it('builds the studio calling its API, opening the stories app’s install first, and signing in with the provider when there is one', () => {
+    const api = 'https://curlytail-api.example.workers.dev'
+    expect(studioBuildEnv(api, {})).toEqual({ VITE_STUDIO_API: api, VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
     expect(
-      studioBuildEnv({ OIDC_ISSUER: 'https://auth.example.com', OIDC_STUDIO_CLIENT_ID: 'studio', OIDC_AUDIENCE: 'https://api.example.com' }),
+      studioBuildEnv(api, { OIDC_ISSUER: 'https://auth.example.com', OIDC_STUDIO_CLIENT_ID: 'studio', OIDC_AUDIENCE: 'https://api.example.com' }),
     ).toEqual({
+      VITE_STUDIO_API: api,
       VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail',
       VITE_OIDC_ISSUER: 'https://auth.example.com',
       VITE_OIDC_CLIENT_ID: 'studio',
@@ -117,30 +138,33 @@ describe('the static sites’ deploy', () => {
     })
   })
 
-  it('lists the stories app, reading its widgets from the studio’s /published/stories/, its install naming that studio and checked', () => {
+  it('lists the stories app, reading its widgets from the live API’s /published/stories/, its install naming that API and checked', () => {
     expect(SITES.app).toEqual({
       folder: 'examples/stories/apps/feed',
       build: ['vp', 'build'],
       output: 'dist',
       project: 'curlytail-app',
-      env: { STUDIO: 'https://curlytail.pages.dev' },
+      env: { STUDIO: LIVE_API },
       checks: ['curlytail/app.json'],
     })
   })
 
-  it('builds a site in its folder with its env over the environment', () => {
+  it('builds a site in its folder with its env over the environment, the live API’s address where it names it', () => {
     const folder = mkdtempSync(join(tmpdir(), 'site-'))
     const writeEnv = 'require("node:fs").writeFileSync("built.txt", process.env.VITE_PUBLISHED + " " + process.env.PATH.length)'
     try {
-      buildSite({
-        name: 'made-up',
-        folder,
-        build: ['node', '-e', writeEnv],
-        output: '.',
-        project: 'made-up',
-        env: { VITE_PUBLISHED: 'https://studio.example.com/published/made-up/' },
-      })
-      expect(readFileSync(join(folder, 'built.txt'), 'utf8')).toBe(`https://studio.example.com/published/made-up/ ${process.env.PATH!.length}`)
+      buildSite(
+        {
+          name: 'made-up',
+          folder,
+          build: ['node', '-e', writeEnv],
+          output: '.',
+          project: 'made-up',
+          env: { VITE_PUBLISHED: LIVE_API },
+        },
+        'https://api.example.com',
+      )
+      expect(readFileSync(join(folder, 'built.txt'), 'utf8')).toBe(`https://api.example.com ${process.env.PATH!.length}`)
     } finally {
       rmSync(folder, { recursive: true, force: true })
     }

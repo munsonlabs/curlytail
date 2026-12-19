@@ -14,7 +14,7 @@ no Vue of its own drawing the same widgets.
 ## Running it
 
 ```bash
-npm run dev       # the feed on 5320, the app installed at /curlytail/ and rebuilt as you save, its app.json naming the studio on 5197
+npm run dev       # the feed on 5320, the app installed at /curlytail/ and rebuilt as you save, its app.json naming the studio's API on 5198
 npm run build     # the feed in dist/, the app installed in dist/curlytail/ (STUDIO names the studio it's for)
 npm run preview   # serves dist/ on 5321
 npm test          # the feed with a studio answered in memory, and its build
@@ -31,7 +31,7 @@ draws its own way.
 
 `vite dev` builds the install with each save, `vite build` writes it into `dist/curlytail/`, each version's files in a
 folder of their own, and `app.json` names the studio its libraries are published from: `STUDIO`, else `devStudio`
-(5197). It's the `app` site in `buildtools/deploy/sites.ts`, at `curlytail-app.pages.dev`, built with the live studio as
+(the studio's API on this machine, 5198). It's the `app` site in `buildtools/deploy/sites.ts`, at `curlytail-app.pages.dev`, built with the live API as
 `STUDIO`. A build of the feed is the same files wherever it's served: the studio it reads is the install's, so one
 build goes to staging and production, each naming its own (`nameStudio`). `vp build --config
 examples/stories/apps/feed/vite.config.ts` from the repo's root builds the same as `vp build` here (shipkit's `vueConfig(import.meta.url)`).

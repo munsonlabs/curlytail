@@ -1,6 +1,5 @@
 // The previews bucket's objects, through Cloudflare's API with the deploy's own token (Workers R2 Storage: Edit).
 import type { Call } from './api.ts'
-import type { Deployment } from './pages.ts'
 import { STUDIO } from './which.ts'
 
 const objectsOf = (bucket: string) => `/r2/buckets/${bucket}/objects`
@@ -14,16 +13,10 @@ export async function keysUnder(call: Call, bucket: string, prefix: string): Pro
   return objects.map((object) => object.key).filter((key) => key.startsWith(prefix))
 }
 
-export const previewFolderOf = (alias: string): string => new URL(alias).hostname.split('.')[0]
-
-export const previewFolders = (previews: Deployment[]): string[] => [
-  ...new Set(previews.flatMap((preview) => preview.aliases ?? []).map(previewFolderOf)),
-]
-
 export const keptUnder = (folder: string): string => `studios/${folder}/`
 
 function folderProblem(folder: string): string | undefined {
-  if (!folder) return "The preview's alias names no folder, so nothing in the bucket is deleted."
+  if (!folder) return 'The preview names no folder, so nothing in the bucket is deleted.'
   if (folder === 'main') return 'A folder named main is never pruned: that name is the live studio’s.'
   return undefined
 }

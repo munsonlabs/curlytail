@@ -138,7 +138,7 @@ function mapProblems(map: string): string[] {
   return unpadded(written) === unpadded(map) ? [] : [`${MAP_FILE} is out of date: run node buildtools/checks/modules.ts --write`]
 }
 
-const STUDIO_APPS = [{ pages: 'apps/studio/src/modules.ts', server: 'apps/studio/functions/[[path]].ts' }]
+const STUDIO_APPS = [{ pages: 'apps/studio/src/modules.ts', server: 'apps/api/src/modules.ts' }]
 
 /** `@curlytail/releases/studio` → `@curlytail/releases`. */
 function modulesListed(file: string): Set<string> {

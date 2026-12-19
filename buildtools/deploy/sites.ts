@@ -12,13 +12,16 @@ export interface Site {
   output: string
   /** Its project on the host, and so its address (on Pages, `<project>.pages.dev`). */
   project: string
-  /** Set for the build, over the environment it's run in: what a Vite app reads as `import.meta.env`. */
+  /** Set for the build, over the environment it's run in: what a Vite app reads as `import.meta.env`; `LIVE_API` is the live API's address. */
   env?: Record<string, string>
   /** Paths beside its first page that answer once it's deployed, checked from outside where the host has an address. */
   checks?: string[]
 }
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
+
+/** Stands for the live API's address in a site's `env`, known only once its provider says where it's deployed. */
+export const LIVE_API = '{live-api}'
 
 /** The static sites, open to anyone: `main` live, any other branch a preview. Every command and workflow deploys and prunes each one listed. */
 export const SITES: Record<string, Site> = {
@@ -33,7 +36,7 @@ export const SITES: Record<string, Site> = {
     build: ['vp', 'build'],
     output: 'dist',
     project: 'curlytail-app',
-    env: { STUDIO: 'https://curlytail.pages.dev' },
+    env: { STUDIO: LIVE_API },
     checks: ['curlytail/app.json'],
   },
 }
@@ -47,8 +50,12 @@ export function chosenSites(name?: string): ChosenSite[] {
   return names.map((each) => ({ name: each, ...SITES[each], folder: `${REPO_ROOT}${SITES[each].folder}` }))
 }
 
-export function buildSite({ folder, build: [command, ...args], env }: ChosenSite): void {
-  execFileSync(command, args, { cwd: folder, stdio: 'inherit', env: { ...process.env, ...env } })
+/** `liveApi`, where the provider deployed the live API, for a site whose `env` names it. */
+export function buildSite({ name, folder, build: [command, ...args], env = {} }: ChosenSite, liveApi = ''): void {
+  const needsApi = Object.values(env).includes(LIVE_API)
+  if (needsApi && !liveApi) stop(`${name} is built with the live API's address, and there's none: deploy the API first.`)
+  const given = Object.fromEntries(Object.entries(env).map(([setting, value]) => [setting, value === LIVE_API ? liveApi : value]))
+  execFileSync(command, args, { cwd: folder, stdio: 'inherit', env: { ...process.env, ...given } })
 }
 
 export function siteProblems(sites: Record<string, Site> = SITES): string[] {

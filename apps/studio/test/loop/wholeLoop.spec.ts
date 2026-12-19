@@ -37,7 +37,7 @@ afterAll(async () => {
 
 describe('the whole loop, in a browser', () => {
   it('edits a widget of the app’s kit in the studio, publishes it as a release and makes it live, and the app draws it', async () => {
-    const { studio, feed, folder } = loop!
+    const { studio, api, feed, folder } = loop!
     const page: Page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
     // A first visit's tour waits for a pause, which a slow machine can leave between the loop's steps.
     await page.addInitScript(() => localStorage.setItem('curlytail-editor:tour-seen', '1'))
@@ -59,13 +59,13 @@ describe('the whole loop, in a browser', () => {
       expect(asked, 'the studio asked the feed for its kit').toContain(`${feed}/curlytail/studio/index.js`)
     })
 
-    await step('a prop is edited in the editor and saved through the studio’s server', async () => {
+    await step('a prop is edited in the editor and saved through the studio’s API', async () => {
       await page.getByRole('button', { name: 'Article card', exact: true }).first().click()
       await page.locator('[data-node-id="save"]').first().click(WAIT)
       await page.getByLabel('Label', { exact: true }).fill(EDITED)
       await page.keyboard.press('Tab')
       await page.locator('[data-node-id="save"]', { hasText: EDITED }).first().waitFor(WAIT)
-      await until('the draft saved', async () => (await (await fetch(`${studio}/api/libraries/stories/drafts`)).text()).includes(EDITED))
+      await until('the draft saved', async () => (await (await fetch(`${api}/api/libraries/stories/drafts`)).text()).includes(EDITED))
     })
 
     await step('the library starts its own story page, a webview of the feed’s app', async () => {
@@ -83,22 +83,22 @@ describe('the whole loop, in a browser', () => {
       expect(existsSync(join(folder, 'data', 'published', 'stories', 'index.preview.json')), 'Preview points at the release').toBe(true)
       await page.getByRole('button', { name: 'Make it live' }).click()
       await page.getByText('Release 1 is live').first().waitFor(WAIT)
-      const live = (await (await fetch(`${studio}/published/stories/index.json`)).json()) as { release: number; widgets: { file: string }[] }
-      expect(live.release, 'the studio serves Live’s index at /published/').toBe(1)
+      const live = (await (await fetch(`${api}/published/stories/index.json`)).json()) as { release: number; widgets: { file: string }[] }
+      expect(live.release, 'the API serves Live’s index at /published/').toBe(1)
       expect(live.widgets[0]?.file, 'each widget is the release’s, which never changes').toMatch(/^versions\/1\/widgets\//)
     })
 
     const app = await browser!.newPage()
-    await step('the feed reads what’s live from the studio its install names, and draws the edited widget', async () => {
+    await step('the feed reads what’s live from the API its install names, and draws the edited widget', async () => {
       const read: string[] = []
       app.on('request', (request) => read.push(request.url()))
       await app.goto(feed)
       await app.locator('[data-story="rail-strike"] [data-node-id="save"]', { hasText: EDITED }).waitFor(WAIT)
       expect(read, 'the feed read its install').toContain(`${feed}/curlytail/app.json`)
-      expect(read, 'the feed read the index the studio its install names published').toContain(`${studio}/published/stories/index.json`)
+      expect(read, 'the feed read the index the API its install names published').toContain(`${api}/published/stories/index.json`)
     })
 
-    await step('a story opens on the story page installed beside the feed, its parts read from the studio', async () => {
+    await step('a story opens on the story page installed beside the feed, its parts read from the API', async () => {
       await app.locator('[data-story="rail-strike"] [data-node-id="title"]').click()
       await app.waitForURL(/\/curlytail\/webviews\/story-page\/\?library=stories&story=rail-strike$/, WAIT)
       await app.locator('[data-widget="story-page-header"] [data-node-id="title"]', { hasText: 'Rail strike called off' }).waitFor(WAIT)
