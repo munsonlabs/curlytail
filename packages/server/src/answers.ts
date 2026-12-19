@@ -3,13 +3,16 @@ import type { Auth } from './types/index'
 
 export const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers })
 
-const NOT_THROUGH_THE_LOCK = "This studio is locked, and this request didn't come through its lock: open the studio's address to sign in."
-const SIGN_IN = 'This studio is locked: send its password or token to come in.'
+// For a file that never changes: kept by browsers and the edge for a year, never asked for again.
+export const CACHED_FOR_GOOD = 'public, max-age=31536000, immutable'
+
+const NOT_THROUGH_THE_AUTH = "This studio is locked, and this request didn't come through its lock: open the studio's address to sign in."
+const SIGN_IN = 'This studio is locked: sign in to come in.'
 
 export const refused = (auth: Auth) =>
   auth.asksFor ? json({ error: SIGN_IN }, 401, { 'WWW-Authenticate': auth.asksFor }) : json({ error: NOT_THROUGH_THE_LOCK }, 403)
 
-// A page refused is read by a person, who sees it once they close the browser's login box: a sentence, not JSON.
+// A page refused is read by a person: a sentence, not JSON.
 export const refusedPage = (auth: Auth) =>
   new Response(auth.asksFor ? SIGN_IN : NOT_THROUGH_THE_LOCK, {
     status: auth.asksFor ? 401 : 403,

@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vite-plus/test'
 import { PATHS } from '@curlytail/sdk/api'
-import { bearerToken, createHandler } from '../src/index'
+import { createHandler } from '../src/index'
+import { tokenLock } from './tokenLock'
 import { memoryStorage } from './memoryStorage'
 
 const TOKEN = { authorization: 'Bearer s3cret' }
@@ -11,7 +12,7 @@ let handler: ReturnType<typeof createHandler>
 
 beforeEach(() => {
   storage = memoryStorage()
-  handler = createHandler({ auth: bearerToken('s3cret') })
+  handler = createHandler({ auth: tokenAuth('s3cret') })
 })
 
 async function ask(method: string, path: string, body?: unknown, headers: Record<string, string> = TOKEN) {

@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { SERVER_ROUTES } from '@curlytail/sdk/api'
-import { type Route, ServerError, basicAuth, createHandler } from '../src/index'
-import { memoryStorage } from './memoryStorage'
+import { ServerError, createHandler, memoryStorage } from '../src/index'
+import { tokenAuth } from './tokenAuth'
 
 /** An auth that lets in requests carrying the made-up header. */
 const byHeader = (request) => request.headers.get('x-editor') === 'yes'
@@ -192,34 +191,25 @@ describe('called itself', () => {
   })
 })
 
-describe('the password lock', () => {
-  // Made up for the test, never a real one.
-  const password = crypto.randomUUID()
-  const handle = createHandler({ auth: basicAuth((env) => env.STUDIO_PASSWORD) })
-  const host = { storage: memoryStorage(), env: { STUDIO_PASSWORD: password }, page: () => new Response('the studio’s page') }
-  const withPassword = (given: string) => ({ authorization: `Basic ${btoa(`anyone:${given}`)}` })
+describe('the page behind the lock', () => {
+  const handle = createHandler({ auth: tokenLock('s3cret') })
+  const host = { storage: memoryStorage(), page: () => new Response('the studio’s page') }
+  const signedIn = { authorization: 'Bearer s3cret' }
   const ask = (path: string, headers = {}) => handle(new Request(`https://studio.example.com${path}`, { headers }), host)
 
-  it('answers a page asked for without the password 401, asking for it, so the browser shows its login box', async () => {
-    for (const asked of [ask('/'), ask('/libraries/news'), ask('/', withPassword('wrong'))]) {
+  it('answers a page asked for without signing in 401, in a sentence, asking for what the lock wants', async () => {
+    for (const asked of [ask('/'), ask('/libraries/news'), ask('/', { authorization: 'Bearer wrong' })]) {
       const answer = await asked
       expect(answer.status).toBe(401)
-      expect(answer.headers.get('www-authenticate')).toMatch(/^Basic realm="Curlytail studio"/)
-      expect(await answer.text()).toBe('This studio is locked: send its password or token to come in.')
+      expect(answer.headers.get('www-authenticate')).toBe('Bearer realm="Curlytail studio"')
+      expect(await answer.text()).toBe('This studio is locked: sign in to come in.')
     }
-    expect((await ask('/api/libraries')).status).toBe(401)
   })
 
-  it('lets the studio load with it, whatever name is given, and never asks for what’s published', async () => {
-    expect(await (await ask('/', withPassword(password))).text()).toBe('the studio’s page')
-    expect((await ask('/api/libraries', withPassword(password))).status).toBe(200)
+  it('serves the page signed in, and never asks for what’s published', async () => {
+    expect(await (await ask('/', signedIn)).text()).toBe('the studio’s page')
     const published = await ask('/published/news/index.json')
     expect(published.status).toBe(404)
     expect(published.headers.get('www-authenticate')).toBeNull()
-  })
-
-  it('lets nobody in while the password isn’t set', async () => {
-    const unset = { ...host, env: {} }
-    expect((await handle(new Request('https://studio.example.com/', { headers: withPassword('') }), unset)).status).toBe(401)
   })
 })

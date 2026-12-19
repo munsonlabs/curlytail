@@ -37,15 +37,9 @@ async function bearerByClientCredentials(env: Environment): Promise<string> {
 
 // From the environment, so no secret is ever in a command's arguments, where the shell's history and the process list show it.
 export async function serverHeaders(env: Environment = processEnv()): Promise<Record<string, string>> {
-  const { CURLYTAIL_TOKEN: token, CURLYTAIL_PASSWORD: password, CF_ACCESS_CLIENT_ID: id, CF_ACCESS_CLIENT_SECRET: secret } = env
-  if (token && password) throw new Error('[curlytail] Set CURLYTAIL_TOKEN or CURLYTAIL_PASSWORD, not both: a server is locked with one.')
-  if (token && env.CURLYTAIL_OIDC_ISSUER)
-    throw new ServerError('Set CURLYTAIL_TOKEN or CURLYTAIL_OIDC_ISSUER, not both: a script signs in with a token it has or one it asks for.', 401)
+  const mistake = signInMistake(env)
+  if (mistake) throw new Error(`[curlytail] ${mistake}`)
+  const token = env.CURLYTAIL_TOKEN
   const bearer = token || (env.CURLYTAIL_OIDC_ISSUER ? await bearerByClientCredentials(env) : '')
-  return {
-    ...(bearer && { Authorization: `Bearer ${bearer}` }),
-    // The browser's login box sends a user's name too; the server checks only the password.
-    ...(password && { Authorization: `Basic ${btoa(`curlytail:${password}`)}` }),
-    ...(id && secret && { 'CF-Access-Client-Id': id, 'CF-Access-Client-Secret': secret }),
-  }
+  return bearer ? { Authorization: `Bearer ${bearer}` } : {}
 }

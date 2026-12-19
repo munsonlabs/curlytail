@@ -3,13 +3,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { bearerToken } from '../src/index'
 import { serveStudio } from '../src/node/index'
 import { memoryStorage } from './memoryStorage'
+import { tokenLock } from './tokenLock'
 
 // Made up for the test, never a real one.
-const PASSWORD = crypto.randomUUID()
-const SIGNED_IN = { authorization: `Basic ${btoa(`anyone:${PASSWORD}`)}` }
+const TOKEN = crypto.randomUUID()
+const SIGNED_IN = { authorization: `Bearer ${TOKEN}` }
 const PAGE = { accept: 'text/html' }
 
 const closing: (() => Promise<unknown>)[] = []
@@ -33,8 +33,7 @@ async function served(options: Partial<Parameters<typeof serveStudio>[0]> = {}) 
     storage,
     pages: builtStudio(),
     port: 0,
-    password: (env) => env.STUDIO_PASSWORD,
-    env: { STUDIO_PASSWORD: PASSWORD },
+    auth: tokenLock(TOKEN),
     ...options,
   })
   closing.push(studio.close)
@@ -61,12 +60,12 @@ describe('serveStudio', () => {
     expect(unchanged.status).toBe(304)
   })
 
-  it('asks for the password on everything but what’s published', async () => {
+  it('asks to sign in on everything but what’s published', async () => {
     const { ask } = await served()
     for (const path of ['/', '/assets/index.4f2a.js', '/libraries/news', '/api/libraries']) {
       const answer = await ask(path, { headers: PAGE })
       expect(answer.status).toBe(401)
-      expect(answer.headers.get('www-authenticate')).toMatch(/^Basic /)
+      expect(answer.headers.get('www-authenticate')).toMatch(/^Bearer /)
     }
     expect((await ask('/published/news/index.json')).status).toBe(404)
   })
@@ -78,13 +77,11 @@ describe('serveStudio', () => {
     expect((await ask('/api/nothing', { headers: SIGNED_IN })).status).toBe(404)
   })
 
-  it('takes any lock instead of the password, and refuses to start with none, both, or no build', async () => {
-    const token = crypto.randomUUID()
-    const { ask } = await served({ password: undefined, auth: bearerToken(token) })
-    expect((await ask('/', { headers: { authorization: `Bearer ${token}` } })).status).toBe(200)
+  it('refuses to start with no lock, or with pages that aren’t a build', async () => {
     const storage = memoryStorage()
-    await expect(serveStudio({ storage, pages: builtStudio(), port: 0 })).rejects.toThrow('[curlytail] serveStudio needs a lock')
-    await expect(serveStudio({ storage, pages: builtStudio(), port: 0, password: 'x', auth: bearerToken('y') })).rejects.toThrow('not both')
-    await expect(serveStudio({ storage, pages: join(tmpdir(), 'no-such-build'), port: 0, password: 'x' })).rejects.toThrow('build the studio first')
+    await expect(serveStudio({ storage, pages: builtStudio(), port: 0 } as never)).rejects.toThrow('[curlytail] serveStudio needs a lock')
+    await expect(serveStudio({ storage, pages: join(tmpdir(), 'no-such-build'), port: 0, auth: tokenLock(TOKEN) })).rejects.toThrow(
+      'build the studio first',
+    )
   })
 })

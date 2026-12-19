@@ -3,8 +3,6 @@ import { type Server, createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { siteFolder } from '@munsonlabs/sitefolder'
-import { basicAuth } from '../auth/basicAuth'
-import type { Setting } from '../auth/setting'
 import { createHandler } from '../handler'
 import type { Auth, Origins, ServerModule, Settings, Storage } from '../types/index'
 import { leanWhenPublished } from './published'
@@ -16,8 +14,7 @@ export interface ServeStudioOptions {
   pages?: string
   port?: number
   host?: string
-  password?: Setting
-  auth?: Auth
+  auth: Auth
   origins?: Origins
   modules?: readonly ServerModule[]
   env?: Settings
@@ -32,13 +29,6 @@ export interface ServedStudio {
 
 const noPage = () => new Response('This server answers /api/ and /published/; the studio is served from its own address.', { status: 404 })
 
-function lockOf(password: Setting | undefined, auth: Auth | undefined): Auth {
-  if (password && auth) throw new Error('[curlytail] serveStudio takes password or auth, not both: a studio is locked with one.')
-  if (!password && !auth)
-    throw new Error('[curlytail] serveStudio needs a lock: password, as (env) => env.STUDIO_PASSWORD, or an auth such as cloudflareAccess(…).')
-  return password ? basicAuth(password) : auth!
-}
-
 // The built studio's pages and its server on one port, any Node host or container: the handler a Worker runs, its page
 // the folder's files. Everything but what's published is behind the lock.
 export async function serveStudio({
@@ -46,17 +36,17 @@ export async function serveStudio({
   pages,
   port = 8787,
   host,
-  password,
   auth,
   origins,
   modules,
   env = process.env,
   bodyLimit,
 }: ServeStudioOptions): Promise<ServedStudio> {
-  const lock = lockOf(password, auth)
+  // Node can't tell a request from this machine from one a proxy in front of it forwarded, so localOnly is no lock here.
+  if (!auth) throw new Error('[curlytail] serveStudio needs a lock: an auth such as oidcFromEnv().')
   if (pages && !existsSync(join(pages, 'index.html')))
     throw new Error(`[curlytail] serveStudio's pages, ${pages}, have no index.html: build the studio first.`)
-  const handle = createHandler({ auth: lock, origins, modules, bodyLimit })
+  const handle = createHandler({ auth, origins, modules, bodyLimit })
   // A bundler's hashed files never change.
   const page = pages && siteFolder(pages, { immutable: /^\/assets\// })
   // With no page, anything but the server's paths is a 404 to anyone, as there's nothing behind the lock to keep.
