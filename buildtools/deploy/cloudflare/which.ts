@@ -65,15 +65,5 @@ export function apiVars(api: { folder: string }, studioAddress: string, env: Env
   return { STUDIO_ORIGINS: studioAddress, ...(api.folder && { STUDIO_FOLDER: api.folder }), ...Object.fromEntries(signIn) }
 }
 
-/** The page's: its API's address, the app built in for a library naming none, and the provider it signs people in with. */
-export function studioBuildEnv(apiAddress: string, env: Environment = process.env): Record<string, string> {
-  const page = {
-    VITE_OIDC_ISSUER: env.OIDC_ISSUER,
-    VITE_OIDC_CLIENT_ID: env.OIDC_STUDIO_CLIENT_ID,
-    VITE_OIDC_AUDIENCE: env.OIDC_AUDIENCE,
-    VITE_OIDC_AUDIENCE_PARAMETER: env.OIDC_AUDIENCE_PARAMETER,
-    VITE_OIDC_SCOPE: env.OIDC_SCOPE,
-  }
-  const set = Object.entries(page).filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
-  return { VITE_STUDIO_API: apiAddress, VITE_APP_ADDRESS: `https://${SITES.app.project}.pages.dev/curlytail`, ...Object.fromEntries(set) }
-}
+/** The page's: the app built in for a library naming none. Its API and sign-in are its `studio.json`'s. */
+export const studioBuildEnv = (): Record<string, string> => ({ VITE_APP_ADDRESS: `https://${SITES.app.project}.pages.dev/curlytail` })

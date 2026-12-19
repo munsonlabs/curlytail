@@ -1,4 +1,5 @@
 export { createStudioApp } from './createStudioApp'
 export { createHost } from './host/createHost'
+export { STUDIO_CONFIG_PATH, readStudioConfig } from './config/studioConfig'
 export { signIn } from './signIn/signIn'
-export type { HostOptions, Session, SignInOptions, StudioAppOptions } from './types'
+export type { HostOptions, Session, SignInOptions, StudioAppOptions, StudioConfig } from './types'

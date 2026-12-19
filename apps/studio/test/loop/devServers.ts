@@ -42,7 +42,7 @@ export interface Loop {
 /**
  * The stories feed's dev server, the API's and the studio's, each on a free port, as they're deployed apart: the API
  * keeping its files in a folder of the test's own and answering the studio's address (`STUDIO_ORIGINS`), the studio
- * calling it (`VITE_STUDIO_API`), and the feed's install naming it (`STUDIO`), so the feed reads what it publishes. The
+ * calling it (`STUDIO_API`, which its dev server answers `/studio.json` with), and the feed's install naming it (`STUDIO`), so the feed reads what it publishes. The
  * studio has no app built in: a library names the feed's.
  */
 export async function startLoop(): Promise<Loop> {
@@ -54,7 +54,7 @@ export async function startLoop(): Promise<Loop> {
   const settings = {
     STUDIO_DATA: join(folder, 'data'),
     STUDIO_ORIGINS: studio,
-    VITE_STUDIO_API: api,
+    STUDIO_API: api,
     STUDIO: api,
   }
   const before = Object.fromEntries(Object.keys(settings).map((name) => [name, process.env[name]]))

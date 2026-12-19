@@ -122,8 +122,10 @@ needs before it's published.
 letting in only its OIDC provider's tokens (`OIDC_ISSUER`), `/published/` open to apps, and answering the studio's
 address with CORS; then it checks from outside: the API asks for a login, and, signed in as the deploy's own client of
 the provider, what it publishes reads back from `/published/` with none. `vp run deploy studio` then builds
-`apps/studio` with the API's address and deploys it to Cloudflare Pages, as the static sites are, at
-`curlytail.pages.dev`: plain static files, signing people in with the same provider. It reads every setting from the environment, and never asks for one. `--branch feat/x` deploys
+`apps/studio` and deploys it to Cloudflare Pages, as the static sites are, at `curlytail.pages.dev`: plain static
+files, signing people in with the same provider, both named by its committed `apps/studio/studio.json`, which the
+deploy checks against the API's settings and refuses while no provider is filled in. It reads every other setting from
+the environment, and never asks for one. `--branch feat/x` deploys
 that branch's preview of each beside the live one, the branch's studio calling the branch's API, and `vp run deploy prune --branch feat/x` takes it down; `vp run deploy`
 alone lists every command. From GitHub, **Deploy studio** does the
 same: by hand from the Actions tab (a branch's preview when one's named), or after each green push to `main` once the repository

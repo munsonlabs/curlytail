@@ -4,12 +4,13 @@ import { fileURLToPath } from 'node:url'
 const COMPOSE = fileURLToPath(new URL('./compose.yaml', import.meta.url))
 const ISSUER = 'http://localhost:8089/curlytail'
 
-// The studio's page signs in with the provider, and its API (apps/api, on 5198) lets in only what that provider signed
-// for it: its own address, an absolute one, as the provider takes an audience sent as `resource` only so.
+// The studio's dev server names the provider in its `/studio.json` (`STUDIO_OIDC_*`), and its API (apps/api, on 5198,
+// `OIDC_*`) lets in only what that provider signed for it: its own address, an absolute one, as the provider takes an
+// audience sent as `resource` only so.
 export const DEV_OIDC = {
-  VITE_OIDC_ISSUER: ISSUER,
-  VITE_OIDC_CLIENT_ID: 'curlytail-studio',
-  VITE_OIDC_AUDIENCE: 'http://localhost:5198/api',
+  STUDIO_OIDC_ISSUER: ISSUER,
+  STUDIO_OIDC_CLIENT_ID: 'curlytail-studio',
+  STUDIO_OIDC_AUDIENCE: 'http://localhost:5198/api',
   OIDC_ISSUER: ISSUER,
   OIDC_AUDIENCE: 'http://localhost:5198/api',
 }

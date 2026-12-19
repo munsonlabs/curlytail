@@ -51,8 +51,8 @@ for a bearer token and `/published/` doesn't; with the deploy's own client of th
 `CURLYTAIL_CLIENT_SECRET`), `/api/health` answers, and a `deploy-check.json` published as it reads back from
 `/published/` with no login. With no `OIDC_ISSUER`, it lets nobody in but to what it publishes.
 
-Its address is `https://curlytail-api.<the account's workers.dev subdomain>.workers.dev`, which the studio's deploy
-reads and builds the page with. The token needs **Workers Scripts** Edit and **Workers R2 Storage** Edit, and the
+Its address is `https://curlytail-api.<the account's workers.dev subdomain>.workers.dev`, or `API_ADDRESS`, a domain
+of its own, when that's set; the live studio's `studio.json` names it as its `api`, which the studio's deploy checks. The token needs **Workers Scripts** Edit and **Workers R2 Storage** Edit, and the
 account R2 turned on.
 
 `vp run deploy api --branch feat/dark-mode` deploys a branch's: a Worker of its own, `curlytail-api-feat-dark-mode`, on

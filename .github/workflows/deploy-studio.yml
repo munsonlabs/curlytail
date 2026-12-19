@@ -43,10 +43,12 @@ jobs:
           STUDIO_BRANCH: ${{ inputs.branch }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # The OIDC provider people sign in with, the API its tokens are for, the page's client, and who may in.
+          # The live API's own domain, if it has one; the OIDC provider its tokens come from, what they're for, and who may in.
+          # The studio's own sign-in is its committed apps/studio/studio.json, which the deploy checks against these.
+          API_ADDRESS: ${{ vars.API_ADDRESS }}
           OIDC_ISSUER: ${{ vars.OIDC_ISSUER }}
           OIDC_AUDIENCE: ${{ vars.OIDC_AUDIENCE }}
-          OIDC_STUDIO_CLIENT_ID: ${{ vars.OIDC_STUDIO_CLIENT_ID }}
+          OIDC_CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
           OIDC_ALLOW_EMAILS: ${{ vars.OIDC_ALLOW_EMAILS }}
           OIDC_ALLOW_DOMAINS: ${{ vars.OIDC_ALLOW_DOMAINS }}
           OIDC_ALLOW_GROUPS: ${{ vars.OIDC_ALLOW_GROUPS }}

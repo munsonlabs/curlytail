@@ -6,7 +6,7 @@ import { checkLocked, checkPublishing, checkSignedIn, untilItsUp } from './check
 import { ensureProject } from './pages.ts'
 import { deletePreviewFolder, keptUnder } from './r2.ts'
 import { API_FOLDER_ON_DISK, STUDIO, apiVars, studioAddressOf, whichApi } from './which.ts'
-import { deleteWorker, deployWorker, workerAddress } from './workers.ts'
+import { deleteWorker, deployWorker, liveApiAddress, workerAddress } from './workers.ts'
 
 export function readLogin(): Login {
   return {
@@ -45,7 +45,7 @@ export async function deployApi(which: { branch?: string }): Promise<void> {
     // The Worker bundles its modules from their builds, and what those import, so every package is built first.
     execFileSync('vp', ['run', '-r', '--cache', 'build'], { cwd: API_FOLDER_ON_DISK, stdio: 'inherit' })
     deployWorker(login, { folder: API_FOLDER_ON_DISK, worker: api.worker, preview: !api.isLive, vars: apiVars(api, studioAddress) })
-    address = await workerAddress(call, api.worker)
+    address = api.isLive ? await liveApiAddress(call, api.worker) : await workerAddress(call, api.worker)
     await untilItsUp(address)
 
     step('Checking the lock, signed out')

@@ -30,7 +30,8 @@ Cloudflare's, which needs nothing installed, still runs on a bare Node in Prune 
 
 The API deploys first, as a Worker (`cloudflare/workers.ts`, `wrangler deploy` in `apps/api`), told the studio's
 address for CORS; the studio then deploys to Pages as the sites do, sharing their Pages code (`cloudflare/pages.ts`),
-its page built with the API's address. A branch's preview is a pair: a Worker of its own on the previews bucket
+its `studio.json` the committed one (checked against the API's settings first, and refused with no provider filled in),
+a preview's naming its own API. A branch's preview is a pair: a Worker of its own on the previews bucket
 (`curlytail-api-<branch>`, in a folder of the bucket named as Pages names the branch's alias, `studios/<alias>/`), and
 the studio's Pages preview at that alias, calling it. The Branch workflow deploys each branch's, and Prune previews
 deletes it when the branch is deleted: first what its API published, then its Worker, then the studio's previews,
@@ -39,23 +40,27 @@ saying how many of each. It takes only the previews bucket, never the live one, 
 
 In `cloudflare/`:
 
-| File         | What's in it                                                                                                                                                                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`   | The provider: its settings, and what each command runs.                                                                                                                                                                                                                   |
-| `apiApp.ts`  | Deploying the API (`apps/api`) as a Worker, its bucket and settings, checked from outside; and pruning a branch's, what it published first.                                                                                                                               |
-| `studio.ts`  | Deploying the studio's page to Pages, built with its API's address, and checking it answers; and pruning a branch's previews.                                                                                                                                             |
-| `pages.ts`   | Pages for the studio and the sites: a project, its settings, deploying, a branch's previews; and the sites.                                                                                                                                                               |
-| `which.ts`   | Which studio and API a command is for: the project, the Worker (a branch's named for it), the bucket and a preview's folder, the API's settings (its studio's address, `OIDC_*`), and what the page is built with (`VITE_STUDIO_API`, `VITE_APP_ADDRESS`, `VITE_OIDC_*`). |
-| `workers.ts` | Workers for the API: its address (`<worker>.<subdomain>.workers.dev`), deploying it with `wrangler deploy`, deleting a branch's.                                                                                                                                          |
-| `api.ts`     | Cloudflare's API for one account, and the bucket.                                                                                                                                                                                                                         |
-| `r2.ts`      | The previews bucket's files, through R2's API: the folder a preview published to, from its alias, and deleting it (untried against a real account, tested with the API in memory).                                                                                        |
-| `checks.ts`  | The checks from outside: the studio's up, the API asks for a bearer token, the deploy's own client (`serverHeaders()`) gets in and publishes.                                                                                                                             |
+| File            | What's in it                                                                                                                                                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`      | The provider: its settings, and what each command runs.                                                                                                                                                                                 |
+| `apiApp.ts`     | Deploying the API (`apps/api`) as a Worker, its bucket and settings, checked from outside; and pruning a branch's, what it published first.                                                                                             |
+| `studio.ts`     | Deploying the studio's page to Pages, built with its API's address, and checking it answers; and pruning a branch's previews.                                                                                                           |
+| `pages.ts`      | Pages for the studio and the sites: a project, its settings, deploying, a branch's previews; and the sites.                                                                                                                             |
+| `which.ts`      | Which studio and API a command is for: the project, the Worker (a branch's named for it), the bucket and a preview's folder, the API's settings (its studio's address, `OIDC_*`), and what the page is built with (`VITE_APP_ADDRESS`). |
+| `studioJson.ts` | The live studio's committed `studio.json`: checked against the API's `OIDC_*` and the live API's address, refused with no provider filled in, and written into the build, a preview's naming its own API.                               |
+| `workers.ts`    | Workers for the API: its address (`<worker>.<subdomain>.workers.dev`, the live one `API_ADDRESS` when it's set), the API a branch's sites name, deploying it with `wrangler deploy`, deleting a branch's.                               |
+| `api.ts`        | Cloudflare's API for one account, and the bucket.                                                                                                                                                                                       |
+| `r2.ts`         | The previews bucket's files, through R2's API: the folder a preview published to, from its alias, and deleting it (untried against a real account, tested with the API in memory).                                                      |
+| `checks.ts`     | The checks from outside: the studio's up, the API asks for a bearer token, the deploy's own client (`serverHeaders()`) gets in and publishes.                                                                                           |
 
 `sites.ts` lists the static sites: pegboard's playground, and `app`, the stories example's feed
 (`examples/stories/apps/feed`) at `curlytail-app.pages.dev`, its kit installed beside it at `/curlytail/` for a studio
 to load. Each names its package's folder, the command that builds it, what that writes, and its project on the host (on
-Pages, its address, `<project>.pages.dev`); `env`, set for its build (the app's `STUDIO`, `LIVE_API`, the live API's address as the provider deployed it, which
-its install's `app.json` names, so the feed and its story page read what's live there); and `checks`, paths beside its first page that must answer once
+Pages, its address, `<project>.pages.dev`); `env`, set for its build (the app's `STUDIO`, `LIVE_API`, the API's address as the provider deployed it, which its
+install's `app.json` names, so the feed and its story page read what's live there: for `main`, the live API,
+`API_ADDRESS` else its workers.dev address; for a branch, its own API when studio previews are on, `DEPLOY_PREVIEWS`
+`true`, so a branch's preview is its studio, API and sites together on its own data, else the live one. The Branch
+workflow deploys a branch's sites after its studio and API, so that API is there first); and `checks`, paths beside its first page that must answer once
 it's deployed (the app's `curlytail/app.json` and its studio entry). `buildSite` builds one, for either provider. A new
 one is one entry there, and the command and workflows deploy and prune it from then on; `vp run deploy sites <name>`
 picks one.

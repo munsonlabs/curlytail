@@ -3,8 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { cross, done, required, step, stop, tick } from '../../script.ts'
 import { type ChosenSite, buildSite, chosenSites } from '../sites.ts'
 import { type Call, type Login, cloudflareApi } from './api.ts'
-import { API } from './which.ts'
-import { workerAddress } from './workers.ts'
+import { apiForSites } from './workers.ts'
 
 export interface Deployment {
   id: string
@@ -102,7 +101,7 @@ async function deploySite(call: Call, login: Login, site: ChosenSite, branch: st
   const liveAddress = await ensureProject(call, site.project)
 
   step(`${site.name}: building`)
-  buildSite(site, await workerAddress(call, API.worker))
+  buildSite(site, await apiForSites(call, branch))
 
   step(`${site.name}: deploying as ${branch === 'main' ? 'the live site' : `${branch}'s preview`}`)
   deployToPages(login, { folder: site.folder, output: site.output, project: site.project, branch })
