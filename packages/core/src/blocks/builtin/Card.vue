@@ -70,6 +70,6 @@ const slots = defineSlots<{ default?(): unknown; header?(): unknown; media?(): u
 }
 
 .w-card-footer {
-  border-top: 1px solid var(--w-border);
+  border-top: var(--w-card-footer-border);
 }
 </style>
