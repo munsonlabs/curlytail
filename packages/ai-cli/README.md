@@ -48,7 +48,9 @@ builds it: the library's app loaded where it's installed (`kitFromApp`), widgets
 the page does, saved to the studio and released when asked (`createBuilder`, in `@curlytail/ai/node`). It saves as the
 login the request brings, else as this machine, from its environment (`serverHeaders()`): a client of the studio's
 OIDC provider by client credentials (`CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and
-`CURLYTAIL_OIDC_AUDIENCE`), its token renewed as it runs, or a token it has, `CURLYTAIL_TOKEN`.
+`CURLYTAIL_OIDC_AUDIENCE`), its token renewed as it runs, or a token it has, `CURLYTAIL_TOKEN`. Where the studio has
+roles, each is refused as the studio would refuse whoever it saves as: a person at their role in the library, this
+machine's client at the role its token claims and in the libraries its client id is given (a library's sharing).
 
 ## A kit's tools for an agent
 
@@ -62,7 +64,8 @@ and `edit_widget`, held to the checks the studio holds its own AI to, so an agen
 it had been made there. With `--studio`, the studio's libraries too: `list_libraries`, `list_drafts`, `save_draft` (a
 valid widget only), `publish`, as the studio's Publish does, the drafts, layouts and look together in one release on
 Preview, so what's live never mixes one widget's new version with an old layout, and `make_live`; signed in as
-`serve`'s builds are, from the environment. It asks no AI.
+`serve`'s builds are, from the environment, so an agent reaches only the libraries its client (or the person whose
+`CURLYTAIL_TOKEN` it has) is shared, at that role, each refusal the studio's sentence. It asks no AI.
 
 ```json
 { "mcpServers": { "curlytail": { "command": "npx", "args": ["curlytail-ai", "mcp", "--app", "https://app.example.com/curlytail"] } } }

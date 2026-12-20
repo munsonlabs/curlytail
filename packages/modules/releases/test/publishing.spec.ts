@@ -8,6 +8,7 @@ describe('publishing a release', () => {
   it('is a publisher’s to do, and to make live: an editor is refused in a sentence', async () => {
     const { send, publish, actAs } = studioWith()
     await send('POST', '/api/libraries', { id: 'news' })
+    await send('PUT', '/api/libraries/news/access', { access: { everyone: true, shares: [] } })
     actAs('editor')
     expect(await publish('news', [card()])).toEqual({ status: 403, body: { error: 'Only a publisher can do this: you’re an editor of news.' } })
     actAs('publisher')

@@ -64,8 +64,11 @@ export async function checkPublishing(studioUrl: string, headers: Record<string,
     return { status: read.status, same: isJson && (await read.json()).deployedAt === check.deployedAt }
   }
   const read = await retry(readOnce, (answer) => answer.same, { tries: 6, wait: 5000 })
-  const readBack = read.same
-  console.log(`  reading it with no login: ${readBack ? `the same ${tick()}` : `answered ${read.status} ${cross()}`}`)
+  console.log(`  reading it with no login: ${read.same ? `the same ${tick()}` : `answered ${read.status} ${cross()}`}`)
+  if (put.status === 403)
+    stop(
+      "The deploy's client isn't a publisher: give it the publisher role in its token's OIDC_ROLE_CLAIM, or name its client id in the API's OIDC_ADMINS.",
+    )
   if (put.status !== 201) stop("The studio couldn't publish: check the Pages project's R2 binding (LIBRARIES) in its settings.")
   if (!readBack) stop("What the studio published doesn't read back from /published/.")
 }

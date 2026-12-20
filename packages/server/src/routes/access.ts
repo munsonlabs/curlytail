@@ -1,12 +1,10 @@
 import { type LibraryAccess, PATHS, type SignedInAs, ownerOf } from '@curlytail/sdk/api'
 import { ServerError, bodyOf, knownLibrary } from '@curlytail/sdk/server'
 import { json } from '../answers'
+import { UNSHARED } from '../access/libraryRole'
 import { accessProblem, keptAccess } from '../problems/access'
 import { fieldOf } from '../problems/values'
 import type { Router } from '../router'
-
-// A library made before it was shared with anyone is shared with nobody: only the admins see it.
-const NOBODY: LibraryAccess = { shares: [] }
 
 export function accessRoutes(router: Router) {
   router.get(PATHS.me, async (_request, { person, access }) => {
@@ -17,7 +15,7 @@ export function accessRoutes(router: Router) {
   // A webview is shared as its library is.
   router.get(PATHS.access, async (_request, context) => {
     const library = ownerOf(await knownLibrary(context))
-    return json({ access: (await context.store.access(library)) ?? NOBODY })
+    return json({ access: (await context.store.sharing(library)) ?? UNSHARED })
   })
 
   router.put(

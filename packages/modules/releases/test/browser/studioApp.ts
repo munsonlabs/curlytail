@@ -13,7 +13,7 @@ import { card, kit, memoryStorage } from '../fixtures/studio'
 export const sample = { kind: 'story', title: 'Harbour reopens' }
 
 // The studio's own server, in the page, over storage in memory: every request the studio sends is answered by it, as
-// from a publisher until `actAs` gives the next a role.
+// from a publisher until `actAs` gives the next a role, which is theirs in news, shared with everyone.
 export async function serve({ modules = [], widgets = [card()] }: { modules?: ServerModule[]; widgets?: Definition[] } = {}) {
   const { files, storage } = memoryStorage()
   let role: Role | undefined
@@ -27,6 +27,7 @@ export async function serve({ modules = [], widgets = [card()] }: { modules?: Se
   const client = createClient()
   const releases = releasesClient(client, { kit: () => kit })
   await client.createLibrary('news', 'News')
+  await client.saveSharing('news', { everyone: true, shares: [] })
   await client.saveDrafts('news', widgets)
   return { files, client, releases, actAs }
 }

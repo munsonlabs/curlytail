@@ -4,7 +4,8 @@ What a request let in may do. The handler makes its `Access` from what its auth 
 admin an auth with roles gives, else a publisher and an admin, as before there were roles; and, before a route answers,
 holds the request to the least role the route was registered with (`check.ts`), refusing it 403 with a sentence saying
 who can and what they are: in the library the route's path names (there, or in the trash), the role its access gives
-them, a 404 for one it doesn't share with them; else their role across the studio.
+them, a 404 for one it doesn't share with them; else their role across the studio. A library never shared is read as
+shared with nobody (`UNSHARED`), so only the admins see it.
 
 | File             | What it is                                                                                                                                                                       |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

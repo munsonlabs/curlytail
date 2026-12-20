@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
-import type { SentHeaders } from '@curlytail/sdk/client'
+import { type SentHeaders, createClient } from '@curlytail/sdk/client'
+import { type Storage, createHandler } from '@curlytail/server'
 import { type BuildJob, type BuildRequest, type BuildStudio, type Builder, buildRoutes, createAiApp, createBuilder } from '@curlytail/ai/node'
 import { kit, ofType } from '../fixtures'
 import { localSite, readerOfLocalSites, standIn } from './fakes'
@@ -65,26 +66,57 @@ function memoryStudio({ app }: { app?: string } = {}) {
   return { kept, studioFor }
 }
 
+// A studio's own server, roles on: whoever's token names them, as an OIDC provider's would, at the role it says.
+function studioWithRoles() {
+  const files = new Map<string, string>()
+  const storage: Storage = {
+    read: async (key) => files.get(key),
+    readBytes: async () => undefined,
+    write: async (key, text) => void files.set(key, text),
+    writeBytes: async () => {},
+    list: async (folder) => [...files.keys()].filter((key) => key.startsWith(`${folder}/`)),
+    remove: async (key) => void files.delete(key),
+  }
+  const people: Record<string, { email: string; role: 'viewer' | 'publisher' }> = {
+    'Bearer ada': { email: 'ada@example.com', role: 'publisher' },
+    'Bearer kit': { email: 'kit@example.com', role: 'viewer' },
+  }
+  const handler = createHandler({ auth: (request) => people[request.headers.get('authorization') ?? ''] ?? false })
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => (await handler.fetch(new Request(url, init), { storage }))!)
+  const studioFor = ({ headers }: { headers: SentHeaders }): BuildStudio => {
+    const client = createClient({ base: STUDIO, headers })
+    return {
+      ...client,
+      appAddress: async () => APP,
+      setAppAddress: async () => {},
+      extensionBlocks: async () => ({}),
+      publish: async () => ({ problem: 'Not here.' }),
+      makeLive: async () => {},
+    } as BuildStudio
+  }
+  return { studioFor, as: (login: string) => createClient({ base: STUDIO, headers: { Authorization: login } }) }
+}
+
 const loadsTheKit = async () => ({ app: { kit, version: 'b1', samples: seats, sampleKey: (sample: unknown) => (sample as { id: string }).id } })
 
 const answering = (answers: { widgets?: () => unknown; layout?: () => unknown }) =>
   standIn((asked) => (asked.system.startsWith('You lay out') ? answers.layout?.() : answers.widgets?.()))
 
 // A job, once it's done or failed.
-async function finished(builder: Builder, job: string): Promise<BuildJob> {
-  for (let tries = 0; tries < 200; tries++) {
+const finished = (builder: Builder, job: string): Promise<BuildJob> =>
+  vi.waitFor(() => {
     const found = builder.status({ job })
-    if (found.problem === undefined && found.job.status !== 'running') return found.job
-    await new Promise((resolve) => setTimeout(resolve, 5))
-  }
-  throw new Error('[test] the build never finished')
-}
+    if (found.problem !== undefined || found.job.status === 'running') throw new Error('[test] the build is still running')
+    return found.job
+  })
 
 async function built(builder: Builder, request: BuildRequest): Promise<BuildJob> {
   const started = builder.start(request)
   if (started.problem !== undefined) throw new Error(`[test] refused: ${started.problem}`)
   return finished(builder, started.job.job)
 }
+
+afterEach(() => vi.unstubAllGlobals())
 
 describe('building a library with no studio page open', () => {
   it('answers at once with a job, then saves widgets the kit passes to the library’s drafts, each step in its phase', async () => {
@@ -149,6 +181,47 @@ describe('building a library with no studio page open', () => {
     expect(kept.headers[0]).toEqual({ Authorization: 'Bearer this-machine' })
   })
 
+  it('is refused as whoever asked would be, failing with the studio’s sentence', async () => {
+    const { studioFor, as } = studioWithRoles()
+    await as('Bearer ada').createLibrary('sport', 'Sport')
+    await as('Bearer ada').saveSharing('sport', {
+      shares: [
+        { who: 'ada@example.com', role: 'publisher' },
+        { who: 'kit@example.com', role: 'viewer' },
+      ],
+    })
+    const { ask } = answering({ widgets: () => ({ widgets: [seat] }) })
+    const builder = createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor, tools: { ask } })
+    const refused = await built(builder, { prompt: 'Seats', library: 'sport', app: APP, login: 'Bearer kit' })
+    expect(refused).toMatchObject({ status: 'failed', error: 'Only an editor or a publisher can do this: you’re a viewer of Sport.' })
+    expect(await as('Bearer ada').drafts('sport')).toEqual([])
+    expect(await built(builder, { prompt: 'Seats', library: 'sport', app: APP, login: 'Bearer ada' })).toMatchObject({ status: 'done' })
+  })
+
+  it('fails saving nothing when the library’s look can’t be read, as saving it again would write over it', async () => {
+    const { kept, studioFor } = memoryStudio({ app: APP })
+    kept.theme.sport = { '--w-accent': 'teal' }
+    const failing = (headers: { headers: SentHeaders }) => ({
+      ...studioFor(headers),
+      theme: async () => Promise.reject(new Error('The server answered 500.')),
+    })
+    const { ask } = answering({ widgets: () => ({ widgets: [seat], theme: { '--w-accent': 'red' } }) })
+    const failed = await built(createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor: failing, tools: { ask } }), {
+      prompt: 'Seats',
+      library: 'sport',
+    })
+    expect([failed.status, failed.error]).toEqual(['failed', 'The server answered 500.'])
+    expect([kept.drafts.sport, kept.theme.sport]).toEqual([undefined, { '--w-accent': 'teal' }])
+  })
+
+  it('refuses another app for a library that names one, loading neither', async () => {
+    const { studioFor } = memoryStudio({ app: APP })
+    const loaded: string[] = []
+    const builder = createBuilder({ studio: STUDIO, load: async (address) => (loaded.push(address), loadsTheKit()), studioFor })
+    const refused = await built(builder, { prompt: 'Seats', library: 'sport', app: 'https://other.example.com/app' })
+    expect([refused.error, loaded]).toEqual([`sport's app is ${APP}: change it in the studio, not by a build.`, []])
+  })
+
   it('fails saying so when the library names no app and the request doesn’t either, or the app won’t load, leaving no library', async () => {
     const { kept, studioFor } = memoryStudio()
     const builder = createBuilder({ studio: STUDIO, load: async () => ({ problem: `${APP}/app.json answered 404.` }), studioFor })
@@ -169,6 +242,14 @@ describe('building a library with no studio page open', () => {
       'This AI knows no studio to build for.',
     )
     expect(builder.status({ job: 'not-one' }).problem).toMatch(/^No build not-one/)
+  })
+
+  it('refuses a build past the few it runs at once, until one’s done', () => {
+    const { studioFor } = memoryStudio()
+    const builder = createBuilder({ studio: STUDIO, load: () => new Promise(() => {}), studioFor })
+    const asked = { prompt: 'Seats', library: 'sport', app: APP }
+    for (const _ of [1, 2, 3]) expect(builder.start(asked).problem).toBeUndefined()
+    expect(builder.start(asked).problem).toBe('This AI is running 3 builds already: ask again once one’s done.')
   })
 
   it('is two routes, each answering the job, or a 400 with the sentence', async () => {
@@ -199,10 +280,10 @@ describe('a build’s data and layout', () => {
   })
   afterAll(async () => (feeds.close(), await site.close()))
 
-  it('reads the feeds asked for, leaving out one that’s down, and keeps them with the library', async () => {
+  it('reads the feeds asked for, on this machine when the builder is too, leaving out one that’s down, and keeps them', async () => {
     const { kept, studioFor } = memoryStudio({ app: APP })
     const { ask, asked } = answering({ widgets: () => ({ widgets: [seat] }) })
-    const builder = createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor, tools: { ask, site: feedsOnThisMachine() } })
+    const builder = createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor, tools: { ask }, onThisMachine: true })
     const request = { prompt: 'Seats', library: 'sport', feeds: [`${feeds.url}/seats.json`, { url: `${feeds.url}/down.json`, label: 'Down' }] }
     const done = await built(builder, request)
     expect(done.steps.map((each) => each.text)).toContain(`Left out Down: ${feeds.url}/down.json answered 500`)
@@ -210,7 +291,7 @@ describe('a build’s data and layout', () => {
     expect(JSON.stringify(asked[0]!.content)).toContain('Hartlepool')
   })
 
-  it('reads no feed on this machine or its network, saying why', async () => {
+  it('reads no feed on this machine or its network unless the builder is on this machine too, saying why', async () => {
     const { studioFor } = memoryStudio({ app: APP })
     const builder = createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor, tools: { ask: answering({}).ask } })
     const done = await built(builder, { prompt: 'Seats', library: 'sport', feed: `${feeds.url}/seats.json` })
@@ -234,5 +315,31 @@ describe('a build’s data and layout', () => {
     const left = await built(again, { prompt: `More like ${site.url}`, library: 'news', app: APP })
     expect(left).toMatchObject({ status: 'done', widgets: ['seat'] })
     expect(left.steps.at(-1)?.text).toMatch(/^No layout: Gave up on a layout after 3 tries/)
+  })
+
+  it('keeps a layout that fits on the last try, though a slot of it takes nothing from the samples', async () => {
+    const { kept, studioFor } = memoryStudio({ app: APP })
+    const refused = { ...front, sections: [{ slots: [{ id: 'x', span: {}, widget: 'nope' }] }] }
+    const lastly = { ...front, sections: [...front.sections, { slots: [{ id: 'more', span: {}, widget: 'seat' }] }] }
+    const layouts = [refused, refused, lastly]
+    const { ask } = answering({ widgets: () => ({ widgets: [seat] }), layout: () => ({ layout: layouts.shift() }) })
+    const builder = createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor, tools: { ask, site: readerOfLocalSites() } })
+    const done = await built(builder, { prompt: `Seats like ${site.url}`, library: 'sport' })
+    expect(done).toMatchObject({ status: 'done', layout: 'front' })
+    expect(kept.layouts.sport).toEqual([lastly])
+  })
+
+  it('adds no layout to layouts it couldn’t read, saying so, as saving it would write over them', async () => {
+    const { kept, studioFor } = memoryStudio({ app: APP })
+    kept.layouts.sport = [front]
+    const failing = (headers: { headers: SentHeaders }) => ({
+      ...studioFor(headers),
+      layouts: async () => Promise.reject(new Error('The server answered 500.')),
+    })
+    const { ask } = answering({ widgets: () => ({ widgets: [seat] }), layout: () => ({ layout: { ...front, id: 'back' } }) })
+    const builder = createBuilder({ studio: STUDIO, load: loadsTheKit, studioFor: failing, tools: { ask, site: readerOfLocalSites() } })
+    const done = await built(builder, { prompt: `Seats like ${site.url}`, library: 'sport' })
+    expect(done.steps.at(-1)?.text).toBe("No layout: the library's layouts couldn't be read. The server answered 500.")
+    expect(kept.layouts.sport).toEqual([front])
   })
 })
