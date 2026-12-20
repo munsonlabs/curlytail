@@ -272,6 +272,13 @@ export const CATALOGUE = [
         },
       ),
       entry(
+        'disabled-reason',
+        'Disabled, saying why',
+        'DisabledReason',
+        'A control that’s off, with a tooltip saying why when it’s pointed at or tabbed to: a button only someone else can press.',
+        'shell/DisabledReasonDemo',
+      ),
+      entry(
         'bar-popover',
         'Bar popover',
         'BarPopover',

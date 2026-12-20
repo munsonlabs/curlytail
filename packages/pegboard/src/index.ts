@@ -97,6 +97,7 @@ export { default as EditorSheet } from './components/overlays/EditorSheet/Editor
 export { default as NameIdModal } from './components/overlays/NameIdModal/NameIdModal.vue'
 
 export { default as CopyButton } from './components/shell/CopyButton/CopyButton.vue'
+export { default as DisabledReason } from './components/shell/DisabledReason/DisabledReason.vue'
 export { default as FileDrop } from './components/fields/FileDrop/FileDrop.vue'
 
 export { default as CardGridSkeleton } from './components/feedback/CardGridSkeleton/CardGridSkeleton.vue'
@@ -237,6 +238,7 @@ export type * from './components/shell/BarPopover/scripts/BarPopover.types'
 export type * from './components/shell/ConfirmButton/scripts/ConfirmButton.types'
 export type * from './components/shell/ContextMenu/scripts/ContextMenu.types'
 export type * from './components/shell/CopyButton/scripts/CopyButton.types'
+export type * from './components/shell/DisabledReason/scripts/DisabledReason.types'
 export type * from './components/shell/EditorBrand/scripts/EditorBrand.types'
 export type * from './components/shell/EditorIconButton/scripts/EditorIconButton.types'
 export type * from './components/shell/EditorPanelHead/scripts/EditorPanelHead.types'
