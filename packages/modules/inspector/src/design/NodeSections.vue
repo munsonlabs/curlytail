@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import type { Definition, Kit, StyleRule, TokenValues } from '@curlytail/core'
-import { IfField, useStudio } from '@curlytail/editor'
+import { parentOf } from '@curlytail/core/editing'
+import { IfField, useEditor } from '@curlytail/editor'
 import { BaseButton, BaseTooltip, EditorSection } from '@curlytail/pegboard'
 import { effectiveNode, setStyleWhen } from '../model/fields'
+import { slotChoices } from '../model/fits'
 import ActionSection from './ActionSection.vue'
 import ContentSection from './ContentSection.vue'
 import LayoutSection from './LayoutSection.vue'
@@ -18,10 +20,12 @@ const emit = defineEmits<{ change: [definition: Definition] }>()
 
 const node = computed(() => effectiveNode(props.definition, props.variant, props.nodeId))
 const spec = computed(() => (node.value ? props.kit.blocks[node.value.type] : undefined))
-const studio = useEditor()
-const values = computed(() => studio.valuesAt(props.kit, props.definition, props.nodeId))
+const editor = useEditor()
+const values = computed(() => editor.valuesAt(props.kit, props.definition, props.nodeId))
 const edit = computed(() => nodeEdits(props.definition, props.variant, props.nodeId, (next) => emit('change', next)))
 const layoutNames = computed(() => layoutPropsOf(spec.value))
+const container = computed(() => parentOf(props.definition.root, props.nodeId)?.type)
+const slots = computed(() => slotChoices(props.kit, props.definition, props.nodeId))
 const STYLE_FIELDS = ['style', 'bindStyle', 'hover', 'pressed', 'focus'] as const
 const opened = reactive({ content: true, layout: true, action: true, if: false, style: true, styleWhen: false })
 const setRules = (rules: StyleRule[]) => emit('change', setStyleWhen(props.definition, props.variant, props.nodeId, rules))
@@ -51,6 +55,8 @@ const changedIn = computed(() => {
       :changed="changedIn.content"
       :except="layoutNames"
       :simple="simple"
+      :slots="slots"
+      :container="container"
     />
     <LayoutSection
       v-if="layoutNames.length"

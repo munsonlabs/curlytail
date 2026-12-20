@@ -23,7 +23,10 @@ import {
 import { asItems, bindableFor, propLabel } from './fieldLabels'
 import type { NodeEdits } from './nodeEdits'
 import { simpleOffer } from './simpleStyle'
+import SlotNameRow from './SlotNameRow.vue'
+import SlotPickRow from './SlotPickRow.vue'
 import { isColour, swatchFor, tokenProps, tokensFor } from './styleTokens'
+import { isSlot } from '../model/slots'
 
 const props = defineProps<{
   node: TreeNode
@@ -34,6 +37,9 @@ const props = defineProps<{
   changed?: string
   except: readonly string[]
   simple?: boolean
+  // Its container's slots that take it, when the container has named ones (`slotChoices`).
+  slots?: readonly (string | undefined)[]
+  container?: string
 }>()
 const open = defineModel<boolean>('open', { default: true })
 
@@ -73,7 +79,12 @@ const fullShows = (name: string, prop: PropSpec) =>
   props.edit.overridden('bind', name)
 const shows = (name: string, prop: PropSpec) => (props.simple ? simpleShows(name, prop) : fullShows(name, prop))
 
-const ownProps = computed(() => Object.entries(props.spec.props).filter(([name]) => !props.except.includes(name)))
+// A Slot's name is its own row: refused when it would clash.
+const isSlotNode = computed(() => isSlot(props.node))
+const ownProps = computed(() =>
+  Object.entries(props.spec.props).filter(([name]) => !props.except.includes(name) && !(isSlotNode.value && name === 'name')),
+)
+const picksSlot = computed(() => !!props.slots?.length && !!props.container)
 // In Simple, what the block says Simple offers (`inspector.simple.props`) when it says, and what's bound.
 const offeredProps = computed(() => (props.simple ? simpleOffer(props.spec).props : undefined))
 const shownProps = computed(() =>
@@ -109,12 +120,19 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
 </script>
 
 <template>
-  <EditorSection v-if="simple ? shownProps.length : ownProps.length" v-model:open="open" label="Content" :changed="changed">
+  <EditorSection
+    v-if="(simple ? shownProps.length : ownProps.length) || isSlotNode || picksSlot"
+    v-model:open="open"
+    label="Content"
+    :changed="changed"
+  >
     <template v-if="moreProps.length && !simple" #actions>
       <BaseDropdownMenu :items="moreProps" :content="{ align: 'end' }">
         <BaseButton icon="i-lucide-plus" size="xs" color="neutral" variant="ghost" aria-label="Set another property" />
       </BaseDropdownMenu>
     </template>
+    <SlotNameRow v-if="isSlotNode" :node="node" :edit="edit" />
+    <SlotPickRow v-if="picksSlot" :node="node" :container="container!" :slots="slots!" :edit="edit" />
     <template v-for="[name, prop] in shownProps" :key="name">
       <InspectorRow
         :label="propLabel(name)"

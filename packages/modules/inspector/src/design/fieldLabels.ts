@@ -1,4 +1,5 @@
 import type { ValueInScope, ValueType } from '@curlytail/core'
+import { isComponentType } from '../model/blocks'
 
 // `activeLabel` reads "Active label".
 export const propLabel = (name: string): string =>
@@ -7,7 +8,9 @@ export const propLabel = (name: string): string =>
     .toLowerCase()
     .replace(/^./, (first) => first.toUpperCase())
 
-export const slotLabel = (slot: string | undefined): string => (slot ? propLabel(slot) : 'Body')
+// The slot with no name: a built-in's body, a component's default.
+export const slotLabel = (slot: string | undefined, container?: string): string =>
+  slot ? propLabel(slot) : container && isComponentType(container) ? 'Default slot' : 'Body'
 
 export const bindableFor = (values: readonly ValueInScope[], accepts: readonly ValueType[]): ValueInScope[] =>
   values.filter((value) => value.type !== 'action' && (accepts.includes(value.type) || value.open || value.type === 'any'))

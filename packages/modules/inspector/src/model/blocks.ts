@@ -29,8 +29,10 @@ const ICONS: Record<string, string> = {
 export const isBuiltIn = (type: string): boolean => Object.hasOwn(ICONS, type)
 
 // A block's type is PascalCase; a component's is its id, kebab-case.
+export const isComponentType = (type: string): boolean => /^[a-z]/.test(type)
+
 export const iconFor = (type: string, kit?: Kit): string =>
-  kit?.blocks[type]?.icon ?? ICONS[type] ?? (/^[a-z]/.test(type) ? 'i-lucide-puzzle' : 'i-lucide-box')
+  kit?.blocks[type]?.icon ?? ICONS[type] ?? (isComponentType(type) ? 'i-lucide-puzzle' : 'i-lucide-box')
 
 export const labelFor = (type: string, kit?: Kit): string => kit?.blocks[type]?.label ?? type
 
@@ -55,7 +57,9 @@ export const addableBlocks = (kit: Kit, definition: Definition | undefined): Add
       description: kit.blocks[type]!.description,
     }))
 
+// A Slot's name is shown beside its id instead (`slotCalled`).
 export function hintFor(node: TreeNode): string | undefined {
+  if (node.type === 'Slot') return undefined
   const bind = node.bind ?? {}
   const bound = bind.text ?? bind.label ?? bind.src ?? bind.items ?? Object.values(bind).find((path) => typeof path === 'string')
   if (bound) return bound

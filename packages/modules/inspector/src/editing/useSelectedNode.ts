@@ -1,10 +1,11 @@
 import { computed } from 'vue'
 import { useCopy } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
-import { findNode, parentOf, slotAccepts, slotNames } from '@curlytail/core/editing'
+import { findNode, parentOf, slotNames } from '@curlytail/core/editing'
+import type { AiContract } from '@curlytail/editor/host'
 import { addableBlocks } from '../model/blocks'
 import { hiddenIn, setHidden } from '../model/fields'
-import { fitsIn, slotsFor } from '../model/fits'
+import { fitsIn, slotChoices } from '../model/fits'
 import { addBeside, duplicateNode, removeNode, setSlot, wrapInStack } from '../model/nodes'
 import { canOutdent, indentNode, indentTarget, moveBy, outdentNode } from '../model/order'
 import { designPanelItems } from '../design/designMenu'
@@ -45,7 +46,7 @@ export function useSelectedNode() {
   const canIndent = computed(() => editsStructure.value && !!indentTarget(kit.value, definition()!, node.value!.id))
   const canMoveOut = computed(() => editsStructure.value && canOutdent(definition()!, node.value!.id))
 
-  const ai = computed(() => studio.service('ai') as { ask(prompt: string): void } | undefined)
+  const ai = computed(() => studio.service<AiContract>('ai'))
   const copy = useCopy()
   const copyJson = () => node.value && void copy(JSON.stringify(node.value, null, 2), `Copied #${node.value.id} as JSON`)
 
@@ -69,7 +70,11 @@ export function useSelectedNode() {
     const slots = slotNames(spec.value)
     const inside = slots.length
       ? [undefined, ...slots]
-          .map((slot) => ({ label: `In the ${slotLabel(slot).toLowerCase()}`, icon: 'i-lucide-square-dashed', children: blockItems('inside', slot) }))
+          .map((slot) => ({
+            label: `In the ${slotLabel(slot, node.value!.type).toLowerCase()}`,
+            icon: 'i-lucide-square-dashed',
+            children: blockItems('inside', slot),
+          }))
           .filter((item) => item.children.length)
       : blockItems('inside')
     const after = isRoot.value ? [] : blockItems('after')
@@ -78,19 +83,14 @@ export function useSelectedNode() {
   const canAdd = computed(() => addItems.value.some((group) => group.length))
 
   const slotItems = computed((): BaseMenuItem[] => {
-    if (!node.value || isRoot.value || !parent.value) return []
-    const slots = slotsFor(kit.value, definition()!, node.value.id)
-    if (!slots.length) return []
-    const parentSpec = kit.value.blocks[parent.value.type]
+    if (!node.value || !parent.value) return []
     const chosen = node.value.slot
-    return [undefined, ...slots]
-      .filter((slot) => slotAccepts(parentSpec, slot, node.value!.type))
-      .map((slot) => ({
-        label: slotLabel(slot),
-        type: 'checkbox' as const,
-        checked: chosen === slot,
-        onSelect: () => apply((widget, id) => setSlot(widget, id, slot)),
-      }))
+    return slotChoices(kit.value, definition()!, node.value.id).map((slot) => ({
+      label: slotLabel(slot, parent.value!.type),
+      type: 'checkbox' as const,
+      checked: chosen === slot,
+      onSelect: () => apply((widget, id) => setSlot(widget, id, slot)),
+    }))
   })
 
   // The right-click menu: asking the AI only when a plugin provides it.
@@ -107,7 +107,10 @@ export function useSelectedNode() {
     ],
     [
       { label: 'Copy as JSON', icon: 'i-lucide-clipboard', onSelect: copyJson },
-      { label: 'Show in the JSON', icon: 'i-lucide-braces', onSelect: () => node.value && void studio.showInJson(node.value.id) },
+      // The JSON is Full's: Simple has no panel to show it in.
+      ...(studio.simple
+        ? []
+        : [{ label: 'Show in the JSON', icon: 'i-lucide-braces', onSelect: () => node.value && void studio.showInJson(node.value.id) }]),
     ],
     [
       studio.pinned

@@ -112,6 +112,7 @@ export function moveNode(definition: Definition, id: string, parent: string, ind
 }
 
 export function setSlot(definition: Definition, id: string, slot: string | undefined): Definition {
+  if ((findNode(definition.root, id)?.slot || undefined) === (slot || undefined)) return definition
   const next = clone(definition)
   const node = findNode(next.root, id)
   if (!node) return definition

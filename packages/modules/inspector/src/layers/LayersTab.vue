@@ -10,45 +10,46 @@ import { hintFor, iconFor, labelFor } from '../model/blocks'
 import { dropItem, itemPosition } from '../model/drop'
 import { hiddenIn, setHidden } from '../model/fields'
 import { duplicateNode, removeNode } from '../model/nodes'
+import { slotCalled } from '../model/slots'
 import { childrenIn, moveTo } from '../model/order'
 import { useEditing } from '../editing/useEditing'
 import type { DraggedItem } from '../types'
 
-const { studio, kit, fieldHints, applyAndSelect } = useEditing()
-const definition = computed(() => studio.selected)
-const hidden = computed(() => (definition.value ? hiddenIn(definition.value, studio.pinned) : new Set<string>()))
+const { editor, kit, fieldHints, applyAndSelect } = useEditing()
+const definition = computed(() => editor.selected)
+const hidden = computed(() => (definition.value ? hiddenIn(definition.value, editor.pinned) : new Set<string>()))
 
 const asNode = (node: unknown) => node as TreeNode
-const childrenOf = (node: unknown) => (definition.value ? childrenIn(definition.value, studio.pinned, asNode(node)) : [])
+const childrenOf = (node: unknown) => (definition.value ? childrenIn(definition.value, editor.pinned, asNode(node)) : [])
 const isRoot = (node: unknown) => asNode(node).id === definition.value?.root.id
 
 const selected = computed({
-  get: () => studio.node,
-  set: (id: TreeId | undefined) => studio.selectNode(id === undefined ? undefined : String(id)),
+  get: () => editor.node,
+  set: (id: TreeId | undefined) => editor.selectNode(id === undefined ? undefined : String(id)),
 })
 
 function landingOf(item: DragItem, node: unknown, fraction: number) {
-  return definition.value && itemPosition(kit.value, definition.value, studio.pinned, item as DraggedItem, asNode(node).id, fraction)
+  return definition.value && itemPosition(kit.value, definition.value, editor.pinned, item as DraggedItem, asNode(node).id, fraction)
 }
 
 function drop({ item, id, position }: TreeDrop) {
   if (definition.value)
-    applyAndSelect(dropItem(kit.value, definition.value, studio.pinned, item as DraggedItem, String(id), position, undefined, fieldHints()))
+    applyAndSelect(dropItem(kit.value, definition.value, editor.pinned, item as DraggedItem, String(id), position, undefined, fieldHints()))
 }
 
 function move({ id, parent, index }: TreeMove) {
-  if (definition.value && parent !== null) studio.apply(moveTo(definition.value, studio.pinned, String(id), String(parent), index))
+  if (definition.value && parent !== null) editor.apply(moveTo(definition.value, editor.pinned, String(id), String(parent), index))
 }
 
 function remove(id: string) {
   if (!definition.value) return
-  studio.apply(removeNode(definition.value, id))
-  if (studio.node === id) studio.selectNode(undefined)
+  editor.apply(removeNode(definition.value, id))
+  if (editor.node === id) editor.selectNode(undefined)
 }
 
 const duplicate = (id: string) => definition.value && applyAndSelect(duplicateNode(definition.value, id))
 const toggleHidden = (id: string) =>
-  definition.value && studio.pinned && studio.apply(setHidden(definition.value, studio.pinned, id, !hidden.value.has(id)))
+  definition.value && editor.pinned && editor.apply(setHidden(definition.value, editor.pinned, id, !hidden.value.has(id)))
 const isHidden = (id: string) => hidden.value.has(id)
 // Inside what the variant hides, so hidden too: dimmed as it is.
 const isDimmed = (id: string) => !!definition.value && pathTo(definition.value.root, id).some((each) => hidden.value.has(each))
@@ -85,7 +86,7 @@ const retiredNote = (id: string) => {
       :landing-of="landingOf"
       @drop="drop"
       @move="move"
-      @hover="(id) => (studio.hovered = id === undefined ? undefined : String(id))"
+      @hover="(id) => (editor.hovered = id === undefined ? undefined : String(id))"
     >
       <template #label="{ node, row }">
         <span class="layers-tab-label" :data-hidden="isDimmed(String(row.id)) || undefined">
@@ -98,9 +99,10 @@ const retiredNote = (id: string) => {
             <BaseIcon name="i-lucide-eye-off" class="layers-tab-conditional" aria-label="Shows only when its condition holds" />
           </BaseTooltip>
           <BaseBadge v-if="asNode(node).slot" class="layers-tab-slot" :label="asNode(node).slot" size="sm" variant="soft" color="neutral" />
-          <code class="layers-tab-id" :data-shown="asNode(node).id === studio.node || undefined">#{{ asNode(node).id }}</code>
+          <code class="layers-tab-id" :data-shown="asNode(node).id === editor.node || undefined">#{{ asNode(node).id }}</code>
+          <span v-if="slotCalled(asNode(node))" class="layers-tab-slot-name">· {{ slotCalled(asNode(node)) }}</span>
           <BaseButton
-            v-if="studio.pinned && isHidden(asNode(node).id)"
+            v-if="editor.pinned && isHidden(asNode(node).id)"
             class="layers-tab-hidden"
             icon="i-lucide-eye-off"
             size="xs"
@@ -113,7 +115,7 @@ const retiredNote = (id: string) => {
       </template>
       <template #actions="{ node }">
         <template v-if="!isRoot(node)">
-          <template v-if="studio.pinned">
+          <template v-if="editor.pinned">
             <BaseTooltip v-if="!isHidden(asNode(node).id)" text="Hide in this variant">
               <BaseButton
                 icon="i-lucide-eye"
@@ -197,6 +199,7 @@ const retiredNote = (id: string) => {
 .layers-tab-retired,
 .layers-tab-conditional,
 .layers-tab-id,
+.layers-tab-slot-name,
 .layers-tab-hidden {
   flex-shrink: 0;
 }
@@ -205,6 +208,11 @@ const retiredNote = (id: string) => {
   width: 0.75rem;
   height: 0.75rem;
   color: var(--editor-text-dimmed);
+}
+
+.layers-tab-slot-name {
+  color: var(--editor-text-dimmed);
+  font-size: 0.6875rem;
 }
 
 /* Its id on the row pointed at, and the one selected. */
