@@ -226,6 +226,7 @@ export interface BlockSpec {
   slots?: Record<string, SlotRule>
   props: Record<string, PropSpec>
   events?: Record<string, BlockEvent>
+  handle?: boolean
   tokens?: readonly Token[]
   retired?: boolean | string
   inspector?: BlockInspector
@@ -278,6 +279,12 @@ export interface RetiredUse {
 
 export interface BlockEvent {
   description?: string
+}
+
+export interface Handle {
+  get(path: string): unknown
+  subscribe(path: string, listener: (value: unknown) => void): () => void
+  do(action: string, value?: unknown): void
 }
 
 export interface SlotRule {

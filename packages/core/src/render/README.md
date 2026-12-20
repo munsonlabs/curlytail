@@ -45,6 +45,13 @@ kit's `track` hears it, `blocked` or not, and the action runs if it may. A block
 inside a tappable card only saves. `trackViews.ts` tells the `track` once when the outermost widget is half on screen
 (a widget drawn inside another is part of its view), watching nothing for a kit without one.
 
+A block whose spec asks for it (`handle: true`) is given the widget's **handle** as its `curlytail` prop (`handle.ts`,
+`createHandle`, over the renderer's `run`): the app reached by path as a binding reaches it, with nothing of Vue, for a block made with anything
+(an extension's web component). `get(path)` reads a value now, `subscribe(path, listener)` hears it now and each time it
+changes and answers what stops it (it stops with the widget besides), and `do(action, value)` runs an action as a tap
+runs it, past the guard and heard by the track; a path that reads no function does nothing. What it hands over is a
+plain copy, lists and objects with nothing of this page's reactivity in them.
+
 A block that throws as it's set up or drawn stops only itself (`failures.ts`, `stoppedDrawing`, which reads where Vue
 says an error happened, in words in development and as a `#runtime-N` code in a production build): its node draws
 nothing, the rest of the widget draws, and the kit's `track` hears `{ type: 'error', widget, node, drawing: true,

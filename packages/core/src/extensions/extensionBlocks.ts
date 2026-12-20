@@ -18,7 +18,7 @@ function asBlock(given: Given): Block | string {
   const { element, ...spec } = given
   if (typeof element !== 'string' || !TAG.test(element)) return `${String(spec.type)}'s element is a custom element's tag: lowercase, with a dash`
   if (!definedHere(element)) return `It doesn't define <${element}>, which ${String(spec.type)} draws`
-  return { ...spec, component: elementComponent(element, Object.keys(spec.props ?? {})) } as Block
+  return { ...spec, component: elementComponent(element, [...Object.keys(spec.props ?? {}), ...(spec.handle ? ['curlytail'] : [])]) } as Block
 }
 
 const clash = (type: string, kit: Kit, taken: Set<string>): string | undefined =>

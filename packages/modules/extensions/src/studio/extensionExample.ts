@@ -95,6 +95,9 @@ Its next release brings it to the app.
 - \`element\`: its custom element's tag, lowercase with a dash (\`acme-sparkline\`), defined once as the file loads.
 - \`label\`, \`icon\` (a Lucide icon: \`i-lucide-gauge\`) and \`group\`: how editors find it.
 - \`container: false\`, and \`props\`: each with its \`type\`, \`default\`, what it \`accepts\` and a \`description\`.
+- \`handle: true\`, to reach the app beyond its props: its element is given a \`curlytail\` property, with
+  \`get(path)\`, \`subscribe(path, listener)\` (answering what stops it) and \`do(action, value)\`, the paths a widget
+  binds (\`app.subscriber\`, \`actions.share\`), each action past the kit's guard and heard by its track.
 
 ## How it draws
 

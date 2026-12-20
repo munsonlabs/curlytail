@@ -1,7 +1,7 @@
 import { effectScope, inject, provide, reactive } from 'vue'
-import type { InjectionKey, Ref, Slot } from 'vue'
+import type { EffectScope, InjectionKey, Ref, Slot } from 'vue'
 import { parseAction, parsePath, readPath } from '../definitions/paths'
-import { STATE_TOGGLE } from '../definitions/scope'
+import { STATE_TOGGLE } from '../definitions/names'
 import { sourcesIn } from '../kit/sources'
 import type { ActionBinding, Block, Definition, GuardedAction, Kit, Locals, Placeholder, Scheme, TreeNode } from '../types'
 import { fetchesIn } from './fetching'
@@ -19,6 +19,8 @@ interface Renderer {
   readValue: (path: string, locals?: Locals) => unknown
   clickHandler: (node: TreeNode, locals: Locals) => ClickHandler | undefined
   eventHandlers: (node: TreeNode, locals: Locals, block: Block) => EventHandlers
+  run: (node: TreeNode, binding: ActionBinding, locals: Locals, carried?: Carried) => void
+  scope: EffectScope
   placeholder: () => Slot<Placeholder> | undefined
   report: (error: unknown, at: { node?: TreeNode; drawing: boolean }) => void
 }
@@ -127,7 +129,7 @@ export function createRenderer({ nested, scheme, kit, data, index, context, widg
     kit().track?.({ type: 'error', error, drawing, widget: widget(), ...(node && { node: node.id }) })
   }
 
-  return { nested, scheme, kit, eager, data, readValue, clickHandler, eventHandlers, placeholder, report }
+  return { nested, scheme, kit, eager, data, readValue, run, scope, clickHandler, eventHandlers, placeholder, report }
 }
 
 export const provideRenderer = (renderer: Renderer): void => provide(RENDERER, renderer)
