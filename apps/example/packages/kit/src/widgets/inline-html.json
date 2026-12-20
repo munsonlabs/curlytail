@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "id": "inline-html",
+  "name": "Inline HTML",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "html"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "readTime": false
+    },
+    "children": [
+      {
+        "id": "html",
+        "type": "Html",
+        "bind": {
+          "html": "embed.html",
+          "allowScripts": "embed.allowScripts"
+        },
+        "style": {
+          "padding": "var(--w-inset)",
+          "line-height": "var(--w-body-leading)"
+        }
+      }
+    ]
+  },
+  "variants": []
+}

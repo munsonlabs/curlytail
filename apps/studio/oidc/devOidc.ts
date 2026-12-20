@@ -33,14 +33,7 @@ if (!dockerAnswers()) {
 
 compose('up', '--detach', '--wait')
 console.log(`The provider is at ${ISSUER}: sign in with any name, and claims such as {"email": "editor@example.com"}.`)
-const loop = spawn(
-  'npx',
-  ['vp', 'run', '--filter', 'api-app', '--filter', 'studio-app', '--filter', 'stories-feed', '--parallel', '--log', 'labeled', 'dev'],
-  {
-    stdio: 'inherit',
-    env: { ...process.env, ...DEV_OIDC },
-  },
-)
+const loop = spawn('npx', ['vp', 'run', 'example#dev'], { stdio: 'inherit', env: { ...process.env, ...DEV_OIDC } })
 process.on('SIGINT', () => loop.kill('SIGINT'))
 loop.on('exit', (code) => {
   compose('down')

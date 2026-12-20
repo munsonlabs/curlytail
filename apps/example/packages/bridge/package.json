@@ -1,0 +1,23 @@
+{
+  "name": "example-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example app's bridge: what its native side gives a page, and a pretend native side in a browser.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}

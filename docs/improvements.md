@@ -26,8 +26,8 @@ enough to rely on, not yet hardened for strangers.
   are each a third-party package.
 - **A branch's preview pruned with what it published.** `prune studio --branch` deletes the folder the branch's
   preview published to before its previews, and never the live bucket (#153).
-- **Examples that name no real product.** Each is a made-up paper's, and the agnostic check covers the examples'
-  folders and packages too (#142).
+- **One example that names no real product.** `apps/example`, a made-up news app's bridge, kit, feed and story page,
+  plainly named, the agnostic check covering its folder and packages too (#142, #233).
 - **Any prop of icons picked as one.** A block's prop of `format: 'icon'`, a kit's own as well as Button's, Icon's and
   IconButton's, gets the icon picker (#168).
 - **Brand marks drawn by a script.** Each package, module and app has its mark, drawn from one construction by
@@ -94,7 +94,7 @@ The first public release, each its own step.
 
 ### Anyone outside the team
 
-- **Starters:** `npm create curlytail` making a studio app or an app shaped as the stories example is.
+- **Starters:** `npm create curlytail` making a studio app or an app shaped as the example is.
 - **A hosted MCP server:** `curlytail-ai mcp` over HTTP behind the studio's keys, so an agent connects in one step.
 - **Checks in CI:** a GitHub Action running `curlytail validate` on a repository's widgets.
 

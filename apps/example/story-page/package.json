@@ -1,0 +1,23 @@
+{
+  "name": "example-story-page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A webview: the page the example app opens whole for one story, built into the app's install by example-app.",
+  "type": "module",
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/studio": "*",
+    "example-bridge": "*",
+    "example-kit": "*",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.6.0"
+  }
+}

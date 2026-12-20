@@ -1,0 +1,195 @@
+{
+  "version": 2,
+  "id": "gallery-card",
+  "name": "Gallery card",
+  "match": [
+    {
+      "path": "kind",
+      "op": "in",
+      "value": ["photo", "gallery"]
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "readTime": false
+    },
+    "children": [
+      {
+        "id": "heading",
+        "type": "Stack",
+        "props": {
+          "gap": "2px"
+        },
+        "style": {
+          "padding": "var(--w-inset) var(--w-inset) 10px"
+        },
+        "children": [
+          {
+            "id": "title",
+            "type": "StoryHeadline",
+            "props": {
+              "lines": 2
+            },
+            "bind": {
+              "title": "story.headline",
+              "read": "story.isRead"
+            },
+            "style": {
+              "line-height": "var(--w-title-leading)"
+            }
+          },
+          {
+            "id": "count",
+            "type": "Text",
+            "props": {
+              "variant": "caption"
+            },
+            "bind": {
+              "text": "gallery.countLabel"
+            },
+            "style": {
+              "line-height": "var(--w-body-leading)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "photos",
+        "type": "Carousel",
+        "props": {
+          "gap": "var(--w-carousel-gap)",
+          "arrows": true,
+          "dots": true
+        },
+        "children": [
+          {
+            "id": "photos-each",
+            "type": "Repeat",
+            "bind": {
+              "items": "gallery.photos"
+            },
+            "children": [
+              {
+                "id": "photo",
+                "type": "Stack",
+                "props": {
+                  "gap": "0px"
+                },
+                "on": {
+                  "click": {
+                    "action": "gallery.openPhoto",
+                    "arg": "item"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "photo-frame",
+                    "type": "Stack",
+                    "props": {
+                      "gap": "0px"
+                    },
+                    "style": {
+                      "position": "relative"
+                    },
+                    "children": [
+                      {
+                        "id": "photo-image",
+                        "type": "Image",
+                        "props": {
+                          "ratio": "auto",
+                          "fit": "cover"
+                        },
+                        "bind": {
+                          "src": "item.src",
+                          "alt": "item.caption"
+                        }
+                      },
+                      {
+                        "id": "photo-credit",
+                        "type": "Text",
+                        "if": "item.credit",
+                        "props": {
+                          "variant": "caption"
+                        },
+                        "bind": {
+                          "text": "item.credit"
+                        },
+                        "style": {
+                          "position": "absolute",
+                          "right": "0",
+                          "bottom": "0",
+                          "max-width": "50%",
+                          "padding": "5px 10px",
+                          "background": "rgb(0 0 0 / 0.3)",
+                          "color": "#ffffff",
+                          "font-size": "var(--w-text-sm)",
+                          "font-weight": "700",
+                          "white-space": "pre-wrap",
+                          "line-height": "normal"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "photo-caption",
+                    "type": "Text",
+                    "if": "item.caption",
+                    "props": {
+                      "variant": "caption",
+                      "html": true
+                    },
+                    "bind": {
+                      "text": "item.caption"
+                    },
+                    "style": {
+                      "padding": "var(--w-inset) 10px",
+                      "font-size": "var(--w-text-md)",
+                      "font-weight": "700",
+                      "color": "var(--w-caption-text)",
+                      "line-height": "var(--w-body-leading)"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "overrides": {
+        "photos": {
+          "props": {
+            "itemWidth": "var(--w-carousel-wide-item-width)"
+          }
+        }
+      }
+    },
+    {
+      "id": "photo",
+      "label": "One picture",
+      "when": {
+        "if": {
+          "path": "story.kind",
+          "op": "equals",
+          "value": "photo"
+        }
+      },
+      "overrides": {
+        "heading": {
+          "hidden": true
+        }
+      }
+    }
+  ]
+}

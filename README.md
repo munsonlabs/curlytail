@@ -36,17 +36,12 @@ Each feature a studio can leave out is a module in `packages/modules/`, given to
 
 ## Apps
 
-| App                          | What it is                                                                                                                                                        |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`apps/studio`](apps/studio) | The studio as it's deployed: plain static files on Cloudflare Pages, `@curlytail/studio` with the modules it lists, signing in and calling its API at its address |
-| [`apps/api`](apps/api)       | The studio's API as it's deployed: `@curlytail/server` as a Cloudflare Worker over R2 with the modules' server parts, at an address of its own                    |
-| [`packages/ai-cli`](packages/ai-cli)         | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login (`serve`, `mcp`, `eval`, `schema`, `edit`)                                  |
-
-## Examples
-
-| Example                                | What it is                                                                                                                  |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`examples/stories`](examples/stories) | A kit for news stories (`stories-kit`) and a feed (`stories-feed`) drawing its published library, a widget loaded as needed |
+| App                            | What it is                                                                                                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio)   | The studio as it's deployed: plain static files on Cloudflare Pages, `@curlytail/studio` with the modules it lists, signing in and calling its API at its address                                                           |
+| [`apps/api`](apps/api)         | The studio's API as it's deployed: `@curlytail/server` as a Cloudflare Worker over R2 with the modules' server parts, at an address of its own                                                                              |
+| [`packages/ai-cli`](packages/ai-cli)           | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login (`serve`, `mcp`, `eval`, `schema`, `edit`)                                                                                            |
+| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's bridge and kit (`example-kit`), its feed drawing every widget in one timeline that loads more as it's read, its story page and four kit extensions (`npm run dev:example`) |
 
 ## Develop
 
@@ -64,14 +59,14 @@ npx vp run verify                               # every check CI runs, and every
 ### Running locally
 
 ```bash
-npm run dev:stories
+npm run dev:example
 ```
 
-The whole loop in one command, three processes as they're deployed: the stories feed on 5320, its app installed beside
+The whole loop in one command, three processes as they're deployed: the example's feed on 5320, its app installed beside
 it at `/curlytail/` and rebuilt as you save (`curlytail()`, `@curlytail/builds/vite`); the studio's API on 5198
 (`apps/api`), keeping what's published in its own `server/data/`; and the studio on 5197, which opens that install and
-calls the API. Change the kit, reload the studio, and it edits with the kit as it is now. Name a library `stories`,
-publish it and make it live, and the feed draws it from there (`examples/stories/README.md`). On this machine nobody
+calls the API. Change the kit, reload the studio, and it edits with the kit as it is now. Name a library `Example`
+(its id `example`), publish it and make it live, and the feed draws it from there (`apps/example/README.md`). On this machine nobody
 signs in; `npm run dev:oidc` runs the same loop with the studio signing in through an OIDC provider in
 Docker, as a deployed studio does (`apps/studio/oidc/README.md`).
 
@@ -80,11 +75,11 @@ own `tsconfig` (`vue-tsc` where there are templates), and the build tools'. `npx
 
 Every Curlytail package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
 with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue and the repo's packages left out but a private one a public package carries in its build (`bundled`: the sdk's `@munsonlabs/tokengate`) (pegboard and the third-party packages, knowing nothing of Curlytail, build on shipkit's own config). Its tests read every other package from source,
-through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`; an example's own packages through
+through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`; the example's own packages through
 `sourceAliasesIn`), so nothing is built first.
-An app's config (the studio's, the stories feed's) is shipkit's `vueConfig(import.meta.url)`: its folder, `base`, page,
+An app's config (the studio's, the example's feed's) is shipkit's `vueConfig(import.meta.url)`: its folder, `base`, page,
 `dist/` and the bundler's working folder (which its files' names are hashed from) come from the config's own folder
-rather than the shell's, so it builds the same run from anywhere, `vp build --config examples/stories/apps/feed/vite.config.ts` from the root as `vp build` in the feed's folder.
+rather than the shell's, so it builds the same run from anywhere, `vp build --config apps/example/feed/vite.config.ts` from the root as `vp build` in the feed's folder.
 `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request, through Branch, Pull request and Release (`main`),
@@ -136,7 +131,7 @@ Anywhere else that runs Node, or in a container, `serveStudio` (`@curlytail/serv
 its server from one process, over files or any bucket that speaks S3, letting in the same provider's tokens, its
 settings the host's own ([`packages/server`](packages/server#the-studio-on-any-node-host-or-container)).
 
-The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, and the stories
+The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, and the example
 app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load), deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
 variable `DEPLOY_SITES` is `true`, `main` as each live site and every other branch a preview of its own, deleted with
 the branch by **Prune previews**.
@@ -148,7 +143,6 @@ the branch by **Prune previews**.
 | `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                                                                                                                                                                                          |
 | `packages/modules/`     | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews                                                                                                                                                                                  |
 | `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, sitefolder, thinwire, tokengate                                                                                                                                                      |
-| `apps/`                 | What's deployed: the studio, and the AI's command                                                                                                                                                                                                                                             |
-| `examples/`             | Apps to read and test against                                                                                                                                                                                                                                                                 |
+| `apps/`                 | What's deployed: the studio, the AI's command, and the example app, the demo to read and test against                                                                                                                                                                                         |
 | `buildtools/`           | The repo's own scripts: checks, previews, deploying, the marks                                                                                                                                                                                                                                |
 | `docs/`                 | Not a docs site (each package's README is its docs): `docs/modules.md`, how the packages link up (`buildtools/checks/modules.ts`); [`docs/improvements.md`](docs/improvements.md), what's next; and `docs/public/brand/`, the logo, the favicon and each package's mark (`buildtools/brand/`) |

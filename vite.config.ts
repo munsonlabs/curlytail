@@ -5,7 +5,7 @@ import { fmt, lint } from '@munsonlabs/shipkit/vite/shared'
  * Files a test writes and then compares as written, byte for byte (a kit's built manifest, say). Left as they are, or
  * they'd never match.
  */
-const writtenByTests: string[] = ['examples/stories/packages/kit/src/supports/*.json']
+const writtenByTests: string[] = ['apps/example/packages/kit/src/supports/*.json']
 
 /** The repo's own config: the formatting and lint rules every package shares, from shipkit. */
 export default defineConfig({

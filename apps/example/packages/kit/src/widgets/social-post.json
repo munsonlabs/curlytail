@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "id": "social-post",
+  "name": "Social post",
+  "description": "A post from social media, drawn from the story itself with nothing loaded from elsewhere: who posted it, what they said, when, and a link to it",
+  "match": [{ "path": "kind", "op": "equals", "value": "social" }],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": { "readTime": false, "date": false },
+    "children": [
+      {
+        "id": "post",
+        "type": "Stack",
+        "props": { "gap": "var(--w-space-2)" },
+        "style": { "padding": "var(--w-inset)" },
+        "children": [
+          {
+            "id": "who",
+            "type": "Stack",
+            "props": { "direction": "row", "gap": "var(--w-space-2)", "align": "center" },
+            "children": [
+              { "id": "avatar", "type": "Avatar", "props": { "size": "sm" }, "bind": { "name": "embed.postAuthor" } },
+              { "id": "author", "type": "Text", "props": { "variant": "subtitle" }, "bind": { "text": "embed.postAuthor" } },
+              {
+                "id": "handle",
+                "type": "Text",
+                "if": "embed.postHandle",
+                "props": { "variant": "caption" },
+                "bind": { "text": "embed.postHandle" },
+                "style": { "color": "var(--w-muted)" }
+              }
+            ]
+          },
+          {
+            "id": "words",
+            "type": "Text",
+            "props": { "variant": "body" },
+            "bind": { "text": "embed.postText" },
+            "style": { "line-height": "var(--w-body-leading)" }
+          },
+          {
+            "id": "foot",
+            "type": "Stack",
+            "props": { "direction": "row", "gap": "var(--w-space-2)", "justify": "space-between", "align": "center" },
+            "children": [
+              {
+                "id": "posted",
+                "type": "Time",
+                "if": "embed.postedAt",
+                "props": { "format": "relative", "variant": "caption" },
+                "bind": { "value": "embed.postedAt" },
+                "style": { "color": "var(--w-muted)" }
+              },
+              { "id": "see", "type": "Link", "if": "embed.postUrl", "props": { "text": "See the post" }, "bind": { "href": "embed.postUrl" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "id": "story-page-body",
+  "name": "Body",
+  "root": {
+    "id": "body",
+    "type": "Stack",
+    "props": { "gap": "var(--w-space-4)" },
+    "style": { "padding": "var(--w-space-2) var(--w-space-4) var(--w-space-6)" },
+    "children": [
+      { "id": "image", "type": "Image", "if": "story.image", "bind": { "src": "story.image", "alt": "story.headline" } },
+      {
+        "id": "standfirst",
+        "type": "Text",
+        "props": { "variant": "subtitle" },
+        "style": { "font-family": "var(--w-font-heading)" },
+        "bind": { "text": "story.standfirst" }
+      },
+      { "id": "text", "type": "Text", "if": "story.body", "style": { "font-size": "var(--w-text-lg)" }, "bind": { "text": "story.body" } }
+    ]
+  },
+  "variants": [
+    {
+      "id": "large-text",
+      "label": "Larger text",
+      "when": { "if": "page.largeText" },
+      "overrides": {
+        "standfirst": { "style": { "font-size": "var(--w-text-xl)" } },
+        "text": { "style": { "font-size": "var(--w-text-xl)" } }
+      }
+    }
+  ]
+}

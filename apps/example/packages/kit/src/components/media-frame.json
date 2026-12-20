@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "media-frame",
+  "name": "Media frame",
+  "description": "A card around a story’s media: what it’s given, a video or a live page, edge to edge, then its kicker and headline",
+  "props": {
+    "section": { "type": "string", "description": "Its kicker", "example": "Waterfront" },
+    "headline": { "type": "string", "description": "Its headline", "example": "The river mouth, live" }
+  },
+  "vars": { "--w-card-padding": "0px" },
+  "root": {
+    "id": "frame",
+    "type": "Card",
+    "props": { "gap": "0px" },
+    "style": { "overflow": "hidden" },
+    "children": [
+      { "id": "media", "type": "Slot" },
+      {
+        "id": "frame-copy",
+        "type": "Stack",
+        "props": { "gap": "0px" },
+        "style": { "padding": "var(--w-inset)" },
+        "children": [
+          {
+            "id": "frame-kicker",
+            "type": "Kicker",
+            "if": "props.section",
+            "bind": { "text": "props.section" },
+            "style": { "margin-bottom": "6px" }
+          },
+          {
+            "id": "frame-headline",
+            "type": "StoryHeadline",
+            "bind": { "title": "props.headline" },
+            "style": { "line-height": "var(--w-title-leading)" }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "version": 2,
+  "id": "storefront",
+  "name": "Storefront",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "storefront"
+    }
+  ],
+  "root": {
+    "id": "shop",
+    "type": "Stack",
+    "if": "edition.hasEditions",
+    "props": {
+      "gap": "var(--w-space-3)"
+    },
+    "style": {
+      "padding": "var(--w-space-3) var(--w-inset)",
+      "background": "var(--w-surface)"
+    },
+    "children": [
+      {
+        "id": "heading",
+        "type": "Text",
+        "props": {
+          "variant": "title",
+          "text": "Editions"
+        },
+        "bind": {
+          "text": "story.headline"
+        }
+      },
+      {
+        "id": "body",
+        "type": "Stack",
+        "props": {
+          "gap": "var(--w-space-4)"
+        },
+        "children": [
+          {
+            "id": "hero",
+            "type": "edition-card",
+            "props": {
+              "layout": "large"
+            },
+            "bind": {
+              "cover": "edition.cover",
+              "title": "edition.title",
+              "date": "edition.date",
+              "summary": "edition.summary",
+              "cost": "edition.cost",
+              "isFree": "edition.isFree",
+              "progress": "edition.progress",
+              "isDownloading": "edition.isDownloading",
+              "isDownloaded": "edition.isDownloaded",
+              "canDownload": "edition.canDownload",
+              "open": "edition.open",
+              "toggleDownload": "edition.toggleDownload",
+              "remove": "edition.remove",
+              "latest": "edition.isLatest"
+            },
+            "if": "edition.hasEdition"
+          },
+          {
+            "id": "grid",
+            "type": "Grid",
+            "props": {
+              "columns": 2,
+              "gap": "var(--w-space-3)"
+            },
+            "style": {
+              "flex": "1",
+              "min-width": "0"
+            },
+            "children": [
+              {
+                "id": "grid-each",
+                "type": "Repeat",
+                "bind": {
+                  "items": "edition.others"
+                },
+                "children": [
+                  {
+                    "id": "item",
+                    "type": "edition-card",
+                    "props": {
+                      "layout": "large"
+                    },
+                    "bind": {
+                      "cover": "item.cover",
+                      "title": "item.title",
+                      "date": "item.date",
+                      "summary": "item.summary",
+                      "cost": "item.cost",
+                      "isFree": "item.isFree",
+                      "progress": "item.progress",
+                      "isDownloading": "item.isDownloading",
+                      "isDownloaded": "item.isDownloaded",
+                      "canDownload": "item.canDownload",
+                      "edition": "item",
+                      "open": "edition.openOne",
+                      "toggleDownload": "edition.toggleOneDownload",
+                      "remove": "edition.removeOne"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "grid",
+      "label": "Grid",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-storefront-grid"]
+        }
+      },
+      "overrides": {
+        "hero": {
+          "hidden": true
+        },
+        "grid-each": {
+          "bind": {
+            "items": "edition.editions"
+          }
+        }
+      }
+    },
+    {
+      "id": "pinned-left",
+      "label": "Pinned left",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-storefront-pinned-left"]
+        },
+        "minWidth": 480
+      },
+      "overrides": {
+        "body": {
+          "props": {
+            "direction": "row",
+            "align": "start"
+          }
+        },
+        "hero": {
+          "style": {
+            "width": "40%",
+            "flex": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "covers",
+      "label": "Covers",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-storefront-covers"]
+        }
+      },
+      "overrides": {
+        "hero": {
+          "hidden": true
+        },
+        "grid": {
+          "props": {
+            "columns": 3
+          }
+        },
+        "item": {
+          "props": {
+            "layout": "cover-only"
+          }
+        },
+        "grid-each": {
+          "bind": {
+            "items": "edition.editions"
+          }
+        }
+      }
+    },
+    {
+      "id": "desktop",
+      "label": "Desktop",
+      "group": "width",
+      "when": {
+        "minWidth": 720
+      },
+      "overrides": {
+        "grid": {
+          "props": {
+            "columns": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "tablet",
+      "label": "Tablet",
+      "group": "width",
+      "when": {
+        "minWidth": 480
+      },
+      "overrides": {
+        "grid": {
+          "props": {
+            "columns": 3
+          }
+        }
+      }
+    }
+  ]
+}

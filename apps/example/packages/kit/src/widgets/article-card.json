@@ -1,0 +1,379 @@
+{
+  "version": 2,
+  "id": "article-card",
+  "name": "Article card",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "news"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "children": [
+      {
+        "id": "main",
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "gap": "0px",
+          "align": "stretch"
+        },
+        "children": [
+          {
+            "id": "copy",
+            "type": "Stack",
+            "props": {
+              "gap": "0px"
+            },
+            "style": {
+              "padding": "var(--w-inset) var(--w-inset) 0",
+              "flex": "1",
+              "min-width": "0",
+              "min-height": "105px"
+            },
+            "children": [
+              {
+                "id": "flashes",
+                "type": "StoryFlashes",
+                "if": "labels.hasFlashes",
+                "bind": {
+                  "flashes": "labels.flashes"
+                },
+                "style": {
+                  "margin-bottom": "10px"
+                }
+              },
+              {
+                "id": "section-row",
+                "type": "Stack",
+                "if": "!labels.hasFlashes",
+                "props": {
+                  "gap": "0px"
+                },
+                "children": [
+                  {
+                    "id": "kicker",
+                    "type": "Kicker",
+                    "if": "story.section",
+                    "bind": {
+                      "text": "story.section"
+                    },
+                    "style": {
+                      "margin-bottom": "4px"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "title",
+                "type": "StoryHeadline",
+                "props": {
+                  "lines": 4
+                },
+                "bind": {
+                  "title": "story.headline",
+                  "read": "story.isRead"
+                },
+                "style": {
+                  "line-height": "var(--w-title-leading)",
+                  "margin-bottom": "10px"
+                },
+                "styleWhen": [
+                  {
+                    "if": "!story.standfirst",
+                    "style": {
+                      "margin-bottom": "0px"
+                    }
+                  },
+                  {
+                    "if": {
+                      "path": "story.classes",
+                      "op": "includesAny",
+                      "value": ["layout-image-large", "layout-image-large-bottom", "layout-image-small", "layout-image-small-left"]
+                    },
+                    "style": {
+                      "margin-bottom": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "summary",
+                "type": "Text",
+                "if": "story.standfirst",
+                "props": {
+                  "variant": "body",
+                  "lines": 3,
+                  "html": true
+                },
+                "bind": {
+                  "text": "story.standfirst"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)",
+                  "margin-bottom": "10px"
+                },
+                "styleWhen": [
+                  {
+                    "if": {
+                      "path": "story.classes",
+                      "op": "includesAny",
+                      "value": ["layout-image-large", "layout-image-large-bottom", "layout-image-small", "layout-image-small-left"]
+                    },
+                    "style": {
+                      "display": "none"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "sponsor",
+                "type": "StorySponsor",
+                "if": "labels.hasSponsor",
+                "bind": {
+                  "prompt": "labels.sponsorPrompt",
+                  "name": "labels.sponsorName",
+                  "logo": "labels.sponsorLogo",
+                  "link": "labels.hasSponsorLink"
+                },
+                "on": {
+                  "open": "labels.openSponsor"
+                },
+                "style": {
+                  "margin-top": "8px",
+                  "margin-bottom": "10px"
+                }
+              }
+            ]
+          },
+          {
+            "id": "image",
+            "type": "Image",
+            "if": "story.image",
+            "props": {
+              "ratio": "auto",
+              "fit": "cover"
+            },
+            "bind": {
+              "src": "story.image",
+              "alt": "story.headline"
+            },
+            "style": {
+              "width": "var(--w-thumb-width)",
+              "max-width": "var(--w-thumb-width)",
+              "flex": "none",
+              "margin": "var(--w-thumb-inset)",
+              "aspect-ratio": "var(--w-thumb-ratio)",
+              "align-self": "var(--w-thumb-align)",
+              "--w-image-radius": "var(--w-thumb-radius)"
+            },
+            "styleWhen": [
+              {
+                "if": {
+                  "path": "story.classes",
+                  "op": "includesAny",
+                  "value": ["layout-image-large", "layout-summary-image-large", "layout-image-small-left", "layout-summary-image-small-left"]
+                },
+                "style": {
+                  "order": "-1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "children",
+        "type": "StoryLinks",
+        "if": "related.hasRelated",
+        "bind": {
+          "stories": "related.stories"
+        },
+        "on": {
+          "open": "actions.open"
+        }
+      }
+    ],
+    "on": {
+      "click": "actions.open"
+    }
+  },
+  "variants": [
+    {
+      "id": "large",
+      "label": "Large image",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-image-large", "layout-image-large-bottom", "layout-summary-image-large", "layout-summary-image-large-bottom"]
+        }
+      },
+      "overrides": {
+        "main": {
+          "props": {
+            "direction": "column"
+          }
+        },
+        "image": {
+          "style": {
+            "margin": "0",
+            "aspect-ratio": "auto",
+            "align-self": "stretch",
+            "--w-image-radius": "0px",
+            "width": "100%",
+            "max-width": "none",
+            "height": "250px"
+          }
+        },
+        "copy": {
+          "style": {
+            "min-height": "160px"
+          }
+        },
+        "title": {
+          "style": {
+            "font-size": "var(--w-text-xl)",
+            "line-height": "var(--w-title-xl-leading)"
+          }
+        },
+        "summary": {
+          "props": {
+            "lines": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "small",
+      "label": "Small image",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-image-small", "layout-image-small-left", "layout-summary-image-small", "layout-summary-image-small-left"]
+        }
+      },
+      "overrides": {
+        "image": {
+          "style": {
+            "margin": "0",
+            "aspect-ratio": "auto",
+            "align-self": "stretch",
+            "--w-image-radius": "0px",
+            "width": "45%",
+            "max-width": "none",
+            "height": "160px"
+          }
+        },
+        "title": {
+          "props": {
+            "lines": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "none",
+      "label": "No image",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includes",
+          "value": "layout-image-none"
+        }
+      },
+      "overrides": {
+        "image": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "only",
+      "label": "Image only",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includes",
+          "value": "layout-image-only"
+        }
+      },
+      "overrides": {
+        "main": {
+          "props": {
+            "direction": "column"
+          }
+        },
+        "copy": {
+          "hidden": true
+        },
+        "card": {
+          "props": {
+            "footer": false
+          }
+        },
+        "image": {
+          "style": {
+            "margin": "0",
+            "aspect-ratio": "16/9",
+            "align-self": "stretch",
+            "--w-image-radius": "0px",
+            "width": "100%",
+            "max-width": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "narrow",
+      "label": "Narrow",
+      "group": "width",
+      "when": {
+        "maxWidth": 320
+      },
+      "overrides": {
+        "main": {
+          "props": {
+            "direction": "column"
+          }
+        },
+        "image": {
+          "style": {
+            "margin": "0",
+            "aspect-ratio": "auto",
+            "align-self": "stretch",
+            "--w-image-radius": "0px",
+            "width": "100%",
+            "max-width": "none",
+            "height": "160px"
+          }
+        }
+      }
+    },
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "overrides": {
+        "image": {
+          "style": {
+            "width": "var(--w-thumb-wide-width)",
+            "max-width": "var(--w-thumb-wide-width)"
+          }
+        }
+      }
+    }
+  ],
+  "description": "A news story on the story card: its flashes or kicker, headline, standfirst and sponsor beside its picture, the stories under it, and its footer; laid out by its editors' layout-image classes"
+}

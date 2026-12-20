@@ -13,7 +13,7 @@ const aws: Provider = {
   settings: [
     ['AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY', 'every command (AWS_SESSION_TOKEN too, for keys that expire)'],
     ['AWS_REGION', "every command: the region the sites' buckets are in"],
-    ['STUDIO_API', 'sites: the live API’s address, for a site built with it (the stories app)'],
+    ['STUDIO_API', 'sites: the live API’s address, for a site built with it (the example app)'],
   ],
   deployApi: async () => notYet(),
   pruneApi: async () => notYet(),

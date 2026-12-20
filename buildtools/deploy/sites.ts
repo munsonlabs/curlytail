@@ -34,7 +34,7 @@ export const SITES: Record<string, Site> = {
     project: 'curlytail-pegboard',
   },
   app: {
-    folder: 'examples/stories/apps/feed',
+    folder: 'apps/example/feed',
     build: ['vp', 'build'],
     output: 'dist',
     project: 'curlytail-app',

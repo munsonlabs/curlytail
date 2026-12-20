@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "id": "edition",
+  "name": "Edition card",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "edition"
+    }
+  ],
+  "root": {
+    "id": "frame",
+    "type": "Stack",
+    "if": "edition.hasEdition",
+    "style": {
+      "padding": "var(--w-space-3) var(--w-inset)",
+      "background": "var(--w-surface)"
+    },
+    "children": [
+      {
+        "id": "edition",
+        "type": "edition-card",
+        "props": {
+          "layout": "small-left"
+        },
+        "bind": {
+          "cover": "edition.cover",
+          "title": "edition.title",
+          "date": "edition.date",
+          "summary": "edition.summary",
+          "cost": "edition.cost",
+          "isFree": "edition.isFree",
+          "progress": "edition.progress",
+          "isDownloading": "edition.isDownloading",
+          "isDownloaded": "edition.isDownloaded",
+          "canDownload": "edition.canDownload",
+          "open": "edition.open",
+          "toggleDownload": "edition.toggleDownload",
+          "remove": "edition.remove",
+          "latest": "edition.isLatest"
+        }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "large",
+      "label": "Large",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-edition-large"]
+        }
+      },
+      "overrides": {
+        "edition": {
+          "props": {
+            "layout": "large"
+          }
+        }
+      }
+    },
+    {
+      "id": "cover-only",
+      "label": "Cover only",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includesAny",
+          "value": ["layout-edition-cover-only"]
+        }
+      },
+      "overrides": {
+        "edition": {
+          "props": {
+            "layout": "cover-only"
+          }
+        }
+      }
+    }
+  ]
+}

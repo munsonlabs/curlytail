@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "id": "story-page-header",
+  "name": "Header",
+  "root": {
+    "id": "header",
+    "type": "Stack",
+    "props": { "gap": "var(--w-space-3)" },
+    "style": { "padding": "var(--w-space-6) var(--w-space-4) var(--w-space-2)" },
+    "children": [
+      { "id": "kicker", "type": "Kicker", "bind": { "text": "story.section", "live": "story.isLive" } },
+      {
+        "id": "title",
+        "type": "Text",
+        "props": { "variant": "title" },
+        "style": { "font-size": "var(--w-text-2xl)" },
+        "bind": { "text": "story.headline" }
+      },
+      {
+        "id": "meta",
+        "type": "Stack",
+        "props": { "direction": "row", "align": "center", "gap": "var(--w-space-2)" },
+        "style": { "color": "var(--w-muted)" },
+        "children": [
+          { "id": "byline", "type": "Text", "if": "story.byline", "props": { "variant": "caption" }, "bind": { "text": "story.byline" } },
+          { "id": "when", "type": "Time", "if": "story.publishedAt", "bind": { "value": "story.publishedAt" } }
+        ]
+      },
+      {
+        "id": "actions",
+        "type": "Stack",
+        "props": { "direction": "row", "gap": "var(--w-space-2)" },
+        "children": [
+          {
+            "id": "text-size",
+            "type": "Button",
+            "props": { "label": "Larger text", "activeLabel": "Usual text", "variant": "outline" },
+            "bind": { "active": "page.largeText" },
+            "on": { "click": "page.toggleText" }
+          },
+          { "id": "share", "type": "Button", "props": { "label": "Share", "variant": "outline" }, "on": { "click": "actions.share" } },
+          {
+            "id": "save",
+            "type": "Button",
+            "props": { "label": "Save", "activeLabel": "Saved", "variant": "outline" },
+            "bind": { "active": "story.isSaved" },
+            "on": { "click": "actions.toggleSave" }
+          }
+        ]
+      }
+    ]
+  }
+}

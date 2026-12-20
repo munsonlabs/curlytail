@@ -1,21 +1,18 @@
 #!/usr/bin/env node
 // Nothing in `packages/` names where an app is served, or an example: that's the app's to give, as an option. `node buildtools/checks/agnostic.ts`
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { escapeForRegExp } from '../../packages/vite.source.ts'
-import { report } from '../script.ts'
+import { manifestOf, report, workspaceFolders } from '../script.ts'
 
-// Each example's folder, and the name of each package in it: its root's is a plain word (`stories`), so it isn't one.
+const EXAMPLE = 'apps/example'
+
+// The example's folder, and the name of each package in it: its root's is a plain word (`example`), so it isn't one.
 function exampleNames(): string[] {
-  const examples = readdirSync('examples', { withFileTypes: true }).filter((entry) => entry.isDirectory())
-  const packagesOf = (example: string) =>
-    ['packages', 'apps', 'extensions']
-      .map((folder) => `examples/${example}/${folder}`)
-      .filter((folder) => existsSync(folder))
-      .flatMap((folder) => readdirSync(folder).map((name) => `${folder}/${name}/package.json`))
-      .filter((file) => existsSync(file))
-      .map((file) => (JSON.parse(readFileSync(file, 'utf8')) as { name: string }).name)
-  return examples.flatMap(({ name }) => [`examples/${name}`, ...packagesOf(name)])
+  const packages = workspaceFolders()
+    .filter((folder) => folder.startsWith(`${EXAMPLE}/`))
+    .map((folder) => manifestOf(folder).name)
+  return [EXAMPLE, ...packages]
 }
 
 const APP_SPECIFIC = [

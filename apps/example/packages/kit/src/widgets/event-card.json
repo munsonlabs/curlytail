@@ -1,0 +1,390 @@
+{
+  "version": 2,
+  "id": "event-card",
+  "name": "Event card",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "event"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "readTime": false,
+      "date": false
+    },
+    "children": [
+      {
+        "id": "image",
+        "type": "Image",
+        "if": "story.image",
+        "props": {
+          "ratio": "auto",
+          "fit": "cover"
+        },
+        "bind": {
+          "src": "story.image",
+          "alt": "story.headline"
+        },
+        "style": {
+          "aspect-ratio": "100 / 56.75",
+          "--w-image-radius": "0px",
+          "height": "auto"
+        },
+        "slot": "media"
+      },
+      {
+        "id": "info",
+        "type": "Stack",
+        "props": {
+          "gap": "0px"
+        },
+        "style": {
+          "min-width": "0"
+        },
+        "children": [
+          {
+            "id": "heading",
+            "type": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "12px",
+              "align": "center"
+            },
+            "style": {
+              "padding": "0 var(--w-inset)",
+              "margin-top": "12px"
+            },
+            "children": [
+              {
+                "id": "date-tile",
+                "type": "Stack",
+                "if": "event.start",
+                "props": {
+                  "align": "center",
+                  "justify": "center",
+                  "gap": "0px"
+                },
+                "style": {
+                  "width": "48px",
+                  "padding": "var(--w-space-1) 0",
+                  "border": "1px solid var(--w-border)",
+                  "border-radius": "var(--w-radius-sm)",
+                  "flex": "none"
+                },
+                "children": [
+                  {
+                    "id": "date-month",
+                    "type": "Time",
+                    "props": {
+                      "format": "month",
+                      "variant": "body"
+                    },
+                    "bind": {
+                      "value": "event.start"
+                    },
+                    "style": {
+                      "font-size": "var(--w-text-md)",
+                      "font-weight": "var(--w-weight-bold)",
+                      "letter-spacing": "0.06em",
+                      "text-transform": "uppercase",
+                      "color": "var(--w-eyebrow)"
+                    }
+                  },
+                  {
+                    "id": "date-day",
+                    "type": "Time",
+                    "props": {
+                      "format": "day",
+                      "variant": "title"
+                    },
+                    "bind": {
+                      "value": "event.start"
+                    },
+                    "style": {
+                      "font-size": "1.375rem",
+                      "line-height": "1.1"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "title",
+                "type": "StoryHeadline",
+                "props": {
+                  "lines": 2
+                },
+                "bind": {
+                  "title": "story.headline",
+                  "read": "story.isRead"
+                },
+                "style": {
+                  "font-size": "var(--w-text-xl)",
+                  "line-height": "28px"
+                }
+              }
+            ]
+          },
+          {
+            "id": "details",
+            "type": "Stack",
+            "props": {
+              "gap": "0px"
+            },
+            "style": {
+              "padding": "0 var(--w-inset)",
+              "margin-top": "12px",
+              "--w-body-size": "var(--w-text-lg)"
+            },
+            "children": [
+              {
+                "id": "date-row",
+                "type": "Stack",
+                "if": "event.start",
+                "props": {
+                  "direction": "row",
+                  "gap": "0px",
+                  "align": "center"
+                },
+                "style": {
+                  "margin-bottom": "3px"
+                },
+                "children": [
+                  {
+                    "id": "date-icon",
+                    "type": "Icon",
+                    "props": {
+                      "name": "calendar-days",
+                      "size": "16px",
+                      "color": "var(--w-accent)"
+                    },
+                    "style": {
+                      "margin-inline-end": "10px"
+                    }
+                  },
+                  {
+                    "id": "date-text",
+                    "type": "Text",
+                    "props": {
+                      "variant": "body",
+                      "lines": 1
+                    },
+                    "bind": {
+                      "text": "event.dateText"
+                    },
+                    "style": {
+                      "font-size": "var(--w-text-lg)",
+                      "line-height": "28px"
+                    },
+                    "if": "event.dateText"
+                  },
+                  {
+                    "id": "date",
+                    "type": "Time",
+                    "if": "!event.dateText",
+                    "props": {
+                      "format": "schedule",
+                      "variant": "body"
+                    },
+                    "bind": {
+                      "value": "event.start"
+                    },
+                    "style": {
+                      "font-size": "var(--w-text-lg)",
+                      "line-height": "28px"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "location-row",
+                "type": "Stack",
+                "if": "event.location",
+                "props": {
+                  "direction": "row",
+                  "gap": "0px",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "location-icon",
+                    "type": "Icon",
+                    "props": {
+                      "name": "map-pin",
+                      "size": "16px",
+                      "color": "var(--w-accent)"
+                    },
+                    "style": {
+                      "margin-inline-end": "5px"
+                    }
+                  },
+                  {
+                    "id": "location",
+                    "type": "Text",
+                    "bind": {
+                      "text": "event.location"
+                    },
+                    "style": {
+                      "font-size": "var(--w-text-lg)",
+                      "line-height": "28px",
+                      "color": "inherit",
+                      "font-weight": "400",
+                      "overflow": "hidden",
+                      "white-space": "nowrap",
+                      "text-overflow": "ellipsis",
+                      "min-width": "0"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "description",
+                "type": "Text",
+                "if": "event.description",
+                "props": {
+                  "variant": "body",
+                  "lines": 4,
+                  "html": true
+                },
+                "bind": {
+                  "text": "event.description"
+                },
+                "style": {
+                  "font-size": "0.875rem",
+                  "line-height": "var(--w-body-leading)",
+                  "margin-top": "12px"
+                }
+              }
+            ]
+          },
+          {
+            "id": "buttons",
+            "type": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "5px",
+              "align": "center"
+            },
+            "style": {
+              "padding": "0 var(--w-inset)",
+              "margin-top": "12px",
+              "margin-bottom": "var(--w-inset)",
+              "min-height": "38px"
+            },
+            "children": [
+              {
+                "id": "more",
+                "type": "Link",
+                "if": "event.href",
+                "props": {
+                  "text": "Find out more"
+                },
+                "bind": {
+                  "href": "event.href"
+                },
+                "on": {
+                  "click": "event.findOutMore"
+                },
+                "style": {
+                  "height": "36px",
+                  "flex": "1",
+                  "border-radius": "5px",
+                  "font-size": "var(--w-text-md)",
+                  "font-weight": "400",
+                  "padding": "0 10px",
+                  "display": "flex",
+                  "align-items": "center",
+                  "justify-content": "center",
+                  "border": "1px solid var(--w-accent)",
+                  "color": "var(--w-accent)",
+                  "text-decoration": "none",
+                  "box-sizing": "border-box"
+                }
+              },
+              {
+                "id": "calendar",
+                "type": "Button",
+                "if": "event.canAddToCalendar",
+                "props": {
+                  "variant": "solid"
+                },
+                "bind": {
+                  "label": "event.calendarLabel",
+                  "active": "event.isInCalendar"
+                },
+                "on": {
+                  "click": "event.addToCalendar"
+                },
+                "style": {
+                  "height": "36px",
+                  "flex": "1",
+                  "border-radius": "5px",
+                  "font-size": "var(--w-text-md)",
+                  "font-weight": "400",
+                  "padding": "0 10px"
+                }
+              }
+            ]
+          }
+        ],
+        "slot": "body"
+      }
+    ],
+    "on": {
+      "click": "actions.open"
+    }
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "overrides": {
+        "title": {
+          "props": {
+            "lines": 3
+          }
+        },
+        "image": {
+          "style": {
+            "aspect-ratio": "var(--w-wide-media-ratio)",
+            "height": "var(--w-wide-media-height)",
+            "align-self": "stretch"
+          }
+        }
+      }
+    },
+    {
+      "id": "narrow",
+      "label": "Narrow",
+      "group": "width",
+      "when": {
+        "maxWidth": 250
+      },
+      "overrides": {
+        "buttons": {
+          "props": {
+            "direction": "column",
+            "align": "stretch"
+          }
+        },
+        "more": {
+          "style": {
+            "flex": "none"
+          }
+        },
+        "calendar": {
+          "style": {
+            "flex": "none"
+          }
+        }
+      }
+    }
+  ]
+}

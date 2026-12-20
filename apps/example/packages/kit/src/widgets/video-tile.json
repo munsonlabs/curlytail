@@ -1,0 +1,130 @@
+{
+  "version": 2,
+  "id": "video-tile",
+  "name": "Video tile",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "video"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "children": [
+      {
+        "id": "media",
+        "type": "Stack",
+        "if": "video.hasVideo",
+        "props": {
+          "gap": "0px"
+        },
+        "style": {
+          "position": "relative",
+          "align-self": "center"
+        },
+        "children": [
+          {
+            "id": "player",
+            "type": "Video",
+            "props": {
+              "ratio": "16:9"
+            },
+            "bind": {
+              "src": "video.src",
+              "poster": "video.poster"
+            },
+            "style": {
+              "--w-image-radius": "0px",
+              "--ml-video-radius": "0px",
+              "background": "#000000"
+            }
+          },
+          {
+            "id": "duration",
+            "type": "Text",
+            "if": "video.duration",
+            "props": {
+              "variant": "caption"
+            },
+            "bind": {
+              "text": "video.duration"
+            },
+            "style": {
+              "position": "absolute",
+              "right": "8px",
+              "bottom": "8px",
+              "padding": "2px 6px",
+              "border-radius": "3px",
+              "background": "rgb(0 0 0 / 0.7)",
+              "color": "#ffffff",
+              "font-size": "var(--w-text-xs)",
+              "line-height": "16px",
+              "pointer-events": "none"
+            }
+          }
+        ],
+        "slot": "media"
+      },
+      {
+        "id": "copy",
+        "type": "Stack",
+        "props": {
+          "gap": "0px"
+        },
+        "style": {
+          "padding": "var(--w-inset)",
+          "align-self": "center"
+        },
+        "children": [
+          {
+            "id": "section",
+            "type": "Text",
+            "if": "story.section",
+            "props": {
+              "variant": "caption"
+            },
+            "bind": {
+              "text": "story.section"
+            },
+            "style": {
+              "font-size": "var(--w-text-sm)",
+              "color": "var(--w-eyebrow)",
+              "margin-bottom": "6px",
+              "line-height": "normal"
+            }
+          },
+          {
+            "id": "title",
+            "type": "StoryHeadline",
+            "bind": {
+              "title": "story.headline",
+              "read": "story.isRead"
+            },
+            "style": {
+              "line-height": "var(--w-title-leading)"
+            }
+          },
+          {
+            "id": "summary",
+            "type": "Text",
+            "if": "story.standfirst",
+            "props": {
+              "variant": "body",
+              "html": true
+            },
+            "bind": {
+              "text": "story.standfirst"
+            },
+            "style": {
+              "line-height": "var(--w-body-leading)",
+              "margin-top": "10px"
+            }
+          }
+        ],
+        "slot": "body"
+      }
+    ]
+  }
+}

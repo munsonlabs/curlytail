@@ -1,0 +1,391 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "edition-card",
+  "name": "Edition card",
+  "description": "An edition: its cover, title, date and cost, Read, and its download. `layout` lays it out: the cover beside the words (small left), on top (large), or alone (cover only). Its actions run on `edition`.",
+  "props": {
+    "layout": {
+      "type": "enum",
+      "description": "How it lays out",
+      "options": ["small-left", "large", "cover-only"],
+      "default": "small-left"
+    },
+    "latest": {
+      "type": "boolean",
+      "description": "Says it is the latest edition",
+      "default": false
+    },
+    "cover": {
+      "type": "string",
+      "description": "Its cover image",
+      "default": "",
+      "example": "https://picsum.photos/seed/news-edition/600/800"
+    },
+    "title": {
+      "type": "string",
+      "description": "Its title",
+      "default": "",
+      "example": "May 2026"
+    },
+    "date": {
+      "type": "string",
+      "description": "When it was published",
+      "default": "",
+      "example": "1 May 2026"
+    },
+    "summary": {
+      "type": "string",
+      "description": "What's in it: shown large",
+      "default": "",
+      "example": "The ferry’s return, the market reopened, and the regatta"
+    },
+    "cost": {
+      "type": "string",
+      "description": "What it costs",
+      "default": ""
+    },
+    "isFree": {
+      "type": "boolean",
+      "description": "Free to read: no price shown",
+      "default": true
+    },
+    "progress": {
+      "type": "number",
+      "description": "How much is downloaded, 0 to 1",
+      "default": 0
+    },
+    "isDownloading": {
+      "type": "boolean",
+      "description": "Downloading now",
+      "default": false
+    },
+    "isDownloaded": {
+      "type": "boolean",
+      "description": "On the device",
+      "default": false
+    },
+    "canDownload": {
+      "type": "boolean",
+      "description": "Not downloaded nor downloading: offers Download",
+      "default": true
+    },
+    "edition": {
+      "type": "object",
+      "description": "The edition its actions run on"
+    },
+    "open": {
+      "type": "action",
+      "description": "Open it in the app"
+    },
+    "toggleDownload": {
+      "type": "action",
+      "description": "Download it, or stop its download"
+    },
+    "remove": {
+      "type": "action",
+      "description": "Remove its download"
+    }
+  },
+  "root": {
+    "id": "card",
+    "type": "Stack",
+    "props": {
+      "direction": "row",
+      "gap": "var(--w-space-3)",
+      "align": "stretch"
+    },
+    "style": {
+      "min-width": "0"
+    },
+    "children": [
+      {
+        "id": "cover",
+        "type": "Image",
+        "if": "props.cover",
+        "props": {
+          "ratio": "3/4",
+          "fit": "cover"
+        },
+        "bind": {
+          "src": "props.cover",
+          "alt": "props.title"
+        },
+        "on": {
+          "click": {
+            "action": "props.open",
+            "arg": "props.edition"
+          }
+        },
+        "style": {
+          "width": "96px",
+          "flex": "none",
+          "--w-image-radius": "var(--w-radius-sm)"
+        }
+      },
+      {
+        "id": "info",
+        "type": "Stack",
+        "props": {
+          "gap": "var(--w-space-1)"
+        },
+        "style": {
+          "min-width": "0",
+          "flex": "1"
+        },
+        "children": [
+          {
+            "id": "kicker",
+            "type": "Text",
+            "props": {
+              "variant": "caption",
+              "text": "Latest edition"
+            },
+            "style": {
+              "color": "var(--w-accent)",
+              "text-transform": "uppercase",
+              "letter-spacing": "0.04em"
+            },
+            "if": "props.latest"
+          },
+          {
+            "id": "title",
+            "type": "Text",
+            "props": {
+              "variant": "subtitle"
+            },
+            "bind": {
+              "text": "props.title"
+            },
+            "style": {
+              "line-height": "1.3"
+            }
+          },
+          {
+            "id": "date",
+            "type": "Text",
+            "props": {
+              "variant": "caption"
+            },
+            "bind": {
+              "text": "props.date"
+            },
+            "style": {
+              "color": "var(--w-muted)"
+            }
+          },
+          {
+            "id": "summary",
+            "type": "Text",
+            "props": {
+              "variant": "body"
+            },
+            "bind": {
+              "text": "props.summary"
+            },
+            "style": {
+              "color": "var(--w-muted)"
+            },
+            "if": "props.summary"
+          },
+          {
+            "id": "cost",
+            "type": "Badge",
+            "if": "!props.isFree",
+            "props": {
+              "tone": "neutral"
+            },
+            "bind": {
+              "text": "props.cost"
+            },
+            "style": {
+              "align-self": "start",
+              "letter-spacing": "0.03em",
+              "line-height": "normal"
+            }
+          },
+          {
+            "id": "actions",
+            "type": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "var(--w-space-2)",
+              "align": "center",
+              "wrap": true
+            },
+            "style": {
+              "margin-top": "auto"
+            },
+            "children": [
+              {
+                "id": "read",
+                "type": "Button",
+                "props": {
+                  "label": "Read",
+                  "variant": "solid"
+                },
+                "on": {
+                  "click": {
+                    "action": "props.open",
+                    "arg": "props.edition"
+                  }
+                },
+                "style": {
+                  "font-weight": "var(--w-weight-medium)",
+                  "line-height": "normal"
+                }
+              },
+              {
+                "id": "download",
+                "type": "Button",
+                "props": {
+                  "label": "Download",
+                  "variant": "outline"
+                },
+                "on": {
+                  "click": {
+                    "action": "props.toggleDownload",
+                    "arg": "props.edition"
+                  }
+                },
+                "if": "props.canDownload",
+                "style": {
+                  "font-weight": "var(--w-weight-medium)",
+                  "line-height": "normal"
+                }
+              },
+              {
+                "id": "progress",
+                "type": "Progress",
+                "if": "props.isDownloading",
+                "props": {
+                  "max": 1,
+                  "label": "Downloading"
+                },
+                "bind": {
+                  "value": "props.progress"
+                },
+                "style": {
+                  "flex": "1",
+                  "min-width": "80px"
+                }
+              },
+              {
+                "id": "cancel",
+                "type": "Button",
+                "props": {
+                  "label": "Cancel",
+                  "variant": "ghost"
+                },
+                "on": {
+                  "click": {
+                    "action": "props.toggleDownload",
+                    "arg": "props.edition"
+                  }
+                },
+                "if": "props.isDownloading",
+                "style": {
+                  "font-weight": "var(--w-weight-medium)",
+                  "line-height": "normal"
+                }
+              },
+              {
+                "id": "remove",
+                "type": "Button",
+                "props": {
+                  "label": "Remove download",
+                  "variant": "ghost"
+                },
+                "on": {
+                  "click": {
+                    "action": "props.remove",
+                    "arg": "props.edition"
+                  }
+                },
+                "if": "props.isDownloaded",
+                "style": {
+                  "font-weight": "var(--w-weight-medium)",
+                  "line-height": "normal"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "large",
+      "label": "Large",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "props.layout",
+          "op": "equals",
+          "value": "large"
+        }
+      },
+      "overrides": {
+        "card": {
+          "props": {
+            "direction": "column"
+          }
+        },
+        "cover": {
+          "style": {
+            "width": "100%",
+            "--w-image-radius": "var(--w-radius-md)"
+          }
+        },
+        "title": {
+          "props": {
+            "variant": "title"
+          }
+        }
+      }
+    },
+    {
+      "id": "cover-only",
+      "label": "Cover only",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "props.layout",
+          "op": "equals",
+          "value": "cover-only"
+        }
+      },
+      "overrides": {
+        "info": {
+          "hidden": true
+        },
+        "cover": {
+          "style": {
+            "width": "100%"
+          }
+        }
+      }
+    },
+    {
+      "id": "narrow",
+      "label": "Narrow",
+      "group": "width",
+      "when": {
+        "if": {
+          "path": "props.layout",
+          "op": "equals",
+          "value": "small-left"
+        },
+        "maxWidth": 300
+      },
+      "overrides": {
+        "cover": {
+          "style": {
+            "width": "72px"
+          }
+        }
+      }
+    }
+  ]
+}

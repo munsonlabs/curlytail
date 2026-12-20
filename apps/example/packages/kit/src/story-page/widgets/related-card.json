@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "id": "related-card",
+  "name": "Related card",
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "on": { "click": "actions.open" },
+    "children": [
+      { "id": "kicker", "type": "Kicker", "slot": "header", "bind": { "text": "story.section" } },
+      { "id": "title", "type": "Text", "props": { "variant": "subtitle" }, "bind": { "text": "story.headline" } }
+    ]
+  }
+}

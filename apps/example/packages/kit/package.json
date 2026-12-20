@@ -1,0 +1,38 @@
+{
+  "name": "example-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example app's Curlytail kit on its bridge: its sources, blocks, looks, widgets, samples and studio entry.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts"
+    },
+    "./story-page": {
+      "curlytail-source": "./src/story-page/index.ts"
+    },
+    "./samples": {
+      "curlytail-source": "./src/samples.ts"
+    }
+  },
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/studio": "*",
+    "example-bridge": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}

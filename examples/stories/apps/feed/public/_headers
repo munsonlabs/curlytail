@@ -1,7 +1,0 @@
-/curlytail/*
-  Access-Control-Allow-Origin: *
-  Cache-Control: no-cache
-
-/curlytail/:version/*
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable

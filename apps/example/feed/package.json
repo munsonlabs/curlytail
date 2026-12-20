@@ -1,0 +1,28 @@
+{
+  "name": "example-feed",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example's feed: every story in one timeline, each drawn by the widget its data matches.",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 5320 --strictPort",
+    "build": "vp build",
+    "preview": "vp preview --port 5321 --strictPort",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/studio": "*",
+    "example-bridge": "*",
+    "example-kit": "*",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@curlytail/builds": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.6.0",
+    "example-story-page": "*"
+  }
+}

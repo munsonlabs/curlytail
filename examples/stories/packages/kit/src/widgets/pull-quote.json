@@ -1,8 +1,0 @@
-{
-  "version": 2,
-  "id": "pull-quote",
-  "name": "Pull quote",
-  "match": [{ "path": "type", "op": "equals", "value": "quote" }],
-  "root": { "id": "quote", "type": "Quote", "bind": { "text": "story.quote", "by": "story.by" } },
-  "vars": { "title-size": "1.6rem" }
-}

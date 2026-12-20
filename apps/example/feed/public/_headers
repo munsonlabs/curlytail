@@ -1,0 +1,14 @@
+# The docs' phone and a studio's preview frame the feed, so any site may. Its scripts are left open: embed.html runs
+# one inline, as another team's page would.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'
+
+/curlytail/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+
+/curlytail/:version/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

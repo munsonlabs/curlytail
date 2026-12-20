@@ -82,7 +82,7 @@ jobs:
           path: node_modules/.vite/task-cache
           key: ${{ steps.setup.outputs.task-cache-key }}
 
-  # The whole loop: the stories feed's, the API's and the studio's dev servers, a widget of the feed's kit edited in the
+  # The whole loop: the example's feed's, the API's and the studio's dev servers, a widget of the feed's kit edited in the
   # studio, published through the API, and drawn by the feed, in Chromium (apps/studio/test/loop/).
   loop:
     runs-on: ubuntu-latest

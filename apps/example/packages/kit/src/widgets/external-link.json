@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "id": "external-link",
+  "name": "External link",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "link"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "children": [
+      {
+        "id": "main",
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "gap": "0px",
+          "align": "start"
+        },
+        "children": [
+          {
+            "id": "copy",
+            "type": "Stack",
+            "props": {
+              "gap": "0px"
+            },
+            "style": {
+              "padding": "var(--w-inset) var(--w-inset) 5px",
+              "flex": "1",
+              "min-width": "0"
+            },
+            "children": [
+              {
+                "id": "title",
+                "type": "StoryHeadline",
+                "props": {
+                  "lines": 2
+                },
+                "bind": {
+                  "title": "story.headline",
+                  "read": "story.isRead"
+                },
+                "style": {
+                  "line-height": "var(--w-title-leading)"
+                }
+              },
+              {
+                "id": "summary",
+                "type": "Text",
+                "if": "story.standfirst",
+                "props": {
+                  "variant": "body",
+                  "lines": 4,
+                  "html": true
+                },
+                "bind": {
+                  "text": "story.standfirst"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)",
+                  "margin-top": "10px",
+                  "margin-bottom": "16px"
+                }
+              },
+              {
+                "id": "author",
+                "type": "Text",
+                "if": "story.byline",
+                "props": {
+                  "variant": "body",
+                  "lines": 1
+                },
+                "bind": {
+                  "text": "story.byline"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)"
+                }
+              },
+              {
+                "id": "source",
+                "type": "Text",
+                "if": "story.source",
+                "props": {
+                  "variant": "body",
+                  "lines": 1
+                },
+                "bind": {
+                  "text": "story.source"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)"
+                }
+              },
+              {
+                "id": "host",
+                "type": "Text",
+                "if": "story.linkHost",
+                "props": {
+                  "variant": "body",
+                  "lines": 1
+                },
+                "bind": {
+                  "text": "story.linkHost"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)",
+                  "margin-top": "10px",
+                  "word-break": "break-all"
+                }
+              }
+            ]
+          },
+          {
+            "id": "image",
+            "type": "Image",
+            "if": "story.image",
+            "props": {
+              "ratio": "auto",
+              "fit": "cover"
+            },
+            "bind": {
+              "src": "story.image",
+              "alt": "story.headline"
+            },
+            "style": {
+              "width": "45%",
+              "height": "160px",
+              "flex": "none",
+              "margin-inline-start": "10px",
+              "--w-image-radius": "0px"
+            }
+          }
+        ]
+      }
+    ],
+    "on": {
+      "click": "actions.openLink"
+    }
+  },
+  "variants": [
+    {
+      "id": "narrow",
+      "label": "Narrow",
+      "group": "width",
+      "when": {
+        "maxWidth": 250
+      },
+      "overrides": {
+        "main": {
+          "props": {
+            "direction": "column",
+            "align": "stretch"
+          },
+          "order": ["image", "copy"]
+        },
+        "image": {
+          "style": {
+            "width": "100%",
+            "margin-inline-start": "0px"
+          }
+        }
+      }
+    }
+  ]
+}

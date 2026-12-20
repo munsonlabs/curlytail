@@ -1,0 +1,114 @@
+{
+  "version": 2,
+  "id": "live-updates",
+  "name": "Live updates",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "live-updates"
+    }
+  ],
+  "root": {
+    "id": "shell",
+    "type": "story-card",
+    "props": {
+      "footer": false
+    },
+    "children": [
+      {
+        "id": "card",
+        "type": "Box",
+        "props": {
+          "direction": "column",
+          "gap": "var(--w-space-2)"
+        },
+        "children": [
+          {
+            "id": "live",
+            "type": "Badge",
+            "props": {
+              "text": "Live",
+              "tone": "alert"
+            },
+            "style": {
+              "letter-spacing": "0.03em",
+              "line-height": "normal"
+            }
+          },
+          {
+            "id": "headline",
+            "type": "Text",
+            "props": {
+              "variant": "title"
+            },
+            "bind": {
+              "text": "remote.data.headline"
+            }
+          },
+          {
+            "id": "updates",
+            "type": "Repeat",
+            "props": {
+              "limit": 3,
+              "gap": "var(--w-space-2)"
+            },
+            "bind": {
+              "items": "remote.data.updates"
+            },
+            "children": [
+              {
+                "id": "update",
+                "type": "Stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "var(--w-space-2)"
+                },
+                "children": [
+                  {
+                    "id": "update-time",
+                    "type": "Time",
+                    "props": {
+                      "format": "time"
+                    },
+                    "bind": {
+                      "value": "item.at"
+                    },
+                    "style": {
+                      "flex": "none"
+                    }
+                  },
+                  {
+                    "id": "update-text",
+                    "type": "Text",
+                    "props": {
+                      "html": true
+                    },
+                    "bind": {
+                      "text": "item.text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "Text",
+            "if": "remote.failed",
+            "props": {
+              "variant": "caption",
+              "text": "Updates couldn't load."
+            }
+          }
+        ],
+        "style": {
+          "padding": "var(--w-inset)"
+        }
+      }
+    ],
+    "on": {
+      "click": "actions.open"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "id": "catch-up",
+  "name": "Catch-up",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "catch-up"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "footer": false
+    },
+    "children": [
+      {
+        "id": "catch-up",
+        "type": "story-band",
+        "children": [
+          {
+            "id": "strip",
+            "type": "Carousel",
+            "props": {
+              "itemWidth": "28.87%",
+              "gap": "var(--w-inset)",
+              "arrows": true
+            },
+            "style": {
+              "padding": "var(--w-inset) 0",
+              "--w-carousel-inset": "var(--w-inset)"
+            },
+            "children": [
+              {
+                "id": "strip-each",
+                "type": "Repeat",
+                "bind": {
+                  "items": "group.stories"
+                },
+                "children": [
+                  {
+                    "id": "item",
+                    "type": "Stack",
+                    "props": {
+                      "gap": "0px"
+                    },
+                    "on": {
+                      "click": {
+                        "action": "actions.open",
+                        "arg": "item"
+                      }
+                    },
+                    "style": {
+                      "position": "relative",
+                      "min-width": "140px",
+                      "background": "var(--w-bg)",
+                      "border-radius": "5px",
+                      "overflow": "hidden"
+                    },
+                    "children": [
+                      {
+                        "id": "image",
+                        "type": "Image",
+                        "if": "item.image",
+                        "props": {
+                          "ratio": "auto",
+                          "fit": "cover"
+                        },
+                        "bind": {
+                          "src": "item.image",
+                          "alt": "item.headline"
+                        },
+                        "style": {
+                          "height": "100px",
+                          "--w-image-radius": "0px"
+                        }
+                      },
+                      {
+                        "id": "headline",
+                        "type": "Text",
+                        "props": {
+                          "variant": "body",
+                          "lines": 5
+                        },
+                        "bind": {
+                          "text": "item.headline"
+                        },
+                        "style": {
+                          "font-size": "0.875rem",
+                          "line-height": "16px",
+                          "min-height": "80px",
+                          "margin": "var(--w-inset) var(--w-inset) 10px"
+                        }
+                      },
+                      {
+                        "id": "lock",
+                        "type": "Icon",
+                        "if": "item.locked",
+                        "props": {
+                          "name": "lock",
+                          "label": "Subscribers only",
+                          "size": "22px",
+                          "color": "var(--w-text)"
+                        },
+                        "style": {
+                          "position": "absolute",
+                          "right": "0",
+                          "bottom": "0"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "swipeable",
+      "label": "Swipe only",
+      "when": {
+        "if": "group.isSwipeable"
+      },
+      "overrides": {
+        "strip": {
+          "props": {
+            "arrows": false
+          }
+        }
+      }
+    }
+  ]
+}

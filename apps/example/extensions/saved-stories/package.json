@@ -1,0 +1,19 @@
+{
+  "name": "saved-stories",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A kit extension listing the reader's saved stories through Curlytail's handle, each with Unsave.",
+  "type": "module",
+  "scripts": {
+    "zip": "rm -rf dist && mkdir dist && zip -q dist/saved-stories.zip saved-stories.js",
+    "test": "vp test"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
+    "example-bridge": "*",
+    "example-kit": "*",
+    "vue": "3.5.42"
+  }
+}

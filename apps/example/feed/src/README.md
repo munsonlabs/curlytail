@@ -1,0 +1,16 @@
+# feed/src
+
+`main.ts` starts the app's bridge (`example-bridge`'s `startBridge`, a story tapped opening through `open.ts`), then
+mounts `App.vue` with it, with `main.css`, the page's own background, light or dark as the device is.
+
+| File                | What it is                                                                                                                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App.vue`           | The page: a plain header, the library's name, over the timeline                                                                                                                                                                                                  |
+| `Timeline.vue`      | The bridge's stories on the library's first layout whose `match` holds for the reader, else a column; skeletons while the library and each next page come, the next asked for near the end, and how it ended; while the page is tried, drift and widgets skipped |
+| `StoryWidget.vue`   | One story, its widget (the one its layout slot pins, else the first that matches) fetched once it's near the screen, a skeleton until then, drawn with the bridge as its context; one no widget takes drawn plainly                                              |
+| `StorySkeleton.vue` | A card's shape, pulsing, where a story is still to come                                                                                                                                                                                                          |
+| `moreStories.ts`    | `useMoreStories(bridge, canLoad)`: the bridge's `loadMore()` while the end of the timeline is near, a page at a time, until the last; a page that came back with nothing waiting for Try again                                                                   |
+| `near.ts`           | `watchNear(element, heard, margin)`: told as an element comes within a margin of the screen and leaves it, through an IntersectionObserver; nothing on a page with none                                                                                          |
+| `library.ts`        | `useFeedLibrary(bridge)`: the library the bridge names, live, from the studio the install names, then its layouts and components; drift heard as `curlytail:drift`; `libraryAsked()`, which library and channel the page draws, and `tryingIt()`                 |
+| `open.ts`           | `openStory(story)`, what the native side does with a tap, in a browser: the story page installed beside the feed (`webviewPageAt`), for the library or what a preview asks                                                                                       |
+| `types/`            | `.vue` imports read as components                                                                                                                                                                                                                                |

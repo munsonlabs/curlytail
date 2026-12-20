@@ -1,0 +1,2606 @@
+{
+  "version": 1,
+  "id": "example",
+  "blocks": {
+    "Stack": {
+      "type": "Stack",
+      "container": true,
+      "clickable": true,
+      "props": {
+        "direction": {
+          "type": "enum",
+          "options": [
+            "column",
+            "row"
+          ],
+          "default": "column"
+        },
+        "gap": {
+          "type": "string",
+          "default": "var(--w-gap)"
+        },
+        "align": {
+          "type": "enum",
+          "options": [
+            "stretch",
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "stretch"
+        },
+        "justify": {
+          "type": "enum",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "space-between"
+          ],
+          "default": "start"
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Box": {
+      "type": "Box",
+      "container": true,
+      "clickable": true,
+      "props": {
+        "direction": {
+          "type": "enum",
+          "options": [
+            "column",
+            "row"
+          ],
+          "default": "column"
+        },
+        "gap": {
+          "type": "string",
+          "default": "var(--w-gap)"
+        },
+        "align": {
+          "type": "enum",
+          "options": [
+            "stretch",
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "stretch"
+        }
+      }
+    },
+    "Card": {
+      "type": "Card",
+      "container": true,
+      "clickable": true,
+      "slots": {
+        "header": {},
+        "media": {},
+        "footer": {}
+      },
+      "props": {
+        "gap": {
+          "type": "string",
+          "default": "var(--w-gap)"
+        }
+      }
+    },
+    "Grid": {
+      "type": "Grid",
+      "container": true,
+      "clickable": true,
+      "props": {
+        "columns": {
+          "type": "number",
+          "default": 2
+        },
+        "minWidth": {
+          "type": "string",
+          "default": ""
+        },
+        "gap": {
+          "type": "string",
+          "default": "var(--w-gap)"
+        },
+        "align": {
+          "type": "enum",
+          "options": [
+            "stretch",
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "stretch"
+        }
+      }
+    },
+    "Carousel": {
+      "type": "Carousel",
+      "container": true,
+      "clickable": true,
+      "props": {
+        "itemWidth": {
+          "type": "string",
+          "default": "var(--w-carousel-item-width)"
+        },
+        "gap": {
+          "type": "string",
+          "default": "var(--w-carousel-gap)"
+        },
+        "snap": {
+          "type": "boolean",
+          "default": true
+        },
+        "arrows": {
+          "type": "boolean",
+          "default": false
+        },
+        "dots": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "arrowsAt": {
+          "type": "enum",
+          "options": [
+            "auto",
+            "row",
+            "bar"
+          ],
+          "default": "auto",
+          "accepts": [
+            "string"
+          ]
+        }
+      }
+    },
+    "Repeat": {
+      "type": "Repeat",
+      "container": true,
+      "repeats": true,
+      "props": {
+        "items": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "list"
+          ]
+        },
+        "limit": {
+          "type": "number",
+          "default": 0
+        },
+        "direction": {
+          "type": "enum",
+          "options": [
+            "column",
+            "row"
+          ],
+          "default": "column"
+        },
+        "gap": {
+          "type": "string",
+          "default": "var(--w-gap)"
+        }
+      }
+    },
+    "Text": {
+      "type": "Text",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "text": {
+          "type": "string",
+          "default": "Text",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        },
+        "variant": {
+          "type": "enum",
+          "options": [
+            "title",
+            "subtitle",
+            "body",
+            "caption"
+          ],
+          "default": "body"
+        },
+        "lines": {
+          "type": "number",
+          "default": 0
+        },
+        "prefix": {
+          "type": "string",
+          "default": ""
+        },
+        "suffix": {
+          "type": "string",
+          "default": ""
+        },
+        "html": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Time": {
+      "type": "Time",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "value": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        },
+        "format": {
+          "type": "enum",
+          "options": [
+            "relative",
+            "compact",
+            "date",
+            "time",
+            "datetime",
+            "schedule",
+            "day",
+            "month",
+            "weekday"
+          ],
+          "default": "relative"
+        },
+        "timeZone": {
+          "type": "string",
+          "default": ""
+        },
+        "variant": {
+          "type": "enum",
+          "options": [
+            "title",
+            "subtitle",
+            "body",
+            "caption"
+          ],
+          "default": "caption"
+        },
+        "prefix": {
+          "type": "string",
+          "default": ""
+        },
+        "suffix": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "Image": {
+      "type": "Image",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "src": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "alt": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "ratio": {
+          "type": "enum",
+          "options": [
+            "16/9",
+            "4/3",
+            "1/1",
+            "3/4",
+            "auto"
+          ],
+          "default": "16/9"
+        },
+        "fit": {
+          "type": "enum",
+          "options": [
+            "cover",
+            "contain"
+          ],
+          "default": "cover"
+        }
+      }
+    },
+    "Avatar": {
+      "type": "Avatar",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "src": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "size": {
+          "type": "enum",
+          "options": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md"
+        }
+      }
+    },
+    "Badge": {
+      "type": "Badge",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "text": {
+          "type": "string",
+          "default": "Badge",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        },
+        "tone": {
+          "type": "enum",
+          "options": [
+            "accent",
+            "neutral",
+            "alert"
+          ],
+          "default": "accent",
+          "accepts": [
+            "string"
+          ]
+        }
+      }
+    },
+    "Rating": {
+      "type": "Rating",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "value": {
+          "type": "number",
+          "default": 0,
+          "accepts": [
+            "number"
+          ]
+        },
+        "max": {
+          "type": "number",
+          "default": 5
+        },
+        "showValue": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Progress": {
+      "type": "Progress",
+      "container": false,
+      "props": {
+        "value": {
+          "type": "number",
+          "default": 0,
+          "accepts": [
+            "number"
+          ]
+        },
+        "max": {
+          "type": "number",
+          "default": 100
+        },
+        "tone": {
+          "type": "enum",
+          "options": [
+            "accent",
+            "success",
+            "alert"
+          ],
+          "default": "accent"
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        }
+      }
+    },
+    "Button": {
+      "type": "Button",
+      "container": false,
+      "clickable": true,
+      "control": true,
+      "props": {
+        "label": {
+          "type": "string",
+          "default": "Button",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        },
+        "variant": {
+          "type": "enum",
+          "options": [
+            "solid",
+            "outline",
+            "ghost"
+          ],
+          "default": "solid"
+        },
+        "active": {
+          "type": "boolean",
+          "default": null,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "activeLabel": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "icon": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "activeIcon": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "iconPosition": {
+          "type": "enum",
+          "options": [
+            "start",
+            "end"
+          ],
+          "default": "start"
+        }
+      }
+    },
+    "Link": {
+      "type": "Link",
+      "container": false,
+      "clickable": true,
+      "control": true,
+      "props": {
+        "text": {
+          "type": "string",
+          "default": "Read more",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        },
+        "href": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        }
+      }
+    },
+    "Spacer": {
+      "type": "Spacer",
+      "container": false,
+      "props": {
+        "size": {
+          "type": "string",
+          "default": "var(--w-space-2)"
+        },
+        "grow": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Divider": {
+      "type": "Divider",
+      "container": false,
+      "props": {}
+    },
+    "Widget": {
+      "type": "Widget",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "widget": {
+          "type": "string",
+          "default": ""
+        },
+        "data": {
+          "type": "object",
+          "default": null,
+          "accepts": [
+            "object"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "StoryBanner": {
+      "type": "StoryBanner",
+      "label": "Story banner",
+      "description": "The top of a story’s card: its promo line, then a strip with its kicker",
+      "icon": "i-lucide-panel-top",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "promo": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "kicker": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        }
+      }
+    },
+    "StoryFlashes": {
+      "type": "StoryFlashes",
+      "label": "Story flashes",
+      "description": "A story’s flashes still showing, such as Breaking or a deal, as chips",
+      "icon": "i-lucide-zap",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "flashes": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "list"
+          ]
+        }
+      }
+    },
+    "StoryHeadline": {
+      "type": "StoryHeadline",
+      "label": "Story headline",
+      "description": "A story’s headline, dimmed once the reader has opened it",
+      "icon": "i-lucide-heading",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "title": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "read": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "lines": {
+          "type": "number",
+          "default": 0
+        }
+      }
+    },
+    "StorySponsor": {
+      "type": "StorySponsor",
+      "label": "Story sponsor",
+      "description": "Who paid for a story: a prompt, their name and logo, opening their link when it has one",
+      "icon": "i-lucide-handshake",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "prompt": {
+          "type": "string",
+          "default": "Sponsored by",
+          "accepts": [
+            "string"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "logo": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "link": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "showLogo": {
+          "type": "boolean",
+          "default": true,
+          "accepts": [
+            "boolean"
+          ]
+        }
+      },
+      "events": {
+        "open": {
+          "description": "A sponsor with a link tapped"
+        }
+      }
+    },
+    "StoryLinks": {
+      "type": "StoryLinks",
+      "label": "Story links",
+      "description": "The stories under a story, a list under a heading, numbered or not, each opening that story",
+      "icon": "i-lucide-list-ordered",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "stories": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "list"
+          ]
+        },
+        "heading": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "numbered": {
+          "type": "boolean",
+          "default": true
+        },
+        "lines": {
+          "type": "number",
+          "default": 2
+        }
+      },
+      "events": {
+        "open": {
+          "description": "A story tapped: its value is that story"
+        }
+      }
+    },
+    "StoryFooter": {
+      "type": "StoryFooter",
+      "label": "Story footer",
+      "description": "A story’s footer: a padlock if it’s for subscribers, its byline, date, section and read time, then share and save",
+      "icon": "i-lucide-panel-bottom",
+      "group": "Stories",
+      "container": true,
+      "slots": {
+        "default": {
+          "accepts": []
+        },
+        "actions": {
+          "accepts": [
+            "IconButton",
+            "Slot"
+          ],
+          "max": 2
+        }
+      },
+      "props": {
+        "locked": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "author": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "section": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "readTime": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "saved": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "showDate": {
+          "type": "boolean",
+          "default": true,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "showReadTime": {
+          "type": "boolean",
+          "default": true,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "share": {
+          "type": "boolean",
+          "default": true
+        },
+        "save": {
+          "type": "boolean",
+          "default": true
+        },
+        "shareLabel": {
+          "type": "string",
+          "default": "Share",
+          "accepts": [
+            "string"
+          ]
+        },
+        "saveLabel": {
+          "type": "string",
+          "default": "Save",
+          "accepts": [
+            "string"
+          ]
+        },
+        "savedLabel": {
+          "type": "string",
+          "default": "Saved",
+          "accepts": [
+            "string"
+          ]
+        },
+        "lockedLabel": {
+          "type": "string",
+          "default": "Subscribers only",
+          "accepts": [
+            "string"
+          ]
+        }
+      },
+      "events": {
+        "share": {
+          "description": "Share tapped"
+        },
+        "save": {
+          "description": "Save tapped, or tapped again to unsave"
+        }
+      }
+    },
+    "StoryFeed": {
+      "type": "StoryFeed",
+      "label": "Story feed",
+      "description": "Another feed’s stories, each drawn by the library’s widget for it",
+      "icon": "i-lucide-rows-3",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "endpoint": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "columns": {
+          "type": "number",
+          "default": 1,
+          "accepts": [
+            "number"
+          ]
+        }
+      }
+    },
+    "AdSlot": {
+      "type": "AdSlot",
+      "label": "Ad slot",
+      "description": "An ad slot the app’s ad service fills; an editor sees what it would hold",
+      "icon": "i-lucide-megaphone",
+      "group": "Ads",
+      "container": false,
+      "props": {
+        "unit": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "sizes": {
+          "type": "string",
+          "default": "300x250",
+          "accepts": [
+            "string"
+          ]
+        },
+        "sizesByWidth": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "object"
+          ]
+        },
+        "targeting": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "object"
+          ]
+        },
+        "refresh": {
+          "type": "number",
+          "default": 0,
+          "accepts": [
+            "number"
+          ]
+        },
+        "ads": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "object"
+          ]
+        }
+      }
+    },
+    "Icon": {
+      "type": "Icon",
+      "container": false,
+      "clickable": true,
+      "props": {
+        "name": {
+          "type": "string",
+          "format": "icon",
+          "default": "star",
+          "accepts": [
+            "string"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "default": "1.25em"
+        },
+        "color": {
+          "type": "string",
+          "default": "currentColor"
+        },
+        "library": {
+          "type": "string",
+          "format": "icon-set",
+          "default": ""
+        },
+        "active": {
+          "type": "boolean",
+          "default": null,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "activeName": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "activeLabel": {
+          "type": "string",
+          "default": ""
+        },
+        "activeFill": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "IconButton": {
+      "type": "IconButton",
+      "container": false,
+      "clickable": true,
+      "control": true,
+      "props": {
+        "name": {
+          "type": "string",
+          "format": "icon",
+          "default": "star",
+          "accepts": [
+            "string"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "default": "Button",
+          "accepts": [
+            "string"
+          ]
+        },
+        "showLabel": {
+          "type": "boolean",
+          "default": false
+        },
+        "library": {
+          "type": "string",
+          "format": "icon-set",
+          "default": ""
+        },
+        "active": {
+          "type": "boolean",
+          "default": null,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "activeName": {
+          "type": "string",
+          "format": "icon",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "activeLabel": {
+          "type": "string",
+          "default": ""
+        },
+        "activeFill": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "Kicker": {
+      "type": "Kicker",
+      "label": "Kicker",
+      "icon": "i-lucide-flag",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "text": {
+          "type": "string",
+          "default": "News",
+          "accepts": [
+            "string"
+          ]
+        },
+        "live": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "opinion": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        }
+      }
+    },
+    "SectionLabel": {
+      "type": "SectionLabel",
+      "label": "Section label",
+      "icon": "i-lucide-tag",
+      "group": "Stories",
+      "container": false,
+      "props": {
+        "text": {
+          "type": "string",
+          "default": "News",
+          "accepts": [
+            "string"
+          ]
+        }
+      },
+      "retired": "Kicker"
+    },
+    "Video": {
+      "type": "Video",
+      "label": "Video",
+      "icon": "i-lucide-video",
+      "group": "Media",
+      "container": false,
+      "clickable": false,
+      "props": {
+        "src": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "poster": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "ratio": {
+          "type": "enum",
+          "options": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "9:16"
+          ],
+          "default": "16:9"
+        },
+        "playInView": {
+          "type": "boolean",
+          "default": false
+        },
+        "muted": {
+          "type": "boolean",
+          "default": false
+        },
+        "loop": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Iframe": {
+      "type": "Iframe",
+      "label": "Iframe",
+      "icon": "i-lucide-app-window",
+      "group": "Embeds",
+      "container": false,
+      "clickable": false,
+      "props": {
+        "src": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "height": {
+          "type": "string",
+          "default": "320",
+          "accepts": [
+            "string",
+            "number"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "default": "Embedded page",
+          "accepts": [
+            "string"
+          ]
+        },
+        "allowFullscreen": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        }
+      }
+    },
+    "Html": {
+      "type": "Html",
+      "label": "Inline HTML",
+      "icon": "i-lucide-code-xml",
+      "group": "Embeds",
+      "container": false,
+      "clickable": false,
+      "props": {
+        "html": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "allowScripts": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        }
+      },
+      "events": {
+        "link": {
+          "description": "A link in it tapped: its address, which it then doesn’t follow itself"
+        }
+      }
+    },
+    "Search": {
+      "type": "Search",
+      "label": "Search box",
+      "icon": "i-lucide-search",
+      "group": "Forms",
+      "container": false,
+      "clickable": false,
+      "props": {
+        "placeholder": {
+          "type": "string",
+          "default": "Search",
+          "accepts": [
+            "string"
+          ]
+        },
+        "sorts": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "list"
+          ]
+        },
+        "sort": {
+          "type": "string",
+          "default": "",
+          "accepts": [
+            "string"
+          ]
+        },
+        "allowEmpty": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "bar": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "events": {
+        "search": {
+          "description": "Submitted: { query, sort }, the words and the order picked"
+        }
+      }
+    },
+    "PageSpot": {
+      "type": "PageSpot",
+      "container": true,
+      "props": {
+        "gap": {
+          "type": "string",
+          "default": "var(--w-gap)"
+        }
+      },
+      "slots": {
+        "default": {
+          "accepts": [
+            "Text",
+            "Image",
+            "Button",
+            "Link",
+            "Badge",
+            "Card",
+            "Stack",
+            "Icon"
+          ]
+        }
+      },
+      "label": "Page spot",
+      "icon": "i-lucide-square-dashed",
+      "group": "Story page"
+    }
+  },
+  "sources": {
+    "story": {
+      "fields": {
+        "kind": {
+          "type": "string",
+          "description": "What kind of story: news, live, video, gallery…"
+        },
+        "headline": {
+          "type": "string",
+          "description": "Headline"
+        },
+        "standfirst": {
+          "type": "string",
+          "description": "The line under the headline"
+        },
+        "body": {
+          "type": "string",
+          "description": "The story itself"
+        },
+        "section": {
+          "type": "string",
+          "description": "Section"
+        },
+        "kicker": {
+          "type": "string",
+          "description": "The strip across the top of its card"
+        },
+        "promo": {
+          "type": "string",
+          "description": "A line over its card"
+        },
+        "byline": {
+          "type": "string",
+          "description": "Who wrote it"
+        },
+        "image": {
+          "type": "string",
+          "description": "Lead image"
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "When it was published, as an ISO date"
+        },
+        "video": {
+          "type": "string",
+          "description": "A video’s address"
+        },
+        "embed": {
+          "type": "string",
+          "description": "The page a webcam or map embeds"
+        },
+        "html": {
+          "type": "string",
+          "description": "A notice’s HTML, cleaned when it’s drawn"
+        },
+        "tides": {
+          "type": "string",
+          "description": "Where today’s tide times are fetched from"
+        },
+        "endpoint": {
+          "type": "string",
+          "description": "Where a feed or live updates are fetched from"
+        },
+        "href": {
+          "type": "string",
+          "description": "Where it lives on the web, or where its link goes"
+        },
+        "isExternal": {
+          "type": "boolean",
+          "description": "It links out of the app, rather than to a story"
+        },
+        "source": {
+          "type": "string",
+          "description": "Where a link’s story comes from"
+        },
+        "linkHost": {
+          "type": "string",
+          "description": "The site a link goes to; none when the story hides it"
+        },
+        "style": {
+          "type": "string",
+          "description": "How a strip of stories is drawn: video"
+        },
+        "classes": {
+          "type": "list",
+          "description": "Its editors’ classes, layout-image-large and the like",
+          "item": {
+            "type": "string"
+          }
+        },
+        "feed": {
+          "type": "string",
+          "description": "The feed it came from"
+        },
+        "isLive": {
+          "type": "boolean",
+          "description": "Live coverage, still being updated"
+        },
+        "isOpinion": {
+          "type": "boolean",
+          "description": "An opinion piece"
+        },
+        "isLocked": {
+          "type": "boolean",
+          "description": "For subscribers only"
+        },
+        "isSaved": {
+          "type": "boolean",
+          "description": "The reader saved it"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "The reader opened it"
+        },
+        "isFirst": {
+          "type": "boolean",
+          "description": "The first of its kind on the page"
+        }
+      }
+    },
+    "app": {
+      "fields": {
+        "subscriber": {
+          "type": "boolean",
+          "description": "The reader subscribes"
+        },
+        "publication": {
+          "type": "string",
+          "description": "Which publication: its library"
+        },
+        "view": {
+          "type": "string",
+          "options": [
+            "front",
+            "timeline"
+          ],
+          "description": "How the app shows the page: the front page’s grid, or a timeline"
+        },
+        "edition": {
+          "type": "string",
+          "description": "The newest edition the app has, by id"
+        },
+        "savedIds": {
+          "type": "list",
+          "description": "The ids of the stories the reader saved",
+          "item": {
+            "type": "string"
+          }
+        },
+        "savedCount": {
+          "type": "number",
+          "description": "How many stories the reader saved"
+        },
+        "savedStories": {
+          "type": "list",
+          "description": "The reader’s saved stories this page has",
+          "item": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "headline": {
+                "type": "string"
+              },
+              "section": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "strings": {
+      "fields": {
+        "follow": {
+          "type": "string",
+          "description": "Follow, on a term"
+        },
+        "following": {
+          "type": "string",
+          "description": "Following, on a term followed"
+        },
+        "show_more": {
+          "type": "string",
+          "description": "Show more"
+        },
+        "show_less": {
+          "type": "string",
+          "description": "Show fewer"
+        },
+        "read_time": {
+          "type": "string",
+          "description": "How long a story takes to read, {time} where it goes"
+        },
+        "save": {
+          "type": "string",
+          "description": "Save, to a screen reader"
+        },
+        "share": {
+          "type": "string",
+          "description": "Share, to a screen reader"
+        }
+      }
+    },
+    "time": {
+      "fields": {
+        "at": {
+          "type": "string",
+          "description": "When it was published, for a Time block"
+        },
+        "ago": {
+          "type": "string",
+          "description": "\"2 hours ago\", or a short date after a week"
+        },
+        "date": {
+          "type": "string",
+          "description": "The full date and time"
+        },
+        "isRecent": {
+          "type": "boolean",
+          "description": "Published in the last hour"
+        }
+      }
+    },
+    "reading": {
+      "fields": {
+        "minutes": {
+          "type": "number",
+          "description": "Minutes to read"
+        },
+        "label": {
+          "type": "string",
+          "description": "\"4m read\", in the app’s words when it has them"
+        }
+      }
+    },
+    "labels": {
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The one to show: Breaking, Exclusive, Opinion or Sponsored"
+        },
+        "isBreaking": {
+          "type": "boolean",
+          "description": "Breaking news"
+        },
+        "isExclusive": {
+          "type": "boolean",
+          "description": "An exclusive"
+        },
+        "isOpinion": {
+          "type": "boolean",
+          "description": "Opinion, not news"
+        },
+        "isSponsored": {
+          "type": "boolean",
+          "description": "Paid for"
+        },
+        "hasSponsor": {
+          "type": "boolean",
+          "description": "It names a sponsor, or has its logo"
+        },
+        "sponsorPrompt": {
+          "type": "string",
+          "description": "What goes before the sponsor: \"Sponsored by\", unless it says"
+        },
+        "sponsorName": {
+          "type": "string",
+          "description": "The sponsor’s name"
+        },
+        "sponsorLogo": {
+          "type": "string",
+          "description": "The sponsor’s logo"
+        },
+        "hasSponsorLink": {
+          "type": "boolean",
+          "description": "The sponsor has a link"
+        },
+        "openSponsor": {
+          "type": "action",
+          "description": "Open the sponsor’s link out of the app"
+        },
+        "flashes": {
+          "type": "list",
+          "description": "Flashes still showing, such as Breaking or a deal",
+          "item": {
+            "type": "object",
+            "fields": {
+              "key": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "hasFlashes": {
+          "type": "boolean",
+          "description": "A flash is showing"
+        }
+      }
+    },
+    "topic": {
+      "fields": {
+        "name": {
+          "type": "string",
+          "description": "The topic, or a term story’s term"
+        },
+        "isFollowed": {
+          "type": "boolean",
+          "description": "The reader follows it"
+        },
+        "toggleFollow": {
+          "type": "action",
+          "description": "Follow or unfollow it"
+        },
+        "canFollow": {
+          "type": "boolean",
+          "description": "There’s something to follow, and the reader may"
+        },
+        "colour": {
+          "type": "string",
+          "description": "A term’s own colour"
+        },
+        "taxonomy": {
+          "type": "string",
+          "description": "Which taxonomy: teams, places, people"
+        },
+        "terms": {
+          "type": "list",
+          "description": "A follow story’s featured terms, each with whether it’s followed",
+          "item": {
+            "type": "object",
+            "fields": {
+              "name": {
+                "type": "string"
+              },
+              "isFollowed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "moreTerms": {
+          "type": "list",
+          "description": "The rest of its terms, for showing more",
+          "item": {
+            "type": "object",
+            "fields": {
+              "name": {
+                "type": "string"
+              },
+              "isFollowed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "hasMoreTerms": {
+          "type": "boolean",
+          "description": "There are more terms to show"
+        },
+        "followTerm": {
+          "type": "action",
+          "description": "Follow or unfollow the term passed (its row’s item)"
+        }
+      }
+    },
+    "related": {
+      "fields": {
+        "stories": {
+          "type": "list",
+          "description": "The stories it names, of those the page has",
+          "item": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "headline": {
+                "type": "string"
+              },
+              "standfirst": {
+                "type": "string"
+              },
+              "section": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              },
+              "locked": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "hasRelated": {
+          "type": "boolean",
+          "description": "It has a related story"
+        }
+      }
+    },
+    "group": {
+      "fields": {
+        "stories": {
+          "type": "list",
+          "description": "The stories, each drawn by its own widget, or alike in a strip",
+          "item": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "headline": {
+                "type": "string"
+              },
+              "standfirst": {
+                "type": "string"
+              },
+              "section": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              },
+              "locked": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "hasStories": {
+          "type": "boolean",
+          "description": "It holds a story"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many it holds"
+        },
+        "isSwipeable": {
+          "type": "boolean",
+          "description": "Swiped only, with no previous and next"
+        },
+        "hasControls": {
+          "type": "boolean",
+          "description": "A carousel with a dot a story under it"
+        }
+      }
+    },
+    "actions": {
+      "fields": {
+        "open": {
+          "type": "action",
+          "description": "Open the story, or the story passed (a related story’s row)"
+        },
+        "openLink": {
+          "type": "action",
+          "description": "Open the story’s link out of the app"
+        },
+        "openURL": {
+          "type": "action",
+          "description": "Open the address passed (a fetched row’s item.url) out of the app"
+        },
+        "toggleSave": {
+          "type": "action",
+          "description": "Save or unsave the story"
+        },
+        "unsave": {
+          "type": "action",
+          "description": "Unsave the saved story whose id is passed"
+        },
+        "share": {
+          "type": "action",
+          "description": "Share the story"
+        }
+      }
+    },
+    "event": {
+      "fields": {
+        "start": {
+          "type": "string",
+          "description": "When it starts, for a Time block"
+        },
+        "dateText": {
+          "type": "string",
+          "description": "Its own date line, to show instead, when it has one"
+        },
+        "description": {
+          "type": "string",
+          "description": "What it is: its body, else its standfirst"
+        },
+        "location": {
+          "type": "string",
+          "description": "Where it happens"
+        },
+        "canAddToCalendar": {
+          "type": "boolean",
+          "description": "It has a start and an end"
+        },
+        "calendarLabel": {
+          "type": "string",
+          "description": "\"Add to calendar\", or \"In your calendar\" once added"
+        },
+        "isInCalendar": {
+          "type": "boolean",
+          "description": "The reader added it"
+        },
+        "href": {
+          "type": "string",
+          "description": "Its organiser’s page"
+        },
+        "addToCalendar": {
+          "type": "action",
+          "description": "Add it to the reader’s calendar"
+        },
+        "findOutMore": {
+          "type": "action",
+          "description": "Open its organiser’s page"
+        }
+      }
+    },
+    "edition": {
+      "fields": {
+        "hasEdition": {
+          "type": "boolean",
+          "description": "The app has the edition: the one named, else any"
+        },
+        "isLatest": {
+          "type": "boolean",
+          "description": "The newest, the story naming none"
+        },
+        "title": {
+          "type": "string",
+          "description": "Its title"
+        },
+        "summary": {
+          "type": "string",
+          "description": "What’s in it"
+        },
+        "date": {
+          "type": "string",
+          "description": "When it was published"
+        },
+        "cost": {
+          "type": "string",
+          "description": "Free, or what it costs"
+        },
+        "isFree": {
+          "type": "boolean",
+          "description": "Free to read"
+        },
+        "cover": {
+          "type": "string",
+          "description": "Its cover"
+        },
+        "progress": {
+          "type": "number",
+          "description": "How much is downloaded, 0 to 1"
+        },
+        "isDownloading": {
+          "type": "boolean",
+          "description": "Downloading now"
+        },
+        "isDownloaded": {
+          "type": "boolean",
+          "description": "On the device, to read offline"
+        },
+        "canDownload": {
+          "type": "boolean",
+          "description": "Neither downloaded nor downloading"
+        },
+        "isRemoving": {
+          "type": "boolean",
+          "description": "Its download being removed"
+        },
+        "open": {
+          "type": "action",
+          "description": "Open it in the app"
+        },
+        "toggleDownload": {
+          "type": "action",
+          "description": "Download it, or stop its download"
+        },
+        "remove": {
+          "type": "action",
+          "description": "Remove its download from the device"
+        },
+        "hasEditions": {
+          "type": "boolean",
+          "description": "The app has an edition"
+        },
+        "editions": {
+          "type": "list",
+          "description": "Every edition, newest first",
+          "item": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "cost": {
+                "type": "string"
+              },
+              "isFree": {
+                "type": "boolean"
+              },
+              "cover": {
+                "type": "string"
+              },
+              "progress": {
+                "type": "number"
+              },
+              "isDownloading": {
+                "type": "boolean"
+              },
+              "isDownloaded": {
+                "type": "boolean"
+              },
+              "canDownload": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "others": {
+          "type": "list",
+          "description": "Every edition but the one shown",
+          "item": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "cost": {
+                "type": "string"
+              },
+              "isFree": {
+                "type": "boolean"
+              },
+              "cover": {
+                "type": "string"
+              },
+              "progress": {
+                "type": "number"
+              },
+              "isDownloading": {
+                "type": "boolean"
+              },
+              "isDownloaded": {
+                "type": "boolean"
+              },
+              "canDownload": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "openOne": {
+          "type": "action",
+          "description": "Open the edition passed (its item)"
+        },
+        "toggleOneDownload": {
+          "type": "action",
+          "description": "Download the edition passed, or stop its download"
+        },
+        "removeOne": {
+          "type": "action",
+          "description": "Remove the download of the edition passed"
+        }
+      }
+    },
+    "video": {
+      "fields": {
+        "src": {
+          "type": "string",
+          "description": "What it plays: a file, HLS or DASH"
+        },
+        "poster": {
+          "type": "string",
+          "description": "Its poster"
+        },
+        "hasVideo": {
+          "type": "boolean",
+          "description": "It has something to play"
+        },
+        "duration": {
+          "type": "string",
+          "description": "How long it runs"
+        }
+      }
+    },
+    "gallery": {
+      "fields": {
+        "photos": {
+          "type": "list",
+          "description": "Every photo",
+          "item": {
+            "type": "object",
+            "fields": {
+              "src": {
+                "type": "string"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "credit": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "count": {
+          "type": "number",
+          "description": "How many photos"
+        },
+        "countLabel": {
+          "type": "string",
+          "description": "\"12 photos\""
+        },
+        "cover": {
+          "type": "string",
+          "description": "The first photo"
+        },
+        "openPhoto": {
+          "type": "action",
+          "description": "A photo tapped, passed: its link opened, else the gallery at it"
+        }
+      }
+    },
+    "podcast": {
+      "fields": {
+        "show": {
+          "type": "string",
+          "description": "The show it’s from"
+        },
+        "duration": {
+          "type": "string",
+          "description": "How long it runs"
+        },
+        "artwork": {
+          "type": "string",
+          "description": "Its artwork"
+        },
+        "isPlaying": {
+          "type": "boolean",
+          "description": "Playing in the app’s player"
+        },
+        "togglePlay": {
+          "type": "action",
+          "description": "Play it, or pause it"
+        }
+      }
+    },
+    "live": {
+      "fields": {
+        "isLive": {
+          "type": "boolean",
+          "description": "Still being updated"
+        },
+        "updates": {
+          "type": "list",
+          "description": "Its posts, newest first",
+          "item": {
+            "type": "object",
+            "fields": {
+              "clock": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "count": {
+          "type": "number",
+          "description": "How many posts"
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "\"Updated 4 minutes ago\""
+        }
+      }
+    },
+    "quote": {
+      "fields": {
+        "slug": {
+          "type": "string",
+          "description": "A line above it"
+        },
+        "heading": {
+          "type": "string",
+          "description": "Its headline above the words, when they’re its standfirst"
+        },
+        "text": {
+          "type": "string",
+          "description": "The words, without quote marks"
+        },
+        "author": {
+          "type": "string",
+          "description": "Who said it"
+        },
+        "role": {
+          "type": "string",
+          "description": "Who they are"
+        },
+        "attribution": {
+          "type": "string",
+          "description": "\"Name, role\""
+        }
+      }
+    },
+    "advert": {
+      "fields": {
+        "unit": {
+          "type": "string",
+          "description": "The ad unit"
+        },
+        "sizes": {
+          "type": "string",
+          "description": "Its sizes: \"300x250, 320x50\" or \"fluid\""
+        },
+        "sizesByWidth": {
+          "type": "object",
+          "description": "Its sizes for each width: { sm, md, lg }"
+        },
+        "targeting": {
+          "type": "object",
+          "description": "What the ad is asked for with"
+        },
+        "refresh": {
+          "type": "number",
+          "description": "Seconds between refreshes on screen; 0 for never"
+        },
+        "isSticky": {
+          "type": "boolean",
+          "description": "The first story’s ad, kept on screen"
+        },
+        "ads": {
+          "type": "object",
+          "description": "The app’s ad service: none in the studio, a test, or with ads off"
+        }
+      }
+    },
+    "embed": {
+      "fields": {
+        "src": {
+          "type": "string",
+          "description": "The page’s address: its params and story added, rewritten by the app"
+        },
+        "height": {
+          "type": "string",
+          "description": "Its height, \"320\" or \"50vh\"; the page can change it"
+        },
+        "html": {
+          "type": "string",
+          "description": "Inline HTML, cleaned when drawn"
+        },
+        "allowScripts": {
+          "type": "boolean",
+          "description": "The story asks to run its scripts: only a kit made to allow them does"
+        },
+        "links": {
+          "type": "object",
+          "description": "Opens a link inside the HTML through the app"
+        },
+        "postAuthor": {
+          "type": "string",
+          "description": "Who posted a social post"
+        },
+        "postHandle": {
+          "type": "string",
+          "description": "Their handle"
+        },
+        "postText": {
+          "type": "string",
+          "description": "What they posted"
+        },
+        "postUrl": {
+          "type": "string",
+          "description": "Where the post is"
+        },
+        "postedAt": {
+          "type": "string",
+          "description": "When they posted it"
+        }
+      }
+    },
+    "search": {
+      "fields": {
+        "placeholder": {
+          "type": "string",
+          "description": "What the empty box says"
+        },
+        "sort": {
+          "type": "string",
+          "options": [
+            "newest",
+            "relevance"
+          ],
+          "description": "The order to start with"
+        },
+        "sorts": {
+          "type": "list",
+          "description": "The orders to choose from",
+          "item": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "submit": {
+          "type": "action",
+          "description": "Search: the results page opened with what was asked"
+        }
+      }
+    },
+    "remote": {
+      "fields": {
+        "data": {
+          "type": "object",
+          "open": true,
+          "description": "The JSON, as the endpoint sent it: remote.data.headline"
+        },
+        "hasData": {
+          "type": "boolean",
+          "description": "It has come"
+        },
+        "failed": {
+          "type": "boolean",
+          "description": "The last ask failed"
+        }
+      }
+    },
+    "timeline": {
+      "fields": {
+        "position": {
+          "type": "number",
+          "description": "Which it is on the page, from 1"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many stories the page has"
+        },
+        "isFirst": {
+          "type": "boolean",
+          "description": "The first on the page"
+        },
+        "isLast": {
+          "type": "boolean",
+          "description": "The last on the page"
+        }
+      }
+    },
+    "page": {
+      "fields": {
+        "largeText": {
+          "type": "boolean",
+          "description": "The reader asked for larger text"
+        },
+        "toggleText": {
+          "type": "action",
+          "description": "Switch between the usual text size and larger text"
+        }
+      }
+    }
+  },
+  "tokens": [
+    {
+      "name": "inset",
+      "default": "16px",
+      "description": "How far a card’s content sits in from its edges"
+    },
+    {
+      "name": "title-leading",
+      "default": "1.3",
+      "description": "A headline’s line height"
+    },
+    {
+      "name": "title-xl-leading",
+      "default": "1.25",
+      "description": "A large headline’s line height"
+    },
+    {
+      "name": "body-leading",
+      "default": "1.5",
+      "description": "A standfirst’s and a caption’s line height"
+    },
+    {
+      "name": "title-wide-size",
+      "default": "var(--w-text-xl)",
+      "description": "A headline in a wide card, 460px and over"
+    },
+    {
+      "name": "thumb-width",
+      "default": "104px",
+      "description": "A story’s thumbnail beside its copy"
+    },
+    {
+      "name": "thumb-wide-width",
+      "default": "180px",
+      "description": "The thumbnail in a wide card"
+    },
+    {
+      "name": "thumb-inset",
+      "default": "var(--w-inset) var(--w-inset) var(--w-inset) 0",
+      "description": "How far in from the card’s edge the thumbnail sits"
+    },
+    {
+      "name": "thumb-ratio",
+      "default": "1",
+      "description": "Its shape: 1 is square, auto runs the copy’s height"
+    },
+    {
+      "name": "thumb-align",
+      "default": "start",
+      "description": "start to sit at the top, stretch to run the copy’s height"
+    },
+    {
+      "name": "thumb-radius",
+      "default": "10px",
+      "description": "Its corners"
+    },
+    {
+      "name": "chip-radius",
+      "default": "999px",
+      "description": "A chip’s corners"
+    },
+    {
+      "name": "footer-height",
+      "default": "38px",
+      "description": "A story’s footer: its height"
+    },
+    {
+      "name": "footer-text",
+      "default": "var(--w-muted)",
+      "description": "Its byline, date and read time"
+    },
+    {
+      "name": "footer-size",
+      "default": "var(--w-caption-size)",
+      "description": "Their size"
+    },
+    {
+      "name": "sponsor-size",
+      "default": "0.75rem",
+      "description": "Who sponsored a story: its words’ size"
+    },
+    {
+      "name": "sponsor-logo-height",
+      "default": "30px",
+      "description": "The sponsor’s logo: its height"
+    },
+    {
+      "name": "wide-split",
+      "default": "minmax(0, 2fr) minmax(0, 3fr)",
+      "description": "A wide card’s columns, media then copy"
+    },
+    {
+      "name": "wide-media-ratio",
+      "default": "auto",
+      "description": "The event’s image in a wide card"
+    },
+    {
+      "name": "wide-media-height",
+      "default": "100%",
+      "description": "Its height: 100% runs beside the copy"
+    },
+    {
+      "name": "wide-artwork-width",
+      "default": "220px",
+      "description": "A podcast’s artwork in a wide card"
+    },
+    {
+      "name": "wide-artwork-height",
+      "default": "130px",
+      "description": "Its artwork’s height"
+    },
+    {
+      "name": "quote-wide-size",
+      "default": "var(--w-text-2xl)",
+      "description": "A pull quote’s words in a wide card"
+    },
+    {
+      "name": "carousel-wide-item-width",
+      "default": "62%",
+      "description": "A carousel’s slide in a wide card: under 100%, the next shows"
+    },
+    {
+      "name": "banner-bg",
+      "default": "#172a3a",
+      "description": "The strip across a card’s top: a story’s kicker"
+    },
+    {
+      "name": "banner-text",
+      "default": "#ffffff",
+      "description": "The strip’s text"
+    },
+    {
+      "name": "eyebrow",
+      "default": "var(--w-accent)",
+      "description": "The small line over a headline: a section, a show"
+    },
+    {
+      "name": "kicker-size",
+      "default": "var(--w-text-sm)",
+      "description": "A kicker’s size: a story’s section over its headline"
+    },
+    {
+      "name": "kicker-weight",
+      "default": "400",
+      "description": "Its weight"
+    },
+    {
+      "name": "kicker-case",
+      "default": "none",
+      "description": "uppercase to set it in capitals"
+    },
+    {
+      "name": "kicker-tracking",
+      "default": "normal",
+      "description": "The room between its letters"
+    },
+    {
+      "name": "visited-opacity",
+      "default": "0.6",
+      "description": "A headline the reader has already opened"
+    },
+    {
+      "name": "chip-bg",
+      "default": "#d92d20",
+      "description": "Chips over a headline: a story’s flashes"
+    },
+    {
+      "name": "chip-text",
+      "default": "#ffffff",
+      "description": "A chip’s text"
+    },
+    {
+      "name": "caption-text",
+      "default": "#7a7a7a",
+      "description": "A photo’s caption"
+    },
+    {
+      "name": "band-bg",
+      "default": "#454545",
+      "description": "The band a strip of stories sits in"
+    },
+    {
+      "name": "band-text",
+      "default": "#ffffff",
+      "description": "The band’s title"
+    },
+    {
+      "name": "band-controls-bg",
+      "default": "transparent",
+      "description": "Behind the band’s carousel dots"
+    },
+    {
+      "name": "band-dot",
+      "default": "color-mix(in srgb, var(--w-band-text) 35%, transparent)",
+      "description": "The band’s carousel dots"
+    },
+    {
+      "name": "band-dot-current",
+      "default": "var(--w-band-text)",
+      "description": "The band’s current dot"
+    },
+    {
+      "name": "group-bg",
+      "default": "transparent",
+      "description": "A group of stories with no card of its own"
+    },
+    {
+      "name": "group-text",
+      "default": "#2c3e50",
+      "description": "A group’s heading"
+    },
+    {
+      "name": "follow-button-display",
+      "default": "none",
+      "description": "A topic’s follow button: none to hide it, block to show it"
+    },
+    {
+      "name": "follow-button-bg",
+      "default": "#e9e9e9",
+      "description": "The follow button"
+    },
+    {
+      "name": "follow-button-text",
+      "default": "#000000",
+      "description": "Its text"
+    },
+    {
+      "name": "follow-button-border",
+      "default": "transparent",
+      "description": "Its border"
+    },
+    {
+      "name": "pill-outline",
+      "default": "#000000",
+      "description": "A pill’s outline"
+    },
+    {
+      "name": "icon-button-size",
+      "default": "36px",
+      "description": "An icon button’s tap target, across"
+    },
+    {
+      "name": "icon-button-icon-size",
+      "default": "20px"
+    },
+    {
+      "name": "icon-button-color",
+      "default": "var(--w-text)"
+    },
+    {
+      "name": "icon-button-ring",
+      "default": "var(--w-border)",
+      "description": "The ring around it: transparent for none"
+    },
+    {
+      "name": "video-radius",
+      "default": "var(--w-image-radius)"
+    },
+    {
+      "name": "video-bg",
+      "default": "#000",
+      "description": "Behind a video’s poster till its player’s in"
+    },
+    {
+      "name": "iframe-radius",
+      "default": "var(--w-radius-md)"
+    },
+    {
+      "name": "search-border",
+      "default": "var(--w-border)",
+      "description": "Round the bar"
+    },
+    {
+      "name": "search-radius",
+      "default": "var(--w-radius-full)",
+      "description": "The bar’s corners"
+    },
+    {
+      "name": "search-divider",
+      "default": "var(--w-border)",
+      "description": "Between the bar’s words and its order"
+    },
+    {
+      "name": "search-submit",
+      "default": "var(--w-accent)",
+      "description": "The bar’s button"
+    },
+    {
+      "name": "search-submit-text",
+      "default": "var(--w-accent-contrast)"
+    },
+    {
+      "name": "search-focus",
+      "default": "var(--w-text)",
+      "description": "The bar’s button while it’s being typed in"
+    },
+    {
+      "name": "search-focus-text",
+      "default": "var(--w-bg)"
+    }
+  ],
+  "readers": {
+    "feed": {
+      "label": "A story feed"
+    }
+  },
+  "formats": {
+    "definition": 2,
+    "features": [
+      "layout-widths",
+      "section-bands"
+    ]
+  }
+}

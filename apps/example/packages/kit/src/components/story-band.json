@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "story-band",
+  "name": "Story band",
+  "description": "A band with the story's headline, around a strip of stories it's given",
+  "props": {},
+  "root": {
+    "id": "band",
+    "type": "Stack",
+    "props": {
+      "gap": "0px"
+    },
+    "style": {
+      "background": "var(--w-band-bg)",
+      "overflow": "hidden"
+    },
+    "children": [
+      {
+        "id": "band-title",
+        "type": "Text",
+        "if": "story.headline",
+        "props": {
+          "variant": "subtitle",
+          "lines": 1
+        },
+        "bind": {
+          "text": "story.headline"
+        },
+        "style": {
+          "font-family": "var(--w-font-heading)",
+          "font-size": "1rem",
+          "line-height": "30px",
+          "color": "var(--w-band-text)",
+          "padding": "var(--w-inset) 10px 5px"
+        }
+      },
+      {
+        "id": "content",
+        "type": "Slot"
+      }
+    ]
+  }
+}
