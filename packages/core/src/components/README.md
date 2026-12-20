@@ -22,7 +22,8 @@ A **component** is a definition with `kind: 'component'`: a tree of blocks with 
    over a component of the same name, and of two with one id the first is the one.
 4. Its own nodes are marked `data-nested-node-id`, so an editor selects the use; a `Slot` draws the use's children with
    the context from outside the component, so they're marked `data-node-id`, the widget's own again. A Slot with a
-   `name` takes the children whose `slot` is it; the one without, the rest.
+   `name` takes the children whose `slot` is it; the one without, the rest. The studio's inspector names a Slot in its
+   Design panel and puts a use's child in one by picking it, so no one types either in the JSON.
 5. Its `variants` are picked for each use, as a widget's are, by the use's props (`props.mediaFirst`) and the width
    of its own root, never the widget's, taken a frame after it's measured (a variant it picks may resize the root); its root says which drew as `data-component-variant`. The widget's own
    variants still shape the use and what's in its slots.

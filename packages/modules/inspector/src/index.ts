@@ -1,6 +1,8 @@
 export { addBeside, addNode, duplicateNode, moveNode, placeFor, removeNode, setSlot, wrapInStack } from './model/nodes'
 export { bindProp, effectiveNode, hiddenIn, isOverridden, resetField, setField, setHidden, setStyleWhen } from './model/fields'
 export { moveBy, moveTo } from './model/order'
+export { slotChoices } from './model/fits'
+export { nameSlot, slotCalled, slotNameProblem } from './model/slots'
 export { dropItem, itemPosition } from './model/drop'
 export { suggestBindings } from './model/bindings'
 export { checkFieldHints } from './model/fieldHints'

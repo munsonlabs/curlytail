@@ -5,6 +5,7 @@ import { BaseButton, BaseDropdownMenu, BaseIcon, BaseTooltip } from '@curlytail/
 import { SelectionPath } from '@curlytail/pegboard/tree'
 import type { TreeId } from '@curlytail/pegboard/tree'
 import { iconFor, labelFor } from '../model/blocks'
+import { slotCalled } from '../model/slots'
 import { useSelectedNode } from '../editing/useSelectedNode'
 import DesignHead from './DesignHead.vue'
 import NodeSections from './NodeSections.vue'
@@ -47,6 +48,7 @@ const selected = computed({ get: () => studio.node, set: (id: TreeId | undefined
         <span class="selection-panel-type">{{ labelFor(node.type, kit) }}</span>
       </BaseTooltip>
       <code class="selection-panel-id">#{{ node.id }}</code>
+      <span v-if="slotCalled(node)" class="selection-panel-slot">· {{ slotCalled(node) }}</span>
       <template #actions>
         <BaseDropdownMenu v-if="!studio.pinned" :items="addItems" :content="{ align: 'end' }" :disabled="!canAdd">
           <BaseTooltip :text="canAdd ? (spec?.container ? 'Add inside' : 'Add after') : NOTHING_FITS">
@@ -110,6 +112,13 @@ const selected = computed({ get: () => studio.node, set: (id: TreeId | undefined
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.selection-panel-slot {
+  flex-shrink: 0;
+  color: var(--editor-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 400;
 }
 
 .selection-panel-variant,

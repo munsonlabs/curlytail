@@ -10,6 +10,7 @@ import { hintFor, iconFor, labelFor } from '../model/blocks'
 import { dropItem, itemPosition } from '../model/drop'
 import { hiddenIn, setHidden } from '../model/fields'
 import { duplicateNode, removeNode } from '../model/nodes'
+import { slotCalled } from '../model/slots'
 import { childrenIn, moveTo } from '../model/order'
 import { useEditing } from '../editing/useEditing'
 import type { DraggedItem } from '../types'
@@ -99,6 +100,7 @@ const retiredNote = (id: string) => {
           </BaseTooltip>
           <BaseBadge v-if="asNode(node).slot" class="layers-tab-slot" :label="asNode(node).slot" size="sm" variant="soft" color="neutral" />
           <code class="layers-tab-id" :data-shown="asNode(node).id === studio.node || undefined">#{{ asNode(node).id }}</code>
+          <span v-if="slotCalled(asNode(node))" class="layers-tab-slot-name">· {{ slotCalled(asNode(node)) }}</span>
           <BaseButton
             v-if="studio.pinned && isHidden(asNode(node).id)"
             class="layers-tab-hidden"
@@ -197,6 +199,7 @@ const retiredNote = (id: string) => {
 .layers-tab-retired,
 .layers-tab-conditional,
 .layers-tab-id,
+.layers-tab-slot-name,
 .layers-tab-hidden {
   flex-shrink: 0;
 }
@@ -205,6 +208,11 @@ const retiredNote = (id: string) => {
   width: 0.75rem;
   height: 0.75rem;
   color: var(--editor-text-dimmed);
+}
+
+.layers-tab-slot-name {
+  color: var(--editor-text-dimmed);
+  font-size: 0.6875rem;
 }
 
 /* Its id on the row pointed at, and the one selected. */
