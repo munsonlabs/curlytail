@@ -5,16 +5,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
-import { addressOf, previewsOf } from '../../../buildtools/deploy/cloudflare/pages.ts'
-import { apiVars, branchSlug, studioAddressOf, studioBuildEnv, whichApi, whichStudio } from '../../../buildtools/deploy/cloudflare/which.ts'
-import { LIVE_API, SITES, buildSite, siteProblems } from '../../../buildtools/deploy/sites.ts'
-import { readStudioJson, studioJsonProblems, writeStudioJson } from '../../../buildtools/deploy/cloudflare/studioJson.ts'
-import { apiForSites, liveApiAddress } from '../../../buildtools/deploy/cloudflare/workers.ts'
+import { addressOf, previewsOf } from '../deploy/cloudflare/pages.ts'
+import { apiVars, branchSlug, studioAddressOf, studioBuildEnv, whichApi, whichStudio } from '../deploy/cloudflare/which.ts'
+import { LIVE_API, SITES, buildSite, siteProblems } from '../deploy/sites.ts'
+import { type StudioJson, studioJsonFrom, writeStudioJson } from '../deploy/cloudflare/studioJson.ts'
+import { apiForSites, liveApiAddress } from '../deploy/cloudflare/workers.ts'
 
-const CLI = fileURLToPath(new URL('../../../buildtools/deploy/cli.ts', import.meta.url))
+const CLI = fileURLToPath(new URL('../deploy/cli.ts', import.meta.url))
 
 /** Runs `vp run deploy` with these arguments and only these variables, as far as it gets before it would reach Cloudflare. */
-function deploy(args, variables = {}) {
+function deploy(args: string[], variables: Record<string, string> = {}) {
   const { status, stdout, stderr } = spawnSync('node', [CLI, ...args], { encoding: 'utf8', env: { PATH: process.env.PATH, ...variables } })
   return { status, said: stderr, printed: stdout }
 }
@@ -106,14 +106,14 @@ describe('which API a deploy is for', () => {
 
 describe('the static sites’ deploy', () => {
   /** Pages' deployments, as its API lists them 25 to a page: `count` previews, alternating between two branches. */
-  function pagesApi(count) {
+  function pagesApi(count: number) {
     const deployments = Array.from({ length: count }, (_, index) => ({
       id: `d${index}`,
       url: `https://d${index}.curlytail-pegboard.pages.dev`,
       aliases: [`https://${index % 2 ? 'other' : 'feat-x'}.curlytail-pegboard.pages.dev`],
       deployment_trigger: { metadata: { branch: index % 2 ? 'other' : 'feat/x' } },
     }))
-    return async (method, path) => {
+    return async (_method: string, path: string) => {
       const page = Number(/page=(\d+)/.exec(path)![1])
       return deployments.slice((page - 1) * 25, page * 25)
     }
@@ -188,54 +188,33 @@ describe('the static sites’ deploy', () => {
   })
 })
 
-describe('the studio’s studio.json, as the deploy checks and writes it', () => {
-  const LIVE_API_ADDRESS = 'https://api.example.com'
-  const API_ENV = { OIDC_ISSUER: 'https://auth.example.com', OIDC_AUDIENCE: 'https://api.example.com/api' }
-  const FILE = { api: LIVE_API_ADDRESS, oidc: { issuer: 'https://auth.example.com', clientId: 'studio', audience: 'https://api.example.com/api' } }
-  const live = { liveApi: LIVE_API_ADDRESS, isLive: true, env: API_ENV }
+describe('the studio’s studio.json, as the deploy writes it from its API’s settings', () => {
+  const API_ADDRESS = 'https://api.example.com'
+  const ENV = { OIDC_ISSUER: ' https://auth.example.com ', OIDC_CLIENT_ID: 'studio', OIDC_AUDIENCE: 'https://api.example.com/api' }
+  const OIDC = { issuer: 'https://auth.example.com', clientId: 'studio', audience: 'https://api.example.com/api' }
 
-  it('passes the committed one when its provider is the API’s and its api the live API’s address', () => {
-    expect(studioJsonProblems(FILE, live)).toEqual([])
-    expect(studioJsonProblems({ ...FILE, api: `${LIVE_API_ADDRESS}/` }, live)).toEqual([])
+  it('holds every field the file once committed did: the API’s address, and its provider, client and audience', () => {
+    expect(studioJsonFrom(API_ADDRESS, ENV)).toEqual({ api: API_ADDRESS, oidc: OIDC })
   })
 
-  it('refuses one with no provider filled in, so the studio never deploys with nobody to sign in, as it’s committed now', () => {
-    const committed = readStudioJson(fileURLToPath(new URL('../studio.json', import.meta.url)))
-    expect(typeof committed).toBe('object')
-    for (const file of [committed as object, { api: LIVE_API_ADDRESS }])
-      expect(studioJsonProblems(file, live)).toEqual([expect.stringContaining('names no oidc.issuer or oidc.clientId yet')])
+  it('leaves the audience out for a provider whose tokens carry none, as the API then checks the client', () => {
+    expect(studioJsonFrom(API_ADDRESS, { ...ENV, OIDC_AUDIENCE: '' })).toEqual({
+      api: API_ADDRESS,
+      oidc: { issuer: 'https://auth.example.com', clientId: 'studio' },
+    })
   })
 
-  it('names both values where the file and the API’s settings differ, and the live API’s address where its api isn’t it', () => {
-    const other = {
-      api: 'https://old-api.example.com',
-      oidc: { ...FILE.oidc, issuer: 'https://other.example.com', audience: 'https://other.example.com/api' },
-    }
-    expect(studioJsonProblems(other, live)).toEqual([
-      "apps/studio/studio.json's oidc.issuer is https://other.example.com, but the API's OIDC_ISSUER is https://auth.example.com.",
-      "apps/studio/studio.json's oidc.audience is https://other.example.com/api, but the API's OIDC_AUDIENCE is https://api.example.com/api.",
-      "apps/studio/studio.json's api is https://old-api.example.com, but the live API is at https://api.example.com.",
-    ])
-    expect(studioJsonProblems(other, { ...live, isLive: false })).toHaveLength(2)
-  })
-
-  it('checks the client, for a provider whose tokens carry no audience', () => {
-    const noAudience = { ...FILE, oidc: { issuer: 'https://auth.example.com', clientId: 'studio' } }
-    const env = { OIDC_ISSUER: 'https://auth.example.com', OIDC_CLIENT_ID: 'another' }
-    expect(studioJsonProblems(noAudience, { ...live, env })).toEqual([
-      expect.stringContaining('oidc.clientId is studio, but OIDC_CLIENT_ID is another'),
-    ])
-    expect(studioJsonProblems(noAudience, { ...live, env: { ...env, OIDC_CLIENT_ID: 'studio' } })).toEqual([])
+  it('refuses with no provider or client, so the studio never deploys with nobody to sign in', () => {
+    for (const env of [{}, { ...ENV, OIDC_ISSUER: '' }, { ...ENV, OIDC_CLIENT_ID: ' ' }])
+      expect(studioJsonFrom(API_ADDRESS, env)).toEqual(expect.stringContaining('never deploys with nobody to sign in'))
   })
 
   it('writes the file into the build, a preview’s naming its own API', () => {
     const folder = mkdtempSync(join(tmpdir(), 'studio-build-'))
+    const preview = 'https://curlytail-api-feat-x.example.workers.dev'
     try {
-      writeStudioJson(FILE, folder, 'https://curlytail-api-feat-x.example.workers.dev')
-      expect(JSON.parse(readFileSync(join(folder, 'studio.json'), 'utf8'))).toEqual({
-        ...FILE,
-        api: 'https://curlytail-api-feat-x.example.workers.dev',
-      })
+      writeStudioJson(studioJsonFrom(preview, ENV) as StudioJson, folder)
+      expect(JSON.parse(readFileSync(join(folder, 'studio.json'), 'utf8'))).toEqual({ api: preview, oidc: OIDC })
     } finally {
       rmSync(folder, { recursive: true, force: true })
     }

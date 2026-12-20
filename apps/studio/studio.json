@@ -1,8 +1,0 @@
-{
-  "api": "",
-  "oidc": {
-    "issuer": "",
-    "clientId": "",
-    "audience": ""
-  }
-}
