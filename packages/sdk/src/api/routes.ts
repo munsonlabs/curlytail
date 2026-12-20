@@ -28,15 +28,21 @@ export const SERVER_ROUTES: RouteGroup[] = [
         method: 'GET',
         path: PATHS.libraries,
         role: 'viewer',
-        does: 'Every library, with how many widgets it has and the role of whoever asks in it.',
+        does: 'Every library shared with whoever asks, with how many widgets it has and their role in it.',
       },
       {
         method: 'GET',
         path: PATHS.librarySummaries,
         role: 'viewer',
-        does: 'Every library at once, with its drafts, the samples it keeps, its look, its webviews’ parts and what each module says of it.',
+        does: 'Every library shared with whoever asks at once, with its drafts, the samples it keeps, its look, its webviews’ parts and what each module says of it.',
       },
-      { method: 'POST', path: PATHS.libraries, role: 'editor', does: 'Makes a library, empty.', body: { id: 'news', name: 'News' } },
+      {
+        method: 'POST',
+        path: PATHS.libraries,
+        role: 'editor',
+        does: 'Makes a library, empty, shared with whoever made it as its publisher.',
+        body: { id: 'news', name: 'News' },
+      },
       {
         method: 'DELETE',
         path: PATHS.library,
@@ -47,7 +53,7 @@ export const SERVER_ROUTES: RouteGroup[] = [
         method: 'GET',
         path: PATHS.trash,
         role: 'viewer',
-        does: 'The libraries deleted in the last 30 days, newest gone first, each with when it went and when it goes for good.',
+        does: 'The libraries deleted in the last 30 days that whoever asks could bring back, newest gone first, each with when it went and when it goes for good.',
       },
       {
         method: 'POST',
@@ -61,8 +67,18 @@ export const SERVER_ROUTES: RouteGroup[] = [
     id: 'access',
     title: 'Access',
     about:
-      'Who may do what. A viewer looks, an editor also changes drafts, a publisher also publishes, makes live and deletes: each across the studio, as the sign-in says. A route needing more than the person has is refused (403, in a sentence).',
-    routes: [{ method: 'GET', path: PATHS.me, role: 'viewer', does: 'Who’s signed in, their role across the studio, and whether they’re an admin.' }],
+      'Who may do what. A viewer looks, an editor also changes drafts, a publisher also publishes, makes live and deletes: each across the studio, as the sign-in says, and in each library as it’s shared (an admin is a publisher of every one). A route needing more than the person has is refused (403, in a sentence); a library they can’t see is a 404.',
+    routes: [
+      { method: 'GET', path: PATHS.me, role: 'viewer', does: 'Who’s signed in, their role across the studio, and whether they’re an admin.' },
+      { method: 'GET', path: PATHS.access, role: 'viewer', does: 'Who the library is shared with, each at their role in it.' },
+      {
+        method: 'PUT',
+        path: PATHS.access,
+        role: 'publisher',
+        does: 'Shares it: with everyone at their role across the studio or not, and with each email, @domain, group or client at a role; refused (400) with no publisher left.',
+        body: { access: { everyone: false, shares: [{ who: 'sam@example.com', role: 'publisher' }] } },
+      },
+    ],
   },
   {
     id: 'drafts',

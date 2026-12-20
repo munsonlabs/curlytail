@@ -1,11 +1,13 @@
 import { PATHS, partOf } from '@curlytail/sdk/api'
 import { ServerError, bodyOf, knownLibrary } from '@curlytail/sdk/server'
+import { accessOf } from '../access/access'
+import { sharedFirstWith, sharedOnly } from '../access/libraryRole'
 import { json } from '../answers'
 import { isObject } from '../problems/values'
 import type { Router } from '../router'
 import type { Store } from '../store/index'
 import { moduleStore } from '../store/moduleStore'
-import type { ListedLibrary, ServerModule, Storage } from '../types/index'
+import type { Access, ListedLibrary, RouteContext, ServerModule, Storage } from '../types/index'
 
 async function modulesSay(storage: Storage, store: Store, library: string, modules: readonly ServerModule[]) {
   const said = await Promise.all(
@@ -26,19 +28,32 @@ async function summaryOf(storage: Storage, store: Store, library: ListedLibrary,
   return { ...library, drafts, samples: samples.list ?? [], look: { vars, icons }, parts, modules: said }
 }
 
-export function libraryRoutes(router: Router, modules: readonly ServerModule[] = []) {
-  router.get(PATHS.libraries, async (_request, { store }) => json({ libraries: await store.list() }))
+// Every route behind the lock is given its access; with none, as a test's handler is called, everything is allowed.
+const accessIn = ({ access }: Pick<RouteContext, 'access'>): Access => access ?? accessOf(true)
 
-  router.get(PATHS.librarySummaries, async (_request, { storage, store }) =>
-    json({ libraries: await Promise.all((await store.list()).map((library) => summaryOf(storage, store, library, modules))) }),
+const listedFor = async ({ store, access }: RouteContext) => sharedOnly(await store.list(), store.access, accessIn({ access }))
+
+export function libraryRoutes(router: Router, modules: readonly ServerModule[] = []) {
+  router.get(PATHS.libraries, async (_request, context) => json({ libraries: await listedFor(context) }))
+
+  router.get(PATHS.librarySummaries, async (_request, context) =>
+    json({ libraries: await Promise.all((await listedFor(context)).map((library) => summaryOf(context.storage, context.store, library, modules))) }),
   )
 
-  router.post(PATHS.libraries, async (request, { store }) => {
+  // Shared with whoever made it, as its publisher, where there are roles: no one else sees it till they share it.
+  router.post(PATHS.libraries, async (request, { store, access }) => {
     const body = await bodyOf(request)
-    return json({ library: await store.create(isObject(body) ? body : {}) }, 201)
+    const library = await store.create(isObject(body) ? body : {})
+    const maker = access?.on && sharedFirstWith(access)
+    if (maker) await store.saveAccess(library.id, { shares: [{ who: maker, role: 'publisher' }] })
+    return json({ library }, 201)
   })
 
-  router.get(PATHS.trash, async (_request, { store }) => json({ libraries: await store.trashed() }))
+  // Only those whoever asks could bring back: a publisher's of each.
+  router.get(PATHS.trash, async (_request, { store, access }) => {
+    const trashed = await sharedOnly(await store.trashed(), async (id) => (await store.trashedAccess(id))?.access, accessIn({ access }))
+    return json({ libraries: trashed.filter((library) => !library.role || library.role === 'publisher') })
+  })
 
   router.post(PATHS.restoreLibrary, async (_request, { store, params }) => json({ library: await store.restore(params.library) }), 'publisher')
 

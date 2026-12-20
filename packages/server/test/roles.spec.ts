@@ -16,7 +16,7 @@ function studioWith(roles: OidcRoles = {}) {
   const handler = createHandler({ auth: oidc({ issuer: issuer.issuer, audience: API, roles, fetch: issuer.fetch }) })
   const storage = memoryStorage()
   return async (claims: Record<string, unknown>, method: string, path: string, body?: unknown) => {
-    const token = await issuer.sign({ aud: API, ...claims })
+    const token = await issuer.sign({ aud: API, email_verified: true, ...claims })
     const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' }
     const request = new Request(`https://studio.example.com${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
     return (await handler.fetch(request, { storage }))!
@@ -39,19 +39,22 @@ describe('a role from the sign-in', () => {
     const viewer = { email: 'vic@example.com', studio_roles: 'viewer' }
     const editor = { email: 'ed@example.com', studio_roles: 'editor' }
     const publisher = { email: 'pat@example.com', studio_roles: 'publisher' }
-    expect((await ask(editor, 'POST', '/api/libraries', { id: 'news' })).status).toBe(201)
+    const admin = { email: 'ada@example.com' }
+    await ask(admin, 'POST', '/api/libraries', { id: 'news' })
+    await ask(admin, 'PUT', '/api/libraries/news/access', { access: { everyone: true, shares: [] } })
 
     expect((await ask(viewer, 'GET', '/api/libraries/news/drafts')).status).toBe(200)
     const refused = await ask(viewer, 'PUT', '/api/libraries/news/drafts', { widgets: [] })
-    expect([refused.status, await refused.json()]).toEqual([403, { error: 'Only an editor or a publisher can do this: you’re a viewer.' }])
+    expect([refused.status, await refused.json()]).toEqual([403, { error: 'Only an editor or a publisher can do this: you’re a viewer of news.' }])
+    expect((await ask(viewer, 'POST', '/api/libraries', { id: 'sport' })).status).toBe(403)
 
     expect((await ask(editor, 'PUT', '/api/libraries/news/drafts', { widgets: [] })).status).toBe(200)
-    const notPublished = await ask(editor, 'PUT', '/api/published/news/index.json', {})
+    const notPublished = await ask(editor, 'PUT', '/api/published/deploy-check.json', {})
     expect([notPublished.status, await notPublished.json()]).toEqual([403, { error: 'Only a publisher can do this: you’re an editor.' }])
     expect((await ask(editor, 'DELETE', '/api/libraries/news')).status).toBe(403)
     expect((await ask(editor, 'PUT', '/api/settings', { settings: {} })).status).toBe(403)
 
-    expect((await ask(publisher, 'PUT', '/api/published/news/index.json', {})).status).toBe(201)
+    expect((await ask(publisher, 'PUT', '/api/published/deploy-check.json', {})).status).toBe(201)
     expect((await ask(publisher, 'DELETE', '/api/libraries/news')).status).toBe(200)
   })
 
@@ -98,7 +101,7 @@ describe('a role from the sign-in', () => {
     const env = { OIDC_ISSUER: issuer.issuer, OIDC_AUDIENCE: API, OIDC_ROLE_CLAIM: 'studio_roles', OIDC_ADMINS: 'ada@example.com' }
     const me = async (claims: Record<string, unknown>) => {
       const request = new Request('https://studio.example.com/api/me', {
-        headers: { authorization: `Bearer ${await issuer.sign({ aud: API, ...claims })}` },
+        headers: { authorization: `Bearer ${await issuer.sign({ aud: API, email_verified: true, ...claims })}` },
       })
       return (await handler.fetch(request, { storage: memoryStorage(), env }))!.json()
     }

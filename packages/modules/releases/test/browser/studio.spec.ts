@@ -178,7 +178,7 @@ describe('releases in the studio, in a browser', () => {
     await expect.element(publish).toBeDisabled()
     await expect.element(page.getByRole('button', { name: 'Make it live' })).toBeDisabled()
     ;(publish.element().parentElement as HTMLElement).focus()
-    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only a publisher can do this: you’re an editor.')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only a publisher can do this: you’re an editor of News.')
     await expect.element(page.getByRole('link', { name: 'Open' })).toBeVisible()
   })
 
@@ -189,7 +189,7 @@ describe('releases in the studio, in a browser', () => {
     const publish = page.getByRole('button', { name: 'Publish' })
     await expect.element(publish).toBeDisabled()
     ;(publish.element().parentElement as HTMLElement).focus()
-    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only a publisher can do this: you’re an editor.')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only a publisher can do this: you’re an editor of News.')
   })
 
   it('leaves no Publish, History or Releases page when it’s left out, and drafting still works', async () => {
