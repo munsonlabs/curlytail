@@ -74,6 +74,7 @@ export const tokens: readonly Token[] = [
   token('card-radius', varOf('radius-md')),
   token('card-shadow', varOf('shadow-sm')),
   token('card-border', 'none', 'A border shorthand, like 1px solid var(--w-border)'),
+  token('card-footer-border', 'none', 'The line above a card’s footer, like 1px solid var(--w-border)'),
   token('box-bg', varOf('surface')),
   token('box-padding', varOf('space-3')),
   token('box-radius', varOf('radius-md')),

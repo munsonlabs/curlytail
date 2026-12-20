@@ -69,7 +69,7 @@ describe('a block’s own tokens', () => {
   const kit = createKit({ blocks: [iconButtonBlock] })
 
   it('are those named for it, each one its own CSS reads, and those its spec gives', () => {
-    expect(blockTokens(kit, 'Card')).toEqual(['card-bg', 'card-padding', 'card-radius', 'card-shadow', 'card-border'])
+    expect(blockTokens(kit, 'Card')).toEqual(['card-bg', 'card-padding', 'card-radius', 'card-shadow', 'card-border', 'card-footer-border'])
     expect(blockTokens(kit, 'IconButton')).toEqual(['icon-button-size', 'icon-button-icon-size', 'icon-button-color', 'icon-button-ring'])
     for (const type of ['Avatar', 'Badge', 'Box', 'Button', 'Card', 'Carousel', 'Image', 'Progress']) {
       const css = readdirSync(resolve(source, 'blocks/builtin'))

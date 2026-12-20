@@ -72,6 +72,7 @@
   --w-card-radius: var(--w-radius-md);
   --w-card-shadow: var(--w-shadow-sm);
   --w-card-border: none;
+  --w-card-footer-border: none;
   --w-box-bg: var(--w-surface);
   --w-box-padding: var(--w-space-3);
   --w-box-radius: var(--w-radius-md);
