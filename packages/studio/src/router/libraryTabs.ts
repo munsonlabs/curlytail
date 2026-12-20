@@ -16,8 +16,12 @@ export const studioTabs = (libraryCount: number): LibraryTab[] => [
   { id: 'settings', label: 'Settings', icon: 'i-lucide-settings', to: tabTo('settings'), order: 20 },
 ]
 
+// Where there are roles, a library's publishers share it from its Settings.
+export const sharedBy = (host: Host, library: string) => host.access.me.value.roles && host.access.can('publisher', library)
+
 // A library that's part of another has that library's settings.
-const hasSettings = (host: Host, library: string) => !host.workspaceFor(library)?.owner && host.partsAt('library-settings').length > 0
+const hasSettings = (host: Host, library: string) =>
+  !host.workspaceFor(library)?.owner && (sharedBy(host, library) || host.partsAt('library-settings').length > 0)
 
 const pagesWith = (modules: readonly StudioModule[], key: 'tab' | 'menu', host: Host, library: string) =>
   modules

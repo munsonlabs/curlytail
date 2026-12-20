@@ -1,4 +1,5 @@
 import type { Storage } from '../types/index'
+import { accessStore } from './access'
 import { changeQueue } from './changeQueue'
 import { draftingStore } from './drafting'
 import { fontStore } from './fonts'
@@ -17,7 +18,8 @@ export function createStore(storage: Storage) {
   const trash = trashStore(files)
   const images = imageStore(files)
   const fonts = fontStore(files)
-  const studio = settingsStore(files)
+  const settings = settingsStore(files)
+  const sharing = sharingStore(files)
   const oneAtATime = changeQueue(storage)
 
   return {
@@ -26,6 +28,8 @@ export function createStore(storage: Storage) {
     list: library.list,
     settings: studio.settings,
     has: library.has,
+    sharing: shared.sharing,
+    trashedSharing: shared.trashedSharing,
     parts: library.parts,
     drafts: library.drafts,
     layouts: library.layouts,
@@ -54,6 +58,7 @@ export function createStore(storage: Storage) {
     saveSamples: oneAtATime(library.saveSamples),
     savePreview: oneAtATime(preview.savePreview),
     saveSettings: oneAtATime(studio.saveSettings),
+    saveAccess: oneAtATime(shared.saveAccess),
     addImage: oneAtATime(images.addImage),
     removeImage: oneAtATime(images.removeImage),
     saveFonts: oneAtATime(fonts.saveFonts),

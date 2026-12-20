@@ -120,6 +120,20 @@ way, `router.post(path, answer, 'publisher')`. A request with less is refused 40
 what they are (`Only a publisher can do this: you’re an editor.`). `GET /api/me` answers who's signed in, their role,
 whether they're an admin, and whether roles are on, which the studio hides or disables what they can't do by.
 
+### Sharing a library
+
+With roles on, a library is seen only by the people it's shared with, each at a role in it. Its access is kept with it
+(`libraries/<id>/access.json`, so it goes to the trash and comes back with it): `{ everyone, shares }`, `everyone`
+sharing it with everyone signed in at their role across the studio, and each share a who (an email, `@` and a domain,
+a group, a script's client id) and a role. A person's role in a library is the highest of everyone's and each share
+naming them, a group's or their own; an admin is a publisher of every library, so none is left with nobody. Whoever
+makes a library is its first publisher. `/api/libraries` and its summary list only those shared with whoever asks,
+each with their `role` in it; a route about a library (`:library` in its path, a module's too) is held to the person's
+role there, and answered 404, as if it weren't there, for one not shared with them; the trash lists only those they
+could bring back, a publisher's of each. `GET /api/libraries/<id>/access` answers who it's shared with, and
+`PUT`, a publisher's, shares it, refused in a sentence when it leaves nobody to publish it. With roles off, every
+library is everyone's and nothing is kept.
+
 ## The handler
 
 `createHandler({ auth, origins, bodyLimit })` builds the routes once and answers with a handler, its `fetch` and `routes`:

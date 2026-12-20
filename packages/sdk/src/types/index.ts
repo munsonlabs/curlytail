@@ -17,6 +17,7 @@ export interface ListedLibrary extends Library {
 export interface TrashedLibrary extends Library {
   deletedAt: string
   keptUntil: string
+  role?: Role
 }
 
 export type DraftedKind = 'drafts' | 'theme' | 'layouts'
@@ -69,4 +70,16 @@ export interface SignedInAs {
   role: Role
   admin: boolean
   roles: boolean
+}
+
+// `who`: an email, `@` and a domain, or a group or a script's client id.
+export interface Share {
+  who: string
+  role: Role
+}
+
+// Who a library is shared with: `everyone`, everyone signed in at their role across the studio, and each share.
+export interface LibrarySharing {
+  everyone?: boolean
+  shares: Share[]
 }

@@ -17,4 +17,4 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | `files.ts`   | `fileEnding`, how a file's name ends                                                                                                                                                                               |
 
 It also exports, as types, what the server's routes answer with (`../types/`): a library as listed, summed up or
-trashed, an image, a library's fonts, a snapshot and its history, and who's signed in (`SignedInAs`).
+trashed, an image, a library's fonts, a snapshot and its history, who's signed in (`SignedInAs`), and who a library is shared with (`LibraryAccess`, each `Share` a who and a role).

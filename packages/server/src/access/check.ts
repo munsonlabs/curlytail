@@ -1,9 +1,36 @@
-import { type Role, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
+import { LIBRARY_ID, PART_ID, type Role, ownerOf, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
-import type { RouteContext } from '../types/index'
+import type { Access, RouteContext } from '../types/index'
+import { roleIn } from './libraryRole'
 
-/** Refuses, 403 in a sentence, a request whose role is under the least its route needs. */
-export async function checkRole(least: Role | undefined, { access }: RouteContext): Promise<void> {
-  if (!least || !access) return
-  if (!roleAtLeast(access.role, least)) throw new ServerError(roleRefusal(least, access.role), 403)
+interface Where {
+  role?: Role
+  name: string
+  // A library not shared with them is answered as one that isn't there.
+  missing: string
+}
+
+// The library a route's path names, there or in the trash, and the request's role in it; nothing for a path naming none.
+async function libraryNamed({ params, store }: RouteContext, access: Access): Promise<Where | undefined> {
+  const named = params.library
+  if (!named || !(LIBRARY_ID.test(named) || PART_ID.test(named))) return undefined
+  const id = ownerOf(named)
+  const library = (await store.libraries()).find((each) => each.id === id)
+  if (library) return { role: roleIn(await store.access(id), access), name: library.name, missing: `No library "${named}" here.` }
+  const trashed = await store.trashedAccess(id)
+  if (trashed) return { role: roleIn(trashed.access, access), name: trashed.library.name, missing: `No library "${id}" in the trash.` }
+  return undefined
+}
+
+/**
+ * Refuses a request whose role is under the least its route needs, 403 in a sentence: in the library its path names, its
+ * role there (a 404 for one not shared with it, as if it weren't there), else its role across the studio.
+ */
+export async function checkRole(least: Role | undefined, context: RouteContext): Promise<void> {
+  const { access } = context
+  if (!least || !access || !access.on || access.admin) return
+  const where = await libraryNamed(context, access)
+  if (where && !where.role) throw new ServerError(where.missing, 404)
+  const role = where ? where.role : access.role
+  if (!roleAtLeast(role, least)) throw new ServerError(roleRefusal(least, role, where && `of ${where.name}`), 403)
 }

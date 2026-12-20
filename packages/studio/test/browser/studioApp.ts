@@ -3,7 +3,7 @@ import { vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
-import type { Role, SignedInAs } from '@curlytail/sdk/api'
+import type { LibraryAccess, Role, SignedInAs } from '@curlytail/sdk/api'
 import { type Session, createStudioApp } from '@curlytail/studio'
 
 export const kit = createKit({ sources: [] })
@@ -31,6 +31,7 @@ interface Kept {
   samples?: Record<string, unknown>
   fonts?: Record<string, unknown>
   role?: Role
+  access?: LibrarySharing
 }
 
 // The studio's server, as the studio asks it, over libraries kept in memory: "news" holding one draft, to begin with;
@@ -90,6 +91,10 @@ export function serve(
     if (kind === 'samples' && method === 'PUT') library.samples = body.samples as Record<string, unknown>
     if (kind === 'samples') return { samples: library.samples ?? {} }
     if (kind === 'fonts') return { fonts: library.fonts ?? {} }
+    if (kind === 'access' && method === 'PUT' && (body.access as LibrarySharing).shares.some((share) => /\s/.test(share.who)))
+      return Response.json({ error: 'Share with an email, a domain, a group or a client id.' }, { status: 400 })
+    if (kind === 'access' && method === 'PUT') library.access = body.access as LibrarySharing
+    if (kind === 'access') return { access: library.access ?? { shares: [] } }
     return undefined
   }
   vi.stubGlobal('fetch', async (url: string | URL, init: RequestInit = {}) => {

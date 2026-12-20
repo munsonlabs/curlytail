@@ -66,7 +66,7 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
   chrome, and its logo and paw), each module's `settings` part (given `name`, to save its part under), the addresses it
   opens what's published at, the libraries deleted in the last 30 days with Restore, and the API page (`/settings/api`),
   every route the server answers, its own and each module's, with the least role it needs and a request to copy. A library's Settings tab is there
-  when a module puts a `library-settings` part on it. A library deleted from its card on home goes with Undo on the
+  for its publishers where there are roles, with its Sharing, and when a module puts a `library-settings` part on it. A library deleted from its card on home goes with Undo on the
   toast.
 - The editor page opens `<CurlytailStudio>` on the library's drafts (the widgets a webview's page draws `kept`), look and icon set (`useDrafts`,
   `useLibraryTheme`, `useLibraryIcons`), its kit in the library's look and its samples, with each module's `plugin`
@@ -107,8 +107,11 @@ only what their role lets them do, saying why the rest is off in a tooltip (pegb
 the top of the page: a **viewer** looks at the libraries, their widgets, theme and samples, with New library, New,
 Open the studio, Save and the like off, and the editor not opened (the overview in its place); an **editor** changes
 drafts too; a **publisher** also publishes, makes live, deletes a library, brings one back and changes the studio's
-settings, which anyone else sees only to look at. A module's part asks the same of the host (`access.can`,
-`access.whyNot`). With no roles set on the server, everyone can do everything, as before there were roles.
+settings, which anyone else sees only to look at. A role is the person's in each library, as it's shared with them:
+home lists only those shared with them, and a library's publishers share it from its Settings (**Sharing**: everyone in
+the studio at their own role, or each person by email, `@` and a domain, a group or a script's client id at a role). A
+module's part asks the same of the host (`access.can`, `access.whyNot`). With no roles set on the server, everyone can
+do everything, as before there were roles.
 
 ## The host's context
 

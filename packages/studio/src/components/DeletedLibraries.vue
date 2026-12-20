@@ -23,7 +23,7 @@ onMounted(read)
 <template>
   <Card
     title="Deleted libraries"
-    description="A deleted library is kept for 30 days, with its drafts. Restored, it’s as it was, and apps loading it find it again."
+    description="A deleted library is kept for 30 days, with its drafts, listed here for its publishers. Restored, it’s as it was, and apps loading it find it again."
     icon="i-lucide-trash-2"
     variant="raised"
   >
