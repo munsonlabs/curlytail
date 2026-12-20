@@ -52,6 +52,7 @@ export type {
   Guard,
   HtmlBlockOptions,
   GuardedAction,
+  Handle,
   IndexCache,
   IndexEntry,
   ItemReader,

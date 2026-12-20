@@ -11,12 +11,13 @@ import { nodeStyle } from '../definitions/styles'
 import type { Locals, Placeholder, TreeNode } from '../types'
 import { drewSomething } from './drawn'
 import { stoppedDrawing } from './failures'
+import { createHandle } from './handle'
 import { useRenderer } from './renderer'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 // `host`: the attrs of the use a component's root is drawn for.
 const props = defineProps<{ node: TreeNode; locals: Locals; host?: Record<string, unknown> }>()
-const { nested: inNestedWidget, kit, readValue, clickHandler, eventHandlers, placeholder, report } = useRenderer()
+const { nested: inNestedWidget, kit, readValue, run, scope, clickHandler, eventHandlers, placeholder, report } = useRenderer()
 const read = (path: string): unknown => readValue(path, props.locals)
 
 const block = computed(() => kit().blocks[props.node.type])
@@ -28,9 +29,16 @@ const boundValue = (name: string, path: string): unknown => read(path) ?? props.
 // A kit's own block may not give its component the defaults its spec says, so they're given here.
 const specDefaults = computed(() => Object.fromEntries(Object.entries(block.value?.props ?? {}).map(([name, prop]) => [name, prop.default])))
 
+const handle = computed(() => {
+  if (!block.value?.handle) return undefined
+  const { node, locals } = props
+  return createHandle({ scope, read: (path) => readValue(path, locals), run: (action, carried) => run(node, action, locals, carried) })
+})
+
 const drawnProps = computed(() => {
   const drawn: Record<string, unknown> = { ...specDefaults.value, ...props.node.props }
   for (const [name, path] of Object.entries(props.node.bind ?? {})) drawn[name] = boundValue(name, path)
+  if (handle.value) drawn.curlytail = handle.value
   return drawn
 })
 
