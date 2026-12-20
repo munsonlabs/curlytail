@@ -2,8 +2,8 @@ import { type LibraryAccess, type Role, highestRole } from '@curlytail/sdk/api'
 import type { Access } from '../types/index'
 import { names } from './who'
 
-// Shared with nobody: only the admins see it.
-const SHARED_WITH_NOBODY: LibraryAccess = { shares: [] }
+/** Who a library never shared, as one made before roles, is shared with: nobody, so only the admins see it. */
+export const UNSHARED: LibraryAccess = { shares: [] }
 
 /**
  * A request's role in a library, the highest its access gives them (everyone's, at their role across the studio, or a
@@ -11,7 +11,7 @@ const SHARED_WITH_NOBODY: LibraryAccess = { shares: [] }
  */
 export function roleIn(kept: LibraryAccess | undefined, access: Access): Role | undefined {
   if (!access.on || access.admin) return 'publisher'
-  const { everyone, shares } = kept ?? SHARED_WITH_NOBODY
+  const { everyone, shares } = kept ?? UNSHARED
   return highestRole([everyone ? access.role : undefined, ...shares.filter((share) => names(share.who, access)).map((share) => share.role)])
 }
 

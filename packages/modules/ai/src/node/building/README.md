@@ -16,4 +16,5 @@ Its host hands it what it can't name: `load`, the app installed at an address (`
 and `studioFor`, the studio as a build reads it and saves to it (`BuildStudio`), made of the modules' clients. Each build
 saves as the request's `login`, the `Authorization` of whoever asked the studio, else as `headers`, this machine's own.
 The login goes to the studio with each request and is never kept with the job, which anyone with the AI's token can
-ask about.
+ask about. So a build is held to that person's role in the library, as they'd be in the studio's page: one they can only
+look at fails at its first save with the studio's sentence, and one they can't publish fails when it's asked to.

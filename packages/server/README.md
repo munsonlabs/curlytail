@@ -134,6 +134,14 @@ could bring back, a publisher's of each. `GET /api/libraries/<id>/access` answer
 `PUT`, a publisher's, shares it, refused in a sentence when it leaves nobody to publish it. With roles off, every
 library is everyone's and nothing is kept.
 
+A library made before roles were set has no access kept, and is read as shared with nobody (`{ shares: [] }`): only the
+admins see it, anyone else is answered 404, till an admin shares it. Nothing is written for it till its access is
+saved.
+
+A script by client credentials, the deploy's check or an agent, has no email: it's named by its client's id, in the
+admins' list as in a library's shares (`pipeline`), and a library it makes is shared with it. The AI's builds save as
+whoever asked for them, the login the studio hands on with the build, so each is refused as that person would be.
+
 ## The handler
 
 `createHandler({ auth, origins, bodyLimit })` builds the routes once and answers with a handler, its `fetch` and `routes`:

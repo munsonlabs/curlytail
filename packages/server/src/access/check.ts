@@ -28,7 +28,7 @@ async function libraryNamed({ params, store }: RouteContext, access: Access): Pr
  */
 export async function checkRole(least: Role | undefined, context: RouteContext): Promise<void> {
   const { access } = context
-  if (!least || !access || !access.on || access.admin) return
+  if (!least || !access?.on || (access.admin && least === 'viewer')) return
   const where = await libraryNamed(context, access)
   if (where && !where.role) throw new ServerError(where.missing, 404)
   const role = where ? where.role : access.role
