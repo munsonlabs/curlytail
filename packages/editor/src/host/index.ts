@@ -8,6 +8,7 @@ export type {
   BrandingParts,
   GoTo,
   Host,
+  HostAccess,
   HostApp,
   KitFor,
   LibraryFonts,

@@ -54,7 +54,10 @@ export const SERVER_SIGN_IN = [
   'OIDC_ALLOW_CLIENTS',
   'OIDC_EMAIL_CLAIM',
   'OIDC_GROUPS_CLAIM',
+  'OIDC_TRUST_UNVERIFIED_EMAIL',
   'OIDC_PERSON_CLAIM',
+  'OIDC_ROLE_CLAIM',
+  'OIDC_ADMINS',
 ]
 
 type Environment = Record<string, string | undefined>

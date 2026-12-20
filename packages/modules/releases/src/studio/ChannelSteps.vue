@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Definition } from '@curlytail/core'
-import { BaseButton, BaseIcon, BaseTooltip, CopyButton, StatusCard, formatWhen } from '@curlytail/pegboard'
+import { useHost } from '@curlytail/editor/host'
+import { BaseButton, BaseIcon, BaseTooltip, CopyButton, DisabledReason, StatusCard, formatWhen } from '@curlytail/pegboard'
 import type { OnChannel } from '../types/index'
 import { type ChangedParts, draftsStage } from './live'
 
@@ -18,6 +19,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ publish: []; makeLive: [release: number] }>()
 const stage = computed(() => draftsStage(props.changed, props.parts, props.publishedAs))
+const { access } = useHost()
+const cantEdit = computed(() => access.whyNot('editor', props.library))
+const cantPublish = computed(() => access.whyNot('publisher', props.library))
 const onIt = (channel: Shown) => (channel.release ? `Release ${channel.release}, ${formatWhen(channel.deployedAt!)}` : undefined)
 </script>
 
@@ -25,8 +29,12 @@ const onIt = (channel: Shown) => (channel.release ? `Release ${channel.release},
   <section class="channel-steps" aria-label="On the way to readers">
     <StatusCard name="Drafts" :title="stage.title" :detail="stage.detail" :color="stage.toPublish ? 'warning' : 'neutral'">
       <template #actions>
-        <BaseButton label="Open" size="sm" color="neutral" variant="soft" :to="{ name: 'edit', params: { library } }" />
-        <BaseButton label="Publish" size="sm" color="neutral" :loading="publishing" :disabled="!stage.toPublish" @click="emit('publish')" />
+        <DisabledReason v-slot="{ off }" :reason="cantEdit">
+          <BaseButton label="Open" size="sm" color="neutral" variant="soft" :disabled="off" :to="{ name: 'edit', params: { library } }" />
+        </DisabledReason>
+        <DisabledReason v-slot="{ off }" :reason="stage.toPublish ? cantPublish : undefined">
+          <BaseButton label="Publish" size="sm" color="neutral" :loading="publishing" :disabled="off || !stage.toPublish" @click="emit('publish')" />
+        </DisabledReason>
       </template>
     </StatusCard>
     <BaseIcon name="i-lucide-chevron-right" class="channel-steps-arrow" />
@@ -52,14 +60,16 @@ const onIt = (channel: Shown) => (channel.release ? `Release ${channel.release},
       <template #actions>
         <template v-if="preview.release">
           <CopyButton :text="preview.url" label="Copy URL" size="sm" />
-          <BaseButton
-            label="Make it live"
-            icon="i-lucide-radio"
-            size="sm"
-            color="neutral"
-            :disabled="preview.release === live.release"
-            @click="emit('makeLive', preview.release)"
-          />
+          <DisabledReason v-slot="{ off }" :reason="preview.release === live.release ? undefined : cantPublish">
+            <BaseButton
+              label="Make it live"
+              icon="i-lucide-radio"
+              size="sm"
+              color="neutral"
+              :disabled="off || preview.release === live.release"
+              @click="emit('makeLive', preview.release)"
+            />
+          </DisabledReason>
         </template>
         <BaseButton v-else label="Releases" size="sm" color="neutral" variant="soft" :to="{ name: 'releases', params: { library } }" />
       </template>

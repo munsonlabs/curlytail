@@ -12,6 +12,7 @@ export const AI_ROUTES: RouteGroup[] = [
       {
         method: 'POST',
         path: '/api/ai/build',
+        role: 'editor',
         does: 'Builds a library from a prompt and the app’s data (a feed, several as feeds, or samples). layout: false skips the layout; publish and live release it.',
         body: {
           ai: { url: 'https://<tunnel>.trycloudflare.com', token: '<token>' },
@@ -24,6 +25,7 @@ export const AI_ROUTES: RouteGroup[] = [
       {
         method: 'POST',
         path: '/api/ai/build/status',
+        role: 'editor',
         does: 'How a build is going: its steps, then what it made, or why it failed.',
         body: { ai: { url: 'https://<tunnel>.trycloudflare.com', token: '<token>' }, job: '<job>' },
       },

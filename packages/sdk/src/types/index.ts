@@ -1,4 +1,5 @@
 import type { Face } from '../api/fonts'
+import type { Role } from '../api/roles'
 
 // What the server answers with, as the client reads it.
 export interface Library {
@@ -7,8 +8,10 @@ export interface Library {
   createdAt: string
 }
 
+// `role`, what the person asking can do in it.
 export interface ListedLibrary extends Library {
   widgets: number
+  role?: Role
 }
 
 export interface TrashedLibrary extends Library {
@@ -57,4 +60,13 @@ export interface LibrarySummary extends ListedLibrary {
   // Each of its webviews that keeps drafts or a look of its own, by name: `player` is `news.player`.
   parts: string[]
   modules: Record<string, unknown>
+}
+
+// Who's signed in and what they can do across the studio: `roles` false where the server sets none, everyone a
+// publisher of every library.
+export interface SignedInAs {
+  person?: string
+  role: Role
+  admin: boolean
+  roles: boolean
 }

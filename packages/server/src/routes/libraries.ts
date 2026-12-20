@@ -40,12 +40,16 @@ export function libraryRoutes(router: Router, modules: readonly ServerModule[] =
 
   router.get(PATHS.trash, async (_request, { store }) => json({ libraries: await store.trashed() }))
 
-  router.post(PATHS.restoreLibrary, async (_request, { store, params }) => json({ library: await store.restore(params.library) }))
+  router.post(PATHS.restoreLibrary, async (_request, { store, params }) => json({ library: await store.restore(params.library) }), 'publisher')
 
-  router.delete(PATHS.library, async (_request, context) => {
-    const library = await knownLibrary(context)
-    if (partOf(library)) throw new ServerError(`A webview goes with its library: delete ${partOf(library)!.owner}.`)
-    await context.store.remove(library)
-    return json({ removed: library })
-  })
+  router.delete(
+    PATHS.library,
+    async (_request, context) => {
+      const library = await knownLibrary(context)
+      if (partOf(library)) throw new ServerError(`A webview goes with its library: delete ${partOf(library)!.owner}.`)
+      await context.store.remove(library)
+      return json({ removed: library })
+    },
+    'publisher',
+  )
 }

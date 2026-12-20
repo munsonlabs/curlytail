@@ -1,3 +1,6 @@
+import type { Role } from '@curlytail/sdk/api'
+import type { AskedIn, ModuleServices } from '@curlytail/sdk/server'
+import type { Who } from '../access/who'
 import type { Store } from '../store/index'
 import type { ModuleStore } from '../store/moduleStore'
 
@@ -19,9 +22,19 @@ export type Settings = Record<string, any>
 // list separated by commas), as a Worker's settings come with each request.
 export type Origins = string[] | ((env: Settings) => string | string[] | undefined)
 
-// Who a request came in as, by the claim its auth reads (an email unless told otherwise); none for a script.
-export interface SignedIn {
+// Who a request came in as, by the claim its auth reads (an email unless told otherwise), none for a script; who it
+// is to the studio's roles; and, from an auth that gives roles, its role across the studio and whether it's an admin.
+export interface SignedIn extends Who {
   person?: string
+  role?: Role
+  admin?: boolean
+}
+
+// What a request may do: `on` only where its auth gives roles, else it's a publisher and an admin, as before roles.
+export interface Access extends Who {
+  on: boolean
+  role: Role
+  admin: boolean
 }
 
 export interface Auth {
@@ -40,18 +53,21 @@ export interface HostWithPage extends Host {
   page: (request: Request) => Response | Promise<Response>
 }
 
+// `role`, the least a request needs for it; none for what's published, which is open.
 export interface Route {
   method: string
   path: string
+  role?: Role
 }
 
 // `rest` is what a path ending in `*` matched, `params` each `:name` in it, decoded; `person`, who's signed in, for a
-// route that records who did something.
+// route that records who did something; `access`, what they may do, for any route behind the lock.
 export interface RouteContext extends Host {
   rest: string
   params: Record<string, string>
   store: Store
   person?: string
+  access?: Access
 }
 
 export type RouteAnswer = (request: Request, context: RouteContext) => Promise<Response>
@@ -79,19 +95,18 @@ export type ModuleRouteContext = Omit<RouteContext, 'store'> & { store: ModuleSt
 
 export type ModuleRouteAnswer = (request: Request, context: ModuleRouteContext) => Promise<Response>
 
+// A route's `role` is the least it needs, a viewer for a GET and an editor for any other unless it says.
 export interface ModuleRouter {
-  get(path: string, answer: ModuleRouteAnswer): void
-  post(path: string, answer: ModuleRouteAnswer): void
-  put(path: string, answer: ModuleRouteAnswer): void
-  delete(path: string, answer: ModuleRouteAnswer): void
+  get(path: string, answer: ModuleRouteAnswer, role?: Role): void
+  post(path: string, answer: ModuleRouteAnswer, role?: Role): void
+  put(path: string, answer: ModuleRouteAnswer, role?: Role): void
+  delete(path: string, answer: ModuleRouteAnswer, role?: Role): void
 }
 
-export interface ModuleContext {
-  service<Service = unknown>(name: string): Service | undefined
-}
+export type ModuleContext = ModuleServices
 
 // A module's own store for the request whose route's context (any module's) it's given.
-export type OwnStore = (context: { store: ModuleStore }) => ModuleStore
+export type OwnStore = (context: AskedIn) => ModuleStore
 
 export interface ServerModule {
   name: string

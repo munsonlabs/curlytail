@@ -1,9 +1,12 @@
 import { PATHS } from './api'
+import type { Role } from './roles'
 
+// `role`, the least a person needs to be refused nothing: in the library a path names, else across the studio.
 export interface ServerRoute {
   method: string
   path: string
   does: string
+  role?: Role
   body?: unknown
 }
 
@@ -21,29 +24,45 @@ export const SERVER_ROUTES: RouteGroup[] = [
     title: 'Libraries',
     about: 'The studio’s libraries: each a set of widgets an app loads.',
     routes: [
-      { method: 'GET', path: PATHS.libraries, does: 'Every library, with how many widgets it has.' },
+      {
+        method: 'GET',
+        path: PATHS.libraries,
+        role: 'viewer',
+        does: 'Every library, with how many widgets it has and the role of whoever asks in it.',
+      },
       {
         method: 'GET',
         path: PATHS.librarySummaries,
+        role: 'viewer',
         does: 'Every library at once, with its drafts, the samples it keeps, its look, its webviews’ parts and what each module says of it.',
       },
-      { method: 'POST', path: PATHS.libraries, does: 'Makes a library, empty.', body: { id: 'news', name: 'News' } },
+      { method: 'POST', path: PATHS.libraries, role: 'editor', does: 'Makes a library, empty.', body: { id: 'news', name: 'News' } },
       {
         method: 'DELETE',
         path: PATHS.library,
+        role: 'publisher',
         does: 'Deletes a library: its drafts and what it published go to the trash, kept for 30 days, and apps loading it find nothing.',
       },
       {
         method: 'GET',
         path: PATHS.trash,
+        role: 'viewer',
         does: 'The libraries deleted in the last 30 days, newest gone first, each with when it went and when it goes for good.',
       },
       {
         method: 'POST',
         path: PATHS.restoreLibrary,
+        role: 'publisher',
         does: 'Brings a deleted library back from the trash, as it was, what it published served again.',
       },
     ],
+  },
+  {
+    id: 'access',
+    title: 'Access',
+    about:
+      'Who may do what. A viewer looks, an editor also changes drafts, a publisher also publishes, makes live and deletes: each across the studio, as the sign-in says. A route needing more than the person has is refused (403, in a sentence).',
+    routes: [{ method: 'GET', path: PATHS.me, role: 'viewer', does: 'Who’s signed in, their role across the studio, and whether they’re an admin.' }],
   },
   {
     id: 'drafts',
@@ -51,30 +70,42 @@ export const SERVER_ROUTES: RouteGroup[] = [
     about:
       'What’s being edited: a library’s widgets, layouts, look, icons and samples, each saved whole. A save sent with the revision it was read at is refused (409) once someone else has saved since, so nobody’s work is written over.',
     routes: [
-      { method: 'GET', path: PATHS.drafts, does: 'The widgets being edited, and the revision they were read at.' },
-      { method: 'PUT', path: PATHS.drafts, does: 'Replaces them, answering the next revision.', body: { widgets: [], revision: 1 } },
-      { method: 'GET', path: PATHS.layouts, does: 'The layouts being edited (null before any), and their revision.' },
-      { method: 'PUT', path: PATHS.layouts, does: 'Replaces them.', body: { layouts: [], revision: 1 } },
-      { method: 'GET', path: PATHS.theme, does: 'The library’s own look: token values over the kit’s theme, and their revision.' },
-      { method: 'PUT', path: PATHS.theme, does: 'Replaces it.', body: { vars: { '--w-accent': '#07866b' }, revision: 1 } },
-      { method: 'GET', path: PATHS.icons, does: 'The library’s icon set: a base set, and its own SVGs.' },
-      { method: 'PUT', path: PATHS.icons, does: 'Replaces it.', body: { icons: { base: 'lucide' } } },
-      { method: 'GET', path: PATHS.samples, does: 'What it’s drawn with while edited: where the app’s data loads from, and samples kept with it.' },
+      { method: 'GET', path: PATHS.drafts, role: 'viewer', does: 'The widgets being edited, and the revision they were read at.' },
+      { method: 'PUT', path: PATHS.drafts, role: 'editor', does: 'Replaces them, answering the next revision.', body: { widgets: [], revision: 1 } },
+      { method: 'GET', path: PATHS.layouts, role: 'viewer', does: 'The layouts being edited (null before any), and their revision.' },
+      { method: 'PUT', path: PATHS.layouts, role: 'editor', does: 'Replaces them.', body: { layouts: [], revision: 1 } },
+      { method: 'GET', path: PATHS.theme, role: 'viewer', does: 'The library’s own look: token values over the kit’s theme, and their revision.' },
+      { method: 'PUT', path: PATHS.theme, role: 'editor', does: 'Replaces it.', body: { vars: { '--w-accent': '#07866b' }, revision: 1 } },
+      { method: 'GET', path: PATHS.icons, role: 'viewer', does: 'The library’s icon set: a base set, and its own SVGs.' },
+      { method: 'PUT', path: PATHS.icons, role: 'editor', does: 'Replaces it.', body: { icons: { base: 'lucide' } } },
+      {
+        method: 'GET',
+        path: PATHS.samples,
+        role: 'viewer',
+        does: 'What it’s drawn with while edited: where the app’s data loads from, and samples kept with it.',
+      },
       {
         method: 'PUT',
         path: PATHS.samples,
+        role: 'editor',
         does: 'Replaces them.',
         body: { samples: { feeds: [{ url: 'https://example.com/feed.json', label: 'Home' }] } },
       },
       {
         method: 'PUT',
         path: PATHS.preview,
+        role: 'editor',
         does: 'The files its phone preview reads, by name, as the app makes them from its samples.',
         body: { files: { 'feed.json': {} } },
       },
-      { method: 'GET', path: PATHS.history, does: 'Snapshots of its widgets, look and layouts as they were saved, newest first.' },
-      { method: 'GET', path: PATHS.historyEntry, does: 'One snapshot: its widgets, look and layouts.' },
-      { method: 'POST', path: PATHS.restoreHistory, does: 'Makes a snapshot the drafts again, as a snapshot of its own, so it can be undone.' },
+      { method: 'GET', path: PATHS.history, role: 'viewer', does: 'Snapshots of its widgets, look and layouts as they were saved, newest first.' },
+      { method: 'GET', path: PATHS.historyEntry, role: 'viewer', does: 'One snapshot: its widgets, look and layouts.' },
+      {
+        method: 'POST',
+        path: PATHS.restoreHistory,
+        role: 'editor',
+        does: 'Makes a snapshot the drafts again, as a snapshot of its own, so it can be undone.',
+      },
     ],
   },
   {
@@ -82,10 +113,11 @@ export const SERVER_ROUTES: RouteGroup[] = [
     title: 'Settings',
     about: 'The studio’s own: the addresses it opens what’s published at, and its branding.',
     routes: [
-      { method: 'GET', path: PATHS.settings, does: 'The studio’s settings.' },
+      { method: 'GET', path: PATHS.settings, role: 'viewer', does: 'The studio’s settings.' },
       {
         method: 'PUT',
         path: PATHS.settings,
+        role: 'publisher',
         does: 'Replaces them, refused (400, in a sentence) when one isn’t as it should be.',
         body: { settings: { addresses: { feed: 'https://example.com/feed' }, branding: { name: 'Newsroom', accent: '#07866b' } } },
       },
@@ -111,22 +143,25 @@ export const SERVER_ROUTES: RouteGroup[] = [
     about:
       'A library’s own files, each sent as base64, checked by its ending, its size and how its bytes start, and published as it’s saved under a name with its fingerprint, so it’s cached for good.',
     routes: [
-      { method: 'GET', path: PATHS.images, does: 'Its uploaded images, newest first, each with where it’s published.' },
+      { method: 'GET', path: PATHS.images, role: 'viewer', does: 'Its uploaded images, newest first, each with where it’s published.' },
       {
         method: 'POST',
         path: PATHS.images,
+        role: 'editor',
         does: 'Uploads an image (.png, .jpg, .gif, .webp, .avif, .svg), at most 5 MB. It’s live at once, at /published/:library/images/:file.',
         body: { name: 'logo.svg', data: 'PHN2ZyB4bWxucz0i…' },
       },
-      { method: 'DELETE', path: PATHS.image, does: 'Takes an image away.' },
+      { method: 'DELETE', path: PATHS.image, role: 'editor', does: 'Takes an image away.' },
       {
         method: 'GET',
         path: PATHS.fonts,
+        role: 'viewer',
         does: 'Its fonts: the app’s own stylesheet’s address, the font files uploaded for it, and where the stylesheet made from them is.',
       },
       {
         method: 'PUT',
         path: PATHS.fonts,
+        role: 'editor',
         does: 'Sets the stylesheet’s address, and what each uploaded file is a font of.',
         body: {
           fonts: {
@@ -138,10 +173,11 @@ export const SERVER_ROUTES: RouteGroup[] = [
       {
         method: 'POST',
         path: PATHS.fontFiles,
+        role: 'editor',
         does: 'Uploads a font file (.woff2, .woff, .ttf, .otf), at most 2 MB. It’s live at once, in the stylesheet at /published/:library/fonts.css.',
         body: { name: 'Inter-Bold.woff2', data: '<base64>' },
       },
-      { method: 'DELETE', path: PATHS.fontFile, does: 'Takes a font file away, and its face out of the stylesheet.' },
+      { method: 'DELETE', path: PATHS.fontFile, role: 'editor', does: 'Takes a font file away, and its face out of the stylesheet.' },
     ],
   },
   {
@@ -152,7 +188,8 @@ export const SERVER_ROUTES: RouteGroup[] = [
       {
         method: 'PUT',
         path: PATHS.publish,
-        does: 'Publishes a file, JSON only, read at the same name under /published/.',
+        role: 'publisher',
+        does: 'Publishes a file of the studio’s own, JSON only and outside every library’s folder, read under /published/.',
         body: { title: 'Hello' },
       },
     ],
@@ -161,6 +198,6 @@ export const SERVER_ROUTES: RouteGroup[] = [
     id: 'server',
     title: 'Server',
     about: 'The server itself.',
-    routes: [{ method: 'GET', path: PATHS.health, does: 'Whether the server and its storage answer.' }],
+    routes: [{ method: 'GET', path: PATHS.health, role: 'viewer', does: 'Whether the server and its storage answer.' }],
   },
 ]

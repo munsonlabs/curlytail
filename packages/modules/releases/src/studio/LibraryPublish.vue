@@ -65,6 +65,7 @@ async function publishNow(note: string) {
     :parts="parts"
     :published-as="publishedAs"
     :publishing="publishing"
+    :cant-publish="host.access.whyNot('publisher', library)"
     @publish="publishNow"
   />
 </template>

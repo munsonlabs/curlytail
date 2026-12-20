@@ -8,7 +8,8 @@ import { WIDGET_STARTERS, appStarters, type Starter } from './starters'
 // Home's ask box: what to make, and in which library, with things to start from under it (that library's app's own
 // ideas, else a few of any). Asked, the library's overview makes it there (`?ask=`, read once and forgotten).
 const host = useHost()
-const { libraries } = host
+// Only those the person can change: what's asked for is saved to its drafts.
+const libraries = computed(() => host.libraries.value.filter((library) => host.access.can('editor', library.id)))
 
 const picked = ref<string>()
 // The library picked, else the first that names an app, else the first.

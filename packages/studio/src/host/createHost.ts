@@ -5,6 +5,7 @@ import { createClient } from '@curlytail/sdk/client'
 import { createServices, moduleParts } from '@curlytail/editor'
 import { type AppService, type Host, type HostApp, type KitFor, type LibraryWorkspace, type Phone, madeOnce } from '@curlytail/editor/host'
 import type { HostOptions } from '../types'
+import { hostAccess } from './access'
 import { useBranding } from './branding'
 import { libraryFonts } from './libraryFonts'
 import { libraryImages } from './libraryImages'
@@ -46,9 +47,10 @@ export function createHost({
 
   const origin = () => server || globalThis.location?.origin || ''
 
+  // Who's signed in is read with the libraries the first time, so a page knows what they may do as it draws.
   let reading: Promise<ListedLibrary[]> | undefined
   async function readLibraries() {
-    const list = await client.libraries()
+    const [list] = await Promise.all([client.libraries(), readAccess()])
     libraries.value = list
     return list
   }
@@ -70,6 +72,8 @@ export function createHost({
     const extensions = (service('extensions') as { forLibrary(library: string, kit: Kit): KitFor } | undefined)?.forLibrary(library, kit)
     return extensions ?? { kit: shallowRef(kit), extensionsRead: Promise.resolve() }
   }
+
+  const { access, read: readAccess } = hostAccess(client, libraries, libraryName)
 
   const appService = () => service('app') as AppService | undefined
 
@@ -115,7 +119,8 @@ export function createHost({
   }
 
   function feedFor(library: string | undefined, channel: Channel = 'live', feed?: string, app?: string) {
-    if (library) void workspaceFor(library)?.savePreview?.()
+    // A viewer's phone shows what an editor's saved last: saving it is a change.
+    if (library && access.can('editor', library)) void workspaceFor(library)?.savePreview?.()
     return pageAt(previewAddress(library, app), library, channel, feed)
   }
 
@@ -154,6 +159,7 @@ export function createHost({
   const host: Host = {
     modules,
     client,
+    access,
     libraries,
     refreshLibraries,
     libraryName,

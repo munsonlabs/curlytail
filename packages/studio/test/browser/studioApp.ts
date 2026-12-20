@@ -3,6 +3,7 @@ import { vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
+import type { Role, SignedInAs } from '@curlytail/sdk/api'
 import { type Session, createStudioApp } from '@curlytail/studio'
 
 export const kit = createKit({ sources: [] })
@@ -29,17 +30,22 @@ interface Kept {
   vars?: Record<string, string>
   samples?: Record<string, unknown>
   fonts?: Record<string, unknown>
+  role?: Role
 }
 
-// The studio's server, as the studio asks it, over libraries kept in memory: "news" holding one draft, to begin with.
+// The studio's server, as the studio asks it, over libraries kept in memory: "news" holding one draft, to begin with;
+// `me`, who it says is signed in, where it says.
 export function serve(
   libraries: Kept[] = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card] }],
   settings: Record<string, unknown> = {},
+  me?: SignedInAs,
 ) {
-  const listed = () => libraries.map(({ id, name, createdAt, drafts }) => ({ id, name, createdAt, widgets: drafts.length }))
+  const listed = () =>
+    libraries.map(({ id, name, createdAt, drafts, role }) => ({ id, name, createdAt, widgets: drafts.length, ...(role && { role }) }))
   const find = (id: string) => libraries.find((library) => library.id === id)
   const trashed: (Kept & { deletedAt: string; keptUntil: string })[] = []
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
+    if (path === '/api/me') return me
     if (path === '/api/settings' && method === 'PUT') {
       const sent = body.settings as { branding?: { logo?: string } }
       if ((sent.branding?.logo?.length ?? 0) > 50_000) return Response.json({ error: 'The logo is over 50 KB.' }, { status: 400 })

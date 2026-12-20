@@ -14,6 +14,7 @@ export {
   type PageChannel,
   postDrafts,
 } from './preview'
+export { ROLES, type Role, highestRole, isRole, roleAtLeast, roleRefusal } from './roles'
 export { type RouteGroup, SERVER_ROUTES, type ServerRoute } from './routes'
 export {
   ALL_FEEDS,
@@ -37,6 +38,7 @@ export type {
   LibrarySummary,
   ListedLibrary,
   Revisions,
+  SignedInAs,
   Snapshot,
   TrashedLibrary,
 } from '../types/index'

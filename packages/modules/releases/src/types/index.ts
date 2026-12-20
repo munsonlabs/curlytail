@@ -1,4 +1,5 @@
 import type { BlockSpec, Definition, KitManifest, LayoutDefinition, LibraryIndex, Publication } from '@curlytail/core'
+import type { Role } from '@curlytail/sdk/api'
 
 // What a release carries besides its widgets, each as a hash: the same hash, the same of it.
 export interface ReleaseLook {
@@ -139,9 +140,10 @@ export interface ReleasesRouteContext {
 
 export type ReleasesRouteAnswer = (request: Request, context: ReleasesRouteContext) => Promise<Response>
 
+// `role`, the least a route needs: a viewer for a GET and an editor for a POST unless it says.
 export interface ReleasesRouter {
-  get(path: string, answer: ReleasesRouteAnswer): void
-  post(path: string, answer: ReleasesRouteAnswer): void
+  get(path: string, answer: ReleasesRouteAnswer, role?: Role): void
+  post(path: string, answer: ReleasesRouteAnswer, role?: Role): void
 }
 
 export interface ServerModuleContext {

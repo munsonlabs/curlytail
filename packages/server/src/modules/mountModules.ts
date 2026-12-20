@@ -1,4 +1,4 @@
-import { API_BASE, PATHS, PUBLISHED_BASE } from '@curlytail/sdk/api'
+import { API_BASE, PATHS, PUBLISHED_BASE, type Role } from '@curlytail/sdk/api'
 import type { Router } from '../router'
 import { moduleStore, sameRequestStore } from '../store/moduleStore'
 import type { ModuleContext, ModuleRouteAnswer, ModuleRouter, ServerModule } from '../types/index'
@@ -31,8 +31,8 @@ export function moduleContext(modules: readonly ServerModule[]): ModuleContext {
 }
 
 function scopedRouter(router: Router, base: string, name: string): ModuleRouter {
-  const scoped = (add: Router['get']) => (path: string, answer: ModuleRouteAnswer) =>
-    add(`${base}${path}`, (request, context) => answer(request, { ...context, store: moduleStore(context.storage, context.store, name) }))
+  const scoped = (add: Router['get']) => (path: string, answer: ModuleRouteAnswer, role?: Role) =>
+    add(`${base}${path}`, (request, context) => answer(request, { ...context, store: moduleStore(context.storage, context.store, name) }), role)
   return { get: scoped(router.get), post: scoped(router.post), put: scoped(router.put), delete: scoped(router.delete) }
 }
 

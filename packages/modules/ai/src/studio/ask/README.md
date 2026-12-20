@@ -2,7 +2,9 @@
 
 The AI's ask boxes, each a part at one of the studio's places, so each is there only where its place is: a box needs the
 page that has the place (the Layouts page is the layouts module's), and is gone with it. Each is `AskCard`, things to
-start from under it (`PromptStarters`) until something's asked, and what's been asked under it (`AskThread`).
+start from under it (`PromptStarters`) until something's asked, and what's been asked under it (`AskThread`). What's
+asked is saved to a library's drafts, so each is there only for who can change them (the host's `access`): home's asks
+in only those libraries.
 
 | File                  | What it is                                                                                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

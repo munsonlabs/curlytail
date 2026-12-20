@@ -5,6 +5,7 @@ import { type Definition, type IconSet, type TokenValues, Widget } from '@curlyt
 import { AppPage, LoadError, ThemeTokens, libraryKit, useLibraryTheme } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import {
+  BaseAlert,
   BaseButton,
   BaseTooltip,
   type ChangeOptions,
@@ -24,6 +25,7 @@ import { changedTokens, previewWidgets } from './theme'
 
 const library = String(useRoute().params.library)
 const host = useHost()
+const cantEdit = computed(() => host.access.whyNot('editor', library))
 const scheme = usePageScheme()
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
@@ -59,6 +61,7 @@ const changed = computed(() => changedTokens(opened.value, vars.value))
 const history = useHistory()
 let stepFrom: TokenValues | undefined
 function change(next: TokenValues, { record = true }: ChangeOptions = {}) {
+  if (cantEdit.value) return
   const before = stepFrom ?? vars.value
   vars.value = next
   if (!record) return void (stepFrom = before)
@@ -116,18 +119,21 @@ const shows = (view: 'tokens' | 'widgets') => !stacked.value || showing.value ==
       />
     </template>
 
+    <BaseAlert v-if="cantEdit" color="neutral" variant="subtle" icon="i-lucide-lock" title="Yours to look at" :description="cantEdit" />
     <LoadError v-if="serverError" :library="library" :missing="missing" :error="serverError" />
     <div v-else-if="loaded" class="theme-page">
       <EditorSegmented v-if="stacked" v-model="showing" :items="views" label="Show" size="md" fill />
       <Card v-show="shows('tokens')" variant="outline" :ui="{ root: 'theme-page-tokens' }">
-        <LibraryFonts :library="ownerOf(library)" :vars="{ ...base.themes[0]?.values, ...vars }" @use="useFont" />
-        <ThemeTokens
-          :kit="workspace.kit"
-          :model-value="vars"
-          :fonts="families"
-          :scope="`every widget in ${host.libraryName(library)}`"
-          @update:model-value="change"
-        />
+        <fieldset class="theme-page-fields" :disabled="!!cantEdit">
+          <LibraryFonts :library="ownerOf(library)" :vars="{ ...base.themes[0]?.values, ...vars }" @use="useFont" />
+          <ThemeTokens
+            :kit="workspace.kit"
+            :model-value="vars"
+            :fonts="families"
+            :scope="`every widget in ${host.libraryName(library)}`"
+            @update:model-value="change"
+          />
+        </fieldset>
       </Card>
       <section v-show="shows('widgets')" class="theme-page-preview">
         <p v-if="!shown.length" class="theme-page-empty">No widget here has a sample to draw it on yet.</p>
@@ -151,6 +157,9 @@ const shows = (view: 'tokens' | 'widgets') => !stacked.value || showing.value ==
 </template>
 
 <style scoped>
+.theme-page-fields {
+  display: contents;
+}
 .theme-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -120,7 +120,7 @@ describe('a module on the server', () => {
 
   it('answers only where it’s mounted: a module that isn’t there is a 404 from the server, never the studio’s page', async () => {
     const { handler, send } = serverWith([notes])
-    expect(handler.routes()).toContainEqual({ method: 'GET', path: '/api/notes/:library' })
+    expect(handler.routes()).toContainEqual({ method: 'GET', path: '/api/notes/:library', role: 'viewer' })
     const missing = await send('GET', '/api/pins/news')
     expect([missing.status, await missing.json()]).toEqual([404, { error: 'No GET /api/pins/news here.' }])
   })

@@ -37,7 +37,8 @@ export const serverModules = [releases]
 
 ## A release
 
-`POST /api/releases/<library>` publishes `{ publication, layouts, note, build }`: the publication `createPublication`
+`POST /api/releases/<library>`, a publisher's to send (an editor is refused 403 in a sentence), publishes
+`{ publication, layouts, note, build }`: the publication `createPublication`
 makes of the drafts with the library's kit (its index and a file per widget), the library's layouts, a note, and the
 build of its app the page was opened with. It answers `201 { release }`. Its files go to
 `published/<library>/versions/<n>/`, `n` the next number past every release recorded and every folder there, and are
@@ -87,7 +88,7 @@ as a release's is, and only the one edited is drawn again. A dev link isn't amon
 ## Channels
 
 A channel's index is what an app loads: `published/<library>/index.json` for Live, `index.preview.json` for Preview.
-`POST /api/releases/<library>/channels/<channel>` with `{ release }` points it at a release: the release's index, its
+`POST /api/releases/<library>/channels/<channel>` with `{ release }`, a publisher's too, points it at a release: the release's index, its
 paths from the library's folder (`versions/<n>/…`), saying which release (`release`), when (`deployedAt`) and the build
 it was made for, and, while its widgets come to no more than `MOST_INLINE` (200,000 characters of JSON), each widget's
 `definition` in it, so an app draws its first screen after one request; a larger library's stay files of their own,
@@ -106,7 +107,7 @@ on home.
 
 ## Before a build is installed
 
-`POST /api/releases/installs/check` asks, before a deploy, whether a build still draws what's live and in preview
+`POST /api/releases/installs/check`, which a viewer may send as it changes nothing, asks, before a deploy, whether a build still draws what's live and in preview
 (`checkInstall` in `@curlytail/builds/deploy` sends it): `{ address, version, label, kit }`, the install's address and
 its `app.json`'s version and label, and its kit (`studio/kit.json`), or `{ app, … }`, its app's id in place of the
 address, for every library running that app wherever it's installed (one build deployed to many sites). With the

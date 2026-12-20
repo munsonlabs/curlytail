@@ -1,6 +1,6 @@
 import type { Component, Ref } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
-import type { Channel, Feed, FeedAddress, Fonts, Image, ListedLibrary, RouteGroup } from '@curlytail/sdk/api'
+import type { Channel, Feed, FeedAddress, Fonts, Image, ListedLibrary, Role, RouteGroup, SignedInAs } from '@curlytail/sdk/api'
 import type { Client, FetchSamplesOptions, FontUpload } from '@curlytail/sdk/client'
 import type { StudioPlugin } from './index'
 
@@ -60,9 +60,18 @@ export interface Services {
 
 export type GoTo = string | { name: string; params?: Record<string, string>; query?: Record<string, string> }
 
+// What the person signed in may do: across the studio, or in a library.
+export interface HostAccess {
+  me: Ref<SignedInAs>
+  can(role: Role, library?: string): boolean
+  // Why they can't, in a sentence for a control that's off; nothing when they can.
+  whyNot(role: Role, library?: string): string | undefined
+}
+
 export interface Host {
   modules: readonly StudioModule[]
   client: Client
+  access: HostAccess
   libraries: Ref<ListedLibrary[]>
   refreshLibraries(): Promise<ListedLibrary[]>
   libraryName(id: string): string

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { BaseButton, BaseFormField, BaseIcon, BaseInput, Card, useAction, useNotify } from '@curlytail/pegboard'
+import { BaseAlert, BaseButton, BaseFormField, BaseIcon, BaseInput, Card, useAction, useNotify } from '@curlytail/pegboard'
 import { AppPage, lazy } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import BrandingSettings from '../components/BrandingSettings.vue'
@@ -10,7 +10,9 @@ import { webAddressProblem } from '@munsonlabs/sitereader/names'
 import { type AddressRow, addressRows } from './settings'
 
 const notify = useNotify()
-const { modules, servicesWith, settings } = useHost()
+const { access, modules, servicesWith, settings } = useHost()
+// The studio's own are a publisher's to change: anyone else sees them as they are.
+const cantChange = computed(() => access.whyNot('publisher'))
 const sections = modules.flatMap((module) => (module.settings ? [{ name: module.name, part: lazy(module.settings) }] : []))
 
 const rows = computed(() => [
@@ -42,40 +44,51 @@ const save = useAction(async () => {
     description="This studio’s own, for everyone using it: its branding, each module’s, where it opens what you publish, and the libraries deleted lately."
   >
     <div class="settings-page">
-      <BrandingSettings />
-      <component :is="section.part" v-for="section in sections" :key="section.name" :name="section.name" />
+      <BaseAlert v-if="cantChange" color="neutral" variant="subtle" icon="i-lucide-lock" title="Yours to look at" :description="cantChange" />
+      <BaseAlert
+        v-if="settings.readProblem.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        title="Not read"
+        :description="settings.readProblem.value"
+      />
+      <fieldset class="settings-fields" :disabled="!!cantChange || !!settings.readProblem.value">
+        <BrandingSettings />
+        <component :is="section.part" v-for="section in sections" :key="section.name" :name="section.name" />
 
-      <Card
-        title="Addresses"
-        description="Where the studio opens what’s published. Kept on the studio’s server; left empty, it uses the one it’s built with. {library} in an address is the library’s id."
-        icon="i-lucide-link"
-        variant="raised"
-      >
-        <form class="settings-form" @submit.prevent="save.run">
-          <BaseFormField
-            v-for="row in rows"
-            :key="row.name"
-            :label="row.label"
-            :description="row.description"
-            :icon="row.icon"
-            :error="problems[row.name]"
-            :help="typed[row.name] ? undefined : row.built ? `Built with ${row.built}` : 'None: nothing to open until it has one.'"
-            orientation="horizontal"
-          >
-            <BaseInput v-model="typed[row.name]" type="url" :placeholder="row.built ?? 'https:'" class="settings-field" />
-          </BaseFormField>
-          <div class="settings-actions">
-            <BaseButton
-              label="Save"
-              type="submit"
-              size="sm"
-              color="neutral"
-              :loading="save.running"
-              :disabled="!changed || Object.values(problems).some(Boolean)"
-            />
-          </div>
-        </form>
-      </Card>
+        <Card
+          title="Addresses"
+          description="Where the studio opens what’s published. Kept on the studio’s server; left empty, it uses the one it’s built with. {library} in an address is the library’s id."
+          icon="i-lucide-link"
+          variant="raised"
+        >
+          <form class="settings-form" @submit.prevent="save.run">
+            <BaseFormField
+              v-for="row in rows"
+              :key="row.name"
+              :label="row.label"
+              :description="row.description"
+              :icon="row.icon"
+              :error="problems[row.name]"
+              :help="typed[row.name] ? undefined : row.built ? `Built with ${row.built}` : 'None: nothing to open until it has one.'"
+              orientation="horizontal"
+            >
+              <BaseInput v-model="typed[row.name]" type="url" :placeholder="row.built ?? 'https:'" class="settings-field" />
+            </BaseFormField>
+            <div class="settings-actions">
+              <BaseButton
+                label="Save"
+                type="submit"
+                size="sm"
+                color="neutral"
+                :loading="save.running"
+                :disabled="!changed || Object.values(problems).some(Boolean)"
+              />
+            </div>
+          </form>
+        </Card>
+      </fieldset>
 
       <DeletedLibraries />
 
@@ -101,6 +114,9 @@ const save = useAction(async () => {
 .settings-page {
   display: contents;
   --card-radius: 0.875rem;
+}
+.settings-fields {
+  display: contents;
 }
 .settings-form {
   display: flex;

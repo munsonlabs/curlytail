@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { type IncomingHttpHeaders, type Server, createServer, request as nodeRequest } from 'node:http'
+import { type IncomingHttpHeaders, type IncomingMessage, type Server, type ServerResponse, createServer, request as nodeRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { createServer as createViteServer } from 'vite-plus'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { createHandler } from '../src/index'
+import { createHandler, localOnly } from '../src/index'
 import { curlytailServer, fileStorage, toNodeMiddleware } from '../src/node/index'
 import type { ServerModule } from '../src/types/index'
 
@@ -90,11 +90,26 @@ describe('the server as Node middleware', () => {
     const folder = aFolder()
     const { port, passedOn } = await serving(toNodeMiddleware(createHandler({ auth: letEveryoneIn }), fileStorage(folder)))
 
-    expect((await ask(port, '/api/published/stories/index.json', { method: 'PUT', body: '{"title":"Hello"}' })).status).toBe(201)
-    expect(readFileSync(join(folder, 'published/stories/index.json'), 'utf8')).toBe('{"title":"Hello"}')
-    expect(JSON.parse((await ask(port, '/published/stories/index.json')).text)).toEqual({ title: 'Hello' })
+    expect((await ask(port, '/api/published/hello.json', { method: 'PUT', body: '{"title":"Hello"}' })).status).toBe(201)
+    expect(readFileSync(join(folder, 'published/hello.json'), 'utf8')).toBe('{"title":"Hello"}')
+    expect(JSON.parse((await ask(port, '/published/hello.json')).text)).toEqual({ title: 'Hello' })
     expect((await ask(port, '/index.html')).text).toBe('the rest')
     expect(passedOn).toEqual(['/index.html'])
+  })
+
+  it('refuses a request naming this machine as its host that came from another, as Vite served to the network gets', async () => {
+    const middleware = toNodeMiddleware(createHandler({ auth: localOnly }), fileStorage(aFolder()))
+    const fromTheNetwork = { method: 'GET', url: '/api/me', headers: { host: 'localhost:5197' }, socket: { remoteAddress: '192.168.1.20' } }
+    const answered = new Promise<{ status: number; body: string }>((resolve) => {
+      const res = {
+        req: { complete: true },
+        statusCode: 0,
+        setHeader: () => {},
+        end: (body: Buffer) => resolve({ status: res.statusCode, body: body.toString('utf8') }),
+      }
+      middleware(fromTheNetwork as unknown as IncomingMessage, res as unknown as ServerResponse, () => resolve({ status: 0, body: 'passed on' }))
+    })
+    expect(await answered).toEqual({ status: 403, body: '{"error":"This request names this machine as its host but came from another."}' })
   })
 
   it('carries a request’s body in and an answer’s bytes out as they were, whatever they are', async () => {
@@ -119,9 +134,10 @@ describe('the server as Node middleware', () => {
   })
 
   it('tags what’s published, a 304 when it’s unchanged, and gzips it for a reader that takes gzip; the API neither', async () => {
-    const { port } = await serving(toNodeMiddleware(createHandler({ auth: letEveryoneIn }), fileStorage(aFolder())))
+    const folder = aFolder()
+    const { port } = await serving(toNodeMiddleware(createHandler({ auth: letEveryoneIn }), fileStorage(folder)))
     const index = JSON.stringify({ widgets: Array.from({ length: 50 }, (_, at) => ({ id: `widget-${at}`, name: 'A widget' })) })
-    await ask(port, '/api/published/stories/index.json', { method: 'PUT', body: index })
+    await fileStorage(folder).write('published/stories/index.json', index)
 
     const zipped = await ask(port, '/published/stories/index.json', { headers: { 'accept-encoding': 'gzip' } })
     expect(zipped.headers['content-encoding']).toBe('gzip')
@@ -183,9 +199,9 @@ describe('the server in Vite’s dev server', () => {
   it('lets in the API with no login on localhost or 127.0.0.1, and refuses it from any other host', async () => {
     const port = await devServer(aFolder())
 
-    expect((await ask(port, '/api/health', { host: `localhost:${port}` })).status).toBe(200)
-    expect((await ask(port, '/api/health', { host: `127.0.0.1:${port}` })).status).toBe(200)
-    const fromElsewhere = await ask(port, '/api/health', { host: 'example.com' })
+    expect((await ask(port, '/api/me', { host: `localhost:${port}` })).status).toBe(200)
+    expect((await ask(port, '/api/me', { host: `127.0.0.1:${port}` })).status).toBe(200)
+    const fromElsewhere = await ask(port, '/api/me', { host: 'example.com' })
     expect(fromElsewhere.status).toBe(403)
     expect(JSON.parse(fromElsewhere.text).error).toContain('locked')
     expect((await ask(port, '/api/published/sample.json', { host: '192.168.1.20', method: 'PUT', body: '{}' })).status).toBe(403)

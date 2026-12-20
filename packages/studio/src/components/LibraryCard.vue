@@ -64,13 +64,16 @@ function remove() {
   void deleting.ask()
 }
 
-const menu = computed(() => [
-  [
-    { label: 'Widgets', icon: 'i-lucide-layout-grid', to: { name: 'dashboard', params: { library: props.library.id } } },
-    { label: 'Open the studio', icon: 'i-lucide-pencil-ruler', to: { name: 'edit', params: { library: props.library.id } } },
-  ],
-  [{ label: deleting.asking.value ? 'Delete it?' : 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: remove }],
-])
+// Only what the person's role in it lets them do.
+const menu = computed(() => {
+  const { id } = props.library
+  const editing = host.access.can('editor', id)
+    ? [{ label: 'Open the studio', icon: 'i-lucide-pencil-ruler', to: { name: 'edit', params: { library: id } } }]
+    : []
+  const opening = [{ label: 'Widgets', icon: 'i-lucide-layout-grid', to: { name: 'dashboard', params: { library: id } } }, ...editing]
+  const deletion = { label: deleting.asking.value ? 'Delete it?' : 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: remove }
+  return host.access.can('publisher', id) ? [opening, [deletion]] : [opening]
+})
 </script>
 
 <template>

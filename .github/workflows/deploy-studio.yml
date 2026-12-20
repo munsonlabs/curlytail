@@ -53,10 +53,15 @@ jobs:
           OIDC_ISSUER: ${{ vars.OIDC_ISSUER }}
           OIDC_AUDIENCE: ${{ vars.OIDC_AUDIENCE }}
           OIDC_CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
-          OIDC_ALLOW_EMAILS: ${{ vars.OIDC_ALLOW_EMAILS }}
+          OIDC_ALLOW_EMAILS: ${{ secrets.OIDC_ALLOW_EMAILS || vars.OIDC_ALLOW_EMAILS }}
           OIDC_ALLOW_DOMAINS: ${{ vars.OIDC_ALLOW_DOMAINS }}
           OIDC_ALLOW_GROUPS: ${{ vars.OIDC_ALLOW_GROUPS }}
           OIDC_ALLOW_CLIENTS: ${{ vars.OIDC_ALLOW_CLIENTS }}
+          OIDC_TRUST_UNVERIFIED_EMAIL: ${{ vars.OIDC_TRUST_UNVERIFIED_EMAIL }}
+          # What each who comes in may do: the claim their role is in, and who's an admin whatever it says. Unset, everyone publishes.
+          # A list naming people is read from a secret first, so a public repo's logs don't show it.
+          OIDC_ROLE_CLAIM: ${{ vars.OIDC_ROLE_CLAIM }}
+          OIDC_ADMINS: ${{ secrets.OIDC_ADMINS || vars.OIDC_ADMINS }}
           # The deploy's own client of the provider, so its checks get in and publish: optional.
           CURLYTAIL_CLIENT_ID: ${{ secrets.CURLYTAIL_CLIENT_ID }}
           CURLYTAIL_CLIENT_SECRET: ${{ secrets.CURLYTAIL_CLIENT_SECRET }}

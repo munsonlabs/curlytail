@@ -22,8 +22,8 @@ describe('the studio’s server, on any host', () => {
     const storage = memoryStorage()
     const ask = serverOver(storage)
 
-    expect((await ask('/api/health'))?.status).toBe(403)
-    expect(await (await ask('/api/health', { headers: asEditor }))?.json()).toEqual({ ok: true, storage: true })
+    expect((await ask('/api/me'))?.status).toBe(403)
+    expect(await (await ask('/api/health'))?.json()).toEqual({ ok: true, storage: true })
     expect((await ask('/api/published/sample.json', { headers: asEditor, method: 'PUT', body: '{"title":"Hello"}' }))?.status).toBe(201)
     expect(storage.files.get('published/sample.json')).toBe('{"title":"Hello"}')
     expect(await (await ask('/published/sample.json'))?.json()).toEqual({ title: 'Hello' })
@@ -67,8 +67,8 @@ describe('the studio’s server, on any host', () => {
     expect(() => createHandler({ auth: byHeader, bodyLimit: 0 })).toThrow('[curlytail] createHandler’s bodyLimit is a number of bytes')
   })
 
-  it('registers every route the sdk lists in SERVER_ROUTES, and none it doesn’t', () => {
-    const listed = SERVER_ROUTES.flatMap((group) => group.routes.map(({ method, path }) => ({ method, path })))
+  it('registers every route the sdk lists in SERVER_ROUTES, at the role it says, and none it doesn’t', () => {
+    const listed = SERVER_ROUTES.flatMap((group) => group.routes.map(({ method, path, role }) => ({ method, path, ...(role && { role }) })))
     const byPath = (a: Route, b: Route) => `${a.path} ${a.method}`.localeCompare(`${b.path} ${b.method}`)
     expect(createHandler({ auth: byHeader }).routes().toSorted(byPath)).toEqual(listed.toSorted(byPath))
   })
@@ -78,28 +78,35 @@ describe('the studio’s server, on any host', () => {
       { method: 'GET', path: '/published/:library/images/:file' },
       { method: 'GET', path: '/published/:library/fonts.css' },
       { method: 'GET', path: '/published/:library/fonts/:file' },
-      { method: 'PUT', path: '/api/libraries/:library/preview' },
+      { method: 'PUT', path: '/api/libraries/:library/preview', role: 'editor' },
       { method: 'GET', path: '/published/samples/:library/:name' },
       { method: 'GET', path: '/published/*' },
-      { method: 'PUT', path: '/api/published/*' },
+      { method: 'PUT', path: '/api/published/*', role: 'publisher' },
       { method: 'GET', path: '/api/health' },
     ])
   })
 })
 
 describe('what’s published', () => {
-  it('publishes a library’s files: in folders, a widget’s named by its hash, and refuses one with more after its hash', async () => {
-    const ask = serverOver()
+  it('publishes a file of the studio’s own, named by its hash or not, and refuses one in a library’s folder or with more after its hash', async () => {
+    const storage = memoryStorage()
+    const ask = serverOver(storage)
     const put = (path) => ask(path, { headers: asEditor, method: 'PUT', body: '{"id":"card"}' })
 
-    expect((await put('/api/published/sample/widgets/card.k3x9a.json'))?.status).toBe(201)
-    expect(await (await ask('/published/sample/widgets/card.k3x9a.json'))?.json()).toEqual({ id: 'card' })
+    expect((await put('/api/published/card.k3x9a.json'))?.status).toBe(201)
+    expect(await (await ask('/published/card.k3x9a.json'))?.json()).toEqual({ id: 'card' })
     expect((await put('/api/published/card.k3.x9.json'))?.status).toBe(400)
+    const inALibrary = await put('/api/published/news/versions/1/index.json')
+    expect([inALibrary?.status, await inALibrary?.json()]).toEqual([
+      400,
+      { error: '"news/versions/1/index.json" is in a library\'s folder: a library\'s files are published by its releases.' },
+    ])
+    expect(storage.files.has('published/news/versions/1/index.json')).toBe(false)
   })
 
   it('answers a channel’s index never cached, and a release’s files and one named by its hash cached for good, all readable from any address', async () => {
-    const ask = serverOver()
-    const put = (path) => ask(path, { headers: asEditor, method: 'PUT', body: '{}' })
+    const storage = memoryStorage()
+    const ask = serverOver(storage)
     const names = [
       'index.json',
       'index.preview.json',
@@ -108,7 +115,7 @@ describe('what’s published', () => {
       'versions/3/index.json',
       'versions/3/layouts.k3x9a.json',
     ]
-    for (const name of names) await put(`/api/published/stories/${name}`)
+    for (const name of names) await storage.write(`published/stories/${name}`, '{}')
     const headers = async (path) => {
       const answer = await ask(path, { headers: { origin: 'https://app.example.com' } })
       return [answer?.headers.get('Cache-Control'), answer?.headers.get('Access-Control-Allow-Origin')]

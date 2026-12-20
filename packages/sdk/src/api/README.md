@@ -6,7 +6,8 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | File         | What it is                                                                                                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `api.ts`     | `PATHS`, every path the server answers; `fill`, a path's parts filled in, encoded; `apiPaths`, one function each; channels' files                                                                                  |
-| `routes.ts`  | `SERVER_ROUTES`: each route the server registers, grouped, with what it does and an example body; a server test holds it to them                                                                                   |
+| `routes.ts`  | `SERVER_ROUTES`: each route the server registers, grouped, with what it does, the least role it needs and an example body; a server test holds it to them                                                          |
+| `roles.ts`   | `ROLES`, a viewer, an editor and a publisher, each doing what the one before does and more; `roleAtLeast`, `highestRole`, and `roleRefusal`, why something's refused or off, in a sentence                         |
 | `parts.ts`   | A library's id (`LIBRARY_ID`), and its webviews, each a part of it (`news.player`): `partOf`, `ownerOf`                                                                                                            |
 | `samples.ts` | A library's samples as kept, `{ feeds, list }`: feeds with ids of their own, samples merged, what to keep                                                                                                          |
 | `pages.ts`   | `pageAt`: an app's page at a library and channel (or the drafts), `{library}` and `{feed}` filled in, what the page already asks kept                                                                              |
@@ -16,4 +17,4 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | `files.ts`   | `fileEnding`, how a file's name ends                                                                                                                                                                               |
 
 It also exports, as types, what the server's routes answer with (`../types/`): a library as listed, summed up or
-trashed, an image, a library's fonts, a snapshot and its history.
+trashed, an image, a library's fonts, a snapshot and its history, and who's signed in (`SignedInAs`).

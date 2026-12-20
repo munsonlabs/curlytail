@@ -5,6 +5,18 @@ import { createLibraryLoader } from '@curlytail/core'
 import { kitManifest } from '@curlytail/core/editing'
 
 describe('publishing a release', () => {
+  it('is a publisher’s to do, and to make live: an editor is refused in a sentence', async () => {
+    const { send, publish, actAs } = studioWith()
+    await send('POST', '/api/libraries', { id: 'news' })
+    actAs('editor')
+    expect(await publish('news', [card()])).toEqual({ status: 403, body: { error: 'Only a publisher can do this: you’re an editor.' } })
+    actAs('publisher')
+    expect((await publish('news', [card()])).status).toBe(201)
+    actAs('editor')
+    expect((await send('POST', '/api/releases/news/channels/live', { release: 1 })).status).toBe(403)
+    expect((await send('GET', '/api/releases/news')).status).toBe(200)
+  })
+
   it('writes the next release’s files once, its index last, and records it, with no builds module recording no build', async () => {
     const { files, send, publish } = studioWith()
     await send('POST', '/api/libraries', { id: 'news' })

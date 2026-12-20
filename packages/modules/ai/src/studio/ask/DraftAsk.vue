@@ -17,7 +17,7 @@ function askAboutIt() {
 </script>
 
 <template>
-  <BaseTooltip v-if="ai.answering.value === 'yes'" text="Ask for a change to it">
+  <BaseTooltip v-if="ai.answering.value === 'yes' && host.access.can('editor', library)" text="Ask for a change to it">
     <BaseButton icon="i-lucide-sparkles" size="xs" color="neutral" variant="ghost" aria-label="Ask for a change to it" @click="askAboutIt" />
   </BaseTooltip>
 </template>

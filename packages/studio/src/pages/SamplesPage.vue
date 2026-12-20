@@ -3,13 +3,26 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { AppPage } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseFormField, BaseTextarea, Card, DataTable, useAction, useNotify, useToaster } from '@curlytail/pegboard'
+import {
+  BaseAlert,
+  BaseButton,
+  BaseFormField,
+  BaseTextarea,
+  Card,
+  DataTable,
+  DisabledReason,
+  plural,
+  useAction,
+  useNotify,
+  useToaster,
+} from '@curlytail/pegboard'
 import type { Feed } from '@curlytail/sdk/api'
 import { samplesFrom } from '@curlytail/sdk/client'
 import FeedRow from '../components/FeedRow.vue'
 
 const library = String(useRoute().params.library)
 const host = useHost()
+const cantEdit = computed(() => host.access.whyNot('editor', library))
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
 const { samples } = workspace
@@ -118,7 +131,7 @@ const source = computed(() => (feeds.value.length ? 'from its feeds' : ownSample
   >
     <template #actions>
       <BaseButton
-        v-if="ownSamples"
+        v-if="ownSamples && !cantEdit"
         label="Use the kit’s"
         icon="i-lucide-rotate-ccw"
         size="sm"
@@ -128,16 +141,19 @@ const source = computed(() => (feeds.value.length ? 'from its feeds' : ownSample
         :disabled="save.running"
         @click="reset.run"
       />
-      <BaseButton
-        label="Save"
-        icon="i-lucide-check"
-        size="sm"
-        color="neutral"
-        :loading="save.running"
-        :disabled="!changed || reset.running"
-        @click="save.run"
-      />
+      <DisabledReason v-slot="{ off }" :reason="cantEdit">
+        <BaseButton
+          label="Save"
+          icon="i-lucide-check"
+          size="sm"
+          color="neutral"
+          :loading="save.running"
+          :disabled="off || !changed || reset.running"
+          @click="save.run"
+        />
+      </DisabledReason>
     </template>
+    <BaseAlert v-if="cantEdit" color="neutral" variant="subtle" icon="i-lucide-lock" title="Yours to look at" :description="cantEdit" />
 
     <Card
       variant="outline"
@@ -168,7 +184,7 @@ const source = computed(() => (feeds.value.length ? 'from its feeds' : ownSample
               size="sm"
               color="neutral"
               :loading="load.running"
-              :disabled="!wanted.length"
+              :disabled="!!cantEdit || !wanted.length"
             />
           </div>
         </BaseFormField>

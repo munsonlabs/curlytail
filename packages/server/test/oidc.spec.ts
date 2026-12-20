@@ -13,9 +13,9 @@ beforeEach(async () => {
 })
 
 const carrying = (token?: string) =>
-  new Request('https://studio.example.com/api/health', { headers: token === undefined ? {} : { authorization: `Bearer ${token}` } })
+  new Request('https://studio.example.com/api/me', { headers: token === undefined ? {} : { authorization: `Bearer ${token}` } })
 
-const signedAs = (claims: Record<string, unknown>) => issuer.sign({ aud: API, ...claims })
+const signedAs = (claims: Record<string, unknown>) => issuer.sign({ aud: API, email_verified: true, ...claims })
 
 describe('a bearer token from an OIDC provider', () => {
   it('lets in a request whose token the issuer signed for this audience, and answers any other 401 asking for one', async () => {
@@ -60,6 +60,18 @@ describe('a bearer token from an OIDC provider', () => {
     expect(await lets({ email: 'kit@other.example.com', groups: ['editors'] })).toBe(false)
     expect(await lets({ email: 'sam@example.com', email_verified: false })).toBe(false)
     expect(await lets({})).toBe(false)
+  })
+
+  it('trusts an email only where the token says it was verified, unless told to trust one it doesn’t say of', async () => {
+    const allowing = (env = {}) => {
+      const auth = oidcFromEnv(issuer.fetch)
+      const settings = { OIDC_ISSUER: issuer.issuer, OIDC_AUDIENCE: API, OIDC_ALLOW_EMAILS: 'sam@example.com', ...env }
+      return async (claims: Record<string, unknown>) => !!(await auth(carrying(await issuer.sign({ aud: API, ...claims })), settings))
+    }
+    const strict = allowing()
+    expect([await strict({ email: 'sam@example.com', email_verified: true }), await strict({ email: 'sam@example.com' })]).toEqual([true, false])
+    const trusting = allowing({ OIDC_TRUST_UNVERIFIED_EMAIL: 'true' })
+    expect([await trusting({ email: 'sam@example.com' }), await trusting({ email: 'sam@example.com', email_verified: false })]).toEqual([true, false])
   })
 
   it('reads each setting from a host’s env with each request, and lets nobody in while they’re unset', async () => {

@@ -38,7 +38,7 @@ const make = useAction(async () => {
 
 <template>
   <BaseButton
-    v-if="ai.answering.value === 'yes'"
+    v-if="ai.answering.value === 'yes' && host.access.can('editor', library)"
     label="Make a sample"
     icon="i-lucide-sparkles"
     size="xs"

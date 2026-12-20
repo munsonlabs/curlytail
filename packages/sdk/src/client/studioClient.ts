@@ -1,9 +1,10 @@
 import { apiPaths } from '../api/api'
-import type { Library, LibrarySummary, ListedLibrary, TrashedLibrary } from '../types/index'
+import type { Library, LibrarySummary, ListedLibrary, SignedInAs, TrashedLibrary } from '../types/index'
 import type { Requests } from './requests'
 
-// The studio's own, not one library's: its libraries and its settings.
+// The studio's own, not one library's: who's signed in, its libraries and its settings.
 export const studioClient = ({ api }: Pick<Requests, 'api'>) => ({
+  me: () => api<SignedInAs>('GET', apiPaths.me()),
   libraries: async () => (await api<{ libraries: ListedLibrary[] }>('GET', apiPaths.libraries())).libraries,
   librarySummaries: async () => (await api<{ libraries: LibrarySummary[] }>('GET', apiPaths.librarySummaries())).libraries,
   createLibrary: async (id: string, name?: string) => (await api<{ library: Library }>('POST', apiPaths.libraries(), { id, name })).library,

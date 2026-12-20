@@ -14,6 +14,7 @@ const groups: RouteGroup[] = [...SERVER_ROUTES, ...host.modules.flatMap((module)
 const COLUMNS = [
   { key: 'method', label: 'Method', width: '5.5rem' },
   { key: 'path', label: 'Route' },
+  { key: 'role', label: 'Needs', width: '6rem' },
 ]
 const METHOD_COLOURS: Record<string, 'success' | 'info' | 'warning' | 'error'> = { GET: 'success', POST: 'info', PUT: 'warning', DELETE: 'error' }
 const rowsOf = (group: RouteGroup) =>
@@ -34,7 +35,8 @@ type Row = ServerRoute & { key: string; curl: string }
     <p class="api-intro">
       What’s under <code>{{ base }}/published/</code> is open to anyone, as apps load it. Every other route is behind the studio’s lock: the requests
       send a token from <code>$CURLYTAIL_TOKEN</code>, one the studio’s sign-in provider gave, as <code>serverHeaders()</code> in
-      <code>@curlytail/sdk/login</code> gets one by client credentials. In development, on this machine, there’s none.
+      <code>@curlytail/sdk/login</code> gets one by client credentials. In development, on this machine, there’s none. Each says the least role it
+      needs: a viewer looks, an editor also changes drafts, a publisher also publishes, makes live and deletes.
     </p>
     <Card v-for="group in groups" :key="group.id" :title="group.title" :description="group.about" variant="raised">
       <template v-if="group.open" #actions><BaseBadge label="Open" color="success" variant="soft" size="sm" /></template>
@@ -48,6 +50,9 @@ type Row = ServerRoute & { key: string; curl: string }
             <span class="api-does">{{ (row as Row).does }}</span>
           </span>
         </template>
+        <template #cell-role="{ row }">
+          <span v-if="(row as Row).role" class="api-role">{{ (row as Row).role }}</span>
+        </template>
         <template #expanded="{ row }">
           <div class="api-request">
             <code class="api-curl">{{ (row as Row).curl }}</code>
@@ -60,6 +65,10 @@ type Row = ServerRoute & { key: string; curl: string }
 </template>
 
 <style scoped>
+.api-role {
+  font-size: 0.75rem;
+  color: var(--editor-text-muted);
+}
 .api-intro {
   font-size: 0.875rem;
   line-height: 1.5;

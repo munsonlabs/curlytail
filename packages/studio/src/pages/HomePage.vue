@@ -8,6 +8,7 @@ import {
   BaseButton,
   BaseEmpty,
   CardGridSkeleton,
+  DisabledReason,
   EditorSegmented,
   Entrance,
   SectionPill,
@@ -33,7 +34,7 @@ const covers = computed(() =>
 async function readSummaries() {
   try {
     const read = await host.client.librarySummaries()
-    libraries.value = read.map(({ id, name, createdAt, widgets }) => ({ id, name, createdAt, widgets }))
+    libraries.value = read.map(({ id, name, createdAt, widgets, role }) => ({ id, name, createdAt, widgets, ...(role && { role }) }))
     listed.value = true
     // Drawn once the page has come in: widgets drawn as it changes would make it stutter.
     await afterPageChange()
@@ -57,12 +58,15 @@ const shown = computed(() =>
     : libraries.value.toSorted((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))),
 )
 const creating = ref(false)
+const cantCreate = computed(() => host.access.whyNot('editor'))
 </script>
 
 <template>
   <AppPage>
     <template #actions>
-      <BaseButton label="New library" icon="i-lucide-plus" size="sm" color="neutral" @click="creating = true" />
+      <DisabledReason v-slot="{ off }" :reason="cantCreate">
+        <BaseButton label="New library" icon="i-lucide-plus" size="sm" color="neutral" :disabled="off" @click="creating = true" />
+      </DisabledReason>
     </template>
     <BaseAlert
       v-if="serverError"
@@ -92,7 +96,7 @@ const creating = ref(false)
           :modules="summaries[library.id]?.modules"
           :loading="!(library.id in summaries) && !serverError"
         />
-        <AddCard label="New library" description="A set of widgets an app loads" @click="creating = true" />
+        <AddCard v-if="!cantCreate" label="New library" description="A set of widgets an app loads" @click="creating = true" />
       </div>
       <BaseEmpty
         v-else-if="!serverError"
@@ -101,7 +105,7 @@ const creating = ref(false)
         icon="i-lucide-library"
         title="No libraries yet"
         description="A library is a set of widgets an app loads."
-        :actions="[{ label: 'New library', icon: 'i-lucide-plus', color: 'neutral', onClick: () => (creating = true) }]"
+        :actions="cantCreate ? [] : [{ label: 'New library', icon: 'i-lucide-plus', color: 'neutral', onClick: () => (creating = true) }]"
       />
     </section>
   </AppPage>
