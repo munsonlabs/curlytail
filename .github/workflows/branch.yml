@@ -34,7 +34,7 @@ jobs:
 
   # The static sites (buildtools/deploy/sites.ts) for this branch, each at its own address on Pages, once CI passes:
   # on when the repository variable DEPLOY_SITES is `true`. Prune previews deletes them when the branch is deleted.
-  # With studio previews on, after the branch's studio and API, as the stories app names that API.
+  # With studio previews on, after the branch's studio and API, as the example app names that API.
   sites-preview:
     needs: [verify, studio-preview]
     if: ${{ !failure() && !cancelled() && vars.DEPLOY_SITES == 'true' }}

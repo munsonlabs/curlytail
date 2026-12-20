@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "id": "live-blog",
+  "name": "Live blog",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "live"
+    }
+  ],
+  "vars": {
+    "--w-gap": "var(--w-space-3)",
+    "--w-accent": "var(--w-alert)"
+  },
+  "root": {
+    "id": "shell",
+    "type": "story-card",
+    "props": {
+      "footer": false
+    },
+    "children": [
+      {
+        "id": "card",
+        "type": "Stack",
+        "props": {
+          "direction": "column",
+          "gap": "var(--w-gap)"
+        },
+        "children": [
+          {
+            "id": "status",
+            "type": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "var(--w-space-2)",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "kicker",
+                "type": "Kicker",
+                "if": "live.isLive",
+                "bind": {
+                  "text": "story.section",
+                  "live": "live.isLive"
+                }
+              },
+              {
+                "id": "updated",
+                "type": "Text",
+                "props": {
+                  "variant": "caption"
+                },
+                "bind": {
+                  "text": "live.lastUpdated"
+                }
+              }
+            ]
+          },
+          {
+            "id": "title",
+            "type": "Text",
+            "props": {
+              "variant": "title",
+              "lines": 3
+            },
+            "bind": {
+              "text": "story.headline"
+            }
+          },
+          {
+            "id": "updates",
+            "type": "Repeat",
+            "props": {
+              "limit": 3,
+              "gap": "var(--w-space-2)"
+            },
+            "bind": {
+              "items": "live.updates"
+            },
+            "children": [
+              {
+                "id": "update",
+                "type": "Stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "var(--w-space-3)"
+                },
+                "children": [
+                  {
+                    "id": "update-time",
+                    "type": "Text",
+                    "props": {
+                      "variant": "caption"
+                    },
+                    "bind": {
+                      "text": "item.clock"
+                    },
+                    "style": {
+                      "color": "var(--w-accent)",
+                      "font-weight": "var(--w-weight-bold)",
+                      "min-width": "3rem"
+                    }
+                  },
+                  {
+                    "id": "update-text",
+                    "type": "Text",
+                    "props": {
+                      "variant": "body",
+                      "lines": 2
+                    },
+                    "bind": {
+                      "text": "item.text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "follow",
+            "type": "Link",
+            "props": {
+              "text": "Follow the latest"
+            },
+            "on": {
+              "click": "actions.open"
+            },
+            "style": {
+              "font-size": "1rem",
+              "font-weight": "var(--w-weight-medium)",
+              "line-height": "normal"
+            }
+          }
+        ],
+        "style": {
+          "padding": "var(--w-inset)"
+        }
+      }
+    ],
+    "on": {
+      "click": "actions.open"
+    }
+  },
+  "variants": [
+    {
+      "id": "ended",
+      "label": "Ended",
+      "when": {
+        "if": "!live.isLive"
+      },
+      "vars": {
+        "--w-accent": "var(--w-muted)"
+      },
+      "overrides": {
+        "updates": {
+          "props": {
+            "limit": 1
+          }
+        },
+        "follow": {
+          "props": {
+            "text": "Read the full coverage"
+          }
+        }
+      }
+    },
+    {
+      "id": "compact",
+      "label": "Compact",
+      "when": {
+        "size": ["narrow"]
+      },
+      "overrides": {
+        "updates": {
+          "props": {
+            "limit": 1
+          }
+        },
+        "title": {
+          "props": {
+            "variant": "subtitle",
+            "lines": 2
+          }
+        },
+        "follow": {
+          "hidden": true
+        }
+      }
+    }
+  ]
+}

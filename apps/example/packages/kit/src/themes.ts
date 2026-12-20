@@ -1,0 +1,155 @@
+import { darkTheme, defineTheme } from '@curlytail/core'
+
+const sans = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif'
+
+// The kit's own tokens' defaults are this look's already, so it sets only Curlytail's.
+const timeline = {
+  bg: '#ffffff',
+  surface: '#e9ecef',
+  text: '#333333',
+  muted: '#616161',
+  accent: '#1d4ed8',
+  'accent-contrast': '#ffffff',
+  border: '#eeeeee',
+
+  font: sans,
+  'font-heading': sans,
+  'text-xs': '0.6875rem',
+  'text-sm': '0.75rem',
+  'text-md': '0.8125rem',
+  'text-lg': '1.0625rem',
+  'text-xl': '1.25rem',
+  'title-size': '1.125rem',
+  'title-weight': '600',
+  'subtitle-size': 'var(--w-text-md)',
+  'body-size': 'var(--w-text-md)',
+  'caption-size': 'var(--w-text-md)',
+
+  'card-bg': 'var(--w-bg)',
+  'card-radius': '14px',
+  // The widget's own background is the card's colour, rounded as the card is, so no square corner shows round it.
+  radius: 'var(--w-card-radius)',
+  'card-shadow': '0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px rgb(0 0 0 / 0.18)',
+  'card-border': '1px solid color-mix(in srgb, var(--w-border) 80%, transparent)',
+  'card-padding': '15px',
+  'image-radius': '0px',
+
+  'icon-button-size': '26px',
+  'icon-button-icon-size': '16px',
+  'icon-button-color': '#616161',
+  'icon-button-ring': 'transparent',
+  'search-border': 'rgb(0 0 0 / 0.2)',
+  'search-radius': '4.8px',
+  'search-divider': 'rgb(153 153 153 / 0.33)',
+  'search-submit': '#c4c4c7',
+  'search-submit-text': '#333333',
+  'search-focus': '#323689',
+  'search-focus-text': '#ffffff',
+
+  'carousel-item-width': '88%',
+  'carousel-gap': '10px',
+  'carousel-inset': '15px',
+  'carousel-controls-height': '36px',
+  'carousel-controls-bg': 'transparent',
+  'carousel-dot-size': '6px',
+  'carousel-dot-gap': '8px',
+  'carousel-dot': 'color-mix(in srgb, var(--w-muted) 35%, transparent)',
+  'carousel-dot-current': 'var(--w-text)',
+}
+
+export const timelineTheme = defineTheme({ id: 'timeline', label: 'Timeline', dark: 'timeline-dark', values: timeline })
+
+export const timelineDarkTheme = defineTheme({
+  id: 'timeline-dark',
+  label: 'Timeline, dark',
+  scheme: 'dark',
+  values: {
+    ...timeline,
+    ...darkTheme.values,
+    bg: '#1c1c1f',
+    text: '#ececec',
+    muted: '#a1a1aa',
+    accent: '#7ea6ff',
+    'accent-contrast': '#18181b',
+    border: '#3f3f46',
+    // No shadow shows on a dark page: a hairline keeps a card off it.
+    'card-shadow': '0 0 0 1px rgb(255 255 255 / 0.08)',
+    'icon-button-color': '#a1a1aa',
+    'caption-text': '#a1a1aa',
+    'band-bg': '#2a2a2e',
+    'group-text': 'var(--w-text)',
+    'follow-button-bg': '#3f3f46',
+    'follow-button-text': '#ececec',
+    'pill-outline': '#ececec',
+    'search-border': 'rgb(255 255 255 / 0.2)',
+    'search-submit': '#3f3f46',
+    'search-submit-text': '#ececec',
+  },
+})
+
+const serif = {
+  'font-heading': 'Georgia, "Times New Roman", serif',
+  'card-radius': 'var(--w-radius-sm)',
+  'card-shadow': 'var(--w-shadow-none)',
+  'card-border': '1px solid var(--w-border)',
+  'title-weight': '700',
+  'thumb-radius': 'var(--w-radius-sm)',
+  'footer-height': '40px',
+  'sponsor-logo-height': '28px',
+  'wide-artwork-width': '200px',
+  'wide-artwork-height': '120px',
+  'visited-opacity': '0.65',
+  'banner-bg': 'var(--w-accent)',
+  'banner-text': 'var(--w-accent-contrast)',
+  'chip-bg': 'var(--w-alert)',
+  'chip-text': 'var(--w-alert-contrast)',
+  'caption-text': 'var(--w-muted)',
+  'band-bg': 'var(--w-text)',
+  'band-text': 'var(--w-bg)',
+  'group-text': 'var(--w-text)',
+  'follow-button-display': 'block',
+  'follow-button-bg': 'var(--w-surface)',
+  'follow-button-text': 'var(--w-text)',
+  'follow-button-border': 'var(--w-border)',
+  'pill-outline': 'var(--w-text)',
+  'kicker-size': 'var(--w-text-xs)',
+  'kicker-weight': 'var(--w-weight-bold)',
+  'kicker-case': 'uppercase',
+  'kicker-tracking': '0.08em',
+}
+
+export const serifTheme = defineTheme({
+  id: 'serif',
+  label: 'Serif',
+  dark: 'serif-dark',
+  values: {
+    ...serif,
+    bg: '#fbfaf7',
+    surface: '#ffffff',
+    text: '#122033',
+    muted: '#5b6576',
+    accent: '#0e6e78',
+    'accent-contrast': '#ffffff',
+    border: '#e4e0d6',
+    alert: '#b8232b',
+    'alert-contrast': '#ffffff',
+  },
+})
+
+export const serifDarkTheme = defineTheme({
+  id: 'serif-dark',
+  label: 'Serif, dark',
+  scheme: 'dark',
+  values: {
+    ...serif,
+    bg: '#0d1520',
+    surface: '#142030',
+    text: '#eef1f5',
+    muted: '#9aa6b8',
+    accent: '#5cc4cc',
+    'accent-contrast': '#062027',
+    border: '#26354b',
+    alert: '#ff7a7a',
+    'alert-contrast': '#2a0608',
+  },
+})

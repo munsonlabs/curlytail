@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "id": "iframe",
+  "name": "Iframe",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "iframe"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "readTime": false
+    },
+    "children": [
+      {
+        "id": "frame",
+        "type": "Iframe",
+        "bind": {
+          "src": "embed.src",
+          "height": "embed.height",
+          "title": "story.headline"
+        },
+        "style": {
+          "width": "100%",
+          "border-radius": "0px"
+        }
+      }
+    ]
+  },
+  "variants": []
+}

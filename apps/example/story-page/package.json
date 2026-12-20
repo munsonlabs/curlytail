@@ -1,0 +1,23 @@
+{
+  "name": "example-story-page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A webview: the page the example app opens whole for one story, drawn with the app's bridge from the parts each library publishes for it (its header and body, a spot an editor fills, and related stories laid out), built into the app's install by the feed.",
+  "type": "module",
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/studio": "*",
+    "example-bridge": "*",
+    "example-kit": "*",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.6.0"
+  }
+}

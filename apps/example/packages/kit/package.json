@@ -1,0 +1,52 @@
+{
+  "name": "example-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example app's Curlytail kit, on the app's own bridge: its sources, read through the bridge, its Kicker and story card blocks, the timeline's light and dark look and a serif one, a paywall guard, views and taps tracked through the bridge, widgets, components and layouts as JSON, samples of every kind of story, its studio entry and its story page's kit.",
+  "files": [
+    "src",
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "curlytail-source": "./src/index.ts",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./studio": {
+      "curlytail-source": "./src/studio.ts",
+      "import": "./dist/studio.mjs",
+      "types": "./dist/studio.d.mts"
+    },
+    "./story-page": {
+      "curlytail-source": "./src/story-page/index.ts",
+      "import": "./dist/story-page.mjs",
+      "types": "./dist/story-page.d.mts"
+    },
+    "./samples": {
+      "curlytail-source": "./src/samples.ts",
+      "import": "./dist/samples.mjs",
+      "types": "./dist/samples.d.mts"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/studio": "*",
+    "example-bridge": "*"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "@vue/test-utils": "2.6.0",
+    "vue": "3.5.42"
+  },
+  "peerDependencies": {
+    "vue": ">=3"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "id": "tide-times",
+  "name": "Tide times",
+  "match": [{ "path": "kind", "op": "equals", "value": "tides" }],
+  "fetch": { "tides": { "bind": { "url": "tides" }, "every": 900 } },
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": { "footer": false },
+    "children": [
+      {
+        "id": "copy",
+        "type": "Stack",
+        "props": { "gap": "0px" },
+        "style": { "padding": "var(--w-inset)" },
+        "children": [
+          { "id": "kicker", "type": "Kicker", "bind": { "text": "story.headline" }, "style": { "margin-bottom": "6px" } },
+          {
+            "id": "waiting",
+            "type": "Text",
+            "if": "fetch.tides.loading",
+            "props": { "variant": "body", "text": "Asking the lighthouse keeper…" },
+            "style": { "color": "var(--w-muted)", "line-height": "var(--w-body-leading)" }
+          },
+          {
+            "id": "high",
+            "type": "Text",
+            "if": "fetch.tides.data.high",
+            "props": { "variant": "title", "prefix": "High water " },
+            "bind": { "text": "fetch.tides.data.high" },
+            "style": { "line-height": "var(--w-title-leading)", "margin-bottom": "4px" }
+          },
+          {
+            "id": "low",
+            "type": "Text",
+            "if": "fetch.tides.data.low",
+            "props": { "variant": "body", "prefix": "Low water " },
+            "bind": { "text": "fetch.tides.data.low" },
+            "style": { "line-height": "var(--w-body-leading)" }
+          },
+          {
+            "id": "missing",
+            "type": "Text",
+            "if": "fetch.tides.failed",
+            "props": { "variant": "body", "text": "Tide times aren’t in yet." },
+            "style": { "color": "var(--w-muted)", "line-height": "var(--w-body-leading)" }
+          }
+        ]
+      }
+    ]
+  }
+}

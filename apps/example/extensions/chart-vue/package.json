@@ -1,0 +1,22 @@
+{
+  "name": "chart-vue",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A kit extension written in Vue and built as a web component: a Chart block, its styles in its shadow and Vue the page's own. Zip its build and add it on a library's Extensions page.",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 5211 --strictPort --open /preview/",
+    "build": "vp build",
+    "zip": "vp build && cd dist && rm -f chart.zip && zip -q chart.zip chart.js",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/studio": "*",
+    "@munsonlabs/shipkit": "*",
+    "@vitejs/plugin-vue": "6.0.11",
+    "example-kit": "*",
+    "vue": "3.5.42"
+  }
+}

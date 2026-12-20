@@ -20,7 +20,7 @@ export function logoPaths(svg: string): string[] {
 /** Every Curlytail package, module and app (third-party packages know nothing of Curlytail, so wear no mark of it). */
 export function markedPackages(folders: { folder: string; name: string }[]): MarkedPackage[] {
   return folders
-    .filter(({ folder }) => /^(packages|apps)\//.test(folder) && !folder.startsWith('packages/third-party/'))
+    .filter(({ folder }) => /^(packages|apps)\//.test(folder) && !folder.startsWith('packages/third-party/') && !folder.startsWith('apps/example'))
     .map(({ folder, name }) => ({ folder, id: name.replace(/^@curlytail\//, '') }))
 }
 

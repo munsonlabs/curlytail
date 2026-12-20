@@ -1,0 +1,174 @@
+{
+  "version": 2,
+  "id": "group",
+  "name": "Group",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "group"
+    }
+  ],
+  "root": {
+    "id": "group",
+    "type": "Stack",
+    "props": {
+      "gap": "0px"
+    },
+    "style": {
+      "background": "var(--w-group-bg)",
+      "color": "var(--w-group-text)"
+    },
+    "children": [
+      {
+        "id": "head",
+        "type": "Stack",
+        "if": "story.headline",
+        "props": {
+          "gap": "0px"
+        },
+        "style": {
+          "padding": "0 20px",
+          "margin-top": "20px"
+        },
+        "children": [
+          {
+            "id": "flashes",
+            "type": "StoryFlashes",
+            "if": "labels.hasFlashes",
+            "bind": {
+              "flashes": "labels.flashes"
+            },
+            "style": {
+              "margin-bottom": "10px"
+            }
+          },
+          {
+            "id": "section",
+            "type": "Text",
+            "if": "story.section",
+            "props": {
+              "variant": "body"
+            },
+            "bind": {
+              "text": "story.section"
+            },
+            "style": {
+              "font-size": "1rem",
+              "line-height": "22px",
+              "color": "inherit"
+            }
+          },
+          {
+            "id": "headline",
+            "type": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "0.3em"
+            },
+            "style": {
+              "flex-wrap": "wrap",
+              "margin-bottom": "10px",
+              "align-items": "baseline"
+            },
+            "children": [
+              {
+                "id": "kicker",
+                "type": "Text",
+                "if": "story.kicker",
+                "props": {
+                  "variant": "title"
+                },
+                "bind": {
+                  "text": "story.kicker"
+                },
+                "style": {
+                  "font-family": "var(--w-font-heading)",
+                  "line-height": "var(--w-title-leading)",
+                  "color": "inherit"
+                }
+              },
+              {
+                "id": "title",
+                "type": "Text",
+                "props": {
+                  "variant": "title",
+                  "html": true
+                },
+                "bind": {
+                  "text": "story.headline"
+                },
+                "style": {
+                  "line-height": "var(--w-title-leading)",
+                  "color": "inherit"
+                }
+              }
+            ]
+          },
+          {
+            "id": "summary",
+            "type": "Text",
+            "if": "story.standfirst",
+            "props": {
+              "variant": "body",
+              "html": true
+            },
+            "bind": {
+              "text": "story.standfirst"
+            },
+            "style": {
+              "line-height": "var(--w-body-leading)",
+              "margin-bottom": "10px",
+              "color": "inherit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "stories",
+        "type": "Grid",
+        "props": {
+          "gap": "25px",
+          "columns": 1
+        },
+        "style": {
+          "padding": "var(--w-inset)"
+        },
+        "children": [
+          {
+            "id": "stories-each",
+            "type": "Repeat",
+            "bind": {
+              "items": "group.stories"
+            },
+            "children": [
+              {
+                "id": "story",
+                "type": "Widget",
+                "bind": {
+                  "data": "item"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Two columns",
+      "when": {
+        "size": ["wide"]
+      },
+      "overrides": {
+        "stories": {
+          "props": {
+            "columns": 2
+          }
+        }
+      }
+    }
+  ]
+}

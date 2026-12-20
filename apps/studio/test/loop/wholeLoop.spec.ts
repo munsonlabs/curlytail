@@ -51,7 +51,7 @@ describe('the whole loop, in a browser', () => {
     await step('the studio makes a library, names the feed’s address as its app, and starts it with the template', async () => {
       await page.goto(studio)
       await page.getByRole('button', { name: 'New library' }).first().click(WAIT)
-      await page.getByLabel('Name').fill('Stories')
+      await page.getByLabel('Name').fill('Example')
       await page.getByRole('textbox', { name: 'Its app' }).fill(`${feed}/curlytail`)
       await page.getByText(/is installed there\./).waitFor(WAIT)
       await page.getByRole('button', { name: 'Create' }).click()
@@ -60,19 +60,19 @@ describe('the whole loop, in a browser', () => {
     })
 
     await step('a prop is edited in the editor and saved through the studio’s API', async () => {
-      await page.getByRole('button', { name: 'Article card', exact: true }).first().click()
-      await page.locator('[data-node-id="save"]').first().click(WAIT)
+      await page.getByRole('button', { name: 'Pull quote', exact: true }).first().click()
+      await page.locator('[data-node-id="follow"]').first().click(WAIT)
       await page.getByLabel('Label', { exact: true }).fill(EDITED)
       await page.keyboard.press('Tab')
-      await page.locator('[data-node-id="save"]', { hasText: EDITED }).first().waitFor(WAIT)
-      await until('the draft saved', async () => (await (await fetch(`${api}/api/libraries/stories/drafts`)).text()).includes(EDITED))
+      await page.locator('[data-node-id="follow"]', { hasText: EDITED }).first().waitFor(WAIT)
+      await until('the draft saved', async () => (await (await fetch(`${api}/api/libraries/example/drafts`)).text()).includes(EDITED))
     })
 
     await step('the library starts its own story page, a webview of the feed’s app', async () => {
-      await page.goto(`${studio}/libraries/stories/webviews`)
+      await page.goto(`${studio}/libraries/example/webviews`)
       await page.getByRole('button', { name: 'Start Story page' }).click(WAIT)
-      await page.waitForURL(`${studio}/libraries/stories.story-page`, WAIT)
-      await page.goto(`${studio}/edit/stories/article-card`)
+      await page.waitForURL(`${studio}/libraries/example.story-page`, WAIT)
+      await page.goto(`${studio}/edit/example/pull-quote`)
     })
 
     await step('Publish in the editor puts the drafts on Preview as release 1, and Make it live points Live at it', async () => {
@@ -80,10 +80,10 @@ describe('the whole loop, in a browser', () => {
       await page.getByRole('textbox', { name: 'What changed' }).fill('Keep for later')
       await page.getByRole('button', { name: 'Publish' }).last().click()
       await page.getByText('Published release 1, on Preview').first().waitFor(WAIT)
-      expect(existsSync(join(folder, 'data', 'published', 'stories', 'index.preview.json')), 'Preview points at the release').toBe(true)
+      expect(existsSync(join(folder, 'data', 'published', 'example', 'index.preview.json')), 'Preview points at the release').toBe(true)
       await page.getByRole('button', { name: 'Make it live' }).click()
       await page.getByText('Release 1 is live').first().waitFor(WAIT)
-      const live = (await (await fetch(`${api}/published/stories/index.json`)).json()) as { release: number; widgets: { file: string }[] }
+      const live = (await (await fetch(`${api}/published/example/index.json`)).json()) as { release: number; widgets: { file: string }[] }
       expect(live.release, 'the API serves Live’s index at /published/').toBe(1)
       expect(live.widgets[0]?.file, 'each widget is the release’s, which never changes').toMatch(/^versions\/1\/widgets\//)
     })
@@ -93,14 +93,22 @@ describe('the whole loop, in a browser', () => {
       const read: string[] = []
       app.on('request', (request) => read.push(request.url()))
       await app.goto(feed)
-      await app.locator('[data-story="rail-strike"] [data-node-id="save"]', { hasText: EDITED }).waitFor(WAIT)
+      await app.locator('[data-story="mayor-quote"] [data-node-id="follow"]', { hasText: EDITED }).waitFor(WAIT)
       expect(read, 'the feed read its install').toContain(`${feed}/curlytail/app.json`)
-      expect(read, 'the feed read the index the API its install names published').toContain(`${api}/published/stories/index.json`)
+      expect(read, 'the feed read the index the API its install names published').toContain(`${api}/published/example/index.json`)
+    })
+
+    await step('the feed loads its next page as it’s scrolled to the end, and stops at the last', async () => {
+      await until('the feed’s last story', async () => {
+        await app.evaluate(() => scrollTo(0, document.body.scrollHeight))
+        return (await app.locator('.timeline-end', { hasText: 'That’s everything for now.' }).count()) > 0
+      })
+      expect(await app.locator('[data-story="ferry-timetable"]').count(), 'the last page’s last story is drawn').toBe(1)
     })
 
     await step('a story opens on the story page installed beside the feed, its parts read from the API', async () => {
       await app.locator('[data-story="rail-strike"] [data-node-id="title"]').click()
-      await app.waitForURL(/\/curlytail\/webviews\/story-page\/\?library=stories&story=rail-strike$/, WAIT)
+      await app.waitForURL(/\/curlytail\/webviews\/story-page\/\?library=example&story=rail-strike$/, WAIT)
       await app.locator('[data-widget="story-page-header"] [data-node-id="title"]', { hasText: 'Rail strike called off' }).waitFor(WAIT)
     })
   }, 240_000)

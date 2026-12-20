@@ -1,0 +1,179 @@
+{
+  "version": 2,
+  "id": "pull-quote",
+  "name": "Pull quote",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "quote"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "readTime": false
+    },
+    "children": [
+      {
+        "id": "quote",
+        "type": "Stack",
+        "props": {
+          "gap": "0px",
+          "align": "center"
+        },
+        "style": {
+          "padding": "36px 12px",
+          "min-height": "105px",
+          "text-align": "center",
+          "justify-content": "center"
+        },
+        "children": [
+          {
+            "id": "image",
+            "type": "Image",
+            "if": "story.image",
+            "props": {
+              "ratio": "1/1",
+              "fit": "cover"
+            },
+            "bind": {
+              "src": "story.image",
+              "alt": "quote.author"
+            },
+            "style": {
+              "width": "40px",
+              "height": "40px",
+              "margin-bottom": "10px",
+              "--w-image-radius": "0px"
+            }
+          },
+          {
+            "id": "slug",
+            "type": "Text",
+            "if": "quote.slug",
+            "props": {
+              "variant": "body"
+            },
+            "bind": {
+              "text": "quote.slug"
+            },
+            "style": {
+              "margin": "20px 0 10px",
+              "line-height": "normal"
+            }
+          },
+          {
+            "id": "heading",
+            "type": "Text",
+            "if": "quote.heading",
+            "props": {
+              "variant": "body"
+            },
+            "bind": {
+              "text": "quote.heading"
+            },
+            "style": {
+              "font-size": "1rem",
+              "line-height": "normal"
+            }
+          },
+          {
+            "id": "text",
+            "type": "Text",
+            "props": {
+              "variant": "body",
+              "html": true
+            },
+            "bind": {
+              "text": "quote.text"
+            },
+            "style": {
+              "font-size": "var(--w-text-lg)",
+              "line-height": "var(--w-title-leading)"
+            }
+          },
+          {
+            "id": "attribution",
+            "type": "Text",
+            "if": "quote.attribution",
+            "props": {
+              "variant": "body"
+            },
+            "bind": {
+              "text": "quote.attribution"
+            },
+            "style": {
+              "margin-top": "10px",
+              "line-height": "var(--w-body-leading)",
+              "color": "var(--w-muted)"
+            }
+          },
+          {
+            "id": "topic-row",
+            "type": "Stack",
+            "if": "topic.name",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "10px"
+            },
+            "style": {
+              "margin-top": "10px"
+            },
+            "children": [
+              {
+                "id": "topic",
+                "type": "Text",
+                "props": {
+                  "variant": "caption"
+                },
+                "bind": {
+                  "text": "topic.name"
+                }
+              },
+              {
+                "id": "follow",
+                "type": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "label": "Follow",
+                  "activeLabel": "Following"
+                },
+                "bind": {
+                  "active": "topic.isFollowed"
+                },
+                "on": {
+                  "click": "topic.toggleFollow"
+                },
+                "style": {
+                  "font-weight": "var(--w-weight-medium)",
+                  "line-height": "normal"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "overrides": {
+        "text": {
+          "style": {
+            "font-size": "var(--w-quote-wide-size)",
+            "line-height": "var(--w-title-leading)"
+          }
+        }
+      }
+    }
+  ]
+}

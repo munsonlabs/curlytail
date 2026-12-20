@@ -1,0 +1,17 @@
+{
+  "name": "saved-count",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A kit extension for the example app: how many stories the reader has saved, read from the page's bridge itself rather than through the kit. One web component in one file; zip it and add it on a library's Extensions page.",
+  "type": "module",
+  "scripts": {
+    "zip": "rm -rf dist && mkdir dist && zip -q dist/saved-count.zip saved-count.js",
+    "test": "vp test"
+  },
+  "devDependencies": {
+    "@curlytail/core": "*",
+    "@munsonlabs/shipkit": "*",
+    "example-bridge": "*",
+    "example-kit": "*"
+  }
+}

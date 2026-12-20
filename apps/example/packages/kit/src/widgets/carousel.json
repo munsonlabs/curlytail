@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "id": "carousel",
+  "name": "Carousel",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "carousel"
+    }
+  ],
+  "root": {
+    "id": "carousel",
+    "type": "story-band",
+    "children": [
+      {
+        "id": "slides",
+        "type": "Carousel",
+        "props": {
+          "gap": "var(--w-carousel-gap)",
+          "arrows": true
+        },
+        "bind": {
+          "dots": "group.hasControls"
+        },
+        "style": {
+          "padding-bottom": "var(--w-carousel-inset)"
+        },
+        "children": [
+          {
+            "id": "slides-each",
+            "type": "Repeat",
+            "bind": {
+              "items": "group.stories"
+            },
+            "children": [
+              {
+                "id": "slide",
+                "type": "Widget",
+                "bind": {
+                  "data": "item"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "style": {
+      "--w-carousel-dot": "var(--w-band-dot)",
+      "--w-carousel-dot-current": "var(--w-band-dot-current)",
+      "--w-carousel-controls-bg": "var(--w-band-controls-bg)"
+    }
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "overrides": {
+        "slides": {
+          "props": {
+            "itemWidth": "var(--w-carousel-wide-item-width)"
+          }
+        }
+      }
+    },
+    {
+      "id": "video",
+      "label": "Video",
+      "when": {
+        "if": {
+          "path": "story.style",
+          "op": "equals",
+          "value": "video"
+        }
+      },
+      "overrides": {
+        "carousel": {
+          "style": {
+            "--w-band-bg": "transparent",
+            "--w-band-text": "var(--w-text)"
+          }
+        },
+        "slides": {
+          "props": {
+            "itemWidth": "75%",
+            "gap": "16px"
+          }
+        }
+      }
+    },
+    {
+      "id": "swipeable",
+      "label": "Swipe only",
+      "when": {
+        "if": "group.isSwipeable"
+      },
+      "overrides": {
+        "slides": {
+          "props": {
+            "arrows": false
+          }
+        }
+      }
+    }
+  ]
+}

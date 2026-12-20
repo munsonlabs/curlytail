@@ -53,8 +53,8 @@ In `cloudflare/`:
 | `r2.ts`         | The previews bucket's files, through R2's API: the folder a preview published to, from its alias, and deleting it (untried against a real account, tested with the API in memory).                                                      |
 | `checks.ts`     | The checks from outside: the studio's up, the API asks for a bearer token, the deploy's own client (`serverHeaders()`) gets in and publishes.                                                                                           |
 
-`sites.ts` lists the static sites: pegboard's playground, and `app`, the stories example's feed
-(`examples/stories/apps/feed`) at `curlytail-app.pages.dev`, its kit installed beside it at `/curlytail/` for a studio
+`sites.ts` lists the static sites: pegboard's playground, and `app`, the example's feed
+(`apps/example/feed`) at `curlytail-app.pages.dev`, its kit installed beside it at `/curlytail/` for a studio
 to load. Each names its package's folder, the command that builds it, what that writes, and its project on the host (on
 Pages, its address, `<project>.pages.dev`); `env`, set for its build (the app's `STUDIO`, `LIVE_API`, the API's address as the provider deployed it, which its
 install's `app.json` names, so the feed and its story page read what's live there: for `main`, the live API,

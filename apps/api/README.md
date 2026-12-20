@@ -28,7 +28,7 @@ npm run cloudflare   # the Worker as Cloudflare runs it (wrangler dev, with a lo
 npm test             # the Worker, and pruning a branch's API
 ```
 
-From the repo's root, `npm run dev:stories` runs it beside the studio (5197) and the stories feed (5320), three
+From the repo's root, `npm run dev:example` runs it beside the studio (5197) and the example's feed (5320), three
 processes, as they're deployed. Addressed as `localhost` or `127.0.0.1`, it needs no login, as the machine is yours;
 from any other host it asks for a token. Its files are in `server/data/` (git ignores it; delete it to start again):
 a studio's libraries kept before the API was an app of its own are in `apps/studio/server/data/`, and move here as

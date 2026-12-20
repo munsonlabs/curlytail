@@ -1,6 +1,6 @@
 # studio-app/oidc
 
-`npm run dev:oidc`, from the repo's root: the stories loop (`npm run dev:stories`: the API, the studio and the feed,
+`npm run dev:oidc`, from the repo's root: the example's loop (`npm run dev:example`: the API, the studio and the feed,
 each a process of its own) with the studio signing in through
 an OIDC provider on this machine, the whole flow a deployed studio has, with nothing to sign up for. The provider is
 [mock-oauth2-server](https://github.com/navikt/mock-oauth2-server) in Docker, at `http://localhost:8089/curlytail`:

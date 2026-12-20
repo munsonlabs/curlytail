@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "id": "notice-card",
+  "name": "Notice card",
+  "match": [{ "path": "kind", "op": "equals", "value": "notice" }],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": { "footer": false },
+    "children": [
+      {
+        "id": "copy",
+        "type": "Stack",
+        "props": { "gap": "0px" },
+        "style": { "padding": "var(--w-inset)" },
+        "children": [
+          { "id": "kicker", "type": "Kicker", "bind": { "text": "story.headline" }, "style": { "margin-bottom": "6px" } },
+          {
+            "id": "notice",
+            "type": "Html",
+            "bind": { "html": "story.html" },
+            "style": { "font-size": "var(--w-body-size)", "line-height": "var(--w-body-leading)" }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,0 @@
-{
-  "name": "stories",
-  "private": true,
-  "description": "Your first app: a small kit for news stories (packages/kit), and the feed that draws its published library (apps/feed).",
-  "type": "module"
-}

@@ -126,13 +126,13 @@ describe('the static sites’ deploy', () => {
     expect(siteProblems(clash)).toEqual(['c: no folder packages/nowhere', 'two sites share the project curlytail-pegboard'])
   })
 
-  it('builds the studio opening the stories app’s install first, with nothing of its API or sign-in, which are its studio.json’s', () => {
+  it('builds the studio opening the example app’s install first, with nothing of its API or sign-in, which are its studio.json’s', () => {
     expect(studioBuildEnv()).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
   })
 
-  it('lists the stories app, reading its widgets from the live API’s /published/stories/, its install naming that API and checked', () => {
+  it('lists the example app, its install naming the live API and checked', () => {
     expect(SITES.app).toEqual({
-      folder: 'examples/stories/apps/feed',
+      folder: 'apps/example/feed',
       build: ['vp', 'build'],
       output: 'dist',
       project: 'curlytail-app',

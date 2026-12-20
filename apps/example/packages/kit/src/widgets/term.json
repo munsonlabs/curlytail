@@ -1,0 +1,259 @@
+{
+  "version": 2,
+  "id": "term",
+  "name": "Term",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "term"
+    }
+  ],
+  "vars": {
+    "--w-card-padding": "16px"
+  },
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "props": {
+      "gap": "0px"
+    },
+    "on": {
+      "click": "actions.openLink"
+    },
+    "style": {
+      "min-height": "100px"
+    },
+    "children": [
+      {
+        "id": "row",
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "gap": "var(--w-inset)",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "headshot",
+            "type": "Image",
+            "if": "story.image",
+            "props": {
+              "ratio": "1/1",
+              "fit": "contain"
+            },
+            "bind": {
+              "src": "story.image",
+              "alt": "story.headline"
+            },
+            "style": {
+              "width": "56px",
+              "height": "56px",
+              "flex": "none",
+              "--w-image-radius": "var(--timeline-card-term-media-radius, 50%)"
+            }
+          },
+          {
+            "id": "copy",
+            "type": "Stack",
+            "props": {
+              "gap": "0px"
+            },
+            "style": {
+              "flex": "1",
+              "min-width": "0"
+            },
+            "children": [
+              {
+                "id": "section",
+                "type": "Text",
+                "if": "story.section",
+                "props": {
+                  "variant": "caption"
+                },
+                "bind": {
+                  "text": "story.section"
+                },
+                "style": {
+                  "font-size": "var(--w-text-sm)",
+                  "color": "var(--w-eyebrow)",
+                  "margin-bottom": "4px",
+                  "line-height": "normal"
+                }
+              },
+              {
+                "id": "title",
+                "type": "Text",
+                "props": {
+                  "variant": "title",
+                  "html": true
+                },
+                "bind": {
+                  "text": "story.headline"
+                },
+                "style": {
+                  "line-height": "var(--w-title-leading)"
+                }
+              },
+              {
+                "id": "summary",
+                "type": "Text",
+                "if": "story.standfirst",
+                "props": {
+                  "variant": "body",
+                  "lines": 3,
+                  "html": true
+                },
+                "bind": {
+                  "text": "story.standfirst"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)",
+                  "margin-top": "10px"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "follow",
+        "type": "Button",
+        "if": "topic.canFollow",
+        "props": {
+          "variant": "solid",
+          "label": "Follow",
+          "activeLabel": "Following"
+        },
+        "bind": {
+          "active": "topic.isFollowed"
+        },
+        "on": {
+          "click": "topic.toggleFollow"
+        },
+        "style": {
+          "display": "var(--w-follow-button-display)",
+          "width": "100%",
+          "margin-top": "var(--w-inset)",
+          "line-height": "42px",
+          "padding": "0 var(--w-inset)",
+          "font-size": "0.9375rem",
+          "font-weight": "400",
+          "border-radius": "5px",
+          "background": "var(--w-follow-button-bg)",
+          "color": "var(--w-follow-button-text)",
+          "border-color": "var(--w-follow-button-border)"
+        },
+        "bindStyle": {
+          "--w-accent": "topic.colour"
+        }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "pill",
+      "label": "Pill",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includes",
+          "value": "layout-pill"
+        }
+      },
+      "vars": {
+        "--w-card-padding": "5px 8px 5px 10px",
+        "--w-card-shadow": "none"
+      },
+      "overrides": {
+        "card": {
+          "on": {
+            "click": "topic.toggleFollow"
+          },
+          "props": {
+            "gap": "10px"
+          },
+          "style": {
+            "min-height": "0",
+            "flex-direction": "row",
+            "align-items": "center",
+            "display": "inline-flex",
+            "max-width": "100%",
+            "border-radius": "50px",
+            "outline": "1px solid var(--w-pill-outline)"
+          }
+        },
+        "headshot": {
+          "hidden": true
+        },
+        "section": {
+          "hidden": true
+        },
+        "summary": {
+          "hidden": true
+        },
+        "title": {
+          "props": {
+            "lines": 1
+          },
+          "style": {
+            "font-family": "var(--w-font-heading)",
+            "font-size": "0.9375rem",
+            "line-height": "normal",
+            "white-space": "nowrap"
+          }
+        },
+        "follow": {
+          "props": {
+            "variant": "ghost"
+          },
+          "style": {
+            "display": "inline-flex",
+            "width": "auto",
+            "margin-top": "0",
+            "line-height": "normal",
+            "padding": "0 4px",
+            "background": "transparent",
+            "color": "var(--w-accent)",
+            "border-color": "transparent"
+          }
+        }
+      }
+    },
+    {
+      "id": "unstyled",
+      "label": "Button only",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includes",
+          "value": "layout-unstyled"
+        }
+      },
+      "vars": {
+        "--w-card-padding": "0px",
+        "--w-card-shadow": "none",
+        "--w-card-bg": "transparent"
+      },
+      "overrides": {
+        "card": {
+          "on": {
+            "click": null
+          },
+          "style": {
+            "min-height": "0"
+          }
+        },
+        "row": {
+          "hidden": true
+        },
+        "follow": {
+          "style": {
+            "display": "block",
+            "margin-top": "0"
+          }
+        }
+      }
+    }
+  ]
+}

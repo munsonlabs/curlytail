@@ -1,0 +1,10 @@
+/* The look's own background, so a part drawn on it shows no edge. */
+html {
+  color-scheme: light dark;
+  background: light-dark(#fbfaf7, #0d1520);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

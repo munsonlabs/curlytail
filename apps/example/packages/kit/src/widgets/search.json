@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "id": "search",
+  "name": "Search",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "search"
+    }
+  ],
+  "root": {
+    "id": "search",
+    "type": "Search",
+    "props": {
+      "bar": true
+    },
+    "bind": {
+      "placeholder": "search.placeholder",
+      "sorts": "search.sorts",
+      "sort": "search.sort"
+    },
+    "on": {
+      "search": "search.submit"
+    }
+  }
+}

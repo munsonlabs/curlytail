@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "id": "section-header",
+  "name": "Section header",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "section"
+    }
+  ],
+  "vars": {
+    "--w-card-padding": "8px 15px"
+  },
+  "root": {
+    "id": "header",
+    "type": "Card",
+    "props": {
+      "gap": "0px"
+    },
+    "children": [
+      {
+        "id": "title",
+        "type": "Text",
+        "props": {
+          "variant": "title",
+          "lines": 1
+        },
+        "bind": {
+          "text": "story.headline"
+        },
+        "on": {
+          "click": "actions.openLink"
+        },
+        "style": {
+          "font-size": "1.125rem",
+          "line-height": "35px",
+          "min-height": "35px"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "Text",
+        "if": "story.standfirst",
+        "props": {
+          "variant": "body",
+          "html": true,
+          "lines": 3
+        },
+        "bind": {
+          "text": "story.standfirst"
+        },
+        "style": {
+          "font-size": "1rem",
+          "line-height": "35px",
+          "margin-bottom": "5px"
+        }
+      }
+    ]
+  }
+}

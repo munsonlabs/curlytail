@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "id": "opinion-card",
+  "name": "Opinion card",
+  "match": [{ "path": "kind", "op": "equals", "value": "opinion" }],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "on": { "click": "actions.open" },
+    "children": [
+      {
+        "id": "copy",
+        "type": "Stack",
+        "props": { "gap": "0px" },
+        "style": { "padding": "var(--w-inset) var(--w-inset) 0", "min-height": "105px" },
+        "children": [
+          {
+            "id": "kicker",
+            "type": "Kicker",
+            "props": { "opinion": true },
+            "bind": { "text": "story.byline" },
+            "style": { "margin-bottom": "4px" }
+          },
+          {
+            "id": "headline",
+            "type": "StoryHeadline",
+            "props": { "lines": 4 },
+            "bind": { "title": "story.headline", "read": "story.isRead" },
+            "style": { "font-style": "italic", "line-height": "var(--w-title-leading)", "margin-bottom": "10px" },
+            "styleWhen": [{ "if": "!story.standfirst", "style": { "margin-bottom": "0px" } }]
+          },
+          {
+            "id": "standfirst",
+            "type": "Text",
+            "if": "story.standfirst",
+            "props": { "variant": "body", "lines": 3 },
+            "bind": { "text": "story.standfirst" },
+            "style": { "color": "var(--w-muted)", "line-height": "var(--w-body-leading)", "margin-bottom": "10px" }
+          }
+        ]
+      }
+    ]
+  }
+}

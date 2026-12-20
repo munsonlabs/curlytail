@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "id": "advert",
+  "name": "Advert",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "advert"
+    }
+  ],
+  "root": {
+    "id": "ad",
+    "type": "AdSlot",
+    "bind": {
+      "unit": "advert.unit",
+      "sizes": "advert.sizes",
+      "sizesByWidth": "advert.sizesByWidth",
+      "targeting": "advert.targeting",
+      "refresh": "advert.refresh",
+      "ads": "advert.ads"
+    }
+  },
+  "variants": [
+    {
+      "id": "sticky",
+      "label": "Sticky",
+      "when": {
+        "if": "advert.isSticky"
+      },
+      "overrides": {
+        "ad": {
+          "style": {
+            "position": "sticky",
+            "top": "0",
+            "z-index": "1",
+            "background": "var(--w-bg)"
+          }
+        }
+      }
+    }
+  ],
+  "description": "An advert story’s slot, filled by the app’s ad service; kept on screen when it’s the first story and asks to be"
+}

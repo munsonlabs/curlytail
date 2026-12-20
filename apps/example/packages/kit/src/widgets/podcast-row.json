@@ -1,0 +1,273 @@
+{
+  "version": 2,
+  "id": "podcast-row",
+  "name": "Podcast row",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "podcast"
+    }
+  ],
+  "root": {
+    "id": "card",
+    "type": "story-card",
+    "props": {
+      "readTime": false
+    },
+    "children": [
+      {
+        "id": "main",
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "gap": "0px",
+          "align": "start"
+        },
+        "children": [
+          {
+            "id": "media",
+            "type": "Stack",
+            "if": "podcast.artwork",
+            "props": {
+              "gap": "0px"
+            },
+            "style": {
+              "position": "relative",
+              "width": "160px",
+              "flex": "none"
+            },
+            "children": [
+              {
+                "id": "artwork",
+                "type": "Image",
+                "props": {
+                  "ratio": "auto",
+                  "fit": "cover"
+                },
+                "bind": {
+                  "src": "podcast.artwork",
+                  "alt": "story.headline"
+                },
+                "style": {
+                  "height": "75px",
+                  "margin": "var(--w-inset)",
+                  "--w-image-radius": "var(--w-thumb-radius)"
+                }
+              },
+              {
+                "id": "play",
+                "type": "Icon",
+                "props": {
+                  "name": "circle-play",
+                  "activeName": "circle-pause",
+                  "label": "Play",
+                  "activeLabel": "Pause",
+                  "size": "50px",
+                  "color": "#ffffff"
+                },
+                "bind": {
+                  "active": "podcast.isPlaying"
+                },
+                "on": {
+                  "click": "podcast.togglePlay"
+                },
+                "style": {
+                  "position": "absolute",
+                  "top": "52px",
+                  "left": "80px",
+                  "transform": "translate(-50%, -50%)",
+                  "filter": "drop-shadow(0 0 4px rgb(0 0 0 / 0.4))"
+                }
+              }
+            ]
+          },
+          {
+            "id": "copy",
+            "type": "Stack",
+            "props": {
+              "gap": "0px"
+            },
+            "style": {
+              "padding": "var(--w-inset)",
+              "flex": "1",
+              "min-width": "0"
+            },
+            "children": [
+              {
+                "id": "section",
+                "type": "Text",
+                "if": "podcast.show",
+                "props": {
+                  "variant": "caption"
+                },
+                "bind": {
+                  "text": "podcast.show"
+                },
+                "style": {
+                  "font-size": "var(--w-text-sm)",
+                  "color": "var(--w-eyebrow)",
+                  "margin-bottom": "4px",
+                  "line-height": "normal"
+                }
+              },
+              {
+                "id": "title",
+                "type": "StoryHeadline",
+                "props": {
+                  "lines": 4
+                },
+                "bind": {
+                  "title": "story.headline",
+                  "read": "story.isRead"
+                },
+                "style": {
+                  "line-height": "var(--w-title-leading)",
+                  "margin-bottom": "10px"
+                },
+                "styleWhen": [
+                  {
+                    "if": "podcast.isPlaying",
+                    "style": {
+                      "color": "var(--w-accent)"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "summary",
+                "type": "Text",
+                "if": "story.standfirst",
+                "props": {
+                  "variant": "body",
+                  "lines": 3,
+                  "html": true
+                },
+                "bind": {
+                  "text": "story.standfirst"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)",
+                  "margin-bottom": "10px"
+                }
+              },
+              {
+                "id": "duration",
+                "type": "Text",
+                "props": {
+                  "variant": "body"
+                },
+                "bind": {
+                  "text": "podcast.duration"
+                },
+                "style": {
+                  "line-height": "var(--w-body-leading)",
+                  "margin-bottom": "10px"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "on": {
+      "click": "podcast.togglePlay"
+    }
+  },
+  "variants": [
+    {
+      "id": "image-only",
+      "label": "Image only",
+      "group": "layout",
+      "when": {
+        "if": {
+          "path": "story.classes",
+          "op": "includes",
+          "value": "layout-image-only"
+        }
+      },
+      "overrides": {
+        "copy": {
+          "hidden": true
+        },
+        "media": {
+          "style": {
+            "width": "100%"
+          }
+        },
+        "artwork": {
+          "props": {
+            "ratio": "16/9"
+          },
+          "style": {
+            "height": "auto"
+          }
+        },
+        "play": {
+          "style": {
+            "top": "50%",
+            "left": "50%"
+          }
+        }
+      }
+    },
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "overrides": {
+        "media": {
+          "style": {
+            "width": "var(--w-wide-artwork-width)"
+          }
+        },
+        "artwork": {
+          "style": {
+            "height": "var(--w-wide-artwork-height)"
+          }
+        },
+        "play": {
+          "style": {
+            "top": "50%",
+            "left": "50%"
+          }
+        }
+      }
+    },
+    {
+      "id": "narrow",
+      "label": "Narrow",
+      "group": "width",
+      "when": {
+        "maxWidth": 250
+      },
+      "overrides": {
+        "main": {
+          "props": {
+            "direction": "column",
+            "align": "stretch"
+          }
+        },
+        "media": {
+          "style": {
+            "width": "100%"
+          }
+        },
+        "artwork": {
+          "style": {
+            "height": "130px"
+          }
+        },
+        "play": {
+          "style": {
+            "top": "50%",
+            "left": "50%"
+          }
+        }
+      }
+    }
+  ]
+}

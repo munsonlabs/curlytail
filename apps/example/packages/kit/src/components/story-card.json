@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "kind": "component",
+  "id": "story-card",
+  "name": "Story card",
+  "description": "The card a story's widget sits on: its promo line and kicker above what it's given, its footer below. Given `media` and `body` children, it lays them out: the media over the body, side by side when it's wide.",
+  "props": {
+    "footer": {
+      "type": "boolean",
+      "default": true,
+      "description": "Ends with the footer"
+    },
+    "date": {
+      "type": "boolean",
+      "default": true,
+      "description": "The footer shows when it was published"
+    },
+    "readTime": {
+      "type": "boolean",
+      "default": true,
+      "description": "The footer shows how long it takes to read"
+    }
+  },
+  "vars": {
+    "--w-card-padding": "0px"
+  },
+  "root": {
+    "id": "surface",
+    "type": "Card",
+    "props": {
+      "gap": "0px"
+    },
+    "style": {
+      "display": "flex",
+      "flex-direction": "column",
+      "overflow": "hidden"
+    },
+    "children": [
+      {
+        "id": "banner",
+        "type": "StoryBanner",
+        "bind": {
+          "promo": "story.promo",
+          "kicker": "story.kicker"
+        }
+      },
+      {
+        "id": "content",
+        "type": "Slot"
+      },
+      {
+        "id": "split",
+        "type": "Stack",
+        "props": {
+          "gap": "0px"
+        },
+        "style": {
+          "display": "grid",
+          "grid-template-columns": "minmax(0, 1fr)",
+          "align-items": "start"
+        },
+        "children": [
+          {
+            "id": "media-slot",
+            "type": "Slot",
+            "props": {
+              "name": "media"
+            }
+          },
+          {
+            "id": "body-slot",
+            "type": "Slot",
+            "props": {
+              "name": "body"
+            }
+          }
+        ]
+      },
+      {
+        "id": "card-footer",
+        "type": "StoryFooter",
+        "if": "props.footer",
+        "bind": {
+          "locked": "story.isLocked",
+          "date": "time.ago",
+          "readTime": "reading.label",
+          "saved": "story.isSaved",
+          "showDate": "props.date",
+          "showReadTime": "props.readTime"
+        },
+        "on": {
+          "share": "actions.share",
+          "save": "actions.toggleSave"
+        },
+        "style": {
+          "margin-top": "auto"
+        },
+        "children": [
+          {
+            "id": "actions-slot",
+            "type": "Slot",
+            "slot": "actions",
+            "props": {
+              "name": "actions"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Wide",
+      "group": "width",
+      "when": {
+        "minWidth": 460
+      },
+      "vars": {
+        "--w-title-size": "var(--w-title-wide-size)"
+      },
+      "overrides": {
+        "split": {
+          "style": {
+            "grid-template-columns": "var(--w-wide-split)"
+          }
+        }
+      }
+    }
+  ]
+}

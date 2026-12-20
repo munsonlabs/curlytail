@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "id": "feed",
+  "name": "Feed",
+  "match": [
+    {
+      "path": "kind",
+      "op": "equals",
+      "value": "feed"
+    }
+  ],
+  "root": {
+    "id": "feed",
+    "type": "StoryFeed",
+    "bind": {
+      "endpoint": "story.endpoint"
+    }
+  },
+  "variants": [
+    {
+      "id": "wide",
+      "label": "Two columns",
+      "when": {
+        "size": ["wide"]
+      },
+      "overrides": {
+        "feed": {
+          "props": {
+            "columns": 2
+          }
+        }
+      }
+    }
+  ]
+}

@@ -24,32 +24,32 @@ the studio's router), and the API to any host the server runs on.
 | `devStudioJson.ts`   | `/studio.json` on this machine: the API at `STUDIO_API` (else on 5198), and the provider at `STUDIO_OIDC_ISSUER`, `STUDIO_OIDC_CLIENT_ID` and `STUDIO_OIDC_AUDIENCE` when `dev:oidc` sets them; never the committed file                                                                                                                                                                                                                 |
 | `studio.json`        | The live studio's config, committed: its API's address and its provider (below). The deploy checks it and puts it in the build; a build never takes it in by itself                                                                                                                                                                                                                                                                      |
 | `public/_headers`    | `/studio.json` served `no-cache` on Pages, so a change reaches every page at once                                                                                                                                                                                                                                                                                                                                                        |
-| `oidc/`              | `npm run dev:oidc`: the stories loop signing in through a stand-in OIDC provider in Docker (`oidc/README.md`)                                                                                                                                                                                                                                                                                                                            |
+| `oidc/`              | `npm run dev:oidc`: the example's loop signing in through a stand-in OIDC provider in Docker (`oidc/README.md`)                                                                                                                                                                                                                                                                                                                          |
 
 ## Running it
 
 ```bash
 npm run dev          # the page on 5197, calling the API on 5198 (apps/api's npm run dev)
 npm test             # its modules and the API's, and the deploy's refusals and settings
-npm run test:loop    # the whole loop in Chromium: the stories feed's, the API's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
+npm run test:loop    # the whole loop in Chromium: the example's feed's, the API's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
 ```
 
 Each library is edited with its own app, the one it names in **Settings → Apps**: the address of the folder holding
-the app's `app.json` (the stories app's is `<its address>/curlytail`). The studio, its API and the app run apart, as
+the app's `app.json` (the example app's is `<its address>/curlytail`). The studio, its API and the app run apart, as
 they're deployed. So the whole loop is three dev servers, from the repo's root:
 
 ```bash
-npm run dev:stories   # the API on 5198, the studio on 5197, the stories feed on 5320
+npm run dev:example   # the API on 5198, the studio on 5197, the example's feed on 5320
 ```
 
 then, in the studio at `http://localhost:5197`, **New library**, and on the page that says it names no app, its
-address: `http://localhost:5320/curlytail`, the stories feed's dev install (a built feed's is
+address: `http://localhost:5320/curlytail`, the example feed's dev install (a built feed's is
 `http://localhost:5321/curlytail`, after `npm run build && npm run preview` in the feed). The library opens with that
 app's kit and samples (**Apply template** starts it with the app's widgets), and the page reloads onto each new build
-of it. Called `stories`, published and made live, it's what the feed draws, read from the API, which the feed's
-install names. Start the API with `CURLYTAIL_APP=http://localhost:5320/curlytail` and a library naming none offers it
-in a click. A library naming none is edited with the app built in, when the studio's built with one:
-`VITE_APP_ADDRESS`, which `npm run dev` leaves empty, and the deploy sets to the live stories app's install
+of it. Called `Example` (its id `example`), published and made live, it's what the feed draws, read from the API,
+which the feed's install names. `npm run dev:example` starts the API with `CURLYTAIL_APP=http://localhost:5320/curlytail`,
+so a library naming none offers it in a click. A library naming none is edited with the app built in, when the studio's built with one:
+`VITE_APP_ADDRESS`, which `npm run dev` leaves empty, and the deploy sets to the live example app's install
 (`https://curlytail-app.pages.dev/curlytail`).
 
 On this machine nobody signs in: the dev server's `/studio.json` names no provider, and the API answers what's
@@ -99,7 +99,7 @@ API on 5198 and nobody signed in, or with `npm run dev:oidc`, from the repo's ro
 From the repo's root, `vp run deploy api`, then `vp run deploy studio` (`buildtools/deploy/`, whose README lists its
 parts): the API first ([`apps/api`](../api)), told the studio's address for CORS, then the studio, which stops and
 names any setting it's missing, checks the committed `studio.json` (below), makes the Pages project (`curlytail`) when
-it's missing, builds the page (with `VITE_APP_ADDRESS`, the stories app's install, for a library naming no app), puts
+it's missing, builds the page (with `VITE_APP_ADDRESS`, the example app's install, for a library naming no app), puts
 `studio.json` in the build, and deploys it with `wrangler pages deploy`, as the static sites are, then checks the page
 answers. Run again, each updates what's there.
 
