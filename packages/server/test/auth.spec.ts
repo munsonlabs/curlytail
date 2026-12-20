@@ -23,20 +23,26 @@ describe('any of several auths', () => {
   })
 })
 
-describe('a studio locked', () => {
-  it('answers /api/ without the right header 401, asking for what the lock wants, and /published/ anyway', async () => {
-    const ask = serverLockedWith(tokenLock('s3cret'))
-    const refused = await ask('/api/health')
+describe('a studio behind its auth', () => {
+  it('answers /api/ without the right header 401, asking for what the auth wants, and /published/ anyway', async () => {
+    const ask = serverBehind(tokenAuth('s3cret'))
+    const refused = await ask('/api/me')
     expect(refused.status).toBe(401)
     expect(refused.headers.get('www-authenticate')).toBe('Bearer realm="Curlytail studio"')
     expect(await refused.json()).toEqual({ error: 'This studio is locked: sign in to come in.' })
     expect((await ask('/published/news/index.json')).status).toBe(404)
-    expect((await ask('/api/health', { headers: { authorization: 'Bearer s3cret' } })).status).toBe(200)
+    expect((await ask('/api/me', { headers: { authorization: 'Bearer s3cret' } })).status).toBe(200)
   })
 
-  it('answers 403 for a lock that has nothing to ask for, as the dev server’s localOnly has', async () => {
-    const ask = serverLockedWith(localOnly)
-    const refused = await ask('/api/health')
+  it('answers whether it’s healthy to anyone, as a host’s checks ask unsigned, saying nothing of what it holds', async () => {
+    const ask = serverBehind(tokenAuth('s3cret'))
+    const health = await ask('/api/health')
+    expect([health.status, await health.json()]).toEqual([200, { ok: true, storage: true }])
+  })
+
+  it('answers 403 for an auth that has nothing to ask for, as the dev server’s localOnly has', async () => {
+    const ask = serverBehind(localOnly)
+    const refused = await ask('/api/me')
     expect(refused.status).toBe(403)
     expect(refused.headers.get('www-authenticate')).toBeNull()
   })

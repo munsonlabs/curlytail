@@ -21,6 +21,7 @@ import {
   BaseDropdownMenu,
   BaseEmpty,
   BaseTooltip,
+  DisabledReason,
   Entrance,
   SectionMark,
   SectionPill,
@@ -132,9 +133,12 @@ const addDraft = useAction(async (definition: Definition) => {
   }
 })
 
+// A viewer looks: what changes the drafts is off, saying who can.
+const cantEdit = computed(() => host.access.whyNot('editor', library))
+
 const groups = computed(() => draftGroups(drafts.value))
 const widgetCount = computed(() => `${drafts.value.length} widget${drafts.value.length === 1 ? '' : 's'}`)
-const open = (definition: Definition) => router.push({ name: 'edit', params: { library, widget: definition.id } })
+const open = (definition: Definition) => !cantEdit.value && router.push({ name: 'edit', params: { library, widget: definition.id } })
 const reload = () => {
   serverError.value = ''
   return load()
@@ -144,17 +148,28 @@ const reload = () => {
 <template>
   <AppPage>
     <template #actions>
-      <BaseButton
-        label="New"
-        icon="i-lucide-plus"
-        size="sm"
-        color="neutral"
-        variant="outline"
-        :disabled="!loaded"
-        :loading="addDraft.running"
-        @click="adding = true"
-      />
-      <BaseButton label="Open the studio" icon="i-lucide-pencil-ruler" size="sm" color="neutral" :to="{ name: 'edit', params: { library } }" />
+      <DisabledReason v-slot="{ off }" :reason="cantEdit">
+        <BaseButton
+          label="New"
+          icon="i-lucide-plus"
+          size="sm"
+          color="neutral"
+          variant="outline"
+          :disabled="off || !current"
+          :loading="addDraft.running"
+          @click="adding = true"
+        />
+      </DisabledReason>
+      <DisabledReason v-slot="{ off }" :reason="cantEdit">
+        <BaseButton
+          label="Open the studio"
+          icon="i-lucide-pencil-ruler"
+          size="sm"
+          color="neutral"
+          :disabled="off"
+          :to="{ name: 'edit', params: { library } }"
+        />
+      </DisabledReason>
     </template>
 
     <section v-if="!serverError" class="dashboard-hero">
@@ -177,7 +192,7 @@ const reload = () => {
       <div v-if="groups.length" class="dashboard-divider"><SectionMark icon="i-lucide-layout-grid" /></div>
       <section v-for="group in groups" :key="group.id" class="dashboard-group">
         <SectionPill :label="group.label" :count="group.items.length">
-          <template v-if="group.id === 'widgets' && (retired || kitChanges.length || fromTemplate.length)" #control>
+          <template v-if="group.id === 'widgets' && !cantEdit && (retired || kitChanges.length || fromTemplate.length)" #control>
             <BaseDropdownMenu v-if="retired" :items="retiredItems" :content="{ align: 'end' }">
               <BaseButton :label="retired.label" icon="i-lucide-triangle-alert" size="xs" color="warning" variant="soft" />
             </BaseDropdownMenu>
@@ -231,27 +246,33 @@ const reload = () => {
         size="sm"
         icon="i-lucide-layout-grid"
         title="No widgets yet"
-        :description="fromTemplate.length ? 'Make your own in the studio, or start with the template’s.' : 'Make your own in the studio.'"
-        :actions="[
-          ...(fromTemplate.length
-            ? [
+        :description="
+          cantEdit ?? (fromTemplate.length ? 'Make your own in the studio, or start with the template’s.' : 'Make your own in the studio.')
+        "
+        :actions="
+          cantEdit
+            ? []
+            : [
+                ...(fromTemplate.length
+                  ? [
+                      {
+                        label: 'Apply template',
+                        icon: 'i-lucide-layout-template',
+                        color: 'neutral' as const,
+                        loading: applyTemplate.running,
+                        onClick: applyTemplate.run,
+                      },
+                    ]
+                  : []),
                 {
-                  label: 'Apply template',
-                  icon: 'i-lucide-layout-template',
+                  label: 'Open the studio',
+                  icon: 'i-lucide-pencil-ruler',
                   color: 'neutral' as const,
-                  loading: applyTemplate.running,
-                  onClick: applyTemplate.run,
+                  variant: 'soft' as const,
+                  to: { name: 'edit', params: { library } },
                 },
               ]
-            : []),
-          {
-            label: 'Open the studio',
-            icon: 'i-lucide-pencil-ruler',
-            color: 'neutral' as const,
-            variant: 'soft' as const,
-            to: { name: 'edit', params: { library } },
-          },
-        ]"
+        "
       />
     </template>
     <NewWidgetModal v-model:open="adding" :widgets="drafts" :samples="workspace.samples.value" @create="addDraft.run" />

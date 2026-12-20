@@ -126,7 +126,7 @@ if (asked) {
 </script>
 
 <template>
-  <section class="library-ask">
+  <section v-if="host.access.can('editor', library)" class="library-ask">
     <AskCard
       ref="card"
       v-model:text="text"

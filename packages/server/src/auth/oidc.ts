@@ -1,9 +1,9 @@
 import { type Fetch, type TokenChecker, tokenChecker } from '@munsonlabs/tokengate'
-import type { Auth, Settings } from '../types/index'
+import type { Who } from '../access/who'
+import type { Auth, Settings, SignedIn } from '../types/index'
+import { type ListSetting, listIn } from './listSetting'
+import { type OidcRoles, claimedList, rolesFor } from './roles'
 import { type Setting, settingIn } from './setting'
-
-// A list is its items, or a setting of them separated by commas.
-export type ListSetting = string[] | Setting
 
 export interface OidcAllow {
   emails?: ListSetting
@@ -22,27 +22,40 @@ export interface OidcOptions {
   allow?: OidcAllow
   // The claims an email and groups are read from.
   claims?: { email?: Setting; groups?: Setting }
+  // `'true'` trusts an email a token doesn't say was verified, for a provider whose tokens never say; one it says wasn't
+  // is never trusted. Shares and admins are matched on it.
+  trustUnverifiedEmail?: Setting
   // The claim a person is known by wherever the studio records one: never the provider's own id, so what's recorded
   // reads the same after the provider is swapped.
   person?: Setting
+  // What each is let do; with none, everyone is a publisher of every library.
+  roles?: OidcRoles
   fetch?: Fetch
 }
 
-const listIn = (list: ListSetting | undefined, env: Settings): string[] =>
-  (Array.isArray(list) ? list : (settingIn(list ?? '', env) ?? '').split(',')).map((item) => item.trim().toLowerCase()).filter(Boolean)
-
-const asList = (value: unknown): string[] => [value].flat().filter((item): item is string => typeof item === 'string')
-
 const bearerIn = (request: Request) => /^bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1] ?? ''
 
-function allowedIn(claims: Record<string, unknown>, allow: OidcAllow, env: Settings, emailClaim: string, groupsClaim: string): boolean {
+const clientIn = (claims: Record<string, unknown>) => [claims.client_id, claims.azp].find((id) => typeof id === 'string')?.toLowerCase() ?? ''
+
+const emailTrusted = (claims: Record<string, unknown>, trustUnverified: boolean) =>
+  claims.email_verified === true || (trustUnverified && claims.email_verified !== false)
+
+// A verified email; a token with none, a script's by client credentials, carries its client instead.
+function whoIn(claims: Record<string, unknown>, emailClaim: string, groupsClaim: string, trustUnverified: boolean): Who {
+  const trusted = typeof claims[emailClaim] === 'string' && emailTrusted(claims, trustUnverified)
+  const email = trusted ? (claims[emailClaim] as string).toLowerCase() : ''
+  const client = clientIn(claims)
+  const groups = claimedList(claims, groupsClaim)
+  return { ...(email && { email }), groups, ...(!claims[emailClaim] && client && { client }) }
+}
+
+function allowedIn(who: Who, allow: OidcAllow, env: Env): boolean {
   const [emails, domains, groups, clients] = [allow.emails, allow.domains, allow.groups, allow.clients].map((list) => listIn(list, env))
   if (![emails, domains, groups, clients].some((list) => list.length)) return true
-  const email = typeof claims[emailClaim] === 'string' && claims.email_verified !== false ? (claims[emailClaim] as string).toLowerCase() : ''
-  const client = [claims.client_id, claims.azp].find((id) => typeof id === 'string')?.toLowerCase() ?? ''
+  const { email = '', client = '' } = who
   return (
     (!!email && (emails.includes(email) || domains.includes(email.slice(email.lastIndexOf('@') + 1)))) ||
-    asList(claims[groupsClaim]).some((group) => groups.includes(group.toLowerCase())) ||
+    (who.groups ?? []).some((group) => groups.includes(group)) ||
     (!!client && clients.includes(client))
   )
 }
@@ -59,10 +72,17 @@ function providerFailed(problem: string): ServerError {
  * (or given to `clientId`), in date, and, with `allow`, one of its emails, domains, groups or clients; known by its
  * `person` claim. Each a setting, so the provider is swapped without a change of code; unset, it lets nobody in.
  */
-// Read as it's asked, so whatever `fetch` is then (a test's stand-in, say) is the one used.
-const currentFetch: Fetch = (input, init) => globalThis.fetch(input, init)
-
-export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, person = 'email', fetch = currentFetch }: OidcOptions): Auth {
+export function oidc({
+  issuer,
+  audience,
+  clientId,
+  allow = {},
+  claims = {},
+  trustUnverifiedEmail,
+  person = 'email',
+  roles = {},
+  fetch,
+}: OidcOptions): Auth {
   if (!issuer) throw new Error('[curlytail] oidc needs the issuer its tokens come from: oidc({ issuer, audience }).')
   if (!audience && !clientId)
     throw new Error('[curlytail] oidc needs an audience, or the clientId of a provider whose tokens carry none: oidc({ issuer, audience }).')
@@ -79,18 +99,23 @@ export function oidc({ issuer, audience, clientId, allow = {}, claims = {}, pers
     return checkers.get(key)
   }
 
-  const signedIn: Auth = async (request, env) => {
+  const auth: Auth = async (request, env) => {
     const check = checkerFor(env)
     const token = bearerIn(request)
     if (!check || !token) return false
     const checked = await check(token)
+    if (checked.issuerFailed) throw providerFailed(checked.problem)
+    if (!checked.claims) return false
     const emailClaim = settingIn(claims.email ?? 'email', env) || 'email'
     const groupsClaim = settingIn(claims.groups ?? 'groups', env) || 'groups'
-    if (!checked.claims || !allowedIn(checked.claims, allow, env, emailClaim, groupsClaim)) return false
+    const trustUnverified = !!trustUnverifiedEmail && settingIn(trustUnverifiedEmail, env) === 'true'
+    const who = whoIn(checked.claims, emailClaim, groupsClaim, trustUnverified)
+    if (!allowedIn(who, allow, env)) return false
     const known = checked.claims[settingIn(person, env) || 'email']
-    return typeof known === 'string' ? { person: known.toLowerCase() } : {}
+    const signedIn: SignedIn = { ...who, ...rolesFor(roles, who, checked.claims, env) }
+    return typeof known === 'string' ? { person: known.toLowerCase(), ...signedIn } : signedIn
   }
-  return Object.assign(signedIn, { asksFor: 'Bearer realm="Curlytail studio"' })
+  return Object.assign(auth, { asksFor: 'Bearer realm="Curlytail studio"' })
 }
 
 // The settings a host reads from its environment, so a deployed studio's provider is its settings alone.
@@ -100,7 +125,12 @@ export const oidcFromEnv = (fetch?: Fetch): Auth =>
     audience: (env) => env.OIDC_AUDIENCE,
     clientId: (env) => env.OIDC_CLIENT_ID,
     claims: { email: (env) => env.OIDC_EMAIL_CLAIM, groups: (env) => env.OIDC_GROUPS_CLAIM },
+    trustUnverifiedEmail: (env) => env.OIDC_TRUST_UNVERIFIED_EMAIL,
     person: (env) => env.OIDC_PERSON_CLAIM,
+    roles: {
+      claim: (env) => env.OIDC_ROLE_CLAIM,
+      admins: (env) => env.OIDC_ADMINS,
+    },
     allow: {
       emails: (env) => env.OIDC_ALLOW_EMAILS,
       domains: (env) => env.OIDC_ALLOW_DOMAINS,

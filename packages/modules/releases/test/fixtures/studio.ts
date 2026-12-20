@@ -1,6 +1,7 @@
 import { type Definition, type LayoutDefinition, createKit, defineBlock } from '@curlytail/core'
 import { createPublication, kitManifest } from '@curlytail/core/editing'
 import { type ServerModule, type Storage, createHandler } from '@curlytail/server'
+import type { Role } from '@curlytail/sdk/api'
 import { buildsServer } from '@curlytail/builds/server'
 import releases from '@curlytail/releases/server'
 import { defineComponent, h } from 'vue'
@@ -75,9 +76,12 @@ export function extensionsWith(devLinks: Record<string, string>, kept: Record<st
   }
 }
 
+// Everyone a publisher, as with no roles set, until `actAs` gives the next requests a role.
 export function studioWith(modules: ServerModule[] = []) {
   const { files, storage } = memoryStorage()
-  const handler = createHandler({ auth: () => true, modules: [...modules, releases] })
+  let role: Role | undefined
+  const handler = createHandler({ auth: () => (role ? { role } : true), modules: [...modules, releases] })
+  const actAs = (next: Role) => void (role = next)
   async function send(method: string, path: string, body?: unknown) {
     const request = new Request(`https://studio.example.com${path}`, {
       method,
@@ -100,7 +104,7 @@ export function studioWith(modules: ServerModule[] = []) {
   // The studio's own client, its requests answered by this server.
   const asked = async (url: string | URL, init?: RequestInit) =>
     (await handler.fetch(new Request(new URL(url, 'https://studio.example.com'), init), { storage }))!
-  return { files, send, publish, publishing, fetchPublished, asked }
+  return { files, send, publish, publishing, fetchPublished, asked, actAs }
 }
 
 export function studioOverApp(site = appSite()) {

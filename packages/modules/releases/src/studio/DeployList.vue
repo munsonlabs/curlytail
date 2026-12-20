@@ -18,7 +18,9 @@ import type { ReleasesService } from './service'
 // Every time one of the library's channels was pointed at a release, newest first: an earlier one can be gone back
 // to, Live rolled back to it or Preview given it again.
 const props = defineProps<{ library: string }>()
-const releases = useHost().service<ReleasesService>('releases')!
+const host = useHost()
+const releases = host.service<ReleasesService>('releases')!
+const canPublish = computed(() => host.access.can('publisher', props.library))
 const { published } = releases
 const toast = useToaster()
 const notify = useNotify()
@@ -79,7 +81,7 @@ async function again(row: Deployment & { at: number }) {
       <template #cell-deployedAt="{ row }">{{ formatWhen(row.deployedAt) }}</template>
       <template #cell-again="{ row }">
         <BaseButton
-          v-if="!row.current"
+          v-if="!row.current && canPublish"
           :label="row.channel === 'live' ? 'Roll back to this' : 'Put it back'"
           :icon="row.channel === 'live' ? 'i-lucide-undo-2' : 'i-lucide-eye'"
           size="xs"

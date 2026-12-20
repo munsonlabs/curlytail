@@ -20,6 +20,8 @@ const host = useHost()
 const route = useRoute()
 const router = useRouter()
 const library = String(route.params.library)
+// A viewer looks at a library's widgets on its overview: only an editor opens them here.
+if (!host.access.can('editor', library)) void router.replace({ name: 'dashboard', params: { library } })
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
 const client = workspace.client ?? host.client

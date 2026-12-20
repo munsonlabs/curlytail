@@ -20,8 +20,14 @@ function nameProblem(name: string): string | undefined {
     return `"${name}" isn't a published file's name: letters, digits and dashes, a hash after a dot if it has one (or a channel's index), ending in .json.`
 }
 
+// A library's files are published by its releases, which check who may; this route only writes a file of the studio's
+// own, such as the deploy's check, so it can't touch any library's.
+function ownFileProblem(name: string): string | undefined {
+  if (name.includes('/')) return `"${name}" is in a library's folder: a library's files are published by its releases.`
+}
+
 export function publishedRoutes(router: Router) {
-  router.get(PATHS.published, async (_request, { storage, rest: name }) => {
+  router.get(PATHS.published, async (request, { storage, rest: name }) => {
     const problem = nameProblem(name)
     if (problem) return json({ error: problem }, 404)
     const file = await storage.read(`published/${name}`)
@@ -29,16 +35,20 @@ export function publishedRoutes(router: Router) {
     return new Response(file, { headers: { 'Content-Type': 'application/json', 'Cache-Control': cacheFor(name) } })
   })
 
-  router.put(PATHS.publish, async (request, { storage, rest: name }) => {
-    const problem = nameProblem(name)
-    if (problem) return json({ error: problem }, 400)
-    const text = await request.text()
-    try {
-      JSON.parse(text)
-    } catch {
-      return json({ error: 'Send JSON: the body isn’t.' }, 400)
-    }
-    await storage.write(`published/${name}`, text)
-    return json({ published: apiPaths.published(name) }, 201)
-  })
+  router.put(
+    PATHS.publish,
+    async (request, { storage, rest: name }) => {
+      const problem = nameProblem(name) ?? ownFileProblem(name)
+      if (problem) return json({ error: problem }, 400)
+      const text = await request.text()
+      try {
+        JSON.parse(text)
+      } catch {
+        return json({ error: 'Send JSON: the body isn’t.' }, 400)
+      }
+      await storage.write(`published/${name}`, text)
+      return json({ published: apiPaths.published(name) }, 201)
+    },
+    'publisher',
+  )
 }

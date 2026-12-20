@@ -52,6 +52,7 @@ watch(open, async (opened) => {
     :parts="parts"
     :published-as="publishedAs"
     :publishing="publishing"
+    :cant-publish="host.access.whyNot('publisher', library)"
     @publish="(note) => publish(note, { widgets: [...studio.widgets], vars: studio.vars, icons: studio.icons })"
   />
 </template>

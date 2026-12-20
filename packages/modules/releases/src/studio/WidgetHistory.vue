@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Definition } from '@curlytail/core'
+import { useHost } from '@curlytail/editor/host'
 import { BaseSkeleton, BaseSlideover, LineDiff, type SavedVersion, VersionHistory, useNotify, useToaster } from '@curlytail/pegboard'
 import type { ReleasesClient, WidgetVersion } from '../client'
 
@@ -8,6 +9,7 @@ import type { ReleasesClient, WidgetVersion } from '../client'
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{ client: ReleasesClient; library: string; definition: Definition }>()
 const emit = defineEmits<{ rolledBack: [widgets: Definition[]] }>()
+const host = useHost()
 const toast = useToaster()
 const notify = useNotify()
 
@@ -75,7 +77,7 @@ async function rollback(version: SavedVersion) {
         label="Published versions"
         restore-label="Put it back"
         :restoring="rollingBack"
-        :restore-disabled="!pickedDefinition || same"
+        :restore-disabled="!host.access.can('editor', library) || !pickedDefinition || same"
         :loading="!loaded"
         empty-title="Never published"
         empty-description="Publish, and each version it goes out in is here."

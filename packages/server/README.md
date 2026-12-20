@@ -63,8 +63,8 @@ any app reads with no login. Each is a function of the request and its host's `e
 - `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, oidcFromEnv())`:
   Cloudflare never hands a deployed Worker or Function a request addressed to `localhost`, so only `wrangler dev` is let in that way.
 
-An auth that knows who's asking answers `{ person }` rather than `true`, and the handler hands it to every route as
-`context.person`, a module's too, so whatever records someone (an extension's `addedBy`) records them one way:
+An auth that knows who's asking answers `{ person }` rather than `true` (with who it is to the roles, below, and its
+role), and the handler hands it to every route as `context.person`, and what it may do as `context.access`, a module's too, so whatever records someone (an extension's `addedBy`) records them one way:
 `oidc()`'s by the claim it names, `person` (`email` unless told otherwise), never the provider's own id (`sub`), so
 what's recorded reads the same after the provider is swapped; `localOnly`'s as `this machine`. A token with no such
 claim, a script's by client credentials, is nobody, and what it does is recorded with no one.
@@ -91,10 +91,34 @@ provider, so swapping one for another is a change of settings:
 - `claims: { email, groups }` names the claims they're read from (`email` and `groups` unless told otherwise), as each
   provider puts them where it likes; `person`, the claim a person is known by (above).
 
+- `roles: { claim, admins }` says what each is let do (below).
+
 Each is a setting, the value or read from `env`; `oidcFromEnv()` reads them all from a host's settings: `OIDC_ISSUER`,
 `OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, `OIDC_ALLOW_EMAILS`, `OIDC_ALLOW_DOMAINS`, `OIDC_ALLOW_GROUPS` and
-`OIDC_ALLOW_CLIENTS` (each a list separated by commas), and `OIDC_EMAIL_CLAIM`, `OIDC_GROUPS_CLAIM` and `OIDC_PERSON_CLAIM`. Unset, it lets
-nobody in. A refused request is answered 401 asking for a bearer token.
+`OIDC_ALLOW_CLIENTS` (each a list separated by commas), `OIDC_EMAIL_CLAIM`, `OIDC_GROUPS_CLAIM` and `OIDC_PERSON_CLAIM`,
+and the roles' `OIDC_ROLE_CLAIM` and `OIDC_ADMINS`. Unset, it lets nobody in. A refused request is answered 401 asking
+for a bearer token.
+
+### Roles
+
+Who the sign-in lets in can do what their role lets them: a **viewer** looks, an **editor** also changes drafts (and
+makes a library), a **publisher** also publishes, makes live, deletes and changes the studio's settings. An **admin**
+can do everything. The OIDC provider gives each their role, `oidc({ roles })`:
+
+- `claim`, a claim of the token holding a role, or several (`viewer`, `editor`, `publisher` or `admin`);
+- `admins`, a list of who's an admin whatever their token says, so the studio is never left without one: an email
+  (`sam@example.com`), `@` and a domain (`@example.com`), else a group the groups claim names or a script's client id
+  (`pipeline`).
+
+With neither set, everyone let in is a publisher and an admin, as before there were roles. With either set, whoever the
+admins' list names is an admin; anyone else has the role their token's claim gives, the highest where it gives several
+(an `admin` there is an admin too), and a viewer where it gives none, as the allow list let them in. A script by client
+credentials gets its role the same way: the claim in its own token, or its client id in the admins' list. `localOnly`'s
+machine can do everything. Each route says the least it needs, a viewer for a `GET` and an editor for anything else unless it
+says more (the sdk's `SERVER_ROUTES` lists each, and a test holds the routes to it); a module's route says it the same
+way, `router.post(path, answer, 'publisher')`. A request with less is refused 403 with a sentence saying who can and
+what they are (`Only a publisher can do this: you’re an editor.`). `GET /api/me` answers who's signed in, their role,
+whether they're an admin, and whether roles are on, which the studio hides or disables what they can't do by.
 
 ## The handler
 

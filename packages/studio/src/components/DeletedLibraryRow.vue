@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { BaseButton, formatWhen, useAction } from '@curlytail/pegboard'
+import { BaseButton, DisabledReason, formatWhen, useAction } from '@curlytail/pegboard'
+import { useHost } from '@curlytail/editor/host'
 import type { TrashedLibrary } from '@curlytail/sdk/api'
 import { useRestoreLibrary } from './restoreLibrary'
 
 const props = defineProps<{ library: TrashedLibrary }>()
 const emit = defineEmits<{ restored: [] }>()
+const { access } = useHost()
+const cantRestore = access.whyNot('publisher')
 const restore = useRestoreLibrary()
 const restoring = useAction(async () => {
   if (await restore(props.library.id, props.library.name)) emit('restored')
@@ -19,15 +22,18 @@ const restoring = useAction(async () => {
         >Deleted {{ formatWhen(library.deletedAt, 'day') }}, kept until {{ formatWhen(library.keptUntil, 'day') }}</span
       >
     </span>
-    <BaseButton
-      label="Restore"
-      icon="i-lucide-undo-2"
-      size="sm"
-      color="neutral"
-      variant="outline"
-      :loading="restoring.running"
-      @click="restoring.run"
-    />
+    <DisabledReason v-slot="{ off }" :reason="cantRestore">
+      <BaseButton
+        label="Restore"
+        icon="i-lucide-undo-2"
+        size="sm"
+        color="neutral"
+        variant="outline"
+        :disabled="off"
+        :loading="restoring.running"
+        @click="restoring.run"
+      />
+    </DisabledReason>
   </li>
 </template>
 

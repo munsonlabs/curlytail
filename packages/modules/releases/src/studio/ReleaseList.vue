@@ -83,20 +83,27 @@ const COLUMNS: DataTableColumn[] = [
   { key: 'menu', label: '', width: '1px' },
 ]
 
+// Only what the person's role in the library lets them do.
 const menuOf = (each: DescribedRelease): BaseMenuItem[][] => {
   const shown = shownOf(each)
+  const channels = [
+    { label: 'Make it live', icon: 'i-lucide-radio', disabled: shown.live || !!doing.value, onSelect: () => void toChannel(each.number, 'live') },
+    {
+      label: 'Put it on Preview',
+      icon: 'i-lucide-eye',
+      disabled: shown.preview || !!doing.value,
+      onSelect: () => void toChannel(each.number, 'preview'),
+    },
+  ]
+  const restoring = [
+    { label: 'Restore to the drafts', icon: 'i-lucide-archive-restore', disabled: !!doing.value, onSelect: () => void toDrafts(each.number) },
+  ]
   return [
     [
-      { label: 'Make it live', icon: 'i-lucide-radio', disabled: shown.live || !!doing.value, onSelect: () => void toChannel(each.number, 'live') },
-      {
-        label: 'Put it on Preview',
-        icon: 'i-lucide-eye',
-        disabled: shown.preview || !!doing.value,
-        onSelect: () => void toChannel(each.number, 'preview'),
-      },
+      ...(host.access.can('publisher', props.library) ? channels : []),
       { label: 'Show details', icon: 'i-lucide-panel-right', onSelect: () => (open.value = each.number) },
     ],
-    [{ label: 'Restore to the drafts', icon: 'i-lucide-archive-restore', disabled: !!doing.value, onSelect: () => void toDrafts(each.number) }],
+    ...(host.access.can('editor', props.library) ? [restoring] : []),
   ]
 }
 </script>

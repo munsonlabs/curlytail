@@ -8,7 +8,7 @@ import { describeChanges, snapshotChanges } from './draftHistory'
 // The drafts as they were saved, newest first. Picking one says what restoring it would change; restoring keeps what
 // it replaced as a snapshot too, so Undo puts it back.
 const props = defineProps<{ library: string }>()
-const { client } = useHost()
+const { access, client } = useHost()
 const toast = useToaster()
 const notify = useNotify()
 
@@ -72,7 +72,7 @@ async function restore(version: SavedVersion) {
     :versions="versions"
     :current="history[0]?.id"
     :restoring="restoring"
-    :restore-disabled="!summary || summary.startsWith('The same')"
+    :restore-disabled="!access.can('editor', library) || !summary || summary.startsWith('The same')"
     :loading="!loaded"
     empty-description="Each few minutes of editing is kept here as it’s saved."
     @restore="restore"

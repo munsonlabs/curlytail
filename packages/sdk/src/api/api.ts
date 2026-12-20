@@ -13,6 +13,7 @@ export function channelFile(channel: Channel, webview?: string): string {
 
 export const PATHS = {
   health: `${API_BASE}/health`,
+  me: `${API_BASE}/me`,
   published: `${PUBLISHED_BASE}/*`,
   publish: `${API_BASE}/published/*`,
   libraries: LIBRARIES_BASE,
@@ -57,6 +58,7 @@ const underBase = (path: string) => (file: string) => path.replace('*', file)
 
 export const apiPaths = {
   health: () => PATHS.health,
+  me: () => PATHS.me,
   published: underBase(PATHS.published),
   publish: underBase(PATHS.publish),
   libraries: () => PATHS.libraries,

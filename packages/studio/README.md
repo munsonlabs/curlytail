@@ -65,7 +65,7 @@ crossfades. Every page is drawn in pegboard's `BaseApp`:
 - Settings (`/settings`): the studio's branding (its name, the home page's welcome, its accent, recolouring the
   chrome, and its logo and paw), each module's `settings` part (given `name`, to save its part under), the addresses it
   opens what's published at, the libraries deleted in the last 30 days with Restore, and the API page (`/settings/api`),
-  every route the server answers, its own and each module's, with a request to copy. A library's Settings tab is there
+  every route the server answers, its own and each module's, with the least role it needs and a request to copy. A library's Settings tab is there
   when a module puts a `library-settings` part on it. A library deleted from its card on home goes with Undo on the
   toast.
 - The editor page opens `<CurlytailStudio>` on the library's drafts (the widgets a webview's page draws `kept`), look and icon set (`useDrafts`,
@@ -100,11 +100,23 @@ a 401 sends the page to sign in again (once, however many were refused), and the
 signed in, and **Sign out**, which signs out at the provider too where it has an end-session endpoint. With no session,
 as on this machine (`localOnly`), it signs nobody in and the header has no menu.
 
+## Who may do what
+
+The server says who's signed in and their role (`/api/me`, read with the libraries), and the studio shows each person
+only what their role lets them do, saying why the rest is off in a tooltip (pegboard's `DisabledReason`) or a note at
+the top of the page: a **viewer** looks at the libraries, their widgets, theme and samples, with New library, New,
+Open the studio, Save and the like off, and the editor not opened (the overview in its place); an **editor** changes
+drafts too; a **publisher** also publishes, makes live, deletes a library, brings one back and changes the studio's
+settings, which anyone else sees only to look at. A module's part asks the same of the host (`access.can`,
+`access.whyNot`). With no roles set on the server, everyone can do everything, as before there were roles.
+
 ## The host's context
 
 `createHost({ server, session, headers, modules, app, name, mark, paw, feedUrl, samplesHeaders, router })` makes what every
 page and part reaches with `useHost()`:
 
+- `access`: `me`, who's signed in and their role across the studio; `can(role, library)`, whether they can do what
+  needs `role` there; `whyNot(role, library)`, why not, in a sentence for a control that's off.
 - `client`, the server's (`@curlytail/sdk/client`, at `server`, this page's own by default, sending the `session`'s
   headers, or `headers`, and signing in again on a 401);
   `libraries` and `refreshLibraries()` (one read at a time, however many ask), `libraryName(id)` (a webview's library

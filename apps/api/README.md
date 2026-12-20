@@ -46,7 +46,8 @@ From the repo's root, `vp run deploy api` (`buildtools/deploy/`), before the stu
 missing, makes the R2 bucket when it's missing, builds every package (the Worker bundles the modules' builds), and
 deploys the Worker with `wrangler deploy`, its settings given as it's deployed: `STUDIO_ORIGINS`, the studio's
 address, and each of its sign-in settings that's set (`OIDC_ISSUER`, `OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, the
-`OIDC_ALLOW_*` lists, the claims: the server's README). Then it checks from outside: `/api/health` answers 401 asking
+`OIDC_ALLOW_*` lists, the claims, the roles' `OIDC_ROLE_CLAIM` and `OIDC_ADMINS`: the
+server's README). Then it checks from outside: `/api/health` answers 401 asking
 for a bearer token and `/published/` doesn't; with the deploy's own client of the provider (`CURLYTAIL_CLIENT_ID`,
 `CURLYTAIL_CLIENT_SECRET`), `/api/health` answers, and a `deploy-check.json` published as it reads back from
 `/published/` with no login. With no `OIDC_ISSUER`, it lets nobody in but to what it publishes.

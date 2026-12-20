@@ -111,14 +111,16 @@ as it's committed until the live provider is chosen, it refuses to deploy the st
 nobody signs in to. To configure the live studio, fill in `apps/studio/studio.json` and commit it, and set the same
 provider as the API's `OIDC_*` settings.
 
-| Needs                                                  | What it is                                                                                                                                       |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CLOUDFLARE_API_TOKEN`                                 | A token with the permissions below (dashboard → My Profile → API Tokens)                                                                         |
-| `CLOUDFLARE_ACCOUNT_ID`                                | On the dashboard's home page                                                                                                                     |
-| `OIDC_ISSUER`, `OIDC_AUDIENCE`                         | The provider people sign in with, and the API its tokens are asked for (`OIDC_CLIENT_ID` instead, for a provider whose tokens carry no audience) |
-| `API_ADDRESS`                                          | Optional: the live API's own domain, in place of its workers.dev address; `studio.json`'s `api` must then be it                                  |
-| `OIDC_ALLOW_EMAILS`, `_DOMAINS`, `_GROUPS`, `_CLIENTS` | The API's, optional: who of the provider's may in, each a list separated by commas; with none, anyone it signs in                                |
-| `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`       | The API's, optional: the deploy's own client of the provider (client credentials), for its publishing check; allow it with `OIDC_ALLOW_CLIENTS`  |
+| Needs                                                  | What it is                                                                                                                                                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`                                 | A token with the permissions below (dashboard → My Profile → API Tokens)                                                                                                                                                       |
+| `CLOUDFLARE_ACCOUNT_ID`                                | On the dashboard's home page                                                                                                                                                                                                   |
+| `OIDC_ISSUER`, `OIDC_AUDIENCE`                         | The provider people sign in with, and the API its tokens are asked for (`OIDC_CLIENT_ID` instead, for a provider whose tokens carry no audience)                                                                               |
+| `API_ADDRESS`                                          | Optional: the live API's own domain, in place of its workers.dev address; `studio.json`'s `api` must then be it                                                                                                                |
+| `OIDC_ALLOW_EMAILS`, `_DOMAINS`, `_GROUPS`, `_CLIENTS` | The API's, optional: who of the provider's may in, each a list separated by commas (`OIDC_ALLOW_EMAILS` a secret, so a public repo's logs don't show it); with none, anyone it signs in                                        |
+| `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`       | The API's, optional: the deploy's own client of the provider (client credentials), for its publishing check; allow it with `OIDC_ALLOW_CLIENTS`                                                                                |
+| `OIDC_ROLE_CLAIM`                                      | The API's, optional: a claim of the provider's tokens holding a role (`viewer`, `editor`, `publisher` or `admin`); a token with none is a viewer's                                                                             |
+| `OIDC_ADMINS`                                          | The API's, optional: who's an admin whatever their token says, a list of emails, `@domains`, groups and client ids, a secret so a public repo's logs don't show it; with neither it nor the claim, everyone let in is an admin |
 
 The token, on your account: **Cloudflare Pages** Edit, **Workers Scripts** Edit and **Workers R2 Storage** Edit. The
 account needs R2 turned on, once, in the dashboard.

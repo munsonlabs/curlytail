@@ -181,6 +181,30 @@ describe('releases in the studio, in a browser', () => {
     await expect.element(page.getByRole('button', { name: 'Publish' })).toBeDisabled()
   })
 
+  it('shows an editor Publish and Make it live off on the overview, saying who can', async () => {
+    const server = await serve({ widgets: [card(), quote] })
+    await server.releases.publish('news', { widgets: [card()] })
+    await server.releases.deploy('news', 'preview', 1)
+    server.actAs('editor')
+    unmount = mountStudio('/libraries/news', [releases])
+    const publish = page.getByRole('button', { name: 'Publish' })
+    await expect.element(publish).toBeDisabled()
+    await expect.element(page.getByRole('button', { name: 'Make it live' })).toBeDisabled()
+    ;(publish.element().parentElement as HTMLElement).focus()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only a publisher can do this: you’re an editor.')
+    await expect.element(page.getByRole('link', { name: 'Open' })).toBeVisible()
+  })
+
+  it('shows an editor the editor’s Publish off, saying who can', async () => {
+    const server = await serve()
+    server.actAs('editor')
+    unmount = mountStudio('/edit/news/card', [releases])
+    const publish = page.getByRole('button', { name: 'Publish' })
+    await expect.element(publish).toBeDisabled()
+    ;(publish.element().parentElement as HTMLElement).focus()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only a publisher can do this: you’re an editor.')
+  })
+
   it('leaves no Publish, History or Releases page when it’s left out, and drafting still works', async () => {
     const server = await serve()
     unmount = mountStudio('/edit/news/card', [])
