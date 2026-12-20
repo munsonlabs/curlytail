@@ -306,6 +306,7 @@ build.
 | `EditorToolbar`, `EditorToolbarButton`           | A pill of buttons that's one Tab stop, the arrows moving along it.                               |
 | `EditorToolbarToggles`, `EditorToolbarSeparator` | A toolbar's toggles, one or several pressed; a line between its groups.                          |
 | `CopyButton`                                     | A button that copies, and says so in place.                                                      |
+| `DisabledReason`                                 | A control that's off, its tooltip saying why when it's pointed at or tabbed to.                  |
 | `Entrance`                                       | How the top of a page comes in: a mark popping in, words rising after it; still for less motion. |
 | `MarkTrail`                                      | An app's mark (a paw) walking faintly behind what it's in, so it stands off the page.            |
 

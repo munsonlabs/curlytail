@@ -1,0 +1,13 @@
+.disabled-reason {
+  display: inline-flex;
+  border-radius: var(--editor-radius-base);
+  cursor: not-allowed;
+}
+/* A disabled control hears no pointer, so the wrapper does, and its tooltip opens. */
+.disabled-reason > :deep(*) {
+  pointer-events: none;
+}
+.disabled-reason:focus-visible {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 2px;
+}
