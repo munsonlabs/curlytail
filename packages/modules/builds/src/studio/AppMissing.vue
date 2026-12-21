@@ -5,18 +5,20 @@ import { useHost } from '@curlytail/editor/host'
 import './buildsIcons'
 import { ownerOf } from '@curlytail/sdk/api'
 import { trimmed } from '../appList'
+import { BUILDS_PATHS } from '../paths'
 import type { BuildsAppService, ReadLibraryApps } from '../types/index'
 import { missingApp } from './appMissing'
 import LibraryApps from './LibraryApps.vue'
 
 const props = withDefaults(defineProps<{ library?: string; problem?: string }>(), { library: '', problem: '' })
-const app = useHost().service<BuildsAppService>('app')!
+const host = useHost()
+const app = host.service<BuildsAppService>('app')!
 const said = computed(() => missingApp({ problem: props.problem, follows: app.following }))
 const address = computed(() => (props.library ? app.addressOf(props.library) : undefined))
 
-// Where a new library's app is offered, when this one names none or another that didn't load.
+// Where a new library's app is offered, when this one names none or another that didn't load, to whoever can name it.
 const offer = computed(() => {
-  const offered = props.library ? app.offeredAddress() : ''
+  const offered = props.library && host.access.canCall(`PUT ${BUILDS_PATHS.library}`, props.library) ? app.offeredAddress() : ''
   return offered && offered !== trimmed(address.value ?? '') && (!address.value || props.problem) ? offered : undefined
 })
 const using = useAction(() => app.setAddress(props.library, offer.value!))

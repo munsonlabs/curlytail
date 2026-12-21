@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { BaseAlert, BaseButton, BaseFormField, BaseIcon, BaseInput, Card, useAction, useNotify } from '@curlytail/pegboard'
 import { AppPage, lazy } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 import BrandingSettings from '../components/BrandingSettings.vue'
 import DeletedLibraries from '../components/DeletedLibraries.vue'
 import { webAddressProblem } from '@munsonlabs/sitereader/names'
@@ -12,7 +13,7 @@ import { type AddressRow, addressRows } from './settings'
 const notify = useNotify()
 const { access, modules, servicesWith, settings } = useHost()
 // The studio's own are a publisher's to change: anyone else sees them as they are.
-const cantChange = computed(() => access.whyNot('publisher'))
+const cantChange = computed(() => access.whyNotCall(`PUT ${PATHS.settings}`))
 const sections = modules.flatMap((module) => (module.settings ? [{ name: module.name, part: lazy(module.settings) }] : []))
 
 const rows = computed(() => [

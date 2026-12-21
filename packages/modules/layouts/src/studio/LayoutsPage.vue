@@ -5,6 +5,7 @@ import type { LayoutDefinition } from '@curlytail/core'
 import { admitLayout, shadowedLayouts } from '@curlytail/core/editing'
 import { AppPage, LoadError, ModuleParts, missingFromTemplate, useLayouts, withTemplate } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 import {
   AddCard,
   BaseButton,
@@ -12,6 +13,7 @@ import {
   BaseTooltip,
   CardGrid,
   CardGridSkeleton,
+  DisabledReason,
   NameIdModal,
   SaveProblem,
   SectionPill,
@@ -37,7 +39,11 @@ const layouts = computed({
   set: (next: readonly LayoutDefinition[]) => (synced.layouts.value = [...next]),
 })
 const loaded = synced.loaded
+// A viewer looks: what changes the layouts is off, saying who can.
+const cantChange = computed(() => host.access.whyNotCall(`PUT ${PATHS.layouts}`, library))
 const name = computed(() => workspace.title ?? host.libraryName(library))
+
+const NONE_YET = "A layout places a feed's items on a page. Start with a lead and the rest, or the template's."
 
 // A page is drawn with the first layout whose match holds, so their order is the order they're tried in.
 const shadowed = computed(() => shadowedLayouts(layouts.value))
@@ -87,29 +93,34 @@ const create = useAction(async () => {
     :description="`Where ${name}'s items go on a page: a grid of slots, each filled with the items its rules take. A page is drawn with the first layout here that's for it.`"
   >
     <template #actions>
-      <BaseButton label="New layout" icon="i-lucide-plus" size="sm" color="neutral" @click="creating = true" />
+      <DisabledReason v-slot="{ off }" :reason="cantChange">
+        <BaseButton label="New layout" icon="i-lucide-plus" size="sm" color="neutral" :disabled="off" @click="creating = true" />
+      </DisabledReason>
     </template>
 
     <LoadError v-if="synced.error.value && !loaded" :library="library" :missing="synced.missing.value" :error="synced.error.value" />
     <CardGridSkeleton v-else-if="!loaded" label="Loading the layouts" />
     <template v-else>
       <section v-if="canAsk" class="layouts-ask">
-        <ModuleParts v-model:layouts="layouts" place="layouts-ask" :library="library" />
+        <ModuleParts v-model:layouts="layouts" place="layouts-ask" :library="library" :cant-change="cantChange" />
       </section>
       <section v-if="layouts.length" class="layouts-group">
         <SectionPill label="Layouts" :count="layouts.length">
           <template v-if="fromTemplate.length" #control>
-            <BaseTooltip :text="`Adds what this library hasn’t got: ${fromTemplateNames}`">
-              <BaseButton
-                label="Apply template"
-                icon="i-lucide-layout-template"
-                size="xs"
-                color="neutral"
-                variant="soft"
-                :loading="applyTemplate.running"
-                @click="applyTemplate.run"
-              />
-            </BaseTooltip>
+            <DisabledReason v-slot="{ off }" :reason="cantChange">
+              <BaseTooltip :text="`Adds what this library hasn’t got: ${fromTemplateNames}`" :disabled="off">
+                <BaseButton
+                  label="Apply template"
+                  icon="i-lucide-layout-template"
+                  size="xs"
+                  color="neutral"
+                  variant="soft"
+                  :loading="applyTemplate.running"
+                  :disabled="off"
+                  @click="applyTemplate.run"
+                />
+              </BaseTooltip>
+            </DisabledReason>
           </template>
         </SectionPill>
         <CardGrid>
@@ -122,11 +133,12 @@ const create = useAction(async () => {
             :total="layouts.length"
             :shadowed-by="shadowed.get(layout.id)"
             :changed="!!liveOf(layout)"
+            :cant-change="cantChange"
             @move="(by) => move(at, by)"
             @remove="remove(layout.id)"
             @discard="discard(layout)"
           />
-          <AddCard label="New layout" description="A lead and the rest, to start" @click="creating = true" />
+          <AddCard v-if="!cantChange" label="New layout" description="A lead and the rest, to start" @click="creating = true" />
         </CardGrid>
       </section>
       <BaseEmpty
@@ -135,22 +147,26 @@ const create = useAction(async () => {
         size="sm"
         icon="i-lucide-layout-panel-left"
         title="No layouts yet"
-        description="A layout places a feed's items on a page. Start with a lead and the rest, or the template's."
-        :actions="[
-          { label: 'New layout', icon: 'i-lucide-plus', color: 'neutral' as const, onClick: () => (creating = true) },
-          ...(fromTemplate.length
-            ? [
-                {
-                  label: 'Apply template',
-                  icon: 'i-lucide-layout-template',
-                  color: 'neutral' as const,
-                  variant: 'soft' as const,
-                  loading: applyTemplate.running,
-                  onClick: applyTemplate.run,
-                },
+        :description="cantChange ?? NONE_YET"
+        :actions="
+          cantChange
+            ? []
+            : [
+                { label: 'New layout', icon: 'i-lucide-plus', color: 'neutral' as const, onClick: () => (creating = true) },
+                ...(fromTemplate.length
+                  ? [
+                      {
+                        label: 'Apply template',
+                        icon: 'i-lucide-layout-template',
+                        color: 'neutral' as const,
+                        variant: 'soft' as const,
+                        loading: applyTemplate.running,
+                        onClick: applyTemplate.run,
+                      },
+                    ]
+                  : []),
               ]
-            : []),
-        ]"
+        "
       />
     </template>
 

@@ -1,9 +1,10 @@
-import { shallowRef } from 'vue'
+import { createApp, h, shallowRef } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
-import { defineModule } from '@curlytail/editor/host'
-import { CurlytailPaw } from '@curlytail/editor'
+import { defineModule, provideHost } from '@curlytail/editor/host'
+import { ModuleParts } from '@curlytail/editor'
 import { createHost } from '@curlytail/studio'
+import CurlytailPaw from '../src/components/CurlytailPaw.vue'
 
 const kit = createKit({ sources: [] })
 const json = (body: unknown) => Response.json(body)
@@ -39,6 +40,65 @@ describe('createHost', () => {
     await vi.waitFor(() => expect(workspace.samples.value).toEqual([{ id: 'kept', type: 'article' }]))
     expect([workspace.sampleKey({ id: 'a' }), workspace.kitSamples, workspace.ownerLook.value]).toEqual(['a', [{ id: 'kit' }], {}])
     expect(workspace.widgets.map((widget) => widget.id)).toEqual(['card'])
+  })
+
+  it('says whether the person may call a route, the server’s or a module’s, by the least role it needs, and why not', async () => {
+    serve({
+      '/api/me': { person: 'kit@example.com', role: 'viewer', admin: false, roles: true },
+      '/api/libraries': { libraries: [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', widgets: 0, role: 'editor' }] },
+    })
+    const notes = defineModule({
+      name: 'notes',
+      routes: [
+        {
+          id: 'notes',
+          title: 'Notes',
+          about: 'A library’s notes.',
+          routes: [{ method: 'PUT', path: '/api/notes/:library', role: 'publisher', does: 'Keeps them.' }],
+        },
+      ],
+    })
+    const host = createHost({ modules: [notes] })
+    await host.refreshLibraries()
+    const { canCall, whyNotCall } = host.access
+    expect([canCall('PUT /api/libraries/:library/layouts', 'news'), canCall('PUT /api/libraries/:library/layouts', 'news.player')]).toEqual([
+      true,
+      true,
+    ])
+    expect(canCall('POST /api/libraries')).toBe(false)
+    expect(whyNotCall('POST /api/libraries')).toBe('Only an editor or a publisher can do this: you’re a viewer.')
+    expect(whyNotCall('PUT /api/notes/:library', 'news')).toBe('Only a publisher can do this: you’re an editor of News.')
+    expect([canCall('GET /published/*'), whyNotCall('GET /api/libraries/:library/drafts', 'news')]).toEqual([true, undefined])
+    expect(() => canCall('PUT /api/nowhere')).toThrow('[curlytail] No route “PUT /api/nowhere”')
+  })
+
+  it('loads nothing of a module’s part until it’s asked for, fetching a place’s parts once, then draws them at once', async () => {
+    serve()
+    const load = vi.fn(async () => ({ render: () => h('p', 'Drawn') }))
+    const host = createHost({ modules: [defineModule({ name: 'notes', parts: { 'home-actions': load } })] })
+    expect(host.partsAt('home-actions')).toHaveLength(1)
+    expect(load).not.toHaveBeenCalled()
+    expect(host.partsReady('home-actions')).toBe(false)
+    await Promise.all([host.fetchParts('home-actions'), host.fetchParts('home-actions')])
+    expect([host.partsReady('home-actions'), load.mock.calls.length]).toEqual([true, 1])
+    const page = document.createElement('div')
+    const app = createApp(() => h(ModuleParts, { place: 'home-actions' }))
+    provideHost(app, host)
+    app.mount(page)
+    expect(page.textContent).toBe('Drawn')
+    app.unmount()
+  })
+
+  it('says a module’s part that didn’t load, and draws its place without it', async () => {
+    serve()
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const broken = defineModule({ name: 'broken', parts: { 'home-actions': () => Promise.reject(new Error('It answered 404')) } })
+    const notes = defineModule({ name: 'notes', parts: { 'home-actions': async () => ({ render: () => h('p', 'Drawn') }) } })
+    const host = createHost({ modules: [broken, notes] })
+    await host.fetchParts('home-actions')
+    expect(host.partsReady('home-actions')).toBe(true)
+    expect(said).toHaveBeenCalledWith('A module’s part at “home-actions” didn’t load, so it’s left out:', expect.any(Error))
+    said.mockRestore()
   })
 
   it('runs every module’s setup once every module’s services exist, whatever order they’re listed in', () => {

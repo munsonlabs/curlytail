@@ -13,8 +13,9 @@ import { libraryForAi } from './libraryForAi'
 import { LAYOUT_STARTERS, type Starter, layoutPrompt } from './starters'
 
 // A new layout on a library's Layouts page, described ("the top story big, then three across") or a site's address to lay
-// out as its front page: the library's widgets laid out, added to `layouts`, waiting to be kept or discarded.
-const props = defineProps<{ library: string }>()
+// out as its front page: the library's widgets laid out, added to `layouts`, waiting to be kept or discarded. Off, the
+// field saying who can, for someone who can't change the layouts (`cantChange`, from the page).
+const props = defineProps<{ library: string; cantChange?: string }>()
 const layouts = defineModel<LayoutDefinition[]>('layouts', { required: true })
 const host = useHost()
 const ai = host.service<AiService>('ai')!
@@ -55,16 +56,17 @@ function ask(typed: string) {
     <AskCard
       ref="card"
       v-model:text="text"
-      :placeholder="`A layout for ${host.libraryName(library)}: “The top story big, then three across”, or a site’s address`"
+      :placeholder="cantChange ?? `A layout for ${host.libraryName(library)}: “The top story big, then three across”, or a site’s address`"
       :action="site ? 'Lay it out like it' : 'Lay it out'"
+      :locked="!!cantChange"
       :running="making.running"
       @ask="ask"
       @stop="making.stop"
     >
       <template v-if="site" #lead><SiteIcon :url="site" /></template>
-      <template v-if="making.history.length" #answer><AskThread :asking="making" /></template>
+      <template v-if="making.history.length" #answer><AskThread :generated="making" /></template>
     </AskCard>
-    <PromptStarters v-if="!making.history.length" :items="LAYOUT_STARTERS" :columns="3" @pick="start($event as Starter)" />
+    <PromptStarters v-if="!cantChange && !making.history.length" :items="LAYOUT_STARTERS" :columns="3" @pick="start($event as Starter)" />
   </div>
 </template>
 

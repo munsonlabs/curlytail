@@ -106,10 +106,11 @@ describe('the AI’s server part', () => {
     expect(outside.filter((each) => each.startsWith('node:') || !each.startsWith('@curlytail/'))).toEqual([])
   })
 
-  it('lists every route the AI answers for the API page, but its own it says it leaves out', () => {
-    const listed = [...AI_ROUTES.flatMap((group) => group.routes.map((route) => route.path)), ...NOT_LISTED]
-    const answered = ['/api/ping', ...routeNames(), ...BUILD_PATHS]
-    expect(new Set(listed)).toEqual(new Set(answered))
-    expect(listed).toHaveLength(answered.length)
+  it('lists its routes on the studio’s server with the least role the server holds each to', () => {
+    const own = createHandler({ auth: () => ({}) }).routes()
+    const added = createHandler({ auth: () => ({}), modules: [ai] })
+      .routes()
+      .filter((route) => !own.some((each) => each.method === route.method && each.path === route.path))
+    expect(AI_ROUTES.flatMap((group) => group.routes).map(({ method, path, role }) => ({ method, path, role }))).toEqual(added)
   })
 })

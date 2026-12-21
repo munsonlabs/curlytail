@@ -1,4 +1,5 @@
 import type { Host, PageEntry, StudioModule } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 
 export interface LibraryTab {
   id: string
@@ -17,11 +18,12 @@ export const studioTabs = (libraryCount: number): LibraryTab[] => [
 ]
 
 // Where there are roles, a library's publishers share it from its Settings.
-export const sharedBy = (host: Host, library: string) => host.access.me.value.roles && host.access.can('publisher', library)
+export const sharedBy = (host: Host, library: string) => host.access.me.value.roles && host.access.canCall(`PUT ${PATHS.access}`, library)
 
-// A library that's part of another has that library's settings.
+// A library that's part of another has that library's settings, and its samples come with its app.
+const partOfAnother = (host: Host, library: string) => !!host.workspaceFor(library)?.owner
 const hasSettings = (host: Host, library: string) =>
-  !host.workspaceFor(library)?.owner && (sharedBy(host, library) || host.partsAt('library-settings').length > 0)
+  !partOfAnother(host, library) && (sharedBy(host, library) || host.partsAt('library-settings').length > 0)
 
 const pagesWith = (modules: readonly StudioModule[], key: 'tab' | 'menu', host: Host, library: string) =>
   modules
@@ -51,6 +53,6 @@ export function libraryTabs(modules: readonly StudioModule[], host: Host, librar
 }
 
 export const libraryMenu = (modules: readonly StudioModule[], host: Host, library: string) => [
-  { label: 'Samples', icon: 'i-lucide-files', to: tabTo('samples', library) },
+  ...(partOfAnother(host, library) ? [] : [{ label: 'Samples', icon: 'i-lucide-files', to: tabTo('samples', library) }]),
   ...pagesWith(modules, 'menu', host, library).map(({ page, entry }) => ({ label: entry.label, icon: entry.icon, to: tabTo(page.name, library) })),
 ]

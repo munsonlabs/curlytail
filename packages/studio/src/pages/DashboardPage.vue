@@ -15,6 +15,7 @@ import {
   withTemplate,
 } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 import {
   BaseBadge,
   BaseButton,
@@ -135,7 +136,7 @@ const addDraft = useAction(async (definition: Definition) => {
 })
 
 // A viewer looks: what changes the drafts is off, saying who can.
-const cantEdit = computed(() => host.access.whyNot('editor', library))
+const cantEdit = computed(() => host.access.whyNotCall(`PUT ${PATHS.drafts}`, library))
 
 const groups = computed(() => draftGroups(drafts.value))
 const widgetCount = computed(() => `${drafts.value.length} widget${drafts.value.length === 1 ? '' : 's'}`)

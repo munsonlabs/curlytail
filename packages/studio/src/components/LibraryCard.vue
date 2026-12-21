@@ -18,7 +18,7 @@ import {
 } from '@curlytail/pegboard'
 import { ModuleParts, libraryKit } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import type { ListedLibrary } from '@curlytail/sdk/api'
+import { type ListedLibrary, PATHS } from '@curlytail/sdk/api'
 import type { LibraryCover } from '../types'
 import { useRestoreLibrary } from './restoreLibrary'
 
@@ -68,10 +68,10 @@ watch(deleting.asking, (asking) => {
 const menu = computed(() => {
   const { id } = props.library
   const editing = host.access.can('editor', id)
-    ? [{ label: 'Open the studio', icon: 'i-lucide-pencil-ruler', to: { name: 'edit', params: { library: id } } }]
+    ? [{ label: 'Open the editor', icon: 'i-lucide-pencil-ruler', to: { name: 'edit', params: { library: id } } }]
     : []
-  const opening = [{ label: 'Widgets', icon: 'i-lucide-layout-grid', to: { name: 'dashboard', params: { library: id } } }, ...editing]
-  return host.access.can('publisher', id) ? [opening, [deleting.item.value]] : [opening]
+  const opening = [{ label: 'Widgets', icon: 'i-lucide-layout-grid', to: { name: 'overview', params: { library: id } } }, ...editing]
+  return host.access.canCall(`DELETE ${PATHS.library}`, id) ? [opening, [deleting.item.value]] : [opening]
 })
 </script>
 

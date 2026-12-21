@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseIcon, BaseTooltip, CopyButton, DisabledReason, StatusCard, formatWhen } from '@curlytail/pegboard'
+import { RELEASES_PATHS } from '../paths'
 import type { OnChannel } from '../types/index'
 import { type ChangedParts, draftsStage } from './live'
 
@@ -21,7 +22,8 @@ const emit = defineEmits<{ publish: []; makeLive: [release: number] }>()
 const stage = computed(() => draftsStage(props.changed, props.parts, props.publishedAs))
 const { access } = useHost()
 const cantEdit = computed(() => access.whyNot('editor', props.library))
-const cantPublish = computed(() => access.whyNot('publisher', props.library))
+const cantPublish = computed(() => access.whyNotCall(`POST ${RELEASES_PATHS.releases}`, props.library))
+const cantMakeLive = computed(() => access.whyNotCall(`POST ${RELEASES_PATHS.channel}`, props.library))
 const onIt = (channel: Shown) => (channel.release ? `Release ${channel.release}, ${formatWhen(channel.deployedAt!)}` : undefined)
 </script>
 
@@ -60,7 +62,7 @@ const onIt = (channel: Shown) => (channel.release ? `Release ${channel.release},
       <template #actions>
         <template v-if="preview.release">
           <CopyButton :text="preview.url" label="Copy URL" size="sm" />
-          <DisabledReason v-slot="{ off }" :reason="preview.release === live.release ? undefined : cantPublish">
+          <DisabledReason v-slot="{ off }" :reason="preview.release === live.release ? undefined : cantMakeLive">
             <BaseButton
               label="Make it live"
               icon="i-lucide-radio"

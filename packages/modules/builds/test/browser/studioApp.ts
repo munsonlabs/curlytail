@@ -2,6 +2,7 @@ import { createMemoryHistory } from 'vue-router'
 import { vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
 import type { StudioModule } from '@curlytail/editor/host'
+import type { SignedInAs } from '@curlytail/sdk/api'
 import { createStudioApp } from '@curlytail/studio'
 import type { LibraryApps } from '../../src/types/index'
 import { ADDRESS, appJson } from '../fixtures/installed/app'
@@ -16,6 +17,7 @@ export const headline: Definition = {
 interface Studio {
   apps: Record<string, LibraryApps>
   suggested?: string
+  me?: SignedInAs
 }
 
 const ids = ['news', 'sport']
@@ -29,11 +31,13 @@ function installedOf(apps: LibraryApps, at: string) {
 }
 
 // The studio's server, as the studio asks it, over "news" and "sport", each with one draft; and the app installed at
-// `at`, its app.json counted as it's read. A page loads an address's app once, so each test installs at its own.
+// `at`, its app.json counted as it's read. A page loads an address's app once, so each test installs at its own. `me`,
+// who it says is signed in.
 export function serve(studio: Studio, at = ADDRESS) {
   const listed = ids.map((id) => ({ id, name: id, createdAt: '2026-01-01T00:00:00.000Z', widgets: 1 }))
   const read = { appJson: 0 }
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
+    if (path === '/api/me') return studio.me
     if (path === '/api/settings') return { settings: {} }
     if (path === '/api/libraries') return { libraries: listed }
     if (path === '/api/libraries/summary')

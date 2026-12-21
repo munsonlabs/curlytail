@@ -16,15 +16,17 @@ import {
   useNotify,
   useToaster,
 } from '@curlytail/pegboard'
-import type { Feed } from '@curlytail/sdk/api'
+import { type Feed, PATHS } from '@curlytail/sdk/api'
 import { samplesFrom } from '@curlytail/sdk/client'
 import FeedRow from '../components/FeedRow.vue'
 
 const library = String(useRoute().params.library)
 const host = useHost()
-const cantEdit = computed(() => host.access.whyNot('editor', library))
-// The frame draws this page only once the library's app is in.
+const cantEdit = computed(() => host.access.whyNotCall(`PUT ${PATHS.samples}`, library))
+// The frame draws this page only once the library's app is in. A library that's part of another, a webview's, keeps
+// no feeds or pasted samples of its own, so it's sent to its overview: any other's workspace keeps both.
 const workspace = host.workspaceFor(library)!
+if (workspace.owner) void useRouter().replace({ name: 'overview', params: { library } })
 const { samples } = workspace
 const feeds = computed(() => workspace.feeds?.value ?? [])
 const ownSamples = computed(() => !!workspace.ownSamples?.value)

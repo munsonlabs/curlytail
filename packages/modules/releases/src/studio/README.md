@@ -1,6 +1,7 @@
 # releases/src/studio
 
-The module's studio part, `../studio.ts` putting it together. Each part is loaded as it's drawn.
+The module's studio part, `../studio.ts` putting it together. Each part is loaded as it's drawn. What a control calls
+is off, saying who can, for someone whose role the route doesn't reach (`host.access.whyNotCall`, by `RELEASES_PATHS`).
 
 | File                   | What it is                                                                                                                                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,9 +21,9 @@ The module's studio part, `../studio.ts` putting it together. Each part is loade
 | `LibraryChannels.vue`  | What's on each channel, on a library's card on home (`library-card`)                                                                                                                                                            |
 | `DraftLive.vue`        | On a widget's card on the overview (`draft-card`): live, changed or not live, and its versions (`WidgetHistory`)                                                                                                                |
 | `LibraryReleasing.vue` | The drafts on their way to readers, on the overview (`library-overview`), and an alert naming each build installed at the library's apps and what it can't draw of them (`buildIssues`)                                         |
-| `ChannelSteps.vue`     | The drafts, Preview and Live, each with the one thing to do next                                                                                                                                                                |
+| `ChannelSteps.vue`     | The drafts, Preview and Live, each with the one thing to do next: Publish and Make it live off for whoever can't call their routes                                                                                              |
 | `ReleasesPage.vue`     | The Releases page: releases, deploys or the drafts' history                                                                                                                                                                     |
-| `ReleaseList.vue`      | Every release in a table, one opened beside it, made live, put on Preview or restored                                                                                                                                           |
-| `ReleasePanel.vue`     | One release's details                                                                                                                                                                                                           |
+| `ReleaseList.vue`      | Every release in a table, one opened beside it, made live, put on Preview or restored, each in its menu only for whoever can call its route                                                                                     |
+| `ReleasePanel.vue`     | One release's details, Restore, Preview and Make it live each off, saying who can, for whoever can't (`cantRestore`, `cantDeploy`)                                                                                              |
 | `DeployList.vue`       | Every deploy, by channel, an earlier one gone back to                                                                                                                                                                           |
 | `DraftHistory.vue`     | The drafts' snapshots, what restoring one would change, and Undo                                                                                                                                                                |

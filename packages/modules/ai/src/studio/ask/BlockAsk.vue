@@ -15,11 +15,9 @@ import { type ListedExtension, keepAiBlock } from './aiBlocks'
 import { tryBlock } from './blockTrial'
 import { BLOCK_STARTERS, type Starter } from './starters'
 
-// A new block, asked for in words on a library's Extensions page: written by the AI as a web component, held to the rules
-// and tried in a sandboxed frame before it's shown, then drawn here in the library's look. Ask again to change it, Keep
-// to add it to the library's AI blocks extension (nothing's kept till then), or Discard it.
 const props = defineProps<{
   library: string
+  cantChange?: string
   extensions: ListedExtension[]
   kit: Kit
   add: (sent: { name: string; zip: Uint8Array }) => Promise<unknown>
@@ -97,7 +95,7 @@ const route = useRoute()
 const router = useRouter()
 onMounted(async () => {
   const sent = typeof route.query.ask === 'string' ? route.query.ask.trim() : ''
-  if (!sent) return
+  if (!sent || props.cantChange) return
   void router.replace({ query: { ...route.query, ask: undefined } })
   await ai.checkOwn()
   if (ai.call('generateBlock')) void ask(sent)
@@ -109,8 +107,9 @@ onMounted(async () => {
   <div class="block-ask">
     <AskCard
       v-model:text="text"
-      :placeholder="`A block for ${host.libraryName(library)}’s widgets to draw: “A turnout gauge, a ring filling to the turnout”`"
+      :placeholder="cantChange ?? `A block for ${host.libraryName(library)}’s widgets to draw: “A turnout gauge, a ring filling to the turnout”`"
       :disabled="keeping"
+      :locked="!!cantChange"
       :running="running"
       @ask="askTyped"
       @stop="controller?.abort()"
@@ -135,7 +134,12 @@ onMounted(async () => {
         </section>
       </template>
     </AskCard>
-    <PromptStarters v-if="!asked && ai.answering.value !== 'no'" :items="BLOCK_STARTERS" :columns="3" @pick="start($event as Starter)" />
+    <PromptStarters
+      v-if="!cantChange && !asked && ai.answering.value !== 'no'"
+      :items="BLOCK_STARTERS"
+      :columns="3"
+      @pick="start($event as Starter)"
+    />
   </div>
 </template>
 

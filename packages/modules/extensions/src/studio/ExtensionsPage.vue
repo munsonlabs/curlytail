@@ -5,6 +5,7 @@ import { AppPage, libraryKit, ModuleParts, readLibraryLook } from '@curlytail/ed
 import type { LibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseIcon, BaseTooltip, CardGrid, CardGridSkeleton, SectionPill, formatBytes, useNotify, useToaster } from '@curlytail/pegboard'
+import { EXTENSIONS_PATHS } from '../paths'
 import type { ShownExtension } from '../types/index'
 import type { Sent } from '../upload'
 import type { ExtensionsStudioService } from './service'
@@ -29,6 +30,9 @@ const extensions = own.extensions
 const total = computed(() => totalOf(extensions.value))
 const heavy = computed(() => total.value > HEAVY_EXTENSIONS)
 const canAsk = host.partsAt('extensions-ask').length > 0
+// A viewer looks: adding one, fetching one again and taking one off are off, saying who can.
+const cantAdd = computed(() => host.access.whyNotCall(`POST ${EXTENSIONS_PATHS.extensions}`, library))
+const cantTakeOff = computed(() => host.access.whyNotCall(`DELETE ${EXTENSIONS_PATHS.extension}`, library))
 
 const adding = ref(false)
 const busy = ref<string>()
@@ -99,7 +103,7 @@ async function remove(entry: ShownExtension) {
     :description="`Blocks of ${host.libraryName(library)}’s own, added to its app’s kit: a chart, a gauge, a map. Each is kept with the library, so a release brings the very code it went out with.`"
   >
     <section v-if="canAsk" class="extensions-ask">
-      <ModuleParts place="extensions-ask" :library="library" :extensions="extensions" :kit="kit" :add="add" />
+      <ModuleParts place="extensions-ask" :library="library" :extensions="extensions" :kit="kit" :add="add" :cant-change="cantAdd" />
     </section>
 
     <CardGridSkeleton v-if="!read" :cards="3" label="Loading the extensions" />
@@ -119,10 +123,12 @@ async function remove(entry: ShownExtension) {
           :kit="kit"
           :removing="busy === entry.id"
           :reloading="busy === entry.id"
+          :cant-reload="cantAdd"
+          :cant-remove="cantTakeOff"
           @remove="remove(entry)"
           @reload="reload(entry)"
         />
-        <ExtensionAdd :busy="adding" @add="add" />
+        <ExtensionAdd :busy="adding" :cant-add="cantAdd" @add="add" />
       </CardGrid>
       <p class="extensions-foot" :data-heavy="heavy || undefined">
         <template v-if="total">

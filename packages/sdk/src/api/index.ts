@@ -1,9 +1,11 @@
-export { API_BASE, CHANNEL_FILES, LIBRARIES_BASE, PATHS, PUBLISHED_BASE, SETTINGS_PATH, apiPaths, channelFile, fill, type Channel } from './api'
+export { API_BASE, CHANNEL_FILES, PATHS, PUBLISHED_BASE, apiPaths, channelFile, fill, type Channel } from './api'
+export { DRAFTED_KINDS } from './drafted'
 export { fileEnding } from './files'
-export { FONT_FORMATS, type Face, faceFromFileName, faceProblem, fontFamilies, fontsCss, localNames } from './fonts'
+export { FONT_FORMATS, type Face, faceFromFileName, faceProblem, fontFamilies, fontsCss } from './fonts'
 export { IMAGE_FORMATS, imageName } from './images'
+export { type PathMatch, matchPath } from './matchPath'
 export { FEED_PLACEHOLDER, LIBRARY_PLACEHOLDER, STUDIO_PLACEHOLDER, pageAt } from './pages'
-export { LIBRARY_ID, PART_ID, PART_NAME, type Part, ownerOf, partOf } from './parts'
+export { LIBRARY_ID, type Part, type WebviewPartName, isLayoutPart, ownerOf, partOf } from './parts'
 export {
   DRAFTS_MESSAGE,
   DRAFTS_READY,
@@ -15,7 +17,7 @@ export {
   postDrafts,
 } from './preview'
 export { ROLES, type Role, highestRole, isRole, roleAtLeast, roleRefusal } from './roles'
-export { type RouteGroup, SERVER_ROUTES, type ServerRoute } from './routes'
+export { type RouteGroup, SERVER_ROUTES, type ServerRoute, routeFor } from './routes'
 export {
   ALL_FEEDS,
   type Feed,

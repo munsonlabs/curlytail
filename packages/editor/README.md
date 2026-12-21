@@ -155,5 +155,7 @@ parts at the studio's places, what its server answers as data, services (`provid
 module's services are made, and a plugin for the editor while a library is open; a key the studio doesn't read throws.
 Each component is `() => import(…)`, loaded only as it's drawn. Its pages and parts reach the studio with `useHost()`,
 another module through `service(name)` (or nothing) and `servicesWith(name)`; `<ModuleParts place>` draws every
-module's part at a place with the place's props. What the person signed in may do is the host's `access`
-(`can(role, library)`, `whyNot(role, library)`), so a part hides or turns off what their role doesn't let them.
+module's part at a place with the place's props. What the person signed in may do is the host's `access`: by the route
+a control calls (`canCall(route, library)`, `whyNotCall(route, library)`, the least role read from the server's routes
+and each module's `routes`), else by a role (`can`, `whyNot`), so a part turns off, saying who can, what the server
+would refuse them.

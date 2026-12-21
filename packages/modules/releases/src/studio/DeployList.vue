@@ -12,6 +12,7 @@ import {
   useNotify,
   useToaster,
 } from '@curlytail/pegboard'
+import { RELEASES_PATHS } from '../paths'
 import type { Deployment } from '../types/index'
 import type { ReleasesService } from './service'
 
@@ -20,7 +21,7 @@ import type { ReleasesService } from './service'
 const props = defineProps<{ library: string }>()
 const host = useHost()
 const releases = host.service<ReleasesService>('releases')!
-const canPublish = computed(() => host.access.can('publisher', props.library))
+const canPublish = computed(() => host.access.canCall(`POST ${RELEASES_PATHS.channel}`, props.library))
 const { published } = releases
 const toast = useToaster()
 const notify = useNotify()

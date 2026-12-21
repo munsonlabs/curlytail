@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BaseButton, BaseFormField, BaseInput, StatusRow, useAction } from '@curlytail/pegboard'
+import { BaseButton, BaseFormField, BaseInput, DisabledReason, StatusRow, useAction } from '@curlytail/pegboard'
 import { webAddressProblem } from '@munsonlabs/sitereader/names'
 import { trimmed } from '../appList'
 import type { LibraryApp, ReadLibraryApp } from '../types/index'
@@ -15,8 +15,10 @@ const props = withDefaults(
     remove?: () => Promise<unknown>
     editWith?: () => Promise<unknown>
     cancel?: () => void
+    // Why the person can't change the library's apps: then what would is off, saying so.
+    cantChange?: string
   }>(),
-  { app: undefined, named: '', edited: false, removable: true, remove: undefined, editWith: undefined, cancel: undefined },
+  { app: undefined, named: '', edited: false, removable: true, remove: undefined, editWith: undefined, cancel: undefined, cantChange: undefined },
 )
 
 const name = ref(props.app?.name ?? props.named)
@@ -54,7 +56,7 @@ function stopEditing() {
   <li>
     <form v-if="editing" class="app-row-edit" @submit.prevent="saving.run">
       <BaseFormField label="Name" class="app-row-name-field">
-        <BaseInput v-model="name" placeholder="Production" size="sm" class="app-row-input" :autofocus="!named" />
+        <BaseInput v-model="name" placeholder="Production" size="sm" class="app-row-input" :autofocus="!named" :disabled="!!cantChange" />
       </BaseFormField>
       <BaseFormField label="Address" :error="problem" class="app-row-address-field">
         <BaseInput
@@ -65,17 +67,20 @@ function stopEditing() {
           icon="i-lucide-globe"
           class="app-row-input"
           :autofocus="!!named"
+          :disabled="!!cantChange"
         />
       </BaseFormField>
       <div class="app-row-actions">
-        <BaseButton
-          label="Save"
-          type="submit"
-          size="sm"
-          color="neutral"
-          :loading="saving.running"
-          :disabled="unchanged || !name.trim() || !address.trim() || !!problem"
-        />
+        <DisabledReason v-slot="{ off }" :reason="cantChange">
+          <BaseButton
+            label="Save"
+            type="submit"
+            size="sm"
+            color="neutral"
+            :loading="saving.running"
+            :disabled="off || unchanged || !name.trim() || !address.trim() || !!problem"
+          />
+        </DisabledReason>
         <BaseButton v-if="app || cancel" label="Cancel" size="sm" color="neutral" variant="ghost" @click="stopEditing" />
       </div>
     </form>
@@ -90,26 +95,32 @@ function stopEditing() {
     >
       <template v-if="installed" #note>{{ installed.name }} <code :title="app.installed?.version">{{ installed.build }}</code></template>
       <template #actions>
-        <BaseButton
-          v-if="!edited"
-          label="Edit with this"
-          size="sm"
-          color="neutral"
-          variant="ghost"
-          :loading="busy === 'choosing'"
-          @click="busyWith('choosing', editWith)"
-        />
-        <BaseButton label="Edit" size="sm" color="neutral" variant="outline" @click="editing = true" />
-        <BaseButton
-          v-if="removable"
-          icon="i-lucide-trash-2"
-          size="sm"
-          color="neutral"
-          variant="ghost"
-          :aria-label="`Remove ${app.name}`"
-          :loading="busy === 'removing'"
-          @click="busyWith('removing', remove)"
-        />
+        <DisabledReason v-if="!edited" v-slot="{ off }" :reason="cantChange">
+          <BaseButton
+            label="Edit with this"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            :loading="busy === 'choosing'"
+            :disabled="off"
+            @click="busyWith('choosing', editWith)"
+          />
+        </DisabledReason>
+        <DisabledReason v-slot="{ off }" :reason="cantChange">
+          <BaseButton label="Edit" size="sm" color="neutral" variant="outline" :disabled="off" @click="editing = true" />
+        </DisabledReason>
+        <DisabledReason v-if="removable" v-slot="{ off }" :reason="cantChange">
+          <BaseButton
+            icon="i-lucide-trash-2"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            :aria-label="`Remove ${app.name}`"
+            :loading="busy === 'removing'"
+            :disabled="off"
+            @click="busyWith('removing', remove)"
+          />
+        </DisabledReason>
       </template>
     </StatusRow>
   </li>

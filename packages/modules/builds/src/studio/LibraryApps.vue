@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { BaseButton, Card, LoadError, useNotify } from '@curlytail/pegboard'
+import { computed, onMounted, ref } from 'vue'
+import { BaseButton, Card, DisabledReason, LoadError, useNotify } from '@curlytail/pegboard'
 import { useHost } from '@curlytail/editor/host'
 import './buildsIcons'
 import { FIRST_APP, editedApp, withApp, withoutApp } from '../appList'
+import { BUILDS_PATHS } from '../paths'
 import type { BuildsAppService, LibraryApps, ReadLibraryApps } from '../types/index'
 import AppRow from './AppRow.vue'
 
 // `read`, its apps when they've been read already, drawn with the card.
 const props = defineProps<{ library: string; read?: ReadLibraryApps }>()
-const app = useHost().service<BuildsAppService>('app')!
+const host = useHost()
+const app = host.service<BuildsAppService>('app')!
+// A viewer looks: naming its apps is off, saying who can.
+const cantChange = computed(() => host.access.whyNotCall(`PUT ${BUILDS_PATHS.library}`, props.library))
 const notify = useNotify()
 
 const apps = ref<ReadLibraryApps | undefined>(props.read)
@@ -56,6 +60,7 @@ async function save(next: LibraryApps, said: string) {
           :app="one"
           :edited="one === editedApp(apps)"
           :removable="apps.apps.length > 1"
+          :cant-change="cantChange"
           :save="(changed) => save(withApp(apps!, changed, one.name), `${changed.name} saved`)"
           :remove="() => save(withoutApp(apps!, one.name), `${one.name} removed`)"
           :edit-with="() => save({ apps: apps!.apps, edit: one.name }, `Edited with ${one.name}`)"
@@ -63,20 +68,23 @@ async function save(next: LibraryApps, said: string) {
         <AppRow
           v-if="adding || !apps.apps.length"
           :named="apps.apps.length ? '' : FIRST_APP"
+          :cant-change="cantChange"
           :save="(added) => save(withApp(apps!, added), `${added.name} added`)"
           :cancel="apps.apps.length ? () => (adding = false) : undefined"
         />
       </ul>
-      <BaseButton
-        v-if="apps.apps.length && !adding"
-        label="Add an app"
-        icon="i-lucide-plus"
-        size="sm"
-        color="neutral"
-        variant="soft"
-        class="library-apps-add"
-        @click="adding = true"
-      />
+      <DisabledReason v-if="apps.apps.length && !adding" v-slot="{ off }" :reason="cantChange">
+        <BaseButton
+          label="Add an app"
+          icon="i-lucide-plus"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          class="library-apps-add"
+          :disabled="off"
+          @click="adding = true"
+        />
+      </DisabledReason>
     </template>
   </Card>
 </template>

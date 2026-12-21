@@ -66,6 +66,9 @@ export interface HostAccess {
   can(role: Role, library?: string): boolean
   // Why they can't, in a sentence for a control that's off; nothing when they can.
   whyNot(role: Role, library?: string): string | undefined
+  // The same for the route a control calls, by the least role it needs: `PUT /api/libraries/:library/layouts`.
+  canCall(route: string, library?: string): boolean
+  whyNotCall(route: string, library?: string): string | undefined
 }
 
 export interface Host {

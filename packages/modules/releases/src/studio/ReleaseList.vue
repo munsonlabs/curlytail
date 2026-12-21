@@ -14,6 +14,7 @@ import {
   useNotify,
   useToaster,
 } from '@curlytail/pegboard'
+import { RELEASES_PATHS } from '../paths'
 import type { DescribedRelease } from '../types/index'
 import ReleasePanel from './ReleasePanel.vue'
 import { releaseShown } from './releaseShown'
@@ -100,10 +101,10 @@ const menuOf = (each: DescribedRelease): BaseMenuItem[][] => {
   ]
   return [
     [
-      ...(host.access.can('publisher', props.library) ? channels : []),
+      ...(host.access.canCall(`POST ${RELEASES_PATHS.channel}`, props.library) ? channels : []),
       { label: 'Show details', icon: 'i-lucide-panel-right', onSelect: () => (open.value = each.number) },
     ],
-    ...(host.access.can('editor', props.library) ? [restoring] : []),
+    ...(host.access.canCall(`POST ${RELEASES_PATHS.restore}`, props.library) ? [restoring] : []),
   ]
 }
 </script>
@@ -189,6 +190,8 @@ const menuOf = (each: DescribedRelease): BaseMenuItem[][] => {
       :release="release"
       :shown="shownOf(release)"
       :doing="doing"
+      :cant-restore="host.access.whyNotCall(`POST ${RELEASES_PATHS.restore}`, library)"
+      :cant-deploy="host.access.whyNotCall(`POST ${RELEASES_PATHS.channel}`, library)"
       @close="open = null"
       @to-channel="(channel) => toChannel(release!.number, channel)"
       @restore="toDrafts(release!.number)"
