@@ -1,6 +1,7 @@
-import { reactive, watch } from 'vue'
+import { reactive } from 'vue'
 import type { Definition } from '@curlytail/core'
-import { type Studio, definePlugin, lazy } from '@curlytail/editor'
+import { keepingTemplate } from '@curlytail/core/editing'
+import { type Editor, definePlugin, lazy } from '@curlytail/editor'
 import { tourTarget } from '@curlytail/pegboard/tour'
 import { changesSince, discardable } from './changes'
 import type { ReleasesService } from './service'
@@ -16,16 +17,16 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
   const state = reactive({ historyOpen: false, read: false })
   const openHistory = () => (state.historyOpen = true)
 
-  function discard(studio: Editor) {
-    const { live: back, why } = discardable(studio.selected, live.widgets)
+  function discard(editor: Editor) {
+    const { live: back, why } = discardable(editor.selected, live.widgets)
     return {
       label: 'Discard changes',
       icon: 'i-lucide-undo-dot',
       disabled: !back,
       ...(why && { description: why }),
       onSelect() {
-        studio.apply(back as Definition)
-        studio.notify(`${back!.name ?? back!.id} is back to how it’s live`)
+        editor.apply(keepingTemplate(editor.selected, back as Definition))
+        editor.notify(`${back!.name ?? back!.id} is back to how it’s live`)
       },
     }
   }
@@ -36,7 +37,7 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
       {
         component: HistoryButton,
         props: { onOpen: openHistory },
-        show: (studio) => !!studio.selected,
+        show: (editor) => !!editor.selected,
         menu: () => ({ label: 'History', icon: 'i-lucide-history', onSelect: openHistory }),
       },
     ],
@@ -44,18 +45,26 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
     overlays: [
       {
         component: WidgetHistory,
-        show: (studio) => !!studio.selected,
-        props: (studio) => ({
+        show: (editor) => !!editor.selected,
+        props: (editor) => ({
           client: releases.client,
           library,
-          definition: studio.selected,
+          definition: editor.selected,
           open: state.historyOpen,
           'onUpdate:open': (open: boolean) => (state.historyOpen = open),
-          onRolledBack: (widgets: Definition[]) => studio.setWidgets(widgets),
+          onRolledBack: (widgets: Definition[]) => editor.setWidgets(widgets),
         }),
       },
     ],
-    widgetMenu: (studio) => [{ label: 'History…', icon: 'i-lucide-history', onSelect: openHistory }, discard(studio)],
+    widgetMenu: (editor) => [{ label: 'History…', icon: 'i-lucide-history', onSelect: openHistory }, discard(editor)],
+    // Marked only once what's live is read, as before every widget would be; and none before anything's released, as
+    // every widget is new then and a mark on each says nothing.
+    widgetMarks(editor) {
+      if (!state.read) return undefined
+      if (releases.published.library === library && !releases.published.releases.length) return { marked: [], note: 'Not published yet' }
+      const since = changesSince(editor.widgets, live.widgets)
+      return { marked: [...since.added, ...since.changed].map((widget) => widget.id) }
+    },
     tour: () => [
       {
         target: tourTarget('publish'),
@@ -64,21 +73,10 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
         body: 'Every widget as the next release, on Preview to try, saying what changed since what’s live. Make it live when it’s right; an earlier release made live again is a rollback.',
       },
     ],
-    setup(studio) {
+    setup() {
       void live.read().then(
         () => (state.read = true),
         () => undefined,
-      )
-      // Marked only once what's live is read: before, every widget would be.
-      watch(
-        () => [studio.widgets, live.widgets, state.read, releases.published.releases],
-        () => {
-          if (!state.read) return
-          studio.published = releases.published.library === library ? releases.published.releases.length > 0 : undefined
-          const since = changesSince(studio.widgets, live.widgets)
-          studio.changed = [...since.added, ...since.changed].map((widget) => widget.id)
-        },
-        { immediate: true },
       )
     },
   })

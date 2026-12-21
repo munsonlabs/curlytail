@@ -40,15 +40,21 @@ sample, in its look.
   what it says before it's drawn. They stay on one line, scrolling sideways where it's too long.
 - Each draft is a `DraftCard` in pegboard's `CardGrid`, widgets then components, with each module's `draft-card` part.
   While a draft has no sample to draw, the module's `draft-card-empty` part shows. A click opens the editor on it.
-- While it loads, `OverviewSkeleton` draws its shape. Apply template adds what it hasn't got of its app's.
+- While it loads, `OverviewSkeleton` draws its shape. Apply template adds what it hasn't got of its app's, each a copy
+  knowing where it came from (core's `copyFromTemplate`).
+- Each copy the app's build has changed the template widget of (core's `templateUpdate`) is marked on its card, and a
+  pill counts them. **Update**, on a copy left as it was, saves the template's widget as the draft and its new base,
+  with Undo in its toast; it's off for whoever can't save the drafts, saying who can. An edited copy is only marked. One
+  whose template widget is gone says "No longer in the template".
 - When drafts use blocks the kit has retired (core's `retiredUses`), it says how many. A menu lists each use, opening
   the editor on its block. Update to the kit saves the drafts as core's `updateToKit` brings them up, and its tooltip
   and toast say what it changes.
 - Coming back, it's drawn as it was left, then brought up to date.
 
 **`dashboard.ts`.** `draftGroups(drafts)` puts widgets then components. `retiredSummary(uses)` is what the retired
-blocks' button says, and a line for each use. `overviewSeen` and `rememberOverview` keep each library's overview as it
-was left, while the studio's open.
+blocks' button says, and a line for each use. `templateUpdates` is what the template has changed of each copy, by id;
+`templateStatus` what its card says, and `templateUpdatesLabel` what the pill does. `overviewSeen` and
+`rememberOverview` keep each library's overview as it was left, while the studio's open.
 
 **The Theme page** edits the look with `ThemeTokens`, saved as it changes, beside the library's fonts. Its widgets are
 drawn with it on a sample each (`previewWidgets`: each widget a sample's for, in the library's order). Narrower than

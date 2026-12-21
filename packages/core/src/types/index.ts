@@ -66,7 +66,19 @@ export interface Definition {
   fetch?: Record<string, FetchSpec>
   state?: StateValues
   requires?: string[]
+  // Kept in the studio's drafts only: a publication leaves it out.
+  template?: TemplateOrigin
 }
+
+export interface TemplateOrigin {
+  // The template widget's id, and a fingerprint of it as it was copied.
+  id: string
+  fingerprint: string
+  // The copy as it was made, which tells a copy edited since from one left as it was.
+  base: Definition
+}
+
+export type TemplateUpdate = { gone: true } | { gone: false; widget: Definition; edited: boolean }
 
 export interface FetchSpec {
   url?: string

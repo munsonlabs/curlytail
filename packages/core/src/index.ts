@@ -109,6 +109,8 @@ export type {
   StateValues,
   StyleRule,
   StyleValues,
+  TemplateOrigin,
+  TemplateUpdate,
   Test,
   Theme,
   Token,

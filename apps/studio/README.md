@@ -63,7 +63,8 @@ Then, in the studio at `http://localhost:5197`:
 2. On the page that says it names no app, give its address: `http://localhost:5320/curlytail`, the example feed's dev
    install. A built feed's is `http://localhost:5321/curlytail`, after `npm run build && npm run preview` in the feed.
 3. The library opens with that app's kit and samples. **Apply template** starts it with the app's widgets. The page
-   reloads onto each new build of the app.
+   reloads onto each new build of the app. A copy whose template widget that build has changed is marked **Template
+   updated**, with **Update** while nobody's edited it.
 4. Call it `Example` (its id `example`), publish it and make it live. It's what the feed draws, read from the API,
    which the feed's install names.
 

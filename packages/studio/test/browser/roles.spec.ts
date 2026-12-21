@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
+import { copyFromTemplate } from '@curlytail/core/editing'
 import type { Role } from '@curlytail/sdk/api'
 import { card, kit, mountStudio, scores, serve } from './studioApp'
 
@@ -50,6 +51,18 @@ describe('what the person signed in may do, in a browser', () => {
       'you’re a viewer',
     )
     await expect.element(page.getByRole('button', { name: 'New' })).toBeDisabled()
+  })
+
+  it('shows a viewer a copy the template has changed, its Update off, saying why', async () => {
+    serve(
+      [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [copyFromTemplate(card)] }],
+      {},
+      { person: 'kit@example.com', role: 'viewer', admin: false, roles: true },
+    )
+    const changed = { ...card, root: { ...card.root, props: { text: 'Rail strike over' } } }
+    unmount = mountStudio('/libraries/news', { app: { ...stories, widgets: [changed] } })
+    await expect.element(page.getByText('Template updated')).toBeVisible()
+    expect(await reasonFor(page.getByRole('button', { name: 'Update', exact: true }))).toContain('you’re a viewer')
   })
 
   it('lets an editor change drafts but not delete, and shows the studio’s settings only to look at', async () => {

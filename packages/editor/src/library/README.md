@@ -11,7 +11,8 @@ The widgets in and out of the editor, each a modal opened from the widget's ⋯ 
 | `ExportModal.vue`    | Export: the open widget or every one, as JSON, copied or downloaded              |
 
 **`newDefinition.ts`.** `newDefinition` makes a widget or a component, blank or a copy, at the version written. Its id
-comes from its name, one no widget in the library has. A widget's match is its rules, and a copy's own is left behind.
+comes from its name, one no widget in the library has. A widget's match is its rules, and a copy's own is left behind,
+as is the template a copy was copied from: it's the library's own.
 `withNewNodeIds` gives a copy's every node a new id no other widget has, and its variants' overrides and orders follow.
 
 **`NewWidgetModal.vue`** asks what it is, and what it starts from: blank, or a copy of one of its kind. For a widget it

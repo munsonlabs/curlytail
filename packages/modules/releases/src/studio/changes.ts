@@ -1,5 +1,6 @@
 import type { Definition, LayoutDefinition } from '@curlytail/core'
-import { withRequires } from '@curlytail/core/editing'
+import { withRequires, withoutTemplate } from '@curlytail/core/editing'
+import { iconsText, themeText } from '../look'
 
 export interface Since {
   added: Definition[]
@@ -7,8 +8,8 @@ export interface Since {
   removed: Definition[]
 }
 
-// As it's published: saying the features it uses, as what's live does.
-const asPublished = (widget: Definition) => JSON.stringify(withRequires(widget, 'definition'))
+// As it's published: saying the features it uses, as what's live does, and nothing of the template it was copied from.
+const asPublished = (widget: Definition) => JSON.stringify(withRequires(withoutTemplate(widget), 'definition'))
 
 export function changesSince(drafts: readonly Definition[], live: readonly Definition[]): Since {
   const shipped = new Map(live.map((widget) => [widget.id, JSON.stringify(widget)]))

@@ -2,18 +2,8 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
-import { describeChange, retiredUses, updateToKit } from '@curlytail/core/editing'
-import {
-  AppPage,
-  DraftCard,
-  LoadError,
-  ModuleParts,
-  NewWidgetModal,
-  libraryKit,
-  missingFromTemplate,
-  readLibraryLook,
-  withTemplate,
-} from '@curlytail/editor'
+import { copyFromTemplate, describeChange, retiredUses, updateToKit } from '@curlytail/core/editing'
+import { AppPage, DraftCard, LoadError, ModuleParts, NewWidgetModal, libraryKit, missingFromTemplate, readLibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import { PATHS } from '@curlytail/sdk/api'
 import {
@@ -33,7 +23,16 @@ import {
   useToaster,
 } from '@curlytail/pegboard'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
-import { type Overview, draftGroups, overviewSeen, rememberOverview, retiredSummary } from './dashboard'
+import {
+  type Overview,
+  draftGroups,
+  overviewSeen,
+  rememberOverview,
+  retiredSummary,
+  templateStatus,
+  templateUpdates,
+  templateUpdatesLabel,
+} from './dashboard'
 
 const route = useRoute()
 const router = useRouter()
@@ -82,11 +81,44 @@ const fromTemplate = computed(() => (loaded.value ? missingFromTemplate(workspac
 const fromTemplateNames = computed(() => fromTemplate.value.map((widget) => widget.name ?? widget.id).join(', '))
 const applyTemplate = useAction(async () => {
   const added = fromTemplate.value.length
-  const next = withTemplate(workspace.widgets, drafts.value)
+  const next = [...drafts.value, ...fromTemplate.value.map(copyFromTemplate)]
   try {
     await client.saveDrafts(library, next)
     overview.value = { ...overview.value, drafts: next }
     toast.add({ title: `Added ${added} widget${added === 1 ? '' : 's'} from the template`, icon: 'i-lucide-layout-template' })
+  } catch (error) {
+    notify.failed(error)
+  }
+})
+
+// The copies of the template's widgets this build of the app has changed: one left as it was updates in a click.
+const updates = computed(() => templateUpdates(loaded.value ? drafts.value : [], workspace.widgets))
+const updatesLabel = computed(() => templateUpdatesLabel(updates.value))
+const updatable = (definition: Definition) => {
+  const update = updates.value.get(definition.id)
+  return update && !update.gone && !update.edited ? update.widget : undefined
+}
+async function putBack(widgets: Definition[]) {
+  try {
+    await client.saveDrafts(library, widgets)
+    overview.value = { ...overview.value, drafts: widgets }
+  } catch (error) {
+    notify.failed(error)
+  }
+}
+const updateFromTemplate = useAction(async (definition: Definition) => {
+  const widget = updatable(definition)
+  if (!widget) return
+  const before = drafts.value
+  const next = before.map((draft) => (draft.id === definition.id ? copyFromTemplate(widget) : draft))
+  try {
+    await client.saveDrafts(library, next)
+    overview.value = { ...overview.value, drafts: next }
+    toast.add({
+      title: `Updated ${definition.name ?? definition.id} to the template’s`,
+      icon: 'i-lucide-layout-template',
+      actions: [{ label: 'Undo', icon: 'i-lucide-undo-2', onClick: () => void putBack(before) }],
+    })
   } catch (error) {
     notify.failed(error)
   }
@@ -187,6 +219,7 @@ const reload = () => {
           <Suspense v-if="loaded">
             <div class="dashboard-pills-row">
               <BaseBadge color="neutral" variant="quiet" icon="i-lucide-shapes" :label="widgetCount" />
+              <BaseBadge v-if="updatesLabel" color="info" variant="quiet" icon="i-lucide-layout-template" :label="updatesLabel" />
               <ModuleParts place="library-pills" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
             </div>
           </Suspense>
@@ -239,9 +272,22 @@ const reload = () => {
             :samples="workspace.samples.value"
             :definitions="drafts"
             :context="workspace.context"
+            :status="templateStatus(updates.get(definition.id))"
             @open="open(definition)"
           >
             <template #actions>
+              <DisabledReason v-if="updatable(definition)" v-slot="{ off }" :reason="cantEdit">
+                <BaseButton
+                  label="Update"
+                  icon="i-lucide-refresh-cw"
+                  size="xs"
+                  color="info"
+                  variant="soft"
+                  :disabled="off"
+                  :loading="updateFromTemplate.running"
+                  @click="updateFromTemplate.run(definition)"
+                />
+              </DisabledReason>
               <ModuleParts place="draft-card" :library="library" :definition="definition" :drafts="drafts" />
             </template>
             <template #empty>

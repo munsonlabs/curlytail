@@ -1,36 +1,32 @@
 import { withComponentSpecs } from '../components/specs'
-import { readDefinition } from '../definitions/read'
+import { withoutTemplate } from '../definitions/template/fromTemplate'
 import { extensionsOf } from '../extensions/addresses'
 import { withRequires } from '../formats/features'
 import { kitStamp } from '../kit/kitManifest'
 import { iconSetOf } from '../theme/icons'
-import { errorsOnly, hasErrors, validateDefinition } from '../definitions/validate'
-import type { Definition, Kit, Library, LibraryIndex, LibraryOptions, LoadedLibrary, Problem, Publication, SkippedWidget } from '../types'
-import { hashText, hasVars, INDEX_FORMAT, INDEX_VERSION, LibraryError } from './format'
+import { hasErrors, validateDefinition } from '../definitions/validate'
+import type { Definition, Kit, LibraryIndex, LibraryOptions, Publication } from '../types'
+import { hashText, hasVars, indexEntry, INDEX_FORMAT, INDEX_VERSION } from './format'
 
-const LIBRARY_FORMAT = 'blocks-library'
-const LIBRARY_VERSION = 1
-
-export function createLibrary(kit: Kit, definitions: Definition[], options: LibraryOptions = {}): Library {
+// What an index says of the library as a whole, each only when there's some of it.
+function aboutTheLibrary(kit: Kit, options: LibraryOptions) {
   const publishedAt = options.publishedAt instanceof Date ? options.publishedAt.toISOString() : options.publishedAt
+  const icons = iconSetOf(options.icons)
+  const extensions = extensionsOf(options.extensions)
   return {
-    format: LIBRARY_FORMAT,
-    version: LIBRARY_VERSION,
-    ...(kit.id ? { kit: kit.id } : {}),
-    ...(publishedAt ? { publishedAt } : {}),
+    ...(kit.id && { kit: kit.id }),
+    ...(publishedAt && { publishedAt }),
     ...(hasVars(options.vars) && { vars: options.vars }),
-    ...(iconSetOf(options.icons) && { icons: iconSetOf(options.icons) }),
-    ...(extensionsOf(options.extensions).length && { extensions: extensionsOf(options.extensions) }),
-    widgets: definitions,
+    ...(icons && { icons }),
+    ...(extensions.length && { extensions }),
   }
 }
 
 // The index goes in last, so a publisher writing the files in order never leaves one naming a file not there yet.
 export function createPublication(kit: Kit, definitions: Definition[], options: LibraryOptions = {}): Publication {
-  const { format: _format, version: _version, widgets: _widgets, ...about } = createLibrary(kit, definitions, options)
   const files: Record<string, string> = {}
   const widgets = definitions.map((definition) => {
-    const text = JSON.stringify(withRequires(definition, 'definition'))
+    const text = JSON.stringify(withRequires(withoutTemplate(definition), 'definition'))
     const file = `widgets/${definition.id}.${hashText(text)}.json`
     files[file] = text
     return {
@@ -45,63 +41,13 @@ export function createPublication(kit: Kit, definitions: Definition[], options: 
   // using one of the library's own components passes with it, as it draws with it.
   const checking = withComponentSpecs(kit, definitions)
   const checked = definitions.every((definition) => !hasErrors(validateDefinition(checking, definition)))
-  const index: LibraryIndex = { format: INDEX_FORMAT, version: INDEX_VERSION, ...about, ...(checked && { checked: kitStamp(kit) }), widgets }
+  const index: LibraryIndex = {
+    format: INDEX_FORMAT,
+    version: INDEX_VERSION,
+    ...aboutTheLibrary(kit, options),
+    ...(checked && { checked: kitStamp(kit) }),
+    widgets,
+  }
   files['index.json'] = JSON.stringify(index)
   return { index, files }
-}
-
-type Json = Record<string, unknown>
-
-const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const isDefinition = (entry: unknown): entry is Definition => isRecord(entry) && isRecord(entry.root)
-
-function libraryFrom(input: unknown): Json & { widgets: unknown[] } {
-  let read = input
-  if (typeof read === 'string') {
-    try {
-      read = JSON.parse(read)
-    } catch {
-      throw new LibraryError('Not JSON')
-    }
-  }
-  const library = Array.isArray(read) ? { widgets: read } : read
-  if (!isRecord(library) || !Array.isArray(library.widgets))
-    throw new LibraryError('Not a widget library: expected { format: "blocks-library", widgets: [...] }')
-  if ('format' in library && library.format !== LIBRARY_FORMAT) throw new LibraryError(`Unknown format "${String(library.format)}"`)
-  if ('version' in library && Number(library.version) > LIBRARY_VERSION)
-    throw new LibraryError(`Library version ${String(library.version)} is newer than this version of Curlytail understands (${LIBRARY_VERSION})`)
-  return library as Json & { widgets: unknown[] }
-}
-
-function skippedWidget(entry: unknown, place: number, issues: Problem[]): SkippedWidget {
-  const { id, name } = isRecord(entry) ? entry : {}
-  return { id: typeof id === 'string' ? id : `#${place + 1}`, ...(typeof name === 'string' && { name }), issues }
-}
-
-function entryIssues(kit: Kit, entry: unknown, seen: Set<string>): Problem[] {
-  if (!isDefinition(entry)) return [{ message: 'Not a widget definition: it needs a root' }]
-  if (seen.has(entry.id)) return [{ message: `Another widget is "${entry.id}" already: ids are unique in a library` }]
-  seen.add(entry.id)
-  return validateDefinition(kit, entry)
-}
-
-// Only what isn't a library at all throws: a widget this kit can't draw is skipped, so the rest still draw.
-export function loadLibrary(kit: Kit, input: unknown): LoadedLibrary {
-  const library = libraryFrom(input)
-  const widgets: Definition[] = []
-  const skipped: SkippedWidget[] = []
-  const seen = new Set<string>()
-  library.widgets.forEach((entry, place) => {
-    const read = isDefinition(entry) ? readDefinition(kit, entry).definition : entry
-    const issues = entryIssues(kit, read, seen)
-    if (hasErrors(issues)) skipped.push(skippedWidget(read, place, errorsOnly(issues)))
-    else widgets.push(read as Definition)
-  })
-  return {
-    widgets,
-    skipped,
-    vars: hasVars(library.vars) ? library.vars : {},
-    ...(typeof library.publishedAt === 'string' && { publishedAt: library.publishedAt }),
-  }
 }

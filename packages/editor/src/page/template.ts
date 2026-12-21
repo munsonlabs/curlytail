@@ -1,5 +1,5 @@
 import type { Definition, Kit } from '@curlytail/core'
-import { FORMATS, readDefinition } from '@curlytail/core/editing'
+import { FORMATS, copyFromTemplate, readDefinition } from '@curlytail/core/editing'
 import type { AppTemplate, TemplateClient } from '../types'
 
 interface Identified {
@@ -20,7 +20,7 @@ export const withTemplate = <Item extends Identified>(template: readonly Item[],
 ]
 
 export async function startLibrary(client: TemplateClient, library: string, { widgets, layouts }: AppTemplate, fromTemplate: boolean) {
-  if (fromTemplate && widgets.length) await client.saveDrafts(library, widgets)
+  if (fromTemplate && widgets.length) await client.saveDrafts(library, widgets.map(copyFromTemplate))
   // From scratch gets an empty list, not none, so its layouts don't start from the template's.
   await client.saveLayouts(library, fromTemplate ? layouts : [])
 }

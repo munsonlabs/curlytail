@@ -1,5 +1,5 @@
 import type { Definition, TreeNode } from '@curlytail/core'
-import { clone, FORMATS, freeId, slug, walk } from '@curlytail/core/editing'
+import { clone, FORMATS, freeId, slug, walk, withoutTemplate } from '@curlytail/core/editing'
 import { matchOf } from '../match/conditions'
 import type { Rule } from '../match/conditions'
 
@@ -62,8 +62,9 @@ function withNewNodeIds(definition: Definition, library: readonly Definition[]):
 
 export function newDefinition({ name, id, kind = 'widget', copy, rules = [], library = [] }: NewDefinitionOptions): Definition {
   const free = freeId(new Set(library.map((each) => each.id)), slug(id || name) || kind)
-  const start = copy ? withNewNodeIds(copy, library) : clone(kind === 'component' ? BLANK_COMPONENT : BLANK_WIDGET)
-  const { match: _, version: __, id: ___, name: ____, ...rest } = start as Definition
+  // A copy of a template widget's copy is a widget of the library's own, not another copy of the template's.
+  const start = copy ? withNewNodeIds(withoutTemplate(copy), library) : clone(kind === 'component' ? BLANK_COMPONENT : BLANK_WIDGET)
+  const { match: _, ...rest } = start as Definition
   const match = kind === 'widget' ? matchOf(rules) : []
-  return { version: FORMATS.definition.write, id: free, name: name.trim() || free, ...rest, ...(match.length ? { match } : {}) }
+  return { ...rest, version: FORMATS.definition.write, id: free, name: name.trim() || free, ...(match.length ? { match } : {}) }
 }

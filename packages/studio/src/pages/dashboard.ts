@@ -1,4 +1,6 @@
-import type { Definition, IconSet, RetiredUse, TokenValues } from '@curlytail/core'
+import type { Definition, IconSet, RetiredUse, TemplateUpdate, TokenValues } from '@curlytail/core'
+import { templateUpdate } from '@curlytail/core/editing'
+import type { DraftStatus } from '@curlytail/editor'
 
 export interface Overview {
   drafts: Definition[]
@@ -25,6 +27,24 @@ export function retiredSummary(uses: readonly RetiredUse[]) {
       description: use.replacement ? `Use ${use.replacement}` : 'Use another block',
     })),
   }
+}
+
+// What the app's template, as this build has it, has changed of each draft copied from it, by the draft's id.
+export function templateUpdates(drafts: readonly Definition[], template: readonly Definition[]): Map<string, TemplateUpdate> {
+  const updates = new Map<string, TemplateUpdate>()
+  for (const draft of drafts) {
+    const update = templateUpdate(draft, template)
+    if (update) updates.set(draft.id, update)
+  }
+  return updates
+}
+
+export const templateStatus = (update: TemplateUpdate | undefined): DraftStatus | undefined =>
+  update && (update.gone ? { label: 'No longer in the template', color: 'neutral' } : { label: 'Template updated', color: 'info' })
+
+export function templateUpdatesLabel(updates: ReadonlyMap<string, TemplateUpdate>) {
+  const changed = [...updates.values()].filter((update) => !update.gone).length
+  return changed ? `${changed} template update${changed === 1 ? '' : 's'}` : undefined
 }
 
 // Kept while the studio's open, by client, so two studios on one page never share one.

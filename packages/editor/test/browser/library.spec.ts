@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { FORMATS } from '@curlytail/core/editing'
+import { FORMATS, copyFromTemplate } from '@curlytail/core/editing'
 import { card, kit, quote, samples } from '../fixtures'
-import { mountStudio } from './mountStudio'
+import { mountEditor } from './mountEditor'
 
 const withVariant = (): Definition => ({ ...card, variants: [{ id: 'compact', overrides: { summary: { hidden: true } } }] })
 const nodeIds = (definition: Definition) => [definition.root.id, ...(definition.root.children ?? []).map((child) => child.id)]
@@ -27,8 +27,8 @@ describe('new, import and export, in a browser', () => {
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Podcast row')
   })
 
-  it('makes a copy with a new id for every node, its variants following them', async () => {
-    const { mounted } = await mountStudio({ kit, widgets: [withVariant(), quote], samples })
+  it('makes a copy with a new id for every node, its variants following them, and nothing of a template it came from', async () => {
+    const { mounted } = await mountEditor({ kit, widgets: [copyFromTemplate(withVariant()), quote], samples })
     await page.getByRole('button', { name: 'Widgets' }).click()
     await page.getByRole('button', { name: 'New widget or component' }).click()
     await page.getByRole('textbox', { name: 'Name' }).fill('Card copy')
@@ -40,6 +40,7 @@ describe('new, import and export, in a browser', () => {
     expect(nodeIds(copy).filter((id) => nodeIds(card).includes(id))).toEqual([])
     expect(Object.keys(copy.variants![0]!.overrides!)).toEqual([copy.root.children![1]!.id])
     expect(copy.match).toEqual(card.match)
+    expect(copy).not.toHaveProperty('template')
   })
 
   it('brings JSON in through admit, its problems shown before it’s added', async () => {

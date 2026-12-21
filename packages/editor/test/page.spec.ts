@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
+import { copyFromTemplate } from '@curlytail/core/editing'
 import {
   AppPage,
   AppMark,
@@ -116,11 +117,12 @@ describe('an app’s template', () => {
     expect(templateOf()).toEqual({ widgets: [], layouts: [] })
   })
 
-  it('starts a library with the template, or with nothing from scratch', async () => {
+  it('starts a library with copies of the template, each knowing the template widget it came from, or with nothing from scratch', async () => {
     const client = { saveDrafts: vi.fn(async () => {}), saveLayouts: vi.fn(async () => {}) }
     const template = { widgets: [card], layouts: [{ id: 'front' }] }
     await startLibrary(client, 'sport', template, true)
-    expect(client.saveDrafts).toHaveBeenCalledWith('sport', [card])
+    expect(client.saveDrafts).toHaveBeenCalledWith('sport', [copyFromTemplate(card)])
+    expect(copyFromTemplate(card).template).toMatchObject({ id: card.id, base: card })
     expect(client.saveLayouts).toHaveBeenCalledWith('sport', [{ id: 'front' }])
     client.saveDrafts.mockClear()
     await startLibrary(client, 'sport', template, false)

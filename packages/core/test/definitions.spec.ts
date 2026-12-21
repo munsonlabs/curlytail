@@ -15,9 +15,13 @@ describe('the definitions entry', () => {
     const definitions = await import('@curlytail/core/definitions')
     expect(Object.keys(definitions).sort()).toEqual([
       'FORMATS',
-      'buildIssues',
+      'buildProblems',
       'hashText',
+      'indexEntry',
       'isComponent',
+      'isRecord',
+      'keepingTemplate',
+      'layoutShapeProblems',
       'matchDefinition',
       'upgradeDefinition',
       'upgradeLayout',
