@@ -68,6 +68,10 @@ class Screen {
   }
 }
 
+// Until `check` passes, as long as the feed can take to draw on a busy machine: its first page, or the last of six
+// asked for one after another.
+const drawn = (check: () => void) => vi.waitFor(async () => (await flushPromises(), check()), { timeout: 10_000 })
+
 const mounted: ReturnType<typeof mount>[] = []
 
 async function opened({
@@ -89,10 +93,7 @@ async function opened({
   })
   const page = mount(App, { props: { bridge }, attachTo: document.body })
   mounted.push(page)
-  await vi.waitFor(async () => {
-    await flushPromises()
-    expect(page.find('[data-story] [data-widget]').exists() && !page.find('[data-story] .story-skeleton').exists()).toBe(true)
-  })
+  await drawn(() => expect(page.find('[data-story] [data-widget]').exists() && !page.find('[data-story] .story-skeleton').exists()).toBe(true))
   return { page, bridge, asked, opening, pages }
 }
 
@@ -170,7 +171,7 @@ describe('the feed, read to its end', () => {
     expect([pages.asked, bridge.loadingMore, page.find('[aria-label="Loading stories"] .story-skeleton').exists()]).toEqual([[2], true, true])
     Screen.endIsNear(false)
     pages.answer()
-    await vi.waitFor(async () => (await flushPromises(), expect(shown(page)).toContain(pageOf(2)[0]!.id)))
+    await drawn(() => expect(shown(page)).toContain(pageOf(2)[0]!.id))
     expect(page.find('[aria-label="Loading stories"]').exists()).toBe(false)
   })
 
@@ -178,8 +179,7 @@ describe('the feed, read to its end', () => {
     const pages = feedPages()
     const { page, bridge } = await opened({ pages })
     Screen.endIsNear()
-    // Each page comes after the one before it: six, one after another, can take a slow machine past the second waitFor gives.
-    await vi.waitFor(async () => (await flushPromises(), expect(bridge.more).toBe(false)), { timeout: 10_000 })
+    await drawn(() => expect(bridge.more).toBe(false))
     await settled()
     expect(pages.asked).toEqual(Array.from({ length: LAST - 1 }, (_, index) => index + 2))
     expect(bridge.stories.map((story: Story) => story.id)).toEqual(samples.map((story) => story.id))
@@ -198,7 +198,7 @@ describe('the feed, read to its end', () => {
     const pages = feedPages({ failing: [2] })
     const { page } = await opened({ pages })
     Screen.endIsNear()
-    await vi.waitFor(async () => (await flushPromises(), expect(page.find('.timeline-end').exists()).toBe(true)))
+    await drawn(() => expect(page.find('.timeline-end').exists()).toBe(true))
     expect(page.get('.timeline-end').text()).toBe('The next stories didn’t load. Try again')
     expect(pages.asked).toEqual([2])
     await page.get('.timeline-more').trigger('click')
@@ -211,7 +211,7 @@ describe('the feed, read to its end', () => {
     const { page } = await opened({ observer: null, pages })
     expect(page.find('[data-story] .story-skeleton').exists()).toBe(false)
     await page.get('.timeline-more').trigger('click')
-    await vi.waitFor(async () => (await flushPromises(), expect(shown(page)).toHaveLength(PAGE_SIZE * 2)))
+    await drawn(() => expect(shown(page)).toHaveLength(PAGE_SIZE * 2))
     expect(pages.asked).toEqual([2])
   })
 })
@@ -236,7 +236,7 @@ describe('the feed, when the library can’t be drawn', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const page = mount(App, { props: { bridge: developmentBridge({ stories: pageOf(1) }) } })
     mounted.push(page)
-    await vi.waitFor(async () => (await flushPromises(), expect(page.find('.timeline-note.is-problem').exists()).toBe(true)))
+    await drawn(() => expect(page.find('.timeline-note.is-problem').exists()).toBe(true))
     expect(page.get('.timeline-note.is-problem').text()).toBe('The library didn’t load: /published/example/index.json answered 404')
   })
 })

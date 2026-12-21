@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build, createLogger, createServer, runnerImport } from 'vite'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { curlytail, sharedFromThePage, type CurlytailOptions } from '@curlytail/builds/vite'
 import { shareModules } from '@curlytail/core/shared'
 import { packagesFromSource } from '../../../vite.source.ts'
@@ -13,8 +13,16 @@ const FIXTURE = fileURLToPath(new URL('./fixtures/app/', import.meta.url))
 // Inside the repo, as an app's folder is, so its packages resolve as they would for it.
 const APPS = fileURLToPath(new URL('./.apps/', import.meta.url))
 
+// Nothing outside a test names its build: no pipeline's APP_LABEL, and git looks for no repository above an app's folder,
+// so a tag on this repo's commit never labels it.
+beforeEach(() => {
+  vi.stubEnv('APP_LABEL', '')
+  vi.stubEnv('GIT_CEILING_DIRECTORIES', APPS)
+})
+
 const closing: (() => Promise<unknown>)[] = []
 afterEach(async () => {
+  vi.unstubAllEnvs()
   while (closing.length) await closing.pop()!()
 })
 

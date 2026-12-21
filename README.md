@@ -82,6 +82,12 @@ An app's config (the studio's, the example's feed's) is shipkit's `vueConfig(imp
 rather than the shell's, so it builds the same run from anywhere, `vp build --config apps/example/feed/vite.config.ts` from the root as `vp build` in the feed's folder.
 `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit.
 
+A test waits for state, not time: on the thing itself (`expect.element(…)`, `expect.poll`, `vi.waitFor`), never a
+sleep. CI's runners are slower than any laptop, so a wait that can be slow there names its limit: a whole studio's
+first page, a feed drawn page after page (`vi.waitFor`'s own is 1s, `expect.element`'s 5s), and the test's own
+timeout leaves room for it. A hook that loads a lot loads it in parts, each under its own limit, never all at once. One that passes
+only on a quiet machine fails on CI: run it with `--maxWorkers=2` while another package's tests run.
+
 CI (`.github/workflows/ci.yml`) runs on every push and pull request, through Branch, Pull request and Release (`main`),
 a newer push to a branch cancelling the run before it, and `npx vp run verify` runs the same steps locally, each cached
 on what it reads:
