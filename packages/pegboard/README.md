@@ -461,6 +461,7 @@ at, or focused and arrowed through, it shows each category's values in a tooltip
 | `holdPage`, `pageHeld`                                                    | Holding the page while leaving it would lose something.                       |
 | `useNarrowScreen`, `NARROW_BELOW`                                         | Whether the screen is a phone's (below 640px).                                |
 | `useStored`                                                               | A ref kept in this browser's localStorage, as JSON.                           |
+| `useBoxSize`                                                              | The room inside an element, as soon as it's mounted, then as it changes.      |
 | `useAction`                                                               | Something a button starts that takes a while.                                 |
 | `usePending`                                                              | Names waiting on something, until it changes.                                 |
 | `slugify`                                                                 | A name as an id (`Café Menu!` is `cafe-menu`).                                |

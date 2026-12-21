@@ -1,4 +1,4 @@
-import { computed, defineComponent, Fragment, h, onBeforeUpdate, ref, watch } from 'vue'
+import { computed, defineComponent, Fragment, h, onBeforeUpdate, ref } from 'vue'
 import type { Component, ComponentPublicInstance } from 'vue'
 import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT } from '../definitions/variants'
@@ -46,10 +46,8 @@ function useComponentVariant(component: Definition, locals: () => Record<string,
   const root = ref<ComponentPublicInstance>()
   // Its root may draw nothing (its `if`), which has no width.
   const element = computed(() => (variants ? (firstElement(root.value?.$.subTree) as HTMLElement | undefined) : undefined))
-  const measured = useWidth(element)
-  // A frame later: the variant it picks may resize the root it measures, which, in the same frame, is a ResizeObserver loop.
-  const width = ref<number>()
-  watch(measured, (now) => requestAnimationFrame(() => (width.value = now)))
+  // The variant it picks may resize the root it measures.
+  const width = useWidth(element, { later: true })
   const active = computed(
     () =>
       (variants && matchVariant(component, { width: width.value, scheme: scheme(), readValue: (path) => readValue(path, locals()) })) || BASE_VARIANT,

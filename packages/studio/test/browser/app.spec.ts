@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
-import { AppPage, definePlugin } from '@curlytail/editor'
-import { BaseButton } from '@curlytail/pegboard'
+import { AppPage, definePlugin, lazy } from '@curlytail/editor'
+import { BaseButton, EditorPill } from '@curlytail/pegboard'
 import { defineModule, useHost } from '@curlytail/editor/host'
 import { createStudioApp } from '@curlytail/studio'
-import { kit, mountStudio, serve } from './studioApp'
+import { kit, mountStudio, serve, watchBoxes } from './studioApp'
 
 const pageSaying = (words: string) => async () => defineComponent({ render: () => h('main', h('h1', words)) })
 
@@ -78,6 +78,31 @@ describe('the studio as an app, in a browser', () => {
     await expect.element(page.getByText('Rail strike called off').first()).toBeVisible()
     await expect.element(page.getByText('Notes for news')).toBeVisible()
     expect(document.querySelector('.app-head')).toBeNull()
+  })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])('keeps the editor’s skeleton until a plugin’s part in its bars is in, nothing in them moving once drawn, %s', async (_, width) => {
+    await page.viewport(width, 800)
+    serve()
+    let arrive = () => {}
+    const arrived = new Promise<void>((resolve) => (arrive = resolve))
+    const Ask = defineComponent(() => () => h(EditorPill, { 'data-top-bar': '' }, () => h(BaseButton, { label: 'Ask a friend', size: 'md' })))
+    const asking = defineModule({
+      name: 'asking',
+      plugin: () => definePlugin({ name: 'asking', top: [lazy(async () => (await arrived, Ask))] }),
+    })
+    const watching = watchBoxes('[data-top-bar]')
+    unmount = mountStudio('/edit/news/card', { modules: [asking], app: { id: 'stories', kit, samples: [{ id: 'one' }] } })
+    await expect.element(page.getByRole('status', { name: 'Opening the library…' })).toBeVisible()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(page.getByRole('status', { name: 'Opening the library…' }).query()).not.toBeNull()
+    arrive()
+    await expect.element(page.getByRole('button', { name: 'Ask a friend' })).toBeVisible()
+    await expect.element(page.getByText('Rail strike called off').first()).toBeVisible()
+    await new Promise(requestAnimationFrame)
+    expect(watching.stop()).toEqual([])
   })
 
   it('shows each module’s app-missing part, with why, for a library with no app', async () => {

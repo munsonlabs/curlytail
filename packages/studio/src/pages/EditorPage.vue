@@ -2,19 +2,12 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BaseButton, SaveProblem } from '@curlytail/pegboard'
-import {
-  AppMark,
-  CurlytailStudio,
-  EditorSkeleton,
-  LoadError,
-  definePlugin,
-  libraryKit,
-  useDrafts,
-  useLibraryIcons,
-  useLibraryTheme,
-} from '@curlytail/editor'
+import { AppMark, CurlytailStudio, LibraryLoadError, StudioSkeleton, definePlugin, libraryKit } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import { ownerOf } from '@curlytail/sdk/api'
+import { useDrafts } from '../sync/useDrafts'
+import { useLibraryIcons } from '../sync/useLibraryIcons'
+import { useLibraryTheme } from '../sync/useLibraryTheme'
 
 const host = useHost()
 const route = useRoute()
@@ -67,37 +60,40 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
 
 <template>
   <div v-if="error && !loaded" class="editor-page-error">
-    <LoadError :library="library" :missing="drafts.missing.value" :error="error" :retry="reload" />
+    <LibraryLoadError :library="library" :every-library="{ name: 'home' }" :missing="drafts.missing.value" :error="error" :retry="reload" />
   </div>
-  <EditorSkeleton v-else-if="!loaded" :name="host.libraryName(library)" />
-  <CurlytailStudio
-    v-else
-    v-model:widgets="widgets"
-    v-model:vars="vars"
-    v-model:icons="icons"
-    v-model:selected-id="selectedId"
-    :selected-node="selectedNode"
-    :kit="kit"
-    :samples="workspace.samples.value"
-    :context="workspace.context"
-    :kept="workspace.keptParts"
-    :plugins="plugins"
-    @update:samples="workspace.setSamples"
-  >
-    <template #leading="{ compact }">
-      <BaseButton
-        :to="{ name: 'dashboard', params: { library } }"
-        color="neutral"
-        variant="ghost"
-        size="sm"
-        square
-        :aria-label="`${host.libraryName(library)}’s widgets`"
-      >
-        <AppMark class="editor-page-mark" />
-      </BaseButton>
-      <span v-if="!compact" class="editor-page-library">{{ host.libraryName(library) }} /</span>
-    </template>
-  </CurlytailStudio>
+  <StudioSkeleton v-else-if="!loaded" :name="host.libraryName(library)" />
+  <!-- Its skeleton still, until the plugins' parts in its bars and panels are in: none widens a bar as it comes. -->
+  <Suspense v-else>
+    <template #fallback><StudioSkeleton :name="host.libraryName(library)" /></template>
+    <CurlytailStudio
+      v-model:widgets="widgets"
+      v-model:vars="vars"
+      v-model:icons="icons"
+      v-model:selected-id="selectedId"
+      :selected-node="selectedNode"
+      :kit="kit"
+      :samples="workspace.samples.value"
+      :context="workspace.context"
+      :kept="workspace.keptParts"
+      :plugins="plugins"
+      @update:samples="workspace.setSamples"
+    >
+      <template #leading="{ compact }">
+        <BaseButton
+          :to="{ name: 'dashboard', params: { library } }"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          square
+          :aria-label="`${host.libraryName(library)}’s widgets`"
+        >
+          <AppMark class="editor-page-mark" />
+        </BaseButton>
+        <span v-if="!compact" class="editor-page-library">{{ host.libraryName(library) }} /</span>
+      </template>
+    </CurlytailStudio>
+  </Suspense>
   <SaveProblem v-if="loaded" :conflict="conflict" :error="saveError" :retry="retry" what="this library" />
 </template>
 

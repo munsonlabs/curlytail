@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import {
   BaseButton,
   BaseDropdownMenu,
@@ -17,7 +17,9 @@ import FeedButton from '../feed/FeedButton.vue'
 import { useSession } from '../signIn/session'
 import { libraryMenu, libraryTabs, studioTabs } from '../router/libraryTabs'
 
-const props = defineProps<{ library?: string; setActions: (element: HTMLElement | null) => void }>()
+// While the open library's app is read (`waiting`), only its name: its tabs, its phone and the page's actions come in
+// with it, all at once, rather than widening their pills one after another.
+const props = defineProps<{ library?: string; waiting?: boolean; setActions: (element: HTMLElement | null) => void }>()
 const host = useHost()
 const { branding, libraries, modules } = host
 
@@ -55,7 +57,13 @@ const accountItems = computed<BaseMenuItem[][]>(() =>
 const head = useTemplateRef<HTMLElement>('head')
 // Short of room, a step at a time: 1 the tabs their icons, 2 the tabs one menu, 3 the page's actions their icons, 4
 // the library's name shorter, 5 the phone and light or dark one menu.
-const { level: folded } = useFitLevel({ levels: 5, root: () => head.value, selector: '[data-head-bar]' })
+const { level: folded, fit } = useFitLevel({ levels: 5, root: () => head.value, selector: '[data-head-bar]' })
+// The pills that come in with the library folded to fit before they're painted, not a frame after.
+watch(
+  () => props.waiting,
+  () => void fit(),
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -78,14 +86,14 @@ const { level: folded } = useFitLevel({ levels: 5, root: () => head.value, selec
       </BaseDropdownMenu>
     </EditorPill>
     <PageTabs
-      v-if="tabs.length"
+      v-if="tabs.length && !waiting"
       :items="tabs"
       :label="library ? host.libraryName(library) : branding.name.value"
       :folded="folded >= 2 ? 2 : folded >= 1 ? 1 : 0"
       glide="app-nav"
       data-head-bar
     />
-    <EditorPill class="app-head-actions" :style="glideName('app-actions')" data-head-bar>
+    <EditorPill v-if="!waiting" class="app-head-actions" :style="glideName('app-actions')" data-head-bar>
       <FeedButton v-if="phone" v-model:open="feedOpen" :phone="phone" :folded="folded >= 5" />
       <ThemeButton v-if="folded < 5" />
       <BaseDropdownMenu v-else :items="moreItems" :content="{ align: 'end' }">
@@ -118,10 +126,10 @@ const { level: folded } = useFitLevel({ levels: 5, root: () => head.value, selec
 .app-head > * {
   pointer-events: auto;
 }
-.app-head > :first-child {
+.app-head-place {
   justify-self: start;
 }
-.app-head > :last-child {
+.app-head-actions {
   grid-column: 3;
   justify-self: end;
 }

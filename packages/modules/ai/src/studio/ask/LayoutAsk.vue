@@ -34,8 +34,8 @@ const changing = reactive(
   }),
 )
 // Only while an AI that makes layouts is connected (the studio's own asked, if nothing else answers): with none, there's
-// nothing to ask.
-void ai.checkOwn()
+// nothing to ask. Asked before it's drawn, so the bar it's in is drawn as wide as it'll stay.
+await ai.checkOwn()
 const canMake = computed(() => !!ai.call('generateLayout'))
 const open = ref(false)
 const text = ref('')

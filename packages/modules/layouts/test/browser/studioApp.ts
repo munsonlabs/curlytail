@@ -49,3 +49,39 @@ export function mountStudio(at: string, { modules, app }: { modules: StudioModul
     host.remove()
   }
 }
+
+// What the server answers at `path` held back until `arrive`.
+export function hold(path: string) {
+  const served = globalThis.fetch
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+    if (new URL(String(url), location.origin).pathname === path) await arrived
+    return served(url, init)
+  })
+  return arrive
+}
+
+/**
+ * Where each element `selector` matches is in every frame from now, until `stop`, which says each that moved once it was
+ * drawn, and where it went: none, where what's on screen stays put while the rest arrives.
+ */
+export function watchBoxes(selector: string) {
+  const boxes = new Map<Element, Set<string>>()
+  let watching = true
+  const everyFrame = () => {
+    for (const element of document.querySelectorAll(selector)) {
+      const { left, top, width, height } = element.getBoundingClientRect()
+      const seen = boxes.get(element) ?? new Set<string>()
+      boxes.set(element, seen.add(`${Math.round(left)},${Math.round(top)} ${Math.round(width)}x${Math.round(height)}`))
+    }
+    if (watching) requestAnimationFrame(everyFrame)
+  }
+  requestAnimationFrame(everyFrame)
+  return {
+    stop() {
+      watching = false
+      return [...boxes].filter(([, seen]) => seen.size > 1).map(([element, seen]) => `${element.getAttribute('class')}: ${[...seen].join(' → ')}`)
+    },
+  }
+}
