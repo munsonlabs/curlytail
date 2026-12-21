@@ -62,12 +62,13 @@ export function serve(answers: Answers = {}) {
 
 export const app = () => ({ id: 'stories', kit: createKit({ id: 'stories' }), samples: [{ id: 's1', type: 'story', title: 'Harbour reopens' }] })
 
-export function mountStudio(at: string, more: StudioModule[] = []) {
+// `own`, the AI module as the studio's given it: a test may hold back one of its parts.
+export function mountStudio(at: string, more: StudioModule[] = [], own: StudioModule = ai) {
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
   history.replace(at)
-  const studio = createStudioApp({ modules: [ai, ...more], app: app(), history })
+  const studio = createStudioApp({ modules: [own, ...more], app: app(), history })
   studio.mount(host)
   return () => {
     studio.unmount()

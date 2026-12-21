@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useHost } from '@curlytail/editor/host'
 import { BaseSkeleton, CardGridSkeleton, SectionMark } from '@curlytail/pegboard'
+import AskSkeleton from './AskSkeleton.vue'
 
 // The overview's shape while it loads, so nothing moves when it arrives: a box to ask in and what to start from where a
 // module asks there, the steps on the way to readers where one draws them, then the widgets' cards; with its name, the
@@ -18,25 +19,7 @@ const steps = host.partsAt('library-overview').length > 0
     <div class="overview-skeleton-pills" />
   </section>
   <div class="overview-skeleton" aria-busy="true" aria-label="Loading the library">
-    <div v-if="asks" class="overview-skeleton-ask">
-      <div class="overview-skeleton-box">
-        <BaseSkeleton class="overview-skeleton-line" />
-        <div class="overview-skeleton-box-foot">
-          <BaseSkeleton class="overview-skeleton-modes" />
-          <BaseSkeleton class="overview-skeleton-button" />
-        </div>
-      </div>
-      <div class="overview-skeleton-starters">
-        <div v-for="starter in 4" :key="starter" class="overview-skeleton-starter">
-          <BaseSkeleton class="overview-skeleton-starter-icon" />
-          <span class="overview-skeleton-starter-title"><BaseSkeleton class="overview-skeleton-starter-bar" /></span>
-          <span class="overview-skeleton-starter-lines">
-            <BaseSkeleton class="overview-skeleton-starter-bar" />
-            <BaseSkeleton class="overview-skeleton-starter-bar overview-skeleton-starter-bar-short" />
-          </span>
-        </div>
-      </div>
-    </div>
+    <AskSkeleton v-if="asks" :starters="4" />
     <template v-if="steps">
       <SectionMark icon="i-lucide-package" class="overview-skeleton-mark" />
       <div class="overview-skeleton-steps">
@@ -81,91 +64,10 @@ const steps = host.partsAt('library-overview').length > 0
   flex-direction: column;
   gap: 3rem;
 }
-.overview-skeleton-ask {
-  width: 100%;
-  max-width: 40rem;
-  margin-inline: auto;
-}
-.overview-skeleton-box {
-  display: flex;
-  min-height: 8.8125rem;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0.75rem;
-  border-radius: 1rem;
-  background: var(--editor-surface);
-  box-shadow: 0 0 0 1.5px var(--editor-border);
-}
-.overview-skeleton-line {
-  width: 24rem;
-  max-width: 80%;
-  height: 0.875rem;
-}
-.overview-skeleton-box-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.overview-skeleton-modes {
-  width: 13rem;
-  height: 1.75rem;
-  border-radius: var(--editor-radius-control);
-}
 .overview-skeleton-button {
   width: 5.5rem;
   height: 1.75rem;
   border-radius: var(--editor-radius-control);
-}
-.overview-skeleton-starters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-/* A starter's own sizes (pegboard's PromptStarters): its padding, icon, a line of title and two of description. */
-.overview-skeleton-starter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 1rem 0.875rem 0.9375rem;
-  border-radius: 1rem;
-  background: var(--editor-surface);
-  box-shadow: var(--editor-shadow);
-}
-.overview-skeleton-starter-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-bottom: 0.375rem;
-  border-radius: 0.75rem;
-}
-.overview-skeleton-starter-title,
-.overview-skeleton-starter-lines {
-  display: flex;
-  width: 85%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
-}
-.overview-skeleton-starter-title {
-  height: 1lh;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-.overview-skeleton-starter-lines {
-  height: 2lh;
-  font-size: 0.71875rem;
-  line-height: 1.35;
-}
-.overview-skeleton-starter-bar {
-  width: 100%;
-  height: 0.625rem;
-}
-.overview-skeleton-starter-title .overview-skeleton-starter-bar {
-  width: 80%;
-}
-.overview-skeleton-starter-bar-short {
-  width: 70%;
 }
 .overview-skeleton-mark {
   opacity: 0.6;
@@ -202,11 +104,6 @@ const steps = host.partsAt('library-overview').length > 0
   width: 5rem;
   margin-top: auto;
   margin-inline-start: auto;
-}
-@media (min-width: 40rem) {
-  .overview-skeleton-starters {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 @media (min-width: 64rem) {
   .overview-skeleton-steps {

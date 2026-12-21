@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { BaseEmpty, useAction } from '@curlytail/pegboard'
 import { useHost } from '@curlytail/editor/host'
 import './buildsIcons'
 import { ownerOf } from '@curlytail/sdk/api'
 import { trimmed } from '../appList'
-import type { BuildsAppService } from '../types/index'
+import type { BuildsAppService, ReadLibraryApps } from '../types/index'
 import { missingApp } from './appMissing'
 import LibraryApps from './LibraryApps.vue'
 
@@ -21,6 +21,16 @@ const offer = computed(() => {
 })
 const using = useAction(() => app.setAddress(props.library, offer.value!))
 const retrying = useAction(() => app.appAt(address.value!, { retry: true }))
+
+// Drawn whole once the library's apps are read: centred on the page, it would move as their rows came in.
+const apps = ref<ReadLibraryApps>()
+const appsRead = ref(!props.library)
+if (props.library)
+  void app
+    .libraryApps(props.library)
+    .then((read) => (apps.value = read))
+    .catch(() => {})
+    .finally(() => (appsRead.value = true))
 
 const actions = computed(() => [
   ...(offer.value
@@ -43,9 +53,9 @@ const actions = computed(() => [
 </script>
 
 <template>
-  <div class="app-missing">
+  <div v-if="appsRead" class="app-missing">
     <BaseEmpty variant="none" icon="i-lucide-package-x" :title="said.title" :description="said.description" :actions="actions" />
-    <LibraryApps v-if="library" :library="ownerOf(library)" class="app-missing-apps" />
+    <LibraryApps v-if="library" :library="ownerOf(library)" :read="apps" class="app-missing-apps" />
   </div>
 </template>
 

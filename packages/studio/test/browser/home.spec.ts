@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
-import { defineModule } from '@curlytail/editor/host'
+import { defineModule, useHost } from '@curlytail/editor/host'
 import { card, kit, mountStudio, scores, serve } from './studioApp'
 
 const stories = { id: 'stories', kit, samples: [{ id: 'one' }], widgets: [card, scores] }
@@ -15,10 +15,40 @@ function kitMovedOn(): Kit {
 }
 const save: Definition = { version: 2, id: 'save', name: 'Save', root: { id: 'go', type: 'Button', props: { label: 'Save', activeLabel: 'Saved' } } }
 
+// A module whose `home-ask` part's code is held back until `arrive`: a box as tall as `room` says, once it’s in, for
+// whoever can change the libraries.
+function heldAsk() {
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  const room = { height: 0 }
+  const Ask = defineComponent({
+    setup() {
+      const host = useHost()
+      return () => (host.access.can('editor') ? h('section', { style: { height: `${room.height}px` } }, 'Ask here') : null)
+    },
+  })
+  const asks = defineModule({ name: 'asks', parts: { 'home-ask': async () => (await arrived, Ask) } })
+  return { asks, arrive, room }
+}
+// What the server answers at `path` held back until `arrive`: the libraries' summary, so home draws the cards' shapes
+// until then; the settings, so the studio's mark isn't known.
+function hold(path: string) {
+  const served = globalThis.fetch
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+    if (new URL(String(url), location.origin).pathname === path) await arrived
+    return served(url, init)
+  })
+  return arrive
+}
+const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top
+
 let unmount = () => {}
-afterEach(() => {
+afterEach(async () => {
   unmount()
   vi.unstubAllGlobals()
+  await page.viewport(1280, 900)
 })
 
 describe('home and a library’s overview, in a browser', () => {
@@ -43,6 +73,113 @@ describe('home and a library’s overview, in a browser', () => {
     expect(names()).toEqual(['Sport', 'News'])
     await page.getByRole('radio', { name: 'Name' }).click()
     await expect.poll(names).toEqual(['News', 'Sport'])
+  })
+
+  it('keeps a module’s home-ask part’s room from the first paint while its code comes in, the libraries not moving when it arrives', async () => {
+    serve()
+    const { asks, arrive, room } = heldAsk()
+    unmount = mountStudio('/', { modules: [asks], app: stories })
+    await expect.element(page.getByLabelText('Loading the ask box')).toBeInTheDocument()
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    room.height = page.getByLabelText('Loading the ask box').element().getBoundingClientRect().height
+    const before = top('.home-libraries')
+    arrive()
+    await expect.element(page.getByText('Ask here')).toBeVisible()
+    expect(page.getByLabelText('Loading the ask box').query()).toBeNull()
+    expect(top('.home-libraries')).toBe(before)
+  })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])('keeps the studio’s mark’s room while its branding is read, nothing under it moving when it’s drawn, %s', async (_, width) => {
+    await page.viewport(width, 900)
+    localStorage.removeItem('curlytail-branding-logo')
+    serve()
+    const arriveSettings = hold('/api/settings')
+    unmount = mountStudio('/', { app: stories })
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    const mark = document.querySelector<HTMLElement>('.home-mark')!
+    expect(mark.querySelector('.app-mark-unknown')).not.toBeNull()
+    const before = { mark: mark.offsetHeight, libraries: top('.home-libraries') }
+    arriveSettings()
+    await expect.poll(() => mark.querySelector('svg')).not.toBeNull()
+    expect({ mark: mark.offsetHeight, libraries: top('.home-libraries') }).toEqual(before)
+  })
+
+  it('keeps a logo of the studio’s own its room while it’s cleaned, in every state the mark is in until it’s drawn', async () => {
+    localStorage.removeItem('curlytail-branding-logo')
+    serve(undefined, { branding: { logo: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>' } })
+    const arriveSettings = hold('/api/settings')
+    unmount = mountStudio('/', { app: stories })
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    const mark = document.querySelector<HTMLElement>('.home-mark')!
+    const box = () => `${mark.offsetWidth}x${mark.offsetHeight}`
+    const boxes = new Set([box()])
+    const watching = new MutationObserver(() => boxes.add(box()))
+    watching.observe(mark, { childList: true, subtree: true })
+    arriveSettings()
+    await expect.poll(() => mark.querySelector('svg')).not.toBeNull()
+    watching.disconnect()
+    expect([...boxes]).toEqual(['44x44'])
+  })
+
+  it('keeps no room on home where no module asks there, or for a viewer, who can’t', async () => {
+    serve()
+    unmount = mountStudio('/', { app: stories })
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    expect(getComputedStyle(document.querySelector('.home-asking')!).display).toBe('none')
+    unmount()
+    serve(undefined, {}, { person: 'kit@example.com', role: 'viewer', admin: false, roles: true })
+    unmount = mountStudio('/', { modules: [heldAsk().asks], app: stories })
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    expect(page.getByLabelText('Loading the ask box').query()).toBeNull()
+    expect(getComputedStyle(document.querySelector('.home-asking')!).display).toBe('none')
+  })
+
+  it('keeps no room for a viewer where roles are on, the cards never moving once they’re drawn', async () => {
+    serve(undefined, {}, { person: 'kit@example.com', role: 'viewer', admin: false, roles: true })
+    const arriveSummary = hold('/api/libraries/summary')
+    const { asks, arrive } = heldAsk()
+    const tops = new Set<number>()
+    const watching = new MutationObserver(() => {
+      const card = document.querySelector('.library-card')
+      if (card) tops.add(card.getBoundingClientRect().top)
+    })
+    watching.observe(document.body, { childList: true, subtree: true, attributes: true })
+    unmount = mountStudio('/', { modules: [asks], app: stories })
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    arrive()
+    arriveSummary()
+    await expect.element(page.getByText('Rail strike called off')).toBeVisible()
+    watching.disconnect()
+    expect(page.getByLabelText('Loading the ask box').query()).toBeNull()
+    expect(getComputedStyle(document.querySelector('.home-asking')!).display).toBe('none')
+    expect(tops.size).toBe(1)
+  })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])('keeps no room in a studio with no libraries yet, where there’s none to ask in, nothing moving once drawn, %s', async (_, width) => {
+    await page.viewport(width, 900)
+    serve([])
+    const arriveSummary = hold('/api/libraries/summary')
+    const { asks } = heldAsk()
+    const tops = new Set<number>()
+    const watching = new MutationObserver(() => {
+      const libraries = document.querySelector('.home-libraries')
+      if (libraries) tops.add(libraries.getBoundingClientRect().top)
+    })
+    watching.observe(document.body, { childList: true, subtree: true, attributes: true })
+    unmount = mountStudio('/', { modules: [asks], app: stories })
+    await expect.element(page.getByLabelText('Loading the libraries')).toBeInTheDocument()
+    arriveSummary()
+    await expect.element(page.getByText('No libraries yet')).toBeVisible()
+    watching.disconnect()
+    expect(page.getByLabelText('Loading the ask box').query()).toBeNull()
+    expect(getComputedStyle(document.querySelector('.home-asking')!).display).toBe('none')
+    expect(tops.size).toBe(1)
   })
 
   it('makes a new library’s id from its name, refuses one that’s taken, and opens the one made on its overview', async () => {

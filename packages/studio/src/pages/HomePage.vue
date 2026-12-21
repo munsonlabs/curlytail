@@ -15,6 +15,7 @@ import {
   afterPageChange,
 } from '@curlytail/pegboard'
 import type { LibrarySummary } from '@curlytail/sdk/api'
+import AskSkeleton from '../components/AskSkeleton.vue'
 import LibraryCard from '../components/LibraryCard.vue'
 import NewLibraryModal from '../components/NewLibraryModal.vue'
 import { coverOf } from './cover'
@@ -26,6 +27,15 @@ const welcome = computed(() => welcomeFor(host.branding.welcome.value, new Date(
 
 const summaries = ref<Record<string, LibrarySummary>>({})
 const listed = ref(false)
+
+// The ask box's room is kept from the first paint while its code comes in, so the libraries under it never move. It's
+// there for whoever can change a listed library, as what's asked for is saved to its drafts; the frame draws home only
+// once they're listed, so whether it's there is known from the first paint, an empty studio keeping no room.
+const askOffered = host.partsAt('home-ask').length > 0
+void host.fetchParts('home-ask')
+const canAsk = computed(() => askOffered && libraries.value.some((library) => host.access.can('editor', library.id)))
+const askLoading = computed(() => canAsk.value && !host.partsReady('home-ask'))
+
 const serverError = ref('')
 const covers = computed(() =>
   Object.fromEntries(Object.values(summaries.value).map((summary) => [summary.id, coverOf(summary, host.appOf(summary.id)?.samples)])),
@@ -80,7 +90,10 @@ const cantCreate = computed(() => host.access.whyNot('editor'))
       <Entrance motion="pop" class="home-mark"><AppMark /></Entrance>
       <Entrance as="h1" class="home-title">{{ welcome.heading }}</Entrance>
       <Entrance as="p" :delay="300" class="home-line">{{ welcome.line }}</Entrance>
-      <div class="home-asking"><ModuleParts place="home-ask" /></div>
+      <div class="home-asking">
+        <AskSkeleton v-if="askLoading" :starters="3" aria-busy="true" aria-label="Loading the ask box" />
+        <ModuleParts v-else place="home-ask" />
+      </div>
     </section>
     <section class="home-libraries">
       <SectionPill label="Libraries" :count="listed ? libraries.length : undefined">

@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
+import ai from '@curlytail/ai/studio'
 import layouts from '@curlytail/layouts/studio'
 import { mountStudio, serve } from './studioApp'
 
 let unmount: (() => void) | undefined
-afterEach(() => {
+afterEach(async () => {
   unmount?.()
   vi.unstubAllGlobals()
+  await page.viewport(1280, 900)
 })
 
 const quote = (): Definition => ({
@@ -25,10 +27,10 @@ const home = (): LayoutDefinition => ({
   sections: [{ repeat: true, slots: [{ id: 'card', span: { md: 6 }, fill: { take: 1 } }] }],
 })
 
-// Where a part is on the page, to the pixel: its top and its height.
+// Where a part is on the page, unrounded: its top and its height.
 const place = (element: Element | null | undefined) => {
   const { top, height } = element!.getBoundingClientRect()
-  return { top: Math.round(top), height: Math.round(height) }
+  return { top, height }
 }
 
 // The library list held back until `arrive`, so the overview stays in its skeleton until then.
@@ -41,6 +43,14 @@ function holdLibraries() {
     return served(url, init)
   })
   return arrive
+}
+
+// The AI module with its home ask box's code held back until `arrive`.
+function holdHomeAsk() {
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  const parts = { ...ai.parts, 'home-ask': async () => (await arrived, ai.parts!['home-ask']!()) }
+  return { held: { ...ai, parts }, arrive }
 }
 
 describe('the AI’s ask boxes, in a browser', () => {
@@ -94,6 +104,33 @@ describe('the AI’s ask boxes, in a browser', () => {
     watching.disconnect()
     expect(askless).toEqual([])
   })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])(
+    'keeps home’s ask box’s room while its code comes in, drawn where its skeleton stood, the libraries under it not moving, %s',
+    async (_, width) => {
+      await page.viewport(width, 900)
+      serve()
+      const { held, arrive } = holdHomeAsk()
+      unmount = mountStudio('/', [], held)
+      await expect.element(page.getByLabelText('Loading the ask box')).toBeInTheDocument()
+      await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+      const skeleton = page.getByLabelText('Loading the ask box').element()
+      const skeletonPlaces = [skeleton, skeleton.firstElementChild, skeleton.lastElementChild?.firstElementChild].map(place)
+      const libraries = () => place(document.querySelector('.home-libraries'))
+      const before = libraries()
+      arrive()
+      await expect.element(page.getByRole('textbox', { name: 'What to ask for' })).toBeVisible()
+      await expect.element(page.getByRole('button', { name: /^Live scores/ })).toBeVisible()
+      expect(page.getByLabelText('Loading the ask box').query()).toBeNull()
+      const box = page.getByRole('textbox', { name: 'What to ask for' }).element().closest('form')
+      const starter = page.getByRole('button', { name: /^Live scores/ }).element()
+      expect([document.querySelector('.home-ask'), box, starter].map(place)).toEqual(skeletonPlaces)
+      expect(libraries()).toEqual(before)
+    },
+  )
 
   it('changes the layout open in the layout editor through its own apply, so it undoes', async () => {
     const changed = { ...home(), sections: [{ repeat: true, slots: [{ id: 'card', span: { md: 12 }, fill: { take: 1 } }] }] }

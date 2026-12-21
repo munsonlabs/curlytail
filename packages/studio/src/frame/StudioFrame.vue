@@ -22,8 +22,10 @@ onBeforeUnmount(useRouter().afterEach((to, from) => (cameFromPage.value = from.m
 const library = computed(() => (typeof route.params.library === 'string' ? route.params.library : undefined))
 const fills = computed(() => route.meta.fills as 'widget' | 'layout' | undefined)
 const { ready, appMissing } = useLibraryReady(host, library)
+// The first page's code is in: the header's drawn with it, never a moment before its actions are.
+const routed = computed(() => route.matched.length > 0)
 // The overview waits in its own shape, under the header; any other page behind the loader.
-const overviewWaiting = computed(() => !ready.value && route.name === 'dashboard')
+const overviewWaiting = computed(() => !ready.value && route.name === 'overview')
 const problem = computed(() => host.appProblemOf(library.value))
 const hasMissingParts = computed(() => host.partsAt('app-missing').length > 0)
 const pageActions = ref<HTMLElement | null>(null)
@@ -42,7 +44,7 @@ watch(host.branding.name, (name) => (document.title = name), { immediate: true }
 <template>
   <BaseApp>
     <EditorSkeleton v-if="!ready && fills" :kind="fills" :name="library" :following="cameFromPage" />
-    <AppLoader v-else-if="!ready && !overviewWaiting" />
+    <AppLoader v-else-if="!routed || (!ready && !overviewWaiting)" />
     <div v-else-if="appMissing" class="studio-page editor-page studio-app-missing">
       <ModuleParts place="app-missing" :library="library" :problem="problem" />
       <BaseEmpty

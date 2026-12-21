@@ -7,15 +7,16 @@ import { FIRST_APP, editedApp, withApp, withoutApp } from '../appList'
 import type { BuildsAppService, LibraryApps, ReadLibraryApps } from '../types/index'
 import AppRow from './AppRow.vue'
 
-const props = defineProps<{ library: string }>()
+// `read`, its apps when they've been read already, drawn with the card.
+const props = defineProps<{ library: string; read?: ReadLibraryApps }>()
 const app = useHost().service<BuildsAppService>('app')!
 const notify = useNotify()
 
-const apps = ref<ReadLibraryApps>()
+const apps = ref<ReadLibraryApps | undefined>(props.read)
 const problem = ref('')
 const adding = ref(false)
 
-async function read() {
+async function readApps() {
   try {
     apps.value = await app.libraryApps(props.library)
     problem.value = ''
@@ -23,7 +24,7 @@ async function read() {
     problem.value = (error as Error).message
   }
 }
-onMounted(read)
+onMounted(() => props.read || readApps())
 
 // A library drawn with one app is drawn again with another: what's open now was made with the one it had.
 async function save(next: LibraryApps, said: string) {
@@ -46,7 +47,7 @@ async function save(next: LibraryApps, said: string) {
     icon="i-lucide-app-window"
     variant="raised"
   >
-    <LoadError v-if="problem" icon="i-lucide-server-off" title="Its apps couldn’t be read" :description="problem" :retry="read" />
+    <LoadError v-if="problem" icon="i-lucide-server-off" title="Its apps couldn’t be read" :description="problem" :retry="readApps" />
     <template v-else-if="apps">
       <ul class="library-apps">
         <AppRow
