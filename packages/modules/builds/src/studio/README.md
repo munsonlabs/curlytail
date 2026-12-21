@@ -32,8 +32,8 @@ what the app has now, with any number of apps in one studio.
 what's in so far, and `retry` loads again one that didn't load.
 
 **`loadApp.ts`** reads `<address>/app.json` fresh (`readInstalled`, `cache: 'no-store'`). Then it imports the studio
-entry from its `base`, once `shareModules()` (`@curlytail/core/shared`) has put the studio's own Vue and Curlytail where
-the entry finds them. It puts the entry's `studio/style.css` on the page first, when it has one. `installedPages` gives
+entry from its `base`, once `shareModules(OPTIONAL_ENTRIES)` (`@curlytail/core/shared`) has put the studio's own Vue
+and Curlytail where the entry finds them, core's icon and video entries among them (`../optionalEntries.ts`). It puts the entry's `studio/style.css` on the page first, when it has one. `installedPages` gives
 the pages the install opens: its `preview` whole, `previewAt`, and each webview's. When it can't load, it says why in a
 sentence, never thrown.
 

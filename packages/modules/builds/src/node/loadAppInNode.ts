@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url'
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
 import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry } from '../installedApp'
-import type { AppJson, NodeApp, Read, StudioEntry } from '../types/index'
+import { OPTIONAL_ENTRIES } from '../optionalEntries'
+import type { AppJson, NodeApp, OrProblem, StudioEntry } from '../types/index'
 
 // Only the studio entry's own scripts are kept, and none whose name climbs out of its folder.
 const STUDIO_SCRIPT = /^studio\/(?:[\w-]+\/)*[\w.-]+\.js$/
@@ -30,16 +31,16 @@ const FETCH_TIMEOUT_MS = 10_000
 // Kept by where the app is installed too, so an app claiming another's id and version never shares its scripts.
 const addressKey = (address: string) => createHash('sha256').update(address).digest('hex').slice(0, 16)
 
-const loaded = new Map<string, Promise<Read<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>>>()
+const loaded = new Map<string, Promise<OrProblem<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>>>()
 
-async function fetched(url: string): Promise<Read<{ answer: Response }>> {
+async function fetched(url: string): Promise<OrProblem<{ answer: Response }>> {
   const answer = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch(() => undefined)
   if (!answer) return { problem: `Nothing answered at ${url}: check the address, and that the app is deployed.` }
   if (!answer.ok) return { problem: `${url} answered ${answer.status}.` }
   return { answer }
 }
 
-async function readInstalled(address: string): Promise<Read<{ appJson: AppJson }>> {
+async function readInstalled(address: string): Promise<OrProblem<{ appJson: AppJson }>> {
   const read = await fetched(`${address}/app.json`)
   if (read.problem !== undefined) return read
   return readAppJson(await read.answer.json().catch(() => undefined), address)
@@ -57,10 +58,10 @@ async function keepScripts(base: string, files: string[], folder: string): Promi
   return undefined
 }
 
-async function loadEntry(base: string, appJson: AppJson, folder: string): Promise<Read<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>> {
+async function loadEntry(base: string, appJson: AppJson, folder: string): Promise<OrProblem<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>> {
   const problem = await keepScripts(base, appJson.files, folder)
   if (problem) return { problem }
-  shareModules()
+  shareModules(OPTIONAL_ENTRIES)
   try {
     const { default: entry } = (await import(/* @vite-ignore */ pathToFileURL(join(folder, STUDIO_ENTRY)).href)) as {
       default?: StudioEntry & Pick<NodeApp, 'webviews'>
@@ -75,7 +76,7 @@ async function loadEntry(base: string, appJson: AppJson, folder: string): Promis
 
 // The app installed at `address`, its studio entry run here with this process's Vue and Curlytail, as a studio's page
 // runs it with its own: so what's built here is built with the kit the studio edits with, and no copy of the app's code.
-export async function kitFromApp(address: string, { cache }: { cache?: string } = {}): Promise<Read<{ app: NodeApp }>> {
+export async function loadAppInNode(address: string, { cache }: { cache?: string } = {}): Promise<OrProblem<{ app: NodeApp }>> {
   const at = address.trim().replace(/\/+$/, '')
   const read = await readInstalled(at)
   if (read.problem !== undefined) return read

@@ -98,8 +98,8 @@ describe('the feed’s build', () => {
     expect(entry).toMatch(/export\s*\{\s*[\w$]+ as default\s*\}/)
   })
 
-  it('draws with the page’s own Vue and Curlytail once the page has shared them', async () => {
-    shareModules()
+  it('draws with the page’s own Vue and Curlytail once the page has shared them, its icons and videos as a studio does', async () => {
+    shareModules({ '@curlytail/core/icon': () => import('@curlytail/core/icon'), '@curlytail/core/video': () => import('@curlytail/core/video') })
     const { default: entry } = await import(pathToFileURL(join(dist, 'curlytail', appJson().base, 'studio', 'index.js')).href)
     const [story] = entry.samples
     const page = createSSRApp({ render: () => h(Widget, { kit: entry.kit, definitions: entry.widgets, data: story, context: entry.context }) })

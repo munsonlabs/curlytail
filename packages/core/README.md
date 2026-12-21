@@ -8,6 +8,23 @@
 
 Widgets as data: JSON trees of blocks bound to an app's composables, drawn by `<Widget>`.
 
+## Install
+
+```bash
+npm install @curlytail/core vue
+```
+
+Import core's stylesheet once, where the app starts. Core's built modules never load it themselves, so a server or a
+script can import core with no CSS to handle.
+
+```ts
+import '@curlytail/core/style.css'
+```
+
+Its optional peers are for its optional blocks. Install `@munsonlabs/sigil` only to draw icons (`./icon`), and
+`@munsonlabs/video-player` only to draw videos (`./video`). An app with neither builds without them
+(`buildtools/checks/bareApp.ts`).
+
 ## Entries
 
 | Entry           | What it is                                                                            |
@@ -158,14 +175,17 @@ row, chips, a date tile and a band.
 shadow root, with the stylesheet given and the page's inherited styles reset. Each tells the page of actions
 (`curlytail-action`, cancelable) and of what the track hears (`curlytail-track`).
 
-**`./style.css`** holds the optional blocks' CSS too. It's for an app whose bundler doesn't take CSS from core's modules,
-and it's the custom elements' `stylesheet`.
+**`./style.css`** holds the optional blocks' CSS too. Every app imports it once, and it's the custom elements'
+`stylesheet`.
 
 **`./shared`.**
 
 - `SHARED_MODULES`, the modules it shares.
 - `SHARED_KEY`, where on the page they're found.
-- `shareModules()`, which puts the page's own copy of each there, so there's one of each where they meet.
+- `shareModules(optional)`, which puts the page's own copy of each there, so there's one of each where they meet.
+- `OPTIONAL_MODULES`, the icon and video entries. Each draws with an optional peer, so it's shared only once the page
+  has loaded it, or where `optional` says how to load it (a studio, which has the peers). Nothing else ever loads it,
+  so an app's bundler never looks for a peer the app hasn't got.
 
 The main entry is kept small. `test/entries.spec.ts` pins its names, so adding one fails until it's meant. It also
 checks that no name is in it and another entry. What a reader downloads of each entry a reader's page loads, and of the
