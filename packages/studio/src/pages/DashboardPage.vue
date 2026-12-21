@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
-import { copyFromTemplate, describeChange, retiredUses, updateToKit } from '@curlytail/core/editing'
+import { copyFromTemplate, describeChange, retiredUses, updateToKit, withComponents } from '@curlytail/core/editing'
 import { AppPage, DraftCard, LoadError, ModuleParts, NewWidgetModal, libraryKit, missingFromTemplate, readLibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import { PATHS } from '@curlytail/sdk/api'
@@ -23,6 +23,7 @@ import {
   useToaster,
 } from '@curlytail/pegboard'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
+import TemplateReview from '../components/TemplateReview.vue'
 import {
   type Overview,
   draftGroups,
@@ -91,12 +92,13 @@ const applyTemplate = useAction(async () => {
   }
 })
 
-// The copies of the template's widgets this build of the app has changed: one left as it was updates in a click.
+// The copies of the template's widgets this build of the app has changed: one left as it was updates in a click, an
+// edited one is reviewed.
 const updates = computed(() => templateUpdates(loaded.value ? drafts.value : [], workspace.widgets))
 const updatesLabel = computed(() => templateUpdatesLabel(updates.value))
-const updatable = (definition: Definition) => {
+const changedTemplate = (definition: Definition, edited: boolean) => {
   const update = updates.value.get(definition.id)
-  return update && !update.gone && !update.edited ? update.widget : undefined
+  return update && !update.gone && update.edited === edited ? update.widget : undefined
 }
 async function putBack(widgets: Definition[]) {
   try {
@@ -106,16 +108,15 @@ async function putBack(widgets: Definition[]) {
     notify.failed(error)
   }
 }
-const updateFromTemplate = useAction(async (definition: Definition) => {
-  const widget = updatable(definition)
-  if (!widget) return
+const saveFromTemplate = useAction(async (id: string, next: Definition, said: string) => {
   const before = drafts.value
-  const next = before.map((draft) => (draft.id === definition.id ? copyFromTemplate(widget) : draft))
+  const widgets = before.map((draft) => (draft.id === id ? next : draft))
   try {
-    await client.saveDrafts(library, next)
-    overview.value = { ...overview.value, drafts: next }
+    await client.saveDrafts(library, widgets)
+    overview.value = { ...overview.value, drafts: widgets }
+    reviewOpen.value = false
     toast.add({
-      title: `Updated ${definition.name ?? definition.id} to the template’s`,
+      title: said,
       icon: 'i-lucide-layout-template',
       actions: [{ label: 'Undo', icon: 'i-lucide-undo-2', onClick: () => void putBack(before) }],
     })
@@ -123,6 +124,20 @@ const updateFromTemplate = useAction(async (definition: Definition) => {
     notify.failed(error)
   }
 })
+function updateFromTemplate(definition: Definition) {
+  const widget = changedTemplate(definition, false)
+  if (widget) void saveFromTemplate.run(definition.id, copyFromTemplate(widget), `Updated ${definition.name ?? definition.id} to the template’s`)
+}
+// Kept as it was opened while it closes, though what it reviewed is saved and no longer asks.
+const reviewing = ref<{ definition: Definition; widget: Definition }>()
+const reviewOpen = ref(false)
+function review(definition: Definition) {
+  const widget = changedTemplate(definition, true)
+  if (!widget) return
+  reviewing.value = { definition, widget }
+  reviewOpen.value = true
+}
+const reviewKit = computed(() => withComponents(kit.value, drafts.value))
 
 // Drafts still drawing blocks the kit has retired: each opens the editor on its block.
 const retired = computed(() => (loaded.value ? retiredSummary(retiredUses(kit.value, drafts.value)) : undefined))
@@ -276,7 +291,7 @@ const reload = () => {
             @open="open(definition)"
           >
             <template #actions>
-              <DisabledReason v-if="updatable(definition)" v-slot="{ off }" :reason="cantEdit">
+              <DisabledReason v-if="changedTemplate(definition, false)" v-slot="{ off }" :reason="cantEdit">
                 <BaseButton
                   label="Update"
                   icon="i-lucide-refresh-cw"
@@ -284,10 +299,19 @@ const reload = () => {
                   color="info"
                   variant="soft"
                   :disabled="off"
-                  :loading="updateFromTemplate.running"
-                  @click="updateFromTemplate.run(definition)"
+                  :loading="saveFromTemplate.running"
+                  @click="updateFromTemplate(definition)"
                 />
               </DisabledReason>
+              <BaseButton
+                v-if="changedTemplate(definition, true)"
+                label="Review"
+                icon="i-lucide-git-merge"
+                size="xs"
+                color="info"
+                variant="soft"
+                @click="review(definition)"
+              />
               <ModuleParts place="draft-card" :library="library" :definition="definition" :drafts="drafts" />
             </template>
             <template #empty>
@@ -331,6 +355,19 @@ const reload = () => {
         "
       />
     </template>
+    <TemplateReview
+      v-if="reviewing"
+      v-model:open="reviewOpen"
+      :definition="reviewing.definition"
+      :widget="reviewing.widget"
+      :kit="reviewKit"
+      :samples="workspace.samples.value"
+      :definitions="drafts"
+      :context="workspace.context"
+      :cant-edit="cantEdit"
+      :saving="saveFromTemplate.running"
+      @save="(next, said) => saveFromTemplate.run(reviewing!.definition.id, next, said)"
+    />
     <NewWidgetModal v-model:open="adding" :widgets="drafts" :samples="workspace.samples.value" @create="addDraft.run" />
   </AppPage>
 </template>

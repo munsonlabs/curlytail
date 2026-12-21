@@ -65,6 +65,21 @@ describe('what the person signed in may do, in a browser', () => {
     expect(await reasonFor(page.getByRole('button', { name: 'Update', exact: true }))).toContain('you’re a viewer')
   })
 
+  it('shows a viewer the review of an edited copy, each way to bring it up to date off, saying why', async () => {
+    serve(
+      [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [{ ...copyFromTemplate(card), name: 'Our card' }] }],
+      {},
+      { person: 'kit@example.com', role: 'viewer', admin: false, roles: true },
+    )
+    const changed = { ...card, root: { ...card.root, props: { text: 'Rail strike over' } } }
+    unmount = mountStudio('/libraries/news', { app: { ...stories, widgets: [changed] } })
+    await page.getByRole('button', { name: 'Review' }).click()
+    for (const name of ['Take the template’s', 'Keep mine', 'Merge']) {
+      expect(await reasonFor(page.getByRole('dialog').getByRole('button', { name }))).toContain('you’re a viewer')
+      ;(document.activeElement as HTMLElement | null)?.blur()
+    }
+  })
+
   it('lets an editor change drafts but not delete, and shows the studio’s settings only to look at', async () => {
     signedInAs('editor')
     unmount = mountStudio('/', { app: stories })

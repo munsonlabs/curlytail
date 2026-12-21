@@ -80,6 +80,39 @@ export interface TemplateOrigin {
 
 export type TemplateUpdate = { gone: true } | { gone: false; widget: Definition; edited: boolean }
 
+export type TemplateSide = 'template' | 'library'
+
+export interface TemplateChange {
+  kind: 'added' | 'removed' | 'moved' | 'changed'
+  node?: string
+  variant?: string
+  field?: string
+  says: string
+}
+
+export interface TemplateClash {
+  id: string
+  kind: 'removed' | 'moved' | 'changed'
+  node?: string
+  variant?: string
+  field?: string
+  says: string
+  template: string
+  library: string
+}
+
+export interface TemplateComparison {
+  template: TemplateChange[]
+  library: TemplateChange[]
+  clashes: TemplateClash[]
+}
+
+export interface TemplateMerge {
+  definition: Definition
+  unpicked: TemplateClash[]
+  errors: Problem[]
+}
+
 export interface FetchSpec {
   url?: string
   bind?: { url: string }

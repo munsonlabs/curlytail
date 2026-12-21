@@ -4,7 +4,8 @@ import { defineComponent, h } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
 import { copyFromTemplate } from '@curlytail/core/editing'
 import { defineModule, useHost } from '@curlytail/editor/host'
-import { card, hold, kit, mountStudio, scores, serve, watchBoxes } from './studioApp'
+import { fakeAppService } from '../fakeAppService'
+import { card, hold, kit, mountStudio, scores, serve, undoOnToast, watchBoxes } from './studioApp'
 
 const stories = { id: 'stories', kit, samples: [{ id: 'one' }], widgets: [card, scores] }
 // The card as a later build of the app has it.
@@ -291,7 +292,7 @@ describe('home and a library’s overview, in a browser', () => {
     unmount = mountStudio('/libraries/news', { app: { ...stories, widgets: [cardRewritten, scores] } })
     await page.getByRole('button', { name: 'Update', exact: true }).click()
     await expect.poll(() => libraries[0]!.drafts).toEqual([copyFromTemplate(cardRewritten), scores])
-    await page.getByRole('button', { name: 'Undo' }).first().click()
+    await undoOnToast('Updated Card to the template’s')
     await expect.poll(() => libraries[0]!.drafts).toEqual([copyFromTemplate(card), scores])
     await expect.element(page.getByText('Template updated')).toBeVisible()
   })

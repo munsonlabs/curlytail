@@ -40,7 +40,8 @@ It also exports the types of:
 
 - a theme, a token and token values, a scheme and a scheme preference;
 - a definition, its tests, its variants and sizes, its state, and a node's styles and style rules;
-- the template a copied widget came from, and what a build's template has changed of it;
+- the template a copied widget came from, what a build's template has changed of it, and each side's changes and
+  clashes;
 - a component's prop, and a problem;
 - a block, its slots and events, the handle a block that asks for it is given, and a region's options;
 - a kit, its sources, its readers and fetch, its icon sets, its guard and track, and how it asks for a picture's other
@@ -93,7 +94,8 @@ It also exports the types of:
   what replaces it.
 - **Template copies:** `copyFromTemplate`, a template widget copied knowing where it came from; `templateUpdate`, what
   a build's template has changed of a copy and whether it's been edited; `fingerprint`, `withoutTemplate` and
-  `keepingTemplate`.
+  `keepingTemplate`. `compareWithTemplate` and `mergeWithTemplate`, an edited copy and its changed template widget
+  compared and merged, each clash picked; `rebaseOnTemplate`, the template's widget now made the base.
 - **Icons:** `iconNames`, every name one of Curlytail's icon sets draws.
 - **Formats:** `FORMATS`, the version of a widget and a layout read and written, and the features known. `withRequires`,
   a widget or a layout saying the features it uses. `upgradeDefinition`, a widget brought up through the format's steps

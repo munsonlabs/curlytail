@@ -22,6 +22,9 @@ A definition as data.
 | `renames.ts`       | A block's renamed props, read under their new names, and written for older builds |
 | `updateToKit.ts`   | Update to the kit: a library's drafts brought up to date                          |
 | `fromTemplate.ts`  | A copy of a template widget: where it came from, and what's changed since         |
+| `units.ts`         | A definition as units, one per node's or variant's prop, and back                 |
+| `threeWay.ts`      | A base and two sides changed from it: what each changed, where they clash, merged |
+| `templateMerge.ts` | An edited copy and its changed template widget, compared and merged on its base   |
 | `admit.ts`         | A widget or a layout from outside a studio's storage, brought in one way          |
 | `read.ts`          | `readDefinition`: a definition as this Curlytail and its kit read it              |
 | `validate.ts`      | `validateDefinition`: every problem in a definition                               |
@@ -168,6 +171,7 @@ it goes wherever the draft does: saved, loaded, kept in the drafts' history, und
 out (`createPublication`, `createLibrary`), so a reader's app never gets it.
 
 - `copyFromTemplate(widget)` copies a template widget, knowing where it came from.
+- `rebaseOnTemplate(definition, widget)` makes the template's widget now the base, so the copy stops asking.
 - `fingerprint` hashes a widget with its keys sorted at every level, leaving `template` out, so the same widget saved
   in another order has the same one.
 - `templateUpdate(draft, template)` compares a copy with the template as a build has it now. It answers nothing for a
@@ -177,6 +181,38 @@ out (`createPublication`, `createLibrary`), so a reader's app never gets it.
 - `withoutTemplate` is a widget as it's published; `keepingTemplate(draft, replacement)` keeps a copy a copy when its
   live or an earlier version is put back in its place.
 - `isTemplateOrigin` is the shape `validateDefinition` checks a `template` against.
+
+**`units.ts`.** `toUnits` reads a definition as units, keyed by variant, node, field and name. Each prop, binding,
+action, style, state style and token is a unit of its own; a field that's whole (`if`, `when`, `order`) is one. A node's
+or a variant's `id` unit says it's there. Beside them are each node's parent, each parent's children in order, and the
+variants' order. `fromUnits` puts a definition back together. Nodes are found with `tree.ts`'s `walk`.
+
+**`threeWay.ts`.** `compareThreeWay(base, library, template)` names what each side changed since the base:
+
+- each node or variant `added` or `removed`;
+- each one `moved`: to another parent, or out of order among those the base shares (a tie names what came up);
+- each unit `changed`, in a sentence with both values (`Changed Button "go"'s "label" from "Read" to "Read on"`).
+
+It names a clash, keyed by its unit, where:
+
+- both changed one unit differently (`changed`);
+- both moved one node or variant to different places (`moved`);
+- one side took out a node the other changed, moved or put something in (`removed`). The whole subtree goes with it,
+  overrides too, so it's picked once. A variant one took out and the other changed is a clash in the same way.
+
+Changes alike on both sides aren't a clash. Each clash says each side's version in words (`template`, `library`).
+
+`mergeThreeWay(base, library, template, picks)` applies each side's change the other didn't make differently. Each
+clash goes as `picks` says, by its id; one unpicked goes this library's way. A node either side put somewhere goes after
+the one before it there. An override of a node that's gone goes with it, and a variant's `order` keeps only children.
+
+**`templateMerge.ts`.** `compareWithTemplate(kit, draft, widget)` and `mergeWithTemplate(kit, draft, widget, picks)` run
+the three-way on a copy's base, the copy and its template widget now. Each is read as the kit reads it, at the version
+an editor writes. A draft that isn't a copy is a programmer's mistake, and throws. `mergeWithTemplate` answers:
+
+- `definition`, rebased on the template's widget now;
+- `unpicked`, the clashes not yet picked;
+- `errors`, what `validateDefinition` finds that would stop it drawing.
 
 **`admit.ts`.** What comes from outside (a file, a template, one pasted in) comes in one way.
 `admit(kit, value, { library, check })`:
@@ -232,5 +268,5 @@ URL, its `every`, or a reader the kit hasn't got, each problem naming it in its 
 `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`,
 `parseAction`, `CONDITION_OPS`, `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`,
 `SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `retiredUses`, `copyFromTemplate`, `fingerprint`,
-`templateUpdate`, `withoutTemplate`, `keepingTemplate`, and `STATES`, `STATE_LABELS` and
-`STATE_PROPERTIES`. The rest is core's own.
+`templateUpdate`, `withoutTemplate`, `keepingTemplate`, `rebaseOnTemplate`, `compareWithTemplate`,
+`mergeWithTemplate`, and `STATES`, `STATE_LABELS` and `STATE_PROPERTIES`. The rest is core's own.

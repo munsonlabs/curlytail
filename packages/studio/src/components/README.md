@@ -8,6 +8,7 @@ The parts the studio's own pages are made of, each drawn with pegboard's parts a
 | `AskSkeleton.vue`       | An ask box's shape while its module's code comes in, so nothing moves when it arrives                           |
 | `OverviewSkeleton.vue`  | A library's overview while it loads, its shape so nothing moves when it arrives                                 |
 | `NewLibraryModal.vue`   | New library, in pegboard's `NameIdModal`                                                                        |
+| `TemplateReview.vue`    | An edited copy against its changed template widget: each side's changes, the clashes, and three ways to settle  |
 | `LibraryFonts.vue`      | A library's fonts on its Theme page                                                                             |
 | `FontFaceRow.vue`       | One uploaded font file: its family, weight and style, corrected here (`change`) or taken away (`remove`)        |
 | `fontStacks.ts`         | `FONT_USES`, the font tokens a family can go on; `stackWith`, a token's stack with a family first; `usesFamily` |
@@ -43,6 +44,22 @@ library's app is read.
 isn't one. When the `app` service can say, it asks where the library's app is installed: it offers an address, reads the
 app there as it's typed, and says which is installed or why none is. It asks whether to start with that app's template,
 else the one built in. The library is then made, named its app, started, listed and opened on its overview.
+
+**`TemplateReview.vue`** is a dialog over the overview. It reads the copy against its template widget with core's
+`compareWithTemplate` and `mergeWithTemplate`, and shows:
+
+- the template's widget now, the copy and the merge, each drawn on its sample (pegboard's `PreviewCard`);
+- what the template changed and what the library changed, a line each, node by node and prop by prop;
+- each clash, with the template's and the library's version to pick between (pegboard's `BaseRadioGroup`);
+- what the merge would stop drawing, if anything, and the merge against the copy (pegboard's `LineDiff`).
+
+Each way out emits `save` with the draft to keep, on the template's widget now, so it stops asking:
+
+- **Take the template's** asks twice (pegboard's `ConfirmButton`), as it loses the library's changes;
+- **Keep mine** keeps the copy as it is;
+- **Merge** is off, saying why, until every clash is picked and the merge would draw.
+
+All three are off, saying who can, for whoever can't save the drafts.
 
 **`LibraryFonts.vue`** shows the app's own stylesheet's address, which is never published. Font files dropped in
 (pegboard's `FileDrop`) get a `FontFaceRow` each, read from their names. Each family can go on the look's text or
