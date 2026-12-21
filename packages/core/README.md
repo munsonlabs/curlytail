@@ -192,5 +192,8 @@ checks that no name is in it and another entry. What a reader downloads of each 
 stylesheet, has a budget (`buildtools/checks/size.ts`), set a little over what it weighs. What nothing outside core uses
 (`kitTokenDefaults`…) isn't exported at all.
 
+The docs' API reference, on the `docs` branch, lists every name `.` and `./editing` export, a line each.
+`npm run check:api`, in its `apps/docs`, fails until a name added to either is there too.
+
 `test/shared.spec.ts` reads the entries from `package.json`. One added and not in `SHARED_MODULES` fails until it's
 shared.
