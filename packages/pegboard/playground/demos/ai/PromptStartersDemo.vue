@@ -42,13 +42,20 @@ const running = ref(false)
         <PromptStarters :items="STARTERS" @pick="asked = $event.description ?? $event.title" />
       </div>
     </SpecimenRow>
+    <SpecimenRow label="While they load, each as big as it will be">
+      <div class="prompt-starters-demo">
+        <PromptField loading />
+        <PromptStarters loading />
+      </div>
+    </SpecimenRow>
   </SpecimenSheet>
 </template>
 
 <style scoped>
 .prompt-starters-demo {
   display: flex;
-  width: min(40rem, 100%);
+  width: 40rem;
+  max-width: 100%;
   flex-direction: column;
   gap: 1.25rem;
   margin: 3rem 7rem;

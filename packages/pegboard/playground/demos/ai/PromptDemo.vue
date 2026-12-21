@@ -71,6 +71,10 @@ onBeforeUnmount(() => clearTimeout(answer))
       </EditorSurface>
     </SpecimenRow>
 
+    <SpecimenRow label="While what asks loads, as tall as it will be">
+      <PromptField loading class="prompt-demo-wide" />
+    </SpecimenRow>
+
     <SpecimenRow label="The AI’s ring, round any field while it’s focused">
       <AiRing class="prompt-demo-wide">
         <textarea v-model="note" class="prompt-demo-ring" aria-label="A note for the AI" placeholder="A note for the AI" />

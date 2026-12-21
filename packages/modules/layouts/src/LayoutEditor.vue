@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, markRaw, toRef, useTemplateRef } from 'vue'
 import type { LayoutDefinition } from '@curlytail/core'
-import { BaseIcon, returnTo, spawnFrom, useFitLevel, useShortcuts } from '@curlytail/pegboard'
-import { DockDropZones, DockGroup, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
+import { useFitLevel, useShortcuts } from '@curlytail/pegboard'
+import { DockLayout } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
 import BottomBar from './bars/BottomBar.vue'
 import NameBar from './bars/NameBar.vue'
@@ -74,9 +74,6 @@ useShortcuts(() => [
 const root = useTemplateRef<HTMLElement>('root')
 useFitLevel({ levels: 7, root: () => root.value, selector: '[data-top-bar]', level: toRef(editor, 'compact') })
 
-// A side opening grows out of the button of the panel opened last on it, and shrinks back into it as it closes.
-const buttonOf = (side: (typeof SIDES)[number]) => document.querySelector(`[data-panel-button="${docks.lastToggled[side]}"]`)?.getBoundingClientRect()
-
 // The canvas is the whole window under the panels and bars, the one stage, scrolling all of it: what the docks take,
 // and the variant's hint under the bars, is room round the frame, not less canvas.
 const clearOf = (taken: string) => (parseFloat(taken) ? `calc(${taken} + 2.25rem)` : '1.5rem')
@@ -94,31 +91,7 @@ const room = computed(() => ({
       <LayoutCanvas />
     </div>
     <div class="layout-editor-hint"><VariantLine /></div>
-    <Transition
-      v-for="side in SIDES"
-      :key="side"
-      :css="false"
-      @enter="(element, done) => spawnFrom(element, buttonOf(side), done)"
-      @leave="(element, done) => returnTo(element, buttonOf(side), done)"
-    >
-      <DockSide v-if="docks.openOn(side)" :docks="docks" :side="side" class="layout-editor-dock" :class="`layout-editor-dock-${side}`">
-        <template #group="{ group }">
-          <DockGroup v-slot="{ panel }" :docks="docks" :group="group">
-            <div class="layout-editor-panel"><component :is="panel.component" /></div>
-          </DockGroup>
-        </template>
-      </DockSide>
-    </Transition>
-    <DockSheet v-slot="{ panel }" :docks="docks">
-      <div class="layout-editor-panel"><component :is="panel.component" /></div>
-    </DockSheet>
-    <DockDropZones :docks="docks">
-      <template #ghost="{ panel }">
-        <span class="layout-editor-drag"
-          ><BaseIcon v-if="panel?.icon" :name="panel.icon" class="layout-editor-drag-icon" />{{ panel?.label ?? panel?.id }}</span
-        >
-      </template>
-    </DockDropZones>
+    <DockLayout :docks="docks" />
     <div class="layout-editor-top">
       <NameBar><slot name="leading" :compact="editor.compact >= 5" /></NameBar>
       <div class="layout-editor-top-middle">
@@ -162,39 +135,6 @@ const room = computed(() => ({
 
 .layout-editor-hint > * {
   pointer-events: auto;
-}
-
-.layout-editor-dock {
-  position: absolute;
-  inset-block: 3.75rem 0.75rem;
-  max-width: calc(100vw - 1.5rem);
-}
-
-.layout-editor-dock-start {
-  inset-inline-start: 0.75rem;
-}
-
-.layout-editor-dock-end {
-  inset-inline-end: 0.75rem;
-}
-
-.layout-editor-drag {
-  display: flex;
-  gap: 0.375rem;
-  align-items: center;
-}
-
-.layout-editor-drag-icon {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-.layout-editor-panel {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .layout-editor-top {

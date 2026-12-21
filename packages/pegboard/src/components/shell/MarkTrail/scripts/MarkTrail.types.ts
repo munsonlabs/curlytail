@@ -1,6 +1,9 @@
 import type { Component } from 'vue'
 
-/** One print: where it is from the trail's corner, how big and how it's turned, in pixels and degrees. */
+/**
+ * One print: where its corner is, as a share of the trail's width and height from the trail's corner (0 to 1, and
+ * past them outside it); how big it is, in pixels; and how it's turned, in degrees.
+ */
 export interface MarkStep {
   x: number
   y: number
@@ -9,7 +12,7 @@ export interface MarkStep {
 }
 
 export interface MarkTrailProps {
-  /** What each print is: a paw, say. */
+  /** What each print is: an app's own mark. */
   mark: Component
   /** Whether something's under way: the prints press in, one after another. */
   walking?: boolean

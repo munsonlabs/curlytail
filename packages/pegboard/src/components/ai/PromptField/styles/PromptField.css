@@ -45,6 +45,7 @@
 }
 
 :where(.prompt-field[data-variant='card']) {
+  --prompt-field-lines: 3;
   --prompt-field-font-size-step: 0.9375rem;
   --prompt-field-line-height: 1.625;
   padding: 0.75rem;
@@ -70,6 +71,7 @@
 }
 
 :where(.prompt-field[data-variant='inline']) {
+  --prompt-field-lines: 2;
   --prompt-field-font-size-step: 0.8125rem;
   --prompt-field-line-height: 1.5;
   display: flex;
@@ -85,6 +87,32 @@
 }
 :where(.prompt-field[data-variant='inline']) :where(.prompt-field-icon) {
   margin-block-start: 0.125rem;
+}
+
+:where(.prompt-field[data-single]) {
+  --prompt-field-lines: 1;
+}
+
+/* Loading: its own boxes, a bar where the text and each control will be, its edge a plain hairline. */
+:where(.prompt-field-loading-text) {
+  min-height: calc(var(--prompt-field-lines) * 1lh);
+}
+:where(.prompt-field-loading-line) {
+  width: 24rem;
+  max-width: 80%;
+  height: 0.875rem;
+}
+:where(.prompt-field-loading-foot) {
+  width: 13rem;
+  max-width: 60%;
+  height: var(--editor-size-sm-height);
+}
+:where(.prompt-field-loading-button) {
+  width: 5.5rem;
+  height: var(--editor-size-sm-height);
+}
+:where(.prompt-field[data-loading][data-variant='card']) {
+  box-shadow: 0 0 0 1.5px var(--editor-border);
 }
 
 @media (prefers-reduced-motion: reduce) {

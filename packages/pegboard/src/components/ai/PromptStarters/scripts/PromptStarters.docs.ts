@@ -7,6 +7,8 @@ export const docs: ComponentDocs = {
     items: 'Each `{ id, title, description?, icon?, color?, site? }`: `color` tints its icon’s tile, `site` shows that site’s own icon.',
     columns: 'How many across on a wide screen, 3 unless this says otherwise; half that, at least one, on a phone.',
     label: 'What a screen reader calls the group: “Things to start from” unless this says otherwise.',
+    loading:
+      'Standing in while they load: a row of `columns` starters’ own cards, a skeleton where each icon, title and line will be (one line where a starter is as wide as the box), busy to a screen reader.',
     ui: 'Classes for its parts: `root`, `item`, `icon`, `title`, `description`.',
   },
   events: { pick: 'A starter picked, given whole.' },

@@ -70,3 +70,28 @@
   --status-card-tone: var(--editor-error);
   --status-card-ink: var(--editor-error);
 }
+
+/* Loading: its own boxes, plain, a bar on each line it will have and one where its button will be. */
+:where(.status-card[data-loading]) {
+  background: var(--editor-surface);
+  box-shadow: inset 0 0 0 1px var(--editor-border);
+}
+:where(.status-card-loading-name) {
+  width: 4rem;
+  height: 0.75rem;
+}
+:where(.status-card-loading-title, .status-card-loading-detail) {
+  height: 1em;
+  margin-block: calc((1lh - 1em) / 2);
+}
+:where(.status-card-loading-title) {
+  width: 9rem;
+}
+:where(.status-card-loading-detail) {
+  width: 14rem;
+  max-width: 90%;
+}
+:where(.status-card-loading-button) {
+  width: 5rem;
+  height: var(--editor-size-sm-height);
+}

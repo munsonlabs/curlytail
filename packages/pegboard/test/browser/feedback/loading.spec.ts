@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { h, ref } from 'vue'
-import { CardGridSkeleton, EditorSkeleton, LoadError } from '@/index'
+import { BaseSkeleton, CardGridSkeleton, EditorSkeleton, LoadError } from '@/index'
 import { mountInApp } from '../mount'
 
 afterEach(() => page.viewport(1280, 900))
@@ -9,17 +9,44 @@ afterEach(() => page.viewport(1280, 900))
 const columns = (grid: Element) => getComputedStyle(grid).gridTemplateColumns.split(' ').length
 
 describe('EditorSkeleton', () => {
-  it('is a status with the app’s mark and name, and a card with its toolbar’s icons', async () => {
+  it('is a status with the app’s mark and name, its actions’ and its toolbar’s icons', async () => {
     await mountInApp(() =>
-      h(EditorSkeleton, { name: 'Spring issue', label: 'Opening Spring issue…', tools: 4 }, { mark: () => h('svg', { 'data-mark': '' }) }),
+      h(
+        EditorSkeleton,
+        { name: 'Spring issue', label: 'Opening Spring issue…', tools: 4, actions: 2 },
+        { mark: () => h('svg', { 'data-mark': '' }) },
+      ),
     )
     const skeleton = page.getByRole('status', { name: 'Opening Spring issue…' })
     await expect.element(skeleton).toBeVisible()
     await expect.element(page.getByText('Spring issue /')).toBeVisible()
     const root = skeleton.element()
     expect(root.querySelector('[data-mark]')).not.toBeNull()
-    expect(root.querySelectorAll('.editor-skeleton-bar[data-place="tools"] .editor-skeleton-bone')).toHaveLength(4)
-    expect(root.querySelectorAll('.editor-skeleton-card')).toHaveLength(1)
+    expect(root.querySelectorAll('.editor-skeleton-bar[data-place="tools"] .base-skeleton')).toHaveLength(4)
+    expect(root.querySelectorAll('.editor-skeleton-bar[data-place="end"] .base-skeleton')).toHaveLength(3)
+    expect(root.querySelector('.editor-skeleton-body')).toBeNull()
+  })
+
+  it('draws what it edits in its body, the stage under its bars, each skeleton in it a bone as its bars’ are', async () => {
+    await mountInApp(() =>
+      h(EditorSkeleton, null, {
+        body: () =>
+          h('div', { class: 'page' }, [
+            h(BaseSkeleton, { class: 'picture', style: 'height: 8rem; border-radius: 4px' }),
+            h(BaseSkeleton, { class: 'line' }),
+          ]),
+      }),
+    )
+    const body = page.getByRole('status', { name: 'Loading…' }).element().querySelector('.editor-skeleton-body')!
+    const { top, left, width, height } = body.getBoundingClientRect()
+    expect({ top, left, width, height }).toEqual({ top: 0, left: 0, width: innerWidth, height: innerHeight })
+    const drawn = body.querySelector('.page')!.getBoundingClientRect()
+    expect(Math.round(drawn.top + drawn.height / 2)).toBe(Math.round(innerHeight / 2))
+    const [picture, line] = [body.querySelector('.picture')!, body.querySelector('.line')!].map((bone) => getComputedStyle(bone))
+    const bone = getComputedStyle(document.querySelector('.editor-skeleton-bar .base-skeleton')!)
+    expect([line!.animationName, line!.borderRadius, line!.backgroundImage]).toEqual([bone.animationName, bone.borderRadius, bone.backgroundImage])
+    expect(bone.animationName).toBe('editor-skeleton-shimmer')
+    expect(picture!.borderRadius).toBe('4px')
   })
 
   it('is drawn on the stage, its dots on a grid that can be set', async () => {
@@ -29,14 +56,6 @@ describe('EditorSkeleton', () => {
     const style = getComputedStyle(root)
     expect(style.backgroundImage).toContain('radial-gradient')
     expect(style.backgroundSize).toBe('24px 24px')
-  })
-
-  it('is a grid of cards for a grid editor, one column on a phone', async () => {
-    await mountInApp(() => h(EditorSkeleton, { layout: 'grid', tools: 2 }))
-    const grid = page.getByRole('status', { name: 'Loading…' }).element().querySelector('.editor-skeleton-frame[data-layout="grid"]')!
-    expect(columns(grid)).toBe(3)
-    await page.viewport(390, 800)
-    await expect.poll(() => columns(grid)).toBe(1)
   })
 
   it('shows its bars at once when it follows one that just went', async () => {

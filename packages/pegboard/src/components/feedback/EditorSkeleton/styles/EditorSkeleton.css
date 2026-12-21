@@ -1,11 +1,21 @@
+/* Every skeleton in it, its bars' and its body's, is a bone: round, a gradient sweeping across it. */
 :where(.editor-skeleton) {
+  --base-skeleton-background: linear-gradient(
+      90deg,
+      var(--editor-field-hover) 25%,
+      color-mix(in oklab, var(--editor-field-hover) 40%, var(--editor-surface)) 50%,
+      var(--editor-field-hover) 75%
+    )
+    0 0 / 200% 100%;
+  --base-skeleton-radius: 999px;
+  --base-skeleton-animation: editor-skeleton-shimmer 1.4s linear infinite;
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
 }
 /* What's drawn waits a moment: a load quicker than that never shows it. */
-:where(.editor-skeleton-bar, .editor-skeleton-frame) {
+:where(.editor-skeleton-bar, .editor-skeleton-body) {
   animation: editor-skeleton-in 300ms ease 200ms backwards;
 }
 :where(.editor-skeleton-bar) {
@@ -32,34 +42,17 @@
   font-size: 0.8125rem;
   color: var(--editor-text-muted);
 }
-:where(.editor-skeleton-frame) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  width: min(22.5rem, 100% - 2rem);
+/* The whole stage under the bars, what it holds centred in it unless that stretches itself. */
+:where(.editor-skeleton-body) {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  justify-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
-:where(.editor-skeleton-card) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: var(--editor-surface);
-  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.18);
-}
-:where(.editor-skeleton-bone) {
-  display: block;
-  border-radius: 999px;
-  background: linear-gradient(
-      90deg,
-      var(--editor-field-hover) 25%,
-      color-mix(in oklab, var(--editor-field-hover) 40%, var(--editor-surface)) 50%,
-      var(--editor-field-hover) 75%
-    )
-    0 0 / 200% 100%;
-  animation: editor-skeleton-shimmer 1.4s linear infinite;
-}
-:where(.editor-skeleton[data-following]) :where(.editor-skeleton-bar, .editor-skeleton-frame) {
+:where(.editor-skeleton[data-following]) :where(.editor-skeleton-bar, .editor-skeleton-body) {
   animation: none;
 }
 :where(.editor-skeleton-bar[data-place='start']) {
@@ -75,20 +68,6 @@
   left: 50%;
   translate: -50% 0;
 }
-:where(.editor-skeleton-frame[data-layout='grid']) {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: start;
-  align-self: stretch;
-  justify-self: stretch;
-  gap: 0.75rem;
-  width: auto;
-  padding: 6.5rem 1.5rem 0;
-  overflow: hidden;
-}
-:where(.editor-skeleton-frame[data-layout='grid'] > .editor-skeleton-card:first-child) {
-  grid-column: span 2;
-}
 :where(.editor-skeleton-bone[data-shape='title']) {
   width: 5.5rem;
   height: 0.625rem;
@@ -103,20 +82,6 @@
   height: var(--editor-size-sm-height);
   border-radius: 0.5rem;
 }
-:where(.editor-skeleton-bone[data-shape='label']) {
-  width: 6rem;
-  height: 0.625rem;
-}
-:where(.editor-skeleton-bone[data-shape='picture']) {
-  height: 11rem;
-  border-radius: 0.5rem;
-}
-:where(.editor-skeleton-bone[data-shape='line'], .editor-skeleton-bone[data-shape='short-line']) {
-  height: 0.75rem;
-}
-:where(.editor-skeleton-bone[data-shape='short-line']) {
-  width: 60%;
-}
 @media (max-width: 40rem) {
   :where(.editor-skeleton-bar[data-place='end'] .editor-skeleton-bone[data-shape='icon']) {
     display: none;
@@ -128,25 +93,9 @@
     max-width: calc(100% - 1.5rem);
     overflow: hidden;
   }
-  :where(.editor-skeleton-frame[data-layout='grid']) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  :where(.editor-skeleton-frame[data-layout='grid'] > .editor-skeleton-card:first-child) {
-    grid-column: auto;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(.editor-skeleton-bone) {
-    animation: none;
-  }
 }
 @keyframes editor-skeleton-in {
   from {
     opacity: 0;
-  }
-}
-@keyframes editor-skeleton-shimmer {
-  to {
-    background-position: -200% 0;
   }
 }

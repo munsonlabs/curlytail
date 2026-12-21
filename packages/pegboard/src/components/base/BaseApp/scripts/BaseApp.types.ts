@@ -7,5 +7,6 @@ export interface BaseAppProps {
   toaster?: BaseToasterProps
   tooltipDelay?: number
   labels?: Partial<Labels>
+  accent?: string
   ui?: { root?: string; portals?: string }
 }

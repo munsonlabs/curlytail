@@ -5,6 +5,7 @@ import BaseToaster from '../BaseToaster/BaseToaster.vue'
 import { provideLabels } from '../../../composables/useLabels'
 import { providePortalTarget } from '../../../composables/usePortalTarget'
 import { provideToaster } from '../../../composables/useToaster'
+import { accentShades } from '../../../utils/accent'
 import type { BaseDirection } from '../../../types/base'
 import type { BaseAppProps } from './scripts/BaseApp.types'
 
@@ -18,10 +19,20 @@ provideLabels(() => props.labels)
 const pageDirection = ref<BaseDirection>()
 onMounted(() => (pageDirection.value = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'))
 const shownDirection = computed(() => props.dir ?? pageDirection.value)
+
+// The accent as each scheme draws it, the one in use picked by the scheme where it's drawn.
+const accentTokens = computed(() => {
+  const shades = props.accent ? accentShades(props.accent) : undefined
+  if (!shades) return undefined
+  return {
+    '--editor-primary': `light-dark(${shades.light.primary}, ${shades.dark.primary})`,
+    '--editor-primary-soft': `light-dark(${shades.light.soft}, ${shades.dark.soft})`,
+  }
+})
 </script>
 
 <template>
-  <div data-slot="root" :class="['editor-app', ui?.root]" :dir="shownDirection">
+  <div data-slot="root" :class="['editor-app', ui?.root]" :dir="shownDirection" :style="accentTokens">
     <ConfigProvider :dir="shownDirection ?? 'ltr'">
       <TooltipProvider :delay-duration="tooltipDelay">
         <BaseToaster v-bind="toaster">

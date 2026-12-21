@@ -10,6 +10,7 @@ export interface PromptFieldProps {
   locked?: boolean
   keep?: boolean
   autofocus?: boolean
+  loading?: boolean
   ui?: {
     root?: string
     edge?: string

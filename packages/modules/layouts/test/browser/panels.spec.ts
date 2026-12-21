@@ -134,7 +134,7 @@ describe('the layout editor’s panels, in a browser', () => {
       target.dispatchEvent(new PointerEvent(type, { clientX, clientY, button: 0, bubbles: true, cancelable: true }))
     pointer('pointerdown', head, at.left + 20, at.top + 10)
     pointer('pointermove', window, at.left + 300, at.top + 200)
-    await expect.poll(() => document.querySelector('.layout-editor-drag .layout-editor-drag-icon')).toBeTruthy()
+    await expect.poll(() => document.querySelector('.dock-layout-ghost .dock-layout-ghost-icon')).toBeTruthy()
     pointer('pointerup', window, at.left + 300, at.top + 200)
   })
 })

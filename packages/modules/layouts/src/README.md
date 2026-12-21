@@ -1,7 +1,7 @@
 # layouts/src
 
 `index.ts` is the entry: `<LayoutEditor>` and the model; `studio.ts` is the `./studio` entry, the module. `LayoutEditor.vue` lays the editor out: the canvas, the
-docks, the bars and the slot's popover, its shortcuts and how its bars fold; `layoutIcons.ts` adds the Lucide icons it
+docks (pegboard's `DockLayout`), the bars and the slot's popover, its shortcuts and how its bars fold; `layoutIcons.ts` adds the Lucide icons it
 draws beyond pegboard's and the editor's. Each folder is one part.
 
 | Folder    | What it holds                                                                                                                      |

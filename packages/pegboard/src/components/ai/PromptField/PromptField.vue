@@ -4,6 +4,7 @@ import BaseButton from '../../base/BaseButton/BaseButton.vue'
 import BaseIcon from '../../base/BaseIcon/BaseIcon.vue'
 import BaseInput from '../../base/BaseInput/BaseInput.vue'
 import BaseKbd from '../../base/BaseKbd/BaseKbd.vue'
+import BaseSkeleton from '../../base/BaseSkeleton/BaseSkeleton.vue'
 import BaseTextarea from '../../base/BaseTextarea/BaseTextarea.vue'
 import AiRing from '../AiRing/AiRing.vue'
 import { useLabels } from '../../../composables/useLabels'
@@ -47,7 +48,36 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <form ref="root" data-slot="root" :class="['prompt-field', ui?.root]" :data-variant="variant" @submit.prevent="send">
+  <form
+    v-if="loading"
+    data-slot="root"
+    :class="['prompt-field', ui?.root]"
+    :data-variant="variant"
+    :data-single="single || undefined"
+    data-loading
+    aria-busy="true"
+  >
+    <component :is="inline ? AiRing : 'div'" data-slot="edge" :class="['prompt-field-edge', ui?.edge]">
+      <div data-slot="row" :class="['prompt-field-row', ui?.row]">
+        <div :class="['prompt-field-input', 'prompt-field-input-base', 'prompt-field-loading-text', ui?.input]">
+          <BaseSkeleton class="prompt-field-loading-line" />
+        </div>
+      </div>
+    </component>
+    <div data-slot="foot" :class="['prompt-field-foot', ui?.foot]">
+      <div data-slot="footStart" :class="['prompt-field-foot-start', ui?.footStart]"><BaseSkeleton class="prompt-field-loading-foot" /></div>
+      <BaseSkeleton :class="['prompt-field-button', 'prompt-field-loading-button']" />
+    </div>
+  </form>
+  <form
+    v-else
+    ref="root"
+    data-slot="root"
+    :class="['prompt-field', ui?.root]"
+    :data-variant="variant"
+    :data-single="single || undefined"
+    @submit.prevent="send"
+  >
     <slot name="head" />
     <component :is="inline ? AiRing : 'div'" data-slot="edge" :class="['prompt-field-edge', ui?.edge]">
       <div data-slot="row" :class="['prompt-field-row', ui?.row]">

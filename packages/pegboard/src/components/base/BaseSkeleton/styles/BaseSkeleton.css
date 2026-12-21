@@ -1,10 +1,5 @@
 :where(.base-skeleton) {
   border-radius: var(--base-skeleton-radius, var(--editor-radius-control));
   background: var(--base-skeleton-background, var(--editor-field));
-  animation: base-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-@keyframes base-skeleton-pulse {
-  50% {
-    opacity: 0.5;
-  }
+  animation: var(--base-skeleton-animation, editor-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite);
 }
