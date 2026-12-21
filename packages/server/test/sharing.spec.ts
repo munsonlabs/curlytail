@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vite-plus/test'
 import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
-import { type OidcRoles, createHandler, oidc } from '../src/index'
+import { type ModuleStore, type OidcRoles, type ServerModule, createHandler, oidc } from '../src/index'
 import { memoryStorage } from './memoryStorage'
 
 const API = 'https://api.example.com'
@@ -17,8 +17,8 @@ beforeEach(async () => {
   issuer = await standInIssuer()
 })
 
-function studio(roles: OidcRoles = ROLES) {
-  const handler = createHandler({ auth: oidc({ issuer: issuer.issuer, audience: API, roles, fetch: issuer.fetch }) })
+function studio(roles: OidcRoles = ROLES, modules: ServerModule[] = []) {
+  const handler = createHandler({ auth: oidc({ issuer: issuer.issuer, audience: API, roles, fetch: issuer.fetch }), modules })
   const storage = memoryStorage()
   const as = (claims: Record<string, unknown>) => async (method: string, path: string, body?: unknown) => {
     const token = await issuer.sign({ aud: API, studio_role: ROLE_CLAIMED[claims.email as string], ...claims })
@@ -133,5 +133,53 @@ describe('a library shared with the people it’s for', () => {
     expect(storage.files.has('libraries/news/access.json')).toBe(false)
     expect((await ed('GET', '/api/libraries')).body.libraries).toEqual([{ id: 'news', name: 'news', createdAt: expect.any(String), widgets: 0 }])
     expect(await listedIn(as({ email: 'kit@example.com' }))).toEqual(['news:undefined'])
+  })
+})
+
+interface Sharing {
+  libraries(context: { store: ModuleStore }): Promise<{ id: string; role?: string }[]>
+}
+
+// A module answering across libraries, as builds' app list does: it has no list of every library but the server's service.
+const shelf: ServerModule = {
+  name: 'shelf',
+  routes(router, { service }) {
+    router.get('/', async (_request, context) => {
+      if ('libraries' in context.store) throw new Error('A module’s store lists every library.')
+      return Response.json({ libraries: await service<Sharing>('sharing')!.libraries(context) })
+    })
+  },
+}
+
+async function twoLibraries(roles?: OidcRoles) {
+  const { as } = studio(roles, [shelf])
+  const ed = as({ email: 'ed@example.com' })
+  await ed('POST', '/api/libraries', { id: 'news' })
+  await ed('POST', '/api/libraries', { id: 'sport' })
+  const shares = [
+    { who: 'ed@example.com', role: 'publisher' },
+    { who: 'kit@example.com', role: 'viewer' },
+  ]
+  await ed('PUT', '/api/libraries/news/access', { access: { shares } })
+  return as
+}
+
+describe('a module answering across libraries', () => {
+  it('lists through the server’s sharing service only those the person may see, at their role in each', async () => {
+    const as = await twoLibraries()
+    expect(await listedIn(as({ email: 'kit@example.com' }), '/api/shelf/')).toEqual(['news:viewer'])
+    expect(await listedIn(as({ email: 'ed@example.com' }), '/api/shelf/')).toEqual(['news:publisher', 'sport:publisher'])
+  })
+
+  it('lists every library for an admin, and for anyone where no role is set', async () => {
+    expect(await listedIn((await twoLibraries())({ email: 'ada@example.com' }), '/api/shelf/')).toEqual(['news:publisher', 'sport:publisher'])
+    expect(await listedIn((await twoLibraries({}))({ email: 'kit@example.com' }), '/api/shelf/')).toEqual(['news:undefined', 'sport:undefined'])
+  })
+
+  it('can’t be provided by a module, as the server offers it itself', () => {
+    const impostor: ServerModule = { name: 'impostor', provides: { sharing: {} } }
+    expect(() => createHandler({ auth: () => true, modules: [impostor] })).toThrow(
+      `[curlytail] The server offers the "sharing" service itself: "impostor" can't provide one.`,
+    )
   })
 })

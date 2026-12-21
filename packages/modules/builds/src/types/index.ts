@@ -1,5 +1,6 @@
 import type { Definition, Kit, KitManifest } from '@curlytail/core'
 import type { AppService, HostApp } from '@curlytail/editor/host'
+import type { AskedIn } from '@curlytail/sdk/server'
 
 export interface AppJson {
   format: number
@@ -136,12 +137,11 @@ export interface KeptJson {
 // The little of the server's module store this module reads, so it needn't import a host.
 export interface BuildsStore {
   has(id: string): Promise<boolean>
-  libraries(): Promise<{ id: string }[]>
   library(id: string): KeptJson
 }
 
 // What the server gives `provides`: this module's own store for the request whose route context, any module's, it's given.
-export type OwnStore = (context: { store: any }) => BuildsStore
+export type OwnStore = (context: AskedIn) => BuildsStore
 
 export interface BuildsRouteContext {
   params: Record<string, string>
@@ -166,9 +166,9 @@ export interface Running {
 }
 
 export interface BuildsService {
-  appsOf(context: { store: object }, library: string): Promise<LibraryApps>
-  running(context: { store: object }, what: RunningWhat): Promise<Running>
-  libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
+  appsOf(context: AskedIn, library: string): Promise<LibraryApps>
+  running(context: AskedIn, what: RunningWhat): Promise<Running>
+  libraryApp(context: AskedIn, library: string, which?: string): Promise<InstalledApp | undefined>
   kitAt(app: InstalledApp, webview?: string): Promise<KitManifest | undefined>
 }
 

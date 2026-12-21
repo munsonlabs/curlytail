@@ -2,6 +2,7 @@ import { API_BASE, PATHS, PUBLISHED_BASE, type Role } from '@curlytail/sdk/api'
 import type { Router } from '../router'
 import { moduleStore, sameRequestStore } from '../store/moduleStore'
 import type { ModuleContext, ModuleRouteAnswer, ModuleRouter, ServerModule } from '../types/index'
+import { SHARING, sharing } from './sharing'
 
 const MODULE_NAME = /^[a-z][a-z0-9-]*$/
 
@@ -21,18 +22,26 @@ export function checkedModules(modules: readonly ServerModule[]): readonly Serve
   return modules
 }
 
-function provided({ name, provides }: ServerModule): Record<string, unknown> {
-  return typeof provides === 'function' ? provides(({ store }) => sameRequestStore(store, name)) : (provides ?? {})
+function provided({ name, provides }: ServerModule, context: ModuleContext): Record<string, unknown> {
+  const services = typeof provides === 'function' ? provides(({ store }) => sameRequestStore(store, name), context) : (provides ?? {})
+  if (SHARING in services) throw new Error(`[curlytail] The server offers the "${SHARING}" service itself: "${name}" can't provide one.`)
+  return services
 }
 
 export function moduleContext(modules: readonly ServerModule[]): ModuleContext {
-  const services: Record<string, unknown> = Object.assign({}, ...modules.map(provided))
-  return { service: <Service = unknown>(name: string) => services[name] as Service | undefined }
+  const services: Record<string, unknown> = { [SHARING]: sharing }
+  const context: ModuleContext = { service: <Service = unknown>(name: string) => services[name] as Service | undefined }
+  for (const module of modules) Object.assign(services, provided(module, context))
+  return context
 }
 
 function scopedRouter(router: Router, base: string, name: string): ModuleRouter {
   const scoped = (add: Router['get']) => (path: string, answer: ModuleRouteAnswer, role?: Role) =>
-    add(`${base}${path}`, (request, context) => answer(request, { ...context, store: moduleStore(context.storage, context.store, name) }), role)
+    add(
+      `${base}${path}`,
+      (request, context) => answer(request, { ...context, store: moduleStore(context.storage, context.store, name, context.access) }),
+      role,
+    )
   return { get: scoped(router.get), post: scoped(router.post), put: scoped(router.put), delete: scoped(router.delete) }
 }
 

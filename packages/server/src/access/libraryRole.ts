@@ -1,4 +1,5 @@
 import { type LibraryAccess, type Role, highestRole } from '@curlytail/sdk/api'
+import type { Store } from '../store/index'
 import type { Access } from '../types/index'
 import { names } from './who'
 
@@ -28,3 +29,6 @@ export async function sharedOnly<Each extends { id: string }>(
   const roles = await Promise.all(libraries.map(async (library) => roleIn(await accessOf(library.id), access)))
   return libraries.flatMap((library, at) => (roles[at] ? [{ ...library, role: roles[at] }] : []))
 }
+
+/** The libraries a request may see, each with its role in it where there are roles: `/api/libraries`, and modules' `sharing`. */
+export const librariesSeen = async (store: Store, access: Access) => sharedOnly(await store.list(), store.access, access)

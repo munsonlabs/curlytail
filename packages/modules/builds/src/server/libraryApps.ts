@@ -4,7 +4,8 @@ import { ServerError } from '@curlytail/sdk/server'
 import { readAppJson } from '../appJson'
 import { appsGiven, editedApp, trimmed } from '../appList'
 import { baseOf } from '../installedApp'
-import type { AppJson, BuildsStore, InstallReader, InstalledApp, LibraryApps, Running, RunningWhat } from '../types/index'
+import type { ModuleServices, SharingServerContract } from '@curlytail/sdk/server'
+import type { BuildsStore, InstallReader, InstalledApp, LibraryApps, Running, RunningWhat } from '../types/index'
 
 const APPS_FILE = 'apps.json'
 
@@ -15,11 +16,17 @@ function keptApps(kept: unknown): LibraryApps {
   return read.problem === undefined ? read.named : { apps: [] }
 }
 
-export function libraryApps(store: BuildsStore, read: InstallReader) {
+export function sharingIn({ service }: ModuleServices): SharingServerContract {
+  const sharing = service<SharingServerContract>('sharing')
+  if (!sharing) throw new Error('[curlytail] builds lists libraries through the sharing service its host offers: this host offers none.')
+  return sharing
+}
+
+export function libraryApps(store: BuildsStore, read: InstallReader, sharing: SharingServerContract) {
   const appsOf = async (library: string) => keptApps(await store.library(ownerOf(library)).readJson<unknown>(APPS_FILE, undefined))
 
   async function everyLibrary(): Promise<Record<string, LibraryApps>> {
-    const every = await Promise.all((await store.libraries()).map(async ({ id }) => [id, await appsOf(id)] as const))
+    const every = await Promise.all((await sharing.libraries({ store })).map(async ({ id }) => [id, await appsOf(id)] as const))
     return Object.fromEntries(every.filter(([, named]) => named.apps.length))
   }
 

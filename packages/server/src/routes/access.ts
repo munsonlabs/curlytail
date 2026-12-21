@@ -1,5 +1,6 @@
 import { type LibraryAccess, PATHS, type SignedInAs, ownerOf } from '@curlytail/sdk/api'
 import { ServerError, bodyOf, knownLibrary } from '@curlytail/sdk/server'
+import { accessIn } from '../access/access'
 import { json } from '../answers'
 import { UNSHARED } from '../access/libraryRole'
 import { accessProblem, keptAccess } from '../problems/access'
@@ -8,7 +9,8 @@ import type { Router } from '../router'
 
 export function accessRoutes(router: Router) {
   router.get(PATHS.me, async (_request, { person, access }) => {
-    const me: SignedInAs = { ...(person && { person }), role: access?.role ?? 'publisher', admin: access?.admin ?? true, roles: !!access?.on }
+    const { role, admin, on } = accessIn(access)
+    const me: SignedInAs = { ...(person && { person }), role, admin, roles: on }
     return json(me)
   })
 

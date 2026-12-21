@@ -54,11 +54,11 @@ its build lists.
 A dev server can give `buildsServer({ suggested })` in place of the default, to offer an app's dev install as a new
 library's.
 
-| Route                            | What it answers                                                                                                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/builds/libraries`      | Every library's apps, `{ apps: { <library>: { apps, edit } }, suggested }`: `suggested` where a new library's app is offered, when the server's given one (`CURLYTAIL_APP`, in development) |
-| `GET /api/builds/libraries/<id>` | A library's apps, each with what's installed at it now (`installed: { version, base, appJson }`) or why it couldn't be read (`problem`)                                                     |
-| `PUT /api/builds/libraries/<id>` | Names its apps (`{ apps: [] }` forgets them), answering as `GET`. An app with no name, an address that isn't http(s), two of one name, or a webview's library is refused in a sentence      |
+| Route                            | What it answers                                                                                                                                                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/builds/libraries`      | Every library's apps that the person asking may see, `{ apps: { <library>: { apps, edit } }, suggested }`: `suggested` where a new library's app is offered, when the server's given one (`CURLYTAIL_APP`, in development) |
+| `GET /api/builds/libraries/<id>` | A library's apps, each with what's installed at it now (`installed: { version, base, appJson }`) or why it couldn't be read (`problem`)                                                                                    |
+| `PUT /api/builds/libraries/<id>` | Names its apps (`{ apps: [] }` forgets them), answering as `GET`. An app with no name, an address that isn't http(s), two of one name, or a webview's library is refused in a sentence                                     |
 
 `builds`, the service, is for another module's route (a release checked against what's installed), each function given
 that route's context: `appsOf(context, library)`; `libraryApp(context, library, which?)`, what's installed at one of
@@ -68,6 +68,10 @@ build's kit can draw (`studio/kit.json` from its `base`, a `KitManifest`), nothi
 a `ServerError` when it lists one that can't be read, never nothing; and `running(context, { address })`, the
 libraries with an app at that address, or `running(context, { app })`, every library one of whose apps has that app's
 id installed, wherever it is (`unread`, those none of whose could be read to tell).
+
+What answers across libraries, the app list and `running`, answers only about those the person asking may see: the
+module store lists no library, so they're listed by the server's `sharing` service, as `/api/libraries` lists them
+(every one for an admin, or where roles are off).
 
 ## In the studio
 
@@ -109,7 +113,7 @@ if (found.problem || found.problems.length) throw new Error(found.problem ?? fou
   (`studio/kit.json`), from `folder`, a build on this machine, or `from`, an install already uploaded that a deploy is
   about to switch to, and asks the studio (the releases module's `POST /api/releases/installs/check`) whether the
   libraries at `address` (else every library running the app, by its id) still draw their Live and Preview releases
-  with it. It answers `{ checked, problems, unread }`, each found `{ library, channel, release, problem? }`, a problem
+  with it, of those its sign-in may see: every one for an admin's (a script's client in the admins' list). It answers `{ checked, problems, unread }`, each found `{ library, channel, release, problem? }`, a problem
   naming the library, the release and what it can't draw; or `{ problem }` when the install or the studio couldn't be
   read. `headers` sign in to the studio.
 

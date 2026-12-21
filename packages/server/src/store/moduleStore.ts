@@ -1,16 +1,22 @@
-import type { Storage } from '../types/index'
+import type { Access, Storage } from '../types/index'
 import { within } from '../storage/folder'
 import { jsonFiles } from './json'
 import { moduleLibraryFolder, moduleStudioFolder, publishedFolder } from './places'
 import type { Store } from './index'
 
-// What each module's store was made over, so a service can be given its own for the request it's asked in.
-const madeOver = new WeakMap<object, { storage: Storage; store: Store }>()
+interface Made {
+  storage: Storage
+  store: Store
+  access?: Access
+}
 
-export function moduleStore(storage: Storage, store: Store, name: string) {
+// The request each module's store was made for, so a service can be given its own for it, and answer as its person may see.
+const madeFor = new WeakMap<object, Made>()
+
+// No list of every library: a module lists them through the `sharing` service, only those the person may see.
+export function moduleStore(storage: Storage, store: Store, name: string, access?: Access) {
   const made = {
     oneAtATime: store.oneAtATime,
-    libraries: store.libraries,
     has: store.has,
     drafts: store.drafts,
     layouts: store.layouts,
@@ -27,14 +33,19 @@ export function moduleStore(storage: Storage, store: Store, name: string) {
     studio: jsonFiles(within(storage, moduleStudioFolder(name))),
     published: (id: string) => jsonFiles(within(storage, publishedFolder(id))),
   }
-  madeOver.set(made, { storage, store })
+  madeFor.set(made, { storage, store, access })
   return made
 }
 
-export function sameRequestStore(given: ModuleStore, name: string): ModuleStore {
-  const over = madeOver.get(given)
-  if (!over) throw new Error(`[curlytail] The "${name}" service is given the context its caller's route was answered with.`)
-  return moduleStore(over.storage, over.store, name)
+export function requestOf(given: object, service: string): Made {
+  const made = madeFor.get(given)
+  if (!made) throw new Error(`[curlytail] The "${service}" service is given the context its caller's route was answered with.`)
+  return made
+}
+
+export function sameRequestStore(given: object, name: string): ModuleStore {
+  const { storage, store, access } = requestOf(given, name)
+  return moduleStore(storage, store, name, access)
 }
 
 export type ModuleStore = ReturnType<typeof moduleStore>

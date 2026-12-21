@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vite-plus/test'
-import { type ServerModule, type Storage, createHandler } from '@curlytail/server'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { type ServerModule, type SignedIn, type Storage, createHandler } from '@curlytail/server'
 import { type BuildsService, buildsServer } from '@curlytail/builds/server'
 
 const ADDRESS = 'https://feed.example.com/curlytail'
@@ -45,9 +45,12 @@ const checker: ServerModule = {
   },
 }
 
+// Everyone a publisher, as with no roles set, until `signIn` gives the next requests someone with a role.
 function studioOver(site = appSite(), suggested?: string) {
   const { files, storage } = memoryStorage()
-  const handler = createHandler({ auth: () => true, modules: [checker, buildsServer({ fetch: site.fetch, suggested })] })
+  let signedIn: SignedIn | undefined
+  const signIn = (next?: SignedIn) => void (signedIn = next)
+  const handler = createHandler({ auth: () => signedIn ?? true, modules: [checker, buildsServer({ fetch: site.fetch, suggested })] })
   async function send(method: string, path: string, body?: unknown) {
     const request = new Request(`https://studio.example.com${path}`, {
       method,
@@ -57,7 +60,7 @@ function studioOver(site = appSite(), suggested?: string) {
     const answer = (await handler.fetch(request, { storage }))!
     return { status: answer.status, body: await answer.json() }
   }
-  return { files, send, site }
+  return { files, send, site, signIn }
 }
 
 const production = (address = ADDRESS) => ({ apps: [{ name: 'Production', address }] })
@@ -82,6 +85,27 @@ describe("a library's apps, on the server", () => {
     expect((await send('GET', '/api/builds/libraries')).body).toEqual({ apps: { news: { ...production(), edit: 'Production' } } })
     expect((await send('PUT', '/api/builds/libraries/news', { apps: [] })).body).toEqual({ apps: [] })
     expect((await send('GET', '/api/builds/libraries')).body).toEqual({ apps: {} })
+  })
+
+  it('reads no app on this machine or its network with no fetch of its own, unless its server runs here', async () => {
+    const { storage } = memoryStorage()
+    const fetched: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => (fetched.push(url), new Response('', { status: 404 })))
+    const appAt = async (builds: ServerModule) => {
+      const handler = createHandler({ auth: () => true, modules: [checker, builds] })
+      const send = async (method: string, path: string, body?: unknown) => {
+        const init = { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }
+        return (await (await handler.fetch(new Request(`https://studio.example.com${path}`, init), { storage }))!.json()) as { error?: string }
+      }
+      await send('POST', '/api/libraries', { id: 'news' })
+      await send('PUT', '/api/builds/libraries/news', production('http://169.254.169.254/latest'))
+      return (await send('GET', '/api/checker/news')).error
+    }
+    expect(await appAt(buildsServer())).toContain('http://169.254.169.254/latest/app.json is on a private network')
+    expect(fetched).toEqual([])
+    expect(await appAt(buildsServer({ onThisMachine: true }))).toContain('answered 404')
+    expect(new Set(fetched)).toEqual(new Set(['http://169.254.169.254/latest/app.json']))
+    vi.unstubAllGlobals()
   })
 
   it('is edited with the app it names, else its first', async () => {
@@ -128,6 +152,37 @@ describe("a library's apps, on the server", () => {
     expect((await studioOver().send('GET', '/api/builds/libraries')).body).toEqual({ apps: {} })
     const { send } = studioOver(appSite(), 'http://app.example.com/curlytail')
     expect((await send('GET', '/api/builds/libraries')).body).toEqual({ apps: {}, suggested: 'http://app.example.com/curlytail' })
+  })
+})
+
+describe('every library’s apps, where libraries are shared', () => {
+  async function twoLibraries() {
+    const studio = studioOver()
+    for (const library of ['news', 'sport']) {
+      await studio.send('POST', '/api/libraries', { id: library })
+      await studio.send('PUT', `/api/builds/libraries/${library}`, production())
+    }
+    const shares = [
+      { who: 'ed@example.com', role: 'publisher' },
+      { who: 'kit@example.com', role: 'viewer' },
+    ]
+    await studio.send('PUT', '/api/libraries/news/access', { access: { shares } })
+    const named = async () => Object.keys((await studio.send('GET', '/api/builds/libraries')).body.apps)
+    return { ...studio, named }
+  }
+
+  it('names only those of the libraries the person may see', async () => {
+    const { signIn, named } = await twoLibraries()
+    signIn({ email: 'kit@example.com', role: 'viewer' })
+    expect(await named()).toEqual(['news'])
+  })
+
+  it('names every library’s for an admin, and for anyone where no role is set', async () => {
+    const { signIn, named } = await twoLibraries()
+    signIn({ email: 'ada@example.com', role: 'viewer', admin: true })
+    expect(await named()).toEqual(['news', 'sport'])
+    signIn()
+    expect(await named()).toEqual(['news', 'sport'])
   })
 })
 

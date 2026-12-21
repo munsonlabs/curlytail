@@ -5,3 +5,9 @@ export function accessOf(admitted: true | SignedIn): Access {
   const { role, admin, person: _person, ...who } = admitted === true ? {} : admitted
   return role ? { ...who, on: true, role, admin: !!admin } : { ...who, on: false, role: 'publisher', admin: true }
 }
+
+// Every route behind the lock is given its access; one asking for it with none would otherwise be let do anything.
+export function accessIn(access: Access | undefined): Access {
+  if (!access) throw new Error('[curlytail] Only a route behind the lock has access to read: this one was answered without it.')
+  return access
+}

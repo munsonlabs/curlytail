@@ -1,6 +1,6 @@
 import { type Definition, type LayoutDefinition, createKit, defineBlock } from '@curlytail/core'
 import { createPublication, kitManifest } from '@curlytail/core/editing'
-import { type ServerModule, type Storage, createHandler } from '@curlytail/server'
+import { type ServerModule, type SignedIn, type Storage, createHandler } from '@curlytail/server'
 import type { Role } from '@curlytail/sdk/api'
 import { buildsServer } from '@curlytail/builds/server'
 import releases from '@curlytail/releases/server'
@@ -75,12 +75,12 @@ export function extensionsWith(devLinks: Record<string, string>): ServerModule {
   }
 }
 
-// Everyone a publisher, as with no roles set, until `actAs` gives the next requests a role.
+// Everyone a publisher, as with no roles set, until `actAs` gives the next requests a role, and who they are.
 export function studioWith(modules: ServerModule[] = []) {
   const { files, storage } = memoryStorage()
-  let role: Role | undefined
-  const handler = createHandler({ auth: () => (role ? { role } : true), modules: [...modules, releases] })
-  const actAs = (next: Role) => void (role = next)
+  let signedIn: SignedIn | undefined
+  const handler = createHandler({ auth: () => signedIn ?? true, modules: [...modules, releases] })
+  const actAs = (role?: Role, who: Omit<SignedIn, 'role'> = {}) => void (signedIn = role && { role, ...who })
   async function send(method: string, path: string, body?: unknown) {
     const request = new Request(`https://studio.example.com${path}`, {
       method,

@@ -129,7 +129,8 @@ sharing it with everyone signed in at their role across the studio, and each sha
 a group, a script's client id) and a role. A person's role in a library is the highest of everyone's and each share
 naming them, a group's or their own; an admin is a publisher of every library, so none is left with nobody. Whoever
 makes a library is its first publisher. `/api/libraries` and its summary list only those shared with whoever asks,
-each with their `role` in it; a route about a library (`:library` in its path, a module's too) is held to the person's
+each with their `role` in it, and so does a module's route answering across libraries, by the server's `sharing`
+service (below); a route about a library (`:library` in its path, a module's too) is held to the person's
 role there, and answered 404, as if it weren't there, for one not shared with them; the trash lists only those they
 could bring back, a publisher's of each. `GET /api/libraries/<id>/access` answers who it's shared with, and
 `PUT`, a publisher's, shares it, refused in a sentence when it leaves nobody to publish it. With roles off, every
@@ -182,7 +183,7 @@ whoever asked for them, the login the studio hands on with the build, so each is
   answers under `/published/`, open. A path under `/api/` no module or route answers is a 404 from the server, never
   the studio's page. A name that isn't lowercase letters, digits and dashes, one the server answers itself
   (`libraries`, `settings`, …), or two the same, throws a `[curlytail]` sentence.
-- Each route is answered with the store kept to the module (`moduleStore`): every library and what it keeps, to read,
+- Each route is answered with the store kept to the module (`moduleStore`): whether a library's there and what each keeps, to read,
   and its drafts, look, layouts and icons to save as the server's own routes do, a revision each;
   its own part of the studio's settings; JSON in its own folders, `libraries/<id>/modules/<name>/` (which go to
   the trash and back with the library) and `modules/<name>/`, and in a library's published folder (`published(id)`); and
@@ -191,7 +192,12 @@ whoever asked for them, the login the studio hands on with the build, so each is
 - It reaches another module only through `service(name)`, what that one `provides`, resolved once as the handler's
   made: nothing when no module provides it, as any module may be left out. A service that reads what its module keeps
   is `provides(own)`: its functions are given the caller's route context, and `own(context)` is the providing module's
-  own store for that request, so it reads its own folders and never the caller's.
+  own store for that request, so it reads its own folders and never the caller's. `provides(own, { service })` reaches
+  other services, for its functions to call as they're asked.
+- The server offers one service itself, `sharing`: `libraries(context)`, the libraries the person a route answers may
+  see, each with their `role` in it where there are roles, as `/api/libraries` lists them (every one for an admin, or
+  where roles are off). A module's store lists no library, so a route answering across libraries lists them by it, and
+  answers only about those; a module providing `sharing` throws a `[curlytail]` sentence.
 - Its part of the studio's settings, under its name, is checked by its `settingsProblem` (a sentence answered 400); a
   part no module has is refused. Its `summary` of a library is in the libraries' summary under its name.
 

@@ -1,6 +1,7 @@
-import { LIBRARY_ID, PART_ID, type Role, ownerOf, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
+import { LIBRARY_ID, type Role, ownerOf, partOf, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import type { Access, RouteContext } from '../types/index'
+import { accessIn } from './access'
 import { roleIn } from './libraryRole'
 
 interface Where {
@@ -13,7 +14,7 @@ interface Where {
 // The library a route's path names, there or in the trash, and the request's role in it; nothing for a path naming none.
 async function libraryNamed({ params, store }: RouteContext, access: Access): Promise<Where | undefined> {
   const named = params.library
-  if (!named || !(LIBRARY_ID.test(named) || PART_ID.test(named))) return undefined
+  if (!named || !(LIBRARY_ID.test(named) || partOf(named))) return undefined
   const id = ownerOf(named)
   const library = (await store.libraries()).find((each) => each.id === id)
   if (library) return { role: roleIn(await store.access(id), access), name: library.name, missing: `No library "${named}" here.` }
@@ -27,8 +28,9 @@ async function libraryNamed({ params, store }: RouteContext, access: Access): Pr
  * role there (a 404 for one not shared with it, as if it weren't there), else its role across the studio.
  */
 export async function checkRole(least: Role | undefined, context: RouteContext): Promise<void> {
-  const { access } = context
-  if (!least || !access?.on || (access.admin && least === 'viewer')) return
+  if (!least) return
+  const access = accessIn(context.access)
+  if (!access.on || (access.admin && least === 'viewer')) return
   const where = await libraryNamed(context, access)
   if (where && !where.role) throw new ServerError(where.missing, 404)
   const role = where ? where.role : access.role
