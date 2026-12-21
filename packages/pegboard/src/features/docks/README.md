@@ -1,14 +1,13 @@
 # @curlytail/pegboard/docks
 
-Dockable panels for Vue. Each side of a page is a dock: a column of groups, a group's panels its tabs,
-one open at a time, the open groups sharing the side's height. A panel's head drags it onto another
-group as a tab, between groups to split the side, or to the other side; a panel can float beside an
-element instead (what's selected, say) and follow it. Where everything is, which panels are open and
-how wide each side is are remembered in localStorage.
+Dockable panels for Vue. Each side of a page is a dock: a column of groups. A group's panels are its tabs, one open at a
+time, and the open groups share the side's height. A panel's head drags it onto another group as a tab, between groups
+to split the side, or to the other side. A panel can float beside an element instead (what's selected, say) and follow
+it. Where everything is, which panels are open and how wide each side is are remembered in localStorage.
 
-It draws little chrome of its own (`DockGroup` is a surface with a panel's head): the components lay out and move
-what your slots draw, in the accent `--editor-primary` (`--dock-side-accent` and `--dock-drop-zones-accent` for
-another), and the space between a side's groups is `--dock-side-gap`. Dragging is [`/drag`](../drag)'s.
+It draws little chrome of its own: `DockGroup` is a surface with a panel's head. The components lay out and move what
+your slots draw, in the accent `--editor-primary`. `--dock-side-accent` and `--dock-drop-zones-accent` give another, and
+`--dock-side-gap` is the space between a side's groups. Dragging is [`/drag`](../drag)'s.
 
 ```vue
 <script setup lang="ts">
@@ -41,41 +40,108 @@ const docks = useDocks({
 </template>
 ```
 
-Or, for an editor's usual layout, all of it at once: `<DockLayout :docks="docks" />` draws each side under the top
-bar, the sheet on a phone and the drop zones, each panel its `component` (or what its `#panel` slot draws), each side
-growing out of the button marked `data-panel-button` with that panel's id.
+Or, for an editor's usual layout, `<DockLayout :docks="docks" />` draws all of it at once: each side under the top bar,
+the sheet on a phone, and the drop zones. Each panel is its `component`, or what the `#panel` slot draws. Each side
+grows out of the button marked `data-panel-button` with that panel's id.
 
-A panel is `{ id, side?, group?, float?, open?, width?, fit?, weight? }`: it starts on its `side` (`start` by
-default) in a group of its own, unless panels name the same `group`, which start as its tabs; `float:
-true` starts it floating. `width` is its natural width (a side takes its widest open panel's until its
-edge is dragged); `fit` makes it only as tall as what's in it, until the gap beside it is dragged; `weight` is its group's starting share
-of the side's height (1 unless it says). Dragging the gap between any two stacked groups, `fit` or not, keeps it under
-the pointer and gives both a share of the height from then on (none made less than 7.5rem, a `fit` one already shorter
-kept as it is; the groups that stretch are weighed by what's drawn as it moves, so weights remembered from before don't
-matter), each scrolling what doesn't fit, remembered under
-`storageKey`; double-clicking it puts them back as they were, a `fit` one fitting again, and `resetDocks` puts back
-every one. Anything else on it is yours.
+A panel is `{ id, side?, group?, float?, open?, width?, fit?, weight? }`:
 
-A side is named as the line of text runs, `start` or `end`: left to right the start is on the left, and right to left
-(`BaseApp`'s `dir`) everything's mirrored, the `start` side on the right. So place each side by its start and end
-(`.editor-side--start { inset-inline-start: 0.75rem }`), and keep what's between them clear of `inset` the same way
-(`insetInlineStart: docks.inset.value.start`); the edges
-widen it the way they're dragged, a floating panel goes first toward the line's end, and a swipe across the sheet
-turns to the next panel the way the line runs.
+- It starts on its `side` (`start` by default) in a group of its own. Panels that name the same `group` start as its
+  tabs.
+- `float: true` starts it floating.
+- `width` is its natural width. A side takes its widest open panel's width until its edge is dragged.
+- `fit` makes it only as tall as what's in it, until the gap beside it is dragged.
+- `weight` is its group's starting share of the side's height (1 unless it says).
 
-| Export                                                            | Does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useDocks({ panels, storageKey, widths, canvasMin, sheetBelow })` | The state, as refs and functions: `panels` (open, by id), `docks` (where each is), `groupsOn(side)`, `panelsOn`, `openOn`, `floatingOpen`, `showPanel`, `togglePanel`, `toggleSide`, `movePanel`, `resetDocks`, `sideWidth`, `panelWidth`, `resizeSide`, `groupWeight`, `groupSized` (whether its gap was dragged), `setGroupWeights` (how a side's height is shared), `inset` (what each side takes: nothing while `overlaid`, the open sides floating over a canvas they'd leave less than `canvasMin` px, and then opening a panel on one side closes the other's; open on both with too little room, as it starts or the window shrinks, the side opened last stays, the start before any is), `lastToggled`, `panelDrag`. A side is never wider than 45% of the window. On a screen narrower than `sheetBelow` px (640), a phone's, `sheet` is true: no side is drawn, `sheetPanel` is the one panel `showPanel` and `togglePanel` put in `DockSheet`, `shown(id)` says whether one's showing, there or beside the canvas, and `closeSheet()`; the layout for a wider screen is left as it was. |
-| `DockSide`                                                        | A side's column: `#group` for each open group (`{ group, side }`, `group.active` its open panel; closed ones keep their place but aren't drawn), its resizing edge, and between two groups that stretch a gap that drags to share their height. Position it with a class.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `DockGroup`                                                       | A group as the `#group` slot draws it: the open panel under a head that drags it, the group's other panels as tabs, the panel's `actions` (or the `actions` slot's, given `{ panel }`), float and close; its slot (`{ panel }`) draws the panel, its `component` without one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `DockFloating`                                                    | A floating panel beside `anchor()`, clear of `around(anchor)`, of the docks and of the screen's edges; its slot is the panel.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `DockDropZones`                                                   | Where a dragged panel can land, and what landing there does; `#ghost` (`{ panel }`) follows the pointer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `startPanelDrag(docks, id, event)`                                | Drags panel `id` from a `pointerdown` (on its head) to wherever it's let go. A press that doesn't move is a click. A finger drags it once it's held the head still for a moment, the head lifting; moved first, it's a scroll.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `DockPlaceButton`                                                 | A panel head's button that docks a floating panel on a `side` (`end`), or floats a docked one by what's selected: `docks`, `id`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `DockSheet`                                                       | On a phone, the panels one at a time in an `EditorSheet` beside the page, with a button in its head for each of the others, opening part way up, its handle dragging it up to nearly the whole screen; a finger swiped sideways across it (not on a field, a slider or something that scrolls sideways) moves to the next panel or the one before, in `panels`' order, sliding in from that side: `docks`, and a default slot drawing the panel, given `{ panel }`, as `DockGroup`'s does. `#actions`, given `{ panel }`, go in its head before the other panels' buttons. Takes `useDocks()`'s answer or it wrapped in `reactive()`, as `DockPlaceButton` does.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `DockLayout`                                                      | All of it laid out over an editor at once: each side's `DockSide` under the top bar (`--dock-layout-top`, 3.75rem; `--dock-layout-edge`, 0.75rem from the edges), its groups `DockGroup`s, growing out of the button marked `data-panel-button` with the id of the panel opened last on it and shrinking back into it (`spawnFrom`, `returnTo`); the `DockSheet` on a phone; and the `DockDropZones`, a dragged panel's icon and label following the pointer. `#panel` (`{ panel }`) draws a panel in its group or the sheet, its `component` without one. Put it in an element that's `position: relative`, and a `DockFloating` beside it.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `dropZones(docks, { rightToLeft })`                               | The places a panel can land, from what's on screen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `defaultDocks`, `reconcileDocks`, `movePanel`, `locate`, `SIDES`  | The layout rules, as pure functions: where panels start, a remembered layout made to fit the panels there are now (one saved with `left` and `right` sides, before they were `start` and `end`, read as those), moving one, and finding one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+**Sharing the height.** Dragging the gap between any two stacked groups, `fit` or not, keeps it under the pointer. Both
+groups get a share of the height from then on, remembered under `storageKey`, each scrolling what doesn't fit.
+
+- No group is made less than 7.5rem, and a `fit` one already shorter is kept as it is.
+- The groups that stretch are weighed by what's drawn as the gap moves, so weights remembered from before don't matter.
+- Double-clicking the gap puts both back as they were, a `fit` one fitting again. `resetDocks` puts back every one.
+
+Anything else on a panel is yours.
+
+**Left to right and right to left.** A side is named as the line of text runs, `start` or `end`. Left to right, the
+start is on the left. Right to left (`BaseApp`'s `dir`), everything's mirrored, and the `start` side is on the right.
+
+- Place each side by its start and end (`.editor-side--start { inset-inline-start: 0.75rem }`).
+- Keep what's between the sides clear of `inset` the same way (`insetInlineStart: docks.inset.value.start`).
+- The edges widen a side the way they're dragged, and a floating panel goes first toward the line's end.
+- A swipe across the sheet turns to the next panel the way the line runs.
+
+| Export                                                            | Does                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `useDocks({ panels, storageKey, widths, canvasMin, sheetBelow })` | The docks' state, as refs and functions                                   |
+| `DockSide`                                                        | A side's column of open groups, with its resizing edge                    |
+| `DockGroup`                                                       | A group as the `#group` slot draws it: a head, tabs and the open panel    |
+| `DockFloating`                                                    | A floating panel beside `anchor()`                                        |
+| `DockDropZones`                                                   | Where a dragged panel can land, and what landing there does               |
+| `startPanelDrag(docks, id, event)`                                | Drags panel `id` from a `pointerdown` on its head                         |
+| `DockPlaceButton`                                                 | A panel head's button that docks a floating panel, or floats a docked one |
+| `DockSheet`                                                       | On a phone, the panels one at a time in an `EditorSheet`                  |
+| `DockLayout`                                                      | All of it laid out over an editor at once                                 |
+| `dropZones(docks, { rightToLeft })`                               | The places a panel can land, from what's on screen                        |
+| `defaultDocks`, `reconcileDocks`, `movePanel`, `locate`, `SIDES`  | The layout rules, as pure functions                                       |
+
+**`useDocks`** gives back:
+
+- `panels` (the open ones, by id), `docks` (where each is), `groupsOn(side)`, `openOn` and `floatingOpen`;
+- `showPanel`, `togglePanel`, `movePanel` and `resetDocks`;
+- `sideWidth`, `panelWidth` and `resizeSide` (a side is never wider than 45% of the window);
+- `groupWeight`, `groupSized` (whether its gap was dragged) and `setGroupWeights` (how a side's height is shared);
+- `inset` (what each side takes), `lastToggled`, `panelDrag`, and `widths`, the sides' widths it was given.
+
+When the open sides would leave the canvas less than `canvasMin` px, they're `overlaid`: they float over it, and
+`inset` is nothing. Then, opening a panel on one side closes the other's. When both are open with too little room, as it starts or as the window
+shrinks, the side opened last stays (the start, before any is opened).
+
+On a screen narrower than `sheetBelow` px (640), a phone's, `sheet` is true and no side is drawn. `sheetPanel` is the
+one panel `showPanel` and `togglePanel` put in `DockSheet`. `shown(id)` says whether a panel's showing, there or beside
+the canvas, and `closeSheet()` closes it. The layout for a wider screen is left as it was.
+
+**`DockSide`.** `#group` draws each open group, given `{ group, side }`, with `group.active` its open panel. Closed
+groups keep their place but aren't drawn. Between two groups that stretch is a gap that drags to share their height.
+Position the side with a class.
+
+**`DockGroup`** draws the open panel under a head that drags it. The head has the group's other panels as tabs, the
+panel's `actions` (or the `actions` slot's, given `{ panel }`), float and close. Its slot (`{ panel }`) draws the panel,
+or its `component` without one.
+
+**`DockFloating`** stays clear of `around(anchor)`, of the docks and of the screen's edges. Its slot is the panel.
+
+**`DockDropZones`.** `#ghost` (`{ panel }`) follows the pointer.
+
+**`startPanelDrag`** drags the panel to wherever it's let go. A press that doesn't move is a click. A finger drags it
+once it's held the head still for a moment, and the head lifts. A finger that moves first is a scroll.
+
+**`DockPlaceButton`** takes `docks` and `id`. It docks a floating panel on a `side` (`end` by default), or floats a
+docked one by what's selected.
+
+**`DockSheet`** sits beside the page, with a button in its head for each of the other panels.
+
+- It opens part way up, and its handle drags it up to nearly the whole screen.
+- A finger swiped sideways across it moves to the next panel or the one before, in `panels`' order, sliding in from
+  that side. A swipe on a field, a slider or something that scrolls sideways doesn't.
+- It takes `docks`, and a default slot drawing the panel, given `{ panel }`, as `DockGroup`'s does. `#actions`, given
+  `{ panel }`, go in its head before the other panels' buttons.
+- `docks` is `useDocks()`'s answer, or it wrapped in `reactive()`, as for `DockPlaceButton`.
+
+**`DockLayout`** draws:
+
+- each side's `DockSide` under the top bar (`--dock-layout-top`, 3.75rem), `--dock-layout-edge` (0.75rem) from the
+  edges, its groups `DockGroup`s;
+- each side growing out of the button marked `data-panel-button` with the id of the panel opened last on it, and
+  shrinking back into it (`spawnFrom`, `returnTo`);
+- the `DockSheet` on a phone;
+- the `DockDropZones`, with a dragged panel's icon and label following the pointer.
+
+`#panel` (`{ panel }`) draws a panel in its group or the sheet, or its `component` without one. Put `DockLayout` in an
+element that's `position: relative`, and a `DockFloating` beside it.
+
+**The layout rules** are where panels start (`defaultDocks`), a remembered layout made to fit the panels there are now
+(`reconcileDocks`), moving one (`movePanel`) and finding one (`locate`). A layout saved with `left` and `right` sides,
+from before they were `start` and `end`, is read as those.
 
 ```bash
 vp run --filter @curlytail/pegboard test

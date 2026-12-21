@@ -1,9 +1,14 @@
 # apps/example
 
-The example app, and Curlytail's deployed demo: a made-up news app with a bridge to its native side, its Curlytail kit,
-a feed drawing every kind of story in one timeline that loads more as it's read, the story page a story opens on, and
-four kit extensions. Everything Curlytail does with an app is somewhere in here; "Starting small", below, is the least
-of it.
+The example app, and Curlytail's deployed demo. It's a made-up news app with:
+
+- a bridge to its native side;
+- its Curlytail kit;
+- a feed that draws every kind of story in one timeline and loads more as it's read;
+- the story page a story opens on;
+- four kit extensions.
+
+Everything Curlytail does with an app is somewhere in here. "Starting small", below, is the least of it.
 
 ```
 packages/
@@ -20,15 +25,17 @@ extensions/   chart-element and chart-vue, drawn from their props; saved-stories
 scripts/      its pipeline: build, pack, check against each environment's studio, deploy; and checking before a switch
 ```
 
-What a widget can be is in `packages/kit`: a widget for every kind of story the app has, from a news story on the
-library's story card to a live blog, a gallery, a podcast, an event, a group, an edition, an embed and an advert's slot
-(`DfpSlot`), a webcam in the library's own `media-frame`, a notice's HTML cleaned as it's drawn, today's tides fetched
-by the widget itself, and `SectionLabel`, the kit's first kicker, retired for `Kicker` but still drawing what's
-published with it. The widgets' context is the bridge as it is: a tap opens or saves through it, the kit's guard asks it
-whether the reader subscribes, and every view and tap goes to the app's analytics through it.
+What a widget can be is in `packages/kit`. There's a widget for every kind of story the app has: a news story on the
+library's story card, a live blog, a gallery, a podcast, an event, a group, an edition, an embed and an advert's slot
+(`DfpSlot`). There's also a webcam in the library's own `media-frame`, a notice whose HTML is cleaned as it's drawn, and
+today's tides, fetched by the widget itself. `SectionLabel`, the kit's first kicker, is retired for `Kicker` but still
+draws what's published with it.
 
-The widgets look like a timeline's by default, a sans-serif on rounded cards, light and dark (`timelineTheme`); a serif
-look, paper and ink with serif headlines (`serifTheme`), is the kit's second, picked in the studio's Theme panel.
+The widgets' context is the bridge as it is. A tap opens or saves through it, the kit's guard asks it whether the reader
+subscribes, and every view and tap goes through it to the app's analytics.
+
+By default the widgets look like a timeline's: a sans-serif on rounded cards, light and dark (`timelineTheme`). The
+kit's second look is a serif one, paper and ink with serif headlines (`serifTheme`), picked in the studio's Theme panel.
 
 ## Running it
 
@@ -36,50 +43,68 @@ look, paper and ink with serif headlines (`serifTheme`), is the kit's second, pi
 npm run dev:example    # from the repo's root (vp run dev here): the studio on 5197, its API on 5198, the feed on 5320
 ```
 
-In the studio, **New library** called **Example** (its id `example`, what the feed draws when the bridge names no
-publication), its app `http://localhost:5320/curlytail` (offered as you make it); **Apply template**, and again under
-**Layouts** for the timeline's and the front page's; under **Webviews**, **Start** the story page; then **Publish** and
-**Make it live**. `http://localhost:5320`, reloaded, draws it: a header with the library's name, then one timeline of
-the feed's stories, each drawn by the widget its data matches, laid out by the library's first layout whose rule holds
-(the timeline, as the bridge shows the page as one), a story tapped opening on its story page.
+In the studio:
 
-`?subscriber` reads as a subscriber: a locked story opens, and the day's edition comes first after the search. `?view=front`
-shows the page as the front page's grid, laid out by the front page's layout; `?devtools` puts a panel over it for
-being a subscriber or not, as the native side would say; `?publication=` names another library. Opened with
-`?preview` (the studio's phone does), `?library=` and `?channel=preview` try another library or Preview.
-`http://localhost:5320/embed.html` is another team's page, with no Vue of its own, drawing the tides by id, the widget a
+1. **New library**, called **Example**. Its id is `example`, which the feed draws when the bridge names no publication.
+   Its app is `http://localhost:5320/curlytail`, which is offered as you make it.
+2. **Apply template**, then again under **Layouts** for the timeline's and the front page's.
+3. Under **Webviews**, **Start** the story page.
+4. **Publish**, then **Make it live**.
+
+Reload `http://localhost:5320` and it draws the library. A header shows the library's name, then one timeline of the
+feed's stories. Each story is drawn by the widget its data matches. The page is laid out by the library's first layout
+whose rule holds: the timeline, as the bridge shows the page as one. A story tapped opens on its story page.
+
+The feed's address takes these:
+
+| Parameter       | What it does                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `?subscriber`   | Reads as a subscriber: a locked story opens, and the day's edition comes first after the search |
+| `?view=front`   | Shows the page as the front page's grid, laid out by the front page's layout                    |
+| `?devtools`     | Puts a panel over the page for being a subscriber or not, as the native side would say          |
+| `?publication=` | Names another library                                                                           |
+| `?preview`      | Opens it as the studio's phone does                                                             |
+
+With `?preview`, `?library=` tries another library and `?channel=preview` tries Preview.
+
+`http://localhost:5320/embed.html` is another team's page with no Vue of its own. It draws the tides by id, the widget a
 story's data matches, and four stories laid out.
 
 ### The feed, a page at a time
 
-The feed is served in pages: `samples/feed.json` is the first, and each page names the next, relative to itself, as
-`next`; the last names none.
+The feed is served in pages. `samples/feed.json` is the first, and each page names the next as `next`, relative to
+itself. The last names none.
 
 ```json
 { "stories": [{ "id": "rail-strike", "kind": "news", "headline": "…" }], "next": "feed-2.json" }
 ```
 
-The bridge holds the stories, as the app's native side gives them, and whether there's `more`. Near the end of the
-timeline (an IntersectionObserver on an element after its last story), the feed asks the bridge for more
-(`loadMore()`, the message `{ type: 'more' }`); the native side reads the next page and tells the page every story so
-far and whether there's more still (`{ type: 'stories', stories, more }`). Two skeleton cards stand in while a page
-comes, it asks again while the end is still near, and at the last page it stops: "That's everything for now." A page
-that doesn't load says so, with Try again, rather than asking on and on; with no IntersectionObserver there's a More
-stories button instead.
+The bridge holds the stories as the app's native side gives them, and whether there's `more`. Near the end of the
+timeline, an IntersectionObserver on an element after the last story fires, and the feed asks the bridge for more
+(`loadMore()`, the message `{ type: 'more' }`). The native side reads the next page. It then tells the page every story
+so far and whether there's more still (`{ type: 'stories', stories, more }`).
 
-In a browser the pretend native side reads the pages from `?live_domain=` (else `/samples/`, the feed's own): the
-kit's samples, fifteen to a page, served by the feed's dev server and written into its build (`feed/sampleFeed.ts`).
-What the timeline opens with (the search, the lead, the day's edition, live coverage, the catch-up strip) is all in the
-first page, so nothing arrives above the reader later.
+- Two skeleton cards stand in while a page comes.
+- It asks again while the end is still near.
+- At the last page it stops, saying "That's everything for now."
+- A page that doesn't load says so, with Try again, rather than asking on and on.
+- With no IntersectionObserver, there's a More stories button instead.
+
+In a browser, the pretend native side reads the pages from `?live_domain=`, else from `/samples/`, the feed's own.
+Those are the kit's samples, fifteen to a page, served by the feed's dev server and written into its build
+(`feed/sampleFeed.ts`). What the timeline opens with is all in the first page: the search, the lead, the day's edition,
+live coverage and the catch-up strip. So nothing arrives above the reader later.
 
 ### Its extensions
 
-Four extensions, each zipped for a library's **Extensions** page (`extensions/README.md`): `chart-element` and
-`chart-vue` draw from their props alone; `saved-stories` and `saved-count` work with the app they're drawn in.
-`npm run zip` in each, then drop the zips on the **Example** library's **Extensions** page: the reader's two are in
-Insert under **Reader**. Put the reader's two in a widget the feed draws (the search's, say, at
-the top of the timeline), save a story or two in the studio's phone and see both follow; **Publish** and **Make it
-live**, and the feed, reloaded, draws them too.
+There are four extensions, each zipped for a library's **Extensions** page (`extensions/README.md`). `chart-element`
+and `chart-vue` draw from their props alone. `saved-stories` and `saved-count` work with the app they're drawn in.
+
+1. Run `npm run zip` in each, then drop the zips on the **Example** library's **Extensions** page. The reader's two are
+   in Insert under **Reader**.
+2. Put the reader's two in a widget the feed draws, such as the search's at the top of the timeline.
+3. Save a story or two in the studio's phone, and see both follow.
+4. **Publish** and **Make it live**. Reload the feed and it draws them too.
 
 ## Starting small
 
@@ -150,34 +175,40 @@ void loadFor(story)
 </template>
 ```
 
-Then a library called **Small** in the studio, its app the page's `/curlytail`, published and made live. From there,
-the feed here adds a layout (`pickLayout` and `<Layout>`), a widget loaded only as it nears, pages of stories, and a
-context of the app's own; the kit adds actions, a guard and analytics; the story page, a webview.
+Then make a library called **Small** in the studio, with the page's `/curlytail` as its app, and publish it and make it
+live. From there:
+
+- the feed here adds a layout (`pickLayout` and `<Layout>`), a widget loaded only as it nears, pages of stories, and a
+  context of the app's own;
+- the kit adds actions, a guard and analytics;
+- the story page adds a webview.
 
 ## Built for a host
 
-The feed is the `app` site in `buildtools/deploy/sites.ts`, deployed to `curlytail-app.pages.dev`, built with the live
-API as its `STUDIO`. By hand:
+The feed is the `app` site in `buildtools/deploy/sites.ts`. It's deployed to `curlytail-app.pages.dev`, built with the
+live API as its `STUDIO`. By hand:
 
 ```bash
 STUDIO=https://studio.example.com npx vp run example-feed#build   # feed/dist/: the site, the app installed for STUDIO
 npx vp run example-feed#preview                                   # serves it on 5321
 ```
 
-| In `feed/dist/`                       | What it is                                                                                                              |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `index.html`, `embed.html`, `assets/` | The feed and the embed page, Vue and Curlytail bundled in                                                               |
-| `samples/`                            | Its sample live domain: the feed in pages and the editions, dated from when it was built                                |
-| `curlytail/`                          | The app installed for `STUDIO`: `app.json`, and its version's folder (the studio entry, the story page and the element) |
+| In `feed/dist/`                       | What it is                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `index.html`, `embed.html`, `assets/` | The feed and the embed page, with Vue and Curlytail bundled in                 |
+| `samples/`                            | Its sample live domain: the feed in pages and the editions, dated at its build |
+| `curlytail/`                          | The app installed for `STUDIO`: `app.json` and its version's folder            |
 
-A change to the app is a new build deployed; the studio sees the version installed has changed, and the library's
-next release is checked against it.
+The version's folder holds the studio entry, the story page and the element.
+
+A change to the app is a new build, deployed. The studio sees that the version installed has changed, and checks the
+library's next release against it.
 
 ## As its pipeline does it
 
-One build goes to every environment: built once, checked, then copied to each, where only one file differs, the
-install's `app.json`, naming that environment's studio. `npm run pipeline:example` (`scripts/`) does each step here,
-uploading nothing:
+One build goes to every environment. It's built once, checked, then copied to each. Only one file differs between them:
+the install's `app.json`, which names that environment's studio. `npm run pipeline:example` (`scripts/`) does each step
+here, uploading nothing:
 
 ```bash
 npm run pipeline:example
@@ -185,32 +216,36 @@ ENVIRONMENTS="staging production" CURLYTAIL_STUDIO_STAGING=https://staging.studi
   CURLYTAIL_STUDIO_PRODUCTION=https://studio.example.com npm run pipeline:example
 ```
 
-1. **Build**: the feed, the app installed beside it, labelled with the version it goes out as (`APP_LABEL`): the
-   commit's tag, what the studio shows for it and a rollback names.
+1. **Build**: the feed and the app installed beside it, labelled with the version it goes out as (`APP_LABEL`). That's
+   the commit's tag, which the studio shows for it and a rollback names.
 2. **Pack**: its `dist/` into `apps/example/dist/`, with `version.txt`.
 3. **Check**: each environment's studio is asked whether every library running the app still draws what's live and in
-   preview with this build (`checkInstall`). One that doesn't stops the pipeline, naming the environment, the library,
-   the release and what it can't draw; so does a studio that can't be asked. An environment with no studio named isn't
-   checked, and says so.
-4. **Deploy**: `deploy/<environment>/<version>/` for each, `dist/` with its `app.json` naming that environment's
-   studio (`nameStudio`, which refuses one on this machine); one with none named gets a stand-in on `example.com`.
+   preview with this build (`checkInstall`). If one doesn't, the pipeline stops and names the environment, the library,
+   the release and what it can't draw. A studio that can't be asked stops it too. An environment with no studio named
+   isn't checked, and the pipeline says so.
+4. **Deploy**: `deploy/<environment>/<version>/` for each, the `dist/` with its `app.json` naming that environment's
+   studio (`nameStudio`, which refuses a studio on this machine). An environment with no studio named gets a stand-in
+   on `example.com`.
 
-Before an environment switches to a version already uploaded, or rolls back to one, whatever switches it asks again,
-where it's served, with that environment's studio:
+Before an environment switches to a version already uploaded, or rolls back to one, whatever switches it checks again.
+It asks that environment's studio about the install where it's served:
 
 ```bash
 CURLYTAIL_STUDIO=https://studio.example.com node scripts/activate.ts https://news.example.com/5.2.0/curlytail
 ```
 
-It only warns, so a rollback in a hurry is never held up; `CURLYTAIL_CHECK=block` stops instead, and
+It only warns, so a rollback in a hurry is never held up. `CURLYTAIL_CHECK=block` makes it stop instead, and
 `CURLYTAIL_DEPLOY_FORCE="<why>"` lets a block through, printing why.
 
-In a real pipeline, each step is the same with the deploy an upload: `deploy/<environment>/<version>/` copied to the
-environment's bucket or site, and the switch the deploy repo's. Each environment's studio is a variable of its
-deployment (`CURLYTAIL_STUDIO_<ENVIRONMENT>`), and the studio's login comes from the environment the same way (a client
-of the studio's OIDC provider, `CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and
-`CURLYTAIL_OIDC_AUDIENCE`, or a token, `CURLYTAIL_TOKEN`), set as the CI service's secrets, never in the repo or a
-command's arguments.
+In a real pipeline each step is the same, but the deploy is an upload: `deploy/<environment>/<version>/` is copied to
+the environment's bucket or site, and the switch is the deploy repo's. Each environment's studio is a variable of its
+deployment (`CURLYTAIL_STUDIO_<ENVIRONMENT>`). The studio's login comes from the environment the same way, either as a
+client of the studio's OIDC provider or as a token:
 
-`npx vp test` here runs the pipeline against studios and sites on this machine (`test/`); each folder's README says
+- `CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and `CURLYTAIL_OIDC_AUDIENCE`;
+- or `CURLYTAIL_TOKEN`.
+
+They're set as the CI service's secrets, never in the repo or a command's arguments.
+
+`npx vp test` here runs the pipeline against studios and sites on this machine (`test/`). Each folder's README says
 more.

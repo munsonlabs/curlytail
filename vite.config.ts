@@ -30,6 +30,7 @@ export default defineConfig({
           'node buildtools/checks/packages.ts',
           'node buildtools/checks/agnostic.ts',
           'node buildtools/checks/modules.ts',
+          'node buildtools/checks/readmes.ts',
           'vp run -r --cache typecheck',
         ],
       },

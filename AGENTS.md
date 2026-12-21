@@ -64,6 +64,10 @@ A package's tests read every other package from source (`packages/vite.source.ts
 - Code a beginner can follow: small functions that say what they do; a file is one idea, named for it.
 - Names say what they hold. Comments only where code can't say it (a reason, a constraint): no comment that restates
   a name, no file header longer than a line; what a part does belongs in its README.
+- A README is skimmed. A table cell says what something is in one plain line, 120 characters at most
+  (`buildtools/checks/readmes.ts`). How it behaves goes below the table, in a few short sentences or bullets, and only
+  where a reader needs it. Write plain sentences, not clipped phrases or chains of colons and semicolons. The root
+  `README.md` is the model.
 - TypeScript throughout. A package's shared types
   are in its `src/types/`; imports within a package have no extension (`./handler`), but `buildtools/`, which Node runs
   as it is, writes `.ts`.

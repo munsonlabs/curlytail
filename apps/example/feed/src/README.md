@@ -1,16 +1,37 @@
 # feed/src
 
-`main.ts` starts the app's bridge (`example-bridge`'s `startBridge`, a story tapped opening through `open.ts`), then
-mounts `App.vue` with it, with `main.css`, the page's own background, light or dark as the device is.
+`main.ts` starts the app's bridge (`example-bridge`'s `startBridge`), with a story tapped opening through `open.ts`. Then
+it mounts `App.vue` with it. `main.css` is the page's own background, light or dark as the device is.
 
-| File                | What it is                                                                                                                                                                                                                                                       |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `App.vue`           | The page: a plain header, the library's name, over the timeline                                                                                                                                                                                                  |
-| `Timeline.vue`      | The bridge's stories on the library's first layout whose `match` holds for the reader, else a column; skeletons while the library and each next page come, the next asked for near the end, and how it ended; while the page is tried, drift and widgets skipped |
-| `StoryWidget.vue`   | One story, its widget (the one its layout slot pins, else the first that matches) fetched once it's near the screen, a skeleton until then, drawn with the bridge as its context; one no widget takes drawn plainly                                              |
-| `StorySkeleton.vue` | A card's shape, pulsing, where a story is still to come                                                                                                                                                                                                          |
-| `moreStories.ts`    | `useMoreStories(bridge, canLoad)`: the bridge's `loadMore()` while the end of the timeline is near, a page at a time, until the last; a page that came back with nothing waiting for Try again                                                                   |
-| `near.ts`           | `watchNear(element, heard, margin)`: told as an element comes within a margin of the screen and leaves it, through an IntersectionObserver; nothing on a page with none                                                                                          |
-| `library.ts`        | `useFeedLibrary(bridge)`: the library the bridge names, live, from the studio the install names, then its layouts and components; drift heard as `curlytail:drift`; `libraryAsked()`, which library and channel the page draws, and `tryingIt()`                 |
-| `open.ts`           | `openStory(story)`, what the native side does with a tap, in a browser: the story page installed beside the feed (`webviewPageAt`), for the library or what a preview asks                                                                                       |
-| `types/`            | `.vue` imports read as components                                                                                                                                                                                                                                |
+| File                | What it is                                                                       |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `App.vue`           | The page: a plain header, the library's name, over the timeline                  |
+| `Timeline.vue`      | The bridge's stories on the library's layout, loading more near the end          |
+| `StoryWidget.vue`   | One story, drawn by its widget once it's near the screen                         |
+| `StorySkeleton.vue` | A card's shape, pulsing, where a story is still to come                          |
+| `moreStories.ts`    | `useMoreStories(bridge, canLoad)`: the next page asked for while the end is near |
+| `near.ts`           | `watchNear(element, heard, margin)`: told as an element nears the screen         |
+| `library.ts`        | `useFeedLibrary(bridge)`: the library the bridge names, live                     |
+| `open.ts`           | `openStory(story)`: what the native side does with a tap, in a browser           |
+| `types/`            | `.vue` imports read as components                                                |
+
+**`Timeline.vue`** lays the stories out on the library's first layout whose `match` holds for the reader, else in a
+column. Skeletons stand in while the library and each next page come. It asks for the next page near the end, and says
+how the feed ended. While the page is being tried, it notes the drift and the widgets skipped.
+
+**`StoryWidget.vue`** draws its story with the widget its layout slot pins, else the first that matches. The widget is
+fetched once the story is near the screen, with a skeleton until then, and drawn with the bridge as its context. A
+story no widget takes is drawn plainly.
+
+**`moreStories.ts`** calls the bridge's `loadMore()` while the end of the timeline is near, a page at a time, until the
+last. When a page comes back with nothing (the bridge's `stalled`), it waits for Try again.
+
+**`near.ts`** is told as an element comes within a margin of the screen and as it leaves, through an
+IntersectionObserver. On a page with none, it's told nothing.
+
+**`library.ts`** reads the library the bridge names, live, from the studio the install names. Then it reads its layouts
+and components. It hears drift as `curlytail:drift`. `tryingIt()` says whether the page is being tried: in
+development, or with `?preview`.
+
+**`open.ts`** opens the story page installed beside the feed (`webviewPageAt`), for the library and channel the feed
+draws (`installedSettings`), so a preview's tap stays on what it's trying.

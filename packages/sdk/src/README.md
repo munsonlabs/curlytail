@@ -1,6 +1,6 @@
 # sdk/src
 
-`index.ts` is the main entry, empty until its tickets; each folder is an entry of its own, with its own README.
+`index.ts` is the main entry, empty until its tickets. Each folder is an entry of its own, with its own README.
 
 | Folder     | What it holds                                                                                         |
 | ---------- | ----------------------------------------------------------------------------------------------------- |
