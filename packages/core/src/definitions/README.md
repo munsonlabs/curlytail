@@ -1,6 +1,7 @@
 # core/src/definitions
 
-A definition as data.
+A definition as data. What one is, for a user: in the docs,
+[Definitions](https://curlytail-docs.pages.dev/core/concepts/definitions).
 
 | File               | What it does                                                                        |
 | ------------------ | ----------------------------------------------------------------------------------- |
@@ -40,11 +41,14 @@ A definition as data.
 `pathTo` the ids from the root down to it. `clone` copies a definition to edit through JSON, as `structuredClone`
 refuses a Vue proxy.
 
-**`paths.ts`.** `parsePath` splits a value path (`"!story.isRead"`) into its `!`, its source and its keys. `readPath`
-walks the keys through any refs, told as Vue tells them by their own mark, so reading a path needs nothing of Vue's. It
-answers `undefined` past a missing value, or at `__proto__`, `constructor` or `prototype`. `withoutNot` takes the `!`
-off. `readDataPath` reads raw data by a dotted path (`author.name`), with no source in front. `parseAction` reads an
-`on` binding as `{ action, arg }`; a path alone is an action with no argument.
+**`paths.ts`.**
+
+- `parsePath` splits a value path (`"!story.isRead"`) into its `!`, its source and its keys.
+- `readPath` walks the keys through any refs, told as Vue tells them by their own mark, so reading a path needs nothing
+  of Vue's. It answers `undefined` past a missing value, or at `__proto__`, `constructor` or `prototype`.
+- `withoutNot` takes the `!` off. `readDataPath` reads raw data by a dotted path (`author.name`), with no source in
+  front.
+- `parseAction` reads an `on` binding as `{ action, arg }`; a path alone is an action with no argument.
 
 **`match.ts`.** A test is one of these:
 
@@ -162,13 +166,16 @@ changed, and answers the very definition when nothing did.
   new name reads the old one through `renamedFrom`. It answers the very definition when every build has the new names.
 
 **`updateToKit.ts`.** `updateToKit(kit, drafts, { dropUnknown })` brings a library's drafts up to the version an editor
-writes, read as the kit reads them. Unless `dropUnknown` is false, it takes out every prop the kit's blocks no longer
-have, whether set, bound or in a variant's override. It answers `{ drafts, changes }`, each change the widget it's in and
-a sentence (`describeChange`, `Card: Button's "active" is taken out`). It answers the very list when nothing changed. A
-block the kit hasn't got is left alone.
+writes, read as the kit reads them.
+
+- Unless `dropUnknown` is false, it takes out every prop the kit's blocks no longer have, whether set, bound or in a
+  variant's override. A block the kit hasn't got is left alone.
+- It answers `{ drafts, changes }`, each change the widget it's in and a sentence (`describeChange`,
+  `Card: Button's "active" is taken out`). It answers the very list when nothing changed.
 
 **`fromTemplate.ts`.** A widget or a layout copied from its app's template keeps where it came from in its `template`:
 the template's widget's or layout's `id`, a `fingerprint` of it as copied, and the copy as it was made, its `base`.
+
 It's a field of the draft, so it goes wherever the draft does: saved, loaded, kept in the drafts' history, undone and
 redone. A publication leaves it out (`createPublication`, `createLibrary`, and the releases module for a layout), so a
 reader's app never gets it. Each function here takes a widget or a layout alike.
@@ -188,9 +195,11 @@ reader's app never gets it. Each function here takes a widget or a layout alike.
 **`units.ts`.** `toUnits` reads a definition as units, keyed by variant, node, field and name. Each prop, binding,
 action, style, state style and token is a unit of its own; a field that's whole (`if`, `when`, `order`) is one. A node's
 or a variant's `id` unit says it's there. Beside them are each node's parent, each parent's children in order, and the
-variants' order. `fromUnits` puts a definition back together. Nodes are found with `tree.ts`'s `walk`. `recordsOf`
-gathers each node's, variant's and override's fields back from their units, for `fromUnits` and a layout's alike
-(`../layouts/units.ts`). A layout's units name its nodes in `words` (`slot "lead"`), as it has no blocks to say them.
+variants' order.
+
+`fromUnits` puts a definition back together. Nodes are found with `tree.ts`'s `walk`. `recordsOf` gathers each node's,
+variant's and override's fields back from their units, for `fromUnits` and a layout's alike (`../layouts/units.ts`). A
+layout's units name its nodes in `words` (`slot "lead"`), as it has no blocks to say them.
 
 **`threeWay.ts`.** It works on units, so it's one engine for a widget and a layout. `compareUnits` and `mergeUnits` take
 the three as units; `compareThreeWay` and `mergeThreeWay` read three definitions as units first.
@@ -234,16 +243,19 @@ same for a layout (`validateLayout`, with the library's widgets). Something that
 one problem.
 
 **`read.ts`.** `readDefinition(kit, definition, { to })` reads through the format's steps (`../formats/`), then the
-renames, and answers `{ definition, changes, problem? }`. One from a newer Curlytail is left as it is, with its
-`problem`. It never changes what it's given, and answers the very definition when there's nothing to do. It's kept by
-kit, version and definition, so reading it again answers the same. Everything that reads a widget reads it through
-this: `<Widget>`, `validateDefinition`, `loadLibrary` and the loader.
+renames, and answers `{ definition, changes, problem? }`.
+
+- One from a newer Curlytail is left as it is, with its `problem`.
+- It never changes what it's given, and answers the very definition when there's nothing to do.
+- It's kept by kit, version and definition, so reading it again answers the same.
+- Everything that reads a widget reads it through this: `<Widget>`, `validateDefinition`, `loadLibrary` and the loader.
 
 **`validate.ts`.** `validateDefinition(kit, definition)` answers `[]` when the definition draws as written. It checks
 the definition as it's read: its shape, its `version` (one from a newer Curlytail is refused in words that say so), its
-`match`, its tree and each variant, through `validate/` (its own README). `hasErrors` says whether any problem is an
-error, and `errorsOnly` keeps those. A warning never blocks. Two kinds are only ever warnings, as the widget still draws:
-accessibility and retired blocks.
+`match`, its tree and each variant, through `validate/` (its own README).
+
+`hasErrors` says whether any problem is an error, and `errorsOnly` keeps those. A warning never blocks. Two kinds are
+only ever warnings, as the widget still draws: accessibility and retired blocks.
 
 **`accessibility.ts`.** `accessibilityWarnings` warns, at each node, in the base and in each variant's tree, of:
 
@@ -274,6 +286,8 @@ URL, its `every`, or a reader the kit hasn't got, each problem naming it in its 
 
 `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`,
 `parseAction`, `CONDITION_OPS`, `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`,
-`SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `retiredUses`, `copyFromTemplate`, `fingerprint`,
-`templateUpdate`, `withoutTemplate`, `keepingTemplate`, `rebaseOnTemplate`, `compareWithTemplate`,
-`mergeWithTemplate`, and `STATES`, `STATE_LABELS` and `STATE_PROPERTIES`. The rest is core's own.
+`SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `retiredUses`, and `STATES`, `STATE_LABELS` and
+`STATE_PROPERTIES`.
+
+It gives a template's copy `copyFromTemplate`, `fingerprint`, `templateUpdate`, `withoutTemplate`, `keepingTemplate`,
+`rebaseOnTemplate`, `compareWithTemplate` and `mergeWithTemplate`. The rest is core's own.

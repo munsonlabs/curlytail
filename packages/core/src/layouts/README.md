@@ -40,6 +40,9 @@ with the section's band style. `bandStyle` keeps only what a band may set (`BAND
 
 - Sections fill top to bottom, each from what's left, so each item goes once.
 - A section with `repeat` goes round (`true` while items last, or a number of times) until a pass takes nothing.
+- A repeating section takes the items in their order. A slot takes the next items while they suit it and stops at the
+  first that doesn't, so an item appended later, a page loaded as the reader scrolls, is placed after every item before it.
+- A section that doesn't repeat takes from all that's left, so an item it wants can still come on a later page.
 - A slot `pin`s one item by id, or takes the next `fill.take` (1) items whose `fill.where` holds on their data.
 - When `fill.widgets` names some widgets, an item is taken only when one of them draws it (`drawnByFill`): the widget
   `definitions` picks for it. With `only`, it's taken only when that widget's variant's own rule suits it
@@ -87,9 +90,11 @@ place), `slot` or `variant` it's about. It checks:
 **`units.ts`.** `layoutToUnits(layout, base)` reads a layout as `../definitions/units.ts` reads a widget, so
 `../definitions/threeWay.ts` compares and merges it. The layout is the root, its sections its children, and their slots
 theirs. A slot's `span`, `rows` and `fill`, a section's `style`, the layout's `widths` and a variant's overrides are a
-unit for each of their fields. A section without an id is known by the base's slots it still holds, else by its place
-among the base's. `layoutFromUnits` puts the layout back together, each variant's `order` keeping only the slots
-still there. Both are for an editor (`./editing`).
+unit for each of their fields.
+
+A section without an id is known by the base's slots it still holds, else by its place among the base's.
+`layoutFromUnits` puts the layout back together, each variant's `order` keeping only the slots still there. Both are for
+an editor (`./editing`).
 
 **`templateMerge.ts`.** `compareLayoutWithTemplate(draft, layout)` and `mergeLayoutWithTemplate(kit, draft, layout,
 picks)` run the three-way on a copy's base, the copy and its template layout now, as `compareWithTemplate` does for a

@@ -96,10 +96,11 @@ it. Icons are `@curlytail/core/icon`'s, so a kit without them pays nothing for a
 alone.
 
 **Image sizes.** A kit can know how to ask for a picture at other widths: `createKit({ srcsetFor })`, a
-`(src, data) => srcset` given the address and the widget's data, answering `undefined` for a picture it can't. Then an
-Image sets that `srcset`, and `sizes` to the width it's drawn at (`../../render/useWidth.ts`). The browser loads the
-smallest that fills it at the screen's density, and a larger one if it's drawn wider. It waits to be measured before
-it's drawn, so only the one that fits is ever loaded.
+`(src, data) => srcset` given the address and the widget's data, answering `undefined` for a picture it can't.
+
+- An Image then sets that `srcset`, and `sizes` to the width it's drawn at (`../../render/useWidth.ts`).
+- The browser loads the smallest that fills it at the screen's density, and a larger one if it's drawn wider.
+- It waits to be measured before it's drawn, so only the one that fits is ever loaded.
 
 **`index.ts`** gathers them as `builtinBlocks`, each spec with its `component`. **`shared.ts`** holds `blockProps` and
 what the blocks read their props through: `toText`, `isBlank`, `toFlexAlign`, `clamp`, `gridColumns` (a Grid's

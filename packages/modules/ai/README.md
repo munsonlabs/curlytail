@@ -11,18 +11,9 @@ answer is held to the kit before it's kept, and asked again until it fits. Leave
 
 ## Using it
 
-A studio has it when it's in both lists of modules, its pages' and its server's. A dev server that runs the AI adds its
-routes as middleware (`createAiMiddleware`, from `./node`), as `curlytailAiPlugin` in `packages/ai-cli` does.
-
-```ts
-// The pages' (apps/studio/src/modules.ts)
-import ai from '@curlytail/ai/studio'
-export const studioModules = [ai]
-
-// The API's (apps/api/src/modules.ts)
-import ai from '@curlytail/ai/server'
-export const serverModules = [ai]
-```
+A studio lists it twice, in its pages' modules and its API's. A dev server that runs the AI adds its routes as
+middleware (`createAiMiddleware`, from `./node`), as `curlytailAiPlugin` in `packages/ai-cli` does. In the docs:
+[The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai).
 
 ## Entries
 
@@ -47,25 +38,13 @@ export const serverModules = [ai]
   - a block: `askForBlock` and `aiBlocksFiles`.
 - `applyEdits` applies a widget's edits all or nothing.
 
-**`./studio`** puts the AI in the studio's pages, and gives `ai`, a service.
+**`./studio`** puts the AI in the studio's pages, and gives `ai`, a service. Its parts are Ask AI in the editor (⌘J),
+Match a website in the Theme tab, an ask box at each of the studio's places with the studio's paw behind it, and
+Settings → AI. What each does is in the docs: [The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai#asking-it).
 
-- **In the editor**, Ask AI sits top centre (⌘J), and the prompt grows out of it. It switches between new widgets for
-  the library and the widget open. New widgets are added with their samples, and the first is opened. About the open
-  widget, it can name an element on it (`@`, or the canvas's Ask the AI) and have a design attached. A quick command is
-  made at once, and anything else is asked of the AI. Its edits are held to the kit and applied as one step to undo,
-  then kept, discarded or tried again.
-- **Match a website**, in the Theme tab, puts a site's look onto the theme and keeps its font files with the library.
-- **An ask box** sits at each of the studio's places, with things to start from. The studio's paw walks behind it
-  (Curlytail's, unless its branding gives one).
-  - Home: what to make, and in which library.
-  - A library's overview: new widgets, described or from a website, added with their samples. Once they're kept, the
-    site's front page is laid out. On each widget's card, the editor opens on it with the prompt open. On a card with
-    no sample, it offers Make a sample.
-  - Its Layouts page and the layout editor: a new layout, or the open one changed so it undoes.
-  - Its Extensions page: a block written as a web component. It's drawn in a sandboxed frame before Keep adds it to
-    the library's AI blocks extension.
-- **Settings → AI** connects a Curlytail AI on someone's machine, by its address and token, when the studio's own server
-  runs none.
+- An answer's edits to the open widget are applied as one step to undo, then kept, discarded or tried again.
+- A block from the Extensions page's ask box is drawn in a sandboxed frame before Keep adds it to the library's AI
+  blocks extension.
 
 **`./server`**'s default export is its server part. It imports nothing of Node, so it's safe in a
 Worker. It answers `/api/ai/build` and `/api/ai/build/status` by handing them to the Curlytail AI the request names
@@ -124,15 +103,13 @@ checks, so an answer gets the same tries wherever it's asked for.
 
 ## Trying it locally
 
-`./node` runs the `claude` command on whoever's machine it is, on their own login. There's no API key, and nothing to
-put in a file. Install Claude Code and sign in to it yourself, once (`claude`, then `/login`). `CURLYTAIL_AI=codex` asks
-the `codex` command instead, on its own login. Which model each job is asked of is `MODELS`, in `src/node/models.ts`.
-`CURLYTAIL_AI_MODEL` names one model for every job.
+`./node` runs the `claude` command on whoever's machine it is, on their own login, with no API key. In the docs:
+[Connecting it](https://curlytail-docs.pages.dev/studio-package/the-studio/ai#connecting-it).
 
-The API's dev server (`apps/api`, `npm run dev`) answers the AI's routes, on this machine only. Signed in to `claude`
-yourself, open a widget and press Ask AI, or Match a website in the Theme tab. Settings → AI says whether the studio's own
-server answers. A deployed studio's server runs no model, so there Settings → AI connects one on your machine:
-`curlytail-ai serve` (`packages/ai-cli`).
+- `CURLYTAIL_AI=codex` asks the `codex` command instead, on its own login.
+- `MODELS`, in `src/node/models.ts`, is which model each job is asked of. `CURLYTAIL_AI_MODEL` names one for every job.
+- The API's dev server (`apps/api`, `npm run dev`) answers the AI's routes, on this machine only. A deployed studio's
+  server runs no model, so Settings → AI connects `curlytail-ai serve` (`packages/ai-cli`) on someone's machine.
 
 ## Building a library headless
 
@@ -151,11 +128,13 @@ steps, each `{ at, text, phase }`, then what it made or why it failed. The API's
 way. A deployed studio hands it to the Curlytail AI the request names.
 
 `evaluate({ feeds, app })` builds a library for each feed the same way, with the model `MODELS` names (or
-`CURLYTAIL_AI_MODEL`). It saves nothing, and scores each library (`scoreLibrary`): its widgets, components and variants,
-how much of the feed it draws, and how many tries it took. It gives a total too. That sets one version of the rules and
-prompts against another on several sites, as one site can flatter either. A feed that can't be built is scored as
-failed, with its reason. `curlytail-ai eval` runs it, and `curlytail-ai mcp` gives an agent `kitTools` and
-`studioTools`.
+`CURLYTAIL_AI_MODEL`), and saves nothing. It sets one version of the rules and prompts against another on several sites,
+as one site can flatter either.
+
+- Each library is scored (`scoreLibrary`): its widgets, components and variants, how much of the feed it draws, and how
+  many tries it took. There's a total too.
+- A feed that can't be built is scored as failed, with its reason.
+- `curlytail-ai eval` runs it, and `curlytail-ai mcp` gives an agent `kitTools` and `studioTools`.
 
 ## In a Worker
 

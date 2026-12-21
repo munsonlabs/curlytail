@@ -2,9 +2,12 @@
 
 A widget says its `version`. When Curlytail's format changes in a way an older widget would be misread by, the change
 is a **step**: `{ from, to, changes }`. Each change is code: an `upgrade(value)` answering a new value without touching
-the one it's given, and a `describe` sentence. Nothing published is ever rewritten. Every reader brings what it reads up
-through the steps as it reads it (`readDefinition`, `../definitions/read.ts`), so a widget published before a step still
-draws. One from a newer Curlytail isn't guessed at. It's left as it is, and validation refuses it with a sentence.
+the one it's given, and a `describe` sentence. For a user: in the docs,
+[Changing a kit](https://curlytail-docs.pages.dev/core/concepts/changing-a-kit).
+
+- Nothing published is ever rewritten. Every reader brings what it reads up through the steps as it reads it
+  (`readDefinition`, `../definitions/read.ts`), so a widget published before a step still draws.
+- One from a newer Curlytail isn't guessed at. It's left as it is, and validation refuses it with a sentence.
 
 **A feature is a field an older reader would ignore and draw wrong**, where adding it changes no version (a layout's
 full-width items, a section's band).
@@ -22,7 +25,7 @@ sends an app a widget it can't read.
 
 | File                 | What it does                                                                           |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| `steps.ts`           | Any format's steps: checked, and a value brought up through them                       |
+| `steps.ts`           | Any format's steps, and a value brought up through them                                |
 | `definitionSteps.ts` | A widget's format: `DEFINITION_STEPS` (none yet), from `FIRST_DEFINITION_VERSION` (2)  |
 | `definitions.ts`     | `DEFINITION_VERSION`, the newest read, and `upgradeDefinition(definition, { to })`     |
 | `layoutSteps.ts`     | A layout's format: `LAYOUT_STEPS` (none yet), from `FIRST_LAYOUT_VERSION` (1)          |

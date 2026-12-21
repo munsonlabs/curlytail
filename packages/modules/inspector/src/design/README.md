@@ -1,10 +1,11 @@
 # inspector/src/design
 
-The Design tab of the right panel (`D`). It floats by what's selected and opens as an element is (`plugin.ts`'s
-`setup`). It has no dock head (`head: false`). Its own, `DesignHead.vue`, shows what's selected, or the widget; it docks
-the tab, floats it again, and drags it as a dock head would. It takes the place of the studio's Props (`replaces`),
-editing all Props did and more. Every change goes through the studio's `apply`, as a new definition the model made, so
-undo and the JSON follow.
+The Design tab of the right panel (`D`), in place of the studio's Props (`replaces`), editing all Props did and more.
+
+- It floats by what's selected and opens as an element is (`plugin.ts`'s `setup`).
+- It has no dock head (`head: false`). Its own, `DesignHead.vue`, shows what's selected, or the widget; it docks the
+  tab, floats it again, and drags it as a dock head would.
+- Every change goes through the studio's `apply`, as a new definition the model made, so undo and the JSON follow.
 
 | File                                        | What it is                                                                               |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -88,11 +89,12 @@ the theme's space steps (`StepSlider`).
 nothing when that's nothing. It has text colour and fill (pegboard's `ColourField`), and text size, weight, corners and
 shadow as named steps (`EditorSegmented`), and the box. Each resets to the theme. It writes the styles Full shows.
 
-**`simpleStyle.ts`.** `simpleOffer` is what Simple offers a block. That's the block's own `inspector.simple`. For
-Curlytail's own blocks, it's the lists kept here, so readers never download them. Else it's every control that suits
-the block, and the box. Colours come first, then each scale's steps from Curlytail's tokens and the kit's along it
-(`text-`, `weight-`, `radius-`, `shadow-`). The text ones are only for a block that isn't a container. It also says
-which step a value is.
+**`simpleStyle.ts`.** `simpleOffer` is what Simple offers a block, and it also says which step a value is.
+
+- It's the block's own `inspector.simple`. For Curlytail's own blocks, it's the lists kept here, so readers never
+  download them. Else it's every control that suits the block, and the box.
+- Colours come first, then each scale's steps from Curlytail's tokens and the kit's along it (`text-`, `weight-`,
+  `radius-`, `shadow-`). The text ones are only for a block that isn't a container.
 
 **`StyleWhenSection.vue` and `StyleWhenRule.vue`.** Each rule's condition is an `IfField` over what it reads. Its styles
 are offered tokens as Style's are. In a variant, its own rules take the place of the base's.

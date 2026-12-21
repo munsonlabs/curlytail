@@ -1,10 +1,15 @@
 # Deploying
 
-This deploys the studio's API (`apps/api`) on Cloudflare Workers, and the studio (`apps/studio`) on Cloudflare Pages,
-signing people in with any OIDC provider. It also deploys the static sites on Cloudflare Pages. It runs from a person's
-own shell or a workflow, as one command, `vp run deploy`, which says how it's used when run alone. What's deployed comes
-from the command. Every setting and secret comes from the environment, never a flag.
-[`apps/studio/README.md`](../../apps/studio/README.md) lists the settings and what the account needs.
+This deploys Curlytail's own studio and sites, as one command, `vp run deploy`, from a person's shell or a workflow:
+
+- the studio's API (`apps/api`) on Cloudflare Workers, and the studio (`apps/studio`) on Cloudflare Pages, signing
+  people in with any OIDC provider;
+- the static sites on Cloudflare Pages.
+
+What's deployed comes from the command, which says how it's used when run alone. Every setting and secret comes from
+the environment, never a flag. [`apps/studio/README.md`](../../apps/studio/README.md) lists the settings and what the
+account needs. A studio of your own is in the docs:
+[Deploying a studio](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio).
 
 | Command                                        | What it does                                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------- |

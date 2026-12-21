@@ -22,11 +22,15 @@ The parts the studio's own pages are made of, each drawn with pegboard's parts a
 | `restoreLibrary.ts`     | `useRestoreLibrary()`, bringing a library back and saying so                                                    |
 | `newLibrary.ts`         | What's said of a new library's id and its app's address, and of how it starts                                   |
 
-**`LibraryCard.vue`.** Its cover is the library's first widget a sample takes, drawn small with its app's kit in its
-look, once it's near the screen. Its name opens the overview, and glides into the overview's title as the page changes
-(`library-<id>`). It shows the id, how many widgets, and each module's `library-card` part (given `library` and
-`summary`, what the module says of it). Its ⋯ menu goes to its widgets or the studio, or deletes it. Deleting asks twice
-(pegboard's `useConfirmItem`), and a toast says what it takes. The library then goes to the trash, with Undo on the toast.
+**`LibraryCard.vue`.**
+
+- Its cover is the library's first widget a sample takes, drawn small with its app's kit in its look, once it's near
+  the screen.
+- Its name opens the overview, and glides into the overview's title as the page changes (`library-<id>`).
+- It shows the id, how many widgets, and each module's `library-card` part (given `library` and `summary`, what the
+  module says of it).
+- Its ⋯ menu goes to its widgets or the studio, or deletes it. Deleting asks twice (pegboard's `useConfirmItem`), and a
+  toast says what it takes. The library then goes to the trash, with Undo on the toast.
 
 **The skeletons.** `AskSkeleton` stands in pegboard's `PromptField` and `PromptStarters` (`loading`), with `starters`
 across (half as many on a phone), laid out as the ask boxes are. It's on home under the greeting, and in
@@ -41,9 +45,12 @@ Given the library's name, it draws its head too (pegboard's `PageHero`, loading)
 library's app is read.
 
 **`NewLibraryModal.vue`** asks for a name, and makes the id from it. The id is refused, in a sentence, when it's taken or
-isn't one. When the `app` service can say, it asks where the library's app is installed: it offers an address, reads the
-app there as it's typed, and says which is installed or why none is. It asks whether to start with that app's template,
-else the one built in. The library is then made, named its app, started, listed and opened on its overview.
+isn't one.
+
+- When the `app` service can say, it asks where the library's app is installed: it offers an address, reads the app
+  there as it's typed, and says which is installed or why none is.
+- It asks whether to start with that app's template, else the one built in.
+- The library is then made, named its app, started, listed and opened on its overview.
 
 **`LookReview.vue`** is a dialog over the overview and the Theme page. It's given core's `lookUpdates`.
 
@@ -59,9 +66,10 @@ headings (`use`), and the made stylesheet's address is there to copy.
 
 **`BrandingSettings.vue`** edits the home page's heading and line, the accent with pegboard's `ColourField`, and the
 logo and paw as SVGs, showing how they draw. It saves for everyone. A part left empty isn't kept, so the next source
-shows. A refusal is the server's sentence. In `brandingForm.ts`, `typedFrom` and `brandingFrom` go between the form and
-what's kept, `brandingProblems` says what's wrong with a part, and `accentHint` warns when white text on the accent is
-hard to read.
+shows. A refusal is the server's sentence.
+
+In `brandingForm.ts`, `typedFrom` and `brandingFrom` go between the form and what's kept, `brandingProblems` says
+what's wrong with a part, and `accentHint` warns when white text on the accent is hard to read.
 
 **`LibrarySharing.vue`** is for a library's publishers, where there are roles. It sets everyone in the studio at their
 own role, or not, and each person, domain, group or client the library is shared with at a role (pegboard's

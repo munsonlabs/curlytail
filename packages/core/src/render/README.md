@@ -171,10 +171,12 @@ with `drawing: false`, and the widget stays as it was.
 ## Placeholders
 
 An editor gives `<Widget>` a `placeholder` slot. Every node of the widget's own (never a nested widget's) that failed,
-or drew nothing, draws it beside the block. Whether it drew is found by `drawn.ts` (`drewSomething`), through the
-components and fragments a block draws with. The placeholder is in an element with the node's ids, so it can be picked.
-It's handed the `node`, its `block`, the path it read that was `empty`, and the `error` it failed with, so the editor
-says why in its own words.
+or drew nothing, draws it beside the block.
+
+- Whether it drew is found by `drawn.ts` (`drewSomething`), through the components and fragments a block draws with.
+- The placeholder is in an element with the node's ids, so it can be picked.
+- It's handed the `node`, its `block`, the path it read that was `empty`, and the `error` it failed with, so the editor
+  says why in its own words.
 
 The block stays drawn, so the moment it has something the placeholder goes. A container's nothing is its children's, a
 Slot's is its use's children's, and a component's root's is its use's, so none of those stands one in. An app gives no

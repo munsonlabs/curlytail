@@ -3,28 +3,8 @@
 `@curlytail/core/element`: custom elements, Vue inside them, that draw from a published library on a page built with
 any tools or none. `<curlytail-widget>` draws one widget, and `<curlytail-layout>` draws items laid out by one of the
 library's layouts. They know nothing of studios or installs. Whoever defines them says where a library's index is
-(`indexFor`) and where the styles are (`stylesheet`, an address with core's `style.css` and the kit's blocks' styles in
-it).
-
-```ts
-const options = {
-  kit,
-  context,
-  indexFor: ({ library, channel }) => `https://studio.example.com/published/${library}/${channel}.json`,
-  stylesheet: '/widgets.css',
-}
-defineWidgetElement(options)
-defineLayoutElement(options)
-```
-
-```html
-<curlytail-widget library="news" widget="pull-quote">
-  <script type="application/json">
-    { "id": "mayor", "quote": "Not on the green belt." }
-  </script>
-</curlytail-widget>
-<curlytail-layout library="news" layout="front"></curlytail-layout>
-```
+(`indexFor`) and where the styles are (`stylesheet`). How to use them: in the docs,
+[A page with no Vue](https://curlytail-docs.pages.dev/guide/getting-started/installing#a-page-with-no-vue).
 
 | File                | What it does                                                                             |
 | ------------------- | ---------------------------------------------------------------------------------------- |

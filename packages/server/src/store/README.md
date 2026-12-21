@@ -32,10 +32,11 @@ say anything:
 - its first bytes are that kind's (a PNG starts `89 50 4E 47`).
 
 Each is kept under its name and a fingerprint of its bytes (`site-logo.k3x9a2b.png`), so the same file is kept once and
-its address never changes. It's published as it's saved, for apps to load and cache for good. What each is,
-`{ file, name, size }` or a font's face, is kept beside the library's drafts. A library's fonts also have a stylesheet
-made from their faces (`fonts.css`, an `@font-face` each). It's made again with every change, and gone with the last
-face. A webview has its library's.
+its address never changes. It's published as it's saved, for apps to load and cache for good.
+
+- What each is, `{ file, name, size }` or a font's face, is kept beside the library's drafts.
+- A library's fonts also have a stylesheet made from their faces (`fonts.css`, an `@font-face` each). It's made again
+  with every change, and gone with the last face. A webview has its library's.
 
 **Where each thing is kept** (`places.ts`). A library is a folder, so moving it is moving the folder, whatever was kept
 in it:

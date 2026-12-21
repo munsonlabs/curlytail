@@ -5,7 +5,7 @@ with the app's kit.
 
 | File                | What it is                                                                 |
 | ------------------- | -------------------------------------------------------------------------- |
-| `index.ts`          | The entry: `defineInstallElement` and `indexAt`                            |
+| `index.ts`          | The entry: `defineInstallElement`                                          |
 | `installElement.ts` | `defineInstallElement(app, { studio, stylesheet })`, and `indexAt(studio)` |
 
 `defineInstallElement` gives core's `<curlytail-widget>` and `<curlytail-layout>` with the app's kit. `indexAt(studio)`

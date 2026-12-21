@@ -72,61 +72,29 @@ a `v-model`, and so is who's reading (`context`).
 **One state.** Every part reads the one state. It changes the widget only through `apply`, or the JSON through
 `edit`. Undo and redo follow both, and the widgets the studio was given are never changed.
 
-**The canvas** draws the open widget in one frame by default:
+## The editor
 
-- on the sample picked, of those its match takes;
-- at the width picked, or one dragged to from the frame's edge (a pinned variant's width, where its rules hold);
-- light, dark or the page's scheme;
-- zoomed about the pointer.
+What a person sees and does in it: in the docs,
+[The widget editor](https://curlytail-docs.pages.dev/studio-package/the-studio/widget-editor). What its code holds to:
 
-It can draw a frame for every sample the widget takes instead, or the sample it's on bent into edge cases, or each
-width, or light and dark.
-
-**Who's reading** is the app's `context`. Its values are set in a popover, to see what that reader gets.
-
-**Try and Select.** In Try, a tap does what it would for a reader, with its guard asked first. What the widget asks of
-the app is logged instead of run, and the app's own track never hears it. In Select, a click picks the node of its
-`data-node-id` and runs no action. The Props card floats beside the picked block and sets its props. It opens as a
-block is picked, and has no button of its own. The JSON panel applies each widget typed into it.
-
-**Issues.** What's wrong with the open widget is listed under the JSON and counted in the toolbar. Picking an issue
-picks its node, and under the JSON it shows the node there too.
-
-**The widget list** opens from the widget's name. Its foot's ⋯ moves the open widget earlier or later in the order
-widgets are tried, or deletes it (undone from the toast that says so). From there you can also:
-
-- make a **new** widget or component, blank or a copy with a new id for every node. Its id comes from its name, one no
-  widget has, and it's at the version written.
-- **import** a widget or a list of them as JSON, pasted or a file. Each goes through `admit`, and its problems show
-  before it's added. One whose id is there already replaces it.
-- **export** the open widget or every one as JSON, to copy or download, in the shape Import takes back.
-
-`NewWidgetModal` is the first of those for a page outside the studio (a library's overview). It emits `create` with the
-widget made.
-
-**How it's drawn.** Its parts are drawn with [`@curlytail/pegboard`](../pegboard), on its tokens, light and dark. The
-app imports `@curlytail/pegboard/style.css` once and wraps the page in its `BaseApp`. It's laid out as pegboard's editor
-recipe is. The canvas fills the studio, each frame a `CanvasFrame`, with a `SelectionFrame` round the picked block.
-Floating `EditorPill`s sit round it:
-
-- top left, the widget;
-- in the middle, its width and light or dark;
-- top right, Simple or Full, undo, the issues, the page's theme and ⋯;
-- along the bottom, Select or Try, the actions, the frames, the sample, who's reading, a button for each panel, and the
-  zoom.
-
-The bars fold a step at a time as the window narrows (`compact`, `bottomCompact`), never onto a second row. `src/shell/`
-says what each step folds.
+- **Try** asks a tap's guard first. What the widget asks of the app is logged instead of run, and the app's own track
+  never hears it. **Select** picks the node of a click's `data-node-id` and runs no action.
+- **Issues** are listed under the JSON and counted in the toolbar. Picking one picks its node.
+- A **new** widget's id comes from its name, one no widget has, and it's at the version written; a copy has a new id for
+  every node. An **import** goes through `admit`, its problems shown before it's added, and replaces a widget of its id.
+  `NewWidgetModal` is New for a page outside the studio (a library's overview).
+- **How it's drawn.** Its parts are [`@curlytail/pegboard`](../pegboard)'s, on its tokens, light and dark. The app
+  imports `@curlytail/pegboard/style.css` once and wraps the page in its `BaseApp`. Each frame is a `CanvasFrame`, with
+  a `SelectionFrame` round the picked block and floating `EditorPill`s round the canvas.
+- The bars fold a step at a time as the window narrows (`compact`, `bottomCompact`), never onto a second row.
+  [`src/shell/`](src/shell) says what each step folds.
 
 **The panels** are in [`@curlytail/pegboard/docks`](../pegboard/src/features/docks), laid out by pegboard's
 `DockLayout`.
 
-- They're docked down the side. Each has a head that drags it to the other side, among another's tabs, or floating by
-  the picked block.
-- Each is resized at its inner edge, and opened from its button or key (`T`, `G`, `U`, `J`). Where each is is
-  remembered in the browser.
+- Each is resized at its inner edge, and where each is is remembered in the browser.
 - A side grows out of the button of the panel opened on it, and shrinks back into it. It fades instead for a reader
-  who'd rather less motion. A panel being dragged is its icon and label.
+  who'd rather less motion.
 - The canvas is always the whole window under them. Its dots are the only ones, and the whole of it pans. The frames
   are centred, fitted and wrapped in what the docked panels leave, and the bottom bar is centred on the window.
 - With under 520px left beside them, the panels go over the canvas and leave it all. On a phone they come up one at a
@@ -187,38 +155,19 @@ change.
 - `themes` leaves out a light theme's dark partner.
 - No widget is marked `changed` while `published` is false.
 
-**When a widget draws** is its rules, set from the bottom bar. Each rule is a path in the samples, a test its type
-allows and a value, and the bar says how many of the samples they take. The bottom bar's button says them as a
-sentence (“Data whose type is video”). A node's `if`, and a variant's rule on the data, is one such rule or any of
-several, over what it can read. They're set in the Props card and the Variant popover. `IfField` and `MatchFields` are
-the same fields for another editor.
+**The bottom bar's rules.** A node's `if`, and a variant's rule on the data, is one rule or any of several, over what
+it can read, set in the Props card and the Variant popover. `IfField` and `MatchFields` are the same fields for another
+editor.
 
-**A widget's variants** are set in the bottom bar's Variant popover, in Full. ⌘K's Variants and rules opens it too.
+**Variants.** While one's pinned, the popover lists what it hides, each to show again. Pinning one draws it at a width
+where it applies; with neither pinned nor Follow, a hint says which draws at the focused frame. Each frame's tag says
+the variant it draws.
 
-- They're tried in order, and the first whose rules hold draws. One with no rules draws only while it's pinned.
-- Each can be added, named, moved and removed, and has a size, a width and a rule on the data.
-- Above them is the choice of what's drawn. While one's pinned, the popover lists what it hides, each to show again.
-- Pinning one draws it at a width where it applies, and sends the Props card's edits to its overrides. An amber hint
-  says so, with Back to base.
-- Follow sends edits to whichever variant the rules draw at the focused frame's width. With neither, a hint says which
-  draws there.
-- Each frame's tag says the variant it draws, and the frames can draw each variant side by side.
+**A component's props.** Delete says how many uses set the prop.
 
-**A component's props** are in the bottom bar while it's open, with what uses it. Each prop has a name, description,
-type, options, default, example and whether it's required. Renaming one renames what reads it, and Delete says how many
-uses set it. The component is drawn on its own with each prop's example.
-
-**A widget's own data from URLs** is the Data tab's. Each fetch's URL is typed or bound, with how often it's asked again
-and its reader, and what's wrong with it. It's tried live with its answer listed, and then offered in every picker that
-binds.
-
-**The library's look** is the Theme tab's. It holds its tokens for every widget (`v-model:vars`), or one widget's own
-`vars` over them. A colour is set light and dark apart, and a font offers the library's own families first (a plugin's
-`fonts` service).
-
-**The icon set** is the Icons tab's: a pinned set, the kit's own or an address, the library's own SVGs (cleaned before
-they're kept), and names mapped. An icon's name is picked from the library's own and those its widgets draw. An image
-is picked from the library's own through a plugin's `images` service.
+**The library's look** is the Theme tab's: its tokens for every widget (`v-model:vars`), or one widget's own `vars`
+over them. A font offers the library's own families first (a plugin's `fonts` service). An icon set's own SVGs are
+cleaned before they're kept, and an image is picked through a plugin's `images` service.
 
 **Names shared between packages:**
 

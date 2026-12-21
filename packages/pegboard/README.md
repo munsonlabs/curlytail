@@ -6,241 +6,18 @@
 
 </div>
 
-What an editor in Vue is made of, so each editor only says what it does. A studio, its plugins and a layout editor can
-all be built from it, and nothing in it knows which app it's in. Every part is drawn with pegboard's own base parts
-(below). Their accessible behaviour is [Reka UI](https://reka-ui.com)'s, and the drawer's is
-[vaul-vue](https://github.com/unovue/vaul-vue)'s, under pegboard's own stylesheet. It needs no component library and no
-CSS framework.
+What an editor in Vue is made of, so each editor only says what it does. Its parts are drawn with Reka UI's behaviour
+under pegboard's own stylesheet, with no component library and no CSS framework.
 
-| Entry                           | What it is                                                                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `@curlytail/pegboard`           | The parts below: base, shell, fields, overlays, feedback, panels, canvas, AI, dashboard, data and charts                           |
-| `@curlytail/pegboard/drag`      | Drag and drop over Pragmatic drag and drop ([`src/features/drag`](src/features/drag/README.md))                                    |
-| `@curlytail/pegboard/docks`     | Dockable panels, dragged between sides, floated, remembered ([`src/features/docks`](src/features/docks/README.md))                 |
-| `@curlytail/pegboard/tree`      | A tree of layers, and the breadcrumbs to what's selected ([`src/features/tree`](src/features/tree/README.md))                      |
-| `@curlytail/pegboard/devices`   | A page on a phone or a tablet, and a grip that resizes it ([`src/features/devices`](src/features/devices/README.md))               |
-| `@curlytail/pegboard/tour`      | A guided tour over the real interface, each step setting up what it points at ([`src/features/tour`](src/features/tour/README.md)) |
-| `@curlytail/pegboard/style.css` | The look, below: its tokens, and the page reset `BaseApp` draws in (`src/styles/`)                                                 |
-
-## TypeScript
-
-Pegboard is written in TypeScript. Each entry ships its declarations beside it (`dist/<entry>.d.mts`, in its
-`exports`' `types`), with the types its parts take and give:
-
-```ts
-import { NumberField, type NumberFieldProps, type Shortcut } from '@curlytail/pegboard'
-import { useDocks, type DockPanel } from '@curlytail/pegboard/docks'
+```bash
+npm install vue reka-ui @vueuse/core @munsonlabs/sigil https://pkg.pr.new/munsonlabs/curlytail/@curlytail/pegboard@main
 ```
 
-A part's own types are in the `<Part>.types.ts` in its folder's `scripts/` ([Writing a part](#writing-a-part)). They are
-its `…Props` (`NumberFieldProps`), its events, its slots, its `ui`'s parts and the items it takes. A piece only its
-parent draws declares its types inline.
+Using it, its look and tokens, every part's props and slots, and every type: in the docs,
+[Pegboard](https://curlytail-docs.pages.dev/pegboard/getting-started/introduction). Each part's demo is in its
+playground, `curlytail-pegboard.pages.dev`.
 
-What several parts share is in `src/types/`:
-
-- a file for each kind of part that shares any (`base.ts`, `fields.ts`, …), with sizes, colours and a menu's items;
-- a file for each feature (`docks.ts`, `tree.ts`, …);
-- `keys.ts` (shortcuts and commands), `page.ts` (the theme and page changes), `labels.ts`, and `docs.ts` (what a `docs`
-  export holds);
-- `style.d.ts` (for `style.css`) and `vite-env.d.ts`.
-
-Each entry exports them all, wherever they're declared. In `src/`, everything, types too, is imported by a relative
-path. An app may read pegboard's source (its `source` export condition), and there an alias would mean the app's own
-folder. Only `test/` imports by `@/` (`src/`).
-
-`npm run check` checks the types too: `vp check` checks the scripts, and `vue-tsc` the components.
-
-## The look
-
-An app imports `@curlytail/pegboard/style.css` once (after its own CSS framework's, if it has one), wraps pegboard's
-parts in `BaseApp` (below), and has nothing more to do. The parts' own styles come with them. Each component's comes
-from its source, and the built entries import theirs (`dist/parts.css`) themselves.
-
-The stylesheet is `src/styles/index.css`, which imports the rest of `src/styles/` in the order they cascade, a file
-each:
-
-| File          | What's in it                                                                                         |
-| ------------- | ---------------------------------------------------------------------------------------------------- |
-| `schemes.css` | The colours and lifts each scheme declares again (`.light`, `.dark`), and the hairline shadows       |
-| `tokens.css`  | The tokens that are the same in every scheme: type, corners, speeds, layers, the size scale, dense   |
-| `reset.css`   | The page reset inside `BaseApp`'s root (`base` layer), the parts' scheme, and the page's on `<html>` |
-| `shared.css`  | The classes parts and apps share (`.editor-label`, `.editor-fields`, `.editor-stage`, …)             |
-| `motion.css`  | The keyframes the base parts come and go by, a page change's timing, and less motion when asked      |
-| `states.css`  | What scripts put on any element: a name you drag (`scrub`), a lifted drag, a tour's step             |
-
-`shared.css` also has `.editor-page`, `.editor-bar` and `.editor-directional`, among others.
-
-- **Tokens.** There's one semantic set, light and dark (`--editor-*`, below). It has a stage, the surface on it, a field
-  a step off the surface, a hairline border, three greys of text, ink and blue, and corners, shadows, sizes, speeds and
-  layers. Each part reads the same token for the same role, so an app themes pegboard by setting tokens.
-- **A page reset.** `BaseApp`'s root (`.editor-app`) resets everything inside it, as Tailwind's preflight does, the
-  app's own markup too. Margins, borders, lists and headings are reset, and buttons and fields are drawn plain. So the
-  parts draw the same over an app with a reset or with none. Wrap the page, or the part of it drawn with pegboard;
-  what's outside is left as it is.
-  - The reset is in the `base` layer, which Tailwind v4 declares below its `components` and `utilities`
-    (`@layer theme, base, components, utilities`), so any utility wins over it. In an app without Tailwind, any
-    unlayered rule of the app's wins.
-  - The base parts' own styles are in `:where()`, so any class an app or a part gives one wins too.
-  - The root takes the font and the text colour. The page's background is the app's. Less motion, below, applies only
-    inside the root too.
-- **One rule per colour.** Blue is what's selected. Ink (black, or white in the dark) is the one thing to do. Teal is
-  the AI and nothing else (`--editor-ai`, which a host may set). Amber is what changed, and green what's live.
-- **Words that read.** Text is muted grey or darker, at 4.5:1 or more on the surfaces and fields (WCAG AA), in light
-  and dark. So is a placeholder (`--editor-placeholder`). So is each colour (`--editor-primary`, `-info`, `-success`,
-  `-warning`, `-error`), on the surfaces and fields and on its own 10% and 15% tints over them. A warning's tints are
-  mixed from `--editor-warning-fill`. The dimmed grey is for icons and lines. A disabled part is faded, and says so as
-  well (`disabled`, or `aria-disabled` on one that isn't a control).
-- **Sizes in rem**, so an editor grows with the reader's text size. Px is only for hairlines, shadows and transforms.
-- **Pegboard's own overlays.** Tooltips are drawn in ink, and popovers as surfaces. These, and the scheme (`.light`,
-  `.dark`), are pegboard's own, inside `BaseApp`'s root. An app's own menus, popovers and tooltips are left as they
-  are, unless the app opens them there too, so they stack with pegboard's and look like them. `BaseApp`'s slot gives
-  `portal` for that, and `usePortalTarget` gives the same inside it. Pegboard's menus draw themselves as surfaces
-  wherever they open. Fields are dense in `.editor-fields`, a label is in small capitals (`.editor-label`), and things
-  grow in from where they're anchored.
-- **On a phone, what opens comes up from the bottom.** Under 640px (`useNarrowScreen`), every menu, popover and dialog
-  pegboard opens is an `EditorSheet`, titled, with rows big enough for a finger. That's `BaseDropdownMenu` and every
-  menu on it (`ThemeButton`, `EditorChoice`'s, a `UserItem`'s), `DashboardSwitcher`, the tab bar's More,
-  `ContextMenu`, `BarPopover`, `EditorModal` and the pickers. A menu in a form that should stay small says
-  `sheet: 'never'`. `BaseSelect` and `BaseCombobox` are fields, and open where they are.
-- **Right to left, too.** `BaseApp`'s `dir` (`ltr` or `rtl`) is its root's and Reka UI's. When it isn't given one,
-  it's the page's `<html dir>`. Everything inside it then reads right to left:
-  - every part is laid out by its start and end (logical properties);
-  - a submenu opens toward the start;
-  - the arrows step the way they point (tabs, a split pane's handle, a slider, a tree, a breadcrumb's path, an icon
-    grid);
-  - an icon that points along the line (a next page's chevron, a breadcrumb's separator, a submenu's) is mirrored
-    (`.editor-directional`, which an app's own icons can take too);
-  - a side an app names (the docks', a dashboard's sidebar, a slideover's, a drawer's, the toasts' corner) is `start`
-    or `end`, as the line of text runs: left and right left to right, and the other way round right to left;
-  - a floating part's `side` (a popover's, a tooltip's, a tour card's) is Reka UI's, `left` or `right` as drawn either
-    way.
-
-  What's drawn in a picture's own space stays as it is: the canvas, its rulers and selection, a chart's axes, a
-  device's frame, a colour's and a gradient's bars, and code.
-
-- **Less motion, when asked.** For a reader who's asked for it (`prefers-reduced-motion: reduce`), everything pegboard
-  animates is instant or a plain fade. A sheet sliding up, the docks' sheet turning to another panel, a drop zone's
-  highlight, a lift and a selection gliding are instant, and `spawnFrom` and `returnTo` fade. A morph and a page change
-  happen at once, and a tour scrolls to its step without gliding.
-- **Each component styles itself** in its own scoped sheet, `styles/<Part>.css` in its folder, with named classes, not
-  utility classes ([Writing a part](#writing-a-part)).
-
-### Tokens
-
-Colours, declared again by each scheme (`.light`, `.dark`), so a part marked `.dark` inside a light page is dark:
-
-| Token                                                                     | What it is                                                                                             |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `--editor-stage`, `--editor-dot`                                          | The canvas behind everything, and its dots                                                             |
-| `--editor-page`, `--editor-page-line`                                     | An app's own pages (a home, a list), lighter than the stage, and their faint grid (`.editor-page`)     |
-| `--editor-surface`                                                        | The background of a bar, a panel, a menu, a popover, a dialog or a card, and of an outline field       |
-| `--editor-field`, `--editor-field-hover`                                  | A step off the surface (a field, a hovered row, a soft button), and a step further when hovered        |
-| `--editor-border`, `--editor-border-strong`                               | The hairline round and between things, and the stronger one round an outline control                   |
-| `--editor-border-control`                                                 | The edge of a checkbox or a radio, empty until it's on, at 3:1 on the surfaces and fields              |
-| `--editor-text`, `--editor-text-muted`, `--editor-text-dimmed`            | Words, quieter words (4.5:1 on the surfaces and fields), and icons and lines (not words)               |
-| `--editor-placeholder`                                                    | What an empty input, select or combobox says, at 4.5:1 on the fields, hovered too                      |
-| `--editor-inverted`, `--editor-text-inverted`                             | Ink (a solid neutral button, a tooltip, the neutral focus ring), and what's written on ink or a colour |
-| `--editor-primary`, `--editor-primary-soft`                               | Blue, what's selected, and it faint behind what's selected                                             |
-| `--editor-info`, `--editor-success`, `--editor-warning`, `--editor-error` | The other colours a part is given (`color`)                                                            |
-| `--editor-warning-fill`                                                   | The amber a warning's tints are mixed from (a soft badge, an alert)                                    |
-| `--editor-chart-1` … `--editor-chart-6`                                   | A chart's series, in that order, never cycled, as graphics at 3:1 on the surfaces and fields           |
-| `--editor-lift`, `--editor-lift-lg`                                       | How far a bar or panel is lifted off the stage, and how far what floats is                             |
-| `--editor-shadow`, `--editor-shadow-lg`                                   | A hairline round each, as a bar's or panel's shadow, and what floats'                                  |
-| `--editor-shadow-overlay`                                                 | What opens over the page: `--editor-shadow-drop` with a hairline round it                              |
-
-- An app's own accent, in place of the blue, is `BaseApp`'s `accent` (below).
-- Words in each colour, and in blue, read at 4.5:1 on that colour's 10% and 15% tints.
-- `--editor-warning-fill` is lighter than a warning's words, so they read amber on its tints.
-- What floats (`--editor-lift-lg`, `--editor-shadow-lg`) is the prompt or a lifted card. What opens over the page
-  (`--editor-shadow-overlay`) is a popover, a menu, a select's list or a modal.
-
-The same in every scheme:
-
-| Token                                                                                 | What it is                                                                                                  |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `--editor-ai`                                                                         | The AI's teal (a host may set it)                                                                           |
-| `--editor-text-on-ai`                                                                 | What's written on the AI's teal: white, in either scheme                                                    |
-| `--editor-font-sans`, `--editor-font-mono`                                            | The type, and the type of code, keys and numbers                                                            |
-| `--editor-shadow-drop`, `--editor-shadow-tooltip`                                     | The shadow under what opens over the page, and a tooltip's                                                  |
-| `--editor-radius-base`                                                                | The corner every control's is a step of: a chip's, 5px                                                      |
-| `--editor-radius-key`, `-tooltip`, `-control`, `-card`                                | Its steps: a key's (× 1.2), a tooltip's (× 1.3), a control's (× 1.5), a card's, a dialog's, a toast's (× 2) |
-| `--editor-radius-surface`                                                             | The corner of a bar, a panel, a menu or a popover: 12px                                                     |
-| `--editor-size-<xs…xl>-height`, `-padding-block`, `-padding-inline`, `-gap`           | The size scale every control reads by its `size`: 24, 28, 32, 36 and 40px tall                              |
-| `--editor-size-<xs…xl>-font-size`, `-line-height`, `-icon-size`, `-font-size-touch`   | Its text and line, its icon, and a field's text under 48rem wide                                            |
-| `--editor-heading-font-size`, `--editor-heading-line-height`                          | A number that matters on a page (`StatTile`): 24px on a 32px line                                           |
-| `--editor-dense-height`, `-radius`, `-font-size`, `-button-size`, `-icon-size`        | Dense, as an inspector's fields are                                                                         |
-| `--editor-disabled-opacity`                                                           | How faint a disabled control is                                                                             |
-| `--editor-checker`                                                                    | The checks a colour with transparency is drawn over                                                         |
-| `--editor-stage-grid`, `--editor-stage-dot-size`                                      | How far apart the stage's dots are (18px), and how big each is (`.editor-stage`)                            |
-| `--editor-page-grid`                                                                  | How far apart the page's grid lines are (3rem, `.editor-page`)                                              |
-| `--editor-duration-fast`, `--editor-duration`, `--editor-duration-slow`               | How long things move: what pops open (100ms), a hover's colour (150ms), what slides or fades (200ms)        |
-| `--editor-ease`, `-ease-out`, `-ease-in-out`, `-spring`, `-bounce`                    | How they move                                                                                               |
-| `--editor-z-raised`, `-floating`, `-drag`, `-overlay`, `-popover`, `-alert`, `-toast` | What stacks over what                                                                                       |
-
-- A control's height on the size scale comes from its padding and its line.
-- A field's text under 48rem wide (`-font-size-touch`) is larger, so a phone doesn't zoom into it.
-- Dense is 24px tall, with 6px corners, 11.5px text, and 22px icon buttons with 12px icons.
-- The layers, from the bottom: `raised` is a hint over the canvas (10), `floating` a floating panel (20), `drag` a drop
-  line over the page (40), and `overlay` dialogs and drawers (50). `popover` is what opens from a trigger (50, so it
-  opens in a dialog too), `alert` a failed save (60), and `toast` the toasts (100).
-
-Some tokens are set by a context and unset otherwise, so each field falls back to its own size's:
-
-- `--editor-field-height`, `-radius`, `-font-size`, `-soft-background` and `-soft-hover-background`, for every text
-  field, a select and a combobox (the last two are the soft ones' fill);
-- `--editor-field-button-size`, `-padding`, `-icon-size`, `-color` and `-hover-color`, for a button that's an icon
-  alone.
-
-`.editor-fields` sets them to the dense ones, and its text to the dense size (a label's), so a field made later is
-dense in it too:
-
-```css
-.editor-fields {
-  --editor-field-height: var(--editor-dense-height);
-  --editor-field-radius: var(--editor-dense-radius);
-  /* … */
-}
-```
-
-A script that waits on a move (a toast sliding away) reads `DURATION_SLOW` (`src/utils/durations.ts`), the same as
-`--editor-duration-slow`. An app that changes the token changes how parts move, not how long they wait. What can wait on
-the move itself does: a combobox empties its search once its list has gone, however long its closing took.
-
-The theme (`usePageScheme`, `useThemeMenu`, `ThemeButton`) is light or dark. It's VueUse's `useColorMode` (`dark` on
-`<html>`, kept under `vueuse-color-scheme`), made the first time a part asks, so a page that never offers a theme keeps
-its own scheme. The browser draws the `<html>` it marks in that scheme too (`color-scheme`), its scrollbars and
-overscroll included.
-
-A part's own look past the tokens is its custom properties (`--base-button-height`), each listed in its reference. Set
-one on the part, or on anything around it, and every part of that kind inside takes it
-(`.my-toolbar { --base-button-height: 1.75rem }`).
-
-### Interop
-
-Pegboard reads only its own tokens. An app with a theme of its own maps its tokens onto pegboard's once, where it wraps
-pegboard in `BaseApp`. A Nuxt UI app, say:
-
-```css
-.editor-app {
-  --editor-surface: var(--ui-bg);
-  --editor-field: var(--ui-bg-elevated);
-  --editor-field-hover: var(--ui-bg-accented);
-  --editor-inverted: var(--ui-bg-inverted);
-  --editor-border: var(--ui-border);
-  --editor-border-strong: var(--ui-border-accented);
-  --editor-text: var(--ui-text-highlighted);
-  --editor-text-muted: var(--ui-text-muted);
-  --editor-text-dimmed: var(--ui-text-dimmed);
-  --editor-text-inverted: var(--ui-text-inverted);
-  --editor-primary: var(--ui-primary);
-  --editor-radius-base: var(--ui-radius);
-}
-```
-
-Its own overlays open beside pegboard's, inside the reset, when given `BaseApp`'s `portal`
-(`<BaseApp v-slot="{ portal }"><UApp :portal="portal">`).
-
-## The parts
+## Where things are
 
 `src/` is its `index.ts` and six folders, by what a file is:
 
@@ -249,360 +26,29 @@ Its own overlays open beside pegboard's, inside the reset, when given `BaseApp`'
 | `src/components/<kind>/` | Only components, a folder for each kind, as the playground's sidebar groups them                     |
 | `src/composables/`       | Every `use…`, a file each, named for its main one (`useZoom.ts`)                                     |
 | `src/utils/`             | Plain functions, each used on its own or by several parts (`formatWhen.ts`, `snap.ts`, `slugify.ts`) |
-| `src/features/<name>/`   | The other entries (`drag`, `docks`, `tree`, `devices`, `tour`), a folder each                        |
-| `src/types/`             | The types, above                                                                                     |
-| `src/styles/`            | The global stylesheet, `style.css`'s files ([The look](#the-look))                                   |
+| `src/features/<name>/`   | The other entries (`drag`, `docks`, `tree`, `devices`, `tour`), a folder each, each with its guide   |
+| `src/types/`             | What several parts share, a file for each kind of part and each feature                              |
+| `src/styles/`            | The global stylesheet, `style.css`'s files, a file each in the order they cascade                    |
 
 - In `src/components/<kind>/`, each part is in a folder named for it, with its sheets in `styles/` and its docs, types
   and helpers in `scripts/` ([Writing a part](#writing-a-part)).
 - A composable's file also holds the functions it's made of (`useFitLevel.ts`, with `overlapping` and `offEdge`).
 - A feature's folder is laid out the same way inside: its `index.ts`, its parts in `components/`, and its composables
   and plain functions in `scripts/`.
-
-Each part's own files say the rest (its `docs`, its typed props, its JSDoc), and the playground shows it. The tables
-below are by kind, whichever folder a part is in.
+- `src/types/` has `keys.ts` (shortcuts and commands), `page.ts` (the theme and page changes), `labels.ts`, `docs.ts`
+  (what a `docs` export holds), `style.d.ts` (for `style.css`) and `vite-env.d.ts`.
 
 A part's name says what it is. `Base*` is a primitive every other part is drawn with (a button, a menu, a field).
 `Editor*` is the editor's own shell (a surface, a pill, a panel's head, a toolbar). Every other part is named for what
 it is (`NumberField`, `ColourSwatch`, `LayerTree`).
 
-### Base (`components/base`)
+In `src/`, everything, types too, is imported by a relative path. An app may read pegboard's source (its `source`
+export condition), and there an alias would mean the app's own folder. Only `test/` imports by `@/` (`src/`).
+`npm run check` checks the types too: `vp check` checks the scripts, and `vue-tsc` the components.
 
-What every other part is drawn with: Reka UI's behaviour (focus, keys, placement, what a screen reader hears) and
-vaul-vue's drawer, under pegboard's tokens. Each marks its parts with `data-slot`s (`base`, `leadingIcon`, `content`,
-`item`), and its look with data attributes (`data-color`, `data-variant`). A toolbar, a panel's head or dense fields
-size and quiet the parts in them by setting their custom properties (`cssVariables` in each one's reference).
-
-| Part                                         | What it is                                                                                        |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `BaseButton`, `BaseIcon`                     | A button in a colour, a variant and a size (or a link drawn as one), and an icon by name          |
-| `BaseKbd`, `BaseBadge`, `BaseSkeleton`       | A key as the keyboard shows it (`keyLabel`), a small label or a state's pill, and a loading shape |
-| `BaseSeparator`, `BaseAlert`                 | A line between parts, across or upright, and a note that stands out from the page                 |
-| `BaseCaption`, `BaseVisuallyHidden`          | Small, quiet words about what they're under, and words a screen reader says but the page hides    |
-| `BaseTooltip`, `BasePopover`                 | A name and its keys for what's pointed at, and a surface opened by a trigger or at a point        |
-| `BaseDropdownMenu`                           | A menu of items in groups, ticked or one of several, with submenus                                |
-| `BaseMenubar`                                | A bar of menus (File, Edit, View), each with a dropdown menu's items                              |
-| `BaseModal`, `BaseDrawer`, `BaseSlideover`   | A dialog over the page, a sheet dragged from an edge to snap points, and a panel at a side        |
-| `BaseInput`, `BaseTextarea`, `BaseFormField` | A line, lines that grow, and the label, description and error that name a field                   |
-| `useFormField`, `provideFormField`           | The form field a control is in, for an app's own control to join, and the app's own field         |
-| `BaseInputNumber`                            | A number typed in, or stepped with − and + at its ends                                            |
-| `BaseSlider`                                 | A value along a track, with a thumb for each of its values                                        |
-| `BaseSelect`, `BaseCombobox`                 | One of a list, from a button, and one or several from a list searched as it's typed               |
-| `BaseSwitch`, `BaseCheckbox`                 | A setting on or off, and a box ticked or part-ticked, each with its label                         |
-| `BaseRadioGroup`                             | One of a few choices, as dots or as cards, each with its label and description                    |
-| `BaseTabs`                                   | Panels shown one at a time, chosen by their tabs, filled on a track or underlined                 |
-| `BaseSplitPanes`                             | Panes resized by the handles between them, folded away, their sizes remembered                    |
-| `BaseToaster`, `useToaster`                  | Toasts from anywhere in a `BaseApp`, and where they show                                          |
-| `BaseEmpty`                                  | What a place says with nothing in it, and what to do about it                                     |
-| `BaseProgress`, `BaseSpinner`                | How far something has got (or a bar that moves), and a ring turning while a place waits           |
-| `BaseApp`, `useLabels`, `fillLabel`          | What an app wraps pegboard in: the reset's root, the toaster, its accent, and the parts' words    |
-| `usePortalTarget`                            | Where pegboard's parts open, for an app's own overlays to open there too                          |
-| `BaseCommandPalette`                         | Commands searched as they're typed, near matches too (Fuse), in groups                            |
-| `BaseAvatar`, `BaseAvatarGroup`              | Someone as a round picture, their initials or an icon, and several overlapping, the rest counted  |
-| `BaseBreadcrumb`                             | Where a page is, as the steps to it: each a link back, and the last the page itself               |
-| `SiteIcon`                                   | A website's icon from its address, or an icon in its place when there's none or it fails          |
-
-- `BaseBadge` is a small label, or a quiet pill of a state. `BaseSkeleton` is a shape, pulsing, while something loads.
-- `BaseFormField`'s label, description and error sit over the field or beside it.
-- `BaseApp`'s words are the ones its parts say, filled in (`fillLabel`).
-
-**Icons** are named as a class (`i-lucide-undo-2`) or with a colon (`lucide:undo-2`). They're drawn offline by
-[`@munsonlabs/sigil`](https://munsonlabs.pages.dev/sigil/)'s registry. The Lucide icons pegboard's own parts draw are
-bundled as SVG in its `lucide` library, written by `npm run icons` from `@iconify-icons/lucide` (only those it names).
-The library is registered when `BaseIcon` loads and answered at once, so its icons are there on the first frame. An
-app can:
-
-- **add a library of its own** with sigil's `register` (`register('brand', { icons: { mark: '<svg…>' } })`, or a
-  `resolver` for a CDN), drawn as `i-brand-mark`. A library whose name has a hyphen (`simple-icons`) is found once it's
-  registered.
-- **add Lucide icons beside pegboard's** with `addLucideIcons({ rocket: rocketSvg })`, an SVG by name (say,
-  `import rocketSvg from 'lucide-static/icons/rocket.svg?raw'`). It doesn't call `register('lucide', …)` itself, which
-  would take the place of pegboard's library.
-- **swap any icon** with sigil's `override` (`override('x', mySvg, { library: 'lucide' })`). Every one drawn follows,
-  and `override('x', null, …)` puts it back.
-
-A name nobody registered draws an empty 1em square and fetches nothing. To draw any Lucide icon from jsDelivr the first
-time it's drawn, call `addLucideIcons(lucideFromCdn())`.
-
-What an app installs:
-
-- `vue` (3.5 or later), `reka-ui`, `@vueuse/core` and `@munsonlabs/sigil` are peers, one copy for the app and pegboard.
-  An app's `register` and `override` reach pegboard's icons through the one registry. Reka UI's providers (a
-  tooltip's, or a `ConfigProvider`) reach pegboard's parts only from the same copy.
-- `vaul-vue`, `fuse.js` and Pragmatic drag and drop are dependencies, installed with pegboard.
-- The icons pegboard draws are in its build.
-
-### Shell (`components/shell`)
-
-| Part                                                 | What it is                                                                                 |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `EditorSurface`, `EditorPill`                        | A surface for a panel (`float` for what floats), and a pill for a floating toolbar         |
-| `EditorPanelHead`, `EditorIconButton`                | A panel's head with its quiet `#actions`, and the small icon button they're made of        |
-| `EditorBrand`                                        | An app's mark and name, first in its top bar, and a link home when it's given one          |
-| `StageFrame`                                         | The stage in a frame: a head with its name and tools, the dotted stage, and a foot         |
-| `SectionMark`                                        | The mark between two parts of a page                                                       |
-| `SectionPill`                                        | A section's name as a floating pill, its count in a chip, and a control at its end         |
-| `PageTabs`                                           | Pages as tabs in a pill, the highlight sliding to the open one, folding when short of room |
-| `ThemeButton`, `useThemeMenu`                        | Light or dark, from a button or as menu items, remembered in this browser                  |
-| `usePageScheme`                                      | The theme, `'light'` or `'dark'`, to set or to read for widgets that follow it             |
-| `ConfirmButton`, `useConfirmTwice`, `useConfirmItem` | A button that asks before it acts: the first click asks, and the second does it            |
-| `BarPopover`                                         | A toolbar button that opens a popover above it                                             |
-| `ContextMenu`                                        | The menu a right-click (or a held finger) opens, where it was clicked                      |
-| `ToolToggle`                                         | A toolbar's tools, one chosen, each by a click or its own key                              |
-| `EditorToolbar`, `EditorToolbarButton`               | A pill of buttons that's one Tab stop, the arrows moving along it                          |
-| `EditorToolbarToggles`, `EditorToolbarSeparator`     | A toolbar's toggles, one or several pressed, and a line between its groups                 |
-| `CopyButton`                                         | A button that copies, and says so in place                                                 |
-| `DisabledReason`                                     | A control that's off, its tooltip saying why when it's pointed at or tabbed to             |
-| `Entrance`                                           | How the top of a page comes in: a mark pops in, then words rise after it                   |
-| `PageHero`                                           | The top of a page that opens on its name, with its skeleton while it loads                 |
-| `MarkTrail`                                          | An app's mark walking faintly behind what it's in, so it stands off the page               |
-
-- **`PageTabs`.** Short of room, the tabs fold to their icons, then to one menu.
-- **`ConfirmButton`.** Shown as an icon alone, it says both in a tooltip. `useConfirmTwice` is the asking behind it,
-  and `useConfirmItem` makes a menu item that asks the same way.
-- **`Entrance`** is still for a reader who's asked for less motion.
-- **`PageHero`** pops a mark in, then draws a large title, a line, and what goes below.
-- **`MarkTrail`** places the mark by shares of its box.
-
-### Fields (`components/fields`)
-
-| Part                                               | What it is                                                                                   |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `EditorChoice`, `EditorChoicesMenu`, `choiceItems` | One of a few options, as buttons, a cycling button or a menu, and several in one menu        |
-| `EditorSegmented`                                  | A setting's options with one chosen, raised rather than blue, small or medium                |
-| `EditorSection`                                    | An inspector's section: a label that folds it, and a dot when something in it changed        |
-| `InspectorRow`                                     | An inspector's row: its label (dragged to change a number), the field, a reset, and "Mixed"  |
-| `NumberField`                                      | A number as design tools edit one: drag its label, use the arrows, or type a unit or a sum   |
-| `SuggestInput`                                     | A field that takes anything typed and suggests from a list                                   |
-| `AlignGrid`, `StepSlider`, `BoxSides`              | Where something sits on a 3×3, a value along named steps, and margin and padding a side each |
-| `ShadowEditor`, `GradientEditor`                   | A `box-shadow`, a layer each, and a gradient with its stops dragged along a bar              |
-| `ColourSwatch`, `ColourField`                      | A colour's swatch, or a field showing it, that opens a picker of swatches, recents and a pad |
-| `LightDarkField`                                   | A colour for light and dark: one, or a `light-dark()` pair with each half picked on its own  |
-| `FontPicker`                                       | A font family picked from a list, each font shown in itself                                  |
-| `IconPicker`, `IconTile`, `searchIcons`            | An icon picked from a grid searched by name and tag                                          |
-| `ImagePicker`, `ImageTile`                         | An image's address picked from a grid of them, or uploaded                                   |
-| `FileDrop`                                         | Files dropped on it or chosen, taking only those it accepts                                  |
-
-- **`EditorChoice`** lays an item's icon on its side where the item is `turned`.
-- **`EditorSegmented`** shows icons alone where room is short.
-
-### Overlays (`components/overlays`)
-
-| Part                                                    | What it is                                                                         |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `EditorModal`                                           | A dialog with a form for its body, and Cancel beside the one thing to do           |
-| `EditorSheet`                                           | A sheet from the bottom, in front of the page or beside it                         |
-| `NameIdModal`                                           | A dialog making something with a name, and an id that follows it (`slugify`)       |
-| `useShortcuts`, `matches`, `shortcutGroups`, `isTyping` | An editor's keys on the window, ignored while someone types or a menu takes Escape |
-| `ShortcutsSheet`, `useKeyBindings`, `keysFromEvent`     | Every shortcut in a dialog, each rebindable, with the keys kept in this browser    |
-| `CommandPalette`, `closeThenRun`                        | Every command, searched (⌘K), each run once the palette has closed                 |
-
-### Feedback (`components/feedback`)
-
-| Part                                                        | What it is                                                                                     |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `useNotify`, `useCopy`                                      | Toasts (done, failed, undoable), and copying, said with one                                    |
-| `formatWhen`, `formatDuration`, `useElapsed`, `formatBytes` | When something happened, how long it took (ticking while it runs), and how big a file is       |
-| `lightDarkParts`, `toggleLightDark`, `setLightDarkHalf`     | CSS's `light-dark(light, dark)`: its halves, one colour split in two or joined, a half changed |
-| `EditorSkeleton`, `CardGridSkeleton`                        | A page's shape while it loads, so nothing moves when it arrives                                |
-| `LoadError`                                                 | Why a page has nothing to show, with Try again                                                 |
-| `StatusDot`                                                 | How something is, as a dot in its colour, with a halo or breathing, alone or with its words    |
-| `StatusCard`                                                | How one step of something is, tinted its colour, with its skeleton while it loads              |
-| `StatusRow`                                                 | One thing in a list and how it is: its dot, name, address, note, why it failed, and actions    |
-| `IssueList`                                                 | Errors and warnings, each picked to show where it is                                           |
-| `useSynced`, `SaveProblem`                                  | A value saved a moment after each change, and what to say when a save fails                    |
-
-- **`EditorSkeleton`** is an editor's bars round what it edits (its `#body` slot). `CardGridSkeleton` is a grid of
-  cards.
-- **`StatusCard`** has its name by a dot, a big line, a line more, and what to do next.
-
-### Panels (`components/panels`)
-
-| Part                        | What it is                                                                  |
-| --------------------------- | --------------------------------------------------------------------------- |
-| `InsertPanel`               | What can be put on a canvas, by group, a tile each, dragged or clicked in   |
-| `TokensEditor`, `tokenKind` | A theme's tokens changed over its own values, each with the field that fits |
-| `useHistory`                | An undo history of labelled steps, to go back and forth along               |
-| `undoControls`              | Undo and redo from any history, as shortcuts, menu items and buttons        |
-| `UndoHistory`               | A history's steps, listed, any one picked to go to it                       |
-| `VersionHistory`            | Saved versions to look back over, one picked to restore                     |
-
-Docks, the layer tree, dragging, devices and the tour are features, entries of their own (above).
-
-### Canvas (`components/canvas`)
-
-| Part                                                          | What it is                                                                               |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `useCanvasView`                                               | Zooming and panning a canvas, and the scale that fits what's on it                       |
-| `useZoom`, `ZOOMS`                                            | How big a canvas draws, stepped, with its shortcuts and buttons                          |
-| `useFitLevel`, `overlapping`, `offEdge`                       | How far floating bars fold up to fit the window                                          |
-| `SelectionFrame`                                              | The selection's outline with handles, its label and size                                 |
-| `CanvasRulers`, `rulerTicks`, `guidesAfterDrag`, `RULER_SIZE` | Rulers, and the guides dragged out of them                                               |
-| `snap`, `snapRect`                                            | A value or a rect pulled onto guides and other rects                                     |
-| `CanvasFrame`                                                 | One frame on a canvas, with its tag over it at screen size whatever the zoom             |
-| `CanvasHint`                                                  | A line over the canvas saying where an edit goes now                                     |
-| `CanvasPlaceholder`                                           | A dashed box where something drew nothing, naming it and saying why, so it can be picked |
-| `drawWhenNear`, `useNear`                                     | Drawing what's near the screen first, and the rest when the page is idle                 |
-
-- **`useCanvasView`** zooms about the point under the pointer with a pinch or ⌘-wheel, and pans with Space and a drag.
-  The room the fit leaves round what's drawn can be a getter, so it refits as a panel opens over the canvas.
-- **`CanvasFrame`** keeps its tag at screen size with `--canvas-scale`. It draws light or dark whatever the page is,
-  and the one being edited stands out from the rest.
-
-### AI (`components/ai`)
-
-| Part                | What it is                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `AiMark`            | The AI's mark: a sparkle, white on its teal                                                |
-| `AiOrb`             | The AI there with you: a ring in its teal, turning quickly while it thinks                 |
-| `PromptField`       | A request to the AI, as a card or inside a surface, with a skeleton as tall while it loads |
-| `PromptStarters`    | What to start from under it, a card each, with their skeletons while they load             |
-| `PromptSuggestions` | Things to ask, as pills under it                                                           |
-| `PromptThread`      | What's been asked and how each went: its steps as they go, how long it took, and its note  |
-| `AiRing`            | A hairline around a request that turns to the AI's colours while it's focused              |
-
-`PromptField`'s skeleton stands in while what asks loads. Each of `PromptStarters`' cards has its icon tinted, its title
-and a line.
-
-### Dashboard (`components/dashboard`)
-
-An app's frame. `DashboardGroup` measures its own width, so under 640px (`narrowBelow`) it's a phone's wherever it's
-drawn. It keeps its sidebar's width and fold, and its panels' widths, in this browser (`storageKey`, `persistent`).
-
-Its `variant` is how its parts sit, and each of them reads it:
-
-- **`floating`**, the default, is pegboard's own look, as the playground's panels are.
-  - The stage is behind. The sidebar and each panel are a rounded surface on it (`EditorSurface`'s corner, hairline
-    and lift), a gap apart, with the resize handles in the gaps.
-  - A navbar is the panel's head, with no line under it, and a toolbar's ends are pills (`.editor-pill`). A toolbar in
-    a panel is a plain row on the panel's surface; only one on the stage is in pills.
-  - The cards and stat tiles in a panel are `subtle`: filled, with no line round them (`provideCardVariant`, which an
-    app's own container can give too).
-  - Folded, the sidebar is a slim panel. On a phone, its rail is a pill floating down the side, as its tabs float along
-    the bottom.
-- **`inset`** puts the sidebar flush on the stage, with the page one raised surface beside it.
-- **`flush`** is one surface cut by hairlines.
-
-A sidebar may have its own `variant`.
-
-A page in a panel starts with a `DashboardPageHeader`, its title large and what acts on the page at its end. A
-`DashboardNavbar` put in the group rather than a panel is the bar along its top, over the sidebar and the panels.
-Floating, it's two pills on the stage, as the playground's own are. One holds the switcher, the fold button and the
-title. The other holds what acts and who's signed in (a `UserItem`, only its avatar there).
-
-| Part                                           | What it is                                                                                     |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `DashboardGroup`                               | The frame, the whole height it's given: a sidebar and panels side by side, remembered          |
-| `DashboardSidebar`, `DashboardSidebarCollapse` | A sidebar that never closes: resized, or folded to an icon rail                                |
-| `DashboardNav`                                 | Where it goes, on Reka UI's navigation menu: the current page marked, badges, headings, groups |
-| `DashboardPanel`                               | A column with a head, a body that scrolls and a foot, resized from its edge and remembered     |
-| `DashboardNavbar`, `DashboardToolbar`          | A head bar with an `h1` title and the fold button, and a bar of filters                        |
-| `DashboardPageHeader`                          | A page's large title, a quieter part after it, a line under it, and its actions at its end     |
-| `DashboardSwitcher`                            | The workspace shown and the others, with a logo, name and line each                            |
-| `UserItem`                                     | Someone as a line (avatar, name, a line under it), or the button to their menu                 |
-
-- On a phone, `DashboardSidebar` is its rail or a bar of tabs.
-- `DashboardNavbar` is a panel's head, or pills over everything.
-- In a rail, `DashboardSwitcher` shows the logo alone.
-
-### Data (`components/data`)
-
-| Part                     | What it is                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------- |
-| `DataTable`, `sortRows`  | Rows under their headings: sorted, ticked, opened to show more, loading or empty, sticky heads     |
-| `Pagination`             | Which page of a list is shown, and the others to go to, numbered or compact                        |
-| `Card`                   | A part of a page with a heading, quiet buttons at its end, a body and a footer                     |
-| `PreviewCard`, `AddCard` | Something drawn small on a stage as a card, and the card that makes another                        |
-| `CardGrid`               | Cards in a grid that fits the screen: one column on a phone, two from 640px, `columns` from 1024px |
-| `StatTile`, `StatGrid`   | A number that matters and how it changed, and a row of them, apart or joined in one panel          |
-| `DescriptionList`        | Terms and their values, a row each or in columns                                                   |
-| `LineDiff`               | Two texts line by line, what's gone and what's new, the rest folded round each change              |
-
-- **`Card`**'s heading can have an icon in a tile before it. A card can be raised, or picked.
-- **`PreviewCard`** draws a widget or a layout. Its name opens it (or, `plain`, it's only to look at), and it shows its
-  status, actions and ⋯ menu.
-- **`StatTile`** says how its number changed in a soft badge, read as a sentence, with a chart under or beside it.
-
-### Charts (`components/charts`)
-
-Plain SVG, with no chart library, sized by their box as it changes, their series in `--editor-chart-1` to `-6`. A bar
-or line chart is an image to a screen reader, named by a summary, with a table of its values hidden beside it. Pointed
-at, or focused and arrowed through, it shows each category's values in a tooltip and says them aloud.
-
-| Part                            | What it is                                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------- |
-| `Sparkline`                     | A trend as a line or an area with no axes, for a stat tile or a row, quiet unless labelled  |
-| `BarChart`                      | Amounts by category, up or across, one series or several, grouped or stacked, solid or soft |
-| `LineChart`                     | A change along categories or numbers, a line (and an area) for each series, with gaps       |
-| `ChartLegend`                   | A chart's series, each beside its colour                                                    |
-| `niceTicks`, `formatChartValue` | An axis's round numbers, and a value in full under 10,000, compact from there               |
-
-### Page (no components: `composables`, `utils`)
-
-| Part                                                                      | What it is                                                                   |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `morph`, `spawnFrom`, `returnTo`, `prefersReducedMotion`, `canTransition` | Motion, and none for a reader who's asked for less                           |
-| `transitionPages`, `afterPageChange`, `glideName`                         | Each page change of a Vue Router as a view transition, and what glides in it |
-| `holdPage`, `pageHeld`                                                    | Holding the page while leaving it would lose something                       |
-| `useNarrowScreen`, `NARROW_BELOW`                                         | Whether the screen is a phone's (below 640px)                                |
-| `useStored`                                                               | A ref kept in this browser's localStorage, as JSON                           |
-| `useBoxSize`                                                              | The room inside an element, as soon as it's mounted, then as it changes      |
-| `useAction`                                                               | Something a button starts that takes a while                                 |
-| `usePending`                                                              | Names waiting on something, until it changes                                 |
-| `slugify`                                                                 | A name as an id (`Café Menu!` is `cafe-menu`)                                |
-| `download`                                                                | Text saved as a file                                                         |
-
-An editor's shell, put together:
-
-```vue
-<script setup>
-import '@curlytail/pegboard/style.css'
-import { BaseApp, BaseButton, EditorPanelHead, EditorPill, EditorSurface, ThemeButton } from '@curlytail/pegboard'
-</script>
-
-<template>
-  <BaseApp>
-    <EditorPill class="toolbar">
-      <BaseButton icon="i-lucide-undo-2" color="neutral" variant="ghost" aria-label="Undo" />
-      <ThemeButton />
-    </EditorPill>
-    <EditorSurface as="aside" class="layers">
-      <EditorPanelHead icon="i-lucide-layers" label="Layers" />
-    </EditorSurface>
-  </BaseApp>
-</template>
-```
-
-An app wraps its page, or the part of it drawn with pegboard, in `BaseApp`, once. It renders a root,
-`<div class="editor-app">`, drawn as no box of its own (`display: contents`). So it takes no part in the app's layout,
-and what's fixed inside it is placed against the window. Pegboard's page reset and font reach everything inside it, the
-app's own markup too, and nowhere else.
-
-Every base part that opens over the page opens at the root's end (`.editor-app-portals`), inside the reset. That's a
-popover, a menu, a tooltip, a modal, a drawer and the toasts, and so the command palette and the context menu, which are
-drawn in them. The root's end is given to each one's Reka UI portal as its `to`, and to an app's own by
-`usePortalTarget`. A part drawn outside a `BaseApp` still works, but isn't reset. It opens where Reka UI's
-`ConfigProvider` says (`teleportTo`), or at the end of `body`.
-
-Each `BaseApp` keeps what the parts inside it share: its toasts (`useToaster`, and so `useNotify`) and the words the
-parts say (`useLabels`). So two on a page, or two requests on a server, keep theirs apart. Called outside a component,
-`useToaster` gives the last mounted `BaseApp`'s. Without a `BaseApp`, the page has one of each, and a `BaseToaster`
-drawn beside the parts shows their toasts.
-
-Which way its text runs is `BaseApp`'s `dir` (`<BaseApp dir="rtl">`). It's given to Reka UI's `ConfigProvider` too, so
-its parts' keys and sides follow it ([The look](#the-look)). Left out, it's the page's `<html dir>`, read once it's
-mounted.
-
-An app's own colour for what's selected and in focus is `BaseApp`'s `accent` (`<BaseApp accent="#0f766e">`), in place
-of pegboard's blue. Each scheme draws it as it is where it reads at 4.5:1: on the surfaces and fields, on its 10% and
-15% tints over them, and under the words written on it. Where it doesn't, it's drawn a shade darker in light and
-lighter in dark until it does, and its faint tint (`--editor-primary-soft`) comes from that shade. Pegboard sets both
-tokens on its root, each a `light-dark()` of the two shades, so the parts inside take the one for the scheme they're
-drawn in.
-
-The words pegboard's parts say themselves (a close button's name, a placeholder) are English, unless `BaseApp`'s
-`labels` says otherwise for any of them by key (`<BaseApp :labels="{ close: 'Fermer' }">`). A part's own prop for the
-same words wins over it. A part reads them with `useLabels()`, and so can an app's own.
+A new export needs its line in the docs' [Parts](https://curlytail-docs.pages.dev/pegboard/parts/base) or
+[Types](https://curlytail-docs.pages.dev/pegboard/api/types): `npm run check:api`, in `apps/docs`, fails until it's
+there.
 
 ## Writing a part
 
@@ -640,7 +86,7 @@ components/<kind>/<Part>/
 How it's styled:
 
 - **Tokens first.** A colour, corner, shadow, size step, speed, easing or layer (`z-index`) an app might theme is an
-  `--editor-*` token ([Tokens](#tokens)), never a literal, and the same role reads the same token in every part. A
+  `--editor-*` token ([Tokens](https://curlytail-docs.pages.dev/pegboard/concepts/tokens)), never a literal, and the same role reads the same token in every part. A
   value written in more than one part becomes a token.
 - **Its own custom properties are named for it**: `--base-<part>-<thing>` (`--base-button-height`,
   `--base-menu-item-tone`), never bare (`--tone`, `--focus`), so an app's own variables can't leak in.
@@ -836,11 +282,12 @@ accessibility spec mounts every demo, and fails on one without. `test/page/serve
 and example in Node too, and fails on a part that reaches for `window` or `document` before it's mounted. So a part
 measures or listens in `onMounted`.
 
-Its card on the front page shows the demo itself, half size and not clickable, drawn as it scrolls near. A demo too big
-to read that small gives a `<Part>Preview.vue` beside it (`demos/base/BaseButtonsPreview.vue`). That's a few of its
-parts at their most typical, sized for a card (about 30rem by 18rem before it's halved). One listed `full` or
-`ownsKeys` is shown by its kind's icon until it has a preview. (`ownsKeys` means it listens for keys on the window, so
-the playground leaves ⌘K and the zoom's keys to it.)
+Its card on the front page shows the demo itself, half size and not clickable, drawn as it scrolls near.
+
+- A demo too big to read that small gives a `<Part>Preview.vue` beside it (`demos/base/BaseButtonsPreview.vue`): a few
+  of its parts at their most typical, sized for a card (about 30rem by 18rem before it's halved).
+- One listed `full` or `ownsKeys` is shown by its kind's icon until it has a preview. `ownsKeys` means it listens for
+  keys on the window, so the playground leaves ⌘K and the zoom's keys to it.
 
 What a component is, and each of its props, is said in a `docs` export (a `ComponentDocs`) in the `<Part>.docs.ts` in
 its `scripts/`. Its props themselves (a `…Props` in its `.types.ts`) have no comments:
@@ -900,8 +347,8 @@ npm run icons              # pegboard's Lucide icons, and the playground's, as S
 npm run size               # after npm run build: each entry's gzipped size against its budget
 ```
 
-`test/` has a folder for each kind the tables above have, and `features/<name>/` for each feature, as `src/` has
-(`page` and `helpers` for the Page table's, `playground` for the playground's). What needs a real browser (a part
+`test/` has a folder for each kind of part, and `features/<name>/` for each feature, as `src/` has (`page` and
+`helpers` for the composables and functions of the docs' Page, `playground` for the playground's). What needs a real browser (a part
 right-clicked, dragged, followed) is a spec in `test/browser/<kind>/`, in the same folders. It's mounted with
 `mountInApp` (`test/browser/mount.ts`), inside `BaseApp`, and drawn with pegboard's stylesheet alone.
 

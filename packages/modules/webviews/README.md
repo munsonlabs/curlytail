@@ -14,18 +14,9 @@ is always a library and its webviews together. Leave the module out and librarie
 
 ## Using it
 
-A studio has it when it's in its pages' list of modules. It has no server part, as a webview's library is kept and
-released with its library's.
-
-```ts
-// The pages' (apps/studio/src/modules.ts)
-import webviews from '@curlytail/webviews/studio'
-export const studioModules = [webviews]
-```
-
-An app says its webviews in its studio entry: `defineApp({ webviews: [{ id, name, kit, widgets, samples, parts }] })`
-(`@curlytail/builds/app`). A webview's `parts` are the widgets (by id) or layouts (`{ layout: id }`) its page draws by
-name.
+It's in a studio's pages' list of modules alone, as a webview's library is kept and released with its library's. An app
+says its webviews in its studio entry (`defineApp({ webviews })`, `@curlytail/builds/app`). In the docs:
+[Webviews](https://curlytail-docs.pages.dev/studio-package/the-studio/webviews).
 
 ## Entries
 
@@ -43,13 +34,12 @@ name.
 
 ## In the studio
 
-**Webviews** is a library's tab (`/libraries/<library>/webviews`, not a webview's). It has a card for each of its app's
-webviews, drawn with the first of its widgets a sample takes. Each card says whether it's started, and whether what's
-live has it.
+What the tab and a webview's page show is in the docs: [Webviews](https://curlytail-docs.pages.dev/studio-package/the-studio/webviews).
 
-- **Start** saves the webview's own widgets and layouts as its library's drafts, the first time.
-- Then **Open** goes to its overview. It's a library of its own, named for both (`News · Reels`), with its library's
-  look under its own and its library's extensions' blocks in its kit.
+- **Webviews** is a library's tab (`/libraries/<library>/webviews`, not a webview's). Each card is drawn with the first
+  of the webview's widgets a sample takes.
+- **Start** saves the webview's own widgets and layouts as its library's drafts, the first time. Its library is named
+  for both (`News · Reels`), with its library's look under its own and its library's extensions' blocks in its kit.
 
 **Its page** is found in this order:
 
