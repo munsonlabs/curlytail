@@ -30,7 +30,6 @@
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
-    "@vue/test-utils": "2.6.0",
     "playwright": "*"
   }
 }

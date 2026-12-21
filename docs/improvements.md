@@ -20,10 +20,11 @@ enough to rely on, not yet hardened for strangers.
   lookups on the page's own copy by the names the bundler wrote, so no module runner stays open and a missing name
   throws only where it's used (#152).
 - **Nothing waved through the audit.** `buildtools/checks/audit.ts` knows no advisory (#157).
-- **Generic parts in packages that know nothing of Curlytail.** The edge cache's last good answer (`lastgood`), a built
-  site's folder answered as fetch answers (`sitefolder`), what a feed of JSON items is made of (`feedshape`), tools
-  over MCP on stdio (`mcpline`) and a body read within a limit, an answer tagged and gzipped (`thinwire`, #190, #191)
-  are each a third-party package.
+- **Generic parts in packages that know nothing of Curlytail.** The edge cache's last good answer (`lastgood`), what a
+  feed of JSON items is made of (`feedshape`), tools over MCP on stdio (`mcpline`) and a body read within a limit, an
+  answer tagged and gzipped (`thinwire`, #190, #191) are each a third-party package.
+- **The API alone wherever it runs.** As one Worker at the edge, or on Node with `serveApi`, the studio's page static
+  files on any host; nothing serves the page, and the deploy has one provider (#242).
 - **A branch's preview pruned with what it published.** `prune studio --branch` deletes the folder the branch's
   preview published to before its previews, and never the live bucket (#153).
 - **One example that names no real product.** `apps/example`, a made-up news app's bridge, kit, feed and story page,

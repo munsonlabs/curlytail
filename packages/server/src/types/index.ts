@@ -18,10 +18,6 @@ export interface Storage {
 
 export type Env = Record<string, any>
 
-// The addresses a studio's page may be served from, to be answered with CORS: a list, or read from a host's `env` (a
-// list separated by commas), as a Worker's env comes with each request.
-export type Origins = string[] | ((env: Env) => string | string[] | undefined)
-
 // Who a request came in as, by the claim its auth reads (an email unless told otherwise), none for a script; who it
 // is to the studio's roles; and, from an auth that gives roles, its role across the studio and whether it's an admin.
 export interface SignedIn extends Who {
@@ -46,11 +42,7 @@ export interface Auth {
 /** What a host gives the handler for each request. */
 export interface Host {
   storage: Storage
-  env?: Settings
-}
-
-export interface HostWithPage extends Host {
-  page: (request: Request) => Response | Promise<Response>
+  env?: Env
 }
 
 // `role`, the least a request needs for it; none for what's published, which is open.
@@ -73,7 +65,6 @@ export interface RouteContext extends Host {
 export type RouteAnswer = (request: Request, context: RouteContext) => Promise<Response>
 
 export interface Handler {
-  (request: Request, host: HostWithPage): Promise<Response>
   fetch(request: Request, host: Host): Promise<Response | undefined>
   routes(): Route[]
 }

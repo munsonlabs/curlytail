@@ -2,12 +2,8 @@
   "name": "@curlytail/server",
   "version": "0.0.0",
   "private": true,
-  "description": "The studio's server: its API and what's published, behind its auth, on any host; Cloudflare Pages first.",
+  "description": "The studio's server: its API and what's published, behind its auth, as a Worker or on Node.",
   "license": "MIT",
-  "files": [
-    "src",
-    "dist"
-  ],
   "type": "module",
   "types": "./dist/index.d.mts",
   "exports": {
@@ -36,12 +32,16 @@
   "dependencies": {
     "@curlytail/sdk": "*",
     "@munsonlabs/lastgood": "*",
-    "@munsonlabs/sitefolder": "*",
     "@munsonlabs/thinwire": "*",
     "@munsonlabs/tokengate": "*",
     "aws4fetch": "1.0.20"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*"
+  },
+  "curlytail": {
+    "provides": [
+      "sharing"
+    ]
   }
 }

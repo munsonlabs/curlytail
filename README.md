@@ -25,13 +25,13 @@ The foundation every app and studio uses, the hosts that run a studio, and the U
 | [`@curlytail/core`](packages/core)         | [![npm](https://img.shields.io/npm/v/@curlytail/core?label=)](https://www.npmjs.com/package/@curlytail/core)         | Widgets as data: JSON trees of blocks bound to your composables, drawn by `<Widget>`                                                    |
 | [`@curlytail/sdk`](packages/sdk)           | [![npm](https://img.shields.io/npm/v/@curlytail/sdk?label=)](https://www.npmjs.com/package/@curlytail/sdk)           | Curlytail without a screen: the server's client, checking a kit, the `curlytail` command (describe, samples, validate, migrate, import) |
 | [`@curlytail/editor`](packages/editor)     | private                                                                                                              | The editor for Curlytail widgets as a component: the canvas, its panels, the widget as JSON, its issues, and undo                       |
-| [`@curlytail/server`](packages/server)     | private                                                                                                              | The studio's server: its API and what's published, behind its auth; on Cloudflare Pages, or any Node host (`serveStudio`)               |
+| [`@curlytail/server`](packages/server)     | private                                                                                                              | The studio's server: its API and what's published, behind its auth; as a Worker, or on any Node host (`serveApi`)                       |
 | [`@curlytail/studio`](packages/studio)     | private                                                                                                              | The whole studio as an app: libraries, settings, and the modules it's given                                                             |
 | [`@curlytail/pegboard`](packages/pegboard) | [![npm](https://img.shields.io/npm/v/@curlytail/pegboard?label=)](https://www.npmjs.com/package/@curlytail/pegboard) | The UI kit: what an editor in Vue is made of, on Reka UI; it imports nothing of Curlytail                                               |
 
 Each feature a studio can leave out is a module in `packages/modules/`, given to the studio's pages and its API
 (`apps/studio`, `apps/api`): `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`. The packages in
-`packages/third-party/` know nothing of Curlytail: `jsonpad`, `ghostwriter`, `sitereader`, `sitefolder`, `thinwire`, `lastgood`,
+`packages/third-party/` know nothing of Curlytail: `jsonpad`, `ghostwriter`, `sitereader`, `thinwire`, `lastgood`,
 `feedshape`, `mcpline` and `tokengate`.
 
 ## Apps
@@ -127,9 +127,10 @@ variable `DEPLOY_STUDIO` is `true`. With `DEPLOY_PREVIEWS` `true`, each branch g
 **Prune previews** takes it down when the branch is deleted ([`apps/studio/README.md`](apps/studio/README.md) says what
 to set up).
 
-Anywhere else that runs Node, or in a container, `serveStudio` (`@curlytail/server/node`) serves the built studio and
-its server from one process, over files or any bucket that speaks S3, letting in the same provider's tokens, its
-settings the host's own ([`packages/server`](packages/server#the-studio-on-any-node-host-or-container)).
+To host it yourself, the studio's built files go on any static host, and the API runs as a Worker or on Node:
+`serveApi` (`@curlytail/server/node`) answers it from one process, anywhere that runs Node or in a container, over
+files or any bucket that speaks S3, letting in the same provider's tokens, its settings the host's own
+([`packages/server`](packages/server#the-api-on-node)).
 
 The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, and the example
 app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load), deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
@@ -142,7 +143,7 @@ the branch by **Prune previews**.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                                                                                                                                                                                          |
 | `packages/modules/`     | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews                                                                                                                                                                                  |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, sitefolder, thinwire, tokengate                                                                                                                                                      |
+| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, thinwire, tokengate                                                                                                                                                                  |
 | `apps/`                 | What's deployed: the studio, the AI's command, and the example app, the demo to read and test against                                                                                                                                                                                         |
 | `buildtools/`           | The repo's own scripts: checks, previews, deploying, the marks                                                                                                                                                                                                                                |
 | `docs/`                 | Not a docs site (each package's README is its docs): `docs/modules.md`, how the packages link up (`buildtools/checks/modules.ts`); [`docs/improvements.md`](docs/improvements.md), what's next; and `docs/public/brand/`, the logo, the favicon and each package's mark (`buildtools/brand/`) |

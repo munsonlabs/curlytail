@@ -5,40 +5,31 @@ import { oidcFromEnv } from '../auth/oidc'
 import { isPublishedPath } from '../paths'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
-import type { Auth, Handler, Host, Origins, ServerModule, Settings, Storage } from '../types/index'
+import type { Auth, Env, Origins, ServerModule, Storage } from '../types/index'
 import { r2Storage } from './r2'
 
-export { LEASE_MS, r2Storage, type R2Bucket, type R2Listing, type R2Object, type R2PutOptions } from './r2'
+export { r2Storage, type R2Bucket } from './r2'
 
-/** A preview keeps to a folder named for its address: `feat-x.curlytail.pages.dev` → `feat-x`. */
-export function previewFolder(request: Request, env: Settings): string {
-  return env.STUDIO_PREVIEW === 'true' ? new URL(request.url).hostname.split('.')[0] : ''
-}
+type Folder = string | ((env: Env) => string | undefined)
 
-type Folder = string | ((env: Settings) => string | undefined)
-
-export function studioStorage(env: Settings, { bucket = 'LIBRARIES', folder }: { bucket?: string; folder?: Folder } = {}): Storage {
+function studioStorage(env: Env, bucket: string, folder: Folder): Storage {
   return inFolder(r2Storage(env[bucket]), (typeof folder === 'function' ? folder(env) : folder) ?? '')
 }
 
-export interface PagesContext {
-  request: Request
-  env: Settings
-  next: () => Promise<Response>
-  waitUntil?: (promise: Promise<unknown>) => void
-}
-
-// Cloudflare's cache at the edge, in a Function; none anywhere else.
+// Cloudflare's cache at the edge, in a Worker; none anywhere else.
 const cloudflareCache = () => (globalThis as { caches?: { default?: ResponseCache } }).caches?.default
 
-// Cloudflare never hands a deployed Function or Worker a request addressed to this machine: only `wrangler dev` does.
-const signedInOrThisMachine = anyOf(localOnly, oidcFromEnv())
+// A request's address is what its sender wrote, so a deployed Worker never lets in "this machine": only `wrangler dev`,
+// started with LET_IN_THIS_MACHINE set, does.
+const thisMachineInDev: Auth = (request, env) => env.LET_IN_THIS_MACHINE === 'true' && localOnly(request, env)
+
+const signedInOrThisMachine = anyOf(thisMachineInDev, oidcFromEnv())
 
 export interface CloudflareOptions {
   auth?: Auth
   bucket?: string
-  folder?: Folder
-  origins?: Origins
+  folder?: Setting
+  origins?: ListSetting
   modules?: readonly ServerModule[]
   edgeCache?: () => ResponseCache | undefined
   bodyLimit?: number
@@ -48,11 +39,10 @@ export interface WorkerContext {
   waitUntil(promise: Promise<unknown>): void
 }
 
-type Answered = (handle: Handler, host: Host) => Promise<Response>
-
-// The routes are made once an isolate, as the Function or Worker loads; each request gets a store of its own, as the
-// next may be in another isolate, and only the bucket's lock is shared.
-function cloudflareServer({
+// The server alone as a Worker, the studio's page served from any static host. Its routes are made once an isolate, as
+// the Worker loads; each request gets a store of its own, as the next may be in another isolate, and only the bucket's
+// lock is shared.
+export function cloudflareWorker({
   auth = signedInOrThisMachine,
   bucket = 'LIBRARIES',
   folder = (env) => env.STUDIO_FOLDER,
@@ -60,41 +50,17 @@ function cloudflareServer({
   modules = [],
   edgeCache = cloudflareCache,
   bodyLimit,
-}: CloudflareOptions) {
+}: CloudflareOptions = {}) {
   const handle = createHandler({ auth, origins, modules, bodyLimit })
-  return (request: Request, env: Settings, answered: Answered, waitUntil?: (keeping: Promise<unknown>) => void) => {
-    const storage = studioStorage(env, { bucket, folder: previewFolder(request, env) || folder })
-    const answer = () => answered(handle, { storage, env })
-    // What's published goes through the edge, so readers keep their widgets while the studio can't answer.
-    const cache = isPublishedPath(new URL(request.url).pathname) ? edgeCache() : undefined
-    return cache ? throughCache(request, answer, cache, { waitUntil }) : answer()
+  async function answer(request: Request, env: Env) {
+    return (await handle.fetch(request, { storage: studioStorage(env, bucket, folder), env })) ?? notTheServers()
   }
-}
-
-export function cloudflarePages(options: CloudflareOptions = {}) {
-  const serve = cloudflareServer(options)
-  return (context: PagesContext) => {
-    const { request, env, next } = context
-    // Called on the context, as Cloudflare's needs it.
-    const waitUntil = context.waitUntil && ((keeping: Promise<unknown>) => context.waitUntil!(keeping))
-    // `_routes.json` sends only the server's paths here; sent every path, the page is behind the same lock as the API.
-    return serve(request, env, (handle, host) => handle(request, { ...host, page: next }), waitUntil)
-  }
-}
-
-const notTheServers = () =>
-  Response.json({ error: 'This server answers /api/ and /published/; the studio is served from its own address.' }, { status: 404 })
-
-// The server alone as a Worker, the studio's page served from any static host.
-export function cloudflareWorker(options: CloudflareOptions = {}) {
-  const serve = cloudflareServer(options)
   return {
-    fetch: (request: Request, env: Settings, context?: WorkerContext) =>
-      serve(
-        request,
-        env,
-        async (handle, host) => (await handle.fetch(request, host)) ?? notTheServers(),
-        context && ((keeping) => context.waitUntil(keeping)),
-      ),
+    fetch(request: Request, env: Env, context?: WorkerContext) {
+      // What's published goes through the edge, so readers keep their widgets while the studio can't answer.
+      const cache = isPublishedPath(new URL(request.url).pathname) ? edgeCache() : undefined
+      const waitUntil = context && ((keeping: Promise<unknown>) => context.waitUntil(keeping))
+      return cache ? throughCache(request, () => answer(request, env), cache, { waitUntil }) : answer(request, env)
+    },
   }
 }

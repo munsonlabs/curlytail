@@ -17,8 +17,8 @@ nothing for any other path. A thrown `ServerError` (the sdk's, `@curlytail/sdk/s
 | `access/`     | What a request let in may do, and each route's least role checked before it answers, refused 403 in a sentence                                                                               |
 | `problems/`   | What's wrong with what a request sends, as a sentence a route answers 400 with                                                                                                               |
 | `types/`      | `Storage`, `Auth`, `Settings` and `Host`, what a host gives the handler; `Handler` and `Route`, what it answers with                                                                         |
-| `node/`       | The `./node` entry, everything Node: `toNodeMiddleware`, `curlytailServer`, `fileStorage` and `localOnly`                                                                                    |
-| `cloudflare/` | The `./cloudflare` entry, everything Cloudflare: `cloudflarePages`, `cloudflareWorker` and `r2Storage` (`r2.ts`)                                                                             |
+| `node/`       | The `./node` entry, everything Node: `toNodeMiddleware`, `curlytailServer`, `serveApi`, `fileStorage` and `localOnly`                                                                        |
+| `cloudflare/` | The `./cloudflare` entry, everything Cloudflare: `cloudflareWorker` and `r2Storage` (`r2.ts`)                                                                                                |
 
-Another host is a folder beside `node/` and `cloudflare/`, its own entry, giving the handler its Storage and auth, and serving the
-page where the handler answers nothing; a Storage that works on any host goes in `storage/`.
+Another host is a folder beside `node/` and `cloudflare/`, its own entry, giving the handler its Storage and auth, and
+answering a 404 where the handler answers nothing; a Storage that works on any host goes in `storage/`.

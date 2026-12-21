@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vp dev --port 5198 --strictPort",
     "test": "vp test",
-    "cloudflare": "vp run -r --cache build && wrangler dev --port 8788",
+    "cloudflare": "vp run -r --cache build && wrangler dev --port 8788 --var LET_IN_THIS_MACHINE:true",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {

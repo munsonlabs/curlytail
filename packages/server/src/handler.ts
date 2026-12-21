@@ -1,10 +1,10 @@
 import { bodyWithin } from '@munsonlabs/thinwire'
 import { accessOf } from './access/access'
 import { checkRole } from './access/check'
-import { answerError, notHere, notSaidJson, refused, refusedPage, sayJson, tooLarge } from './answers'
+import { answerError, notHere, notSaidJson, refused, sayJson, tooLarge } from './answers'
 import { answerPreflight, originsIn, withCors } from './cors'
-import { isPublishedPath, isServerPath } from './paths'
-import { checkedModules, moduleContext, mountPublished, mountRoutes } from './modules/mountModules'
+import { isOpenPath, isServerPath } from './paths'
+import { checkedModules, moduleServices, mountPublished, mountRoutes } from './modules/mountModules'
 import { createRouter } from './router'
 import { accessRoutes } from './routes/access'
 import { draftingRoutes } from './routes/drafting'
@@ -18,13 +18,14 @@ import { publishedRoutes } from './routes/published'
 import { settingsRoutes } from './routes/settings'
 import { uploadedRoutes } from './routes/uploaded'
 import { type Store, createStore } from './store/index'
-import type { Auth, Handler, Host, HostWithPage, Origins, RouteContext, ServerModule, SignedIn, Storage } from './types/index'
+import type { Auth, Handler, Host, RouteContext, ServerModule, SignedIn, Storage } from './types/index'
 
 const TEN_MB = 10 * 1024 * 1024
 
 export interface HandlerOptions {
   auth: Auth
-  origins?: Origins
+  // The addresses a studio's page may be served from, answered with CORS.
+  origins?: ListSetting
   modules?: readonly ServerModule[]
   // The most a request's body may be, in bytes.
   bodyLimit?: number
@@ -57,7 +58,7 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, originsIn(origins, host.env ?? {}))
-    const admitted = isPublishedPath(path) ? undefined : await auth(request, host.env ?? {})
+    const admitted = isOpenPath(path) ? undefined : await auth(request, host.env ?? {})
     if (admitted === false) return refused(auth)
     if (admitted && notSaidJson(request)) return sayJson()
     const read = await bodyWithin(request, bodyLimit)
@@ -87,9 +88,5 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
     return withCors(response, request, path, originsIn(origins, host.env ?? {}))
   }
 
-  // The page is behind the same lock as the API: only what's published is open.
-  const lockedPage = async (request: Request, host: HostWithPage) => ((await auth(request, host.env ?? {})) ? host.page(request) : refusedPage(auth))
-
-  const answerEvery = async (request: Request, host: HostWithPage) => (await fetch(request, host)) ?? lockedPage(request, host)
-  return Object.assign(answerEvery, { fetch, routes: router.routes })
+  return { fetch, routes: router.routes }
 }
