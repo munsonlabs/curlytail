@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { BaseButton, EditorPill } from '@curlytail/pegboard'
-import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSide, useDocks } from '@curlytail/pegboard/docks'
+import { DockFloating, DockGroup, DockLayout, DockPlaceButton, useDocks } from '@curlytail/pegboard/docks'
 
 const docks = useDocks({
   storageKey: 'pegboard-playground',
@@ -29,17 +29,13 @@ const canvasInset = computed(() => ({
 
 <template>
   <div class="docks-page">
-    <DockSide v-for="side in ['start', 'end']" :key="side" :docks="docks" :side="side" class="docks-side" :class="`docks-side-${side}`">
-      <template #group="{ group }">
-        <DockGroup :docks="docks" :group="group">
-          <template #default="{ panel }">
-            <p class="docks-panel">
-              {{ panel.label }}: drag its head onto another group to add it as a tab, just above or below one to split the side, or to the other side.
-            </p>
-          </template>
-        </DockGroup>
+    <DockLayout :docks="docks">
+      <template #panel="{ panel }">
+        <p class="docks-panel">
+          {{ panel.label }}: drag its head onto another group to add it as a tab, just above or below one to split the side, or to the other side.
+        </p>
       </template>
-    </DockSide>
+    </DockLayout>
 
     <div class="docks-canvas" :style="canvasInset">
       <div class="docks-toggles">
@@ -51,6 +47,7 @@ const canvasInset = computed(() => ({
             :color="docks.panels[panel.id] ? 'primary' : 'neutral'"
             variant="ghost"
             :aria-label="panel.label"
+            :data-panel-button="panel.id"
             @click="docks.togglePanel(panel.id)"
           />
         </EditorPill>
@@ -69,25 +66,15 @@ const canvasInset = computed(() => ({
         </template>
       </DockGroup>
     </DockFloating>
-    <DockDropZones :docks="docks" />
   </div>
 </template>
 
 <style scoped>
+/* No top bar here: the sides start at the top. */
 .docks-page {
+  --dock-layout-top: 0.75rem;
   position: absolute;
   inset: 0;
-}
-.docks-side {
-  position: absolute;
-  top: 0.75rem;
-  bottom: 0.75rem;
-}
-.docks-side-start {
-  inset-inline-start: 0.75rem;
-}
-.docks-side-end {
-  inset-inline-end: 0.75rem;
 }
 .docks-panel {
   margin: 0;

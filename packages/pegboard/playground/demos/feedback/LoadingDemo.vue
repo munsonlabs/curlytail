@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BaseIcon, CardGridSkeleton, EditorSegmented, EditorSkeleton, LoadError } from '@curlytail/pegboard'
+import { BaseIcon, BaseSkeleton, CardGridSkeleton, EditorSegmented, EditorSkeleton, LoadError } from '@curlytail/pegboard'
 import { SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const SHAPES = [
@@ -26,8 +26,28 @@ async function retry() {
     <div class="loading-demo-window">
       <EditorSkeleton v-if="shape === 'editor'" name="Spring issue" label="Opening Spring issue…">
         <template #mark><BaseIcon name="i-lucide-layout-template" /></template>
+        <template #body>
+          <div class="loading-demo-frame">
+            <BaseSkeleton class="loading-demo-label" />
+            <div class="loading-demo-card">
+              <BaseSkeleton class="loading-demo-picture" />
+              <BaseSkeleton class="loading-demo-line" />
+              <BaseSkeleton class="loading-demo-line loading-demo-line-short" />
+            </div>
+          </div>
+        </template>
       </EditorSkeleton>
-      <EditorSkeleton v-else-if="shape === 'grid'" layout="grid" :tools="2" name="Home page" label="Opening Home page…" />
+      <EditorSkeleton v-else-if="shape === 'grid'" :tools="2" name="Home page" label="Opening Home page…">
+        <template #body>
+          <div class="loading-demo-grid">
+            <div v-for="card in 7" :key="card" class="loading-demo-card">
+              <BaseSkeleton class="loading-demo-picture" />
+              <BaseSkeleton class="loading-demo-line" />
+              <BaseSkeleton class="loading-demo-line loading-demo-line-short" />
+            </div>
+          </div>
+        </template>
+      </EditorSkeleton>
       <CardGridSkeleton v-else-if="shape === 'cards'" :cards="3" label="Loading the pages" class="loading-demo-cards" />
       <LoadError
         v-else
@@ -58,5 +78,55 @@ async function retry() {
 }
 .loading-demo-cards {
   padding: 1rem;
+}
+.loading-demo-frame {
+  display: flex;
+  width: min(22.5rem, 100% - 2rem);
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.loading-demo-label {
+  width: 6rem;
+  height: 0.625rem;
+}
+.loading-demo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--editor-surface);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.18);
+}
+.loading-demo-picture {
+  height: 11rem;
+  border-radius: 0.5rem;
+}
+.loading-demo-line {
+  height: 0.75rem;
+}
+.loading-demo-line-short {
+  width: 60%;
+}
+/* A grid editor's: its slots, the first two wide, one column on a phone. */
+.loading-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  align-self: stretch;
+  justify-self: stretch;
+  gap: 0.75rem;
+  padding: 6.5rem 1.5rem 0;
+}
+.loading-demo-grid > :first-child {
+  grid-column: span 2;
+}
+@media (max-width: 40rem) {
+  .loading-demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loading-demo-grid > :first-child {
+    grid-column: auto;
+  }
 }
 </style>

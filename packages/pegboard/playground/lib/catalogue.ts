@@ -921,7 +921,7 @@ export const CATALOGUE = [
         'features/docks/DocksDemo',
         {
           full: true,
-          api: ['useDocks', 'DockSide', 'DockGroup', 'DockFloating', 'DockDropZones', 'DockPlaceButton', 'DockSheet', 'startPanelDrag'],
+          api: ['useDocks', 'DockLayout', 'DockSide', 'DockGroup', 'DockFloating', 'DockDropZones', 'DockPlaceButton', 'DockSheet', 'startPanelDrag'],
         },
       ),
       entry(

@@ -144,4 +144,28 @@ describe('BaseApp', () => {
     await expect.element(page.getByRole('status').getByText('Chargement')).toBeInTheDocument()
     await expect.element(page.getByRole('status').getByText('Envoi')).toBeInTheDocument()
   })
+
+  it('draws an app’s accent in place of its blue, a shade of it that reads in the scheme each part is drawn in', async () => {
+    const tinted = (scheme: string) =>
+      h('p', { class: `accent-${scheme}`, style: 'color: var(--editor-primary); background: var(--editor-primary-soft)' }, scheme)
+    await render({ render: () => h(BaseApp, { accent: '#10ab96' }, () => [tinted('light')]) })
+    const drawn = (scheme: string) => {
+      const style = getComputedStyle(document.querySelector(`.accent-${scheme}`)!)
+      return [style.color, style.backgroundColor]
+    }
+    const light = drawn('light')
+    expect(light[0]).toMatch(/^rgb\(\d+, \d+, \d+\)$/)
+    expect(light[0]).not.toBe('rgb(16, 171, 150)')
+    document.documentElement.classList.add('dark')
+    try {
+      await expect.poll(() => drawn('light')).toEqual(['rgb(16, 171, 150)', 'rgba(16, 171, 150, 0.16)'])
+    } finally {
+      document.documentElement.classList.remove('dark')
+    }
+  })
+
+  it('draws its own blue without an accent, or with one that isn’t a colour', async () => {
+    await render({ render: () => h(BaseApp, { accent: 'teal' }, () => h('p', { class: 'blue', style: 'color: var(--editor-primary)' }, 'Blue')) })
+    expect(getComputedStyle(document.querySelector('.blue')!).color).toBe('rgb(36, 74, 238)')
+  })
 })

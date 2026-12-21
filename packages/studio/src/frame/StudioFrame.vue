@@ -10,7 +10,6 @@ import { pageKey } from '../router/router'
 import AppHeader from './AppHeader.vue'
 import AppLoader from './AppLoader.vue'
 import './studioIcons'
-import { useAccent } from './useAccent'
 import { useLibraryReady } from './useLibraryReady'
 import { useStylesheets } from './useStylesheets'
 
@@ -37,12 +36,12 @@ const fontsOf = computed(() => (library.value ? ownerOf(library.value) : undefin
 watch(fontsOf, (owner) => owner && void host.fonts.readFonts(owner), { immediate: true })
 useStylesheets(() => (fontsOf.value ? host.fonts.stylesheetsOf(fontsOf.value) : []))
 
-useAccent(host.branding.accent)
+const accent = host.branding.accent
 watch(host.branding.name, (name) => (document.title = name), { immediate: true })
 </script>
 
 <template>
-  <BaseApp>
+  <BaseApp :accent="accent">
     <EditorSkeleton v-if="!ready && fills" :kind="fills" :name="library" :following="cameFromPage" />
     <AppLoader v-else-if="!routed || (!ready && !overviewWaiting)" />
     <div v-else-if="appMissing" class="studio-page editor-page studio-app-missing">

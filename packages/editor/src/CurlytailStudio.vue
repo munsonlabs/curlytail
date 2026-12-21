@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, markRaw, toRef, useTemplateRef, watch } from 'vue'
 import type { Definition, IconSet, Kit, TokenValues } from '@curlytail/core'
-import { BaseIcon, CommandPalette, returnTo, ShortcutsSheet, spawnFrom, useFitLevel, useShortcuts } from '@curlytail/pegboard'
-import { DockDropZones, DockFloating, DockGroup, DockPlaceButton, DockSheet, DockSide, SIDES } from '@curlytail/pegboard/docks'
+import { CommandPalette, ShortcutsSheet, useFitLevel, useShortcuts } from '@curlytail/pegboard'
+import { DockFloating, DockGroup, DockLayout, DockPlaceButton } from '@curlytail/pegboard/docks'
 import { TourCard } from '@curlytail/pegboard/tour'
 import { paletteGroups } from './commands/paletteGroups'
 import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
@@ -111,9 +111,6 @@ useFitLevel({ levels: 2, root: () => root.value, selector: '[data-bottom-bar]', 
 
 const docks = studio.docks
 
-// A side opening grows out of the button of the panel opened last on it, and shrinks back into it as it closes.
-const buttonOf = (side: (typeof SIDES)[number]) => document.querySelector(`[data-panel-button="${docks.lastToggled[side]}"]`)?.getBoundingClientRect()
-
 const drawn = (selector: string) => studio.canvas?.querySelector(`[data-frame-focused] ${selector}`) ?? undefined
 const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : undefined) ?? drawn('[data-widget]')
 </script>
@@ -125,37 +122,13 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
       <TryHint />
       <VariantHint v-if="studio.pointer !== 'try'" />
     </div>
-    <Transition
-      v-for="side in SIDES"
-      :key="side"
-      :css="false"
-      @enter="(element, done) => spawnFrom(element, buttonOf(side), done)"
-      @leave="(element, done) => returnTo(element, buttonOf(side), done)"
-    >
-      <DockSide v-if="docks.openOn(side)" :docks="docks" :side="side" class="studio-dock" :class="`studio-dock-${side}`">
-        <template #group="{ group }">
-          <DockGroup v-slot="{ panel }" :docks="docks" :group="group">
-            <div class="studio-panel"><component :is="panel.component" /></div>
-          </DockGroup>
-        </template>
-      </DockSide>
-    </Transition>
+    <DockLayout :docks="docks" />
     <DockFloating v-for="panel in docks.floatingOpen.value" :key="panel.id" :docks="docks" :panel="panel" :anchor="pickedElement" :bottom="52">
       <DockGroup :docks="docks" :group="{ active: panel, panels: [panel] }">
         <template #actions><DockPlaceButton :id="panel.id" :docks="docks" /></template>
         <div class="studio-panel"><component :is="panel.component" /></div>
       </DockGroup>
     </DockFloating>
-    <DockSheet v-slot="{ panel }" :docks="docks">
-      <div class="studio-panel"><component :is="panel.component" /></div>
-    </DockSheet>
-    <DockDropZones :docks="docks">
-      <template #ghost="{ panel }">
-        <span class="studio-drag-label"
-          ><BaseIcon v-if="panel?.icon" :name="panel.icon" class="studio-drag-icon" />{{ panel?.label ?? panel?.id }}</span
-        >
-      </template>
-    </DockDropZones>
     <div class="studio-top" :class="{ 'studio-top-packed': studio.compact >= 7 }">
       <IdentityBar><slot name="leading" :compact="studio.compact >= 6" /></IdentityBar>
       <div class="studio-top-middle">
@@ -191,31 +164,6 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
   position: absolute;
   inset: 0;
   display: flex;
-}
-
-.studio-dock {
-  position: absolute;
-  inset-block: 3.75rem 0.75rem;
-  max-width: calc(100vw - 1.5rem);
-}
-
-.studio-dock-start {
-  inset-inline-start: 0.75rem;
-}
-
-.studio-dock-end {
-  inset-inline-end: 0.75rem;
-}
-
-.studio-drag-label {
-  display: flex;
-  gap: 0.375rem;
-  align-items: center;
-}
-
-.studio-drag-icon {
-  width: 0.875rem;
-  height: 0.875rem;
 }
 
 .studio-panel {

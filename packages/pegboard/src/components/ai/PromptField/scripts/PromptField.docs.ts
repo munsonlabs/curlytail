@@ -15,6 +15,8 @@ export const docs: ComponentDocs = {
     locked: "The field can't be typed in, while what was sent runs, say.",
     keep: "Keeps what's typed once it's sent, for the parent to clear (or give back, if it didn't go).",
     autofocus: "Focused when it's drawn.",
+    loading:
+      'Standing in while what asks is still loading: its own card, as tall as it will be (its lines, its foot, its button), a bar where each goes and nothing to type in, busy to a screen reader. `variant` and `single` shape it as they will the field.',
     ui: 'Classes for its parts: `root` the form, `edge` around the field (an `AiRing` inline), `row` the field and its icon, `icon`, `input` the field, `foot` under it, `footStart` its `#foot`, `send` and `stop` its buttons.',
   },
   cssVariables: {

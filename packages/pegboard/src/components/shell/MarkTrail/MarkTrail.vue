@@ -14,8 +14,8 @@ withDefaults(defineProps<MarkTrailProps>(), { steps: () => WALK })
       data-slot="print"
       :class="['mark-trail-print', ui?.print]"
       :style="{
-        left: `${step.x}px`,
-        top: `${step.y}px`,
+        left: `${step.x * 100}%`,
+        top: `${step.y * 100}%`,
         width: `${step.size}px`,
         height: `${step.size}px`,
         rotate: `${step.turn}deg`,

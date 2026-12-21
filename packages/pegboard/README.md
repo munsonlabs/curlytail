@@ -120,7 +120,7 @@ page is dark:
 | `--editor-text`, `--editor-text-muted`, `--editor-text-dimmed`            | Words; quieter words (4.5:1 on the surfaces and fields); icons and lines, not words.                                     |
 | `--editor-placeholder`                                                    | What a field says while it's empty (an input's, a select's, a combobox's): 4.5:1 on the fields, hovered too.             |
 | `--editor-inverted`, `--editor-text-inverted`                             | Ink: a solid neutral button, a tooltip, the neutral focus ring; and what's written on ink or a colour.                   |
-| `--editor-primary`, `--editor-primary-soft`                               | Blue, what's selected; and it faint, behind what's selected.                                                             |
+| `--editor-primary`, `--editor-primary-soft`                               | Blue, what's selected; and it faint, behind what's selected. An app's own accent is `BaseApp`'s `accent`.                |
 | `--editor-info`, `--editor-success`, `--editor-warning`, `--editor-error` | The other colours a part is given (`color`): words in each, and in blue, read 4.5:1 on its 10% and 15% tints.            |
 | `--editor-warning-fill`                                                   | The amber a warning's tints are mixed from (a soft badge, an alert): lighter than its words, so they read amber.         |
 | `--editor-chart-1` … `--editor-chart-6`                                   | A chart’s series, in that order, never cycled: graphics at 3:1 on the surfaces and fields.                               |
@@ -234,34 +234,34 @@ vaul-vue's drawer, under pegboard's tokens. Each marks its parts with `data-slot
 panel's head or dense fields size and quiet the parts in them by setting their custom properties (`cssVariables` in
 each one's reference).
 
-| Part                                         | What it is                                                                                                      |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `BaseButton`, `BaseIcon`                     | A button in a colour, a variant and a size, or a link drawn as one; an icon, by name.                           |
-| `BaseKbd`, `BaseBadge`, `BaseSkeleton`       | A key as the keyboard shows it (`keyLabel`); a small label, or a quiet pill of a state; a shape while it loads. |
-| `BaseSeparator`, `BaseAlert`                 | A line between parts, across or upright; a note that stands out from the page.                                  |
-| `BaseCaption`, `BaseVisuallyHidden`          | Small, quiet words about what they're under; words a screen reader says and the page hides.                     |
-| `BaseTooltip`, `BasePopover`                 | A name and its keys for what's pointed at; a surface opened by a trigger, or at a point.                        |
-| `BaseDropdownMenu`                           | A menu of items, in groups, ticked or one of several, with submenus.                                            |
-| `BaseMenubar`                                | File, Edit and View: a bar of menus, each with a dropdown menu's items.                                         |
-| `BaseModal`, `BaseDrawer`, `BaseSlideover`   | A dialog over the page; a sheet dragged from an edge, to snap points; a panel at a side.                        |
-| `BaseInput`, `BaseTextarea`, `BaseFormField` | A line; lines that grow; the label, description and error a field is named by, over it or beside it.            |
-| `useFormField`, `provideFormField`           | The form field a control is in, for an app's own control to join; or the app's own field.                       |
-| `BaseInputNumber`                            | A number typed in, or stepped with − and + at its ends.                                                         |
-| `BaseSlider`                                 | A value along a track, a thumb for each of its values.                                                          |
-| `BaseSelect`, `BaseCombobox`                 | One of a list, from a button; or one or several, from a list searched as it's typed.                            |
-| `BaseSwitch`, `BaseCheckbox`                 | A setting on or off; a box ticked, or part-ticked, each with its label.                                         |
-| `BaseRadioGroup`                             | One of a few choices, as dots or as cards, each with its label and description.                                 |
-| `BaseTabs`                                   | Panels one at a time, chosen by their tabs: filled on a track, or underlined.                                   |
-| `BaseSplitPanes`                             | Panes resized by the handles between them, folded away, their sizes remembered.                                 |
-| `BaseToaster`, `useToaster`                  | Toasts from anywhere in a `BaseApp`, and where they show.                                                       |
-| `BaseEmpty`                                  | What a place says with nothing in it, and what to do about it.                                                  |
-| `BaseProgress`, `BaseSpinner`                | How far something has got, or a bar that moves; a ring turning while a place waits.                             |
-| `BaseApp`, `useLabels`, `fillLabel`          | What an app wraps pegboard's parts in: the reset's root, the toaster, the words they say, filled in.            |
-| `usePortalTarget`                            | Where pegboard's parts open, for an app's own overlays to open there too.                                       |
-| `BaseCommandPalette`                         | Commands searched as they're typed, near matches too (Fuse), in groups.                                         |
-| `BaseAvatar`, `BaseAvatarGroup`              | Someone as a round picture, their initials or an icon; several overlapping, the rest counted.                   |
-| `BaseBreadcrumb`                             | Where a page is, as the steps to it, each a link back, the last the page.                                       |
-| `SiteIcon`                                   | A website's icon from its address, or an icon in its place when there's none or it fails.                       |
+| Part                                         | What it is                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `BaseButton`, `BaseIcon`                     | A button in a colour, a variant and a size, or a link drawn as one; an icon, by name.                                    |
+| `BaseKbd`, `BaseBadge`, `BaseSkeleton`       | A key as the keyboard shows it (`keyLabel`); a small label, or a quiet pill of a state; a shape while it loads, pulsing. |
+| `BaseSeparator`, `BaseAlert`                 | A line between parts, across or upright; a note that stands out from the page.                                           |
+| `BaseCaption`, `BaseVisuallyHidden`          | Small, quiet words about what they're under; words a screen reader says and the page hides.                              |
+| `BaseTooltip`, `BasePopover`                 | A name and its keys for what's pointed at; a surface opened by a trigger, or at a point.                                 |
+| `BaseDropdownMenu`                           | A menu of items, in groups, ticked or one of several, with submenus.                                                     |
+| `BaseMenubar`                                | File, Edit and View: a bar of menus, each with a dropdown menu's items.                                                  |
+| `BaseModal`, `BaseDrawer`, `BaseSlideover`   | A dialog over the page; a sheet dragged from an edge, to snap points; a panel at a side.                                 |
+| `BaseInput`, `BaseTextarea`, `BaseFormField` | A line; lines that grow; the label, description and error a field is named by, over it or beside it.                     |
+| `useFormField`, `provideFormField`           | The form field a control is in, for an app's own control to join; or the app's own field.                                |
+| `BaseInputNumber`                            | A number typed in, or stepped with − and + at its ends.                                                                  |
+| `BaseSlider`                                 | A value along a track, a thumb for each of its values.                                                                   |
+| `BaseSelect`, `BaseCombobox`                 | One of a list, from a button; or one or several, from a list searched as it's typed.                                     |
+| `BaseSwitch`, `BaseCheckbox`                 | A setting on or off; a box ticked, or part-ticked, each with its label.                                                  |
+| `BaseRadioGroup`                             | One of a few choices, as dots or as cards, each with its label and description.                                          |
+| `BaseTabs`                                   | Panels one at a time, chosen by their tabs: filled on a track, or underlined.                                            |
+| `BaseSplitPanes`                             | Panes resized by the handles between them, folded away, their sizes remembered.                                          |
+| `BaseToaster`, `useToaster`                  | Toasts from anywhere in a `BaseApp`, and where they show.                                                                |
+| `BaseEmpty`                                  | What a place says with nothing in it, and what to do about it.                                                           |
+| `BaseProgress`, `BaseSpinner`                | How far something has got, or a bar that moves; a ring turning while a place waits.                                      |
+| `BaseApp`, `useLabels`, `fillLabel`          | What an app wraps pegboard's parts in: the reset's root, the toaster, the words they say, filled in, its accent.         |
+| `usePortalTarget`                            | Where pegboard's parts open, for an app's own overlays to open there too.                                                |
+| `BaseCommandPalette`                         | Commands searched as they're typed, near matches too (Fuse), in groups.                                                  |
+| `BaseAvatar`, `BaseAvatarGroup`              | Someone as a round picture, their initials or an icon; several overlapping, the rest counted.                            |
+| `BaseBreadcrumb`                             | Where a page is, as the steps to it, each a link back, the last the page.                                                |
+| `SiteIcon`                                   | A website's icon from its address, or an icon in its place when there's none or it fails.                                |
 
 **Icons** are named as a class (`i-lucide-undo-2`) or with a colon (`lucide:undo-2`), and drawn by
 [`@munsonlabs/sigil`](https://munsonlabs.pages.dev/sigil/)'s registry, offline: the Lucide icons pegboard's own parts
@@ -309,7 +309,7 @@ build.
 | `DisabledReason`                                     | A control that's off, its tooltip saying why when it's pointed at or tabbed to.                                                       |
 | `Entrance`                                           | How the top of a page comes in: a mark popping in, words rising after it; still for less motion.                                      |
 | `PageHero`                                           | The top of a page that opens on its name: a mark popping in, a large title, a line, what goes below; its skeleton while it loads.     |
-| `MarkTrail`                                          | An app's mark (a paw) walking faintly behind what it's in, so it stands off the page.                                                 |
+| `MarkTrail`                                          | An app's mark walking faintly behind what it's in, placed by shares of its box, so it stands off the page.                            |
 
 ### Fields (`components/fields`)
 
@@ -343,18 +343,18 @@ build.
 
 ### Feedback (`components/feedback`)
 
-| Part                                                        | What it is                                                                                                    |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `useNotify`, `useCopy`                                      | Toasts: done, failed, undoable; and copying said with one.                                                    |
-| `formatWhen`, `formatDuration`, `useElapsed`, `formatBytes` | When something happened; how long it took, ticking while it runs; how big a file is.                          |
-| `lightDarkParts`, `toggleLightDark`, `setLightDarkHalf`     | CSS's `light-dark(light, dark)`: its halves, one colour split into both or back to one, and a half changed.   |
-| `EditorSkeleton`, `CardGridSkeleton`                        | A page's shape while it loads, so nothing moves when it arrives.                                              |
-| `LoadError`                                                 | Why a page has nothing to show, with Try again.                                                               |
-| `StatusDot`                                                 | How something is, as a dot in its colour: a halo round it, or breathing; alone, or with its words.            |
-| `StatusCard`                                                | How one step of something is, tinted its colour: its name by a dot, a big line, a line more, what to do next. |
-| `StatusRow`                                                 | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.              |
-| `IssueList`                                                 | Errors and warnings, each picked to show where it is.                                                         |
-| `useSynced`, `SaveProblem`                                  | A value saved a moment after each change, and what to say when a save fails.                                  |
+| Part                                                        | What it is                                                                                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useNotify`, `useCopy`                                      | Toasts: done, failed, undoable; and copying said with one.                                                                                 |
+| `formatWhen`, `formatDuration`, `useElapsed`, `formatBytes` | When something happened; how long it took, ticking while it runs; how big a file is.                                                       |
+| `lightDarkParts`, `toggleLightDark`, `setLightDarkHalf`     | CSS's `light-dark(light, dark)`: its halves, one colour split into both or back to one, and a half changed.                                |
+| `EditorSkeleton`, `CardGridSkeleton`                        | A page's shape while it loads, so nothing moves when it arrives: an editor's bars round what it edits (`#body`); a grid of cards.          |
+| `LoadError`                                                 | Why a page has nothing to show, with Try again.                                                                                            |
+| `StatusDot`                                                 | How something is, as a dot in its colour: a halo round it, or breathing; alone, or with its words.                                         |
+| `StatusCard`                                                | How one step of something is, tinted its colour: its name by a dot, a big line, a line more, what to do next; its skeleton while it loads. |
+| `StatusRow`                                                 | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.                                           |
+| `IssueList`                                                 | Errors and warnings, each picked to show where it is.                                                                                      |
+| `useSynced`, `SaveProblem`                                  | A value saved a moment after each change, and what to say when a save fails.                                                               |
 
 ### Panels (`components/panels`)
 
@@ -386,15 +386,15 @@ Docks, the layer tree, dragging, devices and the tour are features, entries of t
 
 ### AI (`components/ai`)
 
-| Part                | What it is                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `AiMark`            | The AI's mark: a sparkle, white on its teal.                                               |
-| `AiOrb`             | The AI there with you: a ring in its teal, turning quickly while it thinks.                |
-| `PromptField`       | A request to the AI, as a card or inside a surface.                                        |
-| `PromptStarters`    | What to start from under it: a card each, its icon tinted, its title and a line.           |
-| `PromptSuggestions` | Things to ask, as pills under it.                                                          |
-| `PromptThread`      | What's been asked and how each went: its steps as they go, how long it took, and its note. |
-| `AiRing`            | A hairline around a request that turns to the AI's colours while it's focused.             |
+| Part                | What it is                                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `AiMark`            | The AI's mark: a sparkle, white on its teal.                                                                      |
+| `AiOrb`             | The AI there with you: a ring in its teal, turning quickly while it thinks.                                       |
+| `PromptField`       | A request to the AI, as a card or inside a surface; its skeleton, as tall, while what asks loads.                 |
+| `PromptStarters`    | What to start from under it: a card each, its icon tinted, its title and a line; their skeletons while they load. |
+| `PromptSuggestions` | Things to ask, as pills under it.                                                                                 |
+| `PromptThread`      | What's been asked and how each went: its steps as they go, how long it took, and its note.                        |
+| `AiRing`            | A hairline around a request that turns to the AI's colours while it's focused.                                    |
 
 ### Dashboard (`components/dashboard`)
 
@@ -502,6 +502,12 @@ page has one of each, and a `BaseToaster` drawn beside the parts shows their toa
 
 Which way its text runs is `BaseApp`'s `dir` (`<BaseApp dir="rtl">`), given to Reka UI's `ConfigProvider` too, so its
 parts' keys and sides follow it ([The look](#the-look)); left out, it's the page's `<html dir>`, read once it's mounted.
+
+An app's own colour for what's selected and in focus is `BaseApp`'s `accent` (`<BaseApp accent="#0f766e">`), in place
+of pegboard's blue: each scheme draws it as it is where it reads at 4.5:1 (on the surfaces and fields, on its 10% and
+15% tints over them, and under the words written on it), else a shade darker in light and lighter in dark until it
+does, with its faint tint (`--editor-primary-soft`) from that shade. Pegboard sets both tokens on its root, each a
+`light-dark()` of the two shades, so the parts inside take the one for the scheme they're drawn in.
 
 The words pegboard's parts say themselves (a close button's name, a placeholder) are English unless `BaseApp`'s
 `labels` says otherwise, any of them by key (`<BaseApp :labels="{ close: 'Fermer' }">`), and a part's own prop for

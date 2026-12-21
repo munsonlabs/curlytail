@@ -5,14 +5,13 @@
   line-height: var(--prompt-field-line-height);
 }
 :where(.prompt-field-textarea-base) {
+  min-height: calc(var(--prompt-field-lines) * 1lh);
   field-sizing: content;
   resize: none;
 }
 :where(.prompt-field[data-variant='card'] .prompt-field-textarea-base) {
-  min-height: 3lh;
   max-height: 15rem;
 }
 :where(.prompt-field[data-variant='inline'] .prompt-field-textarea-base) {
-  min-height: 2lh;
   max-height: 12rem;
 }

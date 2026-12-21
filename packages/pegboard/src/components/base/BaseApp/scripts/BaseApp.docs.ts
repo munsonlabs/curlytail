@@ -8,11 +8,16 @@ export const docs: ComponentDocs = {
     toaster: 'The toaster’s own props: `position`, `duration`, `max`.',
     tooltipDelay: 'How long a pointer rests before a tooltip shows, in milliseconds.',
     labels: 'The words the parts say themselves (`useLabels`), any of them, in the app’s language: those left out are English.',
+    accent:
+      'The app’s own colour for what’s selected and in focus, in place of pegboard’s blue (`--editor-primary`, and its faint `--editor-primary-soft`), a hex or `rgb()` colour. Each scheme draws it as it is where it reads at 4.5:1, else darker in light and lighter in dark until it does.',
     ui: 'Classes for its parts: `root` around the page, `portals` where its parts open.',
   },
   slots: {
     default: 'The page, given `portal`: the element its parts open in once it’s drawn, for another kit’s overlays to open beside them.',
   },
+  howItWorks: [
+    'Given an `accent`, its root sets `--editor-primary` and `--editor-primary-soft` to a `light-dark()` of the two shades, so everything inside it takes the one for the scheme it’s drawn in; a part marked with a scheme of its own inside it (`.light`, `.dark`) declares pegboard’s blue again.',
+  ],
   usage: `<script setup lang="ts">
 import '@curlytail/pegboard/style.css'
 import { BaseApp, BaseButton } from '@curlytail/pegboard'

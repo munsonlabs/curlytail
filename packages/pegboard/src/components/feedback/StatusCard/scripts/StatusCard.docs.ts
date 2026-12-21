@@ -11,6 +11,8 @@ export const docs: ComponentDocs = {
       'Its tint, its dot’s and its name’s: `neutral`, a grey, unless this says otherwise (`success` for what’s live, `warning` for what’s waiting).',
     halo: 'A ring round its dot: what’s live.',
     as: 'The element it is: a `div` unless this says otherwise.',
+    loading:
+      'Standing in while it loads: its own card, plain, at least as tall, a skeleton on its name, its line, its detail and a button, busy to a screen reader.',
     ui: 'Classes for its parts: `root`, `name`, `aside`, `title`, `detail`, `actions`.',
   },
   slots: {

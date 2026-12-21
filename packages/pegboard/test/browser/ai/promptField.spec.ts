@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { h, ref } from 'vue'
 import PromptField from '@/components/ai/PromptField/PromptField.vue'
+import type { PromptFieldProps } from '@/components/ai/PromptField/scripts/PromptField.types'
 import PromptSuggestions from '@/components/ai/PromptSuggestions/PromptSuggestions.vue'
+import { sizesOf, WIDTHS } from '../boxes'
 import { mountInApp } from '../mount'
+
+afterEach(() => page.viewport(1280, 900))
 
 async function mountPrompt(props: Record<string, unknown> = {}) {
   const text = ref('')
@@ -62,5 +66,32 @@ describe('PromptField, as a person uses it', () => {
     await userEvent.keyboard('{Meta>}{Enter}{/Meta}')
     await page.getByRole('button', { name: 'Stop' }).click()
     expect([sent, stopped]).toEqual([[], [true]])
+  })
+})
+
+describe('PromptField, standing in while what asks loads', () => {
+  const SHAPES: PromptFieldProps[] = [{ variant: 'card' }, { variant: 'inline' }, { variant: 'card', single: true }]
+
+  it.each(WIDTHS)('is the box it will be, as a card, inline and on one line, %s', async (_, width) => {
+    await page.viewport(width, 900)
+    await mountInApp(() =>
+      SHAPES.flatMap((shape) => [
+        h('div', { class: 'loading', style: 'max-width: 40rem' }, h(PromptField, { ...shape, loading: true })),
+        h('div', { class: 'drawn', style: 'max-width: 40rem' }, h(PromptField, { ...shape, label: 'What to make', action: 'Make it' })),
+      ]),
+    )
+    await expect.element(page.getByRole('textbox', { name: 'What to make' }).first()).toBeVisible()
+    const loading = sizesOf('.loading > .prompt-field')
+    expect(loading).toHaveLength(3)
+    expect(loading).toEqual(sizesOf('.drawn > .prompt-field'))
+  })
+
+  it('has nothing to type in or press, a bar where each will be, and is busy', async () => {
+    await mountInApp(() => h(PromptField, { loading: true, label: 'What to make' }))
+    const form = document.querySelector('.prompt-field')!
+    expect(form.getAttribute('aria-busy')).toBe('true')
+    expect(page.getByRole('textbox').query()).toBeNull()
+    expect(page.getByRole('button').query()).toBeNull()
+    expect(form.querySelectorAll('.base-skeleton')).toHaveLength(3)
   })
 })

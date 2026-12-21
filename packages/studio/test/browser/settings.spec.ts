@@ -11,7 +11,6 @@ let unmount = () => {}
 afterEach(() => {
   unmount()
   vi.unstubAllGlobals()
-  document.documentElement.style.removeProperty('--editor-primary')
 })
 
 describe('the studio’s settings, in a browser', () => {
@@ -76,9 +75,12 @@ describe('the studio’s settings, in a browser', () => {
     await expect.element(page.getByText('The logo is over 50 KB.').first()).toBeVisible()
   })
 
-  it('recolours the studio’s chrome with its accent', async () => {
-    serve(undefined, { branding: { accent: '#d9480f' } })
+  it('recolours the studio’s chrome with its accent, a shade of it that reads in light and dark', async () => {
+    serve(undefined, { branding: { accent: '#10ab96' } })
     unmount = mountStudio('/', { app: stories })
-    await expect.poll(() => document.documentElement.style.getPropertyValue('--editor-primary')).toBe('#d9480f')
+    const accent = () => getComputedStyle(document.querySelector('.editor-app')!).getPropertyValue('--editor-primary')
+    // Too light for words on white, it's drawn darker in light; on black it reads as it is.
+    await expect.poll(accent).toMatch(/^light-dark\(#[0-9a-f]{6}, #10ab96\)$/)
+    expect(accent()).not.toContain('(#10ab96,')
   })
 })

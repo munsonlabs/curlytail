@@ -23,6 +23,17 @@
     opacity: 0;
   }
 }
+/* A skeleton's (`BaseSkeleton`'s, `--base-skeleton-animation`): a pulse, or a sweep across a gradient twice as wide. */
+@keyframes editor-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes editor-skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
 /* A page change (`transitionPages`): what's named the same on both pages (`glideName`) glides into place, stretched to
    its new size rather than scaled, while the rest crossfades, quicker. */
 ::view-transition-group(*) {

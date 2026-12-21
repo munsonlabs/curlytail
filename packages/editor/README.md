@@ -65,9 +65,9 @@ a panel and the zoom. The bars fold a step at a time as the window narrows (`com
 says what each step folds), never onto a second row. The panels are in
 [`@curlytail/pegboard/docks`](../pegboard/src/features/docks): docked down the side, each under a head that drags it to
 the other side, among another's tabs or floating by the picked block, resized at their inner edge, opened from
-their button or key (`T`, `G`, `U`, `J`) and remembered in the browser; a side grows out of the button of the panel opened on it, and shrinks back into it
-(pegboard's `spawnFrom` and `returnTo`, a fade for a reader who'd rather less motion), and a panel dragged is its icon
-and label. The canvas is always the whole window under them, its dots the only ones and the
+their button or key (`T`, `G`, `U`, `J`) and remembered in the browser, laid out by pegboard's `DockLayout`: a side
+grows out of the button of the panel opened on it, and shrinks back into it (a fade for a reader who'd rather less
+motion), and a panel dragged is its icon and label. The canvas is always the whole window under them, its dots the only ones and the
 whole of it panning; the frames are centred, fitted and wrapped in what the docked panels leave, and the bottom bar is
 centred on the window. With under 520px left beside them, the panels are over the canvas and leave it all; on a phone
 they come up one at a time in a sheet.

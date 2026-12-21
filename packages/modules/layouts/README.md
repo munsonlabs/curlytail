@@ -78,7 +78,7 @@ there while there's room is still there when there isn't.
   `compact`, 2 light or dark cycles, 3 the width is a menu, 4 Simple or Full and the page's theme go into ⋯, 5
   `leading` and `trailing` are `compact` and the name shorter, 6 the width and light or dark are one menu, 7 undo and
   redo go into ⋯ (⌘Z and ⇧⌘Z still do them).
-- **The panels** dock as the widget editor's (`@curlytail/pegboard/docks`), remembered in this browser, a side growing out of
+- **The panels** dock as the widget editor's (`@curlytail/pegboard/docks`, laid out by its `DockLayout`), remembered in this browser, a side growing out of
   the button that opens it and back into it, a panel dragged as its icon and label: Insert (`I`)
   and Slots (`S`) as tabs on the left, the JSON (Full's, `J`) on the right. With under 520px of canvas beside them they
   float over it; on a phone they come up one at a time in a sheet.
