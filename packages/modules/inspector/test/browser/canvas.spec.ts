@@ -108,6 +108,21 @@ describe('editing on the canvas, in a browser', () => {
     await expect.poll(() => childIds(mounted.widgets)).toEqual(['title', 'box', 'summary'])
   })
 
+  it('moves what’s selected with ⌘↑ and ⌘↓ and deletes it with ⌫, each key named in the ? list', async () => {
+    const mounted = await mountInspector()
+    await page.elementLocator(rowOf('title')).click()
+    await userEvent.keyboard('{ControlOrMeta>}{ArrowDown}{/ControlOrMeta}')
+    await expect.poll(() => childIds(mounted.widgets)).toEqual(['box', 'title', 'summary'])
+    await userEvent.keyboard('{ControlOrMeta>}{ArrowUp}{/ControlOrMeta}')
+    await expect.poll(() => childIds(mounted.widgets)).toEqual(['title', 'box', 'summary'])
+    await userEvent.keyboard('{Backspace}')
+    await expect.poll(() => childIds(mounted.widgets)).toEqual(['box', 'summary'])
+    await userEvent.keyboard('?')
+    for (const label of ['Move it up among its siblings', 'Move it down among its siblings', 'Delete it, or hide it in a variant', 'The same as ⌫']) {
+      await expect.element(page.getByText(label, { exact: true })).toBeVisible()
+    }
+  })
+
   it('leaves the studio a JSON editor without it', async () => {
     await mountInspector([story()], { plugins: [] })
     await expect.element(page.getByRole('button', { name: 'JSON', exact: true }).first()).toBeVisible()

@@ -10,6 +10,7 @@ import { nodesIn } from './model/order'
 import { checkFieldHints } from './model/fieldHints'
 import './inspectorIcons'
 import { tour } from './tour'
+import { CANVAS_KEYS } from './canvas/canvasKeys'
 import type { FieldHints } from './types'
 
 const CanvasDrop = lazy(() => import('./canvas/CanvasDrop.vue'))
@@ -23,13 +24,7 @@ const LayersTab = lazy(() => import('./layers/LayersTab.vue'))
 const SHORTCUTS: ShortcutGroup[] = [
   {
     label: 'Editing',
-    items: [
-      { keys: ['meta', 'd'], label: 'Duplicate what’s selected' },
-      { keys: ['backspace'], label: 'Delete it, or hide it in a variant' },
-      { keys: ['meta', 'arrowup'], label: 'Move it up among its siblings' },
-      { keys: ['escape'], label: 'Select nothing' },
-      { keys: ['right-click'], label: 'What can be done with an element' },
-    ],
+    items: [...CANVAS_KEYS.map(({ keys, label }) => ({ keys, label })), { keys: ['right-click'], label: 'What can be done with an element' }],
   },
 ]
 
