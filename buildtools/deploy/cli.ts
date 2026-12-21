@@ -19,7 +19,7 @@ export interface Provider {
   pruneSites: (options: { site?: string; branch?: string }) => Promise<void>
 }
 
-// docs/public/brand/marks/curlytail.svg
+// buildtools/brand/marks/curlytail.svg
 const MARK = `
            ⠿⣿⣦⡀
     ⢀⣠⣤⣤⣤⣄⡀ ⠈⠻⣿⣆

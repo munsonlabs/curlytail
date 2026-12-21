@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// How Curlytail's packages link up, and the map of it (docs/modules.md):
+// How Curlytail's packages link up, and the map of it (buildtools/checks/modules.md):
 // - Imports point down: foundation (core, sdk, editor) imports no host or module, a host no module, a module only
 //   foundation and pegboard (its tests may also run it with hosts and other modules), each through an exported entry.
 // - A module's `studio.js` loads its components lazily: no `.vue` imported at the top.
@@ -8,7 +8,7 @@
 // - A studio app's pages and server list the same modules that have both parts.
 //
 //   node buildtools/checks/modules.ts           checks
-//   node buildtools/checks/modules.ts --write   writes docs/modules.md, then checks
+//   node buildtools/checks/modules.ts --write   writes modules.md beside it, then checks
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { filesUnder, report, workspaceFolders } from '../script.ts'
@@ -22,7 +22,7 @@ interface Package {
   isModule: boolean
 }
 
-const MAP_FILE = 'docs/modules.md'
+const MAP_FILE = 'buildtools/checks/modules.md'
 
 // The UI kit: it knows nothing of Curlytail, and only what draws (the editor, the studio, a module) uses it.
 const PEGBOARD = 'packages/pegboard'

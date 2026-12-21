@@ -83,15 +83,19 @@ account; it's tested with the API in memory.
 **`checks.ts`** checks that the studio's up, that the API asks for a bearer token, and that the deploy's own client
 (`serverHeaders()`) gets in and publishes.
 
-`sites.ts` lists the static sites: pegboard's playground, and `app`, the example's feed (`apps/example/feed`) at
-`curlytail-app.pages.dev`. The feed's kit is installed beside it at `/curlytail/`, for a studio to load. Each site
-names:
+`sites.ts` lists the static sites:
+
+| Site       | What it is                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `pegboard` | Pegboard's playground, at `curlytail-pegboard.pages.dev`                                        |
+| `app`      | The example's feed (`apps/example/feed`) at `curlytail-app.pages.dev`, its kit at `/curlytail/` |
+
+Each site names:
 
 - its package's folder, the command that builds it, and what that writes;
 - its project on the host (on Pages, its address, `<project>.pages.dev`);
 - `env`, set for its build;
-- `checks`, paths beside its first page that must answer once it's deployed (the app's `curlytail/app.json` and its
-  studio entry).
+- `checks`, paths beside its first page that must answer once it's deployed (the app's `curlytail/app.json`).
 
 The app's `env` has `STUDIO` and `LIVE_API`: the API's address as the provider deployed it. Its install's `app.json`
 names it, so the feed and its story page read what's live there.
@@ -101,5 +105,6 @@ names it, so the feed and its story page read what's live there.
   So a branch's preview is its studio, API and sites together, on its own data.
 - The Branch workflow deploys a branch's sites after its studio and API, so that API is there first.
 
-`buildSite` builds one site. A new site is one entry there, and the command and workflows deploy and prune it from then
-on. `vp run deploy sites <name>` picks one.
+`buildSite` builds one site, asking where the API is only for a site whose `env` names `SITES_API`. A new site is one
+entry in `SITES`, and the command and workflows deploy and prune it from then on. Its Pages project is made by its
+first deploy. `vp run deploy sites <name>` picks one.

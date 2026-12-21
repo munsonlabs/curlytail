@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/public/brand/marks/curlytail.svg" height="120" alt="Curlytail">
+<img src="buildtools/brand/marks/curlytail.svg" height="120" alt="Curlytail">
 
 # Curlytail
 
@@ -43,6 +43,9 @@ Each feature a studio can leave out is a module in `packages/modules/`, given to
 | [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own               |
 | [`packages/ai-cli`](packages/ai-cli)           | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                  |
 | [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its feed, its story page (`npm run dev:example`) |
+
+The docs site, `curlytail-docs.pages.dev`, is built from its own branch, `docs`, which adds `apps/docs` to main and is
+rebased onto it as main moves.
 
 - The studio is `@curlytail/studio` with the modules it lists, signing in and calling its API at its address.
 - The API is `@curlytail/server` with the modules' server parts.
@@ -105,7 +108,7 @@ on what it reads:
   ports, a widget of the feed's kit edited in the studio, published through the API, and drawn by the feed.
 - `npm run build`, with core's and pegboard's sizes against their budgets; every package's `dist` kept as one artifact.
 - `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
-  `docs/modules.md`), every package's type check, and `node buildtools/checks/audit.ts` (no high or critical advisory but those
+  `buildtools/checks/modules.md`), every package's type check, and `node buildtools/checks/audit.ts` (no high or critical advisory but those
   written down in it).
 
 Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and are checked there, by
@@ -150,10 +153,14 @@ To host it yourself, the studio's built files go on any static host, and the API
 files or any bucket that speaks S3, letting in the same provider's tokens, its settings the host's own
 ([`packages/server`](packages/server#the-api-on-node)).
 
-The static sites, listed in `buildtools/deploy/sites.ts` (pegboard's playground, its docs and demos, and the example
-app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load), deploy to Cloudflare Pages, open to anyone: `vp run deploy sites` from a shell, or from GitHub once the repository
-variable `DEPLOY_SITES` is `true`, `main` as each live site and every other branch a preview of its own, deleted with
-the branch by **Prune previews**.
+The static sites, listed in `buildtools/deploy/sites.ts`, deploy to Cloudflare Pages, open to anyone:
+
+- pegboard's playground, its docs and demos;
+- the example app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load.
+
+`vp run deploy sites` deploys them from a shell. From GitHub they deploy once the repository variable `DEPLOY_SITES` is
+`true`: `main` as each live site, and every other branch a preview of its own, deleted with the branch by **Prune
+previews**.
 
 ## Layout
 
@@ -162,11 +169,11 @@ the branch by **Prune previews**.
 | `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
 | `packages/modules/`     | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews |
 | `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, and more                |
-| `apps/`                 | What's deployed: the studio, the AI's command, and the example app, the demo to read and test against        |
-| `buildtools/`           | The repo's own scripts: checks, previews, deploying, the marks                                               |
-| `docs/`                 | Not a docs site (each package's README is its docs): the modules' map, what's next, and the brand            |
+| `apps/`                 | What's deployed: the studio, its API, the AI's command, and the example app                                  |
+| `buildtools/`           | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
 
 The third-party packages are jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, thinwire and tokengate.
-In `docs/`, `docs/modules.md` is how the packages link up (`buildtools/checks/modules.ts` writes it), and
-[`docs/improvements.md`](docs/improvements.md) is what's next. `docs/public/brand/` holds the logo, the favicon and each
-package's mark (`buildtools/brand/`).
+
+- [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.
+- `buildtools/brand/marks/` holds the logo and each package's mark, drawn by `buildtools/brand/`.
+- `buildtools/checks/modules.md` is how the packages link up (`buildtools/checks/modules.ts` writes it).
