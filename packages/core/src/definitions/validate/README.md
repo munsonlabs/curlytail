@@ -26,8 +26,8 @@ and a copy's `template` are the right kinds.
 **`props.ts`.** Each prop must be a value its spec takes; a prop the block hasn't got is only a warning. Each binding
 must be to a prop the block has.
 
-**`component.ts`.** Each prop needs a name, a known type, an enum's options, and a default and an example of its type
-(neither for an action).
+**`component.ts`.** Each prop needs a name, a known type and an enum's options. A default and an example are its own
+to give, each of its type when given (neither for an action).
 
 **`events.ts`.** `click` goes only on a block that can be tapped. Any other event must be one the block has.
 
