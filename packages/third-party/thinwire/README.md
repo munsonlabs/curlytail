@@ -23,11 +23,13 @@ const answer = await gzipped(read, await withETag(read, await origin(read)))
 | `withETag(request, response)`              | The answer with a weak `ETag`, or a 304 when the request already has it  |
 | `gzipped(request, response, { minBytes })` | The answer gzipped, when it's text and the request accepts gzip          |
 
-**`bodyWithin`** gives the request again with its body read as it was sent. A body is over the limit when its
-`Content-Length` says so (then it isn't read at all), or else when it's counted past the limit as it arrives (then it's
-read no further). A request with no body is answered as it is. The rest of a body over the limit is left unread rather
-than cancelled: when Node cancels a request's stream it drops the socket, and the answer saying why goes with it. A
-limit that isn't a number of bytes is a programmer's mistake, and throws.
+**`bodyWithin`** gives the request again with its body read as it was sent. A request with no body is answered as it
+is. A limit that isn't a number of bytes is a programmer's mistake, and throws.
+
+- A body is over the limit when its `Content-Length` says so (then it isn't read at all), or else when it's counted
+  past the limit as it arrives (then it's read no further).
+- The rest of a body over the limit is left unread rather than cancelled: when Node cancels a request's stream it drops
+  the socket, and the answer saying why goes with it.
 
 **`withETag`** tags a 200 answer to a `GET` or `HEAD` by a hash of its bytes, unless it has a tag already. When the
 request's `If-None-Match` names the tag, the answer is a 304 with no body. The tag is weak, so it still matches once the

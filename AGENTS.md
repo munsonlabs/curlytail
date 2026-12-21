@@ -63,10 +63,13 @@ A package's tests read every other package from source (`packages/vite.source.ts
 - Code a beginner can follow: small functions that say what they do; a file is one idea, named for it.
 - Names say what they hold. Comments only where code can't say it (a reason, a constraint): no comment that restates
   a name, no file header longer than a line; what a part does belongs in its README.
-- A README is skimmed. A table cell says what something is in one plain line, 120 characters at most
-  (`buildtools/checks/readmes.ts`). How it behaves goes below the table, in a few short sentences or bullets, and only
-  where a reader needs it. Write plain sentences, not clipped phrases or chains of colons and semicolons. The root
-  `README.md` is the model.
+- A README is a reference, skimmed: its purpose in a line, a table of its entries or files, and what someone changing
+  that code must know. How to use it is a page of the docs site (on the `docs` branch), linked in a line.
+- A table cell says what something is in one plain line, 120 characters at most. Write plain sentences, not clipped
+  phrases or chains of colons and semicolons.
+- A paragraph, in a README or a docs page, is about 3 lines; longer becomes a list, a table or a heading.
+  `buildtools/checks/readmes.ts` fails a cell over 120 characters, a paragraph over 480, or a link to a docs page that
+  isn't there.
 - TypeScript throughout. A package's shared types
   are in its `src/types/`; imports within a package have no extension (`./handler`), but `buildtools/`, which Node runs
   as it is, writes `.ts`.
@@ -74,7 +77,7 @@ A package's tests read every other package from source (`packages/vite.source.ts
   problems, never thrown.
 - Tests check behaviour through a package's entry, written as sentences. What needs a real browser is a spec in the
   package's `test/browser/`, mounted with `vitest-browser-vue`. A test waits for state, never for time (the root
-  README's Develop).
+  README's Working on it).
 - Code, tests and docs name no real app, publisher or person: `example.com`, and names made up for the test. An
   address a package needs is an option; `buildtools/checks/agnostic.ts` catches one written in.
 - A package's entry exports what something outside it imports, and nothing more.

@@ -51,8 +51,8 @@ npm run cloudflare   # the Worker as Cloudflare runs it (wrangler dev, with a lo
 npm test             # the Worker, and pruning a branch's API
 ```
 
-From the repo's root, `npm run dev:example` runs it beside the studio (5197) and the example's feed (5320). They're
-three processes, as they're deployed.
+From the repo's root, `npm run dev:example` runs it beside the studio (5197) and the example's feed (5320), three
+processes as they're deployed.
 
 - Addressed as `localhost` or `127.0.0.1`, it needs no login, as the machine is yours. From any other host it asks for
   a token.
@@ -62,40 +62,38 @@ three processes, as they're deployed.
 - Started with `OIDC_ISSUER` and `OIDC_AUDIENCE` set, as `npm run dev:oidc` does, it lets in only that provider's
   tokens.
 
-It answers the AI too, on your own login. Sign in to Claude Code yourself (`claude`, then `/login`), and the editor's
-Ask AI and Match a website work, with nothing to configure. `POST /api/ai/build` builds a whole library here with no
-page open (`{ prompt, library, app?, feed | feeds | samples, publish?, live? }`). `/api/ai/build/status` says how it's
-going.
+- It answers the AI too, on the login of whoever runs it (in the docs: [The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai)).
+  `POST /api/ai/build` builds a whole library with no page open
+  (`{ prompt, library, app?, feed | feeds | samples, publish?, live? }`), and `/api/ai/build/status` says how it's going.
 
 ## Deploying it
 
-From the repo's root, run `vp run deploy api` (`buildtools/deploy/`), before the studio. It:
+The live API's deploy, from the repo's root: `vp run deploy api` (`buildtools/deploy/`), before the studio. An API of
+your own is in the docs: [Deploying a studio](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio). It:
 
 1. stops and names any setting it's missing;
 2. makes the R2 bucket when it's missing;
 3. builds every package (the Worker bundles the modules' builds);
 4. deploys the Worker with `wrangler deploy`, its settings given as it's deployed.
 
-Those settings are `STUDIO_ORIGINS`, the studio's address, and each of its sign-in settings that's set. The sign-in
-settings are `OIDC_ISSUER`, `OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, the `OIDC_ALLOW_*` lists, the claims, and the roles'
-`OIDC_ROLE_CLAIM` and `OIDC_ADMINS` (the server's README).
-
-Then it checks from outside:
+Those settings are `STUDIO_ORIGINS`, the studio's address, and each of its sign-in settings that's set: `OIDC_ISSUER`,
+`OIDC_AUDIENCE` or `OIDC_CLIENT_ID`, the `OIDC_ALLOW_*` lists, the claims, and the roles' `OIDC_ROLE_CLAIM` and
+`OIDC_ADMINS` (the server's README). Then it checks from outside:
 
 - `/api/health` answers 401, asking for a bearer token, and `/published/` doesn't.
 - With the deploy's own client of the provider (`CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`), `/api/health`
   answers. A `deploy-check.json` it publishes reads back from `/published/` with no login.
 
-With no `OIDC_ISSUER`, it lets nobody in, except to what it publishes.
+- With no `OIDC_ISSUER`, it lets nobody in, except to what it publishes.
+- Its address is `https://curlytail-api.<the account's workers.dev subdomain>.workers.dev`, or the domain
+  `API_ADDRESS` names. The live studio's `studio.json` names it as its `api`, which the studio's deploy checks.
+- The token needs **Workers Scripts** Edit and **Workers R2 Storage** Edit, and the account needs R2 turned on.
 
-Its address is `https://curlytail-api.<the account's workers.dev subdomain>.workers.dev`. When `API_ADDRESS` is set,
-it's that domain of its own instead. The live studio's `studio.json` names it as its `api`, which the studio's deploy
-checks. The token needs **Workers Scripts** Edit and **Workers R2 Storage** Edit, and the account needs R2 turned on.
+### A branch's API
 
-`vp run deploy api --branch feat/dark-mode` deploys a branch's API. It's a Worker of its own,
-`curlytail-api-feat-dark-mode`, on the previews bucket (`curlytail-studio-previews`). Its files are in a folder named as
-Pages names the branch's alias (`studios/feat-dark-mode/`). It answers that branch's studio
-(`https://feat-dark-mode.curlytail.pages.dev`), so no preview reaches the live API's files.
-
-`vp run deploy prune api --branch feat/dark-mode` deletes what it published, then its Worker, saying how many. It never
-touches the live API, and refuses a folder that's empty or named `main`.
+- `vp run deploy api --branch feat/dark-mode` deploys a Worker of its own, `curlytail-api-feat-dark-mode`, on the
+  previews bucket (`curlytail-studio-previews`).
+- Its files are in a folder named as Pages names the branch's alias (`studios/feat-dark-mode/`). It answers that
+  branch's studio (`https://feat-dark-mode.curlytail.pages.dev`), so no preview reaches the live API's files.
+- `vp run deploy prune api --branch feat/dark-mode` deletes what it published, then its Worker, saying how many. It
+  never touches the live API, and refuses a folder that's empty or named `main`.

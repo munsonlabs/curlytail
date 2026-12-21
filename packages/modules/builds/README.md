@@ -20,17 +20,8 @@ The stories feed installs with its plugin (`./vite`).
 
 ## Using it
 
-A studio has it when it's in both its lists of modules, the pages' and the server's:
-
-```ts
-// The pages' (apps/studio/src/modules.ts)
-import { buildsStudio } from '@curlytail/builds/studio'
-export const studioModules = [buildsStudio({ followInstalls: import.meta.env.DEV })]
-
-// The API's (apps/api/src/modules.ts)
-import builds from '@curlytail/builds/server'
-export const serverModules = [builds]
-```
+A studio lists it twice, `buildsStudio()` in its pages' modules and `builds` in its API's. In the docs:
+[Builds](https://curlytail-docs.pages.dev/studio-package/the-studio/builds).
 
 ## Entries
 
@@ -50,7 +41,7 @@ export const serverModules = [builds]
 - **`./app`** throws a sentence for what's wrong with the app. It imports nothing but the rule for an app's id, so a
   studio entry carries a few lines of it.
 - **`./element`** gives `<curlytail-widget>` and `<curlytail-layout>` with an app's kit. Each reads its library where
-  `studio` publishes it (`indexAt(studio)`).
+  `studio` publishes it.
 - **`./deploy`.** `checkInstall({ studio, address, folder, from, headers })` asks the studio whether every library
   running the build still draws what's live and in preview with it. `nameStudio(folder, studio)` writes the
   environment's studio into `app.json` (see [Before a deploy](#before-a-deploy)).
@@ -120,39 +111,23 @@ every one for an admin, or where roles are off.
 
 ## In the studio
 
-`buildsStudio()` provides `app`, the service the studio asks for a library's app. It reads every library's apps as the
-studio starts. It loads a library's app from the address of the one it's edited with: `<address>/app.json`, fresh, then
-the studio entry from its `base`, with the studio's own Vue and Curlytail.
+What each control does is in the docs: [Builds](https://curlytail-docs.pages.dev/studio-package/the-studio/builds).
 
-An address is loaded once a page, so two libraries on one app load it once, and the app built in (`builtInApp`) shares
-it. The library opens with that app's kit, samples and widgets. A library naming none opens with the app built in, when
-the studio has one.
-
-- **Settings → Apps** (`library-settings`) lists each app with its address and what's installed there now, as the
-  server reads it (or why it can't). Each has Edit with this, Edit and Remove, and there's Add an app. Changing the app
-  a library opened with reloads the page, as what's open was drawn with the other.
-- **The overview** (`library-pills`) has a pill for what's installed at each app, leading to its Settings.
-- **No app** (`app-missing`) shows for a library naming none, or whose app didn't load. It says so and why, with the
-  library's Apps to say where it is. **Use** takes the address the server suggests (`CURLYTAIL_APP`, in development) or
-  the one most libraries have. **Try again** is for one that didn't load. Once an app is named, the library opens, with
-  no reload.
-- **`followInstalls`** checks the version at each address the page loaded, every 2 seconds. Once one changes (or one
-  that didn't load has one), the page reloads once, as soon as that loses nothing (nothing held, typed or in a dialog).
-  It's for development, where an app's dev install is rebuilt on every change.
+- `buildsStudio()` provides `app`, the service the studio asks for a library's app. It reads every library's apps as the
+  studio starts.
+- It loads the app the library is edited with from its address: `<address>/app.json`, fresh, then the studio entry from
+  its `base`, with the studio's own Vue and Curlytail.
+- An address is loaded once a page, so two libraries on one app load it once, and `builtInApp` shares it. A library
+  naming none opens with the app built in, when the studio has one.
+- Its parts are Settings → Apps (`library-settings`), a pill for each app on the overview (`library-pills`), and No app
+  (`app-missing`). Changing the app a library opened with reloads the page, as what's open was drawn with the other.
+- **`followInstalls`** checks the version at each address the page loaded, every 2 seconds. Once one changes, the page
+  reloads once, as soon as that loses nothing (nothing held, typed or in a dialog). It's for development.
 
 ## Before a deploy
 
-One build goes to every environment. Build once, then name each environment's studio as it's deployed. Staging and
-production then run the very files that were checked, and differ only in `app.json`.
-
-```ts
-import { checkInstall, nameStudio } from '@curlytail/builds/deploy'
-
-const named = await nameStudio('dist/curlytail', process.env.STUDIO)
-if (named.problem) throw new Error(named.problem)
-const found = await checkInstall({ studio: process.env.STUDIO, address: 'https://news.example.com/curlytail', folder: 'dist/curlytail' })
-if (found.problem || found.problems.length) throw new Error(found.problem ?? found.problems.map((each) => each.problem).join('\n'))
-```
+One build goes to every environment, each naming its studio as it's deployed, so staging and production run the very
+files that were checked. In the docs: [Builds](https://curlytail-docs.pages.dev/studio-package/the-studio/builds#before-a-deploy).
 
 - **`nameStudio(folder, studio)`** writes `studio` into the install's `app.json`, keeping the rest, and answers it. A
   studio on this machine (`localhost`, `127.0.0.1`, `*.localhost`), or none, is refused in a sentence (`{ problem }`),
@@ -236,11 +211,7 @@ name and gets the studio's own, so they're left out of its build.
 
 ## The plugin
 
-```ts
-import { curlytail } from '@curlytail/builds/vite'
-
-export default { plugins: [vue(), curlytail({ id: 'news', name: 'News', entry: './src/studio.ts' })] }
-```
+How an app uses it is in the docs: [Builds](https://curlytail-docs.pages.dev/studio-package/the-studio/builds#the-plugin).
 
 - **`vite dev`** serves the app's pages as always, and the install at `at`: the studio entry, each webview's page and
   the element. A Vite of the plugin's own builds them into `node_modules/.curlytail/<id>/`, and again whenever one, or

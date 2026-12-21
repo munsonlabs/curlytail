@@ -146,49 +146,38 @@ Unset, it lets nobody in. A refused request is answered 401, asking for a bearer
 
 ### Roles
 
-Whoever the sign-in lets in can do what their role lets them:
+What each role may do, and how a provider gives one: in the docs,
+[Running your studio](https://curlytail-docs.pages.dev/guide/guides/running-your-studio#_2-roles). A **viewer** looks; an
+**editor** also changes drafts and makes a library; a **publisher** also publishes, makes live, deletes and changes the
+settings; an **admin** can do everything.
 
-- a **viewer** looks;
-- an **editor** also changes drafts, and makes a library;
-- a **publisher** also publishes, makes live, deletes and changes the studio's settings;
-- an **admin** can do everything.
+`oidc({ roles: { claim, admins } })` gives each person theirs:
 
-The OIDC provider gives each person their role, through `oidc({ roles })`:
+- `admins` (an email, `@` and a domain, a group, or a script's client id) are admins whatever their token says, so the
+  studio is never left without one.
+- Anyone else has the role `claim` gives, the highest where it gives several, or is a viewer when it gives none.
+- With neither set, everyone let in is a publisher and an admin, as before there were roles. `localOnly`'s machine can
+  do everything.
 
-- `claim` is a claim of the token holding one role or several (`viewer`, `editor`, `publisher` or `admin`).
-- `admins` lists who's an admin whatever their token says, so the studio is never left without one. Each is an email
-  (`sam@example.com`), `@` and a domain (`@example.com`), a group the groups claim names, or a script's client id
-  (`pipeline`).
+Each route says the least role it needs: a viewer for a `GET`, and an editor for anything else unless it says more.
 
-With neither set, everyone let in is a publisher and an admin, as before there were roles. With either set:
-
-- whoever the admins' list names is an admin;
-- anyone else has the role their token's claim gives, the highest where it gives several (an `admin` there is an admin
-  too);
-- someone whose claim gives none is a viewer, as the allow list let them in.
-
-A script by client credentials gets its role the same way: the claim in its own token, or its client id in the admins'
-list. `localOnly`'s machine can do everything.
-
-Each route says the least role it needs: a viewer for a `GET`, and an editor for anything else unless it says more. The
-sdk's `SERVER_ROUTES` lists each, and a test holds the routes to it. A module's route says it the same way,
-`router.post(path, answer, 'publisher')`. A request with less is refused 403, with a sentence saying who can and what
-they are (`Only a publisher can do this: you’re an editor.`).
-
-`GET /api/me` answers who's signed in, their role, whether they're an admin, and whether roles are on. The studio hides
-or turns off what they can't do by it.
+- The sdk's `SERVER_ROUTES` lists each, and a test holds the routes to it. A module's route says it the same way,
+  `router.post(path, answer, 'publisher')`.
+- A request with less is refused 403, with a sentence saying who can and what they are
+  (`Only a publisher can do this: you’re an editor.`).
+- `GET /api/me` answers who's signed in, their role, whether they're an admin, and whether roles are on. The studio
+  hides or turns off what they can't do by it.
 
 ### Sharing a library
 
-With roles on, a library is seen only by the people it's shared with, each at a role in it. Its access is kept with it,
-in `libraries/<id>/access.json`, so it goes to the trash and comes back with it. It's `{ everyone, shares }`:
+How a publisher shares one: in the docs,
+[Sharing](https://curlytail-docs.pages.dev/guide/guides/running-your-studio#_3-sharing). With roles on, a library is seen
+only by the people it's shared with, each at a role in it. Its access is kept with it, in
+`libraries/<id>/access.json`, so it goes to the trash and comes back with it. It's `{ everyone, shares }`, each share a
+who and a role.
 
-- `everyone` shares it with everyone signed in, at their role across the studio;
-- each share is a who (an email, `@` and a domain, a group, or a script's client id) and a role.
-
-A person's role in a library is the highest of `everyone`'s and of each share naming them, their group's or their own.
-An admin is a publisher of every library, so none is left with nobody. Whoever makes a library is its first publisher.
-
+- A person's role in a library is the highest of `everyone`'s and of each share naming them, their group's or their
+  own. An admin is a publisher of every library. Whoever makes a library is its first publisher.
 - `/api/libraries` and its summary list only the libraries shared with whoever asks, each with their `role` in it. So
   does a module's route answering across libraries, by the server's `sharing` service (below).
 - A route about a library (`:library` in its path, a module's too) is held to the person's role there. For a library
@@ -196,16 +185,11 @@ An admin is a publisher of every library, so none is left with nobody. Whoever m
 - The trash lists only the libraries they could bring back, those they're a publisher of.
 - `GET /api/libraries/<id>/access` answers who it's shared with. `PUT`, a publisher's, shares it, and is refused in a
   sentence when it would leave nobody to publish it.
-
-With roles off, every library is everyone's and nothing is kept.
-
-A library made before roles were set has no access kept, and is read as shared with nobody (`{ shares: [] }`). Only the
-admins see it, and anyone else is answered 404, until an admin shares it. Nothing is written for it until its access is
-saved.
-
-A script by client credentials (the deploy's check, or an agent) has no email. It's named by its client's id, in the
-admins' list as in a library's shares (`pipeline`), and a library it makes is shared with it. The AI's builds save as
-whoever asked for them, by the login the studio hands on with the build, so each is refused as that person would be.
+- With roles off, every library is everyone's and nothing is kept.
+- A library made before roles has no access kept, and is read as shared with nobody (`{ shares: [] }`): only the admins
+  see it until one shares it. Nothing is written for it until its access is saved.
+- A script by client credentials has no email. It's named by its client's id, and a library it makes is shared with
+  it. The AI's builds save as whoever asked for them, by the login the studio hands on with the build.
 
 ## The handler
 
@@ -301,50 +285,17 @@ CORS only from the addresses it's told: `origins`, or as a Worker its `STUDIO_OR
 
 `serveApi({ storage, auth, origins, modules })` answers the API and what's published from one Node process, on `port`
 (8787). It's the same handler a Worker runs. Its storage can be any: `fileStorage(folder)` on a disk that lasts, or
-`s3Storage(…)`, a bucket that speaks S3, for a container that keeps nothing.
+`s3Storage(…)`, a bucket that speaks S3, for a container that keeps nothing. How to run one, in a container too: in the
+docs, [On Node](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio#on-node).
 
-```ts
-// server.ts, at the repo's root once it's built
-import { oidcFromEnv, s3Storage } from '@curlytail/server'
-import { serveApi } from '@curlytail/server/node'
-import releases from '@curlytail/releases/server'
+- Everything but `/published/` is behind its lock, `auth`, and it won't start without one.
+- Node can't tell a request from this machine from one a proxy in front of it forwarded, so `localOnly` is no lock
+  here.
+- Its `env`, where a setting is read (`STUDIO_ORIGINS`, the `OIDC_*` settings), is the process's.
 
-const { env } = process
-const storage = s3Storage({
-  endpoint: env.S3_ENDPOINT!,
-  bucket: env.S3_BUCKET!,
-  accessKeyId: env.S3_KEY_ID!,
-  secretAccessKey: env.S3_SECRET!,
-  region: 'auto',
-})
-const api = await serveApi({
-  storage,
-  auth: oidcFromEnv(),
-  origins: (settings) => settings.STUDIO_ORIGINS,
-  modules: [releases],
-})
-console.log(`The API is at ${api.url}`)
-```
+## As a Worker
 
-Everything but `/published/` is behind its lock, `auth` (`oidcFromEnv()`, its provider read from the `OIDC_*`
-settings). It won't start without one. Node can't tell a request from this machine from one a proxy in front of it
-forwarded, so `localOnly` is no lock here. Its `env`, where a setting is read, is the process's, like `STUDIO_ORIGINS`
-above, the studio's page's addresses. In a container:
-
-```dockerfile
-FROM node:24-slim
-WORKDIR /curlytail
-COPY . .
-RUN npm ci && npm run build
-EXPOSE 8787
-CMD ["node", "server.ts"]
-```
-
-Run it with `docker run -p 8787:8787 --env-file api.env curlytail-api`. `api.env`, kept out of git and out of the image,
-sets the `OIDC_*` settings, `STUDIO_ORIGINS` and the bucket's keys. Serve it over HTTPS (a platform's, or a proxy in
-front), as a token is sent with every request.
-
-As a Worker, what's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
+What's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
 `throughCache`), so readers keep their widgets when the studio can't answer:
 
 - A file that never changes (a release's, or one named by its hash, sent `immutable`) is served from the edge once it's

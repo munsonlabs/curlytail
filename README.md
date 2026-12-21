@@ -13,8 +13,11 @@ Widgets as JSON, the studio that edits them, and the server that publishes them.
 ---
 
 Widgets as JSON, drawn by an app's own components; a studio that edits them; a server that publishes them. An app
-gives Curlytail a kit (its data, its actions, its blocks), and from then on its widgets can change without a release of
-the app: they're edited in the studio, published, and loaded by the app as it runs.
+gives Curlytail a kit, and its widgets can change from then on without a release of the app.
+
+**The docs: [curlytail-docs.pages.dev](https://curlytail-docs.pages.dev).** Start at
+[What Curlytail is](https://curlytail-docs.pages.dev/guide/getting-started/introduction), then
+[Install into an app](https://curlytail-docs.pages.dev/guide/getting-started/installing).
 
 ## Packages
 
@@ -30,10 +33,11 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 | [`@curlytail/pegboard`](packages/pegboard) | [![npm](https://img.shields.io/npm/v/@curlytail/pegboard?label=)](https://www.npmjs.com/package/@curlytail/pegboard) | The UI kit an editor in Vue is made of, on Reka UI; it imports nothing of Curlytail          |
 | [`@curlytail/ai-cli`](apps/ai)             | [![npm](https://img.shields.io/npm/v/@curlytail/ai-cli?label=)](https://www.npmjs.com/package/@curlytail/ai-cli)     | The `curlytail-ai` command: the AI on your own Claude Code login, as one bundle              |
 
-Each feature a studio can leave out is a module in `packages/modules/`, given to the studio's pages and its API
-(`apps/studio`, `apps/api`): `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`. The packages in
-`packages/third-party/` know nothing of Curlytail: `jsonpad`, `ghostwriter`, `sitereader`, `thinwire`, `lastgood`,
-`feedshape`, `mcpline` and `tokengate`.
+- **Modules** (`packages/modules/`): each feature a studio can leave out, given to its pages and its API: `ai`,
+  `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`
+  ([Modules](https://curlytail-docs.pages.dev/studio-package/the-studio/modules)).
+- **Third-party** (`packages/third-party/`): packages that know nothing of Curlytail: `jsonpad`, `ghostwriter`,
+  `sitereader`, `thinwire`, `lastgood`, `feedshape`, `mcpline` and `tokengate`.
 
 ## Apps
 
@@ -47,13 +51,7 @@ Each feature a studio can leave out is a module in `packages/modules/`, given to
 The docs site, `curlytail-docs.pages.dev`, is built from its own branch, `docs`, which adds `apps/docs` to main and is
 rebased onto it as main moves.
 
-- The studio is `@curlytail/studio` with the modules it lists, signing in and calling its API at its address.
-- The API is `@curlytail/server` with the modules' server parts.
-- The AI's command has `serve`, `mcp`, `eval`, `schema` and `edit`.
-- The example is a news app's bridge and kit (`example-kit`), and four kit extensions. Its feed draws every widget in
-  one timeline that loads more as it's read.
-
-## Develop
+## Running it
 
 Everything runs through [vite-plus](https://www.npmx.dev/package/vite-plus) and its `vp` command.
 
@@ -62,105 +60,72 @@ npm install                                     # Node is the version in .node-v
 npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
+npm run dev:example                             # the studio on 5197, its API on 5198, the example's feed on 5320
+npm run dev:oidc                                # the same, signing in through an OIDC provider in Docker
 npm run dev                                     # every package's dev task: pegboard's playground, the rest rebuilt as you save
+npx vp check                                    # format, lint and types
+npx vp run -r typecheck                         # every package's types, each by its own tsconfig, and the build tools'
 npx vp run verify                               # every check CI runs, and every package's build
 ```
 
-### Running locally
+In the docs: [Run a studio](https://curlytail-docs.pages.dev/guide/getting-started/running-a-studio) walks through the loop,
+and [the example's README](apps/example/README.md) says how the feed draws a library named `Example`.
 
-```bash
-npm run dev:example
-```
+## Working on it
 
-The whole loop in one command, three processes as they're deployed: the example's feed on 5320, its app installed beside
-it at `/curlytail/` and rebuilt as you save (`curlytail()`, `@curlytail/builds/vite`); the studio's API on 5198
-(`apps/api`), keeping what's published in its own `server/data/`; and the studio on 5197, which opens that install and
-calls the API. Change the kit, reload the studio, and it edits with the kit as it is now. Name a library `Example`
-(its id `example`), publish it and make it live, and the feed draws it from there (`apps/example/README.md`). On this machine nobody
-signs in; `npm run dev:oidc` runs the same loop with the studio signing in through an OIDC provider in
-Docker, as a deployed studio does (`apps/studio/oidc/README.md`).
+A package's own README says what it holds and how its parts work together.
 
-`npx vp check` is format, lint and types in one; `npx vp run -r typecheck` checks every package's types, each by its
-own `tsconfig` (`vue-tsc` where there are templates), and the build tools'. `npx vp run` lists every task. A package's own README says what it holds and how its parts work together.
+- **Builds.** A package's `vite.config.ts` calls `curlytailLibrary` (`packages/vite.lib.ts`) with its entries, each
+  built to `dist/` as `.mjs` with its types. Vue and the repo's packages are left out, but a private one a public
+  package carries is `bundled` (the sdk's `@munsonlabs/tokengate`).
+- Pegboard and the third-party packages, knowing nothing of Curlytail, build on shipkit's own config.
+- An app's config is shipkit's `vueConfig(import.meta.url)`: its folders come from the config's own, so it builds the
+  same run from anywhere (`vp build --config apps/example/feed/vite.config.ts` from the root).
+- **Tests.** `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit. They read
+  every other package from source, through the `curlytail-source` entries in their `exports`
+  (`packages/vite.source.ts`; the example's own packages through `sourceAliasesIn`), so nothing is built first.
+- **A test waits for state, not time**: on the thing itself (`expect.element(…)`, `expect.poll`, `vi.waitFor`), never
+  a sleep.
+- CI's runners are slower than any laptop, so a wait that can be slow there names its limit (`vi.waitFor`'s own is 1s,
+  `expect.element`'s 5s), and the test's own timeout leaves room for it.
+- A hook that loads a lot loads it in parts, each under its own limit. One that passes only on a quiet machine fails
+  on CI: run it with `--maxWorkers=2` while another package's tests run.
 
-Every Curlytail package builds and tests the same way: its `vite.config.ts` is a call to `curlytailLibrary` (`packages/vite.lib.ts`)
-with its entries, each built to `dist/` as `.mjs` with its types (`.d.mts`), Vue and the repo's packages left out but a private one a public package carries in its build (`bundled`: the sdk's `@munsonlabs/tokengate`) (pegboard and the third-party packages, knowing nothing of Curlytail, build on shipkit's own config). Its tests read every other package from source,
-through the `curlytail-source` entries in their `exports` (`packages/vite.source.ts`; the example's own packages through
-`sourceAliasesIn`), so nothing is built first.
-An app's config (the studio's, the example's feed's) is shipkit's `vueConfig(import.meta.url)`: its folder, `base`, page,
-`dist/` and the bundler's working folder (which its files' names are hashed from) come from the config's own folder
-rather than the shell's, so it builds the same run from anywhere, `vp build --config apps/example/feed/vite.config.ts` from the root as `vp build` in the feed's folder.
-`test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit.
-
-A test waits for state, not time: on the thing itself (`expect.element(…)`, `expect.poll`, `vi.waitFor`), never a
-sleep. CI's runners are slower than any laptop, so a wait that can be slow there names its limit: a whole studio's
-first page, a feed drawn page after page (`vi.waitFor`'s own is 1s, `expect.element`'s 5s), and the test's own
-timeout leaves room for it. A hook that loads a lot loads it in parts, each under its own limit, never all at once. One that passes
-only on a quiet machine fails on CI: run it with `--maxWorkers=2` while another package's tests run.
-
-CI (`.github/workflows/ci.yml`) runs on every push and pull request, through Branch, Pull request and Release (`main`),
-a newer push to a branch cancelling the run before it, and `npx vp run verify` runs the same steps locally, each cached
-on what it reads:
+CI (`.github/workflows/ci.yml`) runs on every push, a newer push to a branch cancelling the run before it, and on a
+pull request as it opens (on each push, for a fork's). `npx vp run verify` runs the same steps locally, each cached on
+what it reads:
 
 - `vp check`: format, lint and types.
-- Every package's tests, the browser specs in Chromium; in WebKit too on `main`.
-- The whole loop in Chromium (`apps/studio/test/loop/`): the feed's, the API's and the studio's dev servers on free
-  ports, a widget of the feed's kit edited in the studio, published through the API, and drawn by the feed.
-- `npm run build`, with core's and pegboard's sizes against their budgets; every package's `dist` kept as one artifact.
-- `npm run checks` (`buildtools/`: what packages ship, that they name no app, how they link up, written to
-  `buildtools/checks/modules.md`), every package's type check, and `node buildtools/checks/audit.ts` (no high or critical advisory but those
-  written down in it).
+- Every package's tests, the browser specs in Chromium; in WebKit too on `main` and in a pull request's run.
+- The whole loop in Chromium (`apps/studio/test/loop/`): a widget of the feed's kit edited in the studio, published
+  through the API, and drawn by the feed.
+- `npm run build`, with core's and pegboard's sizes against their budgets.
+- `npm run checks` ([`buildtools/checks`](buildtools/checks)), every package's type check, and
+  `node buildtools/checks/audit.ts`.
 
-Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and are checked there, by
-pegboard's `npm run test:shots`.
+Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and checked there by pegboard's
+`npm run test:shots`.
 
 ## Releasing
 
-Changesets drive releases:
-
-- A change to a published package comes with a changeset, written by `npx changeset` and committed with the change.
-  It names the packages, how big the change is, and the line for their changelogs.
-- Once it's merged, `main` opens a **Version Packages** pull request. Merging that publishes the public packages to npm.
-- Every green push to a branch previews the public packages on [pkg.pr.new](https://pkg.pr.new) first. `main` does too,
-  at `@main`, until npm releases are on.
+- A change to a published package comes with a changeset (`npx changeset`), committed with the change.
+- Once it's merged, `main` opens a **Version Packages** pull request; merging that publishes to npm.
+- Every green push previews the public packages on [pkg.pr.new](https://pkg.pr.new); `main` at `@main`.
 - Publishing to npm is off until a person sets the repository's `PUBLISH_PACKAGES` variable and `NPM_TOKEN` secret.
+- The Published column above says which packages reach npm; every other package stays private.
 
-The Published column above says which packages reach npm. The editor, server and studio will be published later,
-inside `@curlytail/studio`. Every other package stays private.
+[`.changeset/README.md`](.changeset/README.md) says when a changeset's needed and how a release is made.
 
-[`.changeset/README.md`](.changeset/README.md) says when a changeset's needed, how a release is made, and what a package
-needs before it's published.
+## Deploying
 
-## Deploying the studio
-
-`vp run deploy api` deploys the studio's API, `apps/api`, as a Cloudflare Worker over R2 on `/api/*` and `/published/*`,
-letting in only its OIDC provider's tokens (`OIDC_ISSUER`), `/published/` open to apps, and answering the studio's
-address with CORS; then it checks from outside: the API asks for a login, and, signed in as the deploy's own client of
-the provider, what it publishes reads back from `/published/` with none. `vp run deploy studio` then builds
-`apps/studio` and deploys it to Cloudflare Pages, as the static sites are, at `curlytail.pages.dev`: plain static
-files, signing people in with the same provider, both named by its committed `apps/studio/studio.json`, which the
-deploy checks against the API's settings and refuses while no provider is filled in. It reads every other setting from
-the environment, and never asks for one. `--branch feat/x` deploys
-that branch's preview of each beside the live one, the branch's studio calling the branch's API, and `vp run deploy prune --branch feat/x` takes it down; `vp run deploy`
-alone lists every command. From GitHub, **Deploy studio** does the
-same: by hand from the Actions tab (a branch's preview when one's named), or after each green push to `main` once the repository
-variable `DEPLOY_STUDIO` is `true`. With `DEPLOY_PREVIEWS` `true`, each branch gets a preview of its own after CI, and
-**Prune previews** takes it down when the branch is deleted ([`apps/studio/README.md`](apps/studio/README.md) says what
-to set up).
-
-To host it yourself, the studio's built files go on any static host, and the API runs as a Worker or on Node:
-`serveApi` (`@curlytail/server/node`) answers it from one process, anywhere that runs Node or in a container, over
-files or any bucket that speaks S3, letting in the same provider's tokens, its settings the host's own
-([`packages/server`](packages/server#the-api-on-node)).
-
-The static sites, listed in `buildtools/deploy/sites.ts`, deploy to Cloudflare Pages, open to anyone:
-
-- pegboard's playground, its docs and demos;
-- the example app at `curlytail-app.pages.dev`, its kit installed beside it for the studio to load.
-
-`vp run deploy sites` deploys them from a shell. From GitHub they deploy once the repository variable `DEPLOY_SITES` is
-`true`: `main` as each live site, and every other branch a preview of its own, deleted with the branch by **Prune
-previews**.
+- **A studio of your own**: in the docs,
+  [Deploying a studio](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio), its page on any static host and its
+  API as a Worker or on Node.
+- **This repository's studio**: `vp run deploy api`, then `vp run deploy studio`, or **Deploy studio** from GitHub
+  ([`apps/studio`](apps/studio/README.md#deploying-it) says what to set up).
+- **The static sites** (pegboard's playground, the example app): `vp run deploy sites`, or from GitHub
+  once `DEPLOY_SITES` is `true`.
+- `vp run deploy` alone lists every command; [`buildtools/deploy`](buildtools/deploy) says what each does.
 
 ## Layout
 
@@ -171,8 +136,6 @@ previews**.
 | `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, and more                |
 | `apps/`                 | What's deployed: the studio, its API, the AI's command, and the example app                                  |
 | `buildtools/`           | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
-
-The third-party packages are jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, thinwire and tokengate.
 
 - [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.
 - `buildtools/brand/marks/` holds the logo and each package's mark, drawn by `buildtools/brand/`.

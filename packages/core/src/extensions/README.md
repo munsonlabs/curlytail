@@ -56,11 +56,13 @@ not:
 - one the kit has already;
 - a token of one's the kit can't take.
 
-**`withExtensions.ts`.** `withModules(kit, urls, load)` adds each module's blocks in order, and leaves one that fails out
-with why. `withExtensions(kit, extensions, { load, base })` loads each at once (`loadExtension`; a kept copy's path is
-from `base`, the library's own folder) and adds them in order. It answers `{ kit, added, failed }`: one that fails is
-left out with why, and the rest still join. Both are exported from `./editing`. The library loader loads extensions only
-for a library that names them.
+**`withExtensions.ts`.** Both are exported from `./editing`.
+
+- `withModules(kit, urls, load)` adds each module's blocks in order, and leaves one that fails out with why.
+- `withExtensions(kit, extensions, { load, base })` loads each at once (`loadExtension`; a kept copy's path is from
+  `base`, the library's own folder) and adds them in order. It answers `{ kit, added, failed }`: one that fails is left
+  out with why, and the rest still join.
+- The library loader loads extensions only for a library that names them.
 
 What a user or a file can get wrong (not a zip, no module, too big, a block that can't join the kit) is answered as a
 problem, never thrown. Only the first four files are free of Vue, for the `./extensions` entry; the rest draw.

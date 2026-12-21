@@ -13,18 +13,8 @@ is pointing the channel at an earlier release.
 
 ## Using it
 
-A studio has it when it's in both its lists of modules, the pages' and the server's. Leave it out of both and what
-needs it is gone, and drafting works as ever.
-
-```ts
-// The pages' (apps/studio/src/modules.ts)
-import releases from '@curlytail/releases/studio'
-export const studioModules = [releases]
-
-// The API's (apps/api/src/modules.ts)
-import releases from '@curlytail/releases/server'
-export const serverModules = [releases]
-```
+A studio lists it twice, in its pages' modules and its API's. In the docs:
+[Releases and channels](https://curlytail-docs.pages.dev/studio-package/the-studio/releases).
 
 ## Entries
 
@@ -245,40 +235,20 @@ and only for its library. `useWebview` listens.
 
 ## In the studio
 
-- **Publish** is in the editor's toolbar and the layout editor's (`layout-trailing`). It shows what's changed since
-  what's live, widget by widget (changed, new, removed), and the theme, icons and layouts for every widget, and takes a
-  note.
-  - Publishing checks every widget with the library's kit first. One with an error is named, and nothing goes.
-  - It then makes the next release of the drafts, their look, icons and layouts (as its Layouts page shows them: the
-    template's, until it saves its own). It puts it on **Preview**, to try before readers get it.
-  - **Make it live** on its toast points Live at it.
-  - A publish the server refuses says its sentence (a build that can't draw a block, a dev link).
-- **The editor.** Widgets changed since what's live are marked in the widget menu.
-  - **History…** there (and History in the toolbar) is a widget's published versions (pegboard's `VersionHistory`),
-    each against its draft (`LineDiff`), the live one marked. **Put it back** makes one the draft again.
-  - **Discard changes** puts the open widget back to how it's live. It's an edit like any other, so undo brings it back.
-  - The tour says where Publish is.
-- **The overview.**
-  - What's live shows as pills (`library-pills`): the release live, how many widgets aren't live as drafted, and
-    whether the layouts, theme, icons or app version changed.
-  - The drafts on their way to readers (`library-overview`) show as the drafts, Preview and Live. Each is a tinted card
-    (pegboard's `StatusCard`) with the one thing to do next: Open and Publish; See it, Copy URL and Make it live; See
-    it, Copy URL and Releases.
-  - Each widget's card (`draft-card`) says whether it's live as drafted, and has its published versions, any one of
-    which can be put back into the drafts.
-  - A library's card on home says what's on each channel (`library-card`), from the library's summary.
-- **Releases** is a library's tab (`/libraries/<library>/releases`), but not a webview's.
-  - It lists its releases newest first (pegboard's `DataTable`). Each shows its channel, note, what it changed, the app
-    version it was made for and when. The version is marked when another is installed now, as making it live checks it
-    again.
-  - A row opens its details beside the list. Its menu makes it live (an earlier one is a rollback), puts it on Preview,
-    or restores it to the drafts, with Undo.
-  - **Deploys** lists every time a channel was pointed at a release, by channel if you like, and marks an earlier one
-    rolled back to.
-  - **History** is the drafts as they were saved. What restoring one would change is said before it's restored, with
-    Undo.
-- **A webview's library** has none of this: no Publish, what's live or Releases page. It's published with its library,
-  from there.
+What each control does is in the docs: [Releases and channels](https://curlytail-docs.pages.dev/studio-package/the-studio/releases). Where
+its parts are:
+
+- **Publish** is in the editor's toolbar and the layout editor's (`layout-trailing`). It checks every widget with the
+  library's kit, then makes the next release of the drafts, their look, icons and layouts (as the Layouts page shows
+  them) and puts it on Preview. **Make it live**, on its toast, points Live at it.
+- **The editor** marks the widgets changed since what's live in the widget menu. **History…** is pegboard's
+  `VersionHistory`, each version against its draft (`LineDiff`). **Discard changes** is an edit like any other.
+- **The overview** has what's live (`library-pills`), the drafts on their way to readers (`library-overview`, each a
+  pegboard `StatusCard`) and each widget's card (`draft-card`). A library's card on home (`library-card`) reads the
+  library's summary.
+- **Releases** is a library's tab (`/libraries/<library>/releases`), but not a webview's: its releases in pegboard's
+  `DataTable`, with Deploys and History beside them.
+- **A webview's library** has no Publish, what's live or Releases page. It's published with its library.
 - **A release's extensions.** With the extensions module there, a release names the library's kept copies
   (`extensions/<id>/`, its `keptPaths`), so an app loads the very code it went out with.
 

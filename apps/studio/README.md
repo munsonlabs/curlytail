@@ -14,9 +14,9 @@ in with the studio's OIDC provider, and calls its API, [`apps/api`](../api), at 
 A module left out of its list and the API's is gone, from the pages and the server alike. `npm run checks` fails when
 the two lists name different modules.
 
-This app is the page and the glue. The studio and the server are the packages', and the page only ever asks its API. So
-the page moves to any static host as it is, and the API to any host the server runs on. The static host must answer an
-address it has no file for with `index.html`, for the studio's router.
+- This app is the page and the glue: the studio and the server are the packages', and the page only ever asks its API.
+- So the page moves to any static host as it is, and the API to any host the server runs on.
+- The static host must answer an address it has no file for with `index.html`, for the studio's router.
 
 | File                 | What it is                                                                         |
 | -------------------- | ---------------------------------------------------------------------------------- |
@@ -27,19 +27,16 @@ address it has no file for with `index.html`, for the studio's router.
 | `public/_headers`    | `/studio.json` served `no-cache` on Pages, so a change reaches every page at once  |
 | `oidc/`              | `npm run dev:oidc`: the example's loop signing in through a stand-in OIDC provider |
 
-**The page** is `createStudioApp` with `src/modules.ts`'s modules. Its API and sign-in are `/studio.json`'s. Each
-library is edited with the app it names (`@curlytail/builds`, Settings → Apps). A library naming none is edited with the
-app built in, when `VITE_APP_ADDRESS` names one. The icons the studio names are built in by the packages that name them.
-Any other is fetched from `lucide-static`, and nothing from Iconify.
-
-**`vite.config.ts`.** Its dev server answers `/studio.json` itself (`devStudioJson.ts`).
-
-**`devStudioJson.ts`** names the API at `STUDIO_API` (else on 5198). When `dev:oidc` sets `STUDIO_OIDC_ISSUER`,
-`STUDIO_OIDC_CLIENT_ID` and `STUDIO_OIDC_AUDIENCE`, it names that provider.
-
-**`studio.json`.** The deploy checks it and puts it in the build. A build never takes it in by itself.
-
-**`oidc/`** has its own README (`oidc/README.md`). The provider runs in Docker.
+- **The page** is `createStudioApp` with `src/modules.ts`'s modules. Its API and sign-in are `/studio.json`'s.
+- Each library is edited with the app it names (`@curlytail/builds`, Settings → Apps). A library naming none is edited
+  with the app built in, when `VITE_APP_ADDRESS` names one.
+- The icons the studio names are built in by the packages that name them. Any other is fetched from `lucide-static`,
+  and nothing from Iconify.
+- **`devStudioJson.ts`**, which the dev server answers `/studio.json` with, names the API at `STUDIO_API` (else on
+  5198). When `dev:oidc` sets `STUDIO_OIDC_ISSUER`, `STUDIO_OIDC_CLIENT_ID` and `STUDIO_OIDC_AUDIENCE`, it names that
+  provider.
+- **`studio.json`.** The deploy checks it and puts it in the build. A build never takes it in by itself.
+- **`oidc/`** has its own README (`oidc/README.md`). The provider runs in Docker.
 
 ## Running it
 
@@ -47,35 +44,18 @@ Any other is fetched from `lucide-static`, and nothing from Iconify.
 npm run dev          # the page on 5197, calling the API on 5198 (apps/api's npm run dev)
 npm test             # its modules and the API's, and the deploy's refusals and settings
 npm run test:loop    # the whole loop in Chromium: the example's feed's, the API's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
+npm run dev:example  # from the repo's root: the API on 5198, the studio on 5197, the example's feed on 5320
 ```
 
-Each library is edited with its own app, the one it names in **Settings → Apps**. That's the address of the folder
-holding the app's `app.json` (the example app's is `<its address>/curlytail`). The studio, its API and the app run
-apart, as they're deployed. So the whole loop is three dev servers, from the repo's root:
+In the docs: [Run a studio](https://curlytail-docs.pages.dev/guide/getting-started/running-a-studio), a library made for the
+example app and drawn by its feed.
 
-```bash
-npm run dev:example   # the API on 5198, the studio on 5197, the example's feed on 5320
-```
-
-Then, in the studio at `http://localhost:5197`:
-
-1. Choose **New library**.
-2. On the page that says it names no app, give its address: `http://localhost:5320/curlytail`, the example feed's dev
-   install. A built feed's is `http://localhost:5321/curlytail`, after `npm run build && npm run preview` in the feed.
-3. The library opens with that app's kit and samples. **Apply template** starts it with the app's widgets. The page
-   reloads onto each new build of the app. A copy whose template widget or layout that build has changed is marked
-   **Template updated**, with **Update** while nobody's edited it, and **Review** once someone has. The overview counts
-   them, and the look's, in one place.
-4. Call it `Example` (its id `example`), publish it and make it live. It's what the feed draws, read from the API,
-   which the feed's install names.
-
-`npm run dev:example` starts the API with `CURLYTAIL_APP=http://localhost:5320/curlytail`, so a library naming none
-offers it in a click. A library naming none is edited with the app built in, when the studio's built with one. That's
-`VITE_APP_ADDRESS`, which `npm run dev` leaves empty. The deploy sets it to the live example app's install
-(`https://curlytail-app.pages.dev/curlytail`).
-
-On this machine nobody signs in. The dev server's `/studio.json` names no provider, and the API answers what's
-addressed to `localhost` (`apps/api`'s README).
+- `npm run dev:example` starts the API with `CURLYTAIL_APP=http://localhost:5320/curlytail`, so a library naming no app
+  offers it in a click. A built feed's install is `http://localhost:5321/curlytail`.
+- `VITE_APP_ADDRESS`, the app a library naming none is edited with, is empty for `npm run dev`. The deploy sets it to
+  the live example app's install (`https://curlytail-app.pages.dev/curlytail`).
+- On this machine nobody signs in. The dev server's `/studio.json` names no provider, and the API answers what's
+  addressed to `localhost` (`apps/api`'s README).
 
 ## Its config: studio.json
 
@@ -106,26 +86,24 @@ As it starts, before anything else, the page reads `/studio.json` from its own a
 - `oidc.audience` is left out for a provider whose tokens carry none.
 - `oidc.scope` is `openid email profile offline_access` unless set. `offline_access` is for the refresh token.
 
-With `oidc`, the studio signs a person in before it reads anything (`signIn`). Its API lets in only that provider's
-tokens (`oidcFromEnv()`, `@curlytail/server`). The API has its own settings for that: `OIDC_ISSUER`, `OIDC_AUDIENCE` or
-`OIDC_CLIENT_ID`, and who's allowed. So the provider can be any that speaks OIDC, swapped by settings alone.
-
-With no file (a 404), its API is its own address and nobody signs in. An `api` or `oidc.issuer` that isn't `https://`
-is refused with a sentence on the page, as is a file that isn't this shape. Only `http://localhost` and
-`http://127.0.0.1` are allowed without `https://`.
-
-It holds no secret: everything in it is what any browser opening the studio sees. Hosting the studio yourself, write it
-beside the build's `index.html`, served with `Cache-Control: no-cache`. `apps/studio/studio.json` is the live studio's,
-committed. A build never takes it in by itself (it isn't in `public/`); the deploy puts it in.
-
-On this machine the dev server answers `/studio.json` itself (`devStudioJson.ts`), never with the committed file. It
-names the API on 5198 and nobody signed in. With `npm run dev:oidc`, from the repo's root, it names the provider in
-Docker (`oidc/README.md`).
+- With `oidc`, the studio signs a person in before it reads anything (`signIn`). Its API lets in only that provider's
+  tokens (`oidcFromEnv()`, `@curlytail/server`), by settings of its own, so the provider is swapped by settings alone.
+- With no file (a 404), its API is its own address and nobody signs in.
+- An `api` or `oidc.issuer` that isn't `https://` is refused with a sentence on the page, as is a file that isn't this
+  shape. Only `http://localhost` and `http://127.0.0.1` are allowed without `https://`.
+- It holds no secret. `apps/studio/studio.json` is the live studio's, committed, and never in `public/`: the deploy puts
+  it in the build. Hosting the studio yourself is in the docs:
+  [Deploying a studio](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio).
+- On this machine the dev server answers `/studio.json` itself (`devStudioJson.ts`), never with the committed file.
 
 ## Deploying it
 
-From the repo's root, run `vp run deploy api`, then `vp run deploy studio` (`buildtools/deploy/`, whose README lists its
-parts). The API goes first ([`apps/api`](../api)), told the studio's address for CORS. Then the studio's deploy:
+The live studio's deploy, from the repo's root: `vp run deploy api`, then `vp run deploy studio` (`buildtools/deploy/`,
+whose README lists its parts). A studio of your own is in the docs:
+[Deploying a studio](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio).
+
+The API goes first ([`apps/api`](../api)), told the studio's address for CORS. Then the studio's deploy, which updates
+what's there when run again:
 
 1. stops and names any setting it's missing;
 2. checks the committed `studio.json` (below);
@@ -135,18 +113,16 @@ parts). The API goes first ([`apps/api`](../api)), told the studio's address for
 6. deploys it with `wrangler pages deploy`, as the static sites are;
 7. checks the page answers.
 
-Run again, each updates what's there.
-
-Before anything is deployed, the studio's deploy holds the committed `studio.json` to its API's settings. Where they
-differ, it stops with a sentence naming both values. It compares:
+Before anything is deployed, it holds the committed `studio.json` to its API's settings, and stops with a sentence
+naming both values where they differ:
 
 - `oidc.issuer` against `OIDC_ISSUER`;
 - `oidc.audience` against `OIDC_AUDIENCE`, or, with no audience, `oidc.clientId` against `OIDC_CLIENT_ID`;
 - the live studio's `api` against the live API's address (`API_ADDRESS`, else its workers.dev one).
 
 With no `oidc.issuer` or `oidc.clientId` filled in, as it's committed until the live provider is chosen, it refuses to
-deploy the studio at all. It never deploys one nobody signs in to. To configure the live studio, fill in
-`apps/studio/studio.json` and commit it, and set the same provider as the API's `OIDC_*` settings.
+deploy at all: it never deploys a studio nobody signs in to. To configure it, fill in and commit `studio.json`, and set
+the same provider as the API's `OIDC_*` settings.
 
 | Needs                                                  | What it is                                                                  |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -173,18 +149,22 @@ deploy the studio at all. It never deploys one nobody signs in to. To configure 
 The token, on your account, needs **Cloudflare Pages** Edit, **Workers Scripts** Edit and **Workers R2 Storage** Edit.
 The account needs R2 turned on, once, in the dashboard.
 
-A preview is a Pages preview deployment, at its branch's own address (`feat-dark-mode.curlytail.pages.dev`). Its
-`studio.json` is the committed one, with `api` that branch's own API (`curlytail-api-feat-dark-mode`, on the previews
-bucket: `apps/api`'s README). So no preview can reach the live studio's files. Each signs in with the same provider, so
-its client takes every preview's address (`*.curlytail.pages.dev`) as a redirect.
+### Previews
 
+- A preview is a Pages preview deployment at its branch's own address (`feat-dark-mode.curlytail.pages.dev`).
+- Its `studio.json` is the committed one, with `api` that branch's own API (`curlytail-api-feat-dark-mode`, on the
+  previews bucket: `apps/api`'s README). So no preview can reach the live studio's files.
+- Each signs in with the same provider, so its client takes every preview's address (`*.curlytail.pages.dev`) as a
+  redirect.
 - `vp run deploy api --branch feat/dark-mode` and `vp run deploy studio --branch feat/dark-mode` deploy the branch's, as
   GitHub does.
 - `vp run deploy prune --branch feat/dark-mode` deletes them: its API (what it published first, then the Worker), then
   the studio's previews, saying how many of each. It never reaches the live studio's bucket.
 
-From GitHub, **Deploy studio** (`.github/workflows/deploy-studio.yml`) runs both, the API then the studio, in the
-`studio` environment, so a deploy can wait for someone's approval:
+### From GitHub
+
+**Deploy studio** (`.github/workflows/deploy-studio.yml`) runs both, the API then the studio, in the `studio`
+environment, so a deploy can wait for someone's approval.
 
 - Add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and the deploy's client's `CURLYTAIL_CLIENT_ID` and
   `CURLYTAIL_CLIENT_SECRET` if you made one, as repository secrets (Settings → Secrets and variables → Actions). Add the

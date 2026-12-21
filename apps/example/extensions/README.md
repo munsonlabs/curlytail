@@ -16,10 +16,9 @@ beside it, so the feed draws it once a release that has it is live. None is adde
 - `saved-stories` reads the kit's `app.savedStories`, and runs Unsave as the kit's `actions.unsave`.
 - `saved-count` reads `window.exampleBridge`, and says what reaching past the kit costs.
 
-Each is the same kind of thing to Curlytail: a module whose default export is `{ blocks }`. Each block is its spec
-(`type`, `props`, where Insert lists it) and the custom element that draws it (`element`), defined as the module loads.
-Curlytail sets a block's props on its element as properties, a list as a list. The page's CSS variables reach into its
-shadow, so it follows the library's look, light or dark.
+Each is a module whose default export is `{ blocks }`, each block its spec and the custom element that draws it.
+Writing one, its props and its handle are in the docs:
+[Kit extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions).
 
 The two charts draw from their props alone. There are two because a web component can be made with anything. The plain
 one shows there's nothing to Curlytail's side of it. The Vue one shows that a team writing Vue doesn't carry a second
@@ -27,9 +26,8 @@ Vue to every reader, nor put two Vues on one page, which would draw nothing of e
 
 The other two work with the app they're drawn in, in the two ways an extension can:
 
-- **Through the handle** (`saved-stories`). A block that asks for it (`handle: true`) is given the widget's handle as its
-  element's `curlytail` property. `get(path)` and `subscribe(path, listener)` read the kit's fields by the paths a
-  widget binds. `do(action, value)` runs one of the kit's actions as a tap would, past its guard and heard by its track.
+- **Through the handle** (`saved-stories`): given the widget's handle (`handle: true`), it reads the kit's fields
+  and runs its actions as a tap would, past its guard and heard by its track.
 - **Through the page's own bridge** (`saved-count`), with what that costs.
 
 `npm run zip` in each makes the zip to add, in its `dist/`. `npm test` in each checks it, and checks that its zip joins

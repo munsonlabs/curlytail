@@ -20,11 +20,14 @@ The studio's own pages; every other is a module's.
 | `apiReference.ts`         | `curlFor(route, { base, library, locked })`, a route as `curl`; `addressOf`                         |
 | `EditorPage.vue`          | `/edit/<library>/<widget>`: `<CurlytailStudio>` on the library's drafts                             |
 
-**Home.** The greeting comes in with pegboard's `PageHero`. Under it is each module's `home-ask` part, for whoever can
-change a listed library, though not in a studio with no libraries yet. An `AskSkeleton` keeps its room from the first
-paint while its code comes in. Every library from the server's one summary is a `LibraryCard`, drawn by its first
-widget, in the order picked (recent or by name). They're four across on a wide screen (`CardGrid`), with the cards'
-shapes on the same grid (`CardGridSkeleton`) until the list's in. New library is there too, with its card after the rest (`AddCard`).
+**Home.** The greeting comes in with pegboard's `PageHero`.
+
+- Under it is each module's `home-ask` part, for whoever can change a listed library, though not in a studio with no
+  libraries yet. An `AskSkeleton` keeps its room from the first paint while its code comes in.
+- Every library from the server's one summary is a `LibraryCard`, drawn by its first widget, in the order picked
+  (recent or by name).
+- They're four across on a wide screen (`CardGrid`), with the cards' shapes on the same grid (`CardGridSkeleton`) until
+  the list's in. New library's card comes after the rest (`AddCard`).
 
 **`welcome.ts`.** The studio's own welcome (its branding's) wins, with `{greeting}` as the greeting for the time of day.
 Without one, it's the greeting.

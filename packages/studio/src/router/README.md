@@ -27,8 +27,11 @@ A module's page named as one of the studio's own throws a sentence.
 **Scrolling.** Another page opens at its top, and the same page stays as it is. Going back, a page opens where it was
 once it's tall enough again.
 
-**The tabs.** With no library open, `studioTabs(count)` gives Libraries and Settings. `libraryTabs(modules, host,
-library)` gives a library's Widgets and Theme, then each module page's `tab` in its `order` (50 unless it says), with
-Settings last. A tab is `{ label, icon, order?, count?, shows? }`. Settings shows for the library's publishers where
-there are roles (`sharedBy`), or when a module puts a `library-settings` part there, but never for a library that's part
-of another. `libraryMenu` gives the library's menu: its Samples, then each module page's `menu`.
+**The tabs.** A tab is `{ label, icon, order?, count?, shows? }`.
+
+- With no library open, `studioTabs(count)` gives Libraries and Settings.
+- `libraryTabs(modules, host, library)` gives a library's Widgets and Theme, then each module page's `tab` in its
+  `order` (50 unless it says), with Settings last.
+- Settings shows for the library's publishers where there are roles (`sharedBy`), or when a module puts a
+  `library-settings` part there, but never for a library that's part of another.
+- `libraryMenu` gives the library's menu: its Samples, then each module page's `menu`.

@@ -25,17 +25,19 @@ extensions/   chart-element and chart-vue, drawn from their props; saved-stories
 scripts/      its pipeline: build, pack, check against each environment's studio, deploy; and checking before a switch
 ```
 
-What a widget can be is in `packages/kit`. There's a widget for every kind of story the app has: a news story on the
-library's story card, a live blog, a gallery, a podcast, an event, a group, an edition, an embed and an advert's slot
-(`DfpSlot`). There's also a webcam in the library's own `media-frame`, a notice whose HTML is cleaned as it's drawn, and
-today's tides, fetched by the widget itself. `SectionLabel`, the kit's first kicker, is retired for `Kicker` but still
-draws what's published with it.
+What a widget can be is in `packages/kit`:
+
+- a widget for every kind of story the app has: a news story on the library's story card, a live blog, a gallery, a
+  podcast, an event, a group, an edition, an embed and an advert's slot (`DfpSlot`);
+- a webcam in the library's own `media-frame`, a notice whose HTML is cleaned as it's drawn, and today's tides,
+  fetched by the widget itself;
+- `SectionLabel`, the kit's first kicker, retired for `Kicker` but still drawing what's published with it.
 
 The widgets' context is the bridge as it is. A tap opens or saves through it, the kit's guard asks it whether the reader
 subscribes, and every view and tap goes through it to the app's analytics.
 
-By default the widgets look like a timeline's: a sans-serif on rounded cards, light and dark (`timelineTheme`). The
-kit's second look is a serif one, paper and ink with serif headlines (`serifTheme`), picked in the studio's Theme panel.
+The widgets look like a timeline's by default: a sans-serif on rounded cards, light and dark (`timelineTheme`). The
+kit's second look, picked in the studio's Theme panel, is paper and ink with serif headlines (`serifTheme`).
 
 ## Running it
 
@@ -43,7 +45,8 @@ kit's second look is a serif one, paper and ink with serif headlines (`serifThem
 npm run dev:example    # from the repo's root (vp run dev here): the studio on 5197, its API on 5198, the feed on 5320
 ```
 
-In the studio:
+In the docs: [Run a studio](https://curlytail-docs.pages.dev/guide/getting-started/running-a-studio). For the whole example,
+in the studio:
 
 1. **New library**, called **Example**. Its id is `example`, which the feed draws when the bridge names no publication.
    Its app is `http://localhost:5320/curlytail`, which is offered as you make it.
@@ -51,9 +54,9 @@ In the studio:
 3. Under **Webviews**, **Start** the story page.
 4. **Publish**, then **Make it live**.
 
-Reload `http://localhost:5320` and it draws the library. A header shows the library's name, then one timeline of the
-feed's stories. Each story is drawn by the widget its data matches. The page is laid out by the library's first layout
-whose rule holds: the timeline, as the bridge shows the page as one. A story tapped opens on its story page.
+Reload `http://localhost:5320` and it draws the library: its name, then one timeline of the feed's stories, each drawn
+by the widget its data matches. The page is laid out by the library's first layout whose rule holds (the timeline's),
+and a story tapped opens on its story page.
 
 The feed's address takes these:
 
@@ -90,15 +93,18 @@ so far and whether there's more still (`{ type: 'stories', stories, more }`).
 - A page that doesn't load says so, with Try again, rather than asking on and on.
 - With no IntersectionObserver, there's a More stories button instead.
 
-In a browser, the pretend native side reads the pages from `?live_domain=`, else from `/samples/`, the feed's own.
-Those are the kit's samples, fifteen to a page, served by the feed's dev server and written into its build
-(`feed/sampleFeed.ts`). What the timeline opens with is all in the first page: the search, the lead, the day's edition,
-live coverage and the catch-up strip. So nothing arrives above the reader later.
+In a browser, the pretend native side reads the pages from `?live_domain=`, else from `/samples/`, the feed's own:
+the kit's samples, fifteen to a page, served by the feed's dev server and written into its build (`feed/sampleFeed.ts`).
+
+What the timeline opens with is all in the first page (the search, the lead, the day's edition, live coverage and the
+catch-up strip), so nothing arrives above the reader later.
 
 ### Its extensions
 
 There are four extensions, each zipped for a library's **Extensions** page (`extensions/README.md`). `chart-element`
 and `chart-vue` draw from their props alone. `saved-stories` and `saved-count` work with the app they're drawn in.
+Making one is in the docs: [Kit extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions). Trying the
+reader's two:
 
 1. Run `npm run zip` in each, then drop the zips on the **Example** library's **Extensions** page. The reader's two are
    in Insert under **Reader**.
@@ -109,7 +115,9 @@ and `chart-vue` draw from their props alone. `saved-stories` and `saved-count` w
 ## Starting small
 
 All of this is more than an app needs to start. The least is a kit, one widget, the app a studio edits with, and a page
-that draws it:
+that draws it. The kit, the widget and drawing it are in the docs:
+[Install into an app](https://curlytail-docs.pages.dev/guide/getting-started/installing). Inside the repo, with the builds
+module's plugin:
 
 ```ts
 // kit.ts: what a widget can read
@@ -206,7 +214,7 @@ library's next release against it.
 
 ## As its pipeline does it
 
-One build goes to every environment. It's built once, checked, then copied to each. Only one file differs between them:
+One build goes to every environment: built once, checked, then copied to each. Only one file differs between them,
 the install's `app.json`, which names that environment's studio. `npm run pipeline:example` (`scripts/`) does each step
 here, uploading nothing:
 
@@ -220,9 +228,8 @@ ENVIRONMENTS="staging production" CURLYTAIL_STUDIO_STAGING=https://staging.studi
    the commit's tag, which the studio shows for it and a rollback names.
 2. **Pack**: its `dist/` into `apps/example/dist/`, with `version.txt`.
 3. **Check**: each environment's studio is asked whether every library running the app still draws what's live and in
-   preview with this build (`checkInstall`). If one doesn't, the pipeline stops and names the environment, the library,
-   the release and what it can't draw. A studio that can't be asked stops it too. An environment with no studio named
-   isn't checked, and the pipeline says so.
+   preview with this build (`checkInstall`). If one doesn't, or the studio can't be asked, the pipeline stops and says
+   why. An environment with no studio named isn't checked, and the pipeline says so.
 4. **Deploy**: `deploy/<environment>/<version>/` for each, the `dist/` with its `app.json` naming that environment's
    studio (`nameStudio`, which refuses a studio on this machine). An environment with no studio named gets a stand-in
    on `example.com`.
@@ -238,14 +245,12 @@ It only warns, so a rollback in a hurry is never held up. `CURLYTAIL_CHECK=block
 `CURLYTAIL_DEPLOY_FORCE="<why>"` lets a block through, printing why.
 
 In a real pipeline each step is the same, but the deploy is an upload: `deploy/<environment>/<version>/` is copied to
-the environment's bucket or site, and the switch is the deploy repo's. Each environment's studio is a variable of its
-deployment (`CURLYTAIL_STUDIO_<ENVIRONMENT>`). The studio's login comes from the environment the same way, either as a
-client of the studio's OIDC provider or as a token:
+the environment's bucket or site, and the switch is the deploy repo's.
 
-- `CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and `CURLYTAIL_OIDC_AUDIENCE`;
-- or `CURLYTAIL_TOKEN`.
-
-They're set as the CI service's secrets, never in the repo or a command's arguments.
+- Each environment's studio is a variable of its deployment (`CURLYTAIL_STUDIO_<ENVIRONMENT>`).
+- The studio's login comes from the environment too: a client of its OIDC provider (`CURLYTAIL_OIDC_ISSUER`,
+  `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET` and `CURLYTAIL_OIDC_AUDIENCE`), or `CURLYTAIL_TOKEN`.
+- They're set as the CI service's secrets, never in the repo or a command's arguments.
 
 `npx vp test` here runs the pipeline against studios and sites on this machine (`test/`). Each folder's README says
 more.

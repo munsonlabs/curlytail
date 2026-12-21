@@ -13,17 +13,9 @@ libraries draw with the kit's own blocks.
 
 ## Using it
 
-A studio has it when it's in both its lists of modules, the pages' and the server's:
-
-```ts
-// The pages' (apps/studio/src/modules.ts)
-import extensions from '@curlytail/extensions/studio'
-export const studioModules = [extensions]
-
-// The API's (apps/api/src/modules.ts)
-import extensions from '@curlytail/extensions/server'
-export const serverModules = [extensions]
-```
+A studio lists it twice, in its pages' modules and its API's. In the docs:
+[Extensions](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions), and making one in
+[Kit extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions).
 
 Loading an extension into a kit is core's (`withExtensions` in `@curlytail/core/editing`), as an app does it too.
 Finding, checking and zipping one is `@curlytail/core/extensions`'.
@@ -91,21 +83,14 @@ Readers couldn't load it, so a library with one isn't published (the releases mo
 
 ## In the studio
 
-**The Extensions page** is at `/libraries/<library>/extensions`, in a library's menu (not a webview's). It has a card
-for each extension:
+**The Extensions page** is at `/libraries/<library>/extensions`, in a library's menu (not a webview's). What it shows is
+in the docs: [The Extensions page](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions#the-extensions-page).
 
-- each block it adds, drawn on its own in the library's look as it defaults;
-- its name, what's in it (files, stylesheets, size) and where it came from;
-- whether it loaded, or why not;
-- a reload: a dev link is loaded again as its server has it now, and a fetched zip is fetched again;
-- Take it off, clicked twice. Releases out there keep it.
-
-The last card adds one. It takes a zip, chosen or dropped, unzipped in the page so the server only checks and keeps its
-files. Or it takes an address: a zip's, which the server fetches, or a dev server's module, which makes a dev link.
-
-Below the cards is what readers download for them all together, said as heavy past 1 MB. **Download an example** saves
-a zip to start from: one web component in one file, with a README on how it's made. An Ask box is there only when a
-module puts an `extensions-ask` part on it (the AI's), given `library`, `extensions`, `kit` and `add`.
+- A zip is unzipped in the page, so the server only checks and keeps its files. A zip's address is fetched by the
+  server; a dev server's module makes a dev link.
+- A card's reload loads a dev link again as its server has it now, and fetches a fetched zip again.
+- An Ask box is there only when a module puts an `extensions-ask` part on it (the AI's), given `library`,
+  `extensions`, `kit` and `add`.
 
 **`forLibrary(library, kit)`** is what the host's `kitFor` asks.
 

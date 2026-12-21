@@ -45,45 +45,29 @@ page draws there while there's room is still there when there isn't.
 
 ## In the studio
 
-`./studio` is the module, as the deployed studio lists it.
+`./studio` is the module, as the deployed studio lists it. What each control does is in the docs:
+[The layout editor](https://curlytail-docs.pages.dev/studio-package/the-studio/layout-editor).
 
-**Layouts** (`/libraries/<library>/layouts`) is a tab of every app's library. It's a tab of a webview's library only
-when its page lays something out.
+- **Layouts** (`/libraries/<library>/layouts`) is a tab of every app's library, and of a webview's only when its page
+  lays something out. A layout whose pages an earlier one's tests all take is marked Never used.
+- **New layout** starts with a lead and the rest, brought in through `admitLayout` as anything from outside is, saved
+  with `useLayouts`, then opened.
+- **The editor** (`/layouts/<library>/<layout>`) is `<LayoutEditor>` on the layout, saved as it changes, drawn with the
+  library's kit in its look, its samples, its drafts and its app's context.
+- Where a module publishes (the `releases` service), a layout changed since what's live is marked, with Discard
+  changes on its card and in the editor. This module publishes nothing.
 
-- Each layout is a card, its slots drawn small, its name opening it. It says which pages it's for in words, and how many
-  variants it has.
-- With more than one layout, each card has its number in the order they're tried, with Try it earlier and Try it later.
-  A page is drawn with the first layout whose match holds. So a layout that never would be (an earlier one's tests are
-  all among its own) is marked Never used, saying which layout takes its pages.
-- Delete asks twice.
-- Where a module publishes layouts (the `releases` service), a layout changed since what's live is marked so.
-  **Discard changes** (asking twice) puts it back to how it's live.
-- **New layout** names one. Its id follows its name, and is refused in a sentence when it's taken. It starts with a
-  lead and the rest, brought in through `admitLayout` as anything from outside is, saved with `useLayouts`, then
-  opened.
 - **Apply template** adds what the library hasn't got of its app's layouts, each copy knowing the template layout it
-  came from (core's `copyFromTemplate`). A library started from the template gets its layouts that way too.
-- A copy whose template layout a later build of the app has changed is marked **Template updated** on its card. Left
-  as it was, **Update** makes it the template's in a click, with Undo. Edited since, **Review** shows what the template
-  and the library each changed, sections, slots, widths and variants alike, with the clashes to pick. It's the
-  editor's `TemplateReview`, as a widget's is. **Take the template's**, **Keep mine** or **Merge** saves it on the
-  template's now, with Undo. A copy whose template layout is gone says so. The library's overview counts these with
-  its widgets' and look's, and opens them too.
-- A module's `layouts-ask` part goes above the cards (asking the AI for a layout, say). It's given `library` and
-  `v-model:layouts`.
+  came from (core's `copyFromTemplate`). A copy whose template layout a later build changed is marked Template updated,
+  updated or reviewed with the editor's `TemplateReview`: [Template updates](https://curlytail-docs.pages.dev/studio-package/the-studio/template-updates).
 
-**The editor** (`/layouts/<library>/<layout>`) fills the window. It's `<LayoutEditor>` on the layout, saved as it
-changes, drawn with the library's kit in its look, its samples, its drafts and its app's context.
+A module's parts go at these places:
 
-- The mark top left goes back to every layout.
-- A module's `layout-top` part goes beside the width. It's given `library`, `layout`, `layouts`, `widgets`, `apply` and
-  `compact`.
-- A module's `layout-trailing` part goes top right: Publish, when the module that publishes is there. It's given
-  `library`, `beforePublish` (which saves) and `compact`.
-- Where a module publishes (the `releases` service), a layout changed since what's live has **Discard changes** there
-  too (in ⋯ when short of room). It's an edit like any other, so undo brings the changes back.
-
-This module publishes nothing.
+| Place             | Where it is                      | What it's given                                               |
+| ----------------- | -------------------------------- | ------------------------------------------------------------- |
+| `layouts-ask`     | Above the Layouts page's cards   | `library`, `v-model:layouts`                                  |
+| `layout-top`      | Beside the editor's width        | `library`, `layout`, `layouts`, `widgets`, `apply`, `compact` |
+| `layout-trailing` | The editor's top right (Publish) | `library`, `beforePublish` (which saves), `compact`           |
 
 **`layouts`**, a service, is `{ LayoutCard, usedWhen }`, for another module's page that shows a library's layouts as
 the Layouts page does.
@@ -95,40 +79,23 @@ the Layouts page does.
 
 ## The editor
 
-**The canvas** is the whole window under the panels and bars: one dotted stage, all of it scrolling.
+What it shows and its keys are in the docs: [The layout editor](https://curlytail-docs.pages.dev/studio-package/the-studio/layout-editor).
+How it's built:
 
-- It draws the layout with real widgets on the samples, each on a card, over its columns.
-- It's in a `CanvasFrame` at the width picked (a phone's to start, on a phone), and light, dark or the page's. It's
-  drawn smaller to fit what the docks leave, without changing its width, so its breakpoint stays.
+- **The canvas** is one dotted stage in a `CanvasFrame` at the width picked (a phone's to start, on a phone). It's drawn
+  smaller to fit what the docks leave without changing its width, so its breakpoint stays.
 - The variant's hint is pinned under the bars, and the frame is kept clear of it.
-- A click picks a slot, and never sets off the widget's action. Pegboard's `SelectionFrame` goes round the slot's own
-  cell, never round a full-width item split out of it. The slot pointed at is outlined.
-- The picked slot's edges drag to its columns and rows, live, as one undo step when let go. Focused, the arrow keys
-  step them.
-- A slot dragged onto another goes before or after it in its section, and a line shows which.
-- A repeating section's first pass is marked “↻ repeats”, and its passes after it are faded.
-
-**A slot's popover** is beside the slot, or under it where there's no room beside. On a phone, it's a sheet from the
-bottom. It has:
-
-- the slot's id to rename, and hide and delete;
-- its size on this screen. Left empty, it takes the size below, which it shows;
-- how many items it takes;
-- the widgets it takes the items of. Each shows how many of the samples it takes, its filter (only the items its
-  variant suits), and a way to take it off.
-
-Full adds pinning one item, rules the items it takes must hold (`MatchFields`), and a widget and variant to draw each
-item with. In a variant, what's changed there is marked, with a reset.
-
-**The bars** are the widget editor's.
-
-- Top left: the `leading` slot and the layout's name.
-- Top centre: the width (a phone, a tablet, a desktop) and light or dark, then the `top` slot.
-- Top right: Simple or Full (remembered in this browser), undo and redo, the page's theme and the `trailing` slot.
-- Under them, in Full: which variant draws and why, with Edit and Back to base.
-- Along the bottom, in Full: which variant draws (Automatic, the base, or one pinned to edit its overrides), and who's
-  reading. Who's reading is the app's `context`, changed here alone; an app that gives none draws with none. Then
-  there's a button for each panel.
+- A click picks a slot and never sets off the widget's action. Pegboard's `SelectionFrame` goes round the slot's own
+  cell, never round a full-width item split out of it. A drag of its edges is one undo step when let go.
+- **A slot's popover** is beside the slot, or under it where there's no room beside; on a phone, a sheet from the bottom.
+- **The panels** dock as the widget editor's do (`@curlytail/pegboard/docks`, its `DockLayout`), remembered in this
+  browser. With under 520px of canvas beside them they float over it, and on a phone they come up one at a time.
+- **Insert** is pegboard's `InsertPanel`. A widget dropped on a slot sets its `fill.widgets`, and a variant's filter
+  sets `only`.
+- **Slots** holds Used when… (`IfField`s over the kit's context sources and `contextValues`), Full width (`widths`) and
+  each section with its band (pegboard's `LightDarkField` for each colour).
+- **The JSON** is applied whenever it parses, keeping its id. **The issues** are what `validateLayout` finds.
+- **Variants** are picked from the bottom bar: Automatic, the base, or one pinned, which edits go to the overrides of.
 
 **Short of room**, the top bars fold a step at a time until they fit, never onto a second row:
 
@@ -140,40 +107,7 @@ item with. In a variant, what's changed there is marked, with a reset.
 6. the width and light or dark are one menu;
 7. undo and redo go into ⋯ (⌘Z and ⇧⌘Z still do them).
 
-**The panels** dock as the widget editor's do (`@curlytail/pegboard/docks`, laid out by its `DockLayout`), remembered
-in this browser. A side grows out of the button that opens it and back into it. A panel is dragged as its icon and
-label. Insert (`I`) and Slots (`S`) are tabs on the left, and the JSON (Full's, `J`) is on the right. With under 520px
-of canvas beside them they float over it. On a phone they come up one at a time in a sheet.
-
-- **Insert** is pegboard's `InsertPanel`: Any item, then each widget, By its rules and each of its variants. They're
-  found by the widget's name or the variant's.
-  - Dragged onto a slot (outlined as it's over one), or clicked with one picked, the slot takes the items that widget
-    draws, in that variant (`fill.widgets`).
-  - Several on one slot are any of them. One added again changes its variant. Any item takes any item again.
-  - In the slot's popover, a variant whose rule reads the item has a filter. On, the slot takes only the items that
-    variant suits (`only`). Off, it takes every item its widget draws, drawn that way.
-- **Slots**, from the top:
-  - In Full, first **Used when…**: which pages the layout is for. Each rule is an `IfField` over the kit's context
-    sources, the app's (`contextValues`), and all of them must hold.
-  - Then **Full width**: the widgets whose items take a row of their own wherever they fall (`widths`). It's folded away
-    to start, as it lists every widget.
-  - Then each section: once or repeating (∞ or a number of times), moved up and down, with a slot added to it, and its
-    **band**. In a variant, the variant's band is over the section's own.
-  - Under each section are its slots in the variant's order. Each shows its size on this screen and what fills it, and
-    can be picked to edit, or moved up, down or to another section.
-  - \+ in its head adds a section. Last come the issues.
-- **A band** is a background and a text colour from the theme, those made to go behind things first. Each is one colour
-  or a `light-dark()` pair (pegboard's `LightDarkField`). Padding and corners go in steps.
-- **The JSON** is applied whenever it parses, keeping its id. Each problem is underlined at its slot, and the issues are
-  under it.
-- **The issues** are what `validateLayout` finds as the layout changes. Each picks its slot.
-
-**Variants**, in Full, from the bottom bar, say which draws: Automatic (the reader's context picks), the base, or one
-pinned, which edits then go to the overrides of. Each variant has its name, its rule (`IfField`, the app's context) and
-Delete. Add a variant pins the new one.
-
-**Keys.** ⌘Z and ⇧⌘Z undo and redo, across the canvas, the popover and the JSON. Delete takes the selected slot out (in
-the base), and Escape lets it go.
+## Its edits
 
 Every edit is given a layout and returns a new one, never changing what it was given. So a panel, a drag and a key make
 the same change, and the editor keeps undo. An edit that can't be made returns the layout it was given, the same object:

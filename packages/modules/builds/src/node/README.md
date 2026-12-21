@@ -10,7 +10,8 @@ library with no page open (the Curlytail AI's builds, its `eval` and its MCP ser
 
 **`kitFromApp.ts`** reads `<address>/app.json`, then its studio entry's scripts. It keeps them in `cache`
 (`DEFAULT_CACHE`, the temp folder's `curlytail/apps/`, then `<id>/<version>/`), as a version's files never change. It
-runs them once a version, with this process's Vue and Curlytail (`@curlytail/core/shared`).
+runs them once a version, with this process's Vue and Curlytail (`@curlytail/core/shared`). What it shares with the
+studio's page, the version's base and the app made of its entry and `app.json`, is `../installedApp.ts`.
 
 **`index.ts`** adds `buildsClient`, which reads a library's apps, and `editedApp` and `withEditedAt`, which give and move
 the one it's edited with.
