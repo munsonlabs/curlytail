@@ -1,4 +1,5 @@
 import { PATHS } from './api'
+import { matchPath } from './matchPath'
 import type { Role } from './roles'
 
 // `role`, the least a person needs to be refused nothing: in the library a path names, else across the studio.
@@ -213,7 +214,19 @@ export const SERVER_ROUTES: RouteGroup[] = [
   {
     id: 'server',
     title: 'Server',
-    about: 'The server itself.',
-    routes: [{ method: 'GET', path: PATHS.health, role: 'viewer', does: 'Whether the server and its storage answer.' }],
+    about: 'The server itself, open to anyone: a host’s checks ask it with no login.',
+    open: true,
+    routes: [{ method: 'GET', path: PATHS.health, does: 'Whether the server and its storage answer.' }],
   },
 ]
+
+/**
+ * The route a call goes to, by its method and path: as a route table names it (`PUT /api/libraries/:library/layouts`),
+ * or as the call is made (`PUT /api/libraries/news/layouts`); nothing when no route in `groups` answers it.
+ */
+export function routeFor(groups: readonly RouteGroup[], call: string): ServerRoute | undefined {
+  const [method, address = ''] = call.split(' ')
+  const path = address.split('?')[0]!
+  const routes = groups.flatMap((group) => group.routes).filter((route) => route.method === method)
+  return routes.find((route) => route.path === path) ?? routes.find((route) => matchPath(route.path, path))
+}

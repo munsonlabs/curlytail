@@ -2,17 +2,21 @@ import { createMemoryHistory } from 'vue-router'
 import { vi } from 'vite-plus/test'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
+import type { SignedInAs } from '@curlytail/sdk/api'
 import { createStudioApp } from '@curlytail/studio'
 
 interface Kept {
   drafts: Definition[]
   layouts: LayoutDefinition[] | null
+  // How many times the layouts were saved, as the fake counts them.
+  layoutSaves?: number
 }
 
-// The studio's server, as the studio asks it, over one library kept in memory: "news".
-export function serve(news: Kept) {
+// The studio's server, as the studio asks it, over one library kept in memory: "news"; `me`, who it says is signed in.
+export function serve(news: Kept, me?: SignedInAs) {
   const listed = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', widgets: news.drafts.length }]
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
+    if (path === '/api/me') return me
     if (path === '/api/settings') return { settings: {} }
     if (path === '/api/libraries') return { libraries: listed }
     if (path === '/api/libraries/summary')
@@ -20,7 +24,10 @@ export function serve(news: Kept) {
     const [, , , id, kind] = path.split('/')
     if (id !== 'news') return undefined
     if (kind === 'drafts') return { widgets: news.drafts, revision: 1 }
-    if (kind === 'layouts' && method === 'PUT') news.layouts = body.layouts as LayoutDefinition[]
+    if (kind === 'layouts' && method === 'PUT') {
+      news.layouts = body.layouts as LayoutDefinition[]
+      news.layoutSaves = (news.layoutSaves ?? 0) + 1
+    }
     if (kind === 'layouts') return { layouts: news.layouts, revision: 1 }
     if (kind === 'theme') return { vars: {}, revision: 1 }
     if (kind === 'icons') return { icons: {} }

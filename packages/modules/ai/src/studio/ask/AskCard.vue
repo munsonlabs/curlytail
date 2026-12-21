@@ -7,11 +7,14 @@ import type { AiService } from '../service'
 // Asking the AI, as a card on a page: what to ask, sent with its button or ⌘↵, the studio's paw walking faintly behind it
 // (pressed in while it answers). Its default slot is beside the button (what it's asked in); `#answer` is under it all.
 // With no AI to ask, its foot says where to connect one, so the card is as tall either way and nothing moves when it
-// learns which.
-withDefaults(defineProps<{ placeholder: string; action?: string; running?: boolean; single?: boolean; disabled?: boolean; trail?: boolean }>(), {
-  action: 'Make it',
-  trail: true,
-})
+// learns which. `locked`, for someone who can't ask here, it can't be typed in, its placeholder saying why.
+withDefaults(
+  defineProps<{ placeholder: string; action?: string; running?: boolean; single?: boolean; disabled?: boolean; locked?: boolean; trail?: boolean }>(),
+  {
+    action: 'Make it',
+    trail: true,
+  },
+)
 const emit = defineEmits<{ ask: [text: string]; stop: [] }>()
 const text = defineModel<string>('text', { default: '' })
 const host = useHost()
@@ -36,6 +39,7 @@ defineExpose({ focus: () => field.value?.focus() })
       :single="single"
       :running="running"
       :disabled="disabled || ai.answering.value === 'no'"
+      :locked="locked"
       @send="emit('ask', $event)"
       @stop="emit('stop')"
     >

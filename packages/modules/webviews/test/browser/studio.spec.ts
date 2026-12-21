@@ -2,9 +2,10 @@ import { shallowRef } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
-import { createKit, type Definition, type Kit } from '@curlytail/core'
+import { createKit, type Definition } from '@curlytail/core'
 import { type StudioModule, defineModule } from '@curlytail/editor/host'
 import { createHandler } from '@curlytail/server'
+import type { Role } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
 import { createStudioApp } from '@curlytail/studio'
 import webviews from '@curlytail/webviews/studio'
@@ -21,11 +22,9 @@ const SERVER = new URL('/test/browser/fixtures', location.href).href
 const keptBadge = defineModule({
   name: 'extensions',
   provides: () => ({
-    extensions: {
-      keptPaths: async () => ['extensions/badge.4f2a91c0/'],
-      forLibrary: (_library: string, kit: Kit) => ({ kit: shallowRef(kit), extensionsRead: Promise.resolve() }),
-    },
+    extensions: { keptPaths: async () => ['extensions/badge.4f2a91c0/'] },
   }),
+  kitFor: (_host, _library, kit) => ({ kit: shallowRef(kit), extensionsRead: Promise.resolve() }),
 })
 
 function memoryStorage() {
@@ -40,10 +39,15 @@ function memoryStorage() {
   }
 }
 
-// The studio's server in the page, a library on an app whose install has the reels webview's page.
-async function studioAt(at: string, { pages = { reels: PAGE } as Record<string, string>, modules = [] as StudioModule[] } = {}) {
+// The studio's server in the page, a library on an app whose install has the reels webview's page; with a `role`, the
+// library shared with everyone, and whoever the page signs in as that role across the studio.
+async function studioAt(
+  at: string,
+  { pages = { reels: PAGE } as Record<string, string>, modules = [] as StudioModule[], role = undefined as Role | undefined } = {},
+) {
   const storage = memoryStorage()
-  const handler = createHandler({ auth: () => true })
+  let signedIn: true | { person: string; role: Role } = true
+  const handler = createHandler({ auth: () => signedIn })
   const real = globalThis.fetch
   vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
     const asked = new URL(url instanceof Request ? url.url : url, location.href)
@@ -53,6 +57,10 @@ async function studioAt(at: string, { pages = { reels: PAGE } as Record<string, 
   })
   const client = createClient({ base: SERVER })
   await client.createLibrary('gazette', 'Gazette')
+  if (role) {
+    await client.requests.api('PUT', '/api/libraries/gazette/access', { access: { everyone: true, shares: [] } })
+    signedIn = { person: 'kit@example.com', role }
+  }
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
@@ -152,5 +160,23 @@ describe('webviews in the studio, in a browser', () => {
     await page.getByRole('button', { name: 'Widgets' }).click()
     await page.getByRole('button', { name: /^More for / }).click()
     await expect.element(page.getByRole('menuitem', { name: 'The page draws it as its overlay' })).toBeVisible()
+  })
+})
+
+describe('webviews in the studio, for each role', () => {
+  it('shows a viewer a webview not started with Start off, saying who can', async () => {
+    const studio = await studioAt('/libraries/gazette/webviews', { role: 'viewer' })
+    unmount = studio.unmount
+    const start = page.getByRole('button', { name: 'Start Reels' })
+    await expect.element(start).toBeDisabled()
+    ;(start.element().closest('.disabled-reason') as HTMLElement).focus()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only an editor or a publisher can do this: you’re a viewer of Gazette.')
+  })
+
+  it('lets an editor start one', async () => {
+    const studio = await studioAt('/libraries/gazette/webviews', { role: 'editor' })
+    unmount = studio.unmount
+    await page.getByRole('button', { name: 'Start Reels' }).click()
+    await expect.element(page.getByText('Gazette’s, released with it')).toBeVisible()
   })
 })

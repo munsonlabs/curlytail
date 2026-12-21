@@ -16,13 +16,13 @@ import {
   useNotify,
   useToaster,
 } from '@curlytail/pegboard'
-import type { Feed } from '@curlytail/sdk/api'
+import { type Feed, PATHS } from '@curlytail/sdk/api'
 import { samplesFrom } from '@curlytail/sdk/client'
 import FeedRow from '../components/FeedRow.vue'
 
 const library = String(useRoute().params.library)
 const host = useHost()
-const cantEdit = computed(() => host.access.whyNot('editor', library))
+const cantEdit = computed(() => host.access.whyNotCall(`PUT ${PATHS.samples}`, library))
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
 const { samples } = workspace

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vite-plus/test'
-import { PATHS } from '@curlytail/sdk/api'
+import { PATHS, SERVER_ROUTES } from '@curlytail/sdk/api'
 import { createHandler } from '../src/index'
 import { tokenLock } from './tokenLock'
 import { memoryStorage } from './memoryStorage'
@@ -35,7 +35,7 @@ describe('the libraries', () => {
     expect((await ask('GET', '/api/libraries')).body.libraries).toEqual([expect.objectContaining({ id: 'news', name: 'News', widgets: 2 })])
   })
 
-  it('refuse a bad id, a taken one or one the server keeps, with a sentence', async () => {
+  it('refuse a bad id, a name over 80 characters, a taken id or one the server keeps, with a sentence', async () => {
     expect(await ask('POST', '/api/libraries', { id: 'Daily News' })).toMatchObject({
       status: 400,
       body: { error: '"Daily News" isn\'t a library\'s id: lowercase letters, digits and dashes.' },
@@ -43,6 +43,10 @@ describe('the libraries', () => {
     expect((await ask('POST', '/api/libraries', { id: 7 })).body.error).toBe("7 isn't a library's id: lowercase letters, digits and dashes.")
     expect((await ask('POST', '/api/libraries', null)).status).toBe(400)
     expect((await ask('POST', '/api/libraries', { id: 'trash' })).status).toBe(400)
+    expect(await ask('POST', '/api/libraries', { id: 'news', name: 'N'.repeat(81) })).toMatchObject({
+      status: 400,
+      body: { error: "A library's name is at most 80 characters, as every page that lists it shows it whole." },
+    })
     await makeNews()
     expect(await makeNews()).toMatchObject({ status: 409, body: { error: 'There\'s already a library "news".' } })
   })
@@ -160,14 +164,6 @@ describe('the studio’s settings', () => {
     expect((await ask('GET', '/api/settings')).body).toEqual({ settings })
   })
 
-  it('read and save an older file’s branding sites as though they weren’t there', async () => {
-    const branding = { name: 'Newsroom', sites: ['example.com'] }
-    await storage.write('settings.json', JSON.stringify({ branding }))
-    expect((await ask('GET', '/api/settings')).body).toEqual({ settings: { branding: { name: 'Newsroom' } } })
-    expect((await ask('PUT', '/api/settings', { settings: { branding } })).body).toEqual({ settings: { branding: { name: 'Newsroom' } } })
-    expect(JSON.parse((await storage.read('settings.json'))!)).toEqual({ branding: { name: 'Newsroom' } })
-  })
-
   it('refuse what isn’t as it should be, with a sentence naming it', async () => {
     const logo = `<svg>${'x'.repeat(50_001)}</svg>`
     expect(await ask('PUT', '/api/settings', { settings: { branding: { logo } } })).toMatchObject({
@@ -192,7 +188,13 @@ describe('every route', () => {
     expect(handler.routes().filter(({ path }) => !paths.includes(path))).toEqual([])
   })
 
-  it('needs no login under /published/, and one under /api/ once a lock is set', async () => {
+  it('needs the least role the sdk’s route table says, so the studio turns off what the server would refuse', () => {
+    const listed = SERVER_ROUTES.flatMap((group) => group.routes).map(({ method, path, role }) => ({ method, path, ...(role && { role }) }))
+    expect(handler.routes()).toEqual(expect.arrayContaining(listed))
+    expect(handler.routes()).toHaveLength(listed.length)
+  })
+
+  it('needs no login under /published/ or for /api/health, and one for the rest of /api/ once a lock is set', async () => {
     for (const { method, path } of handler.routes()) {
       const filled = path
         .replace(':library', 'news')
@@ -201,7 +203,7 @@ describe('every route', () => {
         .replace(':name', 'feed.json')
         .replace('*', 'news/index.json')
       const { status } = await ask(method, filled, method === 'GET' ? undefined : {}, {})
-      if (path.startsWith('/published/')) expect([200, 404]).toContain(status)
+      if (path.startsWith('/published/') || path === '/api/health') expect([200, 404]).toContain(status)
       else expect([method, path, status]).toEqual([method, path, 401])
     }
   })

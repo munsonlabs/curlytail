@@ -1,6 +1,7 @@
 import { type Component, defineComponent, h } from 'vue'
-import { defineModule, useHost } from '@curlytail/editor/host'
+import { type ReleasesContract, defineModule, useHost } from '@curlytail/editor/host'
 import { MODULE_NAME } from './paths'
+import { RELEASES_ROUTES } from './routeList'
 import { releasesPlugin } from './studio/plugin'
 import { type ReleasesService, releasesService } from './studio/service'
 
@@ -48,7 +49,9 @@ export default defineModule({
     'draft-card': ownLibraryOnly(() => import('./studio/DraftLive.vue')),
     'layout-trailing': () => import('./studio/LibraryPublish.vue'),
   },
-  provides: (host) => ({ releases: releasesService(host) }),
+  routes: RELEASES_ROUTES,
+  provides: (host) => ({ releases: releasesService(host) satisfies ReleasesContract }),
+  channelsOf: (host, library) => host.service<ReleasesService>('releases')!.channelsOf(library),
   // A webview's library is published with its own, from there.
   plugin: ({ library, service, workspace }) =>
     workspace?.owner ? undefined : releasesPlugin({ releases: service<ReleasesService>('releases')!, library }),

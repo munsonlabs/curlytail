@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Channel } from '@curlytail/sdk/api'
-import { BaseBadge, BaseButton, Card, DescriptionList, formatWhen } from '@curlytail/pegboard'
+import { BaseBadge, BaseButton, Card, DescriptionList, DisabledReason, formatWhen } from '@curlytail/pegboard'
 import type { DescribedRelease } from '../types/index'
 import { CHANGE_LABELS, type releaseShown } from './releaseShown'
 
-// One release's details, beside the list: when, where it is, the app it was made for, what changed, and what to do.
-const props = defineProps<{ release: DescribedRelease; shown: ReturnType<typeof releaseShown>; doing?: string }>()
+// One release's details, beside the list: when, where it is, the app it was made for, what changed, and what to do,
+// each off, saying who can, for someone who can't (`cantRestore`, `cantDeploy`).
+const props = defineProps<{
+  release: DescribedRelease
+  shown: ReturnType<typeof releaseShown>
+  doing?: string
+  cantRestore?: string
+  cantDeploy?: string
+}>()
 const emit = defineEmits<{ close: []; toChannel: [channel: Channel]; restore: [] }>()
 const busyWith = (what: string) => props.doing === `${what}:${props.release.number}`
 
@@ -47,37 +54,41 @@ const facts = computed(() => [
       </span>
     </div>
     <template #footer>
-      <BaseButton
-        label="Restore"
-        icon="i-lucide-archive-restore"
-        size="sm"
-        color="neutral"
-        variant="ghost"
-        :loading="busyWith('drafts')"
-        :disabled="!!doing"
-        @click="emit('restore')"
-      />
-      <BaseButton
-        v-if="!shown.preview && !shown.live"
-        label="Preview"
-        icon="i-lucide-eye"
-        size="sm"
-        color="neutral"
-        variant="soft"
-        :loading="busyWith('preview')"
-        :disabled="!!doing"
-        @click="emit('toChannel', 'preview')"
-      />
-      <BaseButton
-        v-if="!shown.live"
-        label="Make it live"
-        icon="i-lucide-radio"
-        size="sm"
-        color="neutral"
-        :loading="busyWith('live')"
-        :disabled="!!doing"
-        @click="emit('toChannel', 'live')"
-      />
+      <DisabledReason v-slot="{ off }" :reason="cantRestore">
+        <BaseButton
+          label="Restore"
+          icon="i-lucide-archive-restore"
+          size="sm"
+          color="neutral"
+          variant="ghost"
+          :loading="busyWith('drafts')"
+          :disabled="off || !!doing"
+          @click="emit('restore')"
+        />
+      </DisabledReason>
+      <DisabledReason v-if="!shown.preview && !shown.live" v-slot="{ off }" :reason="cantDeploy">
+        <BaseButton
+          label="Preview"
+          icon="i-lucide-eye"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          :loading="busyWith('preview')"
+          :disabled="off || !!doing"
+          @click="emit('toChannel', 'preview')"
+        />
+      </DisabledReason>
+      <DisabledReason v-if="!shown.live" v-slot="{ off }" :reason="cantDeploy">
+        <BaseButton
+          label="Make it live"
+          icon="i-lucide-radio"
+          size="sm"
+          color="neutral"
+          :loading="busyWith('live')"
+          :disabled="off || !!doing"
+          @click="emit('toChannel', 'live')"
+        />
+      </DisabledReason>
     </template>
   </Card>
 </template>

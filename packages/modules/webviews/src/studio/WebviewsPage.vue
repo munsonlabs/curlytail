@@ -4,13 +4,15 @@ import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
 import { Widget } from '@curlytail/core'
 import { AppPage, libraryKit } from '@curlytail/editor'
-import { useHost } from '@curlytail/editor/host'
+import { type ReleasesContract, type ReleasesRead, useHost } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 import {
   BaseButton,
   BaseEmpty,
   BaseIcon,
   CardGrid,
   CardGridSkeleton,
+  DisabledReason,
   PreviewCard,
   SectionPill,
   StatusDot,
@@ -18,7 +20,7 @@ import {
   usePageScheme,
 } from '@curlytail/pegboard'
 import type { Webview } from '../types/index'
-import { coverOf, type Released, statusOf } from './webviewCover'
+import { coverOf, statusOf } from './webviewCover'
 import type { WebviewsService } from './webviews'
 
 const host = useHost()
@@ -28,10 +30,10 @@ const notify = useNotify()
 const scheme = usePageScheme()
 const library = String(route.params.library)
 const webviews = host.service<WebviewsService>('webviews')!.list(library)
-const releases = host.service('releases') as { clientFor(library: string): { releases(library: string): Promise<Released> } } | undefined
+const releases = host.service<ReleasesContract>('releases')
 
 const drafts = ref<Record<string, Definition[]>>({})
-const released = ref<Released>()
+const released = ref<ReleasesRead>()
 const look = ref({})
 const read = ref(false)
 void Promise.all([
@@ -52,10 +54,13 @@ void Promise.all([
 const started = (webview: Webview) => !!drafts.value[webview.id]?.length
 const cover = (webview: Webview) => coverOf(started(webview) ? drafts.value[webview.id]! : (webview.widgets ?? []), webview.samples)
 const status = (webview: Webview) => statusOf(started(webview), webview.id, released.value)
+// Starting one saves its first drafts: off for a viewer, saying who can. Opening one that's started is anyone's.
+const cantStart = (webview: Webview) => (started(webview) ? undefined : host.access.whyNotCall(`PUT ${PATHS.drafts}`, webview.library))
 
 // The first time, it starts from the webview's own widgets and layouts, saved before its library opens.
 const opening = ref<string>()
 async function open(webview: Webview) {
+  if (cantStart(webview)) return
   opening.value = webview.id
   try {
     if (!started(webview)) {
@@ -116,15 +121,18 @@ async function open(webview: Webview) {
             <StatusDot :color="status(webview).live ? 'success' : 'neutral'" :halo="status(webview).live">{{ status(webview).label }}</StatusDot>
           </template>
           <template #actions>
-            <BaseButton
-              :label="started(webview) ? 'Open' : 'Start'"
-              size="xs"
-              color="neutral"
-              variant="soft"
-              :loading="opening === webview.id"
-              :aria-label="`${started(webview) ? 'Open' : 'Start'} ${webview.name ?? webview.id}`"
-              @click="open(webview)"
-            />
+            <DisabledReason v-slot="{ off }" :reason="cantStart(webview)">
+              <BaseButton
+                :label="started(webview) ? 'Open' : 'Start'"
+                size="xs"
+                color="neutral"
+                variant="soft"
+                :loading="opening === webview.id"
+                :disabled="off"
+                :aria-label="`${started(webview) ? 'Open' : 'Start'} ${webview.name ?? webview.id}`"
+                @click="open(webview)"
+              />
+            </DisabledReason>
           </template>
         </PreviewCard>
       </CardGrid>

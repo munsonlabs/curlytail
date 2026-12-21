@@ -19,13 +19,13 @@ import {
   usePageScheme,
   useShortcuts,
 } from '@curlytail/pegboard'
-import { ownerOf } from '@curlytail/sdk/api'
+import { PATHS, ownerOf } from '@curlytail/sdk/api'
 import LibraryFonts from '../components/LibraryFonts.vue'
 import { changedTokens, previewWidgets } from './theme'
 
 const library = String(useRoute().params.library)
 const host = useHost()
-const cantEdit = computed(() => host.access.whyNot('editor', library))
+const cantEdit = computed(() => host.access.whyNotCall(`PUT ${PATHS.theme}`, library))
 const scheme = usePageScheme()
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!

@@ -5,6 +5,7 @@ import { createKit } from '@curlytail/core'
 import extensions from '@curlytail/extensions/studio'
 import extensionsServer from '@curlytail/extensions/server'
 import { createHandler } from '@curlytail/server'
+import type { Role } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
 import { createStudioApp } from '@curlytail/studio'
 import ai from '@curlytail/ai/studio'
@@ -30,10 +31,12 @@ function memoryStorage() {
   }
 }
 
-// The studio's own server in the page, with the extensions module, and the AI's routes answered by `answers`.
-async function studioWith(answers: Record<string, () => unknown>) {
+// The studio's own server in the page, with the extensions module, and the AI's routes answered by `answers`; with a
+// `role`, "news" shared with everyone, and whoever the page signs in as that role across the studio.
+async function studioWith(answers: Record<string, () => unknown>, role?: Role) {
   const storage = memoryStorage()
-  const handler = createHandler({ auth: () => true, modules: [extensionsServer] })
+  let signedIn: true | { person: string; role: Role } = true
+  const handler = createHandler({ auth: () => signedIn, modules: [extensionsServer] })
   const real = globalThis.fetch
   vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
     const asked = new URL(url instanceof Request ? url.url : url, location.href)
@@ -44,6 +47,10 @@ async function studioWith(answers: Record<string, () => unknown>) {
   })
   const client = createClient()
   await client.createLibrary('news', 'News')
+  if (role) {
+    await client.requests.api('PUT', '/api/libraries/news/access', { access: { everyone: true, shares: [] } })
+    signedIn = { person: 'kit@example.com', role }
+  }
   const host = document.createElement('div')
   document.body.append(host)
   const history = createMemoryHistory()
@@ -82,5 +89,16 @@ describe('a new block, asked for on the Extensions page, in a browser', () => {
     expect(await kept()).toEqual([])
     await page.getByRole('button', { name: 'Keep' }).click()
     await expect.poll(async () => (await kept()).map((each) => each.name)).toEqual(['ai-blocks'])
+  })
+})
+
+describe('a new block, for a viewer', () => {
+  it('is off, the ask saying who can, with nothing to start from', async () => {
+    const studio = await studioWith({ '/api/blocks': () => ({}) }, 'viewer')
+    unmount = studio.unmount
+    const field = page.getByRole('textbox', { name: 'What to ask for' })
+    await expect.element(field).toBeDisabled()
+    await expect.element(field).toHaveAttribute('placeholder', 'Only an editor or a publisher can do this: you’re a viewer of News.')
+    expect(document.querySelector('.prompt-starters')).toBeNull()
   })
 })

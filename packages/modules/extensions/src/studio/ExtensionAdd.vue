@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BaseButton, BaseInput, FileDrop } from '@curlytail/pegboard'
+import { BaseButton, BaseInput, DisabledReason, FileDrop } from '@curlytail/pegboard'
 import type { Sent } from '../upload'
 import { zipAmong } from './extensionCard'
 
-defineProps<{ busy?: boolean }>()
+// `cantAdd`, why the person can't: then it's off, saying so.
+defineProps<{ busy?: boolean; cantAdd?: string }>()
 const emit = defineEmits<{ add: [sent: Sent] }>()
 const url = ref('')
 
@@ -27,7 +28,8 @@ function fetchIt() {
       accept=".zip,application/zip"
       label="Add an extension"
       button="Choose a zip…"
-      description="Or drop a zip of its build here"
+      :description="cantAdd ?? 'Or drop a zip of its build here'"
+      :disabled="!!cantAdd"
       :busy="busy"
       busy-label="Keeping it…"
       :ui="{ root: 'extension-add-drop' }"
@@ -41,10 +43,12 @@ function fetchIt() {
         icon="i-lucide-link"
         placeholder="Or a zip’s address, or a dev server’s module"
         aria-label="An extension’s address"
-        :disabled="busy"
+        :disabled="busy || !!cantAdd"
         class="extension-add-url"
       />
-      <BaseButton type="submit" label="Add" size="sm" color="neutral" variant="soft" :disabled="busy || !url.trim()" />
+      <DisabledReason v-slot="{ off }" :reason="cantAdd">
+        <BaseButton type="submit" label="Add" size="sm" color="neutral" variant="soft" :disabled="off || busy || !url.trim()" />
+      </DisabledReason>
     </form>
   </div>
 </template>

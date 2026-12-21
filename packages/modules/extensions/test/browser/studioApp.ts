@@ -3,6 +3,7 @@ import { vi } from 'vite-plus/test'
 import { createKit, type Definition } from '@curlytail/core'
 import type { StudioModule } from '@curlytail/editor/host'
 import { createHandler } from '@curlytail/server'
+import type { Role } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
 import { createStudioApp } from '@curlytail/studio'
 import extensionsServer from '@curlytail/extensions/server'
@@ -33,9 +34,11 @@ function memoryStorage() {
 }
 
 // The studio's own server, in the page, over storage in memory: every request the studio's page sends is answered by it.
+// `signInAs(role)` shares "news" with everyone, and whoever asks after has that role across the studio.
 export async function serve() {
   const storage = memoryStorage()
-  const handler = createHandler({ auth: () => true, modules: [extensionsServer, releasesServer] })
+  let signedIn: true | { person: string; role: Role } = true
+  const handler = createHandler({ auth: () => signedIn, modules: [extensionsServer, releasesServer] })
   const answer = async (url: string | URL | Request, init?: RequestInit) => {
     const asked = new URL(url instanceof Request ? url.url : url, location.href)
     if (asked.href.startsWith(SERVER)) asked.pathname = asked.pathname.slice(new URL(SERVER).pathname.length)
@@ -45,7 +48,11 @@ export async function serve() {
   const client = createClient({ base: SERVER })
   await client.createLibrary('news', 'News')
   await client.saveDrafts('news', [card])
-  return { client }
+  async function signInAs(role: Role) {
+    await client.requests.api('PUT', '/api/libraries/news/access', { access: { everyone: true, shares: [] } })
+    signedIn = { person: 'kit@example.com', role }
+  }
+  return { client, signInAs }
 }
 
 export function mountStudio(at: string, modules: StudioModule[]) {

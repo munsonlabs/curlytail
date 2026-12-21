@@ -15,7 +15,7 @@ import {
   SectionPill,
   afterPageChange,
 } from '@curlytail/pegboard'
-import type { LibrarySummary } from '@curlytail/sdk/api'
+import { type LibrarySummary, PATHS } from '@curlytail/sdk/api'
 import AskSkeleton from '../components/AskSkeleton.vue'
 import LibraryCard from '../components/LibraryCard.vue'
 import NewLibraryModal from '../components/NewLibraryModal.vue'
@@ -69,7 +69,7 @@ const shown = computed(() =>
     : libraries.value.toSorted((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))),
 )
 const creating = ref(false)
-const cantCreate = computed(() => host.access.whyNot('editor'))
+const cantCreate = computed(() => host.access.whyNotCall(`POST ${PATHS.libraries}`))
 </script>
 
 <template>

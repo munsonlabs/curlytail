@@ -1,4 +1,5 @@
 import type { Host, PageEntry, StudioModule } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 
 export interface LibraryTab {
   id: string
@@ -17,7 +18,7 @@ export const studioTabs = (libraryCount: number): LibraryTab[] => [
 ]
 
 // Where there are roles, a library's publishers share it from its Settings.
-export const sharedBy = (host: Host, library: string) => host.access.me.value.roles && host.access.can('publisher', library)
+export const sharedBy = (host: Host, library: string) => host.access.me.value.roles && host.access.canCall(`PUT ${PATHS.access}`, library)
 
 // A library that's part of another has that library's settings.
 const hasSettings = (host: Host, library: string) =>

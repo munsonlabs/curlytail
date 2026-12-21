@@ -2,14 +2,25 @@
 import { computed } from 'vue'
 import type { Kit } from '@curlytail/core'
 import { Widget } from '@curlytail/core'
-import { BaseBadge, BaseButton, BaseIcon, BaseTooltip, ConfirmButton, PreviewCard, StatusDot, usePageScheme } from '@curlytail/pegboard'
+import {
+  BaseBadge,
+  BaseButton,
+  BaseIcon,
+  BaseTooltip,
+  ConfirmButton,
+  DisabledReason,
+  PreviewCard,
+  StatusDot,
+  usePageScheme,
+} from '@curlytail/pegboard'
 import type { ShownExtension } from '../types/index'
 import { blockPreview, contentsOf, sourceOf } from './extensionCard'
 
-const props = withDefaults(defineProps<{ extension: ShownExtension; kit: Kit; removing?: boolean; reloading?: boolean }>(), {
-  removing: false,
-  reloading: false,
-})
+// `cantReload` and `cantRemove`, why the person can't: then each is off, saying so.
+const props = withDefaults(
+  defineProps<{ extension: ShownExtension; kit: Kit; removing?: boolean; reloading?: boolean; cantReload?: string; cantRemove?: string }>(),
+  { removing: false, reloading: false, cantReload: undefined, cantRemove: undefined },
+)
 const emit = defineEmits<{ remove: []; reload: [] }>()
 const scheme = usePageScheme()
 const blocks = computed(() => props.extension.added ?? [])
@@ -42,28 +53,34 @@ const reloadTip = computed(() =>
       <StatusDot :color="extension.failed ? 'error' : 'success'">{{ extension.failed ? 'Didn’t load' : 'Loaded' }}</StatusDot>
     </template>
     <template #actions>
-      <BaseTooltip v-if="extension.dev !== undefined || extension.from" :text="reloadTip">
-        <BaseButton
-          icon="i-lucide-refresh-cw"
+      <DisabledReason v-if="extension.dev !== undefined || extension.from" v-slot="{ off }" :reason="cantReload">
+        <BaseTooltip :text="reloadTip" :disabled="off">
+          <BaseButton
+            icon="i-lucide-refresh-cw"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            :loading="reloading"
+            :disabled="off"
+            :aria-label="extension.dev !== undefined ? `Load ${extension.name} again` : `Fetch ${extension.name} again`"
+            @click="emit('reload')"
+          />
+        </BaseTooltip>
+      </DisabledReason>
+      <DisabledReason v-slot="{ off }" :reason="cantRemove">
+        <ConfirmButton
+          :label="`Take ${extension.name} off`"
+          :question="`Take ${extension.name} off?`"
+          :tooltip="`Take ${extension.name} off: releases out there keep it`"
+          asking-tooltip="Click again to take it off"
+          icon="i-lucide-trash-2"
+          icon-only
           size="xs"
-          color="neutral"
-          variant="ghost"
-          :loading="reloading"
-          :aria-label="extension.dev !== undefined ? `Load ${extension.name} again` : `Fetch ${extension.name} again`"
-          @click="emit('reload')"
+          :loading="removing"
+          :disabled="off"
+          @confirm="emit('remove')"
         />
-      </BaseTooltip>
-      <ConfirmButton
-        :label="`Take ${extension.name} off`"
-        :question="`Take ${extension.name} off?`"
-        :tooltip="`Take ${extension.name} off: releases out there keep it`"
-        asking-tooltip="Click again to take it off"
-        icon="i-lucide-trash-2"
-        icon-only
-        size="xs"
-        :loading="removing"
-        @confirm="emit('remove')"
-      />
+      </DisabledReason>
     </template>
   </PreviewCard>
 </template>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
-import { AppMark, EditorSkeleton, LoadError, ModuleParts, libraryKit, readLibraryLook, useLayouts } from '@curlytail/editor'
+import { AppMark, LibraryLoadError, ModuleParts, StudioSkeleton, libraryKit, readLibraryLook, useLayouts } from '@curlytail/editor'
 import type { LibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
+import { PATHS } from '@curlytail/sdk/api'
 import { BaseButton, BaseEmpty, BaseTooltip, SaveProblem, useToaster } from '@curlytail/pegboard'
 import LayoutEditor from '../LayoutEditor.vue'
 import { useLiveLayouts } from './liveLayouts'
@@ -13,6 +14,8 @@ const host = useHost()
 const route = useRoute()
 const library = String(route.params.library)
 const id = String(route.params.layout)
+// A viewer looks at a library's layouts on its Layouts page: only who can save them opens one here.
+if (!host.access.canCall(`PUT ${PATHS.layouts}`, library)) void useRouter().replace({ name: 'layouts', params: { library } })
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
 const client = workspace.client ?? host.client
@@ -52,9 +55,9 @@ const discardMenu = (apply: (next: LayoutDefinition) => void) =>
 
 <template>
   <div v-if="synced.error.value && !synced.loaded.value" class="layout-page-error">
-    <LoadError :library="library" :missing="synced.missing.value" :error="synced.error.value" />
+    <LibraryLoadError :library="library" :every-library="{ name: 'home' }" :missing="synced.missing.value" :error="synced.error.value" />
   </div>
-  <EditorSkeleton v-else-if="!ready" kind="layout" :name="host.libraryName(library)" />
+  <StudioSkeleton v-else-if="!ready" kind="layout" :name="host.libraryName(library)" />
   <div v-else-if="!layout" class="layout-page-error">
     <BaseEmpty
       icon="i-lucide-layout-panel-left"
@@ -64,7 +67,7 @@ const discardMenu = (apply: (next: LayoutDefinition) => void) =>
   </div>
   <!-- Its skeleton still, until the modules' parts in its bars are in, and have read what they draw: none widens a bar. -->
   <Suspense v-else>
-    <template #fallback><EditorSkeleton kind="layout" :name="host.libraryName(library)" /></template>
+    <template #fallback><StudioSkeleton kind="layout" :name="host.libraryName(library)" /></template>
     <LayoutEditor
       v-model:layout="layout"
       :kit="kit"

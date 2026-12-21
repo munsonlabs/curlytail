@@ -1,4 +1,5 @@
-import { defineModule, type Host } from '@curlytail/editor/host'
+import { type ExtensionsContract, defineModule, type Host } from '@curlytail/editor/host'
+import { EXTENSIONS_ROUTES } from './routeList'
 import { type ExtensionsStudioService, extensionsService } from './studio/service'
 
 export type { ExtensionsStudioService, ForLibrary } from './studio/service'
@@ -16,6 +17,8 @@ export default defineModule({
       menu: { label: 'Extensions', icon: 'i-lucide-blocks', shows: isOwnLibrary },
     },
   ],
-  provides: (host) => ({ extensions: extensionsService(host) }),
+  routes: EXTENSIONS_ROUTES,
+  provides: (host) => ({ extensions: extensionsService(host) satisfies ExtensionsContract }),
+  kitFor: (host, library, kit) => host.service<ExtensionsStudioService>('extensions')!.forLibrary(library, kit),
   setup: (host) => host.service<ExtensionsStudioService>('extensions')!.showOpenLibrarysStyles(),
 })

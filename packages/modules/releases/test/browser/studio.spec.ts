@@ -182,6 +182,20 @@ describe('releases in the studio, in a browser', () => {
     await expect.element(page.getByRole('link', { name: 'Open' })).toBeVisible()
   })
 
+  it('shows a viewer a release’s details with Restore and Make it live off, each saying who can', async () => {
+    const server = await serve()
+    await server.releases.publish('news', { widgets: [card('First')] })
+    server.actAs('viewer')
+    unmount = mountStudio('/libraries/news/releases', [releases])
+    await page.getByRole('button', { name: 'Release 1', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Show details' }).click()
+    const restore = page.getByRole('button', { name: 'Restore', exact: true })
+    await expect.element(restore).toBeDisabled()
+    await expect.element(page.getByRole('button', { name: 'Make it live' })).toBeDisabled()
+    ;(restore.element().parentElement as HTMLElement).focus()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Only an editor or a publisher can do this: you’re a viewer of News.')
+  })
+
   it('shows an editor the editor’s Publish off, saying who can', async () => {
     const server = await serve()
     server.actAs('editor')

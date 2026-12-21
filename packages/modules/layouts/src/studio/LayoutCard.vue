@@ -15,8 +15,10 @@ const props = withDefaults(
     editable?: boolean
     shadowedBy?: Pick<LayoutDefinition, 'id' | 'name'>
     changed?: boolean
+    // Why the person can't change the layouts: what would is off, and the menu says so.
+    cantChange?: string
   }>(),
-  { editable: true, shadowedBy: undefined, changed: false },
+  { editable: true, shadowedBy: undefined, changed: false, cantChange: undefined },
 )
 const emit = defineEmits<{ move: [by: number]; remove: []; discard: [] }>()
 
@@ -32,17 +34,24 @@ const boxes = computed(() =>
 const variants = computed(() => props.layout.variants?.length ?? 0)
 const deleting = useConfirmItem({ label: 'Delete', question: 'Delete it?', icon: 'i-lucide-trash-2', color: 'error' }, () => emit('remove'))
 const discarding = useConfirmItem({ label: 'Discard changes', question: 'Discard its changes?', icon: 'i-lucide-undo-dot' }, () => emit('discard'))
+const off = computed(() => !!props.cantChange)
 const menu = computed((): BaseMenuItem[][] => [
   [
-    { label: 'Open', icon: 'i-lucide-pencil-ruler', to: props.to },
+    { label: 'Open', icon: 'i-lucide-pencil-ruler', to: props.to, disabled: off.value },
     ...(props.total > 1
       ? [
-          { label: 'Try it earlier', icon: 'i-lucide-arrow-left', disabled: props.number === 1, onSelect: () => emit('move', -1) },
-          { label: 'Try it later', icon: 'i-lucide-arrow-right', disabled: props.number === props.total, onSelect: () => emit('move', 1) },
+          { label: 'Try it earlier', icon: 'i-lucide-arrow-left', disabled: off.value || props.number === 1, onSelect: () => emit('move', -1) },
+          {
+            label: 'Try it later',
+            icon: 'i-lucide-arrow-right',
+            disabled: off.value || props.number === props.total,
+            onSelect: () => emit('move', 1),
+          },
         ]
       : []),
   ],
-  [...(props.changed ? [discarding.item.value] : []), deleting.item.value],
+  [...(props.changed ? [discarding.item.value] : []), deleting.item.value].map((item) => ({ ...item, disabled: off.value || item.disabled })),
+  ...(props.cantChange ? [[{ type: 'label' as const, label: props.cantChange }]] : []),
 ])
 const when = computed(() =>
   props.shadowedBy
@@ -52,7 +61,7 @@ const when = computed(() =>
 </script>
 
 <template>
-  <PreviewCard :title="layout.name ?? layout.id" :to="to" class="layout-card">
+  <PreviewCard :title="layout.name ?? layout.id" :to="cantChange ? undefined : to" class="layout-card">
     <template #description>
       <span class="layout-card-when" :data-never="shadowedBy ? '' : undefined" :title="when">{{ when }}</span>
     </template>

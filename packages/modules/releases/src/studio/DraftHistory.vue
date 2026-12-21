@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { HistoryEntry } from '@curlytail/sdk/api'
+import { type HistoryEntry, PATHS } from '@curlytail/sdk/api'
 import { useHost } from '@curlytail/editor/host'
 import { type SavedVersion, VersionHistory, formatWhen, useNotify, useToaster } from '@curlytail/pegboard'
 import { describeChanges, snapshotChanges } from './draftHistory'
@@ -68,7 +68,7 @@ async function restore(version: SavedVersion) {
     :versions="versions"
     :current="history[0]?.id"
     :restoring="restoring"
-    :restore-disabled="!access.can('editor', library) || !summary || summary.startsWith('The same')"
+    :restore-disabled="!access.canCall(`POST ${PATHS.restoreHistory}`, library) || !summary || summary.startsWith('The same')"
     :loading="!loaded"
     empty-description="Each few minutes of editing is kept here as it’s saved."
     @restore="restore"

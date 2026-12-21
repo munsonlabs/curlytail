@@ -4,6 +4,7 @@ import type { Definition } from '@curlytail/core'
 import { useHost } from '@curlytail/editor/host'
 import { BaseSkeleton, BaseSlideover, LineDiff, type SavedVersion, VersionHistory, useNotify, useToaster } from '@curlytail/pegboard'
 import type { ReleasesClient, WidgetVersion } from '../client'
+import { RELEASES_PATHS } from '../paths'
 
 // A widget's published versions, each against its draft; one put back is the draft again, live with the next publish.
 const open = defineModel<boolean>('open', { default: false })
@@ -71,7 +72,7 @@ async function rollback(version: SavedVersion) {
         label="Published versions"
         restore-label="Put it back"
         :restoring="rollingBack"
-        :restore-disabled="!host.access.can('editor', library) || !pickedDefinition || same"
+        :restore-disabled="!host.access.canCall(`POST ${RELEASES_PATHS.rollback}`, library) || !pickedDefinition || same"
         :loading="!loaded"
         empty-title="Never published"
         empty-description="Publish, and each version it goes out in is here."

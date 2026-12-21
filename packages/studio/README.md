@@ -110,16 +110,20 @@ drafts too; a **publisher** also publishes, makes live, deletes a library, bring
 settings, which anyone else sees only to look at. A role is the person's in each library, as it's shared with them:
 home lists only those shared with them, and a library's publishers share it from its Settings (**Sharing**: everyone in
 the studio at their own role, or each person by email, `@` and a domain, a group or a script's client id at a role). A
-module's part asks the same of the host (`access.can`, `access.whyNot`). With no roles set on the server, everyone can
-do everything, as before there were roles.
+module's part asks the same of the host, by the route a control calls (`access.canCall`, `access.whyNotCall`), so
+what's off is exactly what the server would refuse. With no roles set on the server, everyone can do everything, as
+before there were roles.
 
 ## The host's context
 
 `createHost({ server, session, headers, modules, app, name, mark, paw, feedUrl, samplesHeaders, router })` makes what every
 page and part reaches with `useHost()`:
 
-- `access`: `me`, who's signed in and their role across the studio; `can(role, library)`, whether they can do what
-  needs `role` there; `whyNot(role, library)`, why not, in a sentence for a control that's off.
+- `access`: `me`, who's signed in and their role across the studio; `canCall(route, library)`, whether they can call
+  a route (`PUT /api/libraries/:library/layouts`), by the least role the server's routes (`SERVER_ROUTES`) and each
+  module's (`routes`) say it needs, and `whyNotCall(route, library)`, why not, in a sentence for a control that's off;
+  `can(role, library)` and `whyNot(role, library)` the same by a role, for what isn't one route (opening the editor).
+  A route in neither throws a `[curlytail]` sentence.
 - `client`, the server's (`@curlytail/sdk/client`, at `server`, this page's own by default, sending the `session`'s
   headers, or `headers`, and signing in again on a 401);
   `libraries` and `refreshLibraries()` (one read at a time, however many ask), `libraryName(id)` (a webview's library

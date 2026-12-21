@@ -1,15 +1,17 @@
 import { computed, ref, shallowRef } from 'vue'
 import type { Kit } from '@curlytail/core'
-import { type Channel, FEED_PLACEHOLDER, STUDIO_PLACEHOLDER, type ListedLibrary, ownerOf, pageAt, partOf } from '@curlytail/sdk/api'
+import { type ListedLibrary, SERVER_ROUTES, ownerOf, partOf } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
-import { createServices, moduleParts } from '@curlytail/editor'
-import { type AppService, type Host, type HostApp, type KitFor, type LibraryWorkspace, type Phone, madeOnce } from '@curlytail/editor/host'
+import { type AppService, type Host, type HostApp, type KitFor, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
 import type { HostOptions } from '../types'
 import { hostAccess } from './access'
 import { useBranding } from './branding'
 import { libraryFonts } from './libraryFonts'
 import { libraryImages } from './libraryImages'
 import { libraryWorkspace } from './libraryWorkspace'
+import { moduleParts } from './moduleParts'
+import { libraryPhone } from './phone'
+import { createServices } from './services'
 import { studioSettings } from './studioSettings'
 
 const unwrapped = (given: HostApp | { default: HostApp }): HostApp => ('default' in given ? given.default : given)
@@ -42,7 +44,7 @@ export function createHost({
   const app = shallowRef<HostApp>()
   const appProblem = ref('')
   const appRead = ref(false)
-  const { service, servicesWith, add } = createServices()
+  const { service, add } = createServices()
   const once = madeOnce()
 
   const origin = () => server || globalThis.location?.origin || ''
@@ -69,13 +71,14 @@ export function createHost({
   }
 
   function kitFor(library: string, kit: Kit): KitFor {
-    const extensions = (service('extensions') as { forLibrary(library: string, kit: Kit): KitFor } | undefined)?.forLibrary(library, kit)
-    return extensions ?? { kit: shallowRef(kit), extensionsRead: Promise.resolve() }
+    const own = modules.find((module) => module.kitFor)?.kitFor?.(host, library, kit)
+    return own ?? { kit: shallowRef(kit), extensionsRead: Promise.resolve() }
   }
 
-  const { access, read: readAccess } = hostAccess(client, libraries, libraryName)
+  const routes = [...SERVER_ROUTES, ...modules.flatMap((module) => module.routes ?? [])]
+  const { access, read: readAccess } = hostAccess(client, { libraries, libraryName, routes })
 
-  const appService = () => service('app') as AppService | undefined
+  const appService = () => service<AppService>('app')
 
   async function loadApp() {
     const loadGiven = async () => {
@@ -102,54 +105,22 @@ export function createHost({
   function workspaceFor(id: string): LibraryWorkspace | undefined {
     const edited = appOf(id)
     if (!edited) return undefined
-    const own = servicesWith<{ workspaceFor(id: string): Partial<LibraryWorkspace> | undefined }>('workspaceFor')
-      .map((each) => each.workspaceFor(id))
-      .find(Boolean)
+    const own = modules.map((module) => module.workspaceFor?.(host, id)).find(Boolean)
     if (own) return withSampleHelpers(own)
     return once(`library:${id}:${edited.id ?? ''}`, () =>
       libraryWorkspace({ app: edited, client, library: id, kitted: kitFor(id, edited.kit), samplesHeaders }),
     )
   }
 
-  // The page an app shows a library on: one of its apps' (`app`), else the one it's edited with; else the studio's feed.
-  function previewAddress(library?: string, app?: string) {
-    const chosen = library && app ? appService()?.pagesOf?.(library, app) : undefined
-    const own = library ? (chosen ? chosen.preview : appOf(library)?.preview) : undefined
-    return (own || settings.feedAddress())?.replaceAll(STUDIO_PLACEHOLDER, origin())
-  }
-
-  function feedFor(library: string | undefined, channel: Channel = 'live', feed?: string, app?: string) {
-    // A viewer's phone shows what an editor's saved last: saving it is a change.
-    if (library && access.can('editor', library)) void workspaceFor(library)?.savePreview?.()
-    return pageAt(previewAddress(library, app), library, channel, feed)
-  }
-
-  function previewAppsOf(library: string) {
-    const { apps = [], edit } = appService()?.appsOf?.(library) ?? {}
-    return apps.length > 1 ? apps.map(({ name }) => ({ name, edited: name === (edit ?? apps[0]!.name) })) : []
-  }
-
-  function previewFeedsOf(library: string) {
-    const feeds = workspaceFor(library)?.feeds?.value ?? []
-    return previewAddress(library)?.includes(FEED_PLACEHOLDER) && feeds.length > 1 ? feeds.map(({ id, label, url }) => ({ id, label, url })) : []
-  }
-
-  // Asking saves nothing; `at` saves the preview's files, as the phone opens the page.
-  function phoneFor(library?: string): Phone | undefined {
-    const workspace = library ? workspaceFor(library) : undefined
-    if (library && !workspace) return undefined
-    const shown = workspace?.owner ? workspace.page?.url : pageAt(previewAddress(library), library)
-    if (!shown) return undefined
-    const pageIn = (app?: string) => (app && workspace?.page?.urlIn?.(app)) || workspace?.page?.url
-    return {
-      at: (channel = 'live', feed, app) => (workspace?.owner ? pageIn(app) : feedFor(library, channel, feed, app)),
-      channels: (library && (service('releases') as { channelsOf(library: string): Record<string, unknown> } | undefined)?.channelsOf(library)) || {},
-      feeds: library ? previewFeedsOf(library) : [],
-      apps: library ? previewAppsOf(library) : [],
-      label: workspace?.page?.label ?? 'The feed',
-      icon: workspace?.page?.icon ?? 'i-lucide-smartphone',
-    }
-  }
+  const { feedFor, phoneFor } = libraryPhone({
+    access,
+    settings,
+    origin,
+    appService,
+    appOf,
+    workspaceFor,
+    channelsOf: (library) => modules.find((module) => module.channelsOf)?.channelsOf?.(host, library),
+  })
 
   function openLibrary() {
     const library = router?.currentRoute.value.params.library
@@ -173,7 +144,6 @@ export function createHost({
     workspaceFor,
     settings,
     service,
-    servicesWith,
     // The open library's app brands the studio where its settings don't: the one built in, on the studio's own pages.
     branding: useBranding(
       settings.values,
