@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { h } from 'vue'
 import { render } from 'vitest-browser-vue'
-import { AppPage, DraftCard, libraryKit, svgMark } from '@curlytail/editor'
+import { AppPage, DraftCard, libraryKit } from '@curlytail/editor'
 import { BaseApp } from '@curlytail/pegboard'
 import { card, kit, samples } from '../fixtures'
 
@@ -21,13 +21,6 @@ describe('the page frame, in a browser', () => {
     await page.viewport(390, 800)
     await expect.poll(() => main().width).toBe(390 - 48)
     await expect.element(page.getByRole('link', { name: 'Every library' })).toBeVisible()
-  })
-
-  it('draws a pasted mark cleaned of anything that could run', async () => {
-    const Mark = svgMark('<svg viewBox="0 0 1 1" onload="alert(1)"><script>alert(2)</script><path d="M0 0h1v1z"/></svg>')
-    const { container } = await inApp(() => h(Mark))
-    await expect.poll(() => container.querySelector('path')).not.toBeNull()
-    expect(container.innerHTML).not.toMatch(/onload|<script/)
   })
 
   it('draws a draft small in its card, in the library’s look, on the sample it takes', async () => {

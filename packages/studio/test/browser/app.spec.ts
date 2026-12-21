@@ -144,6 +144,46 @@ describe('the studio as an app, in a browser', () => {
       .toBe(true)
   })
 
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])('draws the header with its first page while that page’s code comes in, its actions never moving once drawn, %s', async (_, width) => {
+    await page.viewport(width, 800)
+    serve()
+    let listed = () => {}
+    const librariesListed = new Promise<void>((resolve) => (listed = resolve))
+    const served = globalThis.fetch
+    vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+      const answer = await served(url, init)
+      if (new URL(String(url), location.origin).pathname === '/api/libraries') listed()
+      return answer
+    })
+    let arrive = () => {}
+    const arrived = new Promise<void>((resolve) => (arrive = resolve))
+    const Notes = defineComponent({
+      render: () => h(AppPage, { title: 'Notes' }, { actions: () => h(BaseButton, { label: 'New note', icon: 'i-lucide-plus', size: 'sm' }) }),
+    })
+    const notes = defineModule({ name: 'notes', pages: [{ path: '/notes', name: 'notes', component: async () => (await arrived, Notes) }] })
+    const painted = new Set<string>()
+    let watching = true
+    const everyFrame = () => {
+      const actions = document.querySelector('.app-head-actions')?.getBoundingClientRect()
+      if (actions) painted.add(`${actions.left} ${actions.width}`)
+      if (watching) requestAnimationFrame(everyFrame)
+    }
+    requestAnimationFrame(everyFrame)
+    unmount = mountStudio('/notes', { modules: [notes], app: { id: 'stories', kit } })
+    await librariesListed
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    expect(document.querySelector('.app-head')).toBeNull()
+    arrive()
+    await expect.element(page.getByRole('button', { name: 'New note' })).toBeVisible()
+    await new Promise(requestAnimationFrame)
+    watching = false
+    expect(painted.size).toBe(1)
+  })
+
   it('says who’s signed in, and signs them out, from the header', async () => {
     serve()
     const signOut = vi.fn(async () => {})

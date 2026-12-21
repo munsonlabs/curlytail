@@ -15,8 +15,9 @@ const shown = computed(() => (props.mark !== undefined ? props.mark : branding?.
 </template>
 
 <style scoped>
+/* A block, as the mark drawn in its place is: inline, it sat on the text's baseline, a descender's room taller. */
 .app-mark-unknown {
-  display: inline-block;
+  display: block;
   aspect-ratio: 1;
 }
 </style>

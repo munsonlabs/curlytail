@@ -17,11 +17,24 @@ vi.mock('../../src/studio/importEntry', async () => {
 
 const production = (address: string) => ({ apps: [{ name: 'Production', address }], edit: 'Production' })
 
+// What the server answers at `path` held back until `arrive`.
+function hold(path: string) {
+  const served = globalThis.fetch
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+    if (new URL(String(url), location.origin).pathname === path) await arrived
+    return served(url, init)
+  })
+  return arrive
+}
+
 let unmount: (() => void) | undefined
-afterEach(() => {
+afterEach(async () => {
   unmount?.()
   imported.length = 0
   vi.unstubAllGlobals()
+  await page.viewport(1280, 900)
 })
 
 describe('each library’s app, in a browser', () => {
@@ -52,6 +65,27 @@ describe('each library’s app, in a browser', () => {
     await page.getByRole('button', { name: 'Save' }).click()
     await expect.element(page.getByText(entry.samples[0]!.title!).first()).toBeVisible()
     expect(studio.apps).toEqual({ news: { apps: [{ name: 'Production', address: at }], edit: 'Production' } })
+  })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])('draws why a library can’t open with its apps, nothing moving as they’re read, %s', async (_, width) => {
+    await page.viewport(width, 900)
+    serve({ apps: {} }, `${ADDRESS}/unmoved`)
+    const arriveApps = hold('/api/builds/libraries/news')
+    const tops = new Set<number>()
+    const watching = new MutationObserver(() => {
+      const missing = document.querySelector('.app-missing')
+      if (missing) tops.add(missing.getBoundingClientRect().top)
+    })
+    watching.observe(document.body, { childList: true, subtree: true, attributes: true })
+    unmount = mountStudio('/libraries/news', [buildsStudio()])
+    await expect.poll(() => document.querySelector('.studio-app-missing')).not.toBeNull()
+    arriveApps()
+    await expect.element(page.getByRole('textbox', { name: 'Address' })).toBeVisible()
+    watching.disconnect()
+    expect(tops.size).toBe(1)
   })
 
   it('offers the address the server suggests, in a click', async () => {
