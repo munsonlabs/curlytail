@@ -44,8 +44,10 @@ sample, in its look.
   knowing where it came from (core's `copyFromTemplate`).
 - Each copy the app's build has changed the template widget of (core's `templateUpdate`) is marked on its card, and a
   pill counts them. **Update**, on a copy left as it was, saves the template's widget as the draft and its new base,
-  with Undo in its toast; it's off for whoever can't save the drafts, saying who can. An edited copy is only marked. One
-  whose template widget is gone says "No longer in the template".
+  with Undo in its toast; it's off for whoever can't save the drafts, saying who can. One whose template widget is gone
+  says "No longer in the template".
+- An edited copy has **Review**, opening `TemplateReview` (`../components/`). What it saves replaces the draft, with
+  Undo in its toast. Anyone can look; whoever can't save the drafts finds its actions off, saying who can.
 - When drafts use blocks the kit has retired (core's `retiredUses`), it says how many. A menu lists each use, opening
   the editor on its block. Update to the kit saves the drafts as core's `updateToKit` brings them up, and its tooltip
   and toast say what it changes.

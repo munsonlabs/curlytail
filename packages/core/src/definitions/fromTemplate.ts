@@ -1,8 +1,7 @@
 import { hashText } from '../library/format'
 import type { Definition, TemplateOrigin, TemplateUpdate } from '../types'
 import { clone } from './tree'
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+import { isRecord, keysInOrder } from './units'
 
 export const isTemplateOrigin = (value: unknown): value is TemplateOrigin =>
   isRecord(value) &&
@@ -18,25 +17,16 @@ export function withoutTemplate(definition: Definition): Definition {
   return rest
 }
 
-// Keys sorted at every level, so a widget saved with its keys in another order reads the same.
-function keysInOrder(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(keysInOrder)
-  if (!isRecord(value)) return value
-  return Object.fromEntries(
-    Object.keys(value)
-      .sort()
-      .map((key) => [key, keysInOrder(value[key])]),
-  )
-}
-
 const asText = (definition: Definition) => JSON.stringify(keysInOrder(withoutTemplate(definition)))
 
 export const fingerprint = (definition: Definition): string => hashText(asText(definition))
 
-export function copyFromTemplate(widget: Definition): Definition {
-  const copy = clone(withoutTemplate(widget))
-  return { ...copy, template: { id: widget.id, fingerprint: fingerprint(widget), base: clone(copy) } }
-}
+export const rebaseOnTemplate = (definition: Definition, widget: Definition): Definition => ({
+  ...clone(withoutTemplate(definition)),
+  template: { id: widget.id, fingerprint: fingerprint(widget), base: clone(withoutTemplate(widget)) },
+})
+
+export const copyFromTemplate = (widget: Definition): Definition => rebaseOnTemplate(widget, widget)
 
 // The copy is compared with its base as text, not by fingerprint: a clash would update a copy someone has edited.
 export function templateUpdate(draft: Definition, template: readonly Definition[]): TemplateUpdate | undefined {

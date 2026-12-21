@@ -86,8 +86,10 @@ is taken. It starts the library with the app's template or from scratch.
 - **Apply template** adds what the library hasn't got of its app's template, each copy knowing the template widget it
   came from.
 - A copy whose template widget the app's build has since changed is marked **Template updated** on its card, and
-  counted beside the widgets. One left as it was has **Update**, which makes it the template's (with Undo); one edited
-  since is only marked. A copy whose template widget is gone says so on its card, and nothing more.
+  counted beside the widgets. One left as it was has **Update**, which makes it the template's (with Undo). A copy whose
+  template widget is gone says so on its card, and nothing more.
+- One edited since has **Review**: what the template and the library each changed, side by side, the clashes to pick.
+  **Take the template's**, **Keep mine** or **Merge** saves it as a draft on the template's now, with Undo.
 - Coming back, the overview is drawn as it was left and scrolled where it was, then brought up to date.
 
 **Theme and Samples.** A library's Theme page edits its look for every widget: its tokens, beside its widgets drawn

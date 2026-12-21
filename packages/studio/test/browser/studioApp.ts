@@ -1,5 +1,6 @@
 import { createMemoryHistory } from 'vue-router'
-import { vi } from 'vite-plus/test'
+import { expect, vi } from 'vite-plus/test'
+import { page } from 'vite-plus/test/browser'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
@@ -138,6 +139,14 @@ export function hold(path: string) {
     return served(url, init)
   })
   return arrive
+}
+
+// A toast's action misses a click while the toast slides in, so a test clicks it once it has come to rest.
+export async function undoOnToast(title: string) {
+  await expect.element(page.getByText(title)).toBeVisible()
+  const toast = page.getByText(title).element().closest('.base-toast')!
+  await Promise.all(toast.getAnimations({ subtree: true }).map((animation) => animation.finished))
+  await page.elementLocator(toast).getByRole('button', { name: 'Undo' }).click()
 }
 
 /**
