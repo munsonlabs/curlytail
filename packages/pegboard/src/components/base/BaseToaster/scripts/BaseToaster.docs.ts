@@ -2,7 +2,7 @@ import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    'Where the page’s toasts show (`useToaster`’s, and so `useNotify`’s): Reka UI’s toasts, stacked at an edge, each closing itself after a while. One slides in from its edge, those already there move up to make room, and one closing or swiped away slides off. `BaseApp` draws one.',
+    'Where the page’s toasts show (`useToaster`’s, and so `useNotify`’s): Reka UI’s toasts, stacked at an edge, each closing itself after a while. One fades in a step from its edge, so its actions take a click from its first frame; those already there move up to make room, and one closing or swiped away slides off. `BaseApp` draws one.',
   props: {
     position:
       'Which corner or edge they stack at: `start` and `end` as the line of text runs, the left and right left to right, the other way round right to left.',

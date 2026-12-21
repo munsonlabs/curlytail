@@ -4,7 +4,6 @@ import { h } from 'vue'
 import BaseAlert from '@/components/base/BaseAlert/BaseAlert.vue'
 import BaseEmpty from '@/components/base/BaseEmpty/BaseEmpty.vue'
 import { useToaster } from '@/composables/useToaster'
-import { cameToRest } from '../animations'
 import { mountInApp } from '../mount'
 
 afterEach(() => useToaster().clear())
@@ -40,10 +39,21 @@ describe('BaseToaster', () => {
     useToaster().add({ title: 'Deleted', description: 'The card', icon: 'i-lucide-check', actions: [{ label: 'Undo', onClick: undo }] })
     await expect.element(page.getByText('Deleted')).toBeVisible()
     await expect.element(page.getByText('The card')).toBeVisible()
-    await cameToRest('.base-toast')
     await page.getByRole('button', { name: 'Undo' }).click()
     expect(undo).toHaveBeenCalledOnce()
     await expect.element(page.getByText('Deleted')).not.toBeInTheDocument()
+  })
+
+  // Clicked the moment it's there, as someone quick to undo does: a toast that slid in from off the page wasn't there yet.
+  it('takes a click on its action while it’s still coming in', async () => {
+    await mountInApp(() => h('p', 'The page'))
+    for (const title of ['Moved', 'Renamed', 'Deleted', 'Copied', 'Saved']) {
+      const undo = vi.fn()
+      useToaster().add({ title, actions: [{ label: 'Undo', onClick: undo }] })
+      await page.getByRole('button', { name: 'Undo' }).click()
+      expect(undo).toHaveBeenCalledOnce()
+      await expect.element(page.getByText(title)).not.toBeInTheDocument()
+    }
   })
 
   it('closes one by its ×, and on its own after its duration', async () => {

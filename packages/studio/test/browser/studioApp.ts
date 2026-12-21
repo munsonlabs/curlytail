@@ -146,11 +146,10 @@ export function hold(path: string) {
   return arrive
 }
 
-// A toast's action misses a click while the toast slides in, so a test clicks it once it has come to rest.
+// The Undo on the toast saying `title`, among whatever other Undo the page has.
 export async function undoOnToast(title: string) {
   await expect.element(page.getByText(title)).toBeVisible()
   const toast = page.getByText(title).element().closest('.base-toast')!
-  await Promise.all(toast.getAnimations({ subtree: true }).map((animation) => animation.finished))
   await page.elementLocator(toast).getByRole('button', { name: 'Undo' }).click()
 }
 
