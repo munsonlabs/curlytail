@@ -44,8 +44,8 @@ in it:
 libraries.json                    every library: its id, name and when it was made
 settings.json                     the studio's own settings: its addresses, branding and each module's part
 libraries/<id>/                   what a library keeps while it's edited: drafts.json, layouts.json, theme.json,
-                                  icons.json, samples.json, images.json, fonts.json, and preview/, the files its
-                                  phone preview reads
+                                  theme-template.json (the template's look it last took), icons.json, samples.json,
+                                  images.json, fonts.json, and preview/, the files its phone preview reads
 libraries/<id>/revisions.json     { drafts, theme, layouts }: how many times each has been saved
 libraries/<id>/access.json        { everyone, shares: [{ who, role }] }: who it's shared with, where there are roles
 libraries/<id>/history/           index.json, its snapshots newest first ({ id, at, updatedAt?, restoredFrom? }), and

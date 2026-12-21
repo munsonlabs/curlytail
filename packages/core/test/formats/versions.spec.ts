@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
 import { createKit, createLibraryLoader, Widget } from '@curlytail/core'
 import { createPublication, FORMATS, hasErrors, readDefinition, validateDefinition } from '@curlytail/core/editing'
 import type { Definition, FetchFile } from '@curlytail/core'
-import { loadPublished } from './fixtures'
+import { loadPublished } from '../fixtures'
 
 // Sticker's `text` is `label` now: widgets written before still say `text`.
 const Sticker = defineComponent({

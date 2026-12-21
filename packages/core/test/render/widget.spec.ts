@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { productCard } from './fixtures'
+import { productCard } from '../fixtures'
 
 const draw = (definition: Definition) => mount(Widget, { props: { kit: createKit(), definition } })
 

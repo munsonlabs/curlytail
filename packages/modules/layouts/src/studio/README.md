@@ -20,14 +20,18 @@ place), with room for its starters, and is told `cantChange`.
 - Where a module publishes layouts (`releases`), a card says it's changed since live, and Discard changes puts it back.
 - New layout is in the header and on the card after them (`AddCard`). The new layout is admitted and saved before it's
   opened.
-- Apply template adds the app's layouts.
-- For a viewer, New layout and Apply template are off through `DisabledReason`. The card after them and the empty
+- Apply template adds the app's layouts, each a copy knowing where it came from.
+- A copy the app's build has changed the template layout of (the editor's `templateUpdates`) is marked on its card.
+  One left as it was has Update, and one edited has Review, the editor's `TemplateReview`. Either saves at once, with
+  Undo in its toast. Discard changes keeps a copy a copy (core's `keepingTemplate`).
+- For a viewer, New layout, Apply template and Update are off through `DisabledReason`. The card after them and the empty
   state's buttons aren't drawn.
 
-**`LayoutCard.vue`** draws the layout's slots small on a page, growing a little as the card's pointed at. Its name opens
-it.
+**`LayoutCard.vue`** draws the layout's slots small on a page (the editor's `LayoutSketch`), growing a little as the
+card's pointed at. Its name opens it.
 
-- It shows which pages it's for, how many slots, its variants and its number.
+- It shows which pages it's for, how many slots, where it stands against its template layout (`status`), its variants
+  and its number. The page's `actions` go in its foot.
 - When it's `changed`, it says Changed since live and has Discard changes.
 - Where it's `editable`, it can be moved and deleted. Discard changes and Delete are each asked twice
   (`useConfirmItem`).

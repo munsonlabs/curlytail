@@ -6,7 +6,7 @@ import { defineComponent, h } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, KitOptions, TreeNode } from '@curlytail/core'
 import { STATE_PROPERTIES, STATES, validateDefinition, valuesInScope } from '@curlytail/core/editing'
-import { actionButton, card, product, shopKit } from './components/fixtures'
+import { actionButton, card, product, shopKit } from '../components/fixtures'
 
 const story = {
   title: 'Rail strike called off',
@@ -80,7 +80,7 @@ describe('a node’s states', () => {
   })
 
   it('each have a rule in styles.css for every property', () => {
-    const css = readFileSync(resolve(import.meta.dirname, '../src/theme/styles.css'), 'utf8')
+    const css = readFileSync(resolve(import.meta.dirname, '../../src/theme/styles.css'), 'utf8')
     for (const state of STATES) for (const property of STATE_PROPERTIES) expect(css).toContain(`.w-${state}-${property}:`)
   })
 })

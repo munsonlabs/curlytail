@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import type { Role } from '@curlytail/sdk/api'
+import { copyFromTemplate } from '@curlytail/core/editing'
 import { defineModule } from '@curlytail/editor/host'
 import layouts from '@curlytail/layouts/studio'
 import { definitions, home, kit, samples } from './mountLayoutEditor'
@@ -48,6 +49,13 @@ describe('the layouts module, for each role', () => {
     await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('aria-disabled', 'true')
     await expect.element(page.getByRole('menuitem', { name: 'Open' })).toHaveAttribute('aria-disabled', 'true')
     await expect.element(page.getByRole('menu').getByText(VIEWER_REASON)).toBeVisible()
+  })
+
+  it('shows a viewer a copy the template has changed, its Update off, saying why', async () => {
+    serve({ drafts: definitions, layouts: [copyFromTemplate(home())] }, { person: 'kit@example.com', role: 'viewer', admin: false, roles: true })
+    unmount = mountStudio('/libraries/news/layouts', { modules: [layouts], app: { ...app, layouts: [{ ...home(), name: 'Home page' }] } })
+    await expect.element(page.getByText('Template updated')).toBeVisible()
+    expect(await reasonFor(page.getByRole('button', { name: 'Update', exact: true }))).toContain(VIEWER_REASON)
   })
 
   it('opens a viewer the Layouts page in place of a layout’s editor', async () => {

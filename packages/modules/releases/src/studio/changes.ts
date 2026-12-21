@@ -24,8 +24,10 @@ export const nothingSince = (since: Since) => !since.added.length && !since.chan
 
 type Kept = Definition | LayoutDefinition
 
+const layoutAsPublished = (layout: LayoutDefinition) => withRequires(withoutTemplate(layout), 'layout')
+
 const sameAsLive = (draft: Kept, live: Kept) =>
-  'root' in draft ? asPublished(draft) === JSON.stringify(live) : JSON.stringify(withRequires(draft, 'layout')) === JSON.stringify(live)
+  'root' in draft ? asPublished(draft) === JSON.stringify(live) : JSON.stringify(layoutAsPublished(draft)) === JSON.stringify(live)
 
 // What discarding a draft's changes puts back: its live version, or why there's nothing to.
 export function discardable<Each extends Kept>(draft: Each | undefined, live: readonly Each[]): { live?: Each; why?: string } {
@@ -36,17 +38,7 @@ export function discardable<Each extends Kept>(draft: Each | undefined, live: re
 
 export const themeChangedSince = (live: object | undefined, drafted: object | undefined) => themeText(drafted) !== themeText(live)
 
-// An icon set as it's published: only what's set of it, so none and an empty one are the same.
-function setText(icons: object | undefined) {
-  const { base, custom, map } = (icons ?? {}) as { base?: unknown; custom?: object; map?: object }
-  const kept = (words: object | undefined) =>
-    Object.fromEntries(Object.entries(words ?? {}).filter(([, value]) => typeof value === 'string' && value.trim()))
-  return JSON.stringify([typeof base === 'string' ? base : '', sortedText(kept(custom)), sortedText(kept(map))])
-}
-
-export const themeChangedSince = (live: object | undefined, drafted: object | undefined) => sortedText(drafted) !== sortedText(live)
-
-export const iconsChangedSince = (live: object | undefined, drafted: object | undefined) => setText(drafted) !== setText(live)
+export const iconsChangedSince = (live: object | undefined, drafted: object | undefined) => iconsText(drafted) !== iconsText(live)
 
 export const layoutsChangedSince = (live: readonly LayoutDefinition[], drafted: readonly LayoutDefinition[]) =>
-  JSON.stringify(live) !== JSON.stringify(drafted.map((layout) => withRequires(layout, 'layout')))
+  JSON.stringify(live) !== JSON.stringify(drafted.map(layoutAsPublished))

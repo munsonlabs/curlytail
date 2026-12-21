@@ -5,7 +5,7 @@ import { Widget, createKit } from '@curlytail/core'
 import type { Definition, Test } from '@curlytail/core'
 import { matchDefinition, shadowedWidgets } from '@curlytail/core/editing'
 // A match's own sentences, for shapes no widget would pass the checks before them with.
-import { validateMatch } from '../src/definitions/validate/conditions'
+import { matchProblems } from '../../src/definitions/validate/conditions'
 
 const widget = (id: string, match?: Test[]): Definition => ({ version: 2, id, match, root: { id: 'name', type: 'Text', props: { text: id } } })
 const isArticle: Test = { path: 'type', op: 'equals', value: 'article' }
@@ -62,9 +62,9 @@ describe('a shadowed widget', () => {
 
 describe('a match’s problems', () => {
   it('are none for a definition with no match, or a well-formed one', () => {
-    expect(validateMatch(anything)).toEqual([])
-    expect(validateMatch(breaking)).toEqual([])
-    expect(validateMatch(widget('w', [{ any: ['image', { all: ['!video', { path: 'tags', op: 'in', value: ['a'] }] }] }]))).toEqual([])
+    expect(matchProblems(anything)).toEqual([])
+    expect(matchProblems(breaking)).toEqual([])
+    expect(matchProblems(widget('w', [{ any: ['image', { all: ['!video', { path: 'tags', op: 'in', value: ['a'] }] }] }]))).toEqual([])
   })
 
   it('say what’s wrong with a malformed test, each in a sentence, never thrown', () => {
@@ -82,7 +82,7 @@ describe('a match’s problems', () => {
         42,
       ],
     }
-    expect(validateMatch(malformed).map((problem) => problem.message)).toEqual([
+    expect(matchProblems(malformed).map((problem) => problem.message)).toEqual([
       'Condition 1 needs a path',
       'Condition 2: "type" has an unknown test "startsWith"',
       'Condition 3: "type" needs a list of values',
@@ -96,7 +96,7 @@ describe('a match’s problems', () => {
   })
 
   it('is one for a match that isn’t a list', () => {
-    expect(validateMatch({ match: { path: 'type', op: 'exists' } })).toEqual([
+    expect(matchProblems({ match: { path: 'type', op: 'exists' } })).toEqual([
       { message: '"match" is a list of conditions, every one of which must hold' },
     ])
   })

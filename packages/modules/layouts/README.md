@@ -61,7 +61,14 @@ when its page lays something out.
 - **New layout** names one. Its id follows its name, and is refused in a sentence when it's taken. It starts with a
   lead and the rest, brought in through `admitLayout` as anything from outside is, saved with `useLayouts`, then
   opened.
-- **Apply template** adds what the library hasn't got of its app's layouts.
+- **Apply template** adds what the library hasn't got of its app's layouts, each copy knowing the template layout it
+  came from (core's `copyFromTemplate`). A library started from the template gets its layouts that way too.
+- A copy whose template layout a later build of the app has changed is marked **Template updated** on its card. Left
+  as it was, **Update** makes it the template's in a click, with Undo. Edited since, **Review** shows what the template
+  and the library each changed, sections, slots, widths and variants alike, with the clashes to pick. It's the
+  editor's `TemplateReview`, as a widget's is. **Take the template's**, **Keep mine** or **Merge** saves it on the
+  template's now, with Undo. A copy whose template layout is gone says so. The library's overview counts these with
+  its widgets' and look's, and opens them too.
 - A module's `layouts-ask` part goes above the cards (asking the AI for a layout, say). It's given `library` and
   `v-model:layouts`.
 
@@ -81,8 +88,9 @@ This module publishes nothing.
 **`layouts`**, a service, is `{ LayoutCard, usedWhen }`, for another module's page that shows a library's layouts as
 the Layouts page does.
 
-- `LayoutCard` is a layout's card. It takes `layout`, `to`, `number`, `total`, `shadowedBy`, `changed`, and `editable`
-  (false where it's only shown).
+- `LayoutCard` is a layout's card. It takes `layout`, `to`, `number`, `total`, `shadowedBy`, `changed`, `status` (where
+  it stands against its template layout), and `editable` (false where it's only shown). Its `actions` slot goes in its
+  foot.
 - `usedWhen` says which pages a layout is for, in a line.
 
 ## The editor

@@ -1,5 +1,5 @@
 import type { Component, Ref } from 'vue'
-import type { Definition, Kit, TokenValues } from '@curlytail/core'
+import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
 import type { Channel, Feed, FeedAddress, Fonts, Image, ListedLibrary, Role, RouteGroup, SignedInAs } from '@curlytail/sdk/api'
 import type { Client, FetchSamplesOptions, FontUpload } from '@curlytail/sdk/client'
 import type { StudioPlugin } from './index'
@@ -136,9 +136,10 @@ export interface KitFor {
 export interface LibraryWorkspace {
   kit: Kit
   app?: HostApp
-  client?: Client
   widgets: Definition[]
-  layouts: unknown[]
+  layouts: LayoutDefinition[]
+  // The template's look, where the library's app has a template: what a library that sets nothing looks like.
+  templateLook?: TokenValues
   context?: Record<string, unknown>
   samples: Ref<unknown[]>
   feeds?: Ref<LoadedFeed[]>
@@ -165,10 +166,10 @@ export interface StudioSettings {
   // Why they couldn't be read, when they couldn't: nothing's saved then, as it would write the rest over.
   readProblem: Ref<string | undefined>
   part<Part = unknown>(name: string): Part | undefined
-  savePart(name: string, value: unknown): Promise<Record<string, unknown>>
+  savePart(name: string, value: unknown): Promise<void>
   addressOf(name: string): string | undefined
-  feedAddress(): string | undefined
-  builtFeed?: string
+  pageAddress(): string | undefined
+  builtPage?: string
 }
 
 export interface BrandingParts {
@@ -191,6 +192,8 @@ export interface Branding {
 
 export interface LibraryFontsOf {
   fonts(): Fonts | undefined
+  // Why they couldn't be read, till a read again does.
+  problem(): string | undefined
   families(): string[]
   stylesheets(): string[]
   madeStylesheet(): string | undefined

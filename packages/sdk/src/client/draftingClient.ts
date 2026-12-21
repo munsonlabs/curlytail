@@ -30,12 +30,16 @@ export const draftingClient = ({ api }: Pick<Requests, 'api'>, { read, save, saw
   saveLayouts: (library: string, layouts: unknown[]) => save<{ revision: number }>(library, 'layouts', apiPaths.layouts(library), { layouts }),
   theme: async (library: string) => (await read<{ vars: Record<string, unknown> }>(library, 'theme', apiPaths.theme(library))).vars,
   saveTheme: (library: string, vars: Record<string, unknown>) => save<{ revision: number }>(library, 'theme', apiPaths.theme(library), { vars }),
+  themeTemplate: async (library: string) =>
+    (await api<{ template: { base: Record<string, string> } | null }>('GET', apiPaths.themeTemplate(library))).template,
+  saveThemeTemplate: (library: string, template: { base: Record<string, string> } | null) =>
+    api<{ template: unknown }>('PUT', apiPaths.themeTemplate(library), { template }),
 
   history: async (library: string) => (await api<{ history: HistoryEntry[] }>('GET', apiPaths.history(library))).history,
-  historyEntry: async (library: string, entry: string) =>
-    currentSnapshot((await api<{ snapshot: Snapshot }>('GET', apiPaths.historyEntry(library, entry))).snapshot),
-  async restoreHistory(library: string, entry: string) {
-    const answer = await api<Snapshot & { revisions: Revisions }>('POST', apiPaths.restoreHistory(library, entry))
+  snapshot: async (library: string, id: string) =>
+    currentSnapshot((await api<{ snapshot: Snapshot }>('GET', apiPaths.snapshot(library, id))).snapshot),
+  async restoreHistory(library: string, id: string) {
+    const answer = await api<Snapshot & { revisions: Revisions }>('POST', apiPaths.restoreHistory(library, id))
     sawAll(library, answer)
     return currentSnapshot(answer)
   },

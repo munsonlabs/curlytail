@@ -1,4 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { nextTick, reactive } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, KitOptions } from '@curlytail/core'
@@ -106,6 +107,17 @@ describe('a widget fetching', () => {
     await flushPromises()
     expect([text(wrapper, 'waiting').exists(), text(wrapper, 'home').text()]).toEqual([false, 'Leeds'])
     expect(kit.fetch).toHaveBeenCalledWith('https://api.example.com/scores?team=Leeds%20United')
+  })
+
+  it('stops saying it’s loading when its URL goes away before the answer comes', async () => {
+    const kit = createKit({ fetch: vi.fn(() => new Promise<never>(() => {})) })
+    const bound = { ...scores, fetch: { scores: { bind: { url: 'entry.endpoint' } } } }
+    const data = reactive({ entry: { ...match.entry } as Partial<typeof match.entry> })
+    const wrapper = mount(Widget, { props: { kit, definition: bound, data } })
+    expect(text(wrapper, 'waiting').exists()).toBe(true)
+    delete data.entry.endpoint
+    await nextTick()
+    expect(text(wrapper, 'waiting').exists()).toBe(false)
   })
 
   it('draws what binds to its failing when the request fails, and when its URL isn’t one, asking nothing', async () => {

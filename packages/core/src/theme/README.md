@@ -15,6 +15,7 @@ How widgets look: tokens (named CSS variables), themes (sets of their values), a
 | `lightDark.ts`    | `lightDark(light, dark)`: a value with a half for each scheme, `light-dark(…)`        |
 | `icons.ts`        | A kit's icon set, `{ base, custom, map }`, and `withIcons(kit, icons)`                |
 | `withVars.ts`     | `withVars(kit, vars)`: the kit with a library's values over every one of its themes   |
+| `lookUpdates.ts`  | A library's look against the template's: each token it's changed since, and taking it |
 
 **`tokens.ts`.** **Scales** are colours, type sizes, space, radii and shadows. **Roles** say what a value is for
 (`gap`, `card-padding`), and point at a scale. `kitTokens` adds a kit's own, and `tokenVars` names each as CSS does,
@@ -71,3 +72,14 @@ Each root sets its own `color-scheme`, so `light-dark()` picks its half per widg
 tokens and colours, never a value of its own. So a theme can retune a whole scale, and a widget can say its gap is
 `var(--w-space-3)`, without either knowing the other's numbers. `test/theme/tokens.spec.ts` fails if `tokens.ts` and
 `styles.css` drift apart, or any CSS, a block's `<style>` included, reads a token that doesn't exist.
+
+**`lookUpdates.ts`** is for an editor (`./editing`). The template's look is the kit's: each token's default under its
+first theme (`kitLook`). A library takes it as it starts from the template, kept beside its own values as a
+`LookOrigin` (`lookOrigin`).
+
+- `lookUpdates(vars, origin, now)` names each token whose value the template has changed since, then and now, with the
+  library's own where it set one. There are none for a library that never took the template's look.
+- A token the library never set already follows the template's, so there's nothing to pick. One it set to anything but
+  the template's now is a clash (`isTokenClash`), its value kept or the template's taken.
+- `updateLook(vars, updates, picks)` answers the library's values once it's taken the template's look. A clash picked
+  for the template's is taken out of them, so it follows the template's.

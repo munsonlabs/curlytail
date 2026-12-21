@@ -17,6 +17,8 @@ up with none.
 | `resolve.ts`       | `resolveLayout(layout, read, pinned?)`: the layout as this reader gets it, in its variant |
 | `contextReader.ts` | `useContextReader(kit, context)`: a path read from the app's context                      |
 | `validate.ts`      | `validateLayout(kit, layout, { definitions })`: every problem in a layout                 |
+| `units.ts`         | A layout as units, one per section's, slot's or variant's field, and back                 |
+| `templateMerge.ts` | An edited copy and its changed template layout, compared and merged on its base           |
 | `Layout.vue`       | `<Layout>`: a layout's items drawn on a grid                                              |
 
 **`sections.ts`.** `sectionsOf` answers a layout's sections, and `allSlots` every slot of them, in order.
@@ -73,7 +75,7 @@ context changes, and stops with the component.
 **`validate.ts`.** Every problem is answered, none thrown, as `validateDefinition`'s are. Each is at the `section` (its
 place), `slot` or `variant` it's about. It checks:
 
-- its version (`../formats/layouts.ts`), its columns (1 to 24) and its `widths`;
+- its version (`../formats/layouts.ts`), its columns (1 to 24), its `widths`, and a copy's `template`;
 - its sections: slots, a name, none twice, and `repeat` true or a whole number;
 - each slot: an id, none twice, and `validate/`'s checks;
 - a pin in a repeating section, or an item pinned twice;
@@ -81,6 +83,19 @@ place), `slot` or `variant` it's about. It checks:
 - its `match` and each variant's rule (`validate/rules.ts`). A rule reading anything but the app's context is refused,
   and a path the context doesn't declare is a warning;
 - what each variant overrides or orders: a slot or section there is, and only fields it may change.
+
+**`units.ts`.** `layoutToUnits(layout, base)` reads a layout as `../definitions/units.ts` reads a widget, so
+`../definitions/threeWay.ts` compares and merges it. The layout is the root, its sections its children, and their slots
+theirs. A slot's `span`, `rows` and `fill`, a section's `style`, the layout's `widths` and a variant's overrides are a
+unit for each of their fields. A section without an id is known by the base's slots it still holds, else by its place
+among the base's. `layoutFromUnits` puts the layout back together, each variant's `order` keeping only the slots
+still there. Both are for an editor (`./editing`).
+
+**`templateMerge.ts`.** `compareLayoutWithTemplate(draft, layout)` and `mergeLayoutWithTemplate(kit, draft, layout,
+picks)` run the three-way on a copy's base, the copy and its template layout now, as `compareWithTemplate` does for a
+widget. Each is read at the version an editor writes. `mergeLayoutWithTemplate` answers `{ layout, unpicked, errors }`:
+the merge rebased on the template's now, the clashes not yet picked, and what `validateLayout` finds that isn't a
+warning.
 
 **`Layout.vue`.** `<Layout>` draws the layout in the variant the app's context picks (`resolveLayout`, read by
 `useContextReader`), with its items placed (`placeItems`, each read through `useItemReader`).

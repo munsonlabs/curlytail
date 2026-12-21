@@ -42,26 +42,44 @@ sample, in its look.
   While a draft has no sample to draw, the module's `draft-card-empty` part shows. A click opens the editor on it.
 - While it loads, `OverviewSkeleton` draws its shape. Apply template adds what it hasn't got of its app's, each a copy
   knowing where it came from (core's `copyFromTemplate`).
-- Each copy the app's build has changed the template widget of (core's `templateUpdate`) is marked on its card, and a
-  pill counts them. **Update**, on a copy left as it was, saves the template's widget as the draft and its new base,
-  with Undo in its toast; it's off for whoever can't save the drafts, saying who can. One whose template widget is gone
-  says "No longer in the template".
-- An edited copy has **Review**, opening `TemplateReview` (`../components/`). What it saves replaces the draft, with
-  Undo in its toast. Anyone can look; whoever can't save the drafts finds its actions off, saying who can.
+- Each copy the app's build has changed the template widget of (core's `templateUpdate`) is marked on its card.
+  **Update**, on a copy left as it was, saves the template's widget as the draft and its new base, with Undo in its
+  toast; it's off for whoever can't save the drafts, saying who can. One whose template widget is gone says "No longer
+  in the template".
+- An edited copy has **Review**, opening the editor's `TemplateReview`. What it saves replaces the draft, with Undo in
+  its toast. Anyone can look; whoever can't save the drafts finds its actions off, saying who can.
+- A pill counts what the template has changed across the widgets, the layouts and the look (`useTemplateUpdates`). It
+  opens a menu of each, the one place to bring them all up to the template's. A widget or layout left as it was
+  updates in a click, and an edited one opens `TemplateReview`. The look updates in a click where the library set none
+  of the tokens the template changed, and opens `LookReview` (`../components/`) where it set one. Each saves with Undo
+  in its toast, and what saves is off for whoever can't save the drafts, saying who can.
 - When drafts use blocks the kit has retired (core's `retiredUses`), it says how many. A menu lists each use, opening
   the editor on its block. Update to the kit saves the drafts as core's `updateToKit` brings them up, and its tooltip
   and toast say what it changes.
 - Coming back, it's drawn as it was left, then brought up to date.
 
 **`dashboard.ts`.** `draftGroups(drafts)` puts widgets then components. `retiredSummary(uses)` is what the retired
-blocks' button says, and a line for each use. `templateUpdates` is what the template has changed of each copy, by id;
-`templateStatus` what its card says, and `templateUpdatesLabel` what the pill does. `overviewSeen` and
-`rememberOverview` keep each library's overview as it was left, while the studio's open.
+blocks' button says, and a line for each use. `changedCount` is how many copies the template has changed, and
+`templateUpdatesLabel` what the pill says. `overviewSeen` and `rememberOverview` keep each library's overview as it was
+left, while the studio's open.
+
+**`useTemplateUpdates.ts`** is the overview's part of what the template has changed: the widgets' and layouts' updates
+(the editor's `templateUpdates`), the look's (core's `lookUpdates`, against the library's `GET …/theme/template`), the
+count, the menu, and the saves. A save writes only what it changes (the drafts, layouts, look or the template's look it
+took), and Undo writes them back.
 
 **The Theme page** edits the look with `ThemeTokens`, saved as it changes, beside the library's fonts. Its widgets are
 drawn with it on a sample each (`previewWidgets`: each widget a sample's for, in the library's order). Narrower than
 1024px, it shows one or the other, switched above them. It has undo and redo (⌘Z), Discard changes and Back to the
 kit's.
+
+The template's look is the kit's (core's `kitLook`). A library started from the template takes it, kept beside its own
+values (`PUT …/theme/template`). When a later build of the app changes it, the Theme page says how many tokens changed.
+
+- A token the library never set already follows the template's, so **Update** takes the template's look in a click.
+- Where the library set one, **Review** opens `LookReview`, the template's beside the library's, kept or taken one by
+  one. A token taken is no longer the library's own, so it follows the template's.
+- Taking it is one step that undo takes back, the look and the template's look it took together.
 
 **The Samples page** reads its feeds again each time it opens. The samples are JSON to paste over, kept with the
 library, and the kit's can come back.

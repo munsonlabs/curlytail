@@ -1,10 +1,10 @@
-import { WRITE_DEFINITION_VERSION } from '../formats/definitionSteps'
-import type { Definition, Kit, TemplateComparison, TemplateMerge, TemplateSide } from '../types'
+import { WRITE_DEFINITION_VERSION } from '../../formats/definitionSteps'
+import type { Definition, Kit, TemplateComparison, TemplateMerge, TemplateSide } from '../../types'
 import { isTemplateOrigin, rebaseOnTemplate, withoutTemplate } from './fromTemplate'
-import { readDefinition } from './read'
+import { readDefinition } from '../read'
 import { compareUnits, mergeUnits } from './threeWay'
 import { fromUnits, toUnits } from './units'
-import { errorsOnly, validateDefinition } from './validate'
+import { errorsOnly, validateDefinition } from '../validate'
 
 function threeOf(kit: Kit, draft: Definition, widget: Definition): [Definition, Definition, Definition] {
   if (!isTemplateOrigin(draft.template))

@@ -11,7 +11,7 @@ import {
   validateDefinition,
   withoutTemplate,
 } from '@curlytail/core/editing'
-import { loadPublished } from './fixtures'
+import { loadPublished } from '../fixtures'
 
 const kit = createKit()
 
@@ -37,12 +37,12 @@ describe('a widget copied from its app’s template', () => {
   it('keeps what it knows through a save and a load, as JSON', () => {
     const saved = JSON.parse(JSON.stringify([copyFromTemplate(card)])) as Definition[]
     expect(saved[0]!.template).toEqual(copyFromTemplate(card).template)
-    expect(templateUpdate(saved[0]!, [changed])).toEqual({ gone: false, widget: changed, edited: false })
+    expect(templateUpdate(saved[0]!, [changed])).toEqual({ gone: false, now: changed, edited: false })
   })
 
-  it('is published with nothing of the template, so a reader’s app never gets it', () => {
-    const { files } = createPublication(kit, [copyFromTemplate(card)])
-    const published = Object.entries(files).find(([file]) => file.startsWith('widgets/'))![1]
+  it('is published with nothing of the template, so a reader’s app never gets it', async () => {
+    const publication = createPublication(kit, [copyFromTemplate(card)])
+    const published = Object.entries(publication.files).find(([file]) => file.startsWith('widgets/'))![1]
     expect(JSON.parse(published)).not.toHaveProperty('template')
     expect((await loadPublished(kit, publication)).widgets).toEqual([card])
   })
@@ -65,8 +65,8 @@ describe('a widget copied from its app’s template', () => {
   })
 
   it('says the template has changed, and whether the copy has been edited since it was copied', () => {
-    expect(templateUpdate(copyFromTemplate(card), [changed])).toEqual({ gone: false, widget: changed, edited: false })
-    expect(templateUpdate(edited(copyFromTemplate(card)), [changed])).toEqual({ gone: false, widget: changed, edited: true })
+    expect(templateUpdate(copyFromTemplate(card), [changed])).toEqual({ gone: false, now: changed, edited: false })
+    expect(templateUpdate(edited(copyFromTemplate(card)), [changed])).toEqual({ gone: false, now: changed, edited: true })
   })
 
   it('reads a copy left as it was as unedited, whatever order its keys were saved in', () => {

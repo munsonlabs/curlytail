@@ -36,7 +36,15 @@ export { resolveLayout } from './layouts/resolve'
 export { validateLayout } from './layouts/validate'
 export { admit, admitLayout } from './definitions/admit'
 export { describeChange, updateToKit } from './definitions/updateToKit'
-export { copyFromTemplate, fingerprint, keepingTemplate, rebaseOnTemplate, templateUpdate, withoutTemplate } from './definitions/fromTemplate'
-export { compareWithTemplate, mergeWithTemplate } from './definitions/templateMerge'
+export {
+  copyFromTemplate,
+  fingerprint,
+  keepingTemplate,
+  rebaseOnTemplate,
+  templateUpdate,
+  withoutTemplate,
+} from './definitions/template/fromTemplate'
+export { compareWithTemplate, mergeWithTemplate } from './definitions/template/templateMerge'
 export { retiredUses } from './definitions/retired'
-export { namesForBuilds } from './definitions/renames'
+export { compareLayoutWithTemplate, mergeLayoutWithTemplate } from './layouts/templateMerge'
+export { isTokenClash, kitLook, lookOrigin, lookUpdates, updateLook } from './theme/lookUpdates'

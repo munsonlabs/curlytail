@@ -93,6 +93,19 @@ export const SERVER_ROUTES: RouteGroup[] = [
       { method: 'PUT', path: PATHS.layouts, role: 'editor', does: 'Replaces them.', body: { layouts: [], revision: 1 } },
       { method: 'GET', path: PATHS.theme, role: 'viewer', does: 'The library’s own look: token values over the kit’s theme, and their revision.' },
       { method: 'PUT', path: PATHS.theme, role: 'editor', does: 'Replaces it.', body: { vars: { '--w-accent': '#07866b' }, revision: 1 } },
+      {
+        method: 'GET',
+        path: PATHS.themeTemplate,
+        role: 'viewer',
+        does: 'The template’s look as the library last took it (null before it has), to tell what the template has changed since.',
+      },
+      {
+        method: 'PUT',
+        path: PATHS.themeTemplate,
+        role: 'editor',
+        does: 'Replaces it, or with null forgets it.',
+        body: { template: { base: { '--w-accent': '#07866b' } } },
+      },
       { method: 'GET', path: PATHS.icons, role: 'viewer', does: 'The library’s icon set: a base set, and its own SVGs.' },
       { method: 'PUT', path: PATHS.icons, role: 'editor', does: 'Replaces it.', body: { icons: { base: 'lucide' } } },
       {

@@ -59,8 +59,8 @@ name. That's how a preview of the studio keeps to its own folder of the previews
 ## The store
 
 `createStore(storage)` keeps the libraries over any Storage, as JSON files laid out in one place, a folder per library.
-It keeps what each library holds while it's edited: drafts, layouts, look, icons, samples and preview files. A missing
-or broken file reads as where it starts.
+It keeps what each library holds while it's edited: drafts, layouts, look, the template's look it last took, icons,
+samples and preview files. A missing or broken file reads as where it starts.
 
 - **One change at a time.** The store's changes run one after another, so two at once can't read a file and write over
   each other.
@@ -232,7 +232,7 @@ whoever asked for them, by the login the studio hands on with the build, so each
 - **Its routes** are every path in the sdk's `PATHS`. Each is given the store kept for its request's Storage. They cover:
   - the libraries: list, `summary`, create, delete to the trash, the trash and restore;
   - what each keeps while it's edited: drafts, layouts and look with their revisions (a save from an older one is
-    answered 409 in a sentence), icons, samples, history and preview files;
+    answered 409 in a sentence), the template's look it last took, icons, samples, history and preview files;
   - a library's images and fonts;
   - the studio's settings and branding, checked, with a problem answered 400 in a sentence;
   - what's published: the studio's files, and a library's images, fonts and preview files.

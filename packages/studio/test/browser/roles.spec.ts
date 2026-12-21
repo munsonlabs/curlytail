@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
-import { copyFromTemplate } from '@curlytail/core/editing'
+import { createKit } from '@curlytail/core'
+import { copyFromTemplate, kitLook, lookOrigin } from '@curlytail/core/editing'
 import type { Role } from '@curlytail/sdk/api'
 import { card, kit, mountStudio, scores, serve } from './studioApp'
 
@@ -78,6 +79,31 @@ describe('what the person signed in may do, in a browser', () => {
       expect(await reasonFor(page.getByRole('dialog').getByRole('button', { name }))).toContain('you’re a viewer')
       ;(document.activeElement as HTMLElement | null)?.blur()
     }
+  })
+
+  it('shows a viewer what the template has changed of the layouts and the look, updating each off, saying why', async () => {
+    const front = { version: 1, id: 'front', name: 'Front', sections: [{ slots: [{ id: 'lead' }] }] }
+    const before = createKit({ sources: [], themes: [{ id: 'paper', values: { accent: '#07866b' } }] })
+    serve(
+      [
+        {
+          id: 'news',
+          name: 'News',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          drafts: [card],
+          layouts: [copyFromTemplate(front)],
+          lookTemplate: lookOrigin(kitLook(before)),
+        },
+      ],
+      {},
+      { person: 'kit@example.com', role: 'viewer', admin: false, roles: true },
+    )
+    const after = createKit({ sources: [], themes: [{ id: 'paper', values: { accent: '#b42318' } }] })
+    unmount = mountStudio('/libraries/news', { app: { ...stories, kit: after, layouts: [{ ...front, name: 'Front page' }] } })
+    await page.getByRole('button', { name: '2 template updates' }).click()
+    await expect.element(page.getByRole('menuitem', { name: /^Front/ })).toHaveAttribute('aria-disabled', 'true')
+    await expect.element(page.getByRole('menuitem', { name: /^The look/ })).toHaveAttribute('aria-disabled', 'true')
+    await expect.element(page.getByText('Only an editor or a publisher can do this: you’re a viewer.')).toBeVisible()
   })
 
   it('lets an editor change drafts but not delete, and shows the studio’s settings only to look at', async () => {

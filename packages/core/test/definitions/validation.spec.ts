@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue'
 import { createKit, darkTheme, lightTheme } from '@curlytail/core'
 import type { Definition, SourceSpec, TreeNode, Variant } from '@curlytail/core'
 import { hasErrors, validateDefinition, valuesInScope } from '@curlytail/core/editing'
-import { productCard } from './fixtures'
+import { productCard } from '../fixtures'
 
 const Shelf = defineComponent({
   setup:

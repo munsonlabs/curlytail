@@ -1,7 +1,8 @@
 import type { BuiltApp, Definition, IconSet, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
-import { createPublication } from '@curlytail/core/editing'
+import { createPublication, withoutTemplate } from '@curlytail/core/editing'
 import type { Channel } from '@curlytail/sdk/api'
 import type { Client } from '@curlytail/sdk/client'
+import type { WebviewToPublish } from '@curlytail/editor/host'
 import { releasePaths } from './paths'
 import type { ChannelIndex, Channels, DescribedRelease, Deployment, Release, Revisions, WidgetVersion } from './types/index'
 
@@ -21,13 +22,6 @@ export interface ToPublish {
   icons?: IconSet
   // Each of the library's webviews, by id, released with it, made with its own kit.
   webviews?: Record<string, WebviewToPublish>
-}
-
-export interface WebviewToPublish {
-  kit: Kit
-  widgets: Definition[]
-  layouts?: readonly LayoutDefinition[]
-  vars?: TokenValues
 }
 
 // What's on a channel, as an app gets it; empty when nothing's there.
@@ -77,14 +71,15 @@ export function releasesClient(client: Client, { kit, build, extensions }: Relea
       id,
       {
         publication: createPublication(webview.kit, webview.widgets, { ...shared, vars: { ...vars, ...webview.vars } }),
-        ...(webview.layouts?.length && { layouts: webview.layouts }),
+        ...(webview.layouts?.length && { layouts: webview.layouts.map(withoutTemplate) }),
       },
     ])
-    const editedWith = build?.()
+    const editedWith = build?.(library)
     const body = {
       publication,
       ...(note && { note }),
-      ...(layouts?.length && { layouts }),
+      // What a copy knows of the template it came from is the studio's, never a reader's.
+      ...(layouts?.length && { layouts: layouts.map(withoutTemplate) }),
       ...(parts.length && { webviews: Object.fromEntries(parts) }),
       ...(editedWith && { build: editedWith }),
     }

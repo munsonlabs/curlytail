@@ -1,5 +1,6 @@
-import type { Definition, TemplateChange, TemplateClash, TemplateComparison, TemplateSide } from '../types'
-import { fromUnits, hasNode, hasVariant, idKey, keyOf, nodeType, sameValue, spotOf, toUnits } from './units'
+import type { TemplateChange, TemplateClash, TemplateComparison, TemplateSide } from '../../types'
+import { SIDE_WORDS, nodeWords, placeWords, spotWords, valueWords } from './changeWords'
+import { hasNode, hasVariant, idKey, keyOf, sameValue, spotOf } from './units'
 import type { Spot, Units } from './units'
 
 type Source = 'base' | TemplateSide
@@ -60,53 +61,11 @@ function placedOn(base: Units, side: Units): Placed {
   return { nodes, variants: new Set(side.variants.filter((id) => !kept.has(id))) }
 }
 
-function nodeWords(three: Three, id: string): string {
-  const type = [three.library, three.template, three.base].map((units) => nodeType(units, id)).find((each) => typeof each === 'string')
-  return type ? `${type} "${id}"` : `"${id}"`
-}
-
-const NAMED_WORDS: Record<string, (name: string) => string> = {
-  props: (name) => `"${name}"`,
-  bind: (name) => `"${name}" binding`,
-  on: (name) => `"${name}" action`,
-  style: (name) => `"${name}" style`,
-  bindStyle: (name) => `bound "${name}" style`,
-  vars: (name) => `"${name}" token`,
-  state: (name) => `"${name}" state`,
-  fetch: (name) => `"${name}" fetch`,
-}
-const WHOLE_WORDS: Record<string, string> = { if: 'condition', styleWhen: 'style rules', when: 'rule', type: 'block', hidden: 'hiding' }
-
-function spotWords(three: Three, { variant, node, field, name }: Spot): string {
-  const named = name === null ? (WHOLE_WORDS[field] ?? field) : (NAMED_WORDS[field]?.(name) ?? `${field} "${name}"`)
-  const what = node === null && variant === null && field === 'props' && name !== null ? `"${name}" prop` : named
-  if (node !== null) return `${nodeWords(three, node)}'s ${what}${variant === null ? '' : ` in variant "${variant}"`}`
-  return variant === null ? `the ${what}` : `variant "${variant}"'s ${what}`
-}
-
 const where = ({ variant, node, field, name }: Spot): Pick<TemplateChange, 'node' | 'variant' | 'field'> => ({
   ...(node !== null && { node }),
   ...(variant !== null && { variant }),
   ...(field !== 'id' && { field: name === null ? field : `${field}.${name}` }),
 })
-
-export function valueWords(value: unknown): string {
-  if (value === undefined) return 'nothing'
-  const text = JSON.stringify(value)
-  return text.length > 40 ? `${text.slice(0, 39)}…` : text
-}
-
-function placeWords(three: Three, side: TemplateSide, spot: Pick<Spot, 'variant' | 'node'>): string {
-  const units = three[side]
-  if (spot.node === null) {
-    const after = units.variants[units.variants.indexOf(spot.variant!) - 1]
-    return after ? `After variant "${after}"` : 'First of the variants'
-  }
-  const parent = units.parents.get(spot.node)!
-  const siblings = units.children.get(parent) ?? []
-  const after = siblings[siblings.indexOf(spot.node) - 1]
-  return after ? `In ${nodeWords(three, parent)}, after ${nodeWords(three, after)}` : `First in ${nodeWords(three, parent)}`
-}
 
 function placeOf(units: Units, spot: Pick<Spot, 'variant' | 'node'>): string {
   if (spot.node === null) return JSON.stringify([units.variants[units.variants.indexOf(spot.variant!) - 1]])
@@ -231,14 +190,8 @@ function compare(three: Three): Compared {
   }
 }
 
-const threeOf = (base: Definition, library: Definition, template: Definition): Three => ({
-  base: toUnits(base),
-  library: toUnits(library),
-  template: toUnits(template),
-})
-
-export function compareThreeWay(base: Definition, library: Definition, template: Definition): TemplateComparison {
-  const { template: theirs, library: ours, clashes } = compare(threeOf(base, library, template))
+export function compareUnits(base: Units, library: Units, template: Units): TemplateComparison {
+  const { template: theirs, library: ours, clashes } = compare({ base, library, template })
   return { template: theirs, library: ours, clashes }
 }
 
@@ -268,13 +221,14 @@ function mergedValue(three: Three, key: string, removal: Removal | undefined, pi
   return theirs
 }
 
-export function mergeThreeWay(
-  base: Definition,
-  library: Definition,
-  template: Definition,
+// Merged, and the clashes it was merged over, each the library's unless `picks` says the template's.
+export function mergeUnits(
+  base: Units,
+  library: Units,
+  template: Units,
   picks: Readonly<Record<string, TemplateSide>> = {},
-): Definition {
-  const three = threeOf(base, library, template)
+): { units: Units; clashes: TemplateClash[] } {
+  const three: Three = { base, library, template }
   const { clashes, removals, placed } = compare(three)
   const clashIds = new Set(clashes.map((clash) => clash.id))
   const pick = (id: string): TemplateSide => picks[id] ?? 'library'
@@ -323,5 +277,5 @@ export function mergeThreeWay(
         value.filter((id) => children.get(node)?.includes(id)),
       )
   }
-  return fromUnits({ values, root, children, parents: new Map(), variants }, { version: Math.max(library.version, template.version), id: library.id })
+  return { units: { values, root, children, parents: new Map(), variants }, clashes }
 }

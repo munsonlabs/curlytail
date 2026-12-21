@@ -92,10 +92,14 @@ It also exports the types of:
   `admit` and `admitLayout`, for a widget or a layout brought in from outside.
 - **Update to the kit:** `updateToKit` and `describeChange`; `retiredUses`, each use of a block the kit has retired, with
   what replaces it.
-- **Template copies:** `copyFromTemplate`, a template widget copied knowing where it came from; `templateUpdate`, what
-  a build's template has changed of a copy and whether it's been edited; `fingerprint`, `withoutTemplate` and
-  `keepingTemplate`. `compareWithTemplate` and `mergeWithTemplate`, an edited copy and its changed template widget
-  compared and merged, each clash picked; `rebaseOnTemplate`, the template's widget now made the base.
+- **Template copies:** `copyFromTemplate`, a template widget or layout copied knowing where it came from;
+  `templateUpdate`, what a build's template has changed of a copy and whether it's been edited; `fingerprint`,
+  `withoutTemplate` and `keepingTemplate`. `compareWithTemplate` and `mergeWithTemplate`, an edited copy and its changed
+  template widget compared and merged, each clash picked, and `compareLayoutWithTemplate` and `mergeLayoutWithTemplate`
+  the same for a layout; `rebaseOnTemplate`, the template's now made the base.
+- **The template's look:** `kitLook`, what a library that sets nothing looks like; `lookOrigin`, the template's look as
+  a library takes it; `lookUpdates`, each token the template has changed since; `isTokenClash`, one the library set to
+  something else; `updateLook`, the library's values once it's taken the template's.
 - **Icons:** `iconNames`, every name one of Curlytail's icon sets draws.
 - **Formats:** `FORMATS`, the version of a widget and a layout read and written, and the features known. `withRequires`,
   a widget or a layout saying the features it uses. `upgradeDefinition`, a widget brought up through the format's steps

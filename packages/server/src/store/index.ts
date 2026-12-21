@@ -1,5 +1,7 @@
 import type { Storage } from '../types/index'
-import { accessStore } from './access'
+import type { LibrarySharing } from '@curlytail/sdk/api'
+import { ServerError } from '@curlytail/sdk/server'
+import { sharingStore } from './sharing'
 import { changeQueue } from './changeQueue'
 import { draftingStore } from './drafting'
 import { fontStore } from './fonts'
@@ -24,18 +26,19 @@ export function createStore(storage: Storage) {
 
   return {
     oneAtATime,
-    libraries: library.libraries,
-    list: library.list,
-    settings: studio.settings,
-    has: library.has,
-    sharing: shared.sharing,
-    trashedSharing: shared.trashedSharing,
-    parts: library.parts,
-    drafts: library.drafts,
-    layouts: library.layouts,
-    theme: library.theme,
-    icons: library.icons,
-    samples: library.samples,
+    libraries: libraries.libraries,
+    listed: libraries.listed,
+    settings: settings.settings,
+    has: libraries.has,
+    sharing: sharing.sharing,
+    trashedSharing: sharing.trashedSharing,
+    parts: libraries.parts,
+    drafts: libraries.drafts,
+    layouts: libraries.layouts,
+    theme: libraries.theme,
+    themeTemplate: libraries.themeTemplate,
+    icons: libraries.icons,
+    samples: libraries.samples,
     previewFile: preview.previewFile,
     images: images.images,
     imageFile: images.imageFile,
@@ -44,8 +47,15 @@ export function createStore(storage: Storage) {
     fontsStylesheet: fonts.fontsStylesheet,
     revisions: drafting.revisions,
     history: drafting.history,
-    historyEntry: drafting.historyEntry,
-    create: oneAtATime(library.create),
+    snapshot: drafting.snapshot,
+    // Shared with `sharedWith` in the same change, so no one else sees it unshared in between. An id in the trash is
+    // refused: deleting the new library would replace the trashed one, which its maker may not be shared on.
+    create: oneAtATime(async (given: { id?: unknown; name?: unknown }, sharedWith?: LibrarySharing) => {
+      if (await trash.holds(given.id)) throw new ServerError(`${JSON.stringify(given.id)} is in the trash: bring it back, or pick another id.`, 409)
+      const made = await libraries.create(given)
+      if (sharedWith) await sharing.writeSharing(made.id, sharedWith)
+      return made
+    }),
     remove: oneAtATime(trash.trash),
     trashed: oneAtATime(trash.trashed),
     restore: oneAtATime(trash.restore),
@@ -54,11 +64,13 @@ export function createStore(storage: Storage) {
     saveTheme: oneAtATime((id: string, vars: Record<string, unknown>, revision?: number) => drafting.saveKind(id, 'theme', vars, revision)),
     saveLayouts: oneAtATime((id: string, layouts: unknown[], revision?: number) => drafting.saveKind(id, 'layouts', layouts, revision)),
     restoreHistory: oneAtATime(drafting.restoreHistory),
-    saveIcons: oneAtATime(library.saveIcons),
-    saveSamples: oneAtATime(library.saveSamples),
+    newHistoryStep: oneAtATime(drafting.newHistoryStep),
+    saveIcons: oneAtATime(libraries.writeIcons),
+    saveThemeTemplate: oneAtATime(libraries.writeThemeTemplate),
+    saveSamples: oneAtATime(libraries.writeSamples),
     savePreview: oneAtATime(preview.savePreview),
-    saveSettings: oneAtATime(studio.saveSettings),
-    saveAccess: oneAtATime(shared.saveAccess),
+    saveSettings: oneAtATime(settings.saveSettings),
+    saveSharing: oneAtATime(sharing.writeSharing),
     addImage: oneAtATime(images.addImage),
     removeImage: oneAtATime(images.removeImage),
     saveFonts: oneAtATime(fonts.saveFonts),
