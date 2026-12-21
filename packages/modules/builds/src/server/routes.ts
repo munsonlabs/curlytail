@@ -1,4 +1,5 @@
 import { bodyOf, knownLibrary } from '@curlytail/sdk/server'
+import type { SharingServerContract } from '@curlytail/sdk/server'
 import type { BuildsRouter, BuildsStore, InstallReader, ReadLibraryApp, ReadLibraryApps } from '../types/index'
 import { libraryApps } from './libraryApps'
 
@@ -19,8 +20,14 @@ async function libraryAppsAnswer(apps: Apps, library: string): Promise<ReadLibra
   return { apps: read, ...(edit && { edit }) }
 }
 
-export function buildsRoutes(router: BuildsRouter, { read, suggested }: { read: InstallReader; suggested?: string }) {
-  const appsFor = (store: BuildsStore) => libraryApps(store, read)
+interface Given {
+  read: InstallReader
+  sharing: SharingServerContract
+  suggested?: string
+}
+
+export function buildsRoutes(router: BuildsRouter, { read, sharing, suggested }: Given) {
+  const appsFor = (store: BuildsStore) => libraryApps(store, read, sharing)
 
   router.get('/libraries', async (_request, { store }) =>
     Response.json({ apps: await appsFor(store).everyLibrary(), ...(suggested && { suggested }) }),

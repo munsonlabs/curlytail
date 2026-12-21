@@ -53,6 +53,38 @@ describe('an install, checked before it goes out', () => {
   })
 })
 
+describe('an install, checked where libraries are shared', () => {
+  // News and weather each run the app, with the pull quote live; only news is shared with kit.
+  async function twoReleased() {
+    const studio = await released()
+    await studio.named('weather')
+    await studio.publish('weather', [card(), quote])
+    await studio.send('POST', '/api/releases/weather/channels/live', { release: 1 })
+    const shares = [
+      { who: 'ed@example.com', role: 'publisher' },
+      { who: 'kit@example.com', role: 'viewer' },
+    ]
+    await studio.send('PUT', '/api/libraries/news/access', { access: { shares } })
+    const troubled = async () =>
+      (await check(studio, { app: 'stories', version: 'f6', kit: withoutQuote })).body.problems.map((found: { library: string }) => found.library)
+    return { ...studio, troubled }
+  }
+
+  it('reports only on the libraries the person may see', async () => {
+    const { actAs, troubled } = await twoReleased()
+    actAs('viewer', { email: 'kit@example.com' })
+    expect(await troubled()).toEqual(['news'])
+  })
+
+  it('reports on every library for an admin, and for anyone where no role is set', async () => {
+    const { actAs, troubled } = await twoReleased()
+    actAs('viewer', { email: 'ada@example.com', admin: true })
+    expect(await troubled()).toEqual(['news', 'weather'])
+    actAs()
+    expect(await troubled()).toEqual(['news', 'weather'])
+  })
+})
+
 describe('what the builds out there can draw', () => {
   it('answers what the build installed at each of a library’s apps can draw, named with its version', async () => {
     const studio = studioOverApp()

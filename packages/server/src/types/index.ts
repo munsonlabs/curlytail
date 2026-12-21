@@ -88,7 +88,7 @@ export interface ServerModule {
   name: string
   routes?(router: ModuleRouter, context: ModuleContext): void
   published?(router: ModuleRouter, context: ModuleContext): void
-  provides?: Record<string, unknown> | ((own: OwnStore) => Record<string, unknown>)
+  provides?: Record<string, unknown> | ((own: OwnStore, context: ModuleContext) => Record<string, unknown>)
   settingsProblem?(part: unknown): string | undefined
   summary?(store: ModuleStore, library: string): Promise<unknown>
 }
