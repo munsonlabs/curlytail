@@ -3,7 +3,8 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { LEASE_MS, r2Storage } from '../src/cloudflare/index'
+import { r2Storage } from '../src/cloudflare/index'
+import { LEASE_MS } from '../src/storage/lease'
 import { type Storage, inFolder, s3Storage } from '../src/index'
 import { fileStorage } from '../src/node/index'
 import { within } from '../src/storage/folder'
@@ -174,18 +175,36 @@ describe('storage in an R2 bucket', () => {
   })
 
   it('holds a lease on a key for one Worker at a time, the next taking it once it’s let go', async () => {
+    vi.useFakeTimers()
     const bucket = fakeR2Bucket()
     const [one, another] = [r2Storage(bucket), r2Storage(bucket)]
     const order: string[] = []
     const letGo = await one.lock!('.change-lock')
     const waiting = another.lock!('.change-lock').then((next) => (order.push('another'), next))
-    await new Promise((resolve) => setTimeout(resolve, 250))
+    await vi.advanceTimersByTimeAsync(1_000)
     order.push('one')
     await letGo()
+    await vi.advanceTimersByTimeAsync(1_000)
     await (
       await waiting
     )()
     expect(order).toEqual(['one', 'another'])
+  })
+
+  it('renews a lease while it’s held, so a change longer than a minute keeps it, and one waiting gives up with a 503', async () => {
+    vi.useFakeTimers()
+    const bucket = fakeR2Bucket()
+    const [one, another] = [r2Storage(bucket), r2Storage(bucket)]
+    const letGo = await one.lock!('.change-lock')
+    const waiting = another.lock!('.change-lock').catch((error: Error & { status?: number }) => error)
+    await vi.advanceTimersByTimeAsync(LEASE_MS * 2)
+    const refused = await waiting
+    expect([(refused as Error).message, (refused as { status?: number }).status]).toEqual([
+      'Another change has held the studio for a minute: try again.',
+      503,
+    ])
+    await letGo()
+    expect(JSON.parse(new TextDecoder().decode(bucket.objects.get('.change-lock')!.body)).until).toBe(0)
   })
 
   it('takes over a lease older than a minute, as its Worker is gone, and never lets go of one taken over since', async () => {
@@ -211,6 +230,23 @@ describe('storage in an R2 bucket', () => {
 })
 
 describe('storage in anything that speaks S3', () => {
+  it('holds a lease on a key for one process at a time, by S3’s conditional writes, the next taking it once it’s let go', async () => {
+    vi.useFakeTimers()
+    const { objects } = fakeS3()
+    const [one, another] = [s3Storage(S3), s3Storage(S3)]
+    const letGo = await one.lock!('.change-lock')
+    let taken = false
+    const waiting = another.lock!('.change-lock').then((next) => ((taken = true), next))
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(taken).toBe(false)
+    await letGo()
+    await vi.advanceTimersByTimeAsync(1000)
+    await (
+      await waiting
+    )()
+    expect([taken, JSON.parse(new TextDecoder().decode(objects.get('.change-lock')!.body)).until]).toEqual([true, 0])
+  })
+
   it('signs each request as S3 checks it, the same as one recorded', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2013-05-24T00:00:00Z'))

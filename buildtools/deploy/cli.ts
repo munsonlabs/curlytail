@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// `vp run deploy`: what's deployed comes from the command, where from the provider (`--provider` or DEPLOY_PROVIDER,
-// Cloudflare when neither says), every setting and secret from the environment, never a flag.
+// `vp run deploy`: what's deployed comes from the command, where from the provider, every setting and secret from the
+// environment, never a flag.
 import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { paint, stop } from '../script.ts'
+import provider from './cloudflare/index.ts'
 
 /** Each function stops the script, saying why, when it can't. */
 export interface Provider {
@@ -16,12 +17,6 @@ export interface Provider {
   pruneStudio: (which: { branch?: string }) => Promise<void>
   deploySites: (options: { site?: string; branch: string }) => Promise<void>
   pruneSites: (options: { site?: string; branch?: string }) => Promise<void>
-}
-
-// Loaded only when chosen: AWS's needs its packages installed, Cloudflare's nothing, so Prune previews runs it on a bare Node.
-const PROVIDERS: Record<string, () => Promise<{ default: Provider }>> = {
-  cloudflare: () => import('./cloudflare/index.ts'),
-  aws: () => import('./aws/index.ts'),
 }
 
 // docs/public/brand/marks/curlytail.svg
@@ -56,7 +51,6 @@ const helpFor = (provider: Provider): string =>
     ]),
     section('Options', [
       ['--branch <name>', 'the branch a preview is for, or main for the live sites'],
-      ['--provider <name>', `where to deploy: ${Object.keys(PROVIDERS).join(' or ')} (cloudflare unless DEPLOY_PROVIDER says)`],
       ['-h, --help', 'this'],
     ]),
     section(`From the environment, for ${provider.name}`, provider.settings),
@@ -85,21 +79,15 @@ function readCommand(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { branch: { type: 'string' }, provider: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+      options: { branch: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
     })
   } catch (error) {
     return stop(`${(error as Error).message}\n\nvp run deploy help says how it's used.`)
   }
 }
 
-async function chosenProvider(named = process.env.DEPLOY_PROVIDER?.trim() || 'cloudflare'): Promise<Provider> {
-  if (!PROVIDERS[named]) stop(`No provider called "${named}": the providers are ${Object.keys(PROVIDERS).join(', ')}.`)
-  return (await PROVIDERS[named]()).default
-}
-
 const { positionals, values } = readCommand(process.argv.slice(2))
 const [command, ...rest] = positionals
-const provider = await chosenProvider(values.provider?.trim() || undefined)
 if (!command || command === 'help' || values.help) {
   console.log(`${paint('#2e9460' as Parameters<typeof paint>[0], MARK)}\n${helpFor(provider)}`)
   process.exit(0)

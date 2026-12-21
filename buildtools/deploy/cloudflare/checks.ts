@@ -70,6 +70,6 @@ export async function checkPublishing(studioUrl: string, headers: Record<string,
     stop(
       "The deploy's client isn't a publisher: give it the publisher role in its token's OIDC_ROLE_CLAIM, or name its client id in the API's OIDC_ADMINS.",
     )
-  if (put.status !== 201) stop("The studio couldn't publish: check the Pages project's R2 binding (LIBRARIES) in its settings.")
+  if (put.status !== 201) stop("The studio couldn't publish: check the API Worker's R2 binding (LIBRARIES) in its settings.")
   if (!readBack) stop("What the studio published doesn't read back from /published/.")
 }

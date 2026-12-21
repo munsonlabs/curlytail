@@ -36,7 +36,6 @@
   "devDependencies": {
     "@munsonlabs/shipkit": "*",
     "@munsonlabs/tokengate": "*",
-    "@vue/test-utils": "2.6.0",
     "vue": "3.5.42"
   },
   "peerDependencies": {

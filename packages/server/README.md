@@ -8,17 +8,18 @@
 
 The studio's server: its API and what's published, behind its auth, on any host.
 
-It knows no host. Where it runs gives it, for each request, a **Storage** (where what's published is kept) and the
-studio's page, and it's given an **auth** (whether a request may in). `./cloudflare` runs it on Cloudflare Pages over
-R2, letting in its OIDC provider's tokens; `./node` in Vite's dev server, or on any Node host or container.
+It knows no host. Where it runs gives it, for each request, a **Storage** (where what's published is kept), and it's
+given an **auth** (whether a request may in). `./cloudflare` runs it as a Worker over R2, letting in its OIDC
+provider's tokens; `./node` in Vite's dev server, or on any Node host or container. The studio's page is static files,
+served from any static host, never by the server.
 
 ## Entries
 
-| Entry          | What it is                                                                                                                                                                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host                                                                     |
-| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveStudio({ storage, pages, auth })`, the built studio and its server, or the server alone, on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                                                         |
-| `./cloudflare` | `cloudflarePages({ modules, folder, origins, edgeCache })`, the server as a Pages Function over R2, signed in by OIDC; `cloudflareWorker(…)`, the same as a Worker of its own, the studio's page elsewhere; its modules mounted once an isolate, what's published through the edge's cache; `studioStorage`; `r2Storage` |
+| Entry          | What it is                                                                                                                                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`            | `createHandler({ auth, origins, modules, bodyLimit })`, the server's routes and each module's as a `fetch` handler; `oidc`, `oidcFromEnv`, `localOnly`, `anyOf`; `ServerError`; `inFolder`; `s3Storage`; the types of a server module; knows no host |
+| `./node`       | `curlytailServer({ folder, modules })`, the server in Vite's dev server over files; `serveApi({ storage, auth })`, the API and what's published on any Node host or container; `toNodeMiddleware`; `fileStorage`; `localOnly`                        |
+| `./cloudflare` | `cloudflareWorker({ modules, folder, origins, edgeCache })`, the server as a Worker over R2, signed in by OIDC; its modules mounted once an isolate, what's published through the edge's cache; `r2Storage`                                          |
 
 ## Storage
 
@@ -30,7 +31,7 @@ empty, `.` or `..` anywhere is a mistake in the code, and throws. Storage many p
 on one key, answering what lets it go, so a change in one Worker waits for another's.
 
 `fileStorage(folder)` (`./node`) keeps it as files in a folder; `r2Storage(bucket)` (`./cloudflare`) in an R2 bucket
-bound to a Worker or a Pages Function, which locks (below); `s3Storage({ endpoint, bucket, accessKeyId, secretAccessKey, region })` in a
+bound to a Worker, which locks (below); `s3Storage({ endpoint, bucket, accessKeyId, secretAccessKey, region })` in a
 bucket of anything that speaks S3 (AWS, R2 from anywhere, MinIO), each request signed with its keys, on any host. Each
 lists through every page of its bucket's answers. One contract test (`test/storage.spec.ts`) runs against them all.
 `within(storage, folder)` is storage seen from inside a folder of another, whose keys can't climb out of it, and
@@ -61,7 +62,7 @@ any app reads with no login. Each is a function of the request and its host's `e
   studio's sign-in or a script's by client credentials. The deployed studio's.
 - `localOnly`: a request addressed to this machine. The dev server's, and `wrangler dev`'s.
 - `anyOf(...auths)`: in when any of them lets it in. The deployed studio's is `anyOf(localOnly, oidcFromEnv())`:
-  Cloudflare never hands a deployed Worker or Function a request addressed to `localhost`, so only `wrangler dev` is let in that way.
+  Cloudflare never hands a deployed Worker a request addressed to `localhost`, so only `wrangler dev` is let in that way.
 
 An auth that knows who's asking answers `{ person }` rather than `true` (with who it is to the roles, below, and its
 role), and the handler hands it to every route as `context.person`, and what it may do as `context.access`, a module's too, so whatever records someone (an extension's `addedBy`) records them one way:
@@ -147,19 +148,19 @@ whoever asked for them, the login the studio hands on with the build, so each is
 `createHandler({ auth, origins, bodyLimit })` builds the routes once and answers with a handler, its `fetch` and `routes`:
 
 - `fetch(request, { storage, env })` answers a request with that request's Storage (a Worker makes one per request), or
-  `undefined` when the path isn't the server's (`/api/` and `/published/`), for whatever serves the rest: the page.
+  `undefined` when the path isn't the server's (`/api/` and `/published/`), which each host answers with a 404.
 - `/published/` is open: any site may read it (CORS `*`). `/api/` needs `auth`, and answers CORS only to a request from
   one of the studio's own `origins`; a preflight from another gets nothing it may do. `origins` is a list, or read from
   a host's `env` (`(env) => env.STUDIO_ORIGINS`, a list separated by commas), as a Worker's settings come with each
   request; it's what lets a studio whose page is served from another address than its server's (below) ask it.
 - A request's body is read only up to `bodyLimit` bytes (10 MB without it), with `@munsonlabs/thinwire`'s `bodyWithin`:
   one over it, by its `Content-Length` or counted as it arrives, is answered 413 with a sentence saying the limit,
-  before any route reads it, `/published/` included. `serveStudio`, `curlytailServer` and `cloudflarePages` each take
+  before any route reads it, `/published/` included. `serveApi`, `curlytailServer` and `cloudflareWorker` each take
   `bodyLimit` and hand it on. In Node a body is read only as the handler reads it, so one over the limit is never held
   whole, and its connection closes once the 413 is sent.
-- In Node (`toNodeMiddleware`, `curlytailServer`, `serveStudio`) what's published is tagged with a weak `ETag` of its
+- In Node (`toNodeMiddleware`, `curlytailServer`, `serveApi`) what's published is tagged with a weak `ETag` of its
   bytes, a request naming it answered 304 with nothing, and gzipped for a reader that takes gzip, both by
-  `@munsonlabs/thinwire`. On Cloudflare the edge compresses, and its cache (`lastgood`) keeps what never changes.
+  `@munsonlabs/thinwire`. As a Worker, the edge compresses, and its cache (`lastgood`) keeps what never changes.
 - A route that throws a `ServerError(message, status)` answers that status with `{ error: message }`; any other error
   is logged and answers 500 with a sentence, never its stack.
 - Its routes, every path the sdk's `PATHS`: the libraries (list, `summary`, create, delete to the trash, the trash,
@@ -171,8 +172,6 @@ whoever asked for them, the login the studio hands on with the build, so each is
   written once, in the sdk's `PATHS` (`@curlytail/sdk/api`), which the client shares, and the sdk's `SERVER_ROUTES`
   lists every route as data; a test fails when it and `routes()` differ. `ServerError` is the sdk's too
   (`@curlytail/sdk/server`), so a module's server part throws the one the handler answers.
-- Called itself, `handler(request, { storage, env, page })` answers every request: the server's paths as `fetch` does,
-  anything else with the host's `page`, behind the same lock as `/api/`, as `cloudflarePages` does.
 
 ## Modules
 
@@ -206,30 +205,29 @@ environment (`env`). Its auth is `localOnly` unless it's given another (`npm run
 `oidcFromEnv()`): a request addressed to `localhost` or `127.0.0.1` needs no login, as the dev server is yours, and one
 to any other host is refused.
 
-### The server at an address of its own
+### The API at an address of its own
 
-The studio's page is plain static files (`apps/studio`'s build, given its server's address), so any static host
-serves it (`apps/api` is the server so), and the server answers only its API and what's published, from any host:
+The studio's page is plain static files (`apps/studio`'s build, given its API's address), so any static host serves
+it, and the server answers only its API and what's published:
 
 - **A Worker**: `export default cloudflareWorker({ modules })` (`./cloudflare`), over the R2 bucket bound as
-  `LIBRARIES`, answering `/api/` and `/published/`, and a 404 in a sentence for anything else.
-- **Node or a container**: `serveStudio({ storage, auth, origins })` with no `pages` (below), the same.
+  `LIBRARIES`, a studio's folder of it `STUDIO_FOLDER`.
+- **Node or a container**: `serveApi({ storage, auth, origins, modules })` (`./node`, below).
 
-Each answers the studio's page with CORS only from the addresses it's told (`origins`; on Cloudflare its
-`STUDIO_ORIGINS` setting, a list separated by commas), and `/published/` to any app.
+Each answers `/api/` and `/published/`, and anything else with a 404 in a sentence. Each answers the studio's page
+with CORS only from the addresses it's told (`origins`; as a Worker its `STUDIO_ORIGINS` setting, a list separated by
+commas), and `/published/` to any app.
 
-### The studio on any Node host or container
+### The API on Node
 
-`serveStudio({ storage, pages, auth, modules })` serves the built studio's pages (`pages`, its `dist/`) and its
-server from one Node process, on `port` (8787): the same handler a Worker runs, called itself, its page the folder's
-files (`@munsonlabs/sitefolder`), a hashed `assets/` file cached for good and any page address it hasn't its
-`index.html`, for the studio's router, while a missing file is a 404. Its storage is any: `fileStorage(folder)` on a
-disk that lasts, or `s3Storage(…)`, a bucket that speaks S3, for a container that keeps nothing.
+`serveApi({ storage, auth, origins, modules })` answers the API and what's published from one Node process, on `port`
+(8787): the same handler a Worker runs. Its storage is any: `fileStorage(folder)` on a disk that lasts, or
+`s3Storage(…)`, a bucket that speaks S3, for a container that keeps nothing.
 
 ```ts
-// server.ts, beside the studio's build
+// server.ts, at the repo's root once it's built
 import { oidcFromEnv, s3Storage } from '@curlytail/server'
-import { serveStudio } from '@curlytail/server/node'
+import { serveApi } from '@curlytail/server/node'
 import releases from '@curlytail/releases/server'
 
 const { env } = process
@@ -240,29 +238,34 @@ const storage = s3Storage({
   secretAccessKey: env.S3_SECRET!,
   region: 'auto',
 })
-const studio = await serveStudio({ storage, pages: 'dist', auth: oidcFromEnv(), modules: [releases] })
-console.log(`The studio is at ${studio.url}`)
+const api = await serveApi({
+  storage,
+  auth: oidcFromEnv(),
+  origins: (settings) => settings.STUDIO_ORIGINS,
+  modules: [releases],
+})
+console.log(`The API is at ${api.url}`)
 ```
 
 Everything but `/published/` is behind its lock, `auth` (`oidcFromEnv()`, its provider read from `OIDC_*` settings).
-It won't start with none: Node can't tell a request
-from this machine from one a proxy in front of it forwarded, so `localOnly` is no lock here. It won't start without
-the build it's named either; with no `pages`, it's the server alone (above). Its `env`, where a setting is read, is the process's. In a container:
+It won't start with none: Node can't tell a request from this machine from one a proxy in front of it forwarded, so
+`localOnly` is no lock here. Its `env`, where a setting is read, is the process's: `STUDIO_ORIGINS` above, the studio's
+page's addresses. In a container:
 
 ```dockerfile
 FROM node:24-slim
-WORKDIR /studio
+WORKDIR /curlytail
 COPY . .
 RUN npm ci && npm run build
 EXPOSE 8787
 CMD ["node", "server.ts"]
 ```
 
-`docker run -p 8787:8787 --env-file studio.env studio`, where `studio.env` (kept out of git and out of the image) sets
-the `OIDC_*` settings and the bucket's keys. Serve it over HTTPS (a platform's, or a proxy in front): a token is sent
-with every request.
+`docker run -p 8787:8787 --env-file api.env curlytail-api`, where `api.env` (kept out of git and out of the image)
+sets the `OIDC_*` settings, `STUDIO_ORIGINS` and the bucket's keys. Serve it over HTTPS (a platform's, or a proxy in
+front): a token is sent with every request.
 
-On Cloudflare, what's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
+As a Worker, what's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
 `throughCache`), so readers keep their widgets when the studio can't answer: a file that never changes (a release's,
 one named by its hash: sent `immutable`) is served from the edge once it's there, never reading the bucket; any other,
 a channel's index first, is read fresh every time while the bucket answers, its last good answer kept a week and served
@@ -271,4 +274,4 @@ kept, nor anything under `/api/`.
 
 `apps/api` runs it in `npm run dev` (its `vite.config.ts`) and deployed as a Worker of its own: its `src/worker.ts` is
 `export default cloudflareWorker({ modules })`, and the studio's page, `apps/studio`, is static files elsewhere calling
-it. `cloudflarePages` is the same server as a Pages Function, the page and the API on one address.
+it.

@@ -28,15 +28,9 @@ describe('the deploy command', () => {
     expect(deploy(['studio', '--colour'])).toMatchObject({ status: 1, said: expect.stringContaining('--colour') })
   })
 
-  it('deploys where --provider or DEPLOY_PROVIDER says, Cloudflare when neither does, and no provider it doesn’t know', () => {
+  it('deploys to Cloudflare, naming the settings it reads', () => {
     expect(deploy([]).printed).toContain('for Cloudflare')
-    expect(deploy(['--provider', 'aws']).printed).toContain('AWS_ACCESS_KEY_ID')
-    expect(deploy([], { DEPLOY_PROVIDER: 'aws' }).printed).toContain('for AWS')
-    expect(deploy(['studio', '--provider', 'nowhere'])).toMatchObject({ status: 1, said: expect.stringContaining('No provider called "nowhere"') })
-  })
-
-  it('says the studio isn’t deployed to AWS, and how to run it there', () => {
-    expect(deploy(['studio', '--provider', 'aws'])).toMatchObject({ status: 1, said: expect.stringContaining('serveStudio') })
+    expect(deploy([]).printed).toContain('CLOUDFLARE_API_TOKEN')
   })
 
   it('stops and names the variable it’s missing, before anything else', () => {

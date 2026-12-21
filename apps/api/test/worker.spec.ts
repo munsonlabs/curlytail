@@ -7,10 +7,11 @@ const env = { STUDIO_ORIGINS: STUDIO }
 const ask = (address: string, init: RequestInit = {}) => worker.fetch(new Request(address, init), env)
 
 describe('the API as a Worker of its own', () => {
-  it('answers its API, signed in, and what’s addressed to this machine, as `wrangler dev` serves it', async () => {
-    const health = await ask('http://localhost:8788/api/health')
-    expect([health.status, await health.json()]).toEqual([200, { ok: true, storage: false }])
-    const refused = await ask('https://api.example.com/api/health')
+  it('answers what’s addressed to this machine only as `wrangler dev` serves it, and asks anything else for a token', async () => {
+    const me = await worker.fetch(new Request('http://localhost:8788/api/me'), { ...env, LET_IN_THIS_MACHINE: 'true' })
+    expect(me.status).toBe(200)
+    expect((await ask('http://localhost:8788/api/me')).status).toBe(401)
+    const refused = await ask('https://api.example.com/api/me')
     expect([refused.status, refused.headers.get('www-authenticate')]).toEqual([401, 'Bearer realm="Curlytail studio"'])
   })
 

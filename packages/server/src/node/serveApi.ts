@@ -1,17 +1,13 @@
-import { existsSync } from 'node:fs'
 import { type Server, createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { join } from 'node:path'
-import { siteFolder } from '@munsonlabs/sitefolder'
+import { notTheServers } from '../answers'
 import { createHandler } from '../handler'
 import type { Auth, Origins, ServerModule, Settings, Storage } from '../types/index'
 import { leanWhenPublished } from './published'
 import { sendResponse, toRequest } from './requests'
 
-export interface ServeStudioOptions {
+export interface ServeApiOptions {
   storage: Storage
-  // The built studio's folder (`dist/`); without it, the API alone, the studio's page served from wherever it's hosted.
-  pages?: string
   port?: number
   host?: string
   auth: Auth
@@ -21,19 +17,16 @@ export interface ServeStudioOptions {
   bodyLimit?: number
 }
 
-export interface ServedStudio {
+export interface ServedApi {
   server: Server
   url: string
   close: () => Promise<void>
 }
 
-const noPage = () => new Response('This server answers /api/ and /published/; the studio is served from its own address.', { status: 404 })
-
-// The built studio's pages and its server on one port, any Node host or container: the handler a Worker runs, its page
-// the folder's files. Everything but what's published is behind the lock.
-export async function serveStudio({
+// The API and what's published on one port, any Node host or container: the handler a Worker runs. Everything but
+// what's published is behind the lock.
+export async function serveApi({
   storage,
-  pages,
   port = 8787,
   host,
   auth,
@@ -41,17 +34,11 @@ export async function serveStudio({
   modules,
   env = process.env,
   bodyLimit,
-}: ServeStudioOptions): Promise<ServedStudio> {
+}: ServeApiOptions): Promise<ServedApi> {
   // Node can't tell a request from this machine from one a proxy in front of it forwarded, so localOnly is no lock here.
-  if (!auth) throw new Error('[curlytail] serveStudio needs a lock: an auth such as oidcFromEnv().')
-  if (pages && !existsSync(join(pages, 'index.html')))
-    throw new Error(`[curlytail] serveStudio's pages, ${pages}, have no index.html: build the studio first.`)
+  if (!auth) throw new Error('[curlytail] serveApi needs a lock: an auth such as oidcFromEnv().')
   const handle = createHandler({ auth, origins, modules, bodyLimit })
-  // A bundler's hashed files never change.
-  const page = pages && siteFolder(pages, { immutable: /^\/assets\// })
-  // With no page, anything but the server's paths is a 404 to anyone, as there's nothing behind the lock to keep.
-  const answer = async (request: Request) =>
-    page ? handle(request, { storage, env, page }) : ((await handle.fetch(request, { storage, env })) ?? noPage())
+  const answer = async (request: Request) => (await handle.fetch(request, { storage, env })) ?? notTheServers()
   const server = createServer((req, res) => {
     toRequest(req)
       .then(async (request) => leanWhenPublished(request, await answer(request)))

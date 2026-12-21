@@ -41,12 +41,7 @@ export async function addressOf(call: Call, project: string, branch: string, liv
   return newest?.aliases?.[0] ?? newest?.url
 }
 
-/** The environment's next deployment takes these up. A variable set to null is removed. */
-export async function configureProject(call: Call, project: string, environment: 'production' | 'preview', settings: object): Promise<void> {
-  await call('PATCH', `/pages/projects/${project}`, { deployment_configs: { [environment]: settings } })
-}
-
-/** Run in `folder`, so Pages finds a `functions/` folder beside the build when there is one. */
+/** `output` is a path within `folder`, where wrangler runs. */
 export function deployToPages(
   login: Login,
   { folder, output, project, branch }: { folder: string; output: string; project: string; branch: string },

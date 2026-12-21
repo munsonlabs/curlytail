@@ -49,10 +49,6 @@ export interface Host {
   env?: Settings
 }
 
-export interface HostWithPage extends Host {
-  page: (request: Request) => Response | Promise<Response>
-}
-
 // `role`, the least a request needs for it; none for what's published, which is open.
 export interface Route {
   method: string
@@ -73,7 +69,6 @@ export interface RouteContext extends Host {
 export type RouteAnswer = (request: Request, context: RouteContext) => Promise<Response>
 
 export interface Handler {
-  (request: Request, host: HostWithPage): Promise<Response>
   fetch(request: Request, host: Host): Promise<Response | undefined>
   routes(): Route[]
 }

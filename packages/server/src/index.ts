@@ -11,7 +11,6 @@ export type {
   Auth,
   Handler,
   Host,
-  HostWithPage,
   ModuleContext,
   ModuleRouteAnswer,
   ModuleRouteContext,

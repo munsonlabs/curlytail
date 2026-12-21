@@ -9,13 +9,6 @@ const SIGN_IN = 'This studio is locked: sign in to come in.'
 export const refused = (auth: Auth) =>
   auth.asksFor ? json({ error: SIGN_IN }, 401, { 'WWW-Authenticate': auth.asksFor }) : json({ error: NOT_THROUGH_THE_LOCK }, 403)
 
-// A page refused is read by a person: a sentence, not JSON.
-export const refusedPage = (auth: Auth) =>
-  new Response(auth.asksFor ? SIGN_IN : NOT_THROUGH_THE_LOCK, {
-    status: auth.asksFor ? 401 : 403,
-    headers: { 'content-type': 'text/plain; charset=utf-8', ...(auth.asksFor && { 'WWW-Authenticate': auth.asksFor }) },
-  })
-
 // A browser sends any site's POST of text or a form without asking first: one that changes something must say it's JSON.
 export const notSaidJson = (request: Request) => request.method === 'POST' && !request.headers.get('content-type')?.startsWith('application/json')
 

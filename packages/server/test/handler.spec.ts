@@ -188,37 +188,11 @@ describe('errors', () => {
   })
 })
 
-describe('called itself', () => {
-  it('answers every request, what isn’t the server’s with the host’s page, behind the same lock', async () => {
-    const handle = createHandler({ auth: byHeader })
-    const host = { storage: memoryStorage(), page: () => new Response('the studio’s page') }
-    const ask = (path, headers = {}) => handle(new Request(`https://studio.example.com${path}`, { headers }), host)
-
-    expect(await (await ask('/', asEditor)).text()).toBe('the studio’s page')
-    expect((await ask('/')).status).toBe(403)
-    expect((await ask('/api/health')).status).toBe(403)
-  })
-})
-
-describe('the page behind the lock', () => {
-  const handle = createHandler({ auth: tokenLock('s3cret') })
-  const host = { storage: memoryStorage(), page: () => new Response('the studio’s page') }
-  const signedIn = { authorization: 'Bearer s3cret' }
-  const ask = (path: string, headers = {}) => handle(new Request(`https://studio.example.com${path}`, { headers }), host)
-
-  it('answers a page asked for without signing in 401, in a sentence, asking for what the lock wants', async () => {
-    for (const asked of [ask('/'), ask('/libraries/news'), ask('/', { authorization: 'Bearer wrong' })]) {
-      const answer = await asked
-      expect(answer.status).toBe(401)
-      expect(answer.headers.get('www-authenticate')).toBe('Bearer realm="Curlytail studio"')
-      expect(await answer.text()).toBe('This studio is locked: sign in to come in.')
-    }
-  })
-
-  it('serves the page signed in, and never asks for what’s published', async () => {
-    expect(await (await ask('/', signedIn)).text()).toBe('the studio’s page')
-    const published = await ask('/published/news/index.json')
-    expect(published.status).toBe(404)
-    expect(published.headers.get('www-authenticate')).toBeNull()
+describe('what’s published, outside the lock', () => {
+  it('never asks a reader of what’s published to sign in', async () => {
+    const handle = createHandler({ auth: tokenLock('s3cret') })
+    const published = await handle.fetch(new Request('https://studio.example.com/published/news/index.json'), { storage: memoryStorage() })
+    expect(published?.status).toBe(404)
+    expect(published?.headers.get('www-authenticate')).toBeNull()
   })
 })
