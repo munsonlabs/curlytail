@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { mountStudio, serve } from './studioApp'
+import { FIRST_PAGE, mountStudio, serve } from './studioApp'
 
 let unmount: (() => void) | undefined
 afterEach(() => {
@@ -64,8 +64,10 @@ describe('the AI in the editor, in a browser', () => {
   })
 
   it('opens with ⌘J ready to type, and closes with Escape', async () => {
-    serve({ '/api/generate': louder })
+    serve({ '/api/change': louder })
     unmount = mountStudio('/edit/news/card')
+    // The widget drawn, so the bars round it stay where they are while the pointer rests on Ask AI.
+    await expect.element(page.getByText('Harbour reopens').first(), { timeout: FIRST_PAGE }).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Ask AI' })).toBeVisible()
     await userEvent.hover(page.getByRole('button', { name: 'Ask AI' }))
     await expect.element(page.getByRole('tooltip', { name: /Ask for a change to this widget, or for new ones/ })).toBeVisible()

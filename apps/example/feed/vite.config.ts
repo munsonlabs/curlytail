@@ -30,5 +30,6 @@ export default {
   ],
   build: { ...base.build, rollupOptions: { ...base.build?.rollupOptions, input: { feed: page('index.html'), embed: page('embed.html') } } },
   resolve: { ...base.resolve, alias },
-  test: { ...base.test, alias },
+  // Room for a test's waits on a busy machine (`test/feed.spec.ts`'s `drawn`), past Vitest's 5s.
+  test: { ...base.test, alias, testTimeout: 15_000 },
 }

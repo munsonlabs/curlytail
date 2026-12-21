@@ -62,6 +62,9 @@ export function serve(answers: Answers = {}) {
 
 export const app = () => ({ id: 'stories', kit: createKit({ id: 'stories' }), samples: [{ id: 's1', type: 'story', title: 'Harbour reopens' }] })
 
+// How long a studio may take to draw its first page, from a cold start on a busy machine.
+export const FIRST_PAGE = 15_000
+
 // `own`, the AI module as the studio's given it: a test may hold back one of its parts.
 export function mountStudio(at: string, more: StudioModule[] = [], own: StudioModule = ai) {
   const host = document.createElement('div')

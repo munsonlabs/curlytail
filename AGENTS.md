@@ -70,7 +70,8 @@ A package's tests read every other package from source (`packages/vite.source.ts
 - A programmer's mistake throws a sentence (`[curlytail] …`); anything a user or a file can get wrong is returned as
   problems, never thrown.
 - Tests check behaviour through a package's entry, written as sentences. What needs a real browser is a spec in the
-  package's `test/browser/`, mounted with `vitest-browser-vue`.
+  package's `test/browser/`, mounted with `vitest-browser-vue`. A test waits for state, never for time (the root
+  README's Develop).
 - Code, tests and docs name no real app, publisher or person: `example.com`, and names made up for the test. An
   address a package needs is an option; `buildtools/checks/agnostic.ts` catches one written in.
 - A package's entry exports what something outside it imports, and nothing more.

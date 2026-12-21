@@ -28,16 +28,9 @@ describe('the rules of when a widget draws, in a browser', () => {
     await userEvent.fill(second, 'title')
     await page.getByRole('option', { name: 'title', exact: true }).click()
     await expect.element(second).toHaveValue('title')
-    // The path's suggestions may still be shutting as the test's list is clicked open: clicked again only while it's shut.
-    // Held as the element itself, as an open list hides the rest of the page from getByRole.
-    await expect.element(page.getByRole('combobox', { name: 'Test' }).nth(1)).toBeInTheDocument()
-    const test = page.getByRole('combobox', { name: 'Test' }).nth(1).element()
-    await expect
-      .poll(async () => {
-        if (test.getAttribute('aria-expanded') !== 'true') await userEvent.click(test)
-        return !!page.getByRole('option', { name: 'is one of' }).query()
-      })
-      .toBe(true)
+    // The path's suggestions gone from the page, not just shutting, before the test's list is opened.
+    await expect.element(page.getByRole('listbox')).not.toBeInTheDocument()
+    await page.getByRole('combobox', { name: 'Test' }).nth(1).click()
     await page.getByRole('option', { name: 'is one of' }).click()
     await userEvent.fill(page.getByRole('textbox', { name: 'Value' }).nth(1), 'Live, Gone')
     await expect.element(page.getByText('Takes 1 of 3 samples')).toBeVisible()
