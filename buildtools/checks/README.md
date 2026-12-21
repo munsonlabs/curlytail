@@ -10,6 +10,7 @@ prints what's wrong and exits with 1, or says all's well.
 | `modules.ts`  | Imports point down the layers, modules reach each other through services, and `docs/modules.md` is current (`--write`). | `npm run checks`, `verify` |
 | `readmes.ts`  | Every README table cell is one plain line, 120 characters at most.                                                      | `npm run checks`, `verify` |
 | `size.ts`     | What a reader downloads of core stays within its budget. After a build.                                                 | `verify`, CI               |
+| `bareApp.ts`  | A fresh app with core and Vue alone builds, asking for none of core's optional peers. After a build.                    | `verify`, CI               |
 | `audit.ts`    | No high or critical advisory against a dependency, but those it lists. Needs the network.                               | CI                         |
 
 - `agnostic.ts` looks for a local port or a deployed address in code, and for the example (`apps/example`, or one of
@@ -18,4 +19,7 @@ prints what's wrong and exits with 1, or says all's well.
   (`node buildtools/checks/readmes.ts packages/studio`), it checks only those.
 - `size.ts` measures each entry a reader's page loads with what it loads at once, gzipped together, and the
   stylesheet, which holds every token's default and every block's CSS.
+- `bareApp.ts` builds a scratch app importing core's main entry and its stylesheet with Vite, under
+  `node_modules/.cache/`. The repo has the optional peers installed for its own tests, so the check notes each one the
+  build asks for instead, and fails on any.
 - `audit.ts` says, for each advisory it lets through, why it can wait.

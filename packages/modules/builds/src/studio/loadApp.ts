@@ -1,6 +1,7 @@
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
 import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry, webviewPagesOf } from '../installedApp'
+import { OPTIONAL_ENTRIES } from '../optionalEntries'
 import { previewAt } from '../previewPage'
 import type { AppJson, InstalledPages, LoadedApp, Read, StudioEntry } from '../types/index'
 import { addStylesheet } from './addStylesheet'
@@ -25,7 +26,7 @@ export const installedPages = (appJson: AppJson, address: string): InstalledPage
 const isEntry = (entry: unknown): entry is StudioEntry => typeof (entry as StudioEntry | undefined)?.kit === 'object'
 
 async function loadEntry(base: string, appJson: AppJson): Promise<Read<{ entry: StudioEntry }>> {
-  shareModules()
+  shareModules(OPTIONAL_ENTRIES)
   try {
     if (appJson.files.includes(STYLESHEET)) await addStylesheet(`${base}${STYLESHEET}`)
     const { default: entry } = await importEntry(`${base}${STUDIO_ENTRY}`)

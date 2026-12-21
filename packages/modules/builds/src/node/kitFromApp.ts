@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
 import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry } from '../installedApp'
+import { OPTIONAL_ENTRIES } from '../optionalEntries'
 import type { AppJson, NodeApp, Read, StudioEntry } from '../types/index'
 
 // Only the studio entry's own scripts are kept, and none whose name climbs out of its folder.
@@ -51,7 +52,7 @@ async function keepScripts(base: string, files: string[], folder: string): Promi
 async function loadEntry(base: string, appJson: AppJson, folder: string): Promise<Read<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>> {
   const problem = await keepScripts(base, appJson.files, folder)
   if (problem) return { problem }
-  shareModules()
+  shareModules(OPTIONAL_ENTRIES)
   try {
     const { default: entry } = (await import(/* @vite-ignore */ pathToFileURL(join(folder, STUDIO_ENTRY)).href)) as {
       default?: StudioEntry & Pick<NodeApp, 'webviews'>

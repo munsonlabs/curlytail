@@ -108,6 +108,8 @@ jobs:
       - run: vp run -r --cache build
       # What readers download, against its budget: it needs the build.
       - run: node buildtools/checks/size.ts
+      # A fresh app with core and Vue alone builds, none of core's optional peers installed: it needs the build too.
+      - run: node buildtools/checks/bareApp.ts
       - run: vp run --cache @curlytail/pegboard#size
       # Every package's dist, and the AI command's bundle, each kept where it is from the repo's root, for a later job to
       # publish.

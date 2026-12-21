@@ -34,8 +34,9 @@ with `--w-` before it.
    (`--ws-hover-color`) over the node's inline style. Hover applies only where there's a pointer, and pressed comes last
    so it wins. It eases between them unless the reader asked for less motion.
 
-`index.ts` imports it, so an app drawing a widget has it. `styles.d.css.ts` types that import for a package reading core
-from source.
+`index.ts` imports it, so a package reading core from source has it. The build gathers it into `dist/style.css`, which
+an app imports itself (`@curlytail/core/style.css`). `styles.d.css.ts` types the import for a package reading core from
+source.
 
 **`themes.ts`.** `defineTheme` checks a theme, `{ id, label?, dark?, scheme?, values }`, its values by token name.
 `lightTheme` changes nothing, and names `darkTheme`, which sets the colours, as its partner.

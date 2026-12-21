@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import * as vue from 'vue'
 import * as app from '@curlytail/core'
 import * as editing from '@curlytail/core/editing'
-import { SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
+import { OPTIONAL_MODULES, SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
 import manifest from '../package.json'
 
 type Page = typeof globalThis & { [SHARED_KEY]?: { load(id: string): Promise<object> } }
@@ -46,6 +46,21 @@ describe('sharing the page’s modules', () => {
     page[SHARED_KEY] = first
     shareModules()
     expect(page[SHARED_KEY]).toBe(first)
+  })
+
+  it('shares an entry drawing with an optional peer only where it’s said how to load it, never loading it itself', async () => {
+    expect(OPTIONAL_MODULES).toEqual(['@curlytail/core/icon', '@curlytail/core/video'])
+    shareModules()
+    await expect(page[SHARED_KEY]!.load('@curlytail/core/video')).rejects.toThrow("@curlytail/core/video isn't on this page")
+    const video = { videoBlock: {} }
+    shareModules({ '@curlytail/core/video': async () => video })
+    expect(await page[SHARED_KEY]!.load('@curlytail/core/video')).toBe(video)
+  })
+
+  it('shares the icon entry once the page has loaded it', async () => {
+    shareModules()
+    const icon = await import('@curlytail/core/icon')
+    expect(await page[SHARED_KEY]!.load('@curlytail/core/icon')).toBe(icon)
   })
 
   it('says a module it doesn’t share isn’t', async () => {

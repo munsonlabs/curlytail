@@ -26,6 +26,7 @@ export default defineConfig({
           'vp run --cache test:buildtools',
           'vp run -r --cache build',
           'node buildtools/checks/size.ts',
+          'node buildtools/checks/bareApp.ts',
           'vp run --cache @curlytail/pegboard#size',
           'node buildtools/checks/packages.ts',
           'node buildtools/checks/agnostic.ts',
