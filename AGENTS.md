@@ -52,8 +52,9 @@ A package's tests read every other package from source (`packages/vite.source.ts
 - **Confirm before** a deploy, a publish, a push, a force-push, or anything that deletes.
 - **Commit in small steps,** one idea each: `type(scope): what it does now, in words`, ending `(#N)` when it's a ticket's.
 - **Docs follow code** in the same commit.
-- **A changeset** (`npx changeset`) comes with a change to what a package ships, in the same commit; docs, tests
-  and the playground need none (`.changeset/README.md`).
+- **A changeset** (`npx changeset`), one sentence, comes with a change to what a published package (core, sdk,
+  pegboard, ai-cli) ships, in the same commit; a private package, docs, tests and the playground need none
+  (`.changeset/README.md`).
 
 ## How the code is written
 

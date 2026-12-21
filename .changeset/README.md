@@ -1,7 +1,9 @@
 # Changesets
 
-Every change that affects a package needs a changeset: a small file in this folder naming the packages it touches, the
-bump level, and the line that will appear in their changelogs. Releases are driven by
+Every change to what a published package ships needs a changeset: a small file in this folder naming the packages it
+touches, the bump level, and the line that will appear in their changelogs. The published packages are
+`@curlytail/core`, `@curlytail/sdk`, `@curlytail/pegboard` and `@curlytail/ai-cli`; a private one needs none, as
+Changesets leaves it alone (`privatePackages` in `config.json`: never versioned, never tagged). Releases are driven by
 [Changesets](https://github.com/changesets/changesets), as in `munsonlabs/packages`.
 
 ## Writing one
@@ -29,12 +31,12 @@ Each push to `main` runs Release (`.github/workflows/release.yml`): CI, then, on
 `npm run version-packages`, which turns them into version bumps and each package's `CHANGELOG.md`, deletes them, and
 updates the lockfile. Merging that pull request publishes, to npm, every public package whose version npm hasn't got,
 from the `dist` CI built and tested on that commit (downloaded, never built again), each with npm's provenance: which
-commit and run made it. A `private` package is versioned and gets its changelog, but is never published. One run waits
+commit and run made it. A `private` package is left as it is: no version, no changelog, never published. One run waits
 for another on `main`, so two never publish at once.
 
 `@curlytail/core` and `@curlytail/sdk` are public, what an app installs, `@curlytail/pegboard`, the UI kit, and
 `@curlytail/ai-cli` (`apps/ai`), the AI's command as one bundle carrying what isn't on npm yet; the rest are private.
-Their first changeset waits here, so their first release is a Version Packages pull request, never a `0.0.0` published
+Each one's first changeset waits here, so their first release is a Version Packages pull request, never a `0.0.0` published
 as it is. A package that only peers on one that moved is left as it is while the new version is in its range
 (`onlyUpdatePeerDependentsWhenOutOfRange`): Changesets would otherwise make it a major.
 
