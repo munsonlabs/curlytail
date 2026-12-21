@@ -34,7 +34,7 @@ describe('the Extensions page, in a browser', () => {
     await expect.element(page.getByText('extension-example adds AcmeSparkline')).toBeVisible()
     await expect.poll(() => document.querySelector('.extension-card acme-sparkline')?.shadowRoot?.textContent ?? '').toContain('Readers')
     await expect.element(page.getByText('Loaded')).toBeVisible()
-    expect(JSON.stringify(await client.requests.api('GET', '/api/extensions/news'))).toContain('"AcmeSparkline"')
+    await expect.poll(async () => JSON.stringify(await client.requests.api('GET', '/api/extensions/news'))).toContain('"AcmeSparkline"')
 
     unmount()
     unmount = mountStudio('/edit/news/card', [extensions, inspector])
