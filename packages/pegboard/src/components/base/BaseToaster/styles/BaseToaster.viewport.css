@@ -82,14 +82,18 @@
 :where(.base-toaster > .base-toast[data-swipe='end'][data-swipe-direction='down']) {
   animation: base-toaster-swipe-down var(--editor-duration-slow) var(--editor-ease-out) forwards;
 }
+/* A step and a fade, never its whole height from off the page: its actions are where they stay from its first frame, so
+   a click the moment it's there lands on them. */
 @keyframes base-toaster-in-from-bottom {
   from {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(0.5rem);
   }
 }
 @keyframes base-toaster-in-from-top {
   from {
-    transform: translateY(-100%);
+    opacity: 0;
+    transform: translateY(-0.5rem);
   }
 }
 @keyframes base-toaster-out-to-bottom {
