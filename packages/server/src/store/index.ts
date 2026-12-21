@@ -1,4 +1,5 @@
 import type { Storage } from '../types/index'
+import type { LibraryAccess } from '@curlytail/sdk/api'
 import { accessStore } from './access'
 import { changeQueue } from './changeQueue'
 import { draftingStore } from './drafting'
@@ -34,6 +35,7 @@ export function createStore(storage: Storage) {
     drafts: library.drafts,
     layouts: library.layouts,
     theme: library.theme,
+    themeTemplate: library.themeTemplate,
     icons: library.icons,
     samples: library.samples,
     previewFile: preview.previewFile,
@@ -45,7 +47,12 @@ export function createStore(storage: Storage) {
     revisions: drafting.revisions,
     history: drafting.history,
     historyEntry: drafting.historyEntry,
-    create: oneAtATime(library.create),
+    // Shared with `access` in the same change, so no one else sees it unshared in between.
+    create: oneAtATime(async (given: { id?: unknown; name?: unknown }, access?: LibraryAccess) => {
+      const made = await library.create(given)
+      if (access) await shared.writeAccess(made.id, access)
+      return made
+    }),
     remove: oneAtATime(trash.trash),
     trashed: oneAtATime(trash.trashed),
     restore: oneAtATime(trash.restore),
@@ -54,11 +61,12 @@ export function createStore(storage: Storage) {
     saveTheme: oneAtATime((id: string, vars: Record<string, unknown>, revision?: number) => drafting.saveKind(id, 'theme', vars, revision)),
     saveLayouts: oneAtATime((id: string, layouts: unknown[], revision?: number) => drafting.saveKind(id, 'layouts', layouts, revision)),
     restoreHistory: oneAtATime(drafting.restoreHistory),
-    saveIcons: oneAtATime(library.saveIcons),
-    saveSamples: oneAtATime(library.saveSamples),
+    saveIcons: oneAtATime(library.writeIcons),
+    saveThemeTemplate: oneAtATime(library.writeThemeTemplate),
+    saveSamples: oneAtATime(library.writeSamples),
     savePreview: oneAtATime(preview.savePreview),
     saveSettings: oneAtATime(studio.saveSettings),
-    saveAccess: oneAtATime(shared.saveAccess),
+    saveAccess: oneAtATime(shared.writeAccess),
     addImage: oneAtATime(images.addImage),
     removeImage: oneAtATime(images.removeImage),
     saveFonts: oneAtATime(fonts.saveFonts),

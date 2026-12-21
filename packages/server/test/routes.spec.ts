@@ -135,6 +135,15 @@ describe('what a library keeps while it’s edited', () => {
     expect((await ask('PUT', '/api/libraries/news/samples', { samples: { feeds: [{ url: 'file:///etc' }] } })).status).toBe(400)
   })
 
+  it('keeps the template’s look as the library last took it, none to begin with, checked, and forgets it with null', async () => {
+    expect((await ask('GET', '/api/libraries/news/theme/template')).body.template).toBeNull()
+    await ask('PUT', '/api/libraries/news/theme/template', { template: { base: { '--w-accent': '#07866b' } } })
+    expect((await ask('GET', '/api/libraries/news/theme/template')).body.template).toEqual({ base: { '--w-accent': '#07866b' } })
+    expect((await ask('PUT', '/api/libraries/news/theme/template', { template: { base: { '--w-accent': 1 } } })).status).toBe(400)
+    await ask('PUT', '/api/libraries/news/theme/template', { template: null })
+    expect((await ask('GET', '/api/libraries/news/theme/template')).body.template).toBeNull()
+  })
+
   it('keeps a history of its saves, and makes one the drafts again', async () => {
     await ask('PUT', '/api/libraries/news/drafts', { widgets: [{ id: 'card' }] })
     const [first] = (await ask('GET', '/api/libraries/news/history')).body.history

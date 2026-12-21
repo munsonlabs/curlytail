@@ -1,43 +1,46 @@
 import { hashText } from '../library/format'
-import type { Definition, TemplateOrigin, TemplateUpdate } from '../types'
+import type { TemplateOrigin, TemplateUpdate, Templated } from '../types'
 import { clone } from './tree'
-import { isRecord, keysInOrder } from './units'
+import { isRecord } from './isRecord'
+import { keysInOrder } from './units'
 
-export const isTemplateOrigin = (value: unknown): value is TemplateOrigin =>
+export const isTemplateOrigin = (value: unknown): value is TemplateOrigin<Templated> =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   value.id !== '' &&
   typeof value.fingerprint === 'string' &&
   isRecord(value.base) &&
-  isRecord(value.base.root)
+  (isRecord(value.base.root) || Array.isArray(value.base.sections))
 
-export function withoutTemplate(definition: Definition): Definition {
-  if (!('template' in definition)) return definition
-  const { template: _origin, ...rest } = definition
-  return rest
+export function withoutTemplate<Item extends Templated>(item: Item): Item {
+  if (!('template' in item)) return item
+  const { template: _origin, ...rest } = item
+  return rest as Item
 }
 
-const asText = (definition: Definition) => JSON.stringify(keysInOrder(withoutTemplate(definition)))
+const asText = (item: Templated) => JSON.stringify(keysInOrder(withoutTemplate(item)))
 
-export const fingerprint = (definition: Definition): string => hashText(asText(definition))
+const cloned = <Item extends Templated>(item: Item): Item => clone(withoutTemplate(item))
 
-export const rebaseOnTemplate = (definition: Definition, widget: Definition): Definition => ({
-  ...clone(withoutTemplate(definition)),
-  template: { id: widget.id, fingerprint: fingerprint(widget), base: clone(withoutTemplate(widget)) },
+export const fingerprint = (item: Templated): string => hashText(asText(item))
+
+export const rebaseOnTemplate = <Item extends Templated>(item: Item, template: Item): Item => ({
+  ...cloned(item),
+  template: { id: template.id, fingerprint: fingerprint(template), base: cloned(template) },
 })
 
-export const copyFromTemplate = (widget: Definition): Definition => rebaseOnTemplate(widget, widget)
+export const copyFromTemplate = <Item extends Templated>(template: Item): Item => rebaseOnTemplate(template, template)
 
 // The copy is compared with its base as text, not by fingerprint: a clash would update a copy someone has edited.
-export function templateUpdate(draft: Definition, template: readonly Definition[]): TemplateUpdate | undefined {
+export function templateUpdate<Item extends Templated>(draft: Item, template: readonly Item[]): TemplateUpdate<Item> | undefined {
   const origin = draft.template
   if (!isTemplateOrigin(origin)) return undefined
-  const widget = template.find((each) => each.id === origin.id)
-  if (!widget) return { gone: true }
-  if (fingerprint(widget) === origin.fingerprint) return undefined
-  return { gone: false, widget, edited: asText(draft) !== asText(origin.base) }
+  const now = template.find((each) => each.id === origin.id)
+  if (!now) return { gone: true }
+  if (fingerprint(now) === origin.fingerprint) return undefined
+  return { gone: false, now, edited: asText(draft) !== asText(origin.base) }
 }
 
 // What's put back in a copy's place (its live version, an earlier one) is still that copy.
-export const keepingTemplate = (draft: Definition | undefined, replacement: Definition): Definition =>
-  draft?.template ? { ...withoutTemplate(replacement), template: draft.template } : replacement
+export const keepingTemplate = <Item extends Templated>(draft: Item | undefined, replacement: Item): Item =>
+  draft?.template ? ({ ...withoutTemplate(replacement), template: draft.template } as Item) : replacement

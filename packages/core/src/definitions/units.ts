@@ -15,6 +15,8 @@ export interface Units {
   children: Map<string, string[]>
   parents: Map<string, string>
   variants: string[]
+  // What a node is called in words where it has no block to say it (a layout's sections and slots).
+  words?: Map<string, string>
 }
 
 const DEFINITION_SPLIT = ['props', 'vars', 'state', 'fetch']
@@ -50,7 +52,7 @@ export const hasVariant = (units: Units, id: string): boolean => units.values.ha
 
 export const nodeType = (units: Units, id: string): unknown => units.values.get(keyOf({ variant: null, node: id, field: 'type', name: null }))
 
-function addUnits(values: Map<string, unknown>, at: Pick<Spot, 'variant' | 'node'>, record: object, split: string[], leftOut: string[]) {
+export function addUnits(values: Map<string, unknown>, at: Pick<Spot, 'variant' | 'node'>, record: object, split: string[], leftOut: string[]) {
   for (const [field, value] of Object.entries(record)) {
     if (leftOut.includes(field) || value === undefined) continue
     if (split.includes(field) && isRecord(value) && Object.keys(value).length)
@@ -87,7 +89,8 @@ function put(record: Record<string, unknown>, field: string, name: string | null
   else record[field] = isRecord(held) && isRecord(value) ? { ...value, ...held } : value
 }
 
-export function fromUnits(units: Units, { version, id }: Pick<Definition, 'version' | 'id'>): Definition {
+// Each node's, each variant's and each override's fields, put back together from their units.
+export function recordsOf(units: Units) {
   const records = new Map<string, Record<string, unknown>>()
   for (const [key, value] of units.values) {
     const { variant, node, field, name } = spotOf(key)
@@ -97,17 +100,26 @@ export function fromUnits(units: Units, { version, id }: Pick<Definition, 'versi
     records.set(owner, record)
   }
   const own = (variant: string | null, node: string | null) => records.get(JSON.stringify([variant, node])) ?? {}
+  const overridesIn = (variantId: string) => {
+    const overrides: Record<string, Record<string, unknown>> = {}
+    for (const [owner, record] of records) {
+      const [variant, node] = JSON.parse(owner) as [string | null, string | null]
+      if (variant === variantId && node !== null) overrides[node] = record
+    }
+    return overrides
+  }
+  return { own, overridesIn }
+}
+
+export function fromUnits(units: Units, { version, id }: Pick<Definition, 'version' | 'id'>): Definition {
+  const { own, overridesIn } = recordsOf(units)
   const nodeAt = (nodeId: string): TreeNode => {
     const kids = units.children.get(nodeId)
     const node = own(null, nodeId) as unknown as TreeNode
     return kids ? { ...node, children: kids.map(nodeAt) } : node
   }
   const variants = units.variants.map((variantId): Variant => {
-    const overrides: Record<string, NodeOverride> = {}
-    for (const [owner, record] of records) {
-      const [variant, node] = JSON.parse(owner) as [string | null, string | null]
-      if (variant === variantId && node !== null) overrides[node] = record as NodeOverride
-    }
+    const overrides = overridesIn(variantId) as Record<string, NodeOverride>
     const variant = own(variantId, null) as unknown as Variant
     return Object.keys(overrides).length ? { ...variant, overrides } : variant
   })

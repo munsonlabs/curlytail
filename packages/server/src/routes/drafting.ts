@@ -22,6 +22,9 @@ const DRAFTED: Drafted[] = [
   { kind: 'theme', path: PATHS.theme, key: 'vars', fits: isObject, expected: 'Send { vars: {...} }.' },
 ]
 
+const isLookOrigin = (value: unknown) =>
+  isObject(value) && isObject(value.base) && Object.values(value.base).every((token) => typeof token === 'string')
+
 // Without one (a script's save, say), it's saved whatever the server has.
 const revisionOf = (body: unknown) => {
   const revision = fieldOf(body, 'revision')
@@ -44,7 +47,8 @@ function draftedRoutes(router: Router, { kind, path, key, fits, expected }: Draf
   })
 }
 
-// A library's drafts, look and layouts, each with its revision, and its icon set and samples, each saved whole.
+// A library's drafts, look and layouts, each with its revision, and its icon set, the template's look it last took and its
+// samples, each saved whole.
 export function draftingRoutes(router: Router) {
   for (const drafted of DRAFTED) draftedRoutes(router, drafted)
 
@@ -57,6 +61,16 @@ export function draftingRoutes(router: Router) {
     if (problem) throw new ServerError(problem)
     await context.store.saveIcons(library, icons as Record<string, unknown>)
     return json({ icons })
+  })
+
+  router.get(PATHS.themeTemplate, async (_request, context) => json({ template: await context.store.themeTemplate(await knownLibrary(context)) }))
+
+  router.put(PATHS.themeTemplate, async (request, context) => {
+    const library = await knownLibrary(context)
+    const template = fieldOf(await bodyOf(request), 'template')
+    if (template !== null && !isLookOrigin(template)) throw new ServerError('Send { template: { base: { "<token>": "<value>" } } }, or null.')
+    await context.store.saveThemeTemplate(library, template as Record<string, unknown> | null)
+    return json({ template })
   })
 
   router.get(PATHS.samples, async (_request, context) => json({ samples: await context.store.samples(await knownLibrary(context)) }))

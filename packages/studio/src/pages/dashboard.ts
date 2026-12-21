@@ -1,11 +1,13 @@
-import type { Definition, IconSet, RetiredUse, TemplateUpdate, TokenValues } from '@curlytail/core'
-import { templateUpdate } from '@curlytail/core/editing'
-import type { DraftStatus } from '@curlytail/editor'
+import { plural } from '@curlytail/pegboard'
+import type { Definition, IconSet, LayoutDefinition, LookOrigin, RetiredUse, TemplateUpdate, Templated, TokenValues } from '@curlytail/core'
 
 export interface Overview {
   drafts: Definition[]
   vars: TokenValues
   icons: IconSet
+  layouts: LayoutDefinition[]
+  // The template's look as the library last took it, where it took one.
+  lookTemplate?: LookOrigin
 }
 
 export const draftGroups = (drafts: readonly Definition[]) =>
@@ -29,23 +31,9 @@ export function retiredSummary(uses: readonly RetiredUse[]) {
   }
 }
 
-// What the app's template, as this build has it, has changed of each draft copied from it, by the draft's id.
-export function templateUpdates(drafts: readonly Definition[], template: readonly Definition[]): Map<string, TemplateUpdate> {
-  const updates = new Map<string, TemplateUpdate>()
-  for (const draft of drafts) {
-    const update = templateUpdate(draft, template)
-    if (update) updates.set(draft.id, update)
-  }
-  return updates
-}
+export const changedCount = (updates: ReadonlyMap<string, TemplateUpdate<Templated>>) => [...updates.values()].filter((update) => !update.gone).length
 
-export const templateStatus = (update: TemplateUpdate | undefined): DraftStatus | undefined =>
-  update && (update.gone ? { label: 'No longer in the template', color: 'neutral' } : { label: 'Template updated', color: 'info' })
-
-export function templateUpdatesLabel(updates: ReadonlyMap<string, TemplateUpdate>) {
-  const changed = [...updates.values()].filter((update) => !update.gone).length
-  return changed ? `${changed} template update${changed === 1 ? '' : 's'}` : undefined
-}
+export const templateUpdatesLabel = (count: number) => (count ? plural(count, 'template update') : undefined)
 
 // Kept while the studio's open, by client, so two studios on one page never share one.
 const overviewsSeen = new WeakMap<object, Map<string, Overview>>()

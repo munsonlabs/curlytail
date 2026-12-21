@@ -70,15 +70,17 @@ export interface Definition {
   template?: TemplateOrigin
 }
 
-export interface TemplateOrigin {
-  // The template widget's id, and a fingerprint of it as it was copied.
+export interface TemplateOrigin<Item = Definition> {
+  // The template's widget or layout's id, and a fingerprint of it as it was copied.
   id: string
   fingerprint: string
   // The copy as it was made, which tells a copy edited since from one left as it was.
-  base: Definition
+  base: Item
 }
 
-export type TemplateUpdate = { gone: true } | { gone: false; widget: Definition; edited: boolean }
+export type Templated = Definition | LayoutDefinition
+
+export type TemplateUpdate<Item extends Templated = Definition> = { gone: true } | { gone: false; now: Item; edited: boolean }
 
 export type TemplateSide = 'template' | 'library'
 
@@ -111,6 +113,25 @@ export interface TemplateMerge {
   definition: Definition
   unpicked: TemplateClash[]
   errors: Problem[]
+}
+
+export interface LayoutTemplateMerge {
+  layout: LayoutDefinition
+  unpicked: TemplateClash[]
+  errors: LayoutProblem[]
+}
+
+// The template's look as a library last took it: each token's value, by its CSS name.
+export interface LookOrigin {
+  base: TokenValues
+}
+
+// A token the template has changed since: its value then and now, and the library's own where it set one.
+export interface TokenUpdate {
+  token: string
+  was?: string
+  now?: string
+  library?: string
 }
 
 export interface FetchSpec {
@@ -737,6 +758,8 @@ export interface LayoutDefinition {
   widths?: Record<string, 'full'>
   variants?: LayoutVariant[]
   requires?: string[]
+  // Kept in the studio's layouts only: a publication leaves it out.
+  template?: TemplateOrigin<LayoutDefinition>
 }
 
 export type SlotOverride = Partial<Omit<LayoutSlot, 'id'>>

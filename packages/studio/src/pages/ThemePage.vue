@@ -1,26 +1,32 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { type Definition, type IconSet, type TokenValues, Widget } from '@curlytail/core'
-import { AppPage, LoadError, ThemeTokens, libraryKit, useLibraryTheme } from '@curlytail/editor'
+import { type Definition, type IconSet, type LookOrigin, type TemplateSide, type TokenValues, Widget } from '@curlytail/core'
+import { isTokenClash, lookUpdates } from '@curlytail/core/editing'
+import { AppPage, LibraryLoadError, ThemeTokens, libraryKit } from '@curlytail/editor'
+import { useLibraryTheme } from '../sync/useLibraryTheme'
 import { useHost } from '@curlytail/editor/host'
 import {
+  afterPageChange,
   BaseAlert,
   BaseButton,
   BaseTooltip,
-  type ChangeOptions,
   Card,
+  type ChangeOptions,
   EditorSegmented,
+  plural,
   SaveProblem,
-  afterPageChange,
   undoControls,
   useHistory,
   useNarrowScreen,
+  useNotify,
   usePageScheme,
   useShortcuts,
 } from '@curlytail/pegboard'
 import { PATHS, ownerOf } from '@curlytail/sdk/api'
 import LibraryFonts from '../components/LibraryFonts.vue'
+import LookReview from '../components/LookReview.vue'
+import { takenLook } from './takenLook'
 import { changedTokens, previewWidgets } from './theme'
 
 const library = String(useRoute().params.library)
@@ -42,12 +48,14 @@ const loaded = ref(false)
 const readError = ref('')
 const serverError = computed(() => theme.error.value || readError.value)
 const themeRead = new Promise<void>((resolve) => watch(theme.loaded, (done) => done && resolve(), { immediate: true }))
-void Promise.all([themeRead, client.icons(library).catch(() => ({})), client.drafts(library)])
-  .then(async ([, set, widgets]) => {
+const lookTemplate = ref<LookOrigin | null>(null)
+void Promise.all([themeRead, client.icons(library).catch(() => ({})), client.drafts(library), client.themeTemplate(library).catch(() => null)])
+  .then(async ([, set, widgets, origin]) => {
     await afterPageChange()
     opened.value = vars.value
     icons.value = set as IconSet
     drafts.value = widgets as Definition[]
+    lookTemplate.value = origin as LookOrigin | null
     loaded.value = true
   })
   .catch((error: Error) => (readError.value = error.message))
@@ -59,6 +67,7 @@ const changed = computed(() => changedTokens(opened.value, vars.value))
 
 // A drag is many changes and one step: its first look is kept until the change that ends it.
 const history = useHistory()
+const notify = useNotify()
 let stepFrom: TokenValues | undefined
 function change(next: TokenValues, { record = true }: ChangeOptions = {}) {
   if (cantEdit.value) return
@@ -71,6 +80,45 @@ function change(next: TokenValues, { record = true }: ChangeOptions = {}) {
 const { shortcuts, buttons } = undoControls(history)
 useShortcuts(shortcuts)
 const useFont = (font: TokenValues) => change({ ...vars.value, ...font })
+
+// What the template has changed of its look since the library last took it: tokens it never set already follow, and it
+// picks for each it set. Taking it is a step undo takes back, the look and where it last took the template's together.
+const templateTheme = computed(() => workspace.theme ?? {})
+const updates = computed(() => (loaded.value ? lookUpdates(vars.value, lookTemplate.value ?? undefined, templateTheme.value) : []))
+const clashes = computed(() => updates.value.filter(isTokenClash).length)
+const reviewing = ref(false)
+function takeLook(picks: Record<string, TemplateSide> = {}) {
+  const before = { vars: vars.value, origin: lookTemplate.value }
+  const after = takenLook(vars.value, updates.value, templateTheme.value, picks)
+  function apply(state: typeof before) {
+    vars.value = state.vars
+    lookTemplate.value = state.origin
+    void Promise.all([theme.save(), client.saveThemeTemplate(library, state.origin)]).catch(notify.failed)
+  }
+  apply(after)
+  history.record('Take the template’s look', { undo: () => apply(before), redo: () => apply(after) })
+  reviewing.value = false
+}
+const lookAlert = computed(() => {
+  const count = updates.value.length
+  if (!count) return undefined
+  const tokens = plural(count, 'token')
+  return {
+    description: clashes.value ? `It changed ${tokens}, ${clashes.value} of which this library set.` : `It changed ${tokens} this library never set.`,
+    actions: [
+      clashes.value
+        ? { label: 'Review', icon: 'i-lucide-git-merge', color: 'info' as const, variant: 'soft' as const, onClick: () => (reviewing.value = true) }
+        : {
+            label: 'Update',
+            icon: 'i-lucide-refresh-cw',
+            color: 'info' as const,
+            variant: 'soft' as const,
+            disabled: !!cantEdit.value,
+            onClick: () => takeLook(),
+          },
+    ],
+  }
+})
 
 // Too narrow for the tokens beside the widgets, one is shown at a time.
 const stacked = useNarrowScreen(1024)
@@ -120,7 +168,16 @@ const shows = (view: 'tokens' | 'widgets') => !stacked.value || showing.value ==
     </template>
 
     <BaseAlert v-if="cantEdit" color="neutral" variant="subtle" icon="i-lucide-lock" title="Yours to look at" :description="cantEdit" />
-    <LoadError v-if="serverError" :library="library" :missing="missing" :error="serverError" />
+    <BaseAlert
+      v-if="lookAlert"
+      color="info"
+      variant="subtle"
+      icon="i-lucide-layout-template"
+      title="The template’s look has changed"
+      :description="lookAlert.description"
+      :actions="lookAlert.actions"
+    />
+    <LibraryLoadError v-if="serverError" :library="library" :every-library="{ name: 'home' }" :missing="missing" :error="serverError" />
     <div v-else-if="loaded" class="theme-page">
       <EditorSegmented v-if="stacked" v-model="showing" :items="views" label="Show" size="md" fill />
       <Card v-show="shows('tokens')" variant="outline" :ui="{ root: 'theme-page-tokens' }">
@@ -152,6 +209,7 @@ const shows = (view: 'tokens' | 'widgets') => !stacked.value || showing.value ==
         </figure>
       </section>
     </div>
+    <LookReview v-model:open="reviewing" :updates="updates" :cant-edit="cantEdit" @save="takeLook" />
     <SaveProblem v-if="loaded" :conflict="conflict" :error="saveError" :retry="theme.retry" what="this library" />
   </AppPage>
 </template>

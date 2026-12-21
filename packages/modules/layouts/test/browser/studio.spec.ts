@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import type { LayoutDefinition } from '@curlytail/core'
+import { copyFromTemplate, templateUpdate, withoutTemplate } from '@curlytail/core/editing'
 import { pickLayout } from '@curlytail/core/layout'
 import { defineModule } from '@curlytail/editor/host'
+import { pageHeld } from '@curlytail/pegboard'
 import layouts from '@curlytail/layouts/studio'
 import { definitions, home, kit, samples } from './mountLayoutEditor'
-import { hold, mountStudio, serve, watchBoxes } from './studioApp'
+import { hold, mountStudio, serve, undoOnToast, watchBoxes } from './studioApp'
 
 const app = { id: 'stories', kit, samples, context: { isActive: true } }
 const members = (): LayoutDefinition => ({ ...home(), id: 'members', name: 'Members', match: ['app.isActive'] })
@@ -72,6 +74,50 @@ describe('the layouts module, in a browser', () => {
     await expect.poll(() => news.layouts?.map((layout) => layout.id)).toEqual(['members', 'home'])
     await expect.element(page.getByText(/^Never used/)).not.toBeInTheDocument()
     expect(pickLayout(news.layouts ?? [], (path) => (path === 'app.isActive' ? true : undefined))?.id).toBe('members')
+  })
+
+  it('marks each copy of a layout the template has changed, updating one left as it was in a click, with Undo', async () => {
+    const homeNow = { ...home(), name: 'Home page' }
+    const news = serve({ drafts: definitions, layouts: [copyFromTemplate(home())] })
+    unmount = mountStudio('/libraries/news/layouts', { modules: [layouts], app: { ...app, layouts: [homeNow] } })
+    await expect.element(page.getByText('Template updated')).toBeVisible()
+    await page.getByRole('button', { name: 'Update', exact: true }).click()
+    await expect.poll(() => news.layouts).toEqual([copyFromTemplate(homeNow)])
+    await expect.element(page.getByText('Template updated')).not.toBeInTheDocument()
+    await undoOnToast('Updated Home to the template’s')
+    await expect.poll(() => news.layouts).toEqual([copyFromTemplate(home())])
+  })
+
+  it('saves a template update once, so it never clashes with itself', async () => {
+    const homeNow = { ...home(), name: 'Home page' }
+    const news = serve({ drafts: definitions, layouts: [copyFromTemplate(home())] })
+    unmount = mountStudio('/libraries/news/layouts', { modules: [layouts], app: { ...app, layouts: [homeNow] } })
+    await page.getByRole('button', { name: 'Update', exact: true }).click()
+    await expect.poll(() => news.layouts).toEqual([copyFromTemplate(homeNow)])
+    await expect.poll(() => pageHeld.value).toBe(false)
+    expect(news.layoutSaves).toBe(1)
+    await expect.element(page.getByText(/Someone else changed/)).not.toBeInTheDocument()
+  })
+
+  it('reviews an edited copy against its changed template layout, and merges the two', async () => {
+    const homeNow: LayoutDefinition = { ...home(), columns: 24 }
+    const news = serve({ drafts: definitions, layouts: [{ ...copyFromTemplate(home()), name: 'Our home' }] })
+    unmount = mountStudio('/libraries/news/layouts', { modules: [layouts], app: { ...app, layouts: [homeNow] } })
+    await page.getByRole('button', { name: 'Review' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect.element(dialog.getByText('Changed the columns from 12 to 24')).toBeVisible()
+    await expect.element(dialog.getByText('Changed the name from "Home" to "Our home"')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Merge' }).click()
+    await expect.poll(() => news.layouts?.[0]?.columns).toBe(24)
+    expect(withoutTemplate(news.layouts![0]!)).toEqual({ ...homeNow, name: 'Our home' })
+    expect(templateUpdate(news.layouts![0]!, [homeNow])).toBeUndefined()
+  })
+
+  it('copies the template’s layouts it adds, each knowing where it came from', async () => {
+    const news = serve({ drafts: definitions, layouts: [members()] })
+    unmount = mountStudio('/libraries/news/layouts', { modules: [layouts], app: { ...app, layouts: [home()] } })
+    await page.getByRole('button', { name: 'Apply template' }).click()
+    await expect.poll(() => news.layouts).toEqual([members(), copyFromTemplate(home())])
   })
 
   it('puts a layout changed since what’s live back to how it is there, where a module publishes them', async () => {

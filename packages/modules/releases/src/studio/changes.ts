@@ -23,8 +23,10 @@ export const nothingSince = (since: Since) => !since.added.length && !since.chan
 
 type Kept = Definition | LayoutDefinition
 
+const layoutAsPublished = (layout: LayoutDefinition) => withRequires(withoutTemplate(layout), 'layout')
+
 const sameAsLive = (draft: Kept, live: Kept) =>
-  'root' in draft ? asPublished(draft) === JSON.stringify(live) : JSON.stringify(withRequires(draft, 'layout')) === JSON.stringify(live)
+  'root' in draft ? asPublished(draft) === JSON.stringify(live) : JSON.stringify(layoutAsPublished(draft)) === JSON.stringify(live)
 
 // What discarding a draft's changes puts back: its live version, or why there's nothing to.
 export function discardable<Each extends Kept>(draft: Each | undefined, live: readonly Each[]): { live?: Each; why?: string } {
@@ -49,4 +51,4 @@ export const themeChangedSince = (live: object | undefined, drafted: object | un
 export const iconsChangedSince = (live: object | undefined, drafted: object | undefined) => setText(drafted) !== setText(live)
 
 export const layoutsChangedSince = (live: readonly LayoutDefinition[], drafted: readonly LayoutDefinition[]) =>
-  JSON.stringify(live) !== JSON.stringify(drafted.map((layout) => withRequires(layout, 'layout')))
+  JSON.stringify(live) !== JSON.stringify(drafted.map(layoutAsPublished))

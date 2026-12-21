@@ -1,4 +1,4 @@
-import { type KeptSamples, LIBRARY_ID, partOf } from '@curlytail/sdk/api'
+import { type KeptSamples, LIBRARY_ID, ownerOf } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import type { Library, ListedLibrary } from '../types/index'
 import type { JsonFiles } from './json'
@@ -9,11 +9,13 @@ const RESERVED = ['app', 'runtime', 'samples', 'summary', 'trash']
 
 const MOST_NAME = 80
 
+export const readLibraries = ({ readJson }: Pick<JsonFiles, 'readJson'>) => readJson<Library[]>(LIBRARIES_FILE, [])
+
 export function libraryStore({ readJson, writeJson, namesUnder }: JsonFiles) {
-  const libraries = () => readJson<Library[]>(LIBRARIES_FILE, [])
+  const libraries = () => readLibraries({ readJson })
 
   // A webview is there whenever its library is.
-  const has = async (id: string) => (await libraries()).some((library) => library.id === (partOf(id)?.owner ?? id))
+  const has = async (id: string) => (await libraries()).some((library) => library.id === ownerOf(id))
 
   const parts = (id: string) => namesUnder(`${libraryFolder(id)}/parts`)
 
@@ -50,16 +52,18 @@ export function libraryStore({ readJson, writeJson, namesUnder }: JsonFiles) {
     parts,
     create,
     drafts,
-    saveDrafts: writer<unknown[]>('drafts.json'),
+    writeDrafts: writer<unknown[]>('drafts.json'),
     // Undefined when a library has never had any, so the studio starts it with the kit's.
     layouts: reader<unknown[] | undefined>('layouts.json', undefined),
-    saveLayouts: writer<unknown[]>('layouts.json'),
+    writeLayouts: writer<unknown[]>('layouts.json'),
     theme: reader<Record<string, unknown>>('theme.json', {}),
-    saveTheme: writer<Record<string, unknown>>('theme.json'),
+    writeTheme: writer<Record<string, unknown>>('theme.json'),
+    themeTemplate: reader<Record<string, unknown> | null>('theme-template.json', null),
+    writeThemeTemplate: writer<Record<string, unknown> | null>('theme-template.json'),
     icons: reader<Record<string, unknown>>('icons.json', {}),
-    saveIcons: writer<Record<string, unknown>>('icons.json'),
+    writeIcons: writer<Record<string, unknown>>('icons.json'),
     samples: reader<KeptSamples>('samples.json', {}),
-    saveSamples: writer<KeptSamples>('samples.json'),
+    writeSamples: writer<KeptSamples>('samples.json'),
   }
 }
 

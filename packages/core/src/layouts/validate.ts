@@ -1,3 +1,5 @@
+import { isTemplateOrigin } from '../definitions/fromTemplate'
+import { isRecord } from '../definitions/isRecord'
 import { LAYOUT_VERSION } from '../formats/layouts'
 import { featureIssue, unknownFeatures } from '../formats/features'
 import { versionIssue } from '../formats/steps'
@@ -18,8 +20,7 @@ interface Known {
   repeating: Set<string>
 }
 
-const isFullWidths = (widths: unknown): boolean =>
-  typeof widths === 'object' && widths !== null && !Array.isArray(widths) && Object.values(widths).every((width) => width === 'full')
+const isFullWidths = (widths: unknown): boolean => isRecord(widths) && Object.values(widths).every((width) => width === 'full')
 
 const isRepeat = (repeat: unknown): boolean => repeat === undefined || repeat === true || (Number.isInteger(repeat) && (repeat as number) >= 1)
 
@@ -31,6 +32,8 @@ function layoutProblems(layout: LayoutDefinition, columns: number): string[] {
   if (!Number.isInteger(columns) || columns < 1 || columns > 24) problems.push('Columns must be a whole number from 1 to 24')
   if (layout.widths !== undefined && !isFullWidths(layout.widths))
     problems.push('Widths name widgets whose items take a row of their own, as { "<widget>": "full" }')
+  if (layout.template !== undefined && !isTemplateOrigin(layout.template))
+    problems.push('"template" is the template layout it was copied from: { "id", "fingerprint", "base" }')
   return problems
 }
 

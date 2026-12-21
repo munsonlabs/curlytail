@@ -27,8 +27,10 @@ it, and undo.
   rules and back, and `describeTest`, which says a test in words.
 - `EDITOR_MODES` and `editorModeItem`, Simple or Full as another editor offers it.
 - The page frame a studio's pages and a module's share: `AppPage`, `AppMark`, `CurlytailPaw`, `DraftCard`,
-  `EditorSkeleton`, `LoadError`, `PhonePreview`, `providePageActions`, `libraryKit`, `readLibraryLook`, `sampleFor` and
-  `svgMark`, and the template's `templateOf`, `missingFromTemplate`, `withTemplate` and `startLibrary`.
+  `LayoutSketch`, `EditorSkeleton`, `LoadError`, `PhonePreview`, `providePageActions`, `libraryKit`, `readLibraryLook`,
+  `sampleFor` and `svgMark`. With them come the template's `templateOf`, `missingFromTemplate`, `withTemplate`,
+  `startLibrary`, `templateUpdates`, `templateStatus` and `changedTemplate`, and `TemplateReview`, an edited copy
+  reviewed against its changed template widget or layout.
 - `useDrafts`, `useLayouts`, `useLibraryTheme` and `useLibraryIcons`, which keep a library's parts in step with the
   server.
 - `createStudio`, a studio's state with no page, to test a plugin against.

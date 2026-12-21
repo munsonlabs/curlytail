@@ -153,6 +153,8 @@ export interface LibraryWorkspace {
   client?: Client
   widgets: Definition[]
   layouts: unknown[]
+  // The template's look, where the library's app has a template: what a library that sets nothing looks like.
+  theme?: TokenValues
   context?: Record<string, unknown>
   samples: Ref<unknown[]>
   feeds?: Ref<LoadedFeed[]>

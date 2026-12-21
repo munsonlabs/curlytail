@@ -2,8 +2,18 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { LayoutDefinition } from '@curlytail/core'
-import { admitLayout, shadowedLayouts } from '@curlytail/core/editing'
-import { AppPage, LoadError, ModuleParts, missingFromTemplate, useLayouts, withTemplate } from '@curlytail/editor'
+import { admitLayout, copyFromTemplate, keepingTemplate, shadowedLayouts } from '@curlytail/core/editing'
+import {
+  AppPage,
+  LibraryLoadError,
+  ModuleParts,
+  TemplateReview,
+  changedTemplate,
+  missingFromTemplate,
+  templateStatus,
+  templateUpdates,
+  useLayouts,
+} from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import { PATHS } from '@curlytail/sdk/api'
 import {
@@ -15,6 +25,7 @@ import {
   CardGridSkeleton,
   DisabledReason,
   NameIdModal,
+  plural,
   SaveProblem,
   SectionPill,
   useAction,
@@ -52,8 +63,9 @@ const move = (at: number, by: number) => (layouts.value = moved(layouts.value, a
 // The layouts readers have, where a module publishes them (releases): one changed since can go back to how it is there.
 const liveOf = useLiveLayouts(host, library)
 function discard(layout: LayoutDefinition) {
-  const back = liveOf(layout)
-  if (!back) return
+  const live = liveOf(layout)
+  if (!live) return
+  const back = keepingTemplate(layout, live)
   layouts.value = layouts.value.map((each) => (each.id === layout.id ? back : each))
   toast.add({ title: `${back.name ?? back.id} is back to how it’s live`, icon: 'i-lucide-undo-dot' })
 }
@@ -63,10 +75,38 @@ const fromTemplate = computed(() => (loaded.value ? missingFromTemplate(seed, la
 const fromTemplateNames = computed(() => fromTemplate.value.map((layout) => layout.name ?? layout.id).join(', '))
 const applyTemplate = useAction(async () => {
   const added = fromTemplate.value.length
-  layouts.value = withTemplate(seed, layouts.value)
+  layouts.value = [...layouts.value, ...fromTemplate.value.map(copyFromTemplate)]
   await synced.save()
-  toast.add({ title: `Added ${added} layout${added === 1 ? '' : 's'} from the template`, icon: 'i-lucide-layout-template' })
+  toast.add({ title: `Added ${plural(added, 'layout')} from the template`, icon: 'i-lucide-layout-template' })
 })
+
+// The copies of the template's layouts this build of the app has changed: one left as it was updates in a click, an
+// edited one is reviewed. Either is saved at once, with Undo.
+const updates = computed(() => templateUpdates(loaded.value ? layouts.value : [], seed))
+const saveFromTemplate = useAction(async (id: string, next: LayoutDefinition, said: string) => {
+  const before = layouts.value
+  layouts.value = before.map((layout) => (layout.id === id ? next : layout))
+  await synced.save()
+  reviewOpen.value = false
+  toast.add({
+    title: said,
+    icon: 'i-lucide-layout-template',
+    actions: [{ label: 'Undo', icon: 'i-lucide-undo-2', onClick: () => ((layouts.value = before), void synced.save()) }],
+  })
+})
+function updateFromTemplate(layout: LayoutDefinition) {
+  const now = changedTemplate(updates.value, layout, false)
+  if (now) void saveFromTemplate.run(layout.id, copyFromTemplate(now), `Updated ${layout.name ?? layout.id} to the template’s`)
+}
+// Kept as it was opened while it closes, though what it reviewed is saved and no longer asks.
+const reviewing = ref<{ layout: LayoutDefinition; now: LayoutDefinition }>()
+const reviewOpen = ref(false)
+function review(layout: LayoutDefinition) {
+  const now = changedTemplate(updates.value, layout, true)
+  if (!now) return
+  reviewing.value = { layout, now }
+  reviewOpen.value = true
+}
 
 // Asking for a new layout is a module's (the AI's): with none, the page has no place for it.
 const canAsk = host.partsAt('layouts-ask').length > 0
@@ -98,7 +138,13 @@ const create = useAction(async () => {
       </DisabledReason>
     </template>
 
-    <LoadError v-if="synced.error.value && !loaded" :library="library" :missing="synced.missing.value" :error="synced.error.value" />
+    <LibraryLoadError
+      v-if="synced.error.value && !loaded"
+      :library="library"
+      :every-library="{ name: 'home' }"
+      :missing="synced.missing.value"
+      :error="synced.error.value"
+    />
     <CardGridSkeleton v-else-if="!loaded" label="Loading the layouts" />
     <template v-else>
       <section v-if="canAsk" class="layouts-ask">
@@ -133,11 +179,28 @@ const create = useAction(async () => {
             :total="layouts.length"
             :shadowed-by="shadowed.get(layout.id)"
             :changed="!!liveOf(layout)"
+            :status="templateStatus(updates.get(layout.id))"
             :cant-change="cantChange"
             @move="(by) => move(at, by)"
             @remove="remove(layout.id)"
             @discard="discard(layout)"
-          />
+          >
+            <template v-if="changedTemplate(updates, layout, false) || changedTemplate(updates, layout, true)" #actions>
+              <DisabledReason v-if="changedTemplate(updates, layout, false)" v-slot="{ off }" :reason="cantChange">
+                <BaseButton
+                  label="Update"
+                  icon="i-lucide-refresh-cw"
+                  size="xs"
+                  color="info"
+                  variant="soft"
+                  :disabled="off"
+                  :loading="saveFromTemplate.running"
+                  @click="updateFromTemplate(layout)"
+                />
+              </DisabledReason>
+              <BaseButton v-else label="Review" icon="i-lucide-git-merge" size="xs" color="info" variant="soft" @click="review(layout)" />
+            </template>
+          </LayoutCard>
           <AddCard v-if="!cantChange" label="New layout" description="A lead and the rest, to start" @click="creating = true" />
         </CardGrid>
       </section>
@@ -170,6 +233,16 @@ const create = useAction(async () => {
       />
     </template>
 
+    <TemplateReview
+      v-if="reviewing"
+      v-model:open="reviewOpen"
+      :library="reviewing.layout"
+      :template="reviewing.now"
+      :kit="workspace.kit"
+      :cant-edit="cantChange"
+      :saving="saveFromTemplate.running"
+      @save="(next, said) => saveFromTemplate.run(reviewing!.layout.id, next, said)"
+    />
     <NameIdModal
       v-model:open="creating"
       v-model:name="newName"

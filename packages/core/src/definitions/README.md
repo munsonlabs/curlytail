@@ -2,37 +2,38 @@
 
 A definition as data.
 
-| File               | What it does                                                                      |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `tree.ts`          | Walking a tree, finding a node, its parent and its path, and copying a definition |
-| `paths.ts`         | A value path split and read, and an `on` binding read                             |
-| `match.ts`         | Tests, the one place they run, and the widget a piece of data draws               |
-| `shadowed.ts`      | Each widget or layout never picked, as an earlier one always takes its data       |
-| `testProblems.ts`  | What's wrong with a test, in words every check shares                             |
-| `matchProblems.ts` | `validateMatch`: what's wrong with a `match`, as problems                         |
-| `scope.ts`         | The rule for a name a path reads under, and the names a widget keeps for itself   |
-| `styles.ts`        | A node's own look: its style, its rules and its bound style                       |
-| `states.ts`        | How a node looks while it's hovered, pressed or focused                           |
-| `variants.ts`      | A variant, a diff over the base by node id, found and applied                     |
-| `variantRules.ts`  | Which variant a widget draws in                                                   |
-| `sizes.ts`         | `widthToSize` and `SIZES`: a width named `narrow`, `medium` or `wide`             |
-| `slots.ts`         | What a block's places take                                                        |
-| `valuesInScope.ts` | What a node can read                                                              |
-| `parts.ts`         | Every part that sets a block's props, walked once                                 |
-| `renames.ts`       | A block's renamed props, read under their new names, and written for older builds |
-| `updateToKit.ts`   | Update to the kit: a library's drafts brought up to date                          |
-| `fromTemplate.ts`  | A copy of a template widget: where it came from, and what's changed since         |
-| `units.ts`         | A definition as units, one per node's or variant's prop, and back                 |
-| `threeWay.ts`      | A base and two sides changed from it: what each changed, where they clash, merged |
-| `templateMerge.ts` | An edited copy and its changed template widget, compared and merged on its base   |
-| `admit.ts`         | A widget or a layout from outside a studio's storage, brought in one way          |
-| `read.ts`          | `readDefinition`: a definition as this Curlytail and its kit read it              |
-| `validate.ts`      | `validateDefinition`: every problem in a definition                               |
-| `accessibility.ts` | `accessibilityWarnings`: a picture or a control with no words for it              |
-| `retired.ts`       | Each use of a block its kit has retired                                           |
-| `schemeColours.ts` | A warning for each colour set that a dark theme would change                      |
-| `fetch.ts`         | A widget's own data from URLs                                                     |
-| `slug.ts`          | `slug` turns a name into an id, and `freeId` numbers it when it's taken           |
+| File               | What it does                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `tree.ts`          | Walking a tree, finding a node, its parent and its path, and copying a definition   |
+| `paths.ts`         | A value path split and read, and an `on` binding read                               |
+| `isRecord.ts`      | `isRecord`: whether a value is an object of values by key, as every check reads one |
+| `match.ts`         | Tests, the one place they run, and the widget a piece of data draws                 |
+| `shadowed.ts`      | Each widget or layout never picked, as an earlier one always takes its data         |
+| `testProblems.ts`  | What's wrong with a test, in words every check shares                               |
+| `matchProblems.ts` | `validateMatch`: what's wrong with a `match`, as problems                           |
+| `scope.ts`         | The rule for a name a path reads under, and the names a widget keeps for itself     |
+| `styles.ts`        | A node's own look: its style, its rules and its bound style                         |
+| `states.ts`        | How a node looks while it's hovered, pressed or focused                             |
+| `variants.ts`      | A variant, a diff over the base by node id, found and applied                       |
+| `variantRules.ts`  | Which variant a widget draws in                                                     |
+| `sizes.ts`         | `widthToSize` and `SIZES`: a width named `narrow`, `medium` or `wide`               |
+| `slots.ts`         | What a block's places take                                                          |
+| `valuesInScope.ts` | What a node can read                                                                |
+| `parts.ts`         | Every part that sets a block's props, walked once                                   |
+| `renames.ts`       | A block's renamed props, read under their new names, and written for older builds   |
+| `updateToKit.ts`   | Update to the kit: a library's drafts brought up to date                            |
+| `fromTemplate.ts`  | A copy of a template widget or layout: where it came from, and what's changed since |
+| `units.ts`         | A definition as units, one per node's or variant's prop, and back                   |
+| `threeWay.ts`      | A base and two sides changed from it: what each changed, where they clash, merged   |
+| `templateMerge.ts` | An edited copy and its changed template widget, compared and merged on its base     |
+| `admit.ts`         | A widget or a layout from outside a studio's storage, brought in one way            |
+| `read.ts`          | `readDefinition`: a definition as this Curlytail and its kit read it                |
+| `validate.ts`      | `validateDefinition`: every problem in a definition                                 |
+| `accessibility.ts` | `accessibilityWarnings`: a picture or a control with no words for it                |
+| `retired.ts`       | Each use of a block its kit has retired                                             |
+| `schemeColours.ts` | A warning for each colour set that a dark theme would change                        |
+| `fetch.ts`         | A widget's own data from URLs                                                       |
+| `slug.ts`          | `slug` turns a name into an id, and `freeId` numbers it when it's taken             |
 
 **`tree.ts`.** `walk` visits a tree root first. `findNode` finds a node by id, `parentOf` the node holding it, and
 `pathTo` the ids from the root down to it. `clone` copies a definition to edit through JSON, as `structuredClone`
@@ -165,10 +166,11 @@ have, whether set, bound or in a variant's override. It answers `{ drafts, chang
 a sentence (`describeChange`, `Card: Button's "active" is taken out`). It answers the very list when nothing changed. A
 block the kit hasn't got is left alone.
 
-**`fromTemplate.ts`.** A widget copied from its app's template keeps where it came from in its `template`: the template
-widget's `id`, a `fingerprint` of it as copied, and the copy as it was made, its `base`. It's a field of the draft, so
-it goes wherever the draft does: saved, loaded, kept in the drafts' history, undone and redone. A publication leaves it
-out (`createPublication`, `createLibrary`), so a reader's app never gets it.
+**`fromTemplate.ts`.** A widget or a layout copied from its app's template keeps where it came from in its `template`:
+the template's widget's or layout's `id`, a `fingerprint` of it as copied, and the copy as it was made, its `base`.
+It's a field of the draft, so it goes wherever the draft does: saved, loaded, kept in the drafts' history, undone and
+redone. A publication leaves it out (`createPublication`, `createLibrary`, and the releases module for a layout), so a
+reader's app never gets it. Each function here takes a widget or a layout alike.
 
 - `copyFromTemplate(widget)` copies a template widget, knowing where it came from.
 - `rebaseOnTemplate(definition, widget)` makes the template's widget now the base, so the copy stops asking.
@@ -176,18 +178,22 @@ out (`createPublication`, `createLibrary`), so a reader's app never gets it.
   in another order has the same one.
 - `templateUpdate(draft, template)` compares a copy with the template as a build has it now. It answers nothing for a
   widget not from the template, or one whose template widget is as it was copied. Its template widget gone, it answers
-  `{ gone: true }`. Changed, it answers `{ widget, edited }`: the template's widget now, and whether the draft is
+  `{ gone: true }`. Changed, it answers `{ now, edited }`: the template's widget now, and whether the draft is
   anything but its base (compared as text, never by fingerprint, so no clash ever updates an edited copy).
 - `withoutTemplate` is a widget as it's published; `keepingTemplate(draft, replacement)` keeps a copy a copy when its
   live or an earlier version is put back in its place.
-- `isTemplateOrigin` is the shape `validateDefinition` checks a `template` against.
+- `isTemplateOrigin` is the shape `validateDefinition` and `validateLayout` check a `template` against.
 
 **`units.ts`.** `toUnits` reads a definition as units, keyed by variant, node, field and name. Each prop, binding,
 action, style, state style and token is a unit of its own; a field that's whole (`if`, `when`, `order`) is one. A node's
 or a variant's `id` unit says it's there. Beside them are each node's parent, each parent's children in order, and the
-variants' order. `fromUnits` puts a definition back together. Nodes are found with `tree.ts`'s `walk`.
+variants' order. `fromUnits` puts a definition back together. Nodes are found with `tree.ts`'s `walk`. `recordsOf`
+gathers each node's, variant's and override's fields back from their units, for `fromUnits` and a layout's alike
+(`../layouts/units.ts`). A layout's units name its nodes in `words` (`slot "lead"`), as it has no blocks to say them.
 
-**`threeWay.ts`.** `compareThreeWay(base, library, template)` names what each side changed since the base:
+**`threeWay.ts`.** It works on units, so it's one engine for a widget and a layout. `compareUnits` and `mergeUnits` take
+the three as units; `compareThreeWay` and `mergeThreeWay` read three definitions as units first.
+`compareThreeWay(base, library, template)` names what each side changed since the base:
 
 - each node or variant `added` or `removed`;
 - each one `moved`: to another parent, or out of order among those the base shares (a tie names what came up);

@@ -2,7 +2,7 @@ import { createMemoryHistory } from 'vue-router'
 import { expect, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { createKit } from '@curlytail/core'
-import type { Definition } from '@curlytail/core'
+import type { Definition, LayoutDefinition, LookOrigin } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
 import type { LibraryAccess, Role, SignedInAs } from '@curlytail/sdk/api'
 import { type Session, createStudioApp } from '@curlytail/studio'
@@ -29,6 +29,8 @@ interface Kept {
   createdAt: string
   drafts: Definition[]
   vars?: Record<string, string>
+  layouts?: LayoutDefinition[]
+  lookTemplate?: LookOrigin | null
   samples?: Record<string, unknown>
   fonts?: Record<string, unknown>
   role?: Role
@@ -75,7 +77,7 @@ export function serve(
       return {
         libraries: listed().map((each) => ({ ...each, drafts: find(each.id)!.drafts, samples: [], look: { vars: {}, icons: {} }, modules: {} })),
       }
-    const [, , , id, kind] = path.split('/')
+    const [, , , id, kind, part] = path.split('/')
     const library = find(id ?? '')
     if (!library) return undefined
     if (!kind && method === 'DELETE') {
@@ -85,7 +87,10 @@ export function serve(
     }
     if (kind === 'drafts' && method === 'PUT') library.drafts = body.widgets as Definition[]
     if (kind === 'drafts') return { widgets: library.drafts, revision: 1 }
-    if (kind === 'layouts') return { layouts: [], revision: 1 }
+    if (kind === 'layouts' && method === 'PUT') library.layouts = body.layouts as LayoutDefinition[]
+    if (kind === 'layouts') return { layouts: library.layouts ?? [], revision: 1 }
+    if (kind === 'theme' && part === 'template' && method === 'PUT') library.lookTemplate = body.template as LookOrigin | null
+    if (kind === 'theme' && part === 'template') return { template: library.lookTemplate ?? null }
     if (kind === 'theme' && method === 'PUT') library.vars = body.vars as Record<string, string>
     if (kind === 'theme') return { vars: library.vars ?? {}, revision: 1 }
     if (kind === 'icons') return { icons: {} }

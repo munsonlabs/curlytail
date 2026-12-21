@@ -133,8 +133,6 @@ export interface Studio {
   readonly simple: boolean
   canvas: HTMLElement | undefined
   variant: VariantChoice
-  readonly following: boolean
-  readonly drawnIds: string[]
   readonly pinned: string | undefined
   readonly samples: readonly unknown[]
   readonly previews: readonly unknown[]
@@ -150,24 +148,16 @@ export interface Studio {
   drawnWith: Record<string, string>
   zoom: Zoom
   readonly scale: number
-  fitScale: number
-  readonly zoomMenu: BaseMenuItem[][]
-  readonly zoomShortcuts: Shortcut[]
   readonly context: Record<string, unknown>
   readonly readerContext: Record<string, unknown> | undefined
-  readonly readerKit: Kit
-  readonly actionsLog: LoggedCall[]
-  clearActionsLog(): void
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   readonly kept: Record<string, string>
   compact: number
-  bottomCompact: number
   readonly text: string
   readonly parseError: string
   readonly canUndo: boolean
   readonly canRedo: boolean
-  jsonBox: JsonEditorExposed | undefined
   readonly docks: Docks
   readonly notify: Notify
   readonly open: { palette: boolean; shortcuts: boolean; newWidget: boolean; import: boolean; export: boolean; match: boolean; variants: boolean }
@@ -196,6 +186,20 @@ export interface Studio {
   valuesAt(kit: Kit, definition: Definition, nodeId: string): ValueInScope[]
 }
 
+// The studio's own parts read this too: the shell's state, which no plugin relies on.
+export interface StudioState extends Studio {
+  readonly following: boolean
+  readonly drawnIds: string[]
+  fitScale: number
+  readonly zoomMenu: BaseMenuItem[][]
+  readonly zoomShortcuts: Shortcut[]
+  readonly readerKit: Kit
+  readonly actionsLog: LoggedCall[]
+  clearActionsLog(): void
+  bottomCompact: number
+  jsonBox: JsonEditorExposed | undefined
+}
+
 export interface LibraryLook {
   vars: TokenValues
   icons: IconSet
@@ -204,16 +208,6 @@ export interface LibraryLook {
 export interface LookClient {
   theme(library: string): Promise<unknown>
   icons(library: string): Promise<unknown>
-}
-
-export interface AppTemplate {
-  widgets: Definition[]
-  layouts: unknown[]
-}
-
-export interface TemplateClient {
-  saveDrafts(library: string, widgets: unknown[]): Promise<unknown>
-  saveLayouts(library: string, layouts: unknown[]): Promise<unknown>
 }
 
 export interface DraftStatus {

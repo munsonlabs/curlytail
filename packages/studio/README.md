@@ -90,11 +90,16 @@ is taken. It starts the library with the app's template or from scratch.
   template widget is gone says so on its card, and nothing more.
 - One edited since has **Review**: what the template and the library each changed, side by side, the clashes to pick.
   **Take the template's**, **Keep mine** or **Merge** saves it as a draft on the template's now, with Undo.
+- A pill counts what the template has changed across the widgets, the layouts and the look. It opens a menu of each,
+  the one place to update or review them all.
 - Coming back, the overview is drawn as it was left and scrolled where it was, then brought up to date.
 
 **Theme and Samples.** A library's Theme page edits its look for every widget: its tokens, beside its widgets drawn
 with them, and its fonts. The fonts are its app's own stylesheet and font files uploaded. Each family is offered first
-in font fields, and goes on the text or the headings in a click. The Samples page reads the library's feeds again each
+in font fields, and goes on the text or the headings in a click. A library started from its app's template takes the
+template's look, and when a later build changes it the Theme page says so. A token the library never set follows the
+template's in a click (**Update**). One it set is shown beside the template's, kept or taken one by one (**Review**).
+The Samples page reads the library's feeds again each
 time the library opens, and says why one fails. It keeps pasted samples beside the feeds, or alone, and **Use the
 kit's** forgets them.
 
@@ -208,7 +213,7 @@ the new library's app is installed, offering its `offeredAddress()`, and starts 
 **`workspaceFor(library)`**, made once, is what a library is edited with:
 
 - its kit with its own blocks (the `extensions` service's, where there is one);
-- its widgets and layouts from the app's template;
+- its widgets, layouts and look (`theme`) from the app's template;
 - its samples (kept with it on the server, else the app's, its feeds loaded) and their helpers (`sampleKey`,
   `kitSamples`, `layoutSamples`, `setSamples`, always there);
 - its look, and `savePreview()`.

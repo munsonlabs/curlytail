@@ -1,13 +1,14 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import type { Definition } from '@curlytail/core'
-import { copyFromTemplate } from '@curlytail/core/editing'
+import type { Definition, LayoutDefinition } from '@curlytail/core'
+import { copyFromTemplate, kitLook } from '@curlytail/core/editing'
 import {
   AppPage,
   AppMark,
   DraftCard,
   LoadError,
+  changedTemplate,
   libraryKit,
   missingFromTemplate,
   providePageActions,
@@ -15,9 +16,13 @@ import {
   sampleFor,
   startLibrary,
   templateOf,
+  templateStatus,
+  templateUpdates,
   withTemplate,
 } from '@curlytail/editor'
 import { card, kit, quote, samples } from './fixtures'
+
+const front: LayoutDefinition = { version: 1, id: 'front', name: 'Front', sections: [{ slots: [{ id: 'lead' }] }] }
 
 describe('AppPage', () => {
   it('draws its crumbs, then its title and description over what it holds', () => {
@@ -110,23 +115,37 @@ describe('an app’s template', () => {
     expect(withTemplate<{ id?: unknown }>([card, quote], [edited, own])).toEqual([edited, own, quote])
   })
 
-  it('is its widgets as the studio writes them, or nothing for no app', () => {
-    const { widgets, layouts } = templateOf({ kit, widgets: [card] })
+  it('is its widgets and layouts as the studio writes them, and its kit’s look, or nothing for no app', () => {
+    const { widgets, layouts, theme } = templateOf({ kit, widgets: [card], layouts: [front] })
     expect(widgets).toEqual([card])
-    expect(layouts).toEqual([])
-    expect(templateOf()).toEqual({ widgets: [], layouts: [] })
+    expect(layouts).toEqual([front])
+    expect(theme).toEqual(kitLook(kit))
+    expect(templateOf()).toEqual({ widgets: [], layouts: [], theme: {} })
   })
 
-  it('starts a library with copies of the template, each knowing the template widget it came from, or with nothing from scratch', async () => {
-    const client = { saveDrafts: vi.fn(async () => {}), saveLayouts: vi.fn(async () => {}) }
-    const template = { widgets: [card], layouts: [{ id: 'front' }] }
+  it('starts a library with copies of the template, each knowing the template widget or layout it came from, and its look, or with nothing from scratch', async () => {
+    const client = { saveDrafts: vi.fn(async () => {}), saveLayouts: vi.fn(async () => {}), saveThemeTemplate: vi.fn(async () => {}) }
+    const template = { widgets: [card], layouts: [front], theme: { '--w-accent': '#07866b' } }
     await startLibrary(client, 'sport', template, true)
     expect(client.saveDrafts).toHaveBeenCalledWith('sport', [copyFromTemplate(card)])
     expect(copyFromTemplate(card).template).toMatchObject({ id: card.id, base: card })
-    expect(client.saveLayouts).toHaveBeenCalledWith('sport', [{ id: 'front' }])
+    expect(client.saveLayouts).toHaveBeenCalledWith('sport', [copyFromTemplate(front)])
+    expect(client.saveThemeTemplate).toHaveBeenCalledWith('sport', { base: { '--w-accent': '#07866b' } })
     client.saveDrafts.mockClear()
+    client.saveThemeTemplate.mockClear()
     await startLibrary(client, 'sport', template, false)
     expect(client.saveDrafts).not.toHaveBeenCalled()
+    expect(client.saveThemeTemplate).not.toHaveBeenCalled()
     expect(client.saveLayouts).toHaveBeenLastCalledWith('sport', [])
+  })
+
+  it('marks each copy its template has changed since, by id, and says how', () => {
+    const changed = { ...front, name: 'Front page' }
+    const updates = templateUpdates([copyFromTemplate(front), { ...front, id: 'own' }], [changed])
+    expect([...updates.keys()]).toEqual([front.id])
+    expect(templateStatus(updates.get(front.id))).toEqual({ label: 'Template updated', color: 'info' })
+    expect(changedTemplate(updates, copyFromTemplate(front), false)).toEqual(changed)
+    expect(changedTemplate(updates, copyFromTemplate(front), true)).toBeUndefined()
+    expect(templateStatus({ gone: true })).toEqual({ label: 'No longer in the template', color: 'neutral' })
   })
 })

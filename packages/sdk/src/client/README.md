@@ -37,7 +37,8 @@ never got an answer is status 0.
 made, deleted, read from the trash and brought back. `access` and `saveAccess` are who each is shared with.
 
 **`draftingClient.ts`.** Drafts are brought up through core's format steps as they're read. It also covers layouts,
-look, icons, samples, preview files, history, images and fonts.
+look, the template's look a library last took (`themeTemplate`), icons, samples, preview files, history, images and
+fonts.
 
 **`samples.ts`.** `samplesFrom` takes an app's list, or the first list in an object, else answers `{ error }`.
 `fetchSamples` reads them from an app's API, and answers `{ error }` when it fails, never a throw.
