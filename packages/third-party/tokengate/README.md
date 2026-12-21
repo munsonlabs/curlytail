@@ -21,13 +21,41 @@ const token = clientCredentials({ issuer: 'https://auth.example.com', clientId, 
 const { token: accessToken, problem: why } = await token()
 ```
 
-| Export                                 | Does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokenChecker(options)`                | A function answering a JWT's `{ claims }`, or `{ problem }`, a sentence, when it isn't let in. Its keys are found through `<issuer>/.well-known/openid-configuration` (read once, again only after it failed) and its `jwks_uri` (kept, and read again for a key it hasn't got, no more than every 30 seconds). It checks the signature (by a key pair only), the issuer (the configuration's, which must be the one asked of), the expiry and `nbf` (within `clockTolerance`, 60 seconds), and the `audience`; or, given a `clientId` instead, for a provider whose tokens carry no audience, that it was given to that client (`client_id` or `azp`). |
-| `clientCredentials(options)`           | A function answering `{ token }` from the issuer's token endpoint (found the same way) for `clientId` and `clientSecret`, or `{ problem }`; kept until `earlyBy` (60) seconds before it runs out, and asked once for many at once. Its secret goes in the header, or in the form where the issuer takes it only there. An `audience` is sent as RFC 8707's `resource`, or as `audienceParameter` for a provider that names it otherwise; a `scope` as it is.                                                                                                                                                                                            |
-| `standInIssuer(options)` (`./standin`) | An issuer in memory, for tests: its configuration, keys and token endpoint answered by its `fetch`, nothing sent over a network. `sign(claims, { issuer, expiresIn, stranger, keyId })` signs a token as it, or with a key it never published; `client(id, secret)` is a client it gives tokens to by client credentials; `approve(authorizeAddress, claims, { expiresIn })` is its sign-in page, answering where it sends the browser back, with a code its token endpoint takes once, with the PKCE verifier; `asked`, what was asked of it.                                                                                                          |
+| Export                                 | What it is                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `tokenChecker(options)`                | A function that checks a JWT, answering its `{ claims }` or a `{ problem }`                |
+| `clientCredentials(options)`           | A function that gets a token by client credentials, answering `{ token }` or `{ problem }` |
+| `standInIssuer(options)` (`./standin`) | An issuer in memory, for tests, that sends nothing over a network                          |
 
-Each takes `fetch`, the global one unless it's given another. A checker or credentials made without what they need (an
-issuer; an audience or a client; a client's id and secret) is a programmer's mistake, and throws; anything a token, an
-issuer or its answer can get wrong is a `problem`, never thrown. `src/` is `discover.ts`, an issuer's configuration read
-and kept, and an export a file.
+**`tokenChecker`** answers a sentence in `problem` when a token isn't let in.
+
+- Its keys are found through `<issuer>/.well-known/openid-configuration` and that configuration's `jwks_uri`. The
+  configuration is read once, and again only after reading it failed. The keys are kept, and read again for a key it
+  hasn't got, no more than every 30 seconds.
+- It checks the signature (by a key pair only) and the issuer, which is the configuration's and must be the one asked
+  of.
+- It checks the expiry and `nbf`, within a minute of the issuer's clock.
+- It checks the `audience`. Given a `clientId` instead, for a provider whose tokens carry no audience, it checks that the
+  token was given to that client (`client_id` or `azp`).
+
+**`clientCredentials`** asks the issuer's token endpoint, found the same way, for a token for `clientId` and
+`clientSecret`.
+
+- The token is kept until `earlyBy` (60) seconds before it runs out, and many asking at once share one request.
+- The secret goes in the header, or in the form where the issuer takes it only there.
+- An `audience` is sent as RFC 8707's `resource`, or as `audienceParameter` for a provider that names it otherwise. A
+  `scope` is sent as it is.
+
+**`standInIssuer`** answers its configuration, keys and token endpoint through its own `fetch`.
+
+- `sign(claims, { issuer, expiresIn, stranger, keyId })` signs a token as the issuer, or with a key it never published.
+- `client(id, secret)` is a client it gives tokens to by client credentials.
+- `approve(authorizeAddress, claims, { expiresIn })` is its sign-in page. It answers the address it sends the browser
+  back to, with a code its token endpoint takes once, with the PKCE verifier.
+- `asked` is what was asked of it.
+
+Each takes `fetch`, the global one unless it's given another. A checker or credentials made without what they need is a
+programmer's mistake, and throws. They need an issuer; an audience or a client; and a client's id and secret. Anything a
+token, an issuer or its answer can get wrong is a `problem`, never thrown.
+
+`src/` has a file for each export, and `discover.ts`, which reads an issuer's configuration and keeps it.

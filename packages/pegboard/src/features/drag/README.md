@@ -1,8 +1,14 @@
 # @curlytail/pegboard/drag
 
-Drag and drop over [Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop): composables and components for a Vue editor, over plain functions. What's dragged is plain data; where it lands is worked out from the pointer, so the same rules answer wherever it's dropped. Each function registers, and returns a function that undoes it.
+Drag and drop over [Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop), as
+composables and components for a Vue editor over plain functions. What's dragged is plain data. Where it lands is worked
+out from the pointer, so the same rules answer wherever it's dropped. Each function registers, and returns a function
+that undoes it.
 
-A mouse drags at once. A finger drags what it has held still for a moment (400ms, moving less than 8px), which lifts a little as it's ready (`[data-drag-lifted]`, raised by pegboard's stylesheet); a finger that moves first is scrolling, and the page scrolls. `dragSource` (and so `draggables`, `vDrag` and the composables) and a docked panel's head both work so.
+A mouse drags at once. A finger drags what it has held still for a moment (400ms, moving less than 8px). The element
+lifts a little as it's ready (`[data-drag-lifted]`, raised by pegboard's stylesheet). A finger that moves first is
+scrolling, and the page scrolls. `dragSource` works so, and with it `draggables`, `vDrag`, the composables and a docked
+panel's head.
 
 ```js
 import { combine, dragSource, dropZone } from '@curlytail/pegboard/drag'
@@ -17,22 +23,35 @@ const stop = combine(
 )
 ```
 
-| Export                                                             | Does                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dragSource(el, options)`                                          | Makes `el` draggable, carrying `item()`; `canDrag`, `onStart`, `onEnd`.                                                                                                                                                                                                         |
-| `dropZone(el, options)`                                            | Takes the drops `accepts(item)` allows: `over`, `leave` and `drop` get `{ item, x, y, element }`. `effect`: `move`, `copy`, or a function of the item.                                                                                                                          |
-| `draggables(root, selector, options)`                              | Every element matching `selector` inside `root` draggable as they come and go, for what something else draws.                                                                                                                                                                   |
-| `vDrag`                                                            | `dragSource` as a directive: `v-drag="{ item, onStart, onEnd }"`, draggable while it's set.                                                                                                                                                                                     |
-| `autoScroll(el)`                                                   | Scrolls `el` as a drag nears its edges.                                                                                                                                                                                                                                         |
-| `watchDrags({ start, end })`                                       | Hears every drag, wherever it's dropped.                                                                                                                                                                                                                                        |
-| `combine(...stops)`                                                | One function that undoes them all.                                                                                                                                                                                                                                              |
-| `scrub(event, write)`                                              | Drags a field's name to change its value, as design tools do: `write(steps, { record, event })` each step of 6px, `record` only on the first, so one undo takes the drag back; `event` is the move, for its Shift or Alt.                                                       |
-| `pointerDrag(event, { move, end })`                                | Follows a press from its `pointerdown`, with how far it's come: for resizing, scrubbing and panning, not dropping.                                                                                                                                                              |
-| `whenHeld(event, lift, { delay, within })`, `lift(el)`, `HOLD_FOR` | A finger's long press: `lift()` once the press from `event` has held still `delay` ms (`HOLD_FOR`, 400) within `within` px (8), never if it moved first or let go; `lift(el)` draws `el` lifted (`data-drag-lifted`) and stops a finger scrolling, returning what sets it down. |
+| Export                                          | Does                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| `dragSource(el, options)`                       | Makes `el` draggable, carrying `item()`                          |
+| `dropZone(el, options)`                         | Takes the drops `accepts(item)` allows                           |
+| `draggables(root, selector, options)`           | Makes every element matching `selector` in `root` draggable      |
+| `vDrag`                                         | `dragSource` as a directive: `v-drag="{ item, onStart, onEnd }"` |
+| `autoScroll(el)`                                | Scrolls `el` as a drag nears its edges                           |
+| `watchDrags({ start, end })`                    | Hears every drag, wherever it's dropped                          |
+| `combine(...stops)`                             | One function that undoes them all                                |
+| `scrub(event, write)`                           | Drags a field's name to change its value, as design tools do     |
+| `pointerDrag(event, { move, end })`             | Follows a press from its `pointerdown`, with how far it's come   |
+| `whenHeld(event, lift)`, `lift(el)`, `HOLD_FOR` | A finger's long press, and drawing an element lifted             |
+
+- **`dragSource`** also takes `canDrag`, `onStart` and `onEnd`.
+- **`dropZone`**'s `over`, `leave` and `drop` get `{ item, x, y, element }`. Its `effect` is `move`, `copy`, or a
+  function of the item.
+- **`draggables`** keeps up as the elements come and go, for what something else draws.
+- **`vDrag`** makes its element draggable while it's set.
+- **`scrub`** calls `write(steps, { record, event })` for each step of 6px. `record` is true only on the first, so one
+  undo takes the drag back. `event` is the move, for its Shift or Alt.
+- **`pointerDrag`** is for resizing, scrubbing and panning, not dropping.
+- **`whenHeld`** calls `lift()` once the press from `event` has held still for `delay` ms (`HOLD_FOR`, 400) within
+  `within` px (8). It never does if the finger moved first or let go.
+- **`lift(el)`** draws `el` lifted (`data-drag-lifted`) and stops a finger scrolling. It returns what sets it down.
 
 ## In a component
 
-The composables register on an element (a ref, or a getter that's nothing while they shouldn't) and clean up after themselves. A drop target says where a drop would land; `DropIndicator` draws it.
+The composables register on an element and clean up after themselves. The element is a ref, or a getter that gives
+nothing while they shouldn't. A drop target says where a drop would land, and `DropIndicator` draws it.
 
 ```vue
 <script setup lang="ts">
@@ -62,10 +81,18 @@ const landing = useDropTarget(list, {
 </template>
 ```
 
-| Export                                                                           | Does                                                                                                                                                                                                                      |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useDropTarget(el, { accepts, effect, find, drop })`                             | Takes drops; the ref it returns is `find(at)`'s answer while a drag is over (where it'd land), and `drop(where, at)` gets it on letting go.                                                                               |
-| `useDraggables(root, selector, itemOf)`                                          | The elements matching `selector` draggable as they come and go, each carrying `itemOf(element)`, or left be where that's nothing.                                                                                         |
-| `useAutoScroll(el)`, `useDragging(pick)`                                         | Scrolling as a drag nears the edge; what's being dragged anywhere (`pick(item)`), or nothing.                                                                                                                             |
-| `<DropIndicator :at fixed>`, `indicatorFor(rect, position, { axis, thickness })` | The line before or after, or the box inside, where something lands.                                                                                                                                                       |
-| `<DragHandle axis label step value min max>`                                     | An edge or gap to drag: `start`, `move({ dx, dy })`, `end`, and with a `step` the arrow keys (`nudge`); its slot draws it, given `lit`. `value` (between `min` and `max`, 0 and 100) is where it is, for a screen reader. |
+| Export                                                                           | Does                                                        |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `useDropTarget(el, { accepts, effect, find, drop })`                             | Takes drops, and says where one would land                  |
+| `useDraggables(root, selector, itemOf)`                                          | Makes the elements matching `selector` draggable            |
+| `useAutoScroll(el)`, `useDragging(pick)`                                         | Scrolling near the edge, and what's being dragged           |
+| `<DropIndicator :at fixed>`, `indicatorFor(rect, position, { axis, thickness })` | The line before or after, or the box inside, where it lands |
+| `<DragHandle axis label step value min max>`                                     | An edge or gap to drag                                      |
+
+- **`useDropTarget`** returns a ref holding `find(at)`'s answer while a drag is over: where it'd land. On letting go,
+  `drop(where, at)` gets it.
+- **`useDraggables`** keeps up as the elements come and go. Each carries `itemOf(element)`, or isn't draggable where
+  that's nothing.
+- **`useDragging(pick)`** is `pick(item)` of what's being dragged anywhere, or nothing.
+- **`DragHandle`** emits `start`, `move({ dx, dy })` and `end`. With a `step`, the arrow keys emit `nudge`. Its slot
+  draws it, given `lit`. `value` (between `min` and `max`, 0 and 100 by default) is where it is, for a screen reader.

@@ -2,9 +2,18 @@
 
 The module's server part, typed by the little of the server it reads (`../types/`), so it imports no host.
 
-| File                | What it is                                                                                                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `extensionFiles.ts` | `extensionFiles(store)`: a library's list, a build's files kept as a copy beside what it publishes, a dev link, a copy's blocks, one taken off, a release's copies made the list again; a copy no list or release names pruned |
-| `fingerprint.ts`    | `fingerprint(files)`: each path and what's in it, hashed and cut short, so the same build is the same copy                                                                                                                     |
-| `routes.ts`         | `extensionsRoutes(router, { fetch })`, its routes under `/api/extensions/`; `extensionsPublished(router)`, a kept copy's files under `/published/`, kept for good                                                              |
-| `fetchedZip.ts`     | `fetchedZip`, a zip's bytes from its address or why not; `fetchZipFrom`, the default fetch: only an extension's address, never a private host unless the studio's on this machine                                              |
+| File                | What it is                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `extensionFiles.ts` | `extensionFiles(store)`: a library's list of extensions, and the files each keeps                          |
+| `fingerprint.ts`    | `fingerprint(files)`: each path and what's in it, hashed and cut short, so the same build is the same copy |
+| `routes.ts`         | `extensionsRoutes(router, { fetch })`, its routes; `extensionsPublished(router)`, a kept copy's files      |
+| `fetchedZip.ts`     | `fetchedZip`, a zip's bytes from its address or why not; `fetchZipFrom`, the default fetch                 |
+
+**`extensionFiles.ts`** keeps a library's list. It keeps a build's files as a copy beside what the library publishes, a
+dev link, and a copy's blocks. It takes one off, and makes a release's copies the list again. A copy no list or release
+names is pruned.
+
+**`routes.ts`.** The routes are under `/api/extensions/`. A kept copy's files are under `/published/`, kept for good.
+
+**`fetchedZip.ts`.** `fetchZipFrom` fetches only from an extension's address. It never fetches from a private host,
+unless the module's `onThisMachine` option says the studio's server runs here.

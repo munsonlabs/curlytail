@@ -2,7 +2,21 @@
 
 Each module's server part mounted on the handler's router, once, as the handler's made.
 
-| File              | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mountModules.ts` | `checkedModules`, each name lowercase letters, digits and dashes, not one the server answers itself and not two the same, or a `[curlytail]` sentence; `moduleContext`, the server's `sharing` and each module's `service`s resolved once, a module providing `sharing` a `[curlytail]` sentence; `mountRoutes` and `mountPublished`, its routes under `/api/<name>/` and what it publishes under `/published/`, each answered with its store kept to its own folders (`moduleStore`) for the request's person |
-| `sharing.ts`      | `sharing`, the server's own service: `libraries(context)`, the libraries the person a module's route answers may see, each with their role in it where there are roles, as `/api/libraries` lists them                                                                                                                                                                                                                                                                                                         |
+| File              | What it is                                                                |
+| ----------------- | ------------------------------------------------------------------------- |
+| `mountModules.ts` | Each module's name checked, its services resolved, and its routes mounted |
+| `sharing.ts`      | `sharing`, the server's own service: the libraries a person may see       |
+
+**`mountModules.ts`.**
+
+- `checkedModules` checks each name is lowercase letters, digits and dashes, isn't one the server answers itself, and
+  isn't two the same. Otherwise it throws a `[curlytail]` sentence.
+- `moduleContext` resolves the server's `sharing` and each module's `service`s once. A module that provides `sharing`
+  throws a `[curlytail]` sentence.
+- `mountRoutes` puts a module's routes under `/api/<name>/`, and `mountPublished` what it publishes under
+  `/published/`. Each is answered with the module's store, kept to its own folders (`moduleStore`), for the request's
+  person.
+
+**`sharing.ts`.** `libraries(context)` is the libraries the person a module's route answers may see, as `/api/libraries`
+lists them. Each has their role in it where there are roles. A route with no one let in, under `/published/`, can't
+ask: it throws.

@@ -1,15 +1,34 @@
 # example/scripts
 
-What the app's pipeline and its deploy repo would do with a build, for this example, deploying nowhere. Node runs
-them as they are, so their imports name `.ts`, and what they import of Curlytail is built first (the `pipeline` task's
+What the app's pipeline and its deploy repo would do with a build, for this example, deploying nowhere. Node runs them
+as they are, so their imports name `.ts`. What they import of Curlytail is built first (the `pipeline` task's
 `dependsOn`).
 
-| File              | What it is                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pipeline.ts`     | `npx vp run pipeline` (`npm run pipeline:example` from the root): the steps, said as they go, stopping with what's wrong                                                                                                                                                                                                                                                                                               |
-| `steps.ts`        | `pipeline({ built, out, version, environments, headers, build })`: **build** the feed once, labelled with its version (`APP_LABEL`); **pack** its `dist/` and `version.txt`; **check** it against each environment's studio (`checkInstall`); then **deploy** a copy for each, `deploy/<environment>/<version>/`, its `app.json` naming that environment's studio (`nameStudio`). Answers the problems that stopped it |
-| `environments.ts` | `environmentsFrom(env)`: `ENVIRONMENTS` (`staging production`), each with its `CURLYTAIL_STUDIO_<ENVIRONMENT>`; `versionOf(folder)`, its commit's tag, else the last with `-dev`, else the commit                                                                                                                                                                                                                      |
-| `activate.ts`     | `CURLYTAIL_STUDIO=<studio> node scripts/activate.ts <install's address>`: before an environment switches to a version already uploaded, or back to one                                                                                                                                                                                                                                                                 |
-| `switching.ts`    | `checkBeforeSwitching({ install, studio, block, forcedBecause })`: the install asked about where it's served (`checkInstall`'s `from`); what's found only warns, unless `block`, when it stops unless a reason is forced through, and says so                                                                                                                                                                          |
+| File              | What it is                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `pipeline.ts`     | `npx vp run pipeline` (`npm run pipeline:example` from the root): the pipeline's steps     |
+| `steps.ts`        | `pipeline({ built, out, version, environments, headers, build })`: each step               |
+| `environments.ts` | `environmentsFrom(env)`, the environments and their studios, and `versionOf(folder)`       |
+| `activate.ts`     | The check before an environment switches to a version already uploaded, or back to one     |
+| `switching.ts`    | `checkBeforeSwitching({ install, studio, block, forcedBecause })`, what `activate.ts` runs |
+
+**`pipeline.ts`** says each step as it goes, and stops with what's wrong.
+
+**`steps.ts`** runs the steps in order, and answers the problems that stopped it:
+
+1. **build** the feed once, labelled with its version (`APP_LABEL`);
+2. **pack** its `dist/` and `version.txt`;
+3. **check** it against each environment's studio (`checkInstall`);
+4. **deploy** a copy for each, `deploy/<environment>/<version>/`, its `app.json` naming that environment's studio
+   (`nameStudio`).
+
+**`environments.ts`.** `environmentsFrom(env)` reads `ENVIRONMENTS` (`staging production`), each with its
+`CURLYTAIL_STUDIO_<ENVIRONMENT>`. `versionOf(folder)` is its commit's tag, else the last tag with `-dev` after it,
+else the commit.
+
+**`activate.ts`** runs as `CURLYTAIL_STUDIO=<studio> node scripts/activate.ts <install's address>`.
+
+**`switching.ts`** asks about the install where it's served (`checkInstall`'s `from`). What it finds only warns, unless
+`block` is set. Then it stops, unless a reason is forced through, and says so.
 
 `../test/pipeline.spec.ts` runs them against studios and sites on this machine.

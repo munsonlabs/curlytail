@@ -2,14 +2,40 @@
 
 What the docks hold, each reading and changing the editor's state (`useLayoutEditor`).
 
-| File               | What it is                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `InsertTab.vue`    | Insert: pegboard's `InsertPanel` of `insertGroups.ts`, a click giving the picked slot that widget's items, a tile dragged onto the canvas giving them to the slot it's let go on                                                                                                                                                                                                         |
-| `insertGroups.ts`  | Any item, then each widget (not a component), By its rules and each of its variants, a tile each carrying what a slot's fill takes (`entry`, and `drag: { fill }`)                                                                                                                                                                                                                       |
-| `SlotsPanel.vue`   | Slots: in Full, `LayoutMatch`; `LayoutWidths`; each section boxed (dashed in the primary colour while it repeats), its head its name, Once or Repeats and how many times, and its actions (a slot added, moved) as it's pointed at or focused, always on a touch screen; its `SectionBand`, and its slots in the variant's order, picked, or moved from actions shown so too; the issues |
-| `SlotsActions.vue` | Add a section, a text button in the Slots panel's head                                                                                                                                                                                                                                                                                                                                   |
-| `SectionBand.vue`  | A section's band: Add a background, then its Background and Text colour (`LightDarkField`, the theme's colours), padding and corners (`EditorSegmented` in steps, a value typed in the JSON a step of its own), and taking it out                                                                                                                                                        |
-| `LayoutMatch.vue`  | Used when…: the layout's `match`, a test at a time (`IfField` over `contextValues`, the app's context), and one more to add, “Any page” while there's none                                                                                                                                                                                                                               |
-| `LayoutWidths.vue` | Full width, folded to start and kept as it's left in this browser: a checkbox for each widget whose items take a row of their own                                                                                                                                                                                                                                                        |
-| `JsonPanel.vue`    | The layout as JSON (jsonpad's `JsonEditor`, loaded with the first JSON shown), applied whenever it parses and keeps its id, each problem underlined at its slot, and the issues                                                                                                                                                                                                          |
-| `LayoutIssues.vue` | What `validateLayout` finds, pegboard's `IssueList`, each issue picking its slot                                                                                                                                                                                                                                                                                                         |
+| File               | What it is                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `InsertTab.vue`    | Insert: pegboard's `InsertPanel` of `insertGroups.ts`                                |
+| `insertGroups.ts`  | Insert's tiles: Any item, then each widget, By its rules and each of its variants    |
+| `SlotsPanel.vue`   | Slots: which pages it's for, full widths, each section and its slots, and the issues |
+| `SlotsActions.vue` | Add a section, a text button in the Slots panel's head                               |
+| `SectionBand.vue`  | A section's band: its background, text colour, padding and corners                   |
+| `LayoutMatch.vue`  | Used when…: the layout's `match`, a test at a time                                   |
+| `LayoutWidths.vue` | Full width: a checkbox for each widget whose items take a row of their own           |
+| `JsonPanel.vue`    | The layout as JSON (jsonpad's `JsonEditor`), and the issues                          |
+| `LayoutIssues.vue` | What `validateLayout` finds, pegboard's `IssueList`, each issue picking its slot     |
+
+**`InsertTab.vue`.** A click gives the picked slot that widget's items. A tile dragged onto the canvas gives them to the
+slot it's let go on.
+
+**`insertGroups.ts`** lists widgets, not components. Each tile carries what a slot's fill takes (`entry`, and
+`drag: { fill }`).
+
+**`SlotsPanel.vue`.** In Full, it starts with `LayoutMatch`. Then come `LayoutWidths`, each section, and the issues.
+
+- Each section is boxed, dashed in the primary colour while it repeats.
+- Its head is its name, Once or Repeats and how many times, and its actions (a slot added, moved). The actions show as
+  it's pointed at or focused, and always on a touch screen.
+- Under it are its `SectionBand`, and its slots in the variant's order. A slot can be picked, or moved from actions
+  shown the same way.
+
+**`SectionBand.vue`** starts with Add a background. Then come its Background and Text colour (`LightDarkField`, the
+theme's colours), padding and corners (`EditorSegmented`, in steps), and taking it out. A value typed in the JSON is a
+step of its own.
+
+**`LayoutMatch.vue`.** Each test is an `IfField` over `contextValues`, the app's context, and there's one more to add.
+It says “Any page” while there's none.
+
+**`LayoutWidths.vue`** is folded to start, and kept as it's left in this browser.
+
+**`JsonPanel.vue`.** The `JsonEditor` is loaded with the first JSON shown. The JSON is applied whenever it parses and
+keeps its id, and each problem is underlined at its slot.

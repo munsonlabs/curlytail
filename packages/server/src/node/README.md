@@ -2,11 +2,27 @@
 
 The `./node` entry: the server in Node, and nothing of Node anywhere else in the package.
 
-| File             | What it is                                                                                                                                                                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `middleware.ts`  | `toNodeMiddleware`, the handler as `(req, res, next)`: its paths answered, any other passed to `next()`                                                                                                                                                                      |
-| `requests.ts`    | Node's request as a `fetch` one, at the address its Host names, its body read only as the handler reads it, and a `fetch` answer sent back through Node's, the connection closed when a body was left unread                                                                 |
-| `devServer.ts`   | `curlytailServer({ folder, auth, origins, modules, bodyLimit, env })`, a Vite plugin running the middleware in the dev server over `fileStorage`, `localOnly` its auth unless it's given another, its settings `env` (the process's), with the modules it's given            |
-| `serveApi.ts`    | `serveApi({ storage, port, host, auth, origins, modules, env, bodyLimit })`: an HTTP server answering the API and what's published with the handler, anything else a 404 in a sentence; a lock required, a `[curlytail]` sentence when it's missing; its `url` and `close()` |
-| `published.ts`   | `leanWhenPublished`, what's published as both answer it: tagged (`withETag`), so a reader asking again for one unchanged gets a 304, and gzipped for one that takes gzip (`gzipped`), both `@munsonlabs/thinwire`'s                                                          |
-| `fileStorage.ts` | `fileStorage`, the Storage as files in a folder, made at the first write; a key is a path in it                                                                                                                                                                              |
+| File             | What it is                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `middleware.ts`  | `toNodeMiddleware`, the handler as `(req, res, next)`; any other path goes to `next()` |
+| `requests.ts`    | Node's request as a `fetch` one, and a `fetch` answer sent back through Node's         |
+| `devServer.ts`   | `curlytailServer(…)`, a Vite plugin running the middleware in the dev server           |
+| `serveApi.ts`    | `serveApi(…)`, an HTTP server answering the API and what's published                   |
+| `published.ts`   | `leanWhenPublished`, what's published tagged and gzipped                               |
+| `fileStorage.ts` | `fileStorage`, the Storage as files in a folder, made at the first write               |
+
+**`requests.ts`.** The request is at the address its Host names. Its body is read only as the handler reads it, and the
+connection closes when a body was left unread.
+
+**`devServer.ts`.** `curlytailServer({ folder, auth, origins, modules, bodyLimit, env })` runs over `fileStorage`, with
+the modules it's given. Its auth is `localOnly` unless it's given another, and its settings are `env`, the process's.
+
+**`serveApi.ts`.** `serveApi({ storage, port, host, auth, origins, modules, env, bodyLimit })` answers with the handler,
+and anything else with a 404 in a sentence. It needs a lock, and throws a `[curlytail]` sentence when it's missing. It
+answers with its `url` and `close()`.
+
+**`published.ts`.** Both `toNodeMiddleware` and `serveApi` answer what's published this way. It's tagged (`withETag`), so
+a reader asking again for one unchanged gets a 304. It's gzipped (`gzipped`) for a reader that takes gzip. Both are
+`@munsonlabs/thinwire`'s.
+
+**`fileStorage.ts`.** A key is a path in the folder.

@@ -1,19 +1,37 @@
 # server/src/auth
 
-The locks a studio's server can have, each an **auth**: a function of a request and its host's `env` answering whether
-it may in, or `{ person }`, who it came in as, which the handler hands each route (`context.person`) to record, with
-who it is to the roles (its email, groups and client) and its role. The handler asks it of every request but those for `/published/`, which is open. An auth that says what a
-refused request should send (`asksFor`, a `WWW-Authenticate` value) has it answered 401, asking for that; one that
-doesn't, a 403. Each works on any host.
+The locks a studio's server can have, each an **auth**, and each working on any host.
 
-A setting is the value itself, or a function reading it from `env` (`(env) => env.OIDC_ISSUER`), as a Worker is given
-its settings with each request, never when it starts. Unset, it lets nobody in.
+An auth is a function of a request and its host's `env`. It answers whether the request may come in, or `{ person }`,
+who it came in as. That holds who it is to the roles (its email, groups and client) and its role. The handler hands it
+to each route as `context.person`, to record. The handler asks it of every request but those for `/published/`, which is
+open.
 
-| File             | What it is                                                                                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `localOnly.ts`   | `localOnly`: a request addressed to this machine (`localhost`, `127.0.0.1`), as a dev server's are, signed in as `this machine`; any other host refused                                                                                                                                                                  |
-| `oidc.ts`        | `oidc({ issuer, audience or clientId, allow, claims, person })`: a bearer token from any standard OIDC provider, checked by `@munsonlabs/tokengate` (its keys found through the issuer's discovery), and with `allow` only its emails, domains, groups or clients; `oidcFromEnv()`, the same read from `OIDC_*` settings |
-| `anyOf.ts`       | `anyOf(...auths)`: in when any of them lets it in; a refusal asks for what the first that asks wants                                                                                                                                                                                                                     |
-| `roles.ts`       | `rolesFor`: a token's role across the studio (the highest its role claim gives, a viewer when it gives none), and whether it's an admin (the claim says so, or the `admins` list names it); nothing while neither is set                                                                                                 |
-| `setting.ts`     | `Setting`, a value or how to read it from `env`, and `settingIn`, its value for a request                                                                                                                                                                                                                                |
-| `listSetting.ts` | `ListSetting`, a list or a setting of one separated by commas, and `listIn`, its items for a request, in lower case                                                                                                                                                                                                      |
+An auth that says what a refused request should send (`asksFor`, a `WWW-Authenticate` value) has it answered 401, asking
+for that. One that doesn't is answered 403.
+
+A setting is the value itself, or a function reading it from `env` (`(env) => env.OIDC_ISSUER`). That's because a Worker
+is given its settings with each request, never when it starts. Unset, it lets nobody in.
+
+| File             | What it is                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `localOnly.ts`   | `localOnly`, letting in a request addressed to this machine                               |
+| `oidc.ts`        | `oidc(…)`, letting in a bearer token from any standard OIDC provider                      |
+| `anyOf.ts`       | `anyOf(...auths)`, letting a request in when any of them does                             |
+| `roles.ts`       | `rolesFor`, a token's role across the studio and whether it's an admin                    |
+| `setting.ts`     | `Setting`, a value or how to read it from `env`, and `settingIn`, its value for a request |
+| `listSetting.ts` | `ListSetting`, a list or a setting separated by commas, and `listIn`, its items           |
+
+**`localOnly.ts`.** A request addressed to `localhost` or `127.0.0.1`, as a dev server's are, comes in as
+`this machine`. A request to any other host is refused.
+
+**`oidc.ts`.** `oidc({ issuer, audience or clientId, allow, claims, person })` checks the token with
+`@munsonlabs/tokengate`, finding its keys through the issuer's discovery. With `allow`, only its emails, domains, groups
+or clients are let in. `oidcFromEnv()` is the same, read from the `OIDC_*` settings.
+
+**`anyOf.ts`.** A refusal asks for what the first auth that asks wants.
+
+**`roles.ts`.** `rolesFor` gives a token's role across the studio: the highest its role claim gives, or a viewer when it
+gives none. It's an admin when the claim says so, or the `admins` list names it. While neither is set, it gives nothing.
+
+**`listSetting.ts`.** `listIn` gives a list's items for a request, in lower case.

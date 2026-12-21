@@ -22,7 +22,7 @@
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp check",
-    "checks": "node buildtools/checks/packages.ts && node buildtools/checks/agnostic.ts && node buildtools/checks/modules.ts",
+    "checks": "node buildtools/checks/packages.ts && node buildtools/checks/agnostic.ts && node buildtools/checks/modules.ts && node buildtools/checks/readmes.ts",
     "typecheck": "tsc -p buildtools/tsconfig.json",
     "test:buildtools": "vp test run --root buildtools",
     "prepare": "vp config --no-agent",

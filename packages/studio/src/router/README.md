@@ -1,10 +1,34 @@
 # studio/src/router
 
-The studio's pages as routes, and how they're laid out in the header. The router names no module's page: each
-module's `pages` are added as they're given.
+The studio's pages as routes, and how they're laid out in the header. The router names no module's page: each module's
+`pages` are added as they're given.
 
-| File             | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `router.ts`      | `createStudioRouter(modules, history)`: home at `/`, the studio's settings at `/settings` and its API under them at `/settings/api` (so the Settings tab stays on), a library's overview (`dashboard`) at `/libraries/<library>`, its `theme`, `samples` and `library-settings` under it, the editor at `/edit/<library>/<widget>`, each module's page at its path (one that `fills` the window drawn with no header), and home for any other address; a module's page named as one of the studio's own throws a sentence              |
-| `scrollFor.ts`   | Where a page opens: at its top when it's another, as it is when it's the same, and going back, where it was once it's tall enough again                                                                                                                                                                                                                                                                                                                                                                                                |
-| `libraryTabs.ts` | `studioTabs(count)`, the tabs with no library open (Libraries and Settings); `libraryTabs(modules, host, library)`: its Widgets and Theme, its Settings last for its publishers where there are roles (`sharedBy`), or when a module puts a `library-settings` part there (not for a library that's part of another), then each module page's `tab` (`{ label, icon, order?, count?, shows? }`) among a library's tabs, in its `order` (50 unless it says); `libraryMenu`, its Samples, then each one's `menu`, for the library's menu |
+| File             | What it is                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `router.ts`      | `createStudioRouter(modules, history)`, the studio's routes and each module's                               |
+| `scrollFor.ts`   | Where a page opens: at its top, as it was, or where it was when going back                                  |
+| `libraryTabs.ts` | The tabs with no library open (`studioTabs`), a library's tabs (`libraryTabs`) and its menu (`libraryMenu`) |
+
+**The routes.**
+
+| Address                                             | Page                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| `/`                                                 | Home                                                           |
+| `/settings`                                         | The studio's settings                                          |
+| `/settings/api`                                     | Its API, under Settings so the Settings tab stays on           |
+| `/libraries/<library>`                              | A library's overview (`dashboard`)                             |
+| `/libraries/<library>/theme`, `samples`, `settings` | Its `theme`, `samples` and `library-settings`                  |
+| `/edit/<library>/<widget>`                          | The editor                                                     |
+| A module page's path                                | That page; one that `fills` the window is drawn with no header |
+| Any other                                           | Home                                                           |
+
+A module's page named as one of the studio's own throws a sentence.
+
+**Scrolling.** Another page opens at its top, and the same page stays as it is. Going back, a page opens where it was
+once it's tall enough again.
+
+**The tabs.** With no library open, `studioTabs(count)` gives Libraries and Settings. `libraryTabs(modules, host,
+library)` gives a library's Widgets and Theme, then each module page's `tab` in its `order` (50 unless it says), with
+Settings last. A tab is `{ label, icon, order?, count?, shows? }`. Settings shows for the library's publishers where
+there are roles (`sharedBy`), or when a module puts a `library-settings` part there, but never for a library that's part
+of another. `libraryMenu` gives the library's menu: its Samples, then each module page's `menu`.

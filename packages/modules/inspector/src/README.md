@@ -1,9 +1,9 @@
 # inspector/src
 
-`index.ts` is the entry: the plugin, and the model; `studio.ts` is the `./studio` entry, the module, its plugin given the
-open library's app's field hints. `plugin.ts` is `visualEditing()`, the panels, overlays, commands and shortcuts it gives
-the studio, each part a `lazy` import, loaded with the editor rather than the app; `inspectorIcons.ts` adds the Lucide
-icons it draws beyond pegboard's and the editor's. Each folder is one part.
+`index.ts` is the entry: the plugin, and the model. `studio.ts` is the `./studio` entry, the module, its plugin given
+the open library's app's field hints. `plugin.ts` is `visualEditing()`: the panels, overlays, commands and shortcuts it
+gives the studio. Each part is a `lazy` import, loaded with the editor rather than the app. `inspectorIcons.ts` adds the
+Lucide icons it draws beyond pegboard's and the editor's. Each folder is one part.
 
 | Folder     | What it holds                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------- |
