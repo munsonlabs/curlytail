@@ -49,8 +49,9 @@ void workspace.readLook()
 
 const overview = ref<Overview>({ drafts: [], vars: {}, icons: {} })
 const shown = ref(false)
-// The ask box and the steps are modules' parts: their code in before the skeleton goes, they're drawn with the page.
-const loaded = computed(() => shown.value && ['library-ask', 'library-overview'].every(host.partsReady))
+// The ask box, the steps and the pills are modules' parts: their code in before the skeleton goes, they're drawn with
+// the page. The pills read what they say first, and come in together on their one line.
+const loaded = computed(() => shown.value && ['library-ask', 'library-overview', 'library-pills'].map(host.partsReady).every(Boolean))
 const serverError = ref('')
 const missing = ref(false)
 const kit = computed(() => libraryKit(workspace.kit, { look: workspace.look.value, vars: overview.value.vars, icons: overview.value.icons }))
@@ -182,10 +183,12 @@ const reload = () => {
       <template v-if="paw" #mark><component :is="paw" class="dashboard-paw" /></template>
       <template #below>
         <div class="dashboard-pills">
-          <template v-if="loaded">
-            <BaseBadge color="neutral" variant="quiet" icon="i-lucide-shapes" :label="widgetCount" />
-            <ModuleParts place="library-pills" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
-          </template>
+          <Suspense v-if="loaded">
+            <div class="dashboard-pills-row">
+              <BaseBadge color="neutral" variant="quiet" icon="i-lucide-shapes" :label="widgetCount" />
+              <ModuleParts place="library-pills" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
+            </div>
+          </Suspense>
         </div>
       </template>
     </PageHero>
@@ -292,11 +295,21 @@ const reload = () => {
 }
 .dashboard-pills {
   display: flex;
+  width: 100%;
   min-height: 1.5rem;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
+}
+/* One line, scrolling sideways where it's longer than the page is wide: a second would move what's under it. */
+.dashboard-pills-row {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
   gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dashboard-pills-row > :deep(*) {
+  flex-shrink: 0;
 }
 .dashboard-divider {
   display: flex;

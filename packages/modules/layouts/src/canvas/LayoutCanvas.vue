@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { Widget } from '@curlytail/core'
 import { Layout } from '@curlytail/core/layout'
-import { CanvasFrame, SelectionFrame } from '@curlytail/pegboard'
+import { CanvasFrame, SelectionFrame, useBoxSize } from '@curlytail/pegboard'
 import { DragHandle, DropIndicator, indicatorFor, useDraggables, useDragging, useDropTarget } from '@curlytail/pegboard/drag'
 import type { DropIndicatorShape } from '@curlytail/pegboard/drag'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
@@ -14,14 +14,9 @@ const stage = useTemplateRef<HTMLElement>('stage')
 const frame = useTemplateRef<HTMLElement>('frame')
 const hovered = ref<string>()
 
-const room = ref(0)
-let observer: ResizeObserver | undefined
-onMounted(() => {
-  editor.canvas = stage.value ?? undefined
-  observer = new ResizeObserver(([entry]) => (room.value = entry!.contentRect.width))
-  observer.observe(stage.value!)
-})
-onBeforeUnmount(() => observer?.disconnect())
+// Measured as it mounts, so the frame's first paint is already at the zoom that fits.
+const { width: room } = useBoxSize(stage)
+onMounted(() => (editor.canvas = stage.value ?? undefined))
 // Drawn smaller to fit, never narrower: its width is what picks the breakpoint.
 const FRAME_PADDING = 32
 const zoom = computed(() => (room.value ? Math.min(1, room.value / (editor.width + FRAME_PADDING)) : 1))

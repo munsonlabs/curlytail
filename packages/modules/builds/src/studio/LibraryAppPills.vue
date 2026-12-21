@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { BaseBadge } from '@curlytail/pegboard'
 import { useHost } from '@curlytail/editor/host'
@@ -9,20 +8,18 @@ import type { BuildsAppService, ReadLibraryApp, ReadLibraryApps } from '../types
 const props = defineProps<{ library: string }>()
 const app = useHost().service<BuildsAppService>('app')!
 
-const apps = ref<ReadLibraryApps>()
-onMounted(async () => (apps.value = await app.libraryApps(props.library).catch(() => undefined)))
+// Read before it's drawn, so the overview's pills (in a Suspense) come in together, none moving another.
+const apps: ReadLibraryApps | undefined = await app.libraryApps(props.library).catch(() => undefined)
 
 const what = (one: ReadLibraryApp) => {
   const appJson = one.installed?.appJson
   return appJson ? `${appJson.name} ${appJson.label ?? appJson.version}` : 'can’t be read'
 }
-const pills = computed(() =>
-  (apps.value?.apps ?? []).map((one) => ({
-    name: one.name,
-    label: apps.value!.apps.length > 1 ? `${one.name}: ${what(one)}` : what(one),
-    problem: !one.installed,
-  })),
-)
+const pills = (apps?.apps ?? []).map((one, _, all) => ({
+  name: one.name,
+  label: all.length > 1 ? `${one.name}: ${what(one)}` : what(one),
+  problem: !one.installed,
+}))
 </script>
 
 <template>

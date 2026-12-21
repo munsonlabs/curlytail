@@ -10,7 +10,8 @@ import type { ReleasesService } from './service'
 const props = defineProps<{ library: string; drafts: Definition[]; vars?: TokenValues; icons?: IconSet }>()
 const releases = useHost().service<ReleasesService>('releases')!
 const live = releases.useLive(props.library)
-void live.read().catch(() => undefined)
+// Read before it's drawn, so the overview's pills (in a Suspense) come in together, none moving another.
+await live.read().catch(() => undefined)
 const pills = computed(() =>
   livePills(live.release, notLiveAsDrafted(live.widgets, props.drafts).length, changedParts(live, { vars: props.vars, icons: props.icons })),
 )

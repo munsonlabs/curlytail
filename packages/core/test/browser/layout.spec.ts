@@ -1,8 +1,8 @@
 import { h, ref } from 'vue'
 import { render } from 'vitest-browser-vue'
 import { describe, expect, it } from 'vite-plus/test'
-import { createKit, darkTheme, lightTheme } from '@curlytail/core'
-import type { LayoutDefinition } from '@curlytail/core'
+import { Widget, createKit, darkTheme, lightTheme } from '@curlytail/core'
+import type { Definition, LayoutDefinition } from '@curlytail/core'
 import { Layout } from '@curlytail/core/layout'
 
 const kit = createKit({ sources: [], themes: [lightTheme, darkTheme] })
@@ -47,6 +47,30 @@ describe('<Layout>, in a browser', () => {
     frame.value = 390
     await expect.poll(() => layout.dataset.breakpoint).toBe('sm')
     expect(widthOf(container, 'lead')).toBeCloseTo(390, 0)
+  })
+
+  it('is first painted at its own width’s breakpoint, each widget in it in the width variant it keeps', async () => {
+    const story: Definition = {
+      version: 2,
+      id: 'story',
+      root: { id: 'title', type: 'Text', props: { text: 'A story' } },
+      variants: [{ id: 'narrow', when: { maxWidth: 300 }, overrides: { title: { hidden: true } } }],
+    }
+    const drawWidget = { item: ({ item }: { item: unknown }) => h(Widget, { kit, definition: story, data: item }) }
+    const { container } = await render(Layout, { props: { kit, layout: home, items: stories }, slots: drawWidget, attrs: { style: 'width: 390px' } })
+    const layout = container.querySelector<HTMLElement>('.w-layout')!
+    const painted = new Set<string>()
+    let watching = true
+    const everyFrame = () => {
+      const variants = [...layout.querySelectorAll<HTMLElement>('[data-variant]')].map((widget) => widget.dataset.variant)
+      painted.add(`${layout.dataset.breakpoint}: ${variants.join(' ')}`)
+      if (watching) requestAnimationFrame(everyFrame)
+    }
+    requestAnimationFrame(everyFrame)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    watching = false
+    expect([...painted]).toEqual(['sm: base base base'])
   })
 
   it('draws a section’s band behind its cells in the theme’s colours, light and dark', async () => {

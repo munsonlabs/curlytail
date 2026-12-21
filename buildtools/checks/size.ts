@@ -10,7 +10,7 @@ const BYTES_IN_A_KB = 1000
 
 // A little over what each weighs now, gzipped, in kB.
 const BUDGETS = [
-  { file: 'index.mjs', kB: 23.5 },
+  { file: 'index.mjs', kB: 23.7 },
   { file: 'layout.mjs', kB: 14.5 },
   { file: 'element.mjs', kB: 19 },
   { file: 'icon.mjs', kB: 5.5 },

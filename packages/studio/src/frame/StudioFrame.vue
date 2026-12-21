@@ -56,7 +56,7 @@ watch(host.branding.name, (name) => (document.title = name), { immediate: true }
     </div>
     <RouterView v-else-if="fills" :key="pageKey(route)" />
     <div v-else class="studio-page editor-page">
-      <AppHeader :library="library" :set-actions="setActions" />
+      <AppHeader :library="library" :waiting="overviewWaiting" :set-actions="setActions" />
       <AppPage v-if="overviewWaiting"><OverviewSkeleton :name="library && host.libraryName(library)" /></AppPage>
       <RouterView v-else :key="pageKey(route)" />
     </div>

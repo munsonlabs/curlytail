@@ -19,14 +19,16 @@ const client = workspace.client ?? host.client
 void workspace.readLook()
 const synced = useLayouts(client, library, { seed: workspace.layouts })
 const definitions = ref<Definition[]>([])
-void client.drafts(library).then(
-  (list) => (definitions.value = list as Definition[]),
-  () => {},
-)
 // The library's own theme and icons, over the look it follows.
 const own = ref<Partial<LibraryLook>>({})
-void readLibraryLook(client, library).then((read) => (own.value = read))
-const kit = computed(() => libraryKit(workspace.kit, { look: workspace.look.value, ...own.value }))
+// Drawn once its widgets and look are in too, so no cell grows or restyles as they arrive.
+const read = ref(false)
+void Promise.allSettled([
+  client.drafts(library).then((list) => (definitions.value = list as Definition[])),
+  readLibraryLook(client, library).then((look) => (own.value = look)),
+]).then(() => (read.value = true))
+const ready = computed(() => synced.loaded.value && read.value)
+const kit = computed(() => libraryKit(workspace.kit, { ownerLook: workspace.ownerLook.value, ...own.value }))
 
 const layouts = computed(() => (synced.layouts.value ?? []) as LayoutDefinition[])
 const layout = computed({
@@ -52,7 +54,7 @@ const discardMenu = (apply: (next: LayoutDefinition) => void) =>
   <div v-if="synced.error.value && !synced.loaded.value" class="layout-page-error">
     <LoadError :library="library" :missing="synced.missing.value" :error="synced.error.value" />
   </div>
-  <EditorSkeleton v-else-if="!synced.loaded.value" kind="layout" :name="host.libraryName(library)" />
+  <EditorSkeleton v-else-if="!ready" kind="layout" :name="host.libraryName(library)" />
   <div v-else-if="!layout" class="layout-page-error">
     <BaseEmpty
       icon="i-lucide-layout-panel-left"
@@ -60,44 +62,47 @@ const discardMenu = (apply: (next: LayoutDefinition) => void) =>
       :actions="[{ label: 'Every layout', color: 'neutral' as const, to: { name: 'layouts', params: { library } } }]"
     />
   </div>
-  <LayoutEditor
-    v-else
-    v-model:layout="layout"
-    :kit="kit"
-    :samples="workspace.samples.value"
-    :definitions="definitions"
-    :context="workspace.context"
-    :menu="discardMenu"
-  >
-    <template #leading="{ compact }">
-      <BaseTooltip text="Every layout">
-        <BaseButton :to="{ name: 'layouts', params: { library } }" color="neutral" variant="ghost" size="sm" square aria-label="Every layout">
-          <AppMark class="layout-page-mark" />
-        </BaseButton>
-      </BaseTooltip>
-      <template v-if="!compact">
-        <span class="layout-page-library">{{ host.libraryName(library) }}</span>
-        <span class="layout-page-slash">/</span>
+  <!-- Its skeleton still, until the modules' parts in its bars are in, and have read what they draw: none widens a bar. -->
+  <Suspense v-else>
+    <template #fallback><EditorSkeleton kind="layout" :name="host.libraryName(library)" /></template>
+    <LayoutEditor
+      v-model:layout="layout"
+      :kit="kit"
+      :samples="workspace.samples.value"
+      :definitions="definitions"
+      :context="workspace.context"
+      :menu="discardMenu"
+    >
+      <template #leading="{ compact }">
+        <BaseTooltip text="Every layout">
+          <BaseButton :to="{ name: 'layouts', params: { library } }" color="neutral" variant="ghost" size="sm" square aria-label="Every layout">
+            <AppMark class="layout-page-mark" />
+          </BaseButton>
+        </BaseTooltip>
+        <template v-if="!compact">
+          <span class="layout-page-library">{{ host.libraryName(library) }}</span>
+          <span class="layout-page-slash">/</span>
+        </template>
       </template>
-    </template>
-    <template #top="{ apply, compact }">
-      <ModuleParts
-        place="layout-top"
-        :library="library"
-        :layout="layout"
-        :layouts="layouts"
-        :widgets="definitions"
-        :apply="apply"
-        :compact="compact"
-      />
-    </template>
-    <template #trailing="{ apply, compact }">
-      <BaseTooltip v-if="live && !compact" text="Discard its changes: back to how it’s live">
-        <BaseButton icon="i-lucide-undo-dot" color="neutral" variant="ghost" aria-label="Discard changes" @click="discard(apply)" />
-      </BaseTooltip>
-      <ModuleParts place="layout-trailing" :library="library" :before-publish="synced.save" :compact="compact" />
-    </template>
-  </LayoutEditor>
+      <template #top="{ apply, compact }">
+        <ModuleParts
+          place="layout-top"
+          :library="library"
+          :layout="layout"
+          :layouts="layouts"
+          :widgets="definitions"
+          :apply="apply"
+          :compact="compact"
+        />
+      </template>
+      <template #trailing="{ apply, compact }">
+        <BaseTooltip v-if="live && !compact" text="Discard its changes: back to how it’s live">
+          <BaseButton icon="i-lucide-undo-dot" color="neutral" variant="ghost" aria-label="Discard changes" @click="discard(apply)" />
+        </BaseTooltip>
+        <ModuleParts place="layout-trailing" :library="library" :before-publish="synced.save" :compact="compact" />
+      </template>
+    </LayoutEditor>
+  </Suspense>
   <SaveProblem
     v-if="synced.loaded.value"
     :conflict="synced.conflict.value"

@@ -6,7 +6,7 @@ import { pickLayout } from '@curlytail/core/layout'
 import { defineModule } from '@curlytail/editor/host'
 import layouts from '@curlytail/layouts/studio'
 import { definitions, home, kit, samples } from './mountLayoutEditor'
-import { mountStudio, serve } from './studioApp'
+import { hold, mountStudio, serve, watchBoxes } from './studioApp'
 
 const app = { id: 'stories', kit, samples, context: { isActive: true } }
 const members = (): LayoutDefinition => ({ ...home(), id: 'members', name: 'Members', match: ['app.isActive'] })
@@ -25,10 +25,28 @@ const releases = defineModule({
   parts: { 'layout-trailing': async () => defineComponent(() => () => h('button', { type: 'button' }, 'Publish')) },
 })
 
+// A Publish at `layout-trailing` whose code is held back until `arrive`, and which reads what it says before it's drawn,
+// until `read`.
+function heldPublish() {
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  let read = () => {}
+  const reading = new Promise<void>((resolve) => (read = resolve))
+  const Publish = defineComponent({
+    async setup() {
+      await reading
+      return () => h('button', { type: 'button' }, 'Publish')
+    },
+  })
+  return { publishing: defineModule({ name: 'releases', parts: { 'layout-trailing': async () => (await arrived, Publish) } }), arrive, read }
+}
+
 let unmount: (() => void) | undefined
-afterEach(() => {
+afterEach(async () => {
   unmount?.()
   vi.unstubAllGlobals()
+  // Only where a test changed it: changing it aborts a page's view transition still running.
+  if (innerWidth !== 1280) await page.viewport(1280, 800)
 })
 
 describe('the layouts module, in a browser', () => {
@@ -92,6 +110,32 @@ describe('the layouts module, in a browser', () => {
     unmount = undefined
     await page.viewport(1280, 800)
   })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])(
+    'opens the layout editor once its widgets and its bars’ parts are in, at the zoom and width it keeps, nothing moving once drawn, %s',
+    async (_, width) => {
+      await page.viewport(width, 800)
+      serve({ drafts: definitions, layouts: [home()] })
+      const arriveDrafts = hold('/api/libraries/news/drafts')
+      const { publishing, arrive, read } = heldPublish()
+      const watching = watchBoxes('.layout-canvas-frame, .layout-canvas [data-slot], [data-top-bar]')
+      unmount = mountStudio('/layouts/news/home', { modules: [layouts, publishing], app })
+      const skeleton = page.getByRole('status', { name: 'Opening the library…' })
+      await expect.element(skeleton).toBeVisible()
+      arriveDrafts()
+      arrive()
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(skeleton.query()).not.toBeNull()
+      read()
+      await expect.element(page.getByRole('button', { name: 'Publish' })).toBeVisible()
+      await expect.element(page.getByText('Rail strike called off')).toBeVisible()
+      await new Promise(requestAnimationFrame)
+      expect(watching.stop()).toEqual([])
+    },
+  )
 
   it('has a Layouts tab for every app’s library, and a webview’s only when its page lays something out', () => {
     const shows = layouts.pages![0]!.tab!.shows!

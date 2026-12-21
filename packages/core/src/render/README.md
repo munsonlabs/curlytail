@@ -3,7 +3,7 @@
 `Widget.vue` draws a definition: a root element marked with the widget's id, and its root node. Given `definitions` instead, it draws the first whose `match` holds for its `data`, picking again as the data changes, and its `fallback` slot, given the data, when none does; with neither, a `[curlytail] …` sentence. It draws its definition's variants (`definitions/variants.ts`): those its `variant`
 prop pins (one id, or several separated by spaces, those it hasn't got left out), `base` for none, else in each group
 the first whose rule holds for its data, its own width (`useWidth.ts`, a `ResizeObserver` on its root element, which
-may arrive after it mounts) and the scheme it's drawn in, following each as it changes, else the base. It marks its root
+may arrive after it mounts, measured as it's drawn and again before it's first painted, so it's first painted in the variant it keeps) and the scheme it's drawn in, following each as it changes, else the base. It marks its root
 `data-variant` with them, separated by spaces, and says them in a `variant` event whenever they change. It is drawn in a scheme: its `scheme`
 prop, `light` or `dark`, else the device's (`auto`, `theme/scheme.ts`). It sets its look on its root as CSS variables,
 last winning: its `color-scheme`, its kit's own tokens' defaults, the kit's theme its `theme` prop names (else its

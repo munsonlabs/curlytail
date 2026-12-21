@@ -1,36 +1,29 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BaseButton, SaveProblem } from '@curlytail/pegboard'
-import {
-  AppMark,
-  CurlytailStudio,
-  EditorSkeleton,
-  LoadError,
-  definePlugin,
-  libraryKit,
-  useDrafts,
-  useLibraryIcons,
-  useLibraryTheme,
-} from '@curlytail/editor'
+import { BaseButton, SaveProblem, useNotify } from '@curlytail/pegboard'
+import { AppMark, CurlytailEditor, LibraryLoadError, StudioSkeleton, definePlugin, libraryKit } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { ownerOf } from '@curlytail/sdk/api'
+import { useDrafts } from '../sync/useDrafts'
+import { useLibraryIcons } from '../sync/useLibraryIcons'
+import { useLibraryTheme } from '../sync/useLibraryTheme'
 
 const host = useHost()
 const route = useRoute()
 const router = useRouter()
 const library = String(route.params.library)
 // A viewer looks at a library's widgets on its overview: only an editor opens them here.
-if (!host.access.can('editor', library)) void router.replace({ name: 'dashboard', params: { library } })
+const canEdit = host.access.can('editor', library)
+if (!canEdit) void router.replace({ name: 'overview', params: { library } })
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
-const client = workspace.client ?? host.client
-void workspace.readLook()
-const kit = computed(() => libraryKit(workspace.kit, { look: workspace.look.value }))
+const client = host.client
+void workspace.readOwnerLook()
+const kit = computed(() => libraryKit(workspace.kit, { ownerLook: workspace.ownerLook.value }))
 
 // A library that's part of another always has its parts, so it starts from them; any other was given what it starts
-// with as it was made, and stays empty when it's emptied.
-const drafts = useDrafts(client, library, { seed: workspace.owner ? workspace.widgets : [] })
+// with as it was made, and stays empty when it's emptied. A viewer, sent away, starts nothing.
+const drafts = useDrafts(client, library, { seed: canEdit && workspace.owner ? workspace.widgets : [] })
 const theme = useLibraryTheme(client, library)
 const iconSet = useLibraryIcons(client, library)
 const { widgets } = drafts
@@ -61,37 +54,40 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
 
 <template>
   <div v-if="error && !loaded" class="editor-page-error">
-    <LoadError :library="library" :missing="drafts.missing.value" :error="error" :retry="reload" />
+    <LibraryLoadError :library="library" :every-library="{ name: 'home' }" :missing="drafts.missing.value" :error="error" :retry="reload" />
   </div>
-  <EditorSkeleton v-else-if="!loaded" :name="host.libraryName(library)" />
-  <CurlytailStudio
-    v-else
-    v-model:widgets="widgets"
-    v-model:vars="vars"
-    v-model:icons="icons"
-    v-model:selected-id="selectedId"
-    :selected-node="selectedNode"
-    :kit="kit"
-    :samples="workspace.samples.value"
-    :context="workspace.context"
-    :kept="workspace.keptParts"
-    :plugins="plugins"
-    @update:samples="workspace.setSamples"
-  >
-    <template #leading="{ compact }">
-      <BaseButton
-        :to="{ name: 'dashboard', params: { library } }"
-        color="neutral"
-        variant="ghost"
-        size="sm"
-        square
-        :aria-label="`${host.libraryName(library)}’s widgets`"
-      >
-        <AppMark class="editor-page-mark" />
-      </BaseButton>
-      <span v-if="!compact" class="editor-page-library">{{ host.libraryName(library) }} /</span>
-    </template>
-  </CurlytailStudio>
+  <StudioSkeleton v-else-if="!loaded" :name="host.libraryName(library)" />
+  <!-- Its skeleton still, until the plugins' parts in its bars and panels are in: none widens a bar as it comes. -->
+  <Suspense v-else>
+    <template #fallback><StudioSkeleton :name="host.libraryName(library)" /></template>
+    <CurlytailEditor
+      v-model:widgets="widgets"
+      v-model:vars="vars"
+      v-model:icons="icons"
+      v-model:selected-id="selectedId"
+      :selected-node="selectedNode"
+      :kit="kit"
+      :samples="workspace.samples.value"
+      :context="workspace.context"
+      :kept="workspace.keptParts"
+      :plugins="plugins"
+      @update:samples="setSamples"
+    >
+      <template #leading="{ compact }">
+        <BaseButton
+          :to="{ name: 'overview', params: { library } }"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          square
+          :aria-label="`${host.libraryName(library)}’s widgets`"
+        >
+          <AppMark class="editor-page-mark" />
+        </BaseButton>
+        <span v-if="!compact" class="editor-page-library">{{ host.libraryName(library) }} /</span>
+      </template>
+    </CurlytailEditor>
+  </Suspense>
   <SaveProblem v-if="loaded" :conflict="conflict" :error="saveError" :retry="retry" what="this library" />
 </template>
 

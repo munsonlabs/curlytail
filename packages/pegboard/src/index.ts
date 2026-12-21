@@ -161,6 +161,7 @@ export { default as DashboardToolbar } from './components/dashboard/DashboardToo
 export { default as UserItem } from './components/dashboard/UserItem/UserItem.vue'
 
 export { useAction } from './composables/useAction'
+export { useBoxSize } from './composables/useBoxSize'
 export { useCanvasView } from './composables/useCanvasView'
 export { useConfirmTwice } from './composables/useConfirmTwice'
 export { useConfirmItem } from './composables/useConfirmItem'

@@ -98,7 +98,7 @@
                         "id": "photo-image",
                         "type": "Image",
                         "props": {
-                          "ratio": "auto",
+                          "ratio": "4/3",
                           "fit": "cover"
                         },
                         "bind": {

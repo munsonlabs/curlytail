@@ -3,7 +3,7 @@ import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
 import { defineModule, useHost } from '@curlytail/editor/host'
-import { card, kit, mountStudio, scores, serve } from './studioApp'
+import { card, hold, kit, mountStudio, scores, serve, watchBoxes } from './studioApp'
 
 const stories = { id: 'stories', kit, samples: [{ id: 'one' }], widgets: [card, scores] }
 
@@ -30,17 +30,18 @@ function heldAsk() {
   const asks = defineModule({ name: 'asks', parts: { 'home-ask': async () => (await arrived, Ask) } })
   return { asks, arrive, room }
 }
-// What the server answers at `path` held back until `arrive`: the libraries' summary, so home draws the cards' shapes
-// until then; the settings, so the studio's mark isn't known.
-function hold(path: string) {
-  const served = globalThis.fetch
+// A module whose `library-pills` part reads what it says before it's drawn, held back until `arrive`: two pills, too
+// long for a phone's width side by side.
+function heldPills() {
   let arrive = () => {}
   const arrived = new Promise<void>((resolve) => (arrive = resolve))
-  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
-    if (new URL(String(url), location.origin).pathname === path) await arrived
-    return served(url, init)
+  const Pills = defineComponent({
+    async setup() {
+      await arrived
+      return () => [h('span', 'Live since 3 March, release 12'), h('span', 'Installed: Example 5.20.1')]
+    },
   })
-  return arrive
+  return { pills: defineModule({ name: 'live', parts: { 'library-pills': async () => Pills } }), arrive }
 }
 const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top
 
@@ -299,6 +300,29 @@ describe('home and a library’s overview, in a browser', () => {
     await expect.element(page.getByLabelText('Loading the library')).toBeInTheDocument()
     arrive(stories)
     await expect.element(page.getByText('Rail strike called off')).toBeVisible()
+  })
+
+  it.each([
+    ['on a screen', 1280],
+    ['on a phone', 414],
+  ])('draws a library’s overview with nothing moving as its app and its pills come in, the pills together on one line, %s', async (_, width) => {
+    await page.viewport(width, 900)
+    serve()
+    let arriveApp = (_app: typeof stories) => {}
+    const app = () => new Promise<typeof stories>((resolve) => (arriveApp = resolve))
+    const { pills, arrive } = heldPills()
+    const watching = watchBoxes('[data-head-bar], .page-hero h1, .overview-group')
+    unmount = mountStudio('/libraries/news', { modules: [pills], app })
+    await expect.element(page.getByLabelText('Loading the library')).toBeInTheDocument()
+    arriveApp(stories)
+    await expect.element(page.getByText('Rail strike called off')).toBeVisible()
+    arrive()
+    await expect.element(page.getByText('Installed: Example 5.20.1')).toBeVisible()
+    await new Promise(requestAnimationFrame)
+    expect(watching.stop()).toEqual([])
+    const lineOf = (words: string) => page.getByText(words).element().getBoundingClientRect().top
+    expect(lineOf('Installed: Example 5.20.1')).toBe(lineOf('Live since 3 March, release 12'))
+    expect(document.querySelector('.overview-pills-row')!.getBoundingClientRect().right).toBeLessThanOrEqual(innerWidth)
   })
 
   it('draws an overview as it was left, coming back to it, then brings it up to date', async () => {

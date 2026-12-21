@@ -25,7 +25,7 @@ A **component** is a definition with `kind: 'component'`: a tree of blocks with 
    `name` takes the children whose `slot` is it; the one without, the rest. The studio's inspector names a Slot in its
    Design panel and puts a use's child in one by picking it, so no one types either in the JSON.
 5. Its `variants` are picked for each use, as a widget's are, by the use's props (`props.mediaFirst`) and the width
-   of its own root, never the widget's, taken a frame after it's measured (a variant it picks may resize the root); its root says which drew as `data-component-variant`. The widget's own
+   of its own root, never the widget's, its first width taken at once, so it's first painted in the variant it keeps, and each after it a frame later (a variant it picks may resize the root); its root says which drew as `data-component-variant`. The widget's own
    variants still shape the use and what's in its slots.
 6. A component inside itself, however far round, or more than four deep, draws nothing there. It's never picked for
    data (`matchDefinition`) and never shadows a widget.

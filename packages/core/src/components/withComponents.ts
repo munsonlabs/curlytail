@@ -1,4 +1,4 @@
-import { computed, defineComponent, Fragment, h, onBeforeUpdate, ref, watch } from 'vue'
+import { computed, defineComponent, Fragment, h, onBeforeUpdate, ref } from 'vue'
 import type { Component, ComponentPublicInstance } from 'vue'
 import { matchVariant } from '../definitions/variantRules'
 import { applyVariant, BASE_VARIANT } from '../definitions/variants'
@@ -6,10 +6,10 @@ import { firstElement } from '../render/drawn'
 import { useRenderer } from '../render/renderer'
 import { useWidth } from '../render/useWidth'
 import WidgetNode from '../render/WidgetNode.vue'
-import { tokenVars } from '../theme/tokens'
+import { widgetVars } from '../theme/tokens'
 import type { Block, Definition, Kit } from '../types'
 import { injectComponent, provideComponent } from './context'
-import { blocksWithComponents, componentSpec, isComponent, MAX_COMPONENT_DEPTH, propSpecs, SLOT_SPEC, slotName } from './define'
+import { blocksWithComponents, componentSpec, isComponent, MAX_COMPONENT_DEPTH, propSpecs, SLOT_SPEC, slotName } from './componentSpec'
 
 // No wrapper: the component's root node is the use's element, given the use's attrs (its id, its click) as `host`.
 function componentView(component: Definition): Component {
@@ -29,7 +29,7 @@ function componentView(component: Definition): Component {
       const drawn = useComponentVariant(component, () => locals.value)
       return () => {
         if (!drawable) return null
-        const vars = tokenVars(drawn.definition.value.vars)
+        const vars = widgetVars(drawn.definition.value.vars)
         const look = Object.keys(vars).length ? { style: [vars, attrs.style] } : {}
         const variant = drawn.variants ? { 'data-component-variant': drawn.active.value } : {}
         const host = { ...attrs, ...look, ...variant }
@@ -46,10 +46,8 @@ function useComponentVariant(component: Definition, locals: () => Record<string,
   const root = ref<ComponentPublicInstance>()
   // Its root may draw nothing (its `if`), which has no width.
   const element = computed(() => (variants ? (firstElement(root.value?.$.subTree) as HTMLElement | undefined) : undefined))
-  const measured = useWidth(element)
-  // A frame later: the variant it picks may resize the root it measures, which, in the same frame, is a ResizeObserver loop.
-  const width = ref<number>()
-  watch(measured, (now) => requestAnimationFrame(() => (width.value = now)))
+  // The variant it picks may resize the root it measures.
+  const width = useWidth(element, { later: true })
   const active = computed(
     () =>
       (variants && matchVariant(component, { width: width.value, scheme: scheme(), readValue: (path) => readValue(path, locals()) })) || BASE_VARIANT,
