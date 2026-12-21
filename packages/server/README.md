@@ -113,7 +113,7 @@ from the same provider, by client credentials. So people and scripts come in the
 ### Signing in with any OIDC provider
 
 `oidc({ issuer, audience })` lets in a request carrying `Authorization: Bearer <token>` from any provider that speaks
-OIDC (Logto, WorkOS, Auth0, Keycloak and the like). `@munsonlabs/tokengate` checks it here with the standards alone:
+OIDC. `@munsonlabs/tokengate` checks it here with the standards alone:
 
 - the issuer's keys, found through its `/.well-known/openid-configuration` and kept;
 - the signature, the issuer and the expiry;
