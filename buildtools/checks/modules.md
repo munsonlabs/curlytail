@@ -5,10 +5,12 @@ Written by `node buildtools/checks/modules.ts --write`: what each package uses a
 | Package               | Uses                         | Provides              |
 | --------------------- | ---------------------------- | --------------------- |
 | @curlytail/ai         | layouts                      | ai                    |
-| @curlytail/builds     | —                            | app, builds           |
+| @curlytail/builds     | sharing                      | app, builds           |
+| @curlytail/editor     | fonts, images                | —                     |
 | @curlytail/extensions | —                            | extensions            |
 | @curlytail/inspector  | ai, fieldHints               | fieldHints            |
 | @curlytail/layouts    | releases                     | layouts               |
 | @curlytail/releases   | builds, extensions, webviews | releases              |
-| @curlytail/studio     | app, extensions, releases    | —                     |
+| @curlytail/server     | —                            | sharing               |
+| @curlytail/studio     | app                          | fonts, images         |
 | @curlytail/webviews   | app, extensions, releases    | webviewPage, webviews |

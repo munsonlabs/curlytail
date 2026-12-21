@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/studio-app.svg" width="176" height="176" alt="Curlytail Studio app">
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/buildtools/brand/marks/studio-app.svg" width="176" height="176" alt="Curlytail Studio app">
 
 # apps/studio
 

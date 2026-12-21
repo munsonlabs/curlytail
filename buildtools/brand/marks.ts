@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Every Curlytail package's mark, in docs/public/brand/marks/, drawn from Curlytail's logo. Run it after adding a package
+// Every Curlytail package's mark, in buildtools/brand/marks/, drawn from Curlytail's logo. Run it after adding a package
 // or changing a glyph (glyphs.ts): node buildtools/brand/marks.ts
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

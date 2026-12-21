@@ -1,19 +1,21 @@
 # Brand
 
-Each Curlytail package's mark, in `docs/public/brand/marks/`. It's Curlytail's logo (`curlytail.svg` there, drawn by
-hand), with the package's glyph cut through a seal in the corner the logo leaves free. It's one construction, so the
-marks read as one family, and a change to the logo reaches every one of them. A script writes them, so a new package
-gets its mark by running it.
+Curlytail's logo and each package's mark, drawn from it. A mark is the logo with the package's glyph cut through a seal
+in the corner the logo leaves free. So the marks read as one family, and a change to the logo reaches every one.
+
+A script writes them, so a new package gets its mark by running it.
 
 ```sh
 npm run marks   # node buildtools/brand/marks.ts
 ```
 
-| File        | What it is                                                                    |
-| ----------- | ----------------------------------------------------------------------------- |
-| `glyphs.ts` | Each package's glyph, drawn in the seal's 8×8 box, and the name its mark says |
-| `mark.ts`   | `drawMark`, a mark from the logo's paths and a glyph, and the packages marked |
-| `marks.ts`  | The script: writes every mark, or stops naming a package with no glyph yet    |
+| File          | What it is                                                                    |
+| ------------- | ----------------------------------------------------------------------------- |
+| `marks/`      | The marks the script writes, and `curlytail.svg`, the logo, drawn by hand     |
+| `favicon.svg` | The logo as a favicon                                                         |
+| `glyphs.ts`   | Each package's glyph, drawn in the seal's 8×8 box, and the name its mark says |
+| `mark.ts`     | `drawMark`, a mark from the logo's paths and a glyph, and the packages marked |
+| `marks.ts`    | The script: writes every mark, or stops naming a package with no glyph yet    |
 
 **`glyphs.ts`** names each glyph by its package's name without `@curlytail/`. A glyph's `line` is stroked and its `fill`
 filled.

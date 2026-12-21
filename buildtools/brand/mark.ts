@@ -1,7 +1,7 @@
 import type { Glyph } from './glyphs.ts'
 
-export const LOGO_FILE = 'docs/public/brand/marks/curlytail.svg'
-export const MARKS_FOLDER = 'docs/public/brand/marks'
+export const LOGO_FILE = 'buildtools/brand/marks/curlytail.svg'
+export const MARKS_FOLDER = 'buildtools/brand/marks'
 
 // Where the logo sits on the mark's 32×32 square, and the seal in the corner it leaves free.
 const LOGO_PLACE = 'translate(8.5 5) scale(1.9) translate(-41.4 -35.8)'

@@ -19,7 +19,7 @@ enough to rely on, not yet hardened for strangers.
 - **An install's shared modules, nothing read at build time.** The studio entry's imports of Vue and Curlytail become
   lookups on the page's own copy by the names the bundler wrote, so no module runner stays open and a missing name
   throws only where it's used (#152).
-- **Nothing waved through the audit.** `buildtools/checks/audit.ts` knows no advisory (#157).
+- **Nothing waved through the audit.** `buildtools/checks/audit.ts` lets no advisory through (#157).
 - **Generic parts in packages that know nothing of Curlytail.** The edge cache's last good answer (`lastgood`), what a
   feed of JSON items is made of (`feedshape`), tools over MCP on stdio (`mcpline`) and a body read within a limit, an
   answer tagged and gzipped (`thinwire`, #190, #191) are each a third-party package.
@@ -64,8 +64,6 @@ The first public release, each its own step.
 
 - **Demo mode,** recorded answers to the AI played back, isn't built: nothing needs it now (#132).
 - **The quick start,** a whole library from one prompt, isn't built: the ask boxes across the studio do its work (#128).
-- **A docs site** is out of scope for now: each package's README is its documentation, and follows the code (#134 to
-  #137).
 
 ## Later
 

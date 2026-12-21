@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/docs/public/brand/marks/builds.svg" width="176" height="176" alt="Curlytail Builds">
+<img src="https://raw.githubusercontent.com/munsonlabs/curlytail/main/buildtools/brand/marks/builds.svg" width="176" height="176" alt="Curlytail Builds">
 
 # @curlytail/builds
 
