@@ -100,9 +100,9 @@ pegboard's `npm run test:shots`.
 
 ## Releasing
 
-Changesets drive it: a change to a package comes with a changeset, written by `npx changeset` (which packages, how
-much, and the line for their changelogs) and committed with the change; merge, then merge the **Version Packages** pull
-request to publish the public packages to npm. Every green push to a branch previews them on
+Changesets drive it: a change to a published package comes with a changeset, written by `npx changeset` (which packages,
+how much, and the line for their changelogs) and committed with the change; merge, then merge the **Version Packages**
+pull request to publish the public packages to npm. Every green push to a branch previews them on
 [pkg.pr.new](https://pkg.pr.new) first, and `main` too, at `@main`, until npm releases are on. Publishing to npm is off
 until a person sets the repository's `PUBLISH_PACKAGES` variable and `NPM_TOKEN` secret. `@curlytail/core` and
 `@curlytail/sdk` are public, what an app installs, `@curlytail/pegboard`, the UI kit, and `@curlytail/ai-cli`, the
