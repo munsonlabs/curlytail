@@ -258,10 +258,18 @@ export const CATALOGUE = [
         { controls: { of: 'Entrance', values: { motion: 'rise', delay: 200 } } },
       ),
       entry(
+        'page-hero',
+        'Page hero',
+        'PageHero',
+        'The top of a page that opens on its name: a mark popping in, its title large, a line rising after it, and pills or a box to ask in below; while the page loads, a skeleton of the same shape.',
+        'shell/PageHeroDemo',
+        { controls: { of: 'PageHero', values: { title: 'Morning', description: 'Pick up where you left off.' } } },
+      ),
+      entry(
         'confirm-button',
         'Confirm button',
-        'ConfirmButton, useConfirmTwice',
-        'A button that asks before it acts: the first click asks, the second does it. Left alone, it stops asking.',
+        'ConfirmButton, useConfirmTwice, useConfirmItem',
+        'A button that asks before it acts: the first click asks, the second does it. Left alone, it stops asking. An icon alone says so in a tooltip; a menu item asks the same way.',
         'shell/ConfirmDemo',
         {
           controls: {
@@ -544,7 +552,7 @@ export const CATALOGUE = [
         'status-dot',
         'Status dot',
         'StatusDot',
-        'How something is, as a small dot in its colour: live with a soft halo round it, happening now with a ring breathing out, waiting, failed, a preview, off.',
+        'How something is, as a small dot in its colour: live with a soft halo round it, happening now with a ring breathing out, waiting, failed, a preview, off; alone, or with its words.',
         'feedback/StatusDotDemo',
         { controls: { of: 'StatusDot', values: { color: 'success', halo: true, label: 'Live' } } },
       ),
@@ -833,6 +841,14 @@ export const CATALOGUE = [
         'Something drawn small on a stage as a card: a widget, a layout, a library by its first widget, its name opening it, how it is, what can be done to it and a ⋯ menu, lifting under the pointer; and the card after them that makes another.',
         'data/PreviewCardDemo',
         { controls: { of: 'PreviewCard', values: { title: 'Article card', description: 'article-card', scale: 0.5 } } },
+      ),
+      entry(
+        'card-grid',
+        'Card grid',
+        'CardGrid',
+        'Cards in a grid that fits the screen: one column on a phone, two from 640px, three (or as many as it says) from 1024px; and its skeleton on the same grid.',
+        'data/CardGridDemo',
+        { controls: { of: 'CardGrid', values: { columns: 3 } } },
       ),
       entry(
         'stat-tile',

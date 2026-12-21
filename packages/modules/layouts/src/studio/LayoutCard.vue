@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { LayoutDefinition } from '@curlytail/core'
 import { allSlots, atBreakpoint } from '@curlytail/core/editing'
-import { BaseBadge, BaseButton, BaseDropdownMenu, PreviewCard, useConfirmTwice } from '@curlytail/pegboard'
+import { BaseBadge, BaseButton, BaseDropdownMenu, PreviewCard, useConfirmItem } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import { usedWhen } from './layouts'
 
@@ -30,8 +30,8 @@ const boxes = computed(() =>
   })),
 )
 const variants = computed(() => props.layout.variants?.length ?? 0)
-const deleting = useConfirmTwice(() => emit('remove'))
-const discarding = useConfirmTwice(() => emit('discard'))
+const deleting = useConfirmItem({ label: 'Delete', question: 'Delete it?', icon: 'i-lucide-trash-2', color: 'error' }, () => emit('remove'))
+const discarding = useConfirmItem({ label: 'Discard changes', question: 'Discard its changes?', icon: 'i-lucide-undo-dot' }, () => emit('discard'))
 const menu = computed((): BaseMenuItem[][] => [
   [
     { label: 'Open', icon: 'i-lucide-pencil-ruler', to: props.to },
@@ -42,12 +42,7 @@ const menu = computed((): BaseMenuItem[][] => [
         ]
       : []),
   ],
-  [
-    ...(props.changed
-      ? [{ label: discarding.asking.value ? 'Discard its changes?' : 'Discard changes', icon: 'i-lucide-undo-dot', onSelect: discarding.ask }]
-      : []),
-    { label: deleting.asking.value ? 'Delete it?' : 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: deleting.ask },
-  ],
+  [...(props.changed ? [discarding.item.value] : []), deleting.item.value],
 ])
 const when = computed(() =>
   props.shadowedBy

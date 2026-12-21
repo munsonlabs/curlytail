@@ -30,4 +30,14 @@ describe('StatusDot', () => {
     expect(getComputedStyle(live).boxShadow).toContain('3px')
     expect(getComputedStyle(now).animationName).not.toBe('none')
   })
+
+  it('draws its words after it on the same line, the dot hidden as they say it', async () => {
+    await mountInApp(() => h(StatusDot, { color: 'success', halo: true, ui: { labelled: 'live' } }, () => 'r14'))
+    await expect.element(page.getByText('r14')).toBeVisible()
+    const live = document.querySelector('.live')!
+    const dot = live.querySelector('.status-dot')!
+    expect([dot.getAttribute('aria-hidden'), dot.getAttribute('data-color')]).toEqual(['true', 'success'])
+    expect(getComputedStyle(live).display).toBe('inline-flex')
+    expect(getComputedStyle(live).columnGap).toBe('6px')
+  })
 })

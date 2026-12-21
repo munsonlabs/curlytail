@@ -41,7 +41,7 @@ const drawnKit = computed(() => withPropValues(props.kit, () => props.definition
         <template v-if="slots.empty" #actions><slot name="empty" /></template>
       </BaseEmpty>
     </template>
-    <template v-if="status" #status><StatusDot :color="status.color" />{{ status.label }}</template>
+    <template v-if="status" #status><StatusDot :color="status.color">{{ status.label }}</StatusDot></template>
     <template v-if="slots.actions" #actions><slot name="actions" /></template>
   </PreviewCard>
 </template>

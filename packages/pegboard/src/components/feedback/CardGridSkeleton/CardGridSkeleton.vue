@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import BaseSkeleton from '../../base/BaseSkeleton/BaseSkeleton.vue'
+import CardGrid from '../../data/CardGrid/CardGrid.vue'
 import { useLabels } from '../../../composables/useLabels'
 import type { CardGridSkeletonProps } from './scripts/CardGridSkeleton.types'
 
 withDefaults(defineProps<CardGridSkeletonProps>(), {
   cards: 6,
   heading: true,
+  columns: 3,
 })
 const labels = useLabels()
 </script>
@@ -13,7 +15,7 @@ const labels = useLabels()
 <template>
   <section class="card-grid-skeleton" aria-busy="true" :aria-label="label ?? labels.skeletonLabel">
     <BaseSkeleton v-if="heading" class="card-grid-skeleton-heading" />
-    <div class="card-grid-skeleton-cards">
+    <CardGrid :columns="columns" class="card-grid-skeleton-cards">
       <div v-for="card in cards" :key="card" class="card-grid-skeleton-card">
         <div class="card-grid-skeleton-stage">
           <div class="card-grid-skeleton-preview">
@@ -29,7 +31,7 @@ const labels = useLabels()
           <BaseSkeleton class="card-grid-skeleton-button" />
         </div>
       </div>
-    </div>
+    </CardGrid>
   </section>
 </template>
 

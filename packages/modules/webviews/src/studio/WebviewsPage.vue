@@ -5,7 +5,18 @@ import type { Definition } from '@curlytail/core'
 import { Widget } from '@curlytail/core'
 import { AppPage, libraryKit } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseEmpty, BaseIcon, Card, CardGridSkeleton, SectionPill, StatusDot, useNotify, usePageScheme } from '@curlytail/pegboard'
+import {
+  BaseButton,
+  BaseEmpty,
+  BaseIcon,
+  CardGrid,
+  CardGridSkeleton,
+  PreviewCard,
+  SectionPill,
+  StatusDot,
+  useNotify,
+  usePageScheme,
+} from '@curlytail/pegboard'
 import type { Webview } from '../types/index'
 import { coverOf, type Released, statusOf } from './webviewCover'
 import type { WebviewsService } from './webviews'
@@ -76,34 +87,35 @@ async function open(webview: Webview) {
     />
     <section v-else class="webviews-group">
       <SectionPill label="Webviews" :count="webviews.length" />
-      <div class="webviews">
-        <Card
+      <CardGrid>
+        <PreviewCard
           v-for="webview in webviews"
           :key="webview.id"
-          variant="raised"
+          :title="webview.name ?? webview.id"
+          :description="webview.description ?? webview.library"
           :aria-busy="opening === webview.id || undefined"
-          :ui="{ root: 'webview-card', body: 'webview-card-stage editor-stage', footer: 'webview-card-foot' }"
+          class="webview-card"
+          @open="open(webview)"
         >
-          <div v-if="cover(webview)" class="webview-card-widget" inert>
-            <Widget
-              :kit="libraryKit(webview.kit, { look })"
-              :definition="cover(webview)!.definition"
-              :definitions="started(webview) ? drafts[webview.id] : webview.widgets"
-              :data="cover(webview)!.data"
-              :context="webview.context"
-              :scheme="scheme"
-            />
-          </div>
-          <BaseIcon v-else :name="webview.icon ?? 'i-lucide-app-window'" class="webview-card-icon" />
-          <template #footer>
-            <div class="webview-card-names">
-              <p class="webview-card-name">{{ webview.name ?? webview.id }}</p>
-              <p class="webview-card-about">{{ webview.description ?? webview.library }}</p>
+          <template #stage>
+            <div class="webview-card-stage">
+              <div v-if="cover(webview)" class="webview-card-widget" inert>
+                <Widget
+                  :kit="libraryKit(webview.kit, { look })"
+                  :definition="cover(webview)!.definition"
+                  :definitions="started(webview) ? drafts[webview.id] : webview.widgets"
+                  :data="cover(webview)!.data"
+                  :context="webview.context"
+                  :scheme="scheme"
+                />
+              </div>
+              <BaseIcon v-else :name="webview.icon ?? 'i-lucide-app-window'" class="webview-card-icon" />
             </div>
-            <span class="webview-card-status">
-              <StatusDot :color="status(webview).live ? 'success' : 'neutral'" :halo="status(webview).live" />
-              {{ status(webview).label }}
-            </span>
+          </template>
+          <template #status>
+            <StatusDot :color="status(webview).live ? 'success' : 'neutral'" :halo="status(webview).live">{{ status(webview).label }}</StatusDot>
+          </template>
+          <template #actions>
             <BaseButton
               :label="started(webview) ? 'Open' : 'Start'"
               size="xs"
@@ -114,8 +126,8 @@ async function open(webview: Webview) {
               @click="open(webview)"
             />
           </template>
-        </Card>
-      </div>
+        </PreviewCard>
+      </CardGrid>
     </section>
   </AppPage>
 </template>
@@ -127,22 +139,12 @@ async function open(webview: Webview) {
   gap: 1.5rem;
 }
 
-.webviews {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
-:deep(.webview-card) {
-  height: 15rem;
-  overflow: hidden;
-}
-
-:deep(.webview-card-stage) {
+.webview-card-stage {
   display: flex;
-  min-height: 0;
+  height: 100%;
   align-items: safe center;
   justify-content: center;
+  padding: 1.25rem;
   overflow: hidden;
 }
 
@@ -156,50 +158,5 @@ async function open(webview: Webview) {
   width: 2rem;
   height: 2rem;
   color: var(--editor-text-dimmed);
-}
-
-:deep(.webview-card-foot) {
-  flex-wrap: nowrap;
-}
-
-.webview-card-names {
-  min-width: 0;
-  flex: 1;
-}
-
-.webview-card-name {
-  overflow: hidden;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.webview-card-about {
-  overflow: hidden;
-  font-size: 0.6875rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--editor-text-dimmed);
-}
-
-.webview-card-status {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.6875rem;
-  color: var(--editor-text-muted);
-}
-
-@media (min-width: 40rem) {
-  .webviews {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .webviews {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 </style>

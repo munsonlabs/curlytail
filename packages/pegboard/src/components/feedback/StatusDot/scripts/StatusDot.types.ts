@@ -5,5 +5,9 @@ export interface StatusDotProps {
   halo?: boolean
   pulse?: boolean
   label?: string
-  ui?: { root?: string }
+  ui?: { root?: string; labelled?: string }
+}
+
+export interface StatusDotSlots {
+  default?: () => unknown
 }

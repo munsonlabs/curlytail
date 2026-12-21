@@ -69,6 +69,12 @@ export interface BaseMenuItem {
   onUpdateChecked?: (checked: boolean) => unknown
 }
 
+/** A menu item that asks before it acts (`useConfirmItem`): its label, and what it asks once it's picked. */
+export interface ConfirmMenuItem extends Omit<BaseMenuItem, 'label' | 'onSelect'> {
+  label: string
+  question?: string
+}
+
 /** A menu's items: one list, or groups of them with a line between each. */
 export type BaseMenuItems = BaseMenuItem[] | BaseMenuItem[][]
 

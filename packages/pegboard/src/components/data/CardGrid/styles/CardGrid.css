@@ -1,0 +1,15 @@
+:where(.card-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-grid-gap, 1.5rem);
+}
+@media (min-width: 40rem) {
+  :where(.card-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  :where(.card-grid) {
+    grid-template-columns: repeat(var(--card-grid-columns), minmax(0, 1fr));
+  }
+}

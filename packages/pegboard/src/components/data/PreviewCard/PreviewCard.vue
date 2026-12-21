@@ -16,6 +16,7 @@ const link = useRouteLink(
     :is="as"
     data-slot="root"
     :class="['preview-card', ui?.root]"
+    :data-plain="plain || undefined"
     :style="{ '--preview-card-width': `${width}px`, '--preview-card-scale': scale }"
   >
     <div data-slot="stage" :class="['preview-card-stage', 'editor-stage', ui?.stage]">
@@ -24,7 +25,10 @@ const link = useRouteLink(
     </div>
     <div data-slot="foot" :class="['preview-card-foot', ui?.foot]">
       <div data-slot="names" :class="['preview-card-names', ui?.names]">
-        <a v-if="to !== undefined" :href="link.href.value" data-slot="title" :class="['preview-card-title', ui?.title]" @click="link.navigate">
+        <p v-if="plain" data-slot="title" :class="['preview-card-title', ui?.title]">
+          <slot name="title">{{ title }}</slot>
+        </p>
+        <a v-else-if="to !== undefined" :href="link.href.value" data-slot="title" :class="['preview-card-title', ui?.title]" @click="link.navigate">
           <slot name="title">{{ title }}</slot>
         </a>
         <button v-else type="button" data-slot="title" :class="['preview-card-title', ui?.title]" @click="emit('open')">

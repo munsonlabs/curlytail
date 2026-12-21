@@ -8,10 +8,6 @@
   width: 6.5rem;
   border-radius: 9999px;
 }
-:where(.card-grid-skeleton-cards) {
-  display: grid;
-  gap: 1.5rem;
-}
 :where(.card-grid-skeleton-card) {
   display: flex;
   height: 15rem;
@@ -70,14 +66,4 @@
   width: var(--editor-size-sm-height);
   height: var(--editor-size-sm-height);
   border-radius: var(--editor-radius-control);
-}
-@media (min-width: 40rem) {
-  :where(.card-grid-skeleton-cards) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 64rem) {
-  :where(.card-grid-skeleton-cards) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }

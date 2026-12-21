@@ -21,12 +21,12 @@ import {
   BaseDropdownMenu,
   BaseEmpty,
   BaseTooltip,
+  CardGrid,
   DisabledReason,
-  Entrance,
+  PageHero,
   SectionMark,
   SectionPill,
   afterPageChange,
-  glideName,
   useAction,
   useNotify,
   useToaster,
@@ -172,17 +172,23 @@ const reload = () => {
       </DisabledReason>
     </template>
 
-    <section v-if="!serverError" class="dashboard-hero">
-      <Entrance v-if="paw" motion="pop" class="dashboard-mark"><component :is="paw" class="dashboard-paw" /></Entrance>
-      <h1 class="dashboard-title" :style="glideName(`library-${library}`)">{{ name }}</h1>
-      <p v-if="workspace.owner" class="dashboard-owner">{{ host.libraryName(workspace.owner) }}’s, released with it</p>
-      <div class="dashboard-pills">
-        <template v-if="loaded">
-          <BaseBadge color="neutral" variant="quiet" icon="i-lucide-shapes" :label="widgetCount" />
-          <ModuleParts place="library-pills" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
-        </template>
-      </div>
-    </section>
+    <PageHero
+      v-if="!serverError"
+      :title="name"
+      :description="workspace.owner ? `${host.libraryName(workspace.owner)}’s, released with it` : undefined"
+      :glide="`library-${library}`"
+      still
+    >
+      <template v-if="paw" #mark><component :is="paw" class="dashboard-paw" /></template>
+      <template #below>
+        <div class="dashboard-pills">
+          <template v-if="loaded">
+            <BaseBadge color="neutral" variant="quiet" icon="i-lucide-shapes" :label="widgetCount" />
+            <ModuleParts place="library-pills" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
+          </template>
+        </div>
+      </template>
+    </PageHero>
 
     <LoadError v-if="serverError" :library="library" :missing="missing" :error="serverError" :retry="reload" />
     <OverviewSkeleton v-else-if="!loaded" />
@@ -220,7 +226,7 @@ const reload = () => {
             </BaseTooltip>
           </template>
         </SectionPill>
-        <div class="dashboard-cards">
+        <CardGrid>
           <DraftCard
             v-for="definition in group.items"
             :key="definition.id"
@@ -238,7 +244,7 @@ const reload = () => {
               <ModuleParts place="draft-card-empty" :library="library" :definition="definition" :drafts="drafts" />
             </template>
           </DraftCard>
-        </div>
+        </CardGrid>
       </section>
       <BaseEmpty
         v-if="!drafts.length"
@@ -280,30 +286,9 @@ const reload = () => {
 </template>
 
 <style scoped>
-.dashboard-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.dashboard-mark {
-  height: 3rem;
-  margin-bottom: 0.75rem;
-}
 .dashboard-paw {
-  width: 3rem;
   height: 3rem;
   rotate: 20deg;
-}
-.dashboard-title {
-  font-size: 2.5rem;
-  line-height: 3rem;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-.dashboard-owner {
-  font-size: 0.875rem;
-  color: var(--editor-text-muted);
 }
 .dashboard-pills {
   display: flex;
@@ -312,7 +297,6 @@ const reload = () => {
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  margin-top: 0.75rem;
 }
 .dashboard-divider {
   display: flex;
@@ -323,19 +307,5 @@ const reload = () => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-.dashboard-cards {
-  display: grid;
-  gap: 1.5rem;
-}
-@media (min-width: 40rem) {
-  .dashboard-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 64rem) {
-  .dashboard-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 </style>

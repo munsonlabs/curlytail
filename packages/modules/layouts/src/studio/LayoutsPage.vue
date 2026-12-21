@@ -10,6 +10,7 @@ import {
   BaseButton,
   BaseEmpty,
   BaseTooltip,
+  CardGrid,
   CardGridSkeleton,
   NameIdModal,
   SaveProblem,
@@ -111,7 +112,7 @@ const create = useAction(async () => {
             </BaseTooltip>
           </template>
         </SectionPill>
-        <div class="layouts-cards">
+        <CardGrid>
           <LayoutCard
             v-for="(layout, at) in layouts"
             :key="layout.id"
@@ -126,7 +127,7 @@ const create = useAction(async () => {
             @discard="discard(layout)"
           />
           <AddCard label="New layout" description="A lead and the rest, to start" @click="creating = true" />
-        </div>
+        </CardGrid>
       </section>
       <BaseEmpty
         v-else
@@ -187,23 +188,5 @@ const create = useAction(async () => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-.layouts-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
-@media (min-width: 40rem) {
-  .layouts-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .layouts-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 </style>

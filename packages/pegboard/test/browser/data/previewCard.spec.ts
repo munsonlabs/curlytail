@@ -61,6 +61,17 @@ describe('PreviewCard', () => {
   })
 })
 
+describe('PreviewCard, plain', () => {
+  it('opens nothing: its name plain words, and it doesn’t lift under the pointer', async () => {
+    await mountInApp(() => h(PreviewCard, { title: 'Sparkline', plain: true }, { stage: () => h('p', 'A line of numbers') }))
+    await expect.element(page.getByText('Sparkline')).toBeVisible()
+    expect(page.getByRole('button', { name: 'Sparkline' }).elements()).toHaveLength(0)
+    expect(page.getByRole('link', { name: 'Sparkline' }).elements()).toHaveLength(0)
+    await page.getByText('Sparkline').hover()
+    expect(getComputedStyle(document.querySelector('.preview-card')!).translate).toBe('none')
+  })
+})
+
 describe('AddCard', () => {
   it('is a button saying what it makes, or a link to where it does', async () => {
     const make = vi.fn()

@@ -73,9 +73,9 @@ async function again(row: Deployment & { at: number }) {
     />
     <DataTable :items="shown" :columns="COLUMNS" row-key="at" caption="Deploys, newest first">
       <template #cell-channel="{ row }">
-        <span class="deploy-list-channel"
-          ><StatusDot :color="row.channel === 'live' ? 'success' : 'primary'" :halo="row.current" />{{ LABELS[row.channel] }}</span
-        >
+        <StatusDot :color="row.channel === 'live' ? 'success' : 'primary'" :halo="row.current" class="deploy-list-channel">{{
+          LABELS[row.channel]
+        }}</StatusDot>
       </template>
       <template #cell-release="{ row }">Release {{ row.release }}{{ row.current ? ', now' : '' }}</template>
       <template #cell-deployedAt="{ row }">{{ formatWhen(row.deployedAt) }}</template>
@@ -108,7 +108,5 @@ async function again(row: Deployment & { at: number }) {
 }
 .deploy-list-channel {
   display: flex;
-  align-items: center;
-  gap: 0.375rem;
 }
 </style>

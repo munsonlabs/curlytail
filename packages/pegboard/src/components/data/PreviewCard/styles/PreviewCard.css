@@ -57,7 +57,7 @@
   white-space: nowrap;
 }
 /* The whole card opens it, as its title does. */
-:where(.preview-card-title)::after {
+:where(.preview-card:not([data-plain]) .preview-card-title)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -96,11 +96,11 @@
   gap: 0.125rem;
 }
 @media (hover: hover) {
-  :where(.preview-card:hover) {
+  :where(.preview-card:not([data-plain]):hover) {
     box-shadow: var(--editor-shadow-lg);
     translate: 0 -0.125rem;
   }
-  :where(.preview-card:hover .preview-card-preview) {
+  :where(.preview-card:not([data-plain]):hover .preview-card-preview) {
     scale: calc(var(--preview-card-scale) + 0.03);
   }
 }

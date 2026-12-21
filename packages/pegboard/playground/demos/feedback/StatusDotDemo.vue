@@ -31,6 +31,13 @@ const CHANNELS = [
       </ul>
     </SpecimenRow>
 
+    <SpecimenRow label="With its words">
+      <StatusDot color="success" halo>r14</StatusDot>
+      <StatusDot color="primary">Preview</StatusDot>
+      <StatusDot color="error">Didn’t load</StatusDot>
+      <StatusDot>Not live</StatusDot>
+    </SpecimenRow>
+
     <SpecimenRow label="Alone, labelled">
       <StatusDot color="success" pulse label="Connected" />
     </SpecimenRow>

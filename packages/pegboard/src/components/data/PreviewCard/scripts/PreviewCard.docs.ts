@@ -7,6 +7,7 @@ export const docs: ComponentDocs = {
     title: 'Its name, which opens it: a link to `to`, or a button that emits `open`.',
     description: 'A line under its name: its id, how many it holds.',
     to: 'Where it opens, through the app’s router: its name a link. Left out, a button that emits `open`.',
+    plain: 'Opening nothing, a card only to look at: its name plain words, and it doesn’t lift under the pointer.',
     width: 'How wide its preview is drawn before it’s made small, in px: 360.',
     scale: 'How small its preview is drawn: 0.5, a little more under the pointer.',
     as: 'The element it is: an `article` unless this says otherwise.',
@@ -15,10 +16,11 @@ export const docs: ComponentDocs = {
   events: { open: 'Its name, or the card, clicked, with no `to`.' },
   slots: {
     default: 'Its preview, drawn at `width` and made small; nothing in it can be clicked.',
-    stage: 'On the stage as it is, in place of a preview: a skeleton while it loads, what to say when there’s none and a button to make one.',
+    stage:
+      'On the stage as it is, the card’s height, in place of a preview: what draws at its own size, a skeleton while it loads, what to say when there’s none and a button to make one.',
     title: 'In place of its name.',
     description: 'In place of its line: words in two fonts, say.',
-    status: 'How it is, before its actions: a `StatusDot` and a word.',
+    status: 'How it is, before its actions: a `StatusDot` with its word.',
     actions: 'Icon buttons at its end.',
     menu: 'A ⋯ menu, last.',
   },
@@ -39,7 +41,7 @@ import { BaseButton, PreviewCard, StatusDot } from '@curlytail/pegboard'
 <template>
   <PreviewCard title="Article card" description="article-card" @open="console.log('open')">
     <div class="article">Rail strike called off</div>
-    <template #status><StatusDot color="success" />Live</template>
+    <template #status><StatusDot color="success">Live</StatusDot></template>
     <template #actions>
       <BaseButton icon="i-lucide-history" size="xs" color="neutral" variant="ghost" aria-label="Its versions" />
     </template>
