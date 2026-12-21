@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHost } from '@curlytail/editor/host'
-import { BaseSkeleton, CardGridSkeleton, SectionMark } from '@curlytail/pegboard'
+import { BaseSkeleton, CardGridSkeleton, PageHero, SectionMark } from '@curlytail/pegboard'
 import AskSkeleton from './AskSkeleton.vue'
 
 // The overview's shape while it loads, so nothing moves when it arrives: a box to ask in and what to start from where a
@@ -13,11 +13,9 @@ const steps = host.partsAt('library-overview').length > 0
 </script>
 
 <template>
-  <section v-if="name" class="overview-skeleton-hero">
-    <BaseSkeleton class="overview-skeleton-paw" />
-    <h1 class="overview-skeleton-title">{{ name }}</h1>
-    <div class="overview-skeleton-pills" />
-  </section>
+  <PageHero v-if="name" :title="name" loading>
+    <template #below><div class="overview-skeleton-pills" /></template>
+  </PageHero>
   <div class="overview-skeleton" aria-busy="true" aria-label="Loading the library">
     <AskSkeleton v-if="asks" :starters="4" />
     <template v-if="steps">
@@ -37,27 +35,8 @@ const steps = host.partsAt('library-overview').length > 0
 </template>
 
 <style scoped>
-.overview-skeleton-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.overview-skeleton-paw {
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 0.75rem;
-  border-radius: 50%;
-}
-.overview-skeleton-title {
-  font-size: 2.5rem;
-  line-height: 3rem;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
 .overview-skeleton-pills {
   height: 1.5rem;
-  margin-top: 0.75rem;
 }
 .overview-skeleton {
   display: flex;

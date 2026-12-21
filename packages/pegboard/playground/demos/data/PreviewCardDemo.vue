@@ -17,7 +17,7 @@ const MENU = [[{ label: 'Duplicate', icon: 'i-lucide-copy' }], [{ label: 'Delete
             <strong>Rail strike called off after late-night talks</strong>
             <p>Unions accepted a revised offer just after 2am.</p>
           </article>
-          <template #status><StatusDot color="success" />Live</template>
+          <template #status><StatusDot color="success">Live</StatusDot></template>
           <template #actions>
             <BaseButton icon="i-lucide-history" size="xs" color="neutral" variant="ghost" aria-label="Its versions" />
           </template>
@@ -55,6 +55,12 @@ const MENU = [[{ label: 'Duplicate', icon: 'i-lucide-copy' }], [{ label: 'Delete
           </template>
         </PreviewCard>
       </SpecimenItem>
+      <SpecimenItem label="Only to look at">
+        <PreviewCard title="Sparkline" description="1 file, 2.9 KB" plain class="preview-card-demo">
+          <template #stage><div class="preview-card-demo-stage">A line of numbers, drawn as it is</div></template>
+          <template #status><StatusDot color="success">Loaded</StatusDot></template>
+        </PreviewCard>
+      </SpecimenItem>
       <SpecimenItem label="Making another">
         <AddCard label="New library" description="A set of widgets an app loads" class="preview-card-demo" @click="opened = 'New library'" />
       </SpecimenItem>
@@ -85,6 +91,15 @@ const MENU = [[{ label: 'Duplicate', icon: 'i-lucide-copy' }], [{ label: 'Delete
   position: absolute;
   inset: 0;
   border-radius: 0;
+}
+.preview-card-demo-stage {
+  display: grid;
+  height: 100%;
+  padding: 1.25rem;
+  place-items: center;
+  color: var(--editor-text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
 }
 .preview-card-demo-empty {
   height: 100%;

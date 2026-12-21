@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { AppPage, libraryKit, ModuleParts, readLibraryLook } from '@curlytail/editor'
 import type { LibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseIcon, BaseTooltip, CardGridSkeleton, SectionPill, formatBytes, useNotify, useToaster } from '@curlytail/pegboard'
+import { BaseButton, BaseIcon, BaseTooltip, CardGrid, CardGridSkeleton, SectionPill, formatBytes, useNotify, useToaster } from '@curlytail/pegboard'
 import type { ShownExtension } from '../types/index'
 import type { Sent } from '../upload'
 import type { ExtensionsStudioService } from './service'
@@ -111,7 +111,7 @@ async function remove(entry: ShownExtension) {
           </BaseTooltip>
         </template>
       </SectionPill>
-      <div class="extensions">
+      <CardGrid>
         <ExtensionCard
           v-for="entry in extensions"
           :key="entry.id"
@@ -123,7 +123,7 @@ async function remove(entry: ShownExtension) {
           @reload="reload(entry)"
         />
         <ExtensionAdd :busy="adding" @add="add" />
-      </div>
+      </CardGrid>
       <p class="extensions-foot" :data-heavy="heavy || undefined">
         <template v-if="total">
           <BaseIcon :name="heavy ? 'i-lucide-triangle-alert' : 'i-lucide-package'" class="extensions-foot-icon" />
@@ -150,12 +150,6 @@ async function remove(entry: ShownExtension) {
   gap: 1.5rem;
 }
 
-.extensions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
 .extensions-foot {
   display: flex;
   flex-wrap: wrap;
@@ -173,17 +167,5 @@ async function remove(entry: ShownExtension) {
   width: 0.875rem;
   height: 0.875rem;
   flex-shrink: 0;
-}
-
-@media (min-width: 40rem) {
-  .extensions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .extensions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 </style>

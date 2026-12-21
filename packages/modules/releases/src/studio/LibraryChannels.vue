@@ -11,13 +11,12 @@ const channels = computed(() => props.summary?.releases?.channels ?? {})
 <template>
   <div class="library-channels">
     <BaseTooltip v-if="channels.preview" :text="`Release ${channels.preview.release} is on Preview`">
-      <span class="library-channels-channel"><StatusDot color="primary" />r{{ channels.preview.release }}</span>
+      <StatusDot color="primary">r{{ channels.preview.release }}</StatusDot>
     </BaseTooltip>
     <BaseTooltip :text="channels.live ? `Release ${channels.live.release} is live` : 'Nothing live yet'">
-      <span class="library-channels-channel">
-        <StatusDot :color="channels.live ? 'success' : 'neutral'" :halo="!!channels.live" />
+      <StatusDot :color="channels.live ? 'success' : 'neutral'" :halo="!!channels.live">
         {{ channels.live ? `r${channels.live.release}` : 'Not live' }}
-      </span>
+      </StatusDot>
     </BaseTooltip>
   </div>
 </template>
@@ -27,10 +26,5 @@ const channels = computed(() => props.summary?.releases?.channels ?? {})
   display: flex;
   align-items: center;
   gap: 0.625rem;
-}
-.library-channels-channel {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
 }
 </style>

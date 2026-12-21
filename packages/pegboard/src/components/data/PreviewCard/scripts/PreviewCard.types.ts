@@ -4,6 +4,7 @@ export interface PreviewCardProps {
   title?: string
   description?: string
   to?: BaseLinkTo
+  plain?: boolean
   width?: number
   scale?: number
   as?: string

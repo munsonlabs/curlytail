@@ -288,27 +288,28 @@ build.
 
 ### Shell (`components/shell`)
 
-| Part                                             | What it is                                                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `EditorSurface`, `EditorPill`                    | A surface for a panel (`float` for what floats), and a pill for a floating toolbar.              |
-| `EditorPanelHead`, `EditorIconButton`            | A panel's head with its quiet `#actions`, and the small icon button they're made of.             |
-| `EditorBrand`                                    | An app's mark and name, first in its top bar; a link home when it's given one.                   |
-| `StageFrame`                                     | The stage in a frame: a head (its name, its tools), the dotted stage, a foot.                    |
-| `SectionMark`                                    | The mark between two parts of a page.                                                            |
-| `SectionPill`                                    | A section's name as a floating pill, its count in a chip, and a control at its end.              |
-| `PageTabs`                                       | Pages as tabs in a pill, the open one's highlight sliding to it; folding to a menu.              |
-| `ThemeButton`, `useThemeMenu`                    | Light or dark, from a button or as menu items, remembered in this browser.                       |
-| `usePageScheme`                                  | The theme, `'light'` or `'dark'`: set it, or read it for widgets that follow it.                 |
-| `ConfirmButton`, `useConfirmTwice`               | A button that asks before it acts: the first click asks, the second does it.                     |
-| `BarPopover`                                     | A toolbar button that opens a popover above it.                                                  |
-| `ContextMenu`                                    | The menu a right-click (or a held finger) opens, where it was clicked.                           |
-| `ToolToggle`                                     | A toolbar's tools, one chosen, each by a click or its own key.                                   |
-| `EditorToolbar`, `EditorToolbarButton`           | A pill of buttons that's one Tab stop, the arrows moving along it.                               |
-| `EditorToolbarToggles`, `EditorToolbarSeparator` | A toolbar's toggles, one or several pressed; a line between its groups.                          |
-| `CopyButton`                                     | A button that copies, and says so in place.                                                      |
-| `DisabledReason`                                 | A control that's off, its tooltip saying why when it's pointed at or tabbed to.                  |
-| `Entrance`                                       | How the top of a page comes in: a mark popping in, words rising after it; still for less motion. |
-| `MarkTrail`                                      | An app's mark (a paw) walking faintly behind what it's in, so it stands off the page.            |
+| Part                                                 | What it is                                                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `EditorSurface`, `EditorPill`                        | A surface for a panel (`float` for what floats), and a pill for a floating toolbar.                                                   |
+| `EditorPanelHead`, `EditorIconButton`                | A panel's head with its quiet `#actions`, and the small icon button they're made of.                                                  |
+| `EditorBrand`                                        | An app's mark and name, first in its top bar; a link home when it's given one.                                                        |
+| `StageFrame`                                         | The stage in a frame: a head (its name, its tools), the dotted stage, a foot.                                                         |
+| `SectionMark`                                        | The mark between two parts of a page.                                                                                                 |
+| `SectionPill`                                        | A section's name as a floating pill, its count in a chip, and a control at its end.                                                   |
+| `PageTabs`                                           | Pages as tabs in a pill, the open one's highlight sliding to it; folding to a menu.                                                   |
+| `ThemeButton`, `useThemeMenu`                        | Light or dark, from a button or as menu items, remembered in this browser.                                                            |
+| `usePageScheme`                                      | The theme, `'light'` or `'dark'`: set it, or read it for widgets that follow it.                                                      |
+| `ConfirmButton`, `useConfirmTwice`, `useConfirmItem` | A button that asks before it acts: the first click asks, the second does it; an icon alone in a tooltip; a menu item asking the same. |
+| `BarPopover`                                         | A toolbar button that opens a popover above it.                                                                                       |
+| `ContextMenu`                                        | The menu a right-click (or a held finger) opens, where it was clicked.                                                                |
+| `ToolToggle`                                         | A toolbar's tools, one chosen, each by a click or its own key.                                                                        |
+| `EditorToolbar`, `EditorToolbarButton`               | A pill of buttons that's one Tab stop, the arrows moving along it.                                                                    |
+| `EditorToolbarToggles`, `EditorToolbarSeparator`     | A toolbar's toggles, one or several pressed; a line between its groups.                                                               |
+| `CopyButton`                                         | A button that copies, and says so in place.                                                                                           |
+| `DisabledReason`                                     | A control that's off, its tooltip saying why when it's pointed at or tabbed to.                                                       |
+| `Entrance`                                           | How the top of a page comes in: a mark popping in, words rising after it; still for less motion.                                      |
+| `PageHero`                                           | The top of a page that opens on its name: a mark popping in, a large title, a line, what goes below; its skeleton while it loads.     |
+| `MarkTrail`                                          | An app's mark (a paw) walking faintly behind what it's in, so it stands off the page.                                                 |
 
 ### Fields (`components/fields`)
 
@@ -349,7 +350,7 @@ build.
 | `lightDarkParts`, `toggleLightDark`, `setLightDarkHalf`     | CSS's `light-dark(light, dark)`: its halves, one colour split into both or back to one, and a half changed.   |
 | `EditorSkeleton`, `CardGridSkeleton`                        | A page's shape while it loads, so nothing moves when it arrives.                                              |
 | `LoadError`                                                 | Why a page has nothing to show, with Try again.                                                               |
-| `StatusDot`                                                 | How something is, as a dot in its colour: a halo round it, or breathing.                                      |
+| `StatusDot`                                                 | How something is, as a dot in its colour: a halo round it, or breathing; alone, or with its words.            |
 | `StatusCard`                                                | How one step of something is, tinted its colour: its name by a dot, a big line, a line more, what to do next. |
 | `StatusRow`                                                 | One thing in a list and how it is: its dot, name, address, note, why it failed, and its actions.              |
 | `IssueList`                                                 | Errors and warnings, each picked to show where it is.                                                         |
@@ -426,15 +427,16 @@ beside it; `flush` is one surface cut by hairlines. A sidebar may have its own `
 
 ### Data (`components/data`)
 
-| Part                     | What it is                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DataTable`, `sortRows`  | Rows under their headings: sorted, ticked, opened to show more, loading, empty, under sticky heads.                                                    |
-| `Pagination`             | Which page of a list is shown, and the others to go to, numbered or compact.                                                                           |
-| `Card`                   | A part of a page with a heading (an icon in a tile before it), quiet buttons at its end, a body and a footer; raised, or picked.                       |
-| `PreviewCard`, `AddCard` | Something drawn small on a stage as a card (a widget, a layout), its name opening it, its status, actions and ⋯ menu; and the card that makes another. |
-| `StatTile`, `StatGrid`   | A number that matters, how it changed (a soft badge, said as a sentence), a chart under or beside it; a row of them, apart or joined in one panel.     |
-| `DescriptionList`        | Terms and their values, a row each or in columns.                                                                                                      |
-| `LineDiff`               | Two texts line by line, what's gone and what's new, the rest folded round each change.                                                                 |
+| Part                     | What it is                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DataTable`, `sortRows`  | Rows under their headings: sorted, ticked, opened to show more, loading, empty, under sticky heads.                                                                                  |
+| `Pagination`             | Which page of a list is shown, and the others to go to, numbered or compact.                                                                                                         |
+| `Card`                   | A part of a page with a heading (an icon in a tile before it), quiet buttons at its end, a body and a footer; raised, or picked.                                                     |
+| `PreviewCard`, `AddCard` | Something drawn small on a stage as a card (a widget, a layout), its name opening it (or `plain`, only to look at), its status, actions and ⋯ menu; and the card that makes another. |
+| `CardGrid`               | Cards in a grid that fits the screen: one column on a phone, two from 640px, `columns` from 1024px.                                                                                  |
+| `StatTile`, `StatGrid`   | A number that matters, how it changed (a soft badge, said as a sentence), a chart under or beside it; a row of them, apart or joined in one panel.                                   |
+| `DescriptionList`        | Terms and their values, a row each or in columns.                                                                                                                                    |
+| `LineDiff`               | Two texts line by line, what's gone and what's new, the rest folded round each change.                                                                                               |
 
 ### Charts (`components/charts`)
 

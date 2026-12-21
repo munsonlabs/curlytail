@@ -18,7 +18,7 @@ const historyOpen = ref(false)
 </script>
 
 <template>
-  <span v-if="status" class="draft-live"><StatusDot :color="status.color" :halo="status.color === 'success'" />{{ status.label }}</span>
+  <StatusDot v-if="status" :color="status.color" :halo="status.color === 'success'" class="draft-live">{{ status.label }}</StatusDot>
   <BaseTooltip text="Its versions">
     <BaseButton icon="i-lucide-history" size="xs" color="neutral" variant="ghost" aria-label="Its versions" @click="historyOpen = true" />
   </BaseTooltip>
@@ -34,8 +34,6 @@ const historyOpen = ref(false)
 <style scoped>
 .draft-live {
   display: flex;
-  align-items: center;
-  gap: 0.375rem;
   margin-inline-end: 0.25rem;
   color: var(--editor-text-muted);
   font-size: 0.75rem;

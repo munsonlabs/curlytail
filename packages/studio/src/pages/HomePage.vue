@@ -7,10 +7,11 @@ import {
   BaseAlert,
   BaseButton,
   BaseEmpty,
+  CardGrid,
   CardGridSkeleton,
   DisabledReason,
   EditorSegmented,
-  Entrance,
+  PageHero,
   SectionPill,
   afterPageChange,
 } from '@curlytail/pegboard'
@@ -86,21 +87,19 @@ const cantCreate = computed(() => host.access.whyNot('editor'))
       title="No server"
       :description="`${serverError}. Is the studio’s server running?`"
     />
-    <section class="home-hero">
-      <Entrance motion="pop" class="home-mark"><AppMark /></Entrance>
-      <Entrance as="h1" class="home-title">{{ welcome.heading }}</Entrance>
-      <Entrance as="p" :delay="300" class="home-line">{{ welcome.line }}</Entrance>
-      <div class="home-asking">
+    <PageHero :title="welcome.heading" :description="welcome.line" :ui="{ mark: 'home-mark', below: 'home-asking' }" class="home-hero">
+      <template #mark><AppMark /></template>
+      <template #below>
         <AskSkeleton v-if="askLoading" :starters="3" aria-busy="true" aria-label="Loading the ask box" />
         <ModuleParts v-else place="home-ask" />
-      </div>
-    </section>
+      </template>
+    </PageHero>
     <section class="home-libraries">
       <SectionPill label="Libraries" :count="listed ? libraries.length : undefined">
         <template #control><EditorSegmented v-model="order" label="Order" size="md" :items="ORDERS" /></template>
       </SectionPill>
-      <CardGridSkeleton v-if="!listed && !libraries.length" :cards="3" :heading="false" label="Loading the libraries" />
-      <div v-else-if="shown.length" class="home-cards">
+      <CardGridSkeleton v-if="!listed && !libraries.length" :cards="3" :columns="4" :heading="false" label="Loading the libraries" />
+      <CardGrid v-else-if="shown.length" :columns="4">
         <LibraryCard
           v-for="library in shown"
           :key="library.id"
@@ -110,7 +109,7 @@ const cantCreate = computed(() => host.access.whyNot('editor'))
           :loading="!(library.id in summaries) && !serverError"
         />
         <AddCard v-if="!cantCreate" label="New library" description="A set of widgets an app loads" @click="creating = true" />
-      </div>
+      </CardGrid>
       <BaseEmpty
         v-else-if="!serverError"
         variant="none"
@@ -127,57 +126,13 @@ const cantCreate = computed(() => host.access.whyNot('editor'))
 
 <style scoped>
 .home-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.home-mark {
-  width: 2.75rem;
-  margin-bottom: 1rem;
-}
-.home-mark > * {
-  width: 100%;
-}
-.home-title {
-  font-size: 2.5rem;
-  line-height: 3rem;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-.home-line {
-  margin-top: 0.375rem;
-  font-size: 0.875rem;
-  color: var(--editor-text-muted);
-}
-.home-asking {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 1.5rem;
-}
-.home-asking:empty {
-  display: none;
+  --page-hero-mark-size: 2.75rem;
+  --page-hero-mark-gap: 1rem;
+  --page-hero-below-gap: 1.5rem;
 }
 .home-libraries {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-.home-cards {
-  display: grid;
-  gap: 1.5rem;
-}
-@media (min-width: 40rem) {
-  .home-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 64rem) {
-  .home-cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 </style>

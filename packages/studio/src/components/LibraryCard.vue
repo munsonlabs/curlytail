@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { Widget } from '@curlytail/core'
 import {
   BaseButton,
   BaseDropdownMenu,
   BaseEmpty,
   BaseSkeleton,
-  PreviewCard,
   glideName,
+  plural,
+  PreviewCard,
   useAction,
-  useConfirmTwice,
+  useConfirmItem,
   useNear,
   useNotify,
   usePageScheme,
@@ -50,17 +51,18 @@ const removing = useAction(async () => {
   }
 })
 // It asks for as long as the toast asking stays up.
-const deleting = useConfirmTwice(() => removing.run(), { wait: 5000 })
-function remove() {
-  if (!deleting.asking.value)
+const deleting = useConfirmItem({ label: 'Delete', question: 'Delete it?', icon: 'i-lucide-trash-2', color: 'error' }, () => removing.run(), {
+  wait: 5000,
+})
+watch(deleting.asking, (asking) => {
+  if (asking)
     toast.add({
       title: `Delete ${props.library.name}?`,
       description: 'Choose Delete again: it goes to the trash for 30 days, and apps loading it find nothing until it’s back.',
       color: 'warning',
       icon: 'i-lucide-triangle-alert',
     })
-  void deleting.ask()
-}
+})
 
 // Only what the person's role in it lets them do.
 const menu = computed(() => {
@@ -69,8 +71,7 @@ const menu = computed(() => {
     ? [{ label: 'Open the studio', icon: 'i-lucide-pencil-ruler', to: { name: 'edit', params: { library: id } } }]
     : []
   const opening = [{ label: 'Widgets', icon: 'i-lucide-layout-grid', to: { name: 'dashboard', params: { library: id } } }, ...editing]
-  const deletion = { label: deleting.asking.value ? 'Delete it?' : 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: remove }
-  return host.access.can('publisher', id) ? [opening, [deletion]] : [opening]
+  return host.access.can('publisher', id) ? [opening, [deleting.item.value]] : [opening]
 })
 </script>
 
