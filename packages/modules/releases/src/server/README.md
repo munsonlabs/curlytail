@@ -52,4 +52,4 @@ person may see (`builds`' `running`). Each problem names the library and release
 **`releaseReading.ts`** reads a release's index, widgets, layouts and the build it was for.
 
 **`puttingBack.ts`** restores a release to the drafts. It also gives a widget's versions, one of them, and rolls a
-widget back to one.
+widget back to one. A copy of a template widget put back keeps its draft's `template`.

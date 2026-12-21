@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createClient } from '@curlytail/sdk/client'
-import { kitManifest } from '@curlytail/core/editing'
+import { copyFromTemplate, kitManifest } from '@curlytail/core/editing'
 import { releasesClient } from '@curlytail/releases/client'
 import { MOST_INLINE } from '../src/server/deploying'
 import { ADDRESS, card, front, kit, quote, studioOverApp, studioWith, withoutQuote } from './fixtures/studio'
@@ -158,5 +158,35 @@ describe('putting a release back', () => {
     expect(rolled.map((widget) => widget.id)).toEqual(['quote', 'card'])
     expect((await client.drafts('news'))[1]).toMatchObject({ root: { children: [{ props: { text: 'One' } }] } })
     await expect(releases.rollback('news', 'card', 9)).rejects.toThrow('No version 9 of card.')
+  })
+
+  it('refuses to roll back or restore over drafts saved while it read them, rather than lose that save', async () => {
+    const { studio, releases } = await libraryWithReleases(0)
+    await releases.publish('news', { widgets: [card('One')] })
+    // Someone saves the drafts the moment they're read: as a save landing between a rollback's read and its write.
+    const read = studio.files.get.bind(studio.files)
+    const revisions = 'libraries/news/revisions.json'
+    studio.files.get = (key: string) => {
+      if (key === 'libraries/news/drafts.json') {
+        const { drafts = 0 } = JSON.parse(read(revisions) ?? '{}') as { drafts?: number }
+        studio.files.set(revisions, JSON.stringify({ drafts: drafts + 1, theme: 0, layouts: 0 }))
+      }
+      return read(key)
+    }
+    await expect(releases.rollback('news', 'card', 1)).rejects.toThrow("Someone changed this library's")
+    await expect(releases.restore('news', 1)).rejects.toThrow("Someone changed this library's")
+  })
+
+  it('publishes nothing of the template a copy came from, and keeps it a copy when its version or its release is put back', async () => {
+    const { client, releases } = await libraryWithReleases(0)
+    const copy = copyFromTemplate(card('One'))
+    await releases.publish('news', { widgets: [copy] })
+    expect(await releases.version('news', 'card', 1)).not.toHaveProperty('template')
+    await client.saveDrafts('news', [{ ...copy, name: 'Edited' }])
+    await releases.rollback('news', 'card', 1)
+    expect(await client.drafts('news')).toEqual([copy])
+    await client.saveDrafts('news', [{ ...copy, name: 'Edited' }])
+    await releases.restore('news', 1)
+    expect(await client.drafts('news')).toEqual([copy])
   })
 })

@@ -52,8 +52,8 @@ with Try again (`retry`).
 **`PhonePreview.vue`** draws in the studio's light or dark.
 
 **`template.ts`.** `templateOf(app)` brings the template's widgets up to the version this Curlytail reads.
-`missingFromTemplate` and `withTemplate` add only what a library hasn't got. `startLibrary` gives a new library the
-template, or nothing when it starts from scratch.
+`missingFromTemplate` and `withTemplate` add only what a library hasn't got. `startLibrary` gives a new library copies
+of the template's widgets, each knowing where it came from (core's `copyFromTemplate`), or nothing from scratch.
 
 A save that failed is pegboard's `SaveProblem` (Try again, with `useSynced`'s `retry`). Naming something new is its
 `NameIdModal`, and a toast is its `useNotify`, each used as it is.

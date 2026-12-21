@@ -1,4 +1,6 @@
 import { withComponentSpecs } from '../components/specs'
+import { withoutTemplate } from '../definitions/fromTemplate'
+import { isRecord } from '../definitions/isRecord'
 import { readDefinition } from '../definitions/read'
 import { extensionsOf } from '../extensions/addresses'
 import { withRequires } from '../formats/features'
@@ -21,7 +23,8 @@ export function createLibrary(kit: Kit, definitions: Definition[], options: Libr
     ...(hasVars(options.vars) && { vars: options.vars }),
     ...(iconSetOf(options.icons) && { icons: iconSetOf(options.icons) }),
     ...(extensionsOf(options.extensions).length && { extensions: extensionsOf(options.extensions) }),
-    widgets: definitions,
+    // What a copy knows of the template it came from is the studio's, never a reader's.
+    widgets: definitions.map(withoutTemplate),
   }
 }
 
@@ -30,7 +33,7 @@ export function createPublication(kit: Kit, definitions: Definition[], options: 
   const { format: _format, version: _version, widgets: _widgets, ...about } = createLibrary(kit, definitions, options)
   const files: Record<string, string> = {}
   const widgets = definitions.map((definition) => {
-    const text = JSON.stringify(withRequires(definition, 'definition'))
+    const text = JSON.stringify(withRequires(withoutTemplate(definition), 'definition'))
     const file = `widgets/${definition.id}.${hashText(text)}.json`
     files[file] = text
     return {
@@ -50,8 +53,6 @@ export function createPublication(kit: Kit, definitions: Definition[], options: 
 }
 
 type Json = Record<string, unknown>
-
-const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const isDefinition = (entry: unknown): entry is Definition => isRecord(entry) && isRecord(entry.root)
 

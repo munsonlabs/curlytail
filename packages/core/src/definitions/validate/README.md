@@ -18,8 +18,8 @@ the node (and variant) they're about. What a node reads is checked against its s
 | `outOfScope.ts` | The sentence for a path a node reads that isn't in its scope                                 |
 | `variants.ts`   | Each variant's id, group, rule and overrides, then the tree it draws                         |
 
-**`shape.ts`** checks it's an object with an id and a root, each node has an id and a type, and its fields and its
-`vars` are the right kinds.
+**`shape.ts`** checks it's an object with an id and a root, each node has an id and a type, and its fields, its `vars`
+and a copy's `template` are the right kinds.
 
 **`tree.ts`** runs the files below for each node.
 

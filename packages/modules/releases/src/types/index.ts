@@ -127,7 +127,8 @@ export interface ReleasesStore {
   published(id: string): KeptJson
   drafts(id: string): Promise<unknown[]>
   revisions(id: string): Promise<Revisions>
-  saveDrafts(id: string, widgets: unknown[]): Promise<number>
+  // With `revision`, refused (409) when the drafts have been saved since that one.
+  saveDrafts(id: string, widgets: unknown[], revision?: number): Promise<number>
   saveTheme(id: string, vars: Record<string, unknown>): Promise<number>
   saveLayouts(id: string, layouts: unknown[]): Promise<number>
   saveIcons(id: string, icons: Record<string, unknown>): Promise<void>
@@ -146,25 +147,6 @@ export interface ReleasesRouter {
   post(path: string, answer: ReleasesRouteAnswer, role?: Role): void
 }
 
-export interface ServerModuleContext {
-  service<Service = unknown>(name: string): Service | undefined
-}
-
-// What this module asks of `builds`, where it's there: a library's app as it's installed, and what its kit can draw.
-export interface InstalledApp {
-  name: string
-  address: string
-  version: string
-  appJson: { label?: string }
-}
-
-export interface BuildsService {
-  appsOf(context: { store: object }, library: string): Promise<{ apps: { name: string }[] }>
-  running(context: { store: object }, what: { address?: string; app?: string }): Promise<{ libraries: string[]; unread: string[] }>
-  libraryApp(context: { store: object }, library: string, which?: string): Promise<InstalledApp | undefined>
-  kitAt(app: InstalledApp, webview?: string): Promise<KitManifest | undefined>
-}
-
 export interface InstallCheckFound {
   library: string
   channel: ChannelName
@@ -176,14 +158,6 @@ export interface InstallChecked {
   checked: InstallCheckFound[]
   problems: InstallCheckFound[]
   unread: string[]
-}
-
-// What this module asks of `extensions`, where it's there: one of a library's extensions still a dev link, the blocks
-// they add, and keeping the ones a release put back brings.
-export interface ExtensionsService {
-  devLink(context: { store: object }, library: string): Promise<{ name: string } | undefined>
-  blocksOf(context: { store: object }, library: string): Promise<Record<string, BlockSpec>>
-  keep(context: { store: object }, library: string, kept: readonly string[]): Promise<unknown>
 }
 
 export type { LibraryIndex }

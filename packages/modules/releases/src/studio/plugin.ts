@@ -1,5 +1,6 @@
-import { reactive, watch } from 'vue'
+import { reactive } from 'vue'
 import type { Definition } from '@curlytail/core'
+import { keepingTemplate } from '@curlytail/core/editing'
 import { type Studio, definePlugin, lazy } from '@curlytail/editor'
 import { tourTarget } from '@curlytail/pegboard/tour'
 import { changesSince, discardable } from './changes'
@@ -24,7 +25,7 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
       disabled: !back,
       ...(why && { description: why }),
       onSelect() {
-        studio.apply(back as Definition)
+        studio.apply(keepingTemplate(studio.selected, back as Definition))
         studio.notify(`${back!.name ?? back!.id} is back to how it’s live`)
       },
     }
@@ -56,6 +57,14 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
       },
     ],
     widgetMenu: (studio) => [{ label: 'History…', icon: 'i-lucide-history', onSelect: openHistory }, discard(studio)],
+    // Marked only once what's live is read, as before every widget would be; and none before anything's released, as
+    // every widget is new then and a mark on each says nothing.
+    widgetMarks(studio) {
+      if (!state.read) return undefined
+      if (releases.published.library === library && !releases.published.releases.length) return { marked: [], note: 'Not published yet' }
+      const since = changesSince(studio.widgets, live.widgets)
+      return { marked: [...since.added, ...since.changed].map((widget) => widget.id) }
+    },
     tour: () => [
       {
         target: tourTarget('publish'),
@@ -64,21 +73,10 @@ export function releasesPlugin({ releases, library }: { releases: ReleasesServic
         body: 'Every widget as the next release, on Preview to try, saying what changed since what’s live. Make it live when it’s right; an earlier release made live again is a rollback.',
       },
     ],
-    setup(studio) {
+    setup() {
       void live.read().then(
         () => (state.read = true),
         () => undefined,
-      )
-      // Marked only once what's live is read: before, every widget would be.
-      watch(
-        () => [studio.widgets, live.widgets, state.read, releases.published.releases],
-        () => {
-          if (!state.read) return
-          studio.published = releases.published.library === library ? releases.published.releases.length > 0 : undefined
-          const since = changesSince(studio.widgets, live.widgets)
-          studio.changed = [...since.added, ...since.changed].map((widget) => widget.id)
-        },
-        { immediate: true },
       )
     },
   })

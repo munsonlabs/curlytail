@@ -40,6 +40,7 @@ It also exports the types of:
 
 - a theme, a token and token values, a scheme and a scheme preference;
 - a definition, its tests, its variants and sizes, its state, and a node's styles and style rules;
+- the template a copied widget came from, and what a build's template has changed of it;
 - a component's prop, and a problem;
 - a block, its slots and events, the handle a block that asks for it is given, and a region's options;
 - a kit, its sources, its readers and fetch, its icon sets, its guard and track, and how it asks for a picture's other
@@ -90,6 +91,9 @@ It also exports the types of:
   `admit` and `admitLayout`, for a widget or a layout brought in from outside.
 - **Update to the kit:** `updateToKit` and `describeChange`; `retiredUses`, each use of a block the kit has retired, with
   what replaces it.
+- **Template copies:** `copyFromTemplate`, a template widget copied knowing where it came from; `templateUpdate`, what
+  a build's template has changed of a copy and whether it's been edited; `fingerprint`, `withoutTemplate` and
+  `keepingTemplate`.
 - **Icons:** `iconNames`, every name one of Curlytail's icon sets draws.
 - **Formats:** `FORMATS`, the version of a widget and a layout read and written, and the features known. `withRequires`,
   a widget or a layout saying the features it uses. `upgradeDefinition`, a widget brought up through the format's steps
@@ -101,7 +105,8 @@ It also exports the types of:
 - `upgradeDefinition` and `upgradeLayout`, a widget or a layout brought up to the version this Curlytail reads;
 - `buildIssues`, what each build out there couldn't draw of a release;
 - `FORMATS` and `withRequires`;
-- `hashText`, the short hash a published file is named by.
+- `hashText`, the short hash a published file is named by;
+- `keepingTemplate`, a copy of a template widget kept a copy when a release or a version is put back.
 
 **`./layout`** is kept out of the main entry, so an app without layouts never downloads it:
 

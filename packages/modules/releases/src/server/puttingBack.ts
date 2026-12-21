@@ -1,5 +1,6 @@
 import { ServerError } from '@curlytail/sdk/server'
 import type { Definition } from '@curlytail/core'
+import { keepingTemplate } from '@curlytail/core/definitions'
 import type { Release, ReleasesStore, WidgetVersion } from '../types/index'
 import { releaseReading } from './releaseReading'
 
@@ -7,12 +8,18 @@ import { releaseReading } from './releaseReading'
 const keptCopiesOf = (extensions: readonly string[] = []) => extensions.flatMap((path) => /^extensions\/([^/]+)\/$/.exec(path)?.[1] ?? [])
 
 // What apps load doesn't change: a release, or one widget's version of it, is put back in the drafts to work from.
+// The drafts are saved at the revision read with them, so one saved meanwhile is refused rather than lost: they can't
+// take a turn of the store's, as their saves take turns of their own.
 export function puttingBack(store: ReleasesStore, releases: (id: string) => Promise<Release[]>) {
   const { releaseOf } = releaseReading(store)
+  const draftsRevision = async (id: string) => (await store.revisions(id)).drafts
 
   async function restore(id: string, number: number, keepExtensions?: (kept: string[]) => Promise<unknown>): Promise<Definition[]> {
-    const { index, widgets, layouts } = await releaseOf(id, number)
-    await store.saveDrafts(id, widgets)
+    const { index, widgets: published, layouts } = await releaseOf(id, number)
+    const revision = await draftsRevision(id)
+    const drafts = new Map(((await store.drafts(id)) as Definition[]).map((draft) => [draft.id, draft]))
+    const widgets = published.map((widget) => keepingTemplate(drafts.get(widget.id), widget))
+    await store.saveDrafts(id, widgets, revision)
     await store.saveTheme(id, (index.vars ?? {}) as Record<string, unknown>)
     await store.saveLayouts(id, layouts)
     await store.saveIcons(id, (index.icons ?? {}) as Record<string, unknown>)
@@ -49,10 +56,11 @@ export function puttingBack(store: ReleasesStore, releases: (id: string) => Prom
   // In its place among the drafts, or at the end for one deleted since.
   async function rollback(id: string, widget: string, number: number): Promise<Definition[]> {
     const { definition } = await version(id, widget, number)
+    const revision = await draftsRevision(id)
     const drafts = (await store.drafts(id)) as Definition[]
     const at = drafts.findIndex((each) => each.id === widget)
-    const next = at < 0 ? [...drafts, definition] : drafts.with(at, definition)
-    await store.saveDrafts(id, next)
+    const next = at < 0 ? [...drafts, definition] : drafts.with(at, keepingTemplate(drafts[at], definition))
+    await store.saveDrafts(id, next, revision)
     return next
   }
 

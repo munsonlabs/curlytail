@@ -83,7 +83,11 @@ is taken. It starts the library with the app's template or from scratch.
   editor opens on it.
 - Above the cards are each module's `library-ask` part (given `library`, with `drafts` and `vars` to change), then its
   `library-pills` and `library-overview` parts (given `library`, `drafts`, `vars` and `icons`).
-- **Apply template** adds what the library hasn't got of its app's template.
+- **Apply template** adds what the library hasn't got of its app's template, each copy knowing the template widget it
+  came from.
+- A copy whose template widget the app's build has since changed is marked **Template updated** on its card, and
+  counted beside the widgets. One left as it was has **Update**, which makes it the template's (with Undo); one edited
+  since is only marked. A copy whose template widget is gone says so on its card, and nothing more.
 - Coming back, the overview is drawn as it was left and scrolled where it was, then brought up to date.
 
 **Theme and Samples.** A library's Theme page edits its look for every widget: its tokens, beside its widgets drawn

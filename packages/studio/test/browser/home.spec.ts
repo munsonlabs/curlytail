@@ -2,10 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
+import { copyFromTemplate } from '@curlytail/core/editing'
 import { defineModule, useHost } from '@curlytail/editor/host'
 import { card, hold, kit, mountStudio, scores, serve, watchBoxes } from './studioApp'
 
 const stories = { id: 'stories', kit, samples: [{ id: 'one' }], widgets: [card, scores] }
+// The card as a later build of the app has it.
+const cardRewritten: Definition = { ...card, root: { ...card.root, props: { text: 'Rail strike over' } } }
 
 // Since the drafts were saved, the kit has retired Text, and renamed Button's `activeLabel` to `pressedLabel`.
 function kitMovedOn(): Kit {
@@ -245,7 +248,40 @@ describe('home and a library’s overview, in a browser', () => {
     await page.getByRole('button', { name: 'Apply template' }).click()
     await expect.element(page.getByText('Full time')).toBeVisible()
     expect(libraries[0]!.drafts.map((widget) => widget.id)).toEqual(['card', 'scores'])
+    expect(libraries[0]!.drafts[1]).toEqual(copyFromTemplate(scores))
     await expect.element(page.getByRole('button', { name: 'Apply template' })).not.toBeInTheDocument()
+  })
+
+  it('marks a copy whose template widget a new build has changed, counts it, and updates one left as it was in a click', async () => {
+    const libraries = serve([{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [copyFromTemplate(card), scores] }])
+    unmount = mountStudio('/libraries/news', { app: { ...stories, widgets: [cardRewritten, scores] } })
+    await expect.element(page.getByText('Template updated')).toBeVisible()
+    await expect.element(page.getByText('1 template update')).toBeVisible()
+    await page.getByRole('button', { name: 'Update', exact: true }).click()
+    await expect.element(page.getByText('Rail strike over')).toBeVisible()
+    expect(libraries[0]!.drafts).toEqual([copyFromTemplate(cardRewritten), scores])
+    await expect.element(page.getByText('Template updated')).not.toBeInTheDocument()
+    await expect.element(page.getByText('1 template update')).not.toBeInTheDocument()
+  })
+
+  it('puts a copy updated to the template back as it was, with Undo on the toast', async () => {
+    const libraries = serve([{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [copyFromTemplate(card), scores] }])
+    unmount = mountStudio('/libraries/news', { app: { ...stories, widgets: [cardRewritten, scores] } })
+    await page.getByRole('button', { name: 'Update', exact: true }).click()
+    await expect.poll(() => libraries[0]!.drafts).toEqual([copyFromTemplate(cardRewritten), scores])
+    await page.getByRole('button', { name: 'Undo' }).first().click()
+    await expect.poll(() => libraries[0]!.drafts).toEqual([copyFromTemplate(card), scores])
+    await expect.element(page.getByText('Template updated')).toBeVisible()
+  })
+
+  it('marks an edited copy without offering Update, and says once of a copy whose template widget is gone', async () => {
+    const edited = { ...copyFromTemplate(card), name: 'Our card' }
+    serve([{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [edited, copyFromTemplate(scores)] }])
+    unmount = mountStudio('/libraries/news', { app: { ...stories, widgets: [cardRewritten] } })
+    await expect.element(page.getByText('Template updated')).toBeVisible()
+    await expect.element(page.getByText('No longer in the template')).toBeVisible()
+    await expect.element(page.getByText('1 template update')).toBeVisible()
+    expect(page.getByRole('button', { name: 'Update', exact: true }).query()).toBeNull()
   })
 
   it('lists the drafts on blocks the kit has retired, each opening the editor on its block', async () => {

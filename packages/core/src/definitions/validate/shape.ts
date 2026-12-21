@@ -1,8 +1,8 @@
 import type { Problem } from '../../types'
+import { isTemplateOrigin } from '../fromTemplate'
+import { isRecord } from '../isRecord'
 
 type Json = Record<string, unknown>
-
-const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const isName = (value: unknown): value is string => typeof value === 'string' && value !== ''
 
@@ -74,6 +74,8 @@ export function shapeProblems(definition: unknown): Problem[] {
   if (definition.vars !== undefined && !isTokenValues(definition.vars)) problems.push({ message: VARS_PROBLEM })
   if (definition.fixedColors !== undefined && typeof definition.fixedColors !== 'boolean')
     problems.push({ message: '"fixedColors" is true or false: whether its colours look the same light or dark' })
+  if (definition.template !== undefined && !isTemplateOrigin(definition.template))
+    problems.push({ message: '"template" is the template widget it was copied from: { "id", "fingerprint", "base" }' })
   const { variants } = definition
   if (Array.isArray(variants)) problems.push(...variants.flatMap(variantShapeProblems))
   else if (variants !== undefined) problems.push({ message: '"variants" is a list of variants' })

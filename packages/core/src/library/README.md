@@ -31,6 +31,7 @@ widget, each loaded only when some data needs it. Nothing here draws.
   the features it uses (`requires`). `index.json` comes last, naming each widget's file beside its id, `name` and
   `match`. It's stamped with the kit (`checked`, `kitStamp`) when every widget passes against it. A widget using one of
   the library's own components is checked with it, as it draws with it.
+- Neither `createPublication` nor `createLibrary` keeps a copy's `template`: that's the studio's, never a reader's.
 
 **`indexSource.ts`.**
 

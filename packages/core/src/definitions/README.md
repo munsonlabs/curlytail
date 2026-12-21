@@ -21,6 +21,7 @@ A definition as data.
 | `parts.ts`         | Every part that sets a block's props, walked once                                 |
 | `renames.ts`       | A block's renamed props, read under their new names, and written for older builds |
 | `updateToKit.ts`   | Update to the kit: a library's drafts brought up to date                          |
+| `fromTemplate.ts`  | A copy of a template widget: where it came from, and what's changed since         |
 | `admit.ts`         | A widget or a layout from outside a studio's storage, brought in one way          |
 | `read.ts`          | `readDefinition`: a definition as this Curlytail and its kit read it              |
 | `validate.ts`      | `validateDefinition`: every problem in a definition                               |
@@ -161,6 +162,22 @@ have, whether set, bound or in a variant's override. It answers `{ drafts, chang
 a sentence (`describeChange`, `Card: Button's "active" is taken out`). It answers the very list when nothing changed. A
 block the kit hasn't got is left alone.
 
+**`fromTemplate.ts`.** A widget copied from its app's template keeps where it came from in its `template`: the template
+widget's `id`, a `fingerprint` of it as copied, and the copy as it was made, its `base`. It's a field of the draft, so
+it goes wherever the draft does: saved, loaded, kept in the drafts' history, undone and redone. A publication leaves it
+out (`createPublication`, `createLibrary`), so a reader's app never gets it.
+
+- `copyFromTemplate(widget)` copies a template widget, knowing where it came from.
+- `fingerprint` hashes a widget with its keys sorted at every level, leaving `template` out, so the same widget saved
+  in another order has the same one.
+- `templateUpdate(draft, template)` compares a copy with the template as a build has it now. It answers nothing for a
+  widget not from the template, or one whose template widget is as it was copied. Its template widget gone, it answers
+  `{ gone: true }`. Changed, it answers `{ widget, edited }`: the template's widget now, and whether the draft is
+  anything but its base (compared as text, never by fingerprint, so no clash ever updates an edited copy).
+- `withoutTemplate` is a widget as it's published; `keepingTemplate(draft, replacement)` keeps a copy a copy when its
+  live or an earlier version is put back in its place.
+- `isTemplateOrigin` is the shape `validateDefinition` checks a `template` against.
+
 **`admit.ts`.** What comes from outside (a file, a template, one pasted in) comes in one way.
 `admit(kit, value, { library, check })`:
 
@@ -214,5 +231,6 @@ URL, its `every`, or a reader the kit hasn't got, each problem naming it in its 
 
 `@curlytail/core/editing` gives an editor `findNode`, `parentOf`, `pathTo`, `clone`, `parsePath`, `readPath`,
 `parseAction`, `CONDITION_OPS`, `matchDefinition`, `readDefinition`, `validateDefinition`, `hasErrors`, `valuesInScope`,
-`SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `retiredUses`, and `STATES`, `STATE_LABELS` and
+`SIZES`, `widthToSize`, `slotNames`, `slotAccepts`, `retiredUses`, `copyFromTemplate`, `fingerprint`,
+`templateUpdate`, `withoutTemplate`, `keepingTemplate`, and `STATES`, `STATE_LABELS` and
 `STATE_PROPERTIES`. The rest is core's own.

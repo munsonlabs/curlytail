@@ -18,6 +18,8 @@ describe('the definitions entry', () => {
       'buildIssues',
       'hashText',
       'isComponent',
+      'isRecord',
+      'keepingTemplate',
       'matchDefinition',
       'upgradeDefinition',
       'upgradeLayout',

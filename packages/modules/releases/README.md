@@ -195,6 +195,9 @@ there can't draw, or draws a little differently.
 - `…/versions/<n>` answers one version with its `definition`.
 - `POST …/rollback` with `{ version }` puts it back in its place among the drafts (at the end, for one deleted since).
   It answers `{ widgets, revisions }`.
+- A release has nothing of the template a widget was copied from (core's `template`): restored or rolled back, a copy
+  keeps its draft's, so it's still a copy (core's `keepingTemplate`). Discard changes keeps it too. What's changed since
+  what's live leaves it out.
 
 Pointing a channel and publishing take their turn in the store's queue. Putting back saves through the store's own
 saves, which take theirs.
