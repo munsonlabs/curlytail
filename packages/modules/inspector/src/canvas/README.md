@@ -1,6 +1,6 @@
 # inspector/src/canvas
 
-Three overlays on the studio's canvas.
+Three overlays on the studio's canvas, and the keys it hears.
 
 **`CanvasDrop.vue`** takes a block from Insert or a row from Layers. It lands on the open widget's node under the
 pointer by `itemPosition`; a node of a widget drawn inside it is left alone. Pegboard's `DropIndicator` draws the line or
@@ -17,4 +17,5 @@ or a Widget block's use for a node inside it.
   and `CanvasDrop` takes it.
 - A right-click opens pegboard's `ContextMenu` with `useSelectedNode`'s menu: Ask the AI (only when a plugin provides
   the `ai` service), its edits, Copy as JSON, Show in the JSON, and delete or hide.
-- The keys are ⌘D, ⌘↑ and ⌘↓, Delete (hiding, in a variant) and Escape.
+- The keys are ⌘D, ⌘↑ and ⌘↓, ⌫ or Delete (hiding, in a variant) and Escape, in `canvasKeys.ts`. The `?` list's
+  Editing group is made from the same list, so it names each key the canvas hears.

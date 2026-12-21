@@ -17,7 +17,9 @@ describe('Layers, in a browser', () => {
     await expect.poll(() => rowOf('summary')).toBeTruthy()
     expect(rowOf('summary').querySelector('[aria-label="Shows only when its condition holds"]')).toBeTruthy()
     const id = () => getComputedStyle(rowOf('title').querySelector('.layers-tab-id')!).display
-    expect(id()).toBe('none')
+    // An earlier spec in this browser can leave the pointer where the row is drawn.
+    await userEvent.unhover(page.elementLocator(rowOf('title')))
+    await expect.poll(id).toBe('none')
     await userEvent.hover(page.elementLocator(rowOf('title')))
     await expect.poll(id).not.toBe('none')
     expect(Math.round(document.querySelector('[data-dock-side="start"]')!.getBoundingClientRect().width)).toBe(232)

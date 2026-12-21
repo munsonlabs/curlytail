@@ -80,7 +80,7 @@ What it adds:
   - A right-click (a finger held, on a phone) opens what can be done with it. That's ask the AI (only when a plugin
     provides `ai`), duplicate, wrap in a Stack, move, select its container, copy as JSON, show in the JSON, and delete or
     hide in a variant.
-  - ⌘D, ⌘↑ ⌘↓, Delete and Escape act on it.
+  - ⌘D, ⌘↑ ⌘↓, ⌫ or Delete, and Escape act on it, and the `?` list names each.
   - ⌘K lists every element to select, and every block to add by what's selected.
 
 Every edit is given a definition and returns a new one, never changing what it was given. A part hands it to the

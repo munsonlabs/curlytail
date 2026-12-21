@@ -26,3 +26,11 @@ export type DraggedItem = {
 }
 
 export type FieldHints = Record<string, Record<string, string[]>>
+
+export type CanvasAction = 'duplicate' | 'moveUp' | 'moveDown' | 'remove' | 'deselect'
+
+export interface CanvasKey {
+  action: CanvasAction
+  keys: string[]
+  label: string
+}

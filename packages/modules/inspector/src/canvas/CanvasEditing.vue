@@ -4,6 +4,8 @@ import { ContextMenu, useShortcuts } from '@curlytail/pegboard'
 import type { ContextMenuItem } from '@curlytail/pegboard'
 import { useDraggables, useDragging } from '@curlytail/pegboard/drag'
 import { useSelectedNode } from '../editing/useSelectedNode'
+import type { CanvasAction } from '../types'
+import { CANVAS_KEYS } from './canvasKeys'
 
 const { studio, node, duplicate, move, removeOrHide, menu } = useSelectedNode()
 const selecting = computed(() => studio.pointer === 'select')
@@ -62,13 +64,14 @@ function pickClicked(event: MouseEvent | PointerEvent) {
 }
 
 const nodeSelected = () => selecting.value && !!studio.node
-useShortcuts([
-  { keys: ['meta', 'd'], run: duplicate, when: nodeSelected },
-  { keys: ['meta', 'arrowup'], run: () => move(-1), when: nodeSelected },
-  { keys: ['meta', 'arrowdown'], run: () => move(1), when: nodeSelected },
-  { keys: ['delete'], also: [['backspace']], run: removeOrHide, when: nodeSelected },
-  { keys: ['escape'], run: () => studio.selectNode(undefined), when: nodeSelected },
-])
+const runs: Record<CanvasAction, () => unknown> = {
+  duplicate,
+  moveUp: () => move(-1),
+  moveDown: () => move(1),
+  remove: removeOrHide,
+  deselect: () => studio.selectNode(undefined),
+}
+useShortcuts(CANVAS_KEYS.map(({ action, keys }) => ({ keys, run: runs[action], when: nodeSelected })))
 </script>
 
 <template>
