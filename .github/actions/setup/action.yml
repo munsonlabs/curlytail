@@ -34,6 +34,21 @@ runs:
         key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}${{ inputs.task-cache-name }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}${{ inputs.task-cache-name }}-
 
+    # The browsers kept between runs, by Playwright's version and which ones; their system libraries installed each run.
     - if: inputs.playwright != 'false'
-      run: vp exec playwright install --with-deps ${{ inputs.playwright }}
+      id: playwright
+      run: echo "version=$(vp exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - if: inputs.playwright != 'false'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ inputs.playwright }}
+
+    # An install that hangs on the system's package manager is stopped after ten minutes and tried once more.
+    - if: inputs.playwright != 'false'
+      run: |
+        install() { timeout 600 vp exec playwright install --with-deps ${{ inputs.playwright }}; }
+        install || { echo "Playwright's install stopped or failed; trying once more."; install; }
       shell: bash

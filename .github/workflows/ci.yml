@@ -8,12 +8,14 @@ on:
 permissions:
   contents: read
 
-# Each job runs its steps through `vp run --cache`, restores its own task cache in Setup, and saves it once it succeeds.
+# Each job runs its steps through `vp run --cache`, its own task cache kept by Setup.
+# Each stops after 30 minutes, ten times its usual: a hung runner fails, to be run again, instead of holding a release.
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with:
           task-cache: 'false'
@@ -21,12 +23,13 @@ jobs:
       # The docs' API pages held to each package's entries.
       - run: vp run docs-app#check:api
 
-  # Every package's tests, a package's test/browser/ specs in real Chromium. Pegboard's screenshots aren't among them
-  # (npm run test:shots, on the machine their baselines were drawn on). Split across runners, pegboard, core and the
-  # editor, the modules and the rest each a runner of its own, one package at a time on each: a runner's few cores
-  # shared by several packages' browsers miss a test's waits.
+  # Every package's tests, a package's test/browser/ specs in real Chromium, and in WebKit too on main and on pull
+  # requests. Pegboard's screenshots aren't among them (npm run test:shots, on the machine their baselines were drawn
+  # on). Split across runners, pegboard, core and the editor, the modules and the rest each a runner of its own, one
+  # package at a time on each: a runner's few cores shared by several packages' browsers miss a test's waits.
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -41,45 +44,8 @@ jobs:
             }
     name: test (${{ matrix.shard.name }}, ${{ matrix.browser }})
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
-        uses: ./.github/actions/setup
-        with:
-          playwright: chromium
-          task-cache-name: -${{ matrix.shard.name }}
-      - run: vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=chromium
-      - if: success()
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.setup.outputs.task-cache-key }}
-
-  # The browser specs in the Safari engine too: main only.
-  test-webkit:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard:
-          - { name: pegboard, filter: '--filter @curlytail/pegboard' }
-          - { name: core-editor, filter: '--filter @curlytail/core --filter @curlytail/editor' }
-          - { name: modules, filter: "--filter './packages/modules/*'" }
-          - {
-              name: rest,
-              filter: "--filter !@curlytail/pegboard --filter !@curlytail/core --filter !@curlytail/editor --filter '!./packages/modules/*' --filter !curlytail",
-            }
-    name: test-webkit (${{ matrix.shard.name }})
-    steps:
-      - uses: actions/checkout@v7
-      - id: setup
-        uses: ./.github/actions/setup
-        with:
-          playwright: webkit
-          task-cache-name: -${{ matrix.shard.name }}
-      - run: vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=webkit
-      - if: success()
-        uses: actions/cache/save@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
           playwright: ${{ matrix.browser }}
           task-cache-name: -${{ matrix.shard.name }}-${{ matrix.browser }}
@@ -90,10 +56,10 @@ jobs:
   # newsroom holding the studio, signed in through the stand-in provider (apps/example/newsroom/test/).
   loop:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
-        uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
           playwright: chromium
       - run: vp run --cache studio-app#test:loop
@@ -101,10 +67,10 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
-        uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
           playwright: chromium
       - run: vp run -r --cache build
@@ -132,10 +98,10 @@ jobs:
 
   packages:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
-        uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
       - run: vp run --cache checks
       # The build tools' own tests: what Release publishes, and when.
       - run: vp run --cache test:buildtools
