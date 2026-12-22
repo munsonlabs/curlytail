@@ -1,23 +1,24 @@
 #!/usr/bin/env node
-// `vp run deploy`: what's deployed comes from the command, where from the provider, every setting and secret from the
-// environment, never a flag.
+// `vp run deploy`: what's deployed comes from the command, every setting and secret from the environment, never a flag.
 import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { paint, stop } from '../script.ts'
-import provider from './cloudflare/index.ts'
+import { deployApi, pruneApi } from './cloudflare/api.ts'
+import { deploySites, pruneSites } from './cloudflare/sites.ts'
+import { deployStudio, pruneStudio } from './cloudflare/studio.ts'
 
-/** Each function stops the script, saying why, when it can't. */
-export interface Provider {
-  name: string
-  /** Each `[names, when they're needed]`, for the help. */
-  settings: string[][]
-  deployApi: (which: { branch?: string }) => Promise<void>
-  pruneApi: (which: { branch?: string }) => Promise<void>
-  deployStudio: (which: { branch?: string }) => Promise<void>
-  pruneStudio: (which: { branch?: string }) => Promise<void>
-  deploySites: (options: { site?: string; branch: string }) => Promise<void>
-  pruneSites: (options: { site?: string; branch?: string }) => Promise<void>
-}
+/** Each `[names, when they're needed]`, for the help. */
+const SETTINGS = [
+  ['CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID', 'every command'],
+  ['OIDC_ISSUER, OIDC_AUDIENCE', 'api and studio: the provider people sign in with, and the API its tokens are for'],
+  ['OIDC_CLIENT_ID', 'studio: the page’s client of that provider; api too, for tokens that carry no audience'],
+  ['API_ADDRESS', 'api, studio and sites, optional: the live API’s own domain, in place of its workers.dev address'],
+  ['OIDC_ALLOW_EMAILS, OIDC_ALLOW_DOMAINS, OIDC_ALLOW_GROUPS, OIDC_ALLOW_CLIENTS', 'api, optional: who of the provider’s may in'],
+  ['OIDC_ROLE_CLAIM, OIDC_ADMINS', 'api, optional: the claim each one’s role is in, and who’s an admin whatever it says'],
+  ['OIDC_*', 'api, optional: every other OIDC_ setting the server reads, OIDC_EMAIL_CLAIM among them'],
+  ['CURLYTAIL_CLIENT_ID, CURLYTAIL_CLIENT_SECRET', 'api, optional: the deploy’s own client of the provider, for the publishing check'],
+  ['DEPLOY_PREVIEWS', 'sites, optional: true for a branch’s sites to call that branch’s own API, not the live one'],
+]
 
 // buildtools/brand/marks/curlytail.svg
 const MARK = `
@@ -36,41 +37,46 @@ function section(heading: string, rows: string[][]): string {
   return [paint('bold', heading), ...rows.map(([left, right]) => `  ${paint('cyan', left.padEnd(width))}${right}`)].join('\n')
 }
 
-const helpFor = (provider: Provider): string =>
+const help = (): string =>
   [
-    `Deploys Curlytail to ${provider.name}, and takes a branch's previews down.`,
+    "Deploys Curlytail to Cloudflare, and takes a branch's previews down.",
+    'A deploy is for the branch checked out, or the one --branch names: main is what’s live, any other branch its\npreview. prune always names its branch.',
     section('Commands, after vp run deploy', [
-      ['api', "the live API, letting in its provider's tokens: deploy it before the studio"],
+      ['api', "the API, letting in its provider's tokens: deploy it before the studio"],
       ['api --branch feat/x', "that branch's preview API, beside the live one"],
-      ['studio', 'the live studio, its page calling the live API'],
+      ['studio', "the studio, its page calling the branch's API"],
       ['studio --branch feat/x', "that branch's preview studio, calling that branch's API"],
-      ['sites', 'every static site, as this branch (main is the live sites)'],
+      ['sites', 'every static site'],
       ['sites pegboard --branch main', 'one site, as a branch'],
       ['prune --branch feat/x', "a branch's previews: its API (and what it published), its studio and its sites; never what's live"],
       ['prune api --branch feat/x', 'only its API (or prune studio, or prune sites, only those)'],
     ]),
     section('Options', [
-      ['--branch <name>', 'the branch a preview is for, or main for the live sites'],
+      ['--branch <name>', 'the branch to deploy as, in place of the one checked out'],
       ['-h, --help', 'this'],
     ]),
-    section(`From the environment, for ${provider.name}`, provider.settings),
+    section('From the environment, for Cloudflare', SETTINGS),
     paint('dim', 'The static sites are listed in buildtools/deploy/sites.ts.'),
   ].join('\n\n')
 
-const currentBranch = () => execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim()
+function currentBranch(): string {
+  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim()
+  return branch === 'HEAD' ? stop('No branch is checked out: name the one to deploy as with --branch.') : branch
+}
 
-type Command = (provider: Provider, rest: string[], options: { branch?: string }) => Promise<void>
+// Each stops the script, saying why, when it can't.
+type Command = (rest: string[], options: { branch?: string }) => Promise<void>
 
 const COMMANDS: Record<string, Command> = {
-  api: (provider, _, { branch }) => provider.deployApi({ branch }),
-  studio: (provider, _, { branch }) => provider.deployStudio({ branch }),
-  sites: (provider, [site], { branch }) => provider.deploySites({ site, branch: branch ?? currentBranch() }),
-  prune: async (provider, [which, site], { branch }) => {
+  api: (_, { branch }) => deployApi({ branch: branch ?? currentBranch() }),
+  studio: (_, { branch }) => deployStudio({ branch: branch ?? currentBranch() }),
+  sites: ([site], { branch }) => deploySites({ site, branch: branch ?? currentBranch() }),
+  prune: async ([which, site], { branch }) => {
     if (which && !['api', 'studio', 'sites'].includes(which)) stop(`prune takes api, studio or sites, not "${which}".`)
     if (branch === 'main') stop("main is what's live: prune only takes down another branch's previews.")
-    if (!which || which === 'api') await provider.pruneApi({ branch })
-    if (!which || which === 'studio') await provider.pruneStudio({ branch })
-    if (!which || which === 'sites') await provider.pruneSites({ site, branch })
+    if (!which || which === 'api') await pruneApi({ branch })
+    if (!which || which === 'studio') await pruneStudio({ branch })
+    if (!which || which === 'sites') await pruneSites({ site, branch })
   },
 }
 
@@ -89,8 +95,8 @@ function readCommand(args: string[]) {
 const { positionals, values } = readCommand(process.argv.slice(2))
 const [command, ...rest] = positionals
 if (!command || command === 'help' || values.help) {
-  console.log(`${paint('#2e9460' as Parameters<typeof paint>[0], MARK)}\n${helpFor(provider)}`)
+  console.log(`${paint('green', MARK)}\n${help()}`)
   process.exit(0)
 }
-if (!COMMANDS[command]) stop(`No command "${command}".\n\n${helpFor(provider)}`)
-await COMMANDS[command](provider, rest, { branch: values.branch?.trim() || undefined })
+if (!COMMANDS[command]) stop(`No command "${command}".\n\n${help()}`)
+await COMMANDS[command](rest, { branch: values.branch?.trim() || undefined })

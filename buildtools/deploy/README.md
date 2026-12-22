@@ -27,16 +27,15 @@ account needs. A studio of your own is in the docs:
 - **`prune`** deletes what the branch's API published, then its Worker, then its previews of the studio and of every
   site.
 
-The command knows nothing of where it deploys. That's the provider, `cloudflare/`, a folder exporting what `cli.ts`'s
-`Provider` names: its settings, and deploying and pruning the API, the studio and the sites. It needs nothing
-installed, so it runs on a bare Node in Prune previews. Another host would be a folder beside it exporting the same,
-imported by `cli.ts` in its place. The command, `sites.ts` and the workflows would stay as they are.
+Where it deploys is `cloudflare/`: deploying and pruning the API, the studio and the sites, which `cli.ts` runs and
+whose settings its help lists. It needs nothing installed, so it runs on a bare Node in Prune previews. Another host
+would be a folder beside it, its functions imported by `cli.ts` in their place.
 
-| File          | What's in it                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| `cli.ts`      | The command: reads what follows `vp run deploy`, says how it's used, and the `Provider` it runs. |
-| `sites.ts`    | The static sites, for any provider.                                                              |
-| `cloudflare/` | The provider: the API as a Worker, the studio and the sites on Pages.                            |
+| File          | What's in it                                                                      |
+| ------------- | --------------------------------------------------------------------------------- |
+| `cli.ts`      | The command: reads what follows `vp run deploy`, says how it's used, and runs it. |
+| `sites.ts`    | The static sites, for any provider.                                               |
+| `cloudflare/` | The API as a Worker, the studio and the sites on Pages.                           |
 
 The API deploys first, as a Worker (`cloudflare/workers.ts`, `wrangler deploy` in `apps/api`), told the studio's
 address for CORS. The studio then deploys to Pages as the sites do, sharing their Pages code (`cloudflare/pages.ts`).
@@ -57,7 +56,6 @@ In `cloudflare/`:
 
 | File            | What's in it                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------- |
-| `index.ts`      | The provider: its settings, and what each command runs.                                       |
 | `apiApp.ts`     | Deploying the API (`apps/api`) as a Worker, and pruning a branch's.                           |
 | `studio.ts`     | Deploying the studio's page to Pages, and pruning a branch's previews.                        |
 | `pages.ts`      | Pages for the studio and the sites: a project, deploying, a branch's previews; and the sites. |

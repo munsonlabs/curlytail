@@ -13,11 +13,11 @@ async function retry<T>(attempt: () => Promise<T>, isDone: (answer: T) => boolea
 }
 
 // A new address is Cloudflare's own 404 for its first few seconds, which a check would take for an API with no lock.
-export async function untilItsUp(studioUrl: string): Promise<void> {
-  const reach = () => fetch(`${studioUrl}/api/health`, { redirect: 'manual' }).catch(() => undefined)
+export async function untilItsUp(apiUrl: string): Promise<void> {
+  const reach = () => fetch(`${apiUrl}/api/health`, { redirect: 'manual' }).catch(() => undefined)
   const answer = await retry(reach, (response) => Boolean(response) && response?.status !== 404, { tries: 24, wait: 5000 })
   if (!answer || answer.status === 404)
-    stop(`${studioUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser, then run this again.`)
+    stop(`${apiUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser, then run this again.`)
 }
 
 /** The studio's page answers, once its new address has reached the edge. */
@@ -29,11 +29,11 @@ export async function untilThePageAnswers(studioUrl: string): Promise<void> {
 }
 
 /** The API asks for a bearer token, signed out; what's published answers anyone. */
-export async function checkLocked(studioUrl: string): Promise<void> {
-  const api = await fetch(`${studioUrl}/api/health`, { redirect: 'manual' })
+export async function checkLocked(apiUrl: string): Promise<void> {
+  const api = await fetch(`${apiUrl}/api/libraries`, { redirect: 'manual' })
   const locked = api.status === 401 && /^bearer/i.test(api.headers.get('www-authenticate') ?? '')
-  console.log(`  /api/health: ${locked ? `asks to sign in ${tick()}` : `answered ${api.status} ${cross()}`}`)
-  const published = await fetch(`${studioUrl}/published/`, { redirect: 'manual' })
+  console.log(`  /api/libraries: ${locked ? `asks to sign in ${tick()}` : `answered ${api.status} ${cross()}`}`)
+  const published = await fetch(`${apiUrl}/published/`, { redirect: 'manual' })
   const open = published.status !== 401 && published.status !== 403
   console.log(`  /published/: ${open ? `open to apps ${tick()}` : `answered ${published.status} ${cross()}`}`)
   if (!locked) stop("The studio's API isn't locked: it should answer 401, asking for a bearer token.")
@@ -41,17 +41,17 @@ export async function checkLocked(studioUrl: string): Promise<void> {
 }
 
 /** `headers`, what a script sends (`serverHeaders()`, `@curlytail/sdk/login`), let in. */
-export async function checkSignedIn(studioUrl: string, headers: Record<string, string>): Promise<void> {
-  const answer = await fetch(`${studioUrl}/api/health`, { headers, redirect: 'manual' })
+export async function checkSignedIn(apiUrl: string, headers: Record<string, string>): Promise<void> {
+  const answer = await fetch(`${apiUrl}/api/me`, { headers, redirect: 'manual' })
   if (!answer.ok)
-    stop(`/api/health signed in as a script answered ${answer.status}: check the project's OIDC_* settings, and that they allow the deploy's client.`)
-  console.log(`  /api/health signed in as a script: answers ${tick()}`)
+    stop(`/api/me signed in as a script answered ${answer.status}: check the project's OIDC_* settings, and that they allow the deploy's client.`)
+  console.log(`  /api/me signed in as a script: answers ${tick()}`)
 }
 
 /** Publishes a file signed in as a script and reads it back with no login: the whole way through. */
-export async function checkPublishing(studioUrl: string, headers: Record<string, string>): Promise<void> {
+export async function checkPublishing(apiUrl: string, headers: Record<string, string>): Promise<void> {
   const check = { deployedAt: new Date().toISOString() }
-  const put = await fetch(`${studioUrl}/api/published/deploy-check.json`, {
+  const put = await fetch(`${apiUrl}/api/published/deploy-check.json`, {
     method: 'PUT',
     headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify(check),
@@ -59,7 +59,7 @@ export async function checkPublishing(studioUrl: string, headers: Record<string,
   console.log(`  publishing deploy-check.json: ${put.status === 201 ? `stored ${tick()}` : `answered ${put.status} ${cross()}`}`)
   // Just after a first deploy, a new address takes a moment to reach every edge.
   const readOnce = async () => {
-    const read = await fetch(`${studioUrl}/published/deploy-check.json`, { redirect: 'manual' })
+    const read = await fetch(`${apiUrl}/published/deploy-check.json`, { redirect: 'manual' })
     const isJson = read.ok && /json/.test(read.headers.get('content-type') ?? '')
     return { status: read.status, same: isJson && (await read.json()).deployedAt === check.deployedAt }
   }

@@ -90,12 +90,23 @@ describe('pruning a branch’s preview studio', () => {
 describe('which studio a deploy is for', () => {
   it('is the live studio on main, in its own bucket, Pages’ production', () => {
     for (const studio of [whichStudio(), whichStudio({ branch: 'main' })])
-      expect(studio).toMatchObject({ project: 'curlytail', branch: 'main', isLive: true, environment: 'production', bucket: 'curlytail-studio' })
+      expect(studio).toMatchObject({ project: 'curlytail', branch: 'main', isLive: true, bucket: 'curlytail-studio' })
   })
 
   it('puts every preview in the previews bucket, never the live studio’s', () => {
     const preview = whichStudio({ branch: 'feat/x' })
-    expect([preview.bucket, preview.environment, preview.isLive]).toEqual(['curlytail-studio-previews', 'preview', false])
+    expect([preview.bucket, preview.isLive]).toEqual(['curlytail-studio-previews', false])
+  })
+
+  it('builds only @curlytail/studio and its peers of the repo, as the Worker and the page need no other', () => {
+    const built = studioPackagesBuild()
+    expect(built.filter((_, index) => built[index - 1] === '--filter').toSorted()).toEqual([
+      '@curlytail/core',
+      '@curlytail/pegboard',
+      '@curlytail/sdk',
+      '@curlytail/studio',
+    ])
+    expect(built.at(-1)).toBe('build')
   })
 })
 
