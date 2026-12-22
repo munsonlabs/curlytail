@@ -13,37 +13,11 @@ made.
 | `fillWidgets.ts` | The widgets a slot takes the items of (`fill.widgets`)                                |
 | `bandLook.ts`    | What a band is offered: colours, a token's swatch, padding and corners                |
 
-**`slots.ts`.**
+Rules each edit keeps, which the editor relies on:
 
-- A slot's fields are set on the base, or in a variant's overrides.
-- A size can be set at one breakpoint. Unset, it's the one below.
-- A slot added gets a free id, and takes the next item.
-- A slot removed takes what variants said of it with it. The last slot is never removed.
-- A slot renamed is renamed everywhere.
-
-**`order.ts`.** A section's slots come in a variant's order.
-
-- A slot is moved among them: in the base, its place changes, and in a variant, its order does.
-- A slot moved to another section has a pinned item unpinned there when the section repeats.
-- A section is moved up or down.
-
-**`sections.ts`.**
-
-- A section is repeated once, while items last, or a number of times. Repeating it unpins its slots.
-- A repeating section stacks each slot as a column, or stops. One set to fill once stops stacking.
-- A section is added with a slot.
-- Its band is read as a variant draws it, and set and taken out a property at a time. A variant's band is over the
-  section's, found by its id.
-
-**`match.ts`.** `withMatchTest` sets which pages a layout is for, a test at a time. `setFullWidth` sets the widgets whose
-items take a row of their own.
-
-**`fillWidgets.ts`.**
-
-- A widget is added once. Added again, its variant changes.
-- `only` takes just the items a variant suits.
-- A widget can be taken off, and Any item clears them all.
-- An entry can be named.
-
-**`bandLook.ts`** offers the theme's colours, those made to go behind things first, and the text colours for its text.
-Padding and corners come in steps.
+- A slot's fields are set on the base, or in a variant's overrides. A size unset at a breakpoint is the one below.
+- A slot removed takes what variants said of it with it. The last slot is never removed, and a rename is everywhere.
+- In the base a slot's place changes as it moves; in a variant, its `order` does.
+- A slot moved into a repeating section, or a section made to repeat, has its pinned item unpinned.
+- A section set to fill once stops stacking.
+- A widget is added to a slot's fill once; added again, its variant changes.

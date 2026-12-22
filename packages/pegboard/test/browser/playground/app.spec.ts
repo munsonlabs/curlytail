@@ -124,7 +124,7 @@ describe('The playground', () => {
     await expect.poll(() => example.element().textContent).toContain("from '@curlytail/pegboard'")
   })
 
-  it('finds a guide with ⌘K, and draws a feature’s README as a guide', async () => {
+  it('finds a guide with ⌘K, and draws a feature’s guide in depth', async () => {
     await render(App)
     await userEvent.keyboard('{Control>}k{/Control}')
     await userEvent.keyboard('Docks, in depth')

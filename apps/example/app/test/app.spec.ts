@@ -68,7 +68,7 @@ class Screen {
   }
 }
 
-// Until `check` passes, as long as the feed can take to draw on a busy machine: its first page, or the last of six
+// Until `check` passes, as long as the page can take to draw on a busy machine: its first page, or the last of six
 // asked for one after another.
 const drawn = (check: () => void) => vi.waitFor(async () => (await flushPromises(), check()), { timeout: 10_000 })
 
@@ -112,7 +112,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('the feed', () => {
+describe('the example app’s page', () => {
   it('reads its install, then what’s live from the studio it names, its layouts and components, and each widget its stories need', async () => {
     const { asked } = await opened()
     const published = asked.filter((address) => address.startsWith(STUDIO)).map((address) => address.replace(`${STUDIO}/published/example/`, ''))
@@ -168,7 +168,7 @@ describe('the feed', () => {
   })
 })
 
-describe('the feed, read to its end', () => {
+describe('the page, read to its end', () => {
   it('asks for the next page as the reader nears the end, a skeleton while it comes, then draws it', async () => {
     const pages = feedPages({ held: true })
     const { page, bridge } = await opened({ pages })
@@ -223,7 +223,7 @@ describe('the feed, read to its end', () => {
   })
 })
 
-describe('the feed, when the library can’t be drawn', () => {
+describe('the page, when the library can’t be drawn', () => {
   it('says why it drew nothing for a widget from a newer Curlytail, and draws the rest', async () => {
     const [search, feed] = ['search', 'feed'].map((id) => widgets.find((widget) => widget.id === id)!)
     const newer = { ...search!, id: 'newer-search', name: 'Newer search', version: 3 }

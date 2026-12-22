@@ -12,7 +12,7 @@ const opening = async (story: string, { search = '', publication }: { search?: s
 }
 
 describe('a story tapped in a browser', () => {
-  it('opens on the story page installed beside the feed, for the library the bridge names', async () => {
+  it('opens on the story page installed beside the app’s page, for the library the bridge names', async () => {
     history.replaceState(null, '', '/')
     globalThis.curlytailApp = { studio: STUDIO, version: 'v1', webviews: { 'story-page': 'v1/webviews/story-page/' } }
     expect([...(await opening('waterfront')), ...(await opening('waterfront', { publication: 'north' }))]).toEqual([

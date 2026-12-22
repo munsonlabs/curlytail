@@ -28,17 +28,5 @@ its paths (`paths.ts`, from the sdk's `PATHS`).
 | `node/`       | The `./node` entry, everything Node                                                      |
 | `cloudflare/` | The `./cloudflare` entry, everything Cloudflare                                          |
 
-- `storage/` has `s3Storage` (`s3.ts`), what keeps a Storage to a folder of another (`folder.ts`), and the keys every
-  Storage takes (`keys.ts`).
-- `store/` keeps them as JSON files laid out in one place.
-- `modules/` answers each module's routes under `/api/<name>/`, and what it publishes, with its store kept to its own
-  folders. Its services are resolved once.
-- `routes/` includes what's published, health, and a library's images and fonts.
-- `access/` refuses a request under a route's least role with 403, in a sentence.
-- `types/` has `Storage`, `Auth`, `Settings` and `Host`, which a host gives the handler, and `Handler` and `Route`,
-  what it answers with.
-- `node/` has `toNodeMiddleware`, `curlytailServer`, `serveApi`, `fileStorage` and `localOnly`.
-- `cloudflare/` has `cloudflareWorker` and `r2Storage` (`r2.ts`).
-
 Another host is a folder beside `node/` and `cloudflare/`, its own entry. It gives the handler its Storage and auth, and
 answers a 404 where the handler answers nothing. A Storage that works on any host goes in `storage/`.

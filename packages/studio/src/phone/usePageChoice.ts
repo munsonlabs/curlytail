@@ -12,10 +12,10 @@ export const CHANNELS = [
 type Feed = Phone['feeds'][number]
 const feedName = (feed: Feed) => feed.label ?? new URL(feed.url).hostname
 
-// Which release, feed and app the page is of, and its address.
-export function useFeedChoice(phone: Ref<Phone>) {
+// Which release, samples feed and app the page is of, and its address.
+export function usePageChoice(phone: Ref<Phone>) {
   // Kept for a library with a Preview release while one without shows what's live.
-  const picked = useStored<Channel>('curlytail-feed-channel', 'live')
+  const picked = useStored<Channel>('curlytail-phone-channel', 'live')
   const channel = computed<Channel>({
     get: () => (picked.value === 'preview' && phone.value.channels.preview ? 'preview' : 'live'),
     set: (next) => (picked.value = next),
@@ -42,7 +42,7 @@ export function useFeedChoice(phone: Ref<Phone>) {
   )
 
   // The app last picked, by name, remembered: one the library hasn't got is the one it's edited with.
-  const pickedApp = useStored('curlytail-feed-app', '')
+  const pickedApp = useStored('curlytail-phone-app', '')
   const app = computed(() => phone.value.apps.find((each) => each.name === pickedApp.value) ?? phone.value.apps.find((each) => each.edited))
   const appItems = computed<BaseMenuItem[]>(() =>
     phone.value.apps.map((each) => ({

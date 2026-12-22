@@ -18,16 +18,16 @@ import {
 import { DEVICES, type DeviceId, type DevicePlatform, WidthHandle } from '@curlytail/pegboard/devices'
 import PhonePreview from './PhonePreview.vue'
 import type { Phone } from '@curlytail/editor/host'
-import { CHANNELS, useFeedChoice } from './useFeedChoice'
-import { PLATFORMS, ZOOMS, useFeedDevice } from './useFeedDevice'
+import { CHANNELS, usePageChoice } from './usePageChoice'
+import { PLATFORMS, ZOOMS, usePhoneDevice } from './usePhoneDevice'
 
-const NOTE = 'Only a preview of the feed’s contents, not the whole app'
+const NOTE = 'Only a preview of the app’s page, not the whole app'
 
 const props = defineProps<{ phone: Phone }>()
 const open = defineModel<boolean>('open', { default: false })
 
-const { channel, feedLabel, feedItems, app, appItems, src } = useFeedChoice(toRef(props, 'phone'))
-const { deviceId, device, platform, tilted, zoom, onWhat, width, dragged, resize, release, step } = useFeedDevice()
+const { channel, feedLabel, feedItems, app, appItems, src } = usePageChoice(toRef(props, 'phone'))
+const { deviceId, device, platform, tilted, zoom, onWhat, width, dragged, resize, release, step } = usePhoneDevice()
 const reload = ref(0)
 const spins = ref(0)
 const scale = ref(1)
@@ -49,7 +49,7 @@ const folds = computed<ChoiceGroup[]>(() => [
 ])
 
 const stage = useTemplateRef<HTMLElement>('stage')
-const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, selector: '[data-feed-bar]' })
+const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, selector: '[data-phone-bar]' })
 </script>
 
 <template>
@@ -61,19 +61,19 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
     :transition="false"
     :content="{ style: { width: `${width}px` } }"
     :ui="{
-      overlay: 'feed-overlay',
-      content: ['feed-panel editor-bar editor-float', dragged !== undefined && 'feed-panel--dragged'].filter(Boolean).join(' '),
+      overlay: 'phone-overlay',
+      content: ['phone-panel editor-bar editor-float', dragged !== undefined && 'phone-panel--dragged'].filter(Boolean).join(' '),
     }"
   >
     <template #content="{ close }">
-      <div ref="stage" class="editor-stage feed-stage">
-        <div class="feed-head">
-          <EditorPill class="feed-title">
-            <BaseIcon :name="phone.icon" class="feed-title-icon" />
-            <span class="feed-title-name">{{ phone.label }}</span>
-            <span class="feed-title-device">on {{ onWhat }}</span>
+      <div ref="stage" class="editor-stage phone-stage">
+        <div class="phone-head">
+          <EditorPill class="phone-title">
+            <BaseIcon :name="phone.icon" class="phone-title-icon" />
+            <span class="phone-title-name">{{ phone.label }}</span>
+            <span class="phone-title-device">on {{ onWhat }}</span>
           </EditorPill>
-          <EditorPill v-if="phone.feeds.length > 1" class="feed-pick">
+          <EditorPill v-if="phone.feeds.length > 1" class="phone-pick">
             <BaseDropdownMenu :items="feedItems" :content="{ align: 'start' }">
               <BaseButton
                 :label="feedLabel"
@@ -82,12 +82,12 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
                 size="sm"
                 color="neutral"
                 variant="ghost"
-                class="feed-pick-button"
+                class="phone-pick-button"
                 aria-label="Which feed"
               />
             </BaseDropdownMenu>
           </EditorPill>
-          <EditorPill v-if="phone.apps.length > 1" class="feed-pick">
+          <EditorPill v-if="phone.apps.length > 1" class="phone-pick">
             <BaseDropdownMenu :items="appItems" :content="{ align: 'start' }">
               <BaseButton
                 :label="app?.name"
@@ -96,24 +96,24 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
                 size="sm"
                 color="neutral"
                 variant="ghost"
-                class="feed-pick-button"
+                class="phone-pick-button"
                 aria-label="Which app"
               />
             </BaseDropdownMenu>
           </EditorPill>
           <!-- Not focusable, so opening the panel still focuses its close button. -->
           <BaseTooltip :text="NOTE">
-            <EditorPill class="feed-note">
-              <BaseIcon name="i-lucide-info" class="feed-note-icon" />
-              <span class="feed-unseen">{{ NOTE }}</span>
+            <EditorPill class="phone-note">
+              <BaseIcon name="i-lucide-info" class="phone-note-icon" />
+              <span class="phone-unseen">{{ NOTE }}</span>
             </EditorPill>
           </BaseTooltip>
         </div>
-        <EditorPill class="feed-close">
+        <EditorPill class="phone-close">
           <BaseButton icon="i-lucide-x" size="sm" color="neutral" variant="ghost" aria-label="Close" @click="close" />
         </EditorPill>
 
-        <div class="feed-room">
+        <div class="phone-room">
           <PhonePreview
             v-if="src"
             :src="src"
@@ -123,12 +123,12 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
             :tilted="tilted"
             :zoom="zoom"
             :spin="spins"
-            class="feed-phone"
+            class="phone-device"
             @scale="scale = $event"
           />
         </div>
 
-        <EditorPill class="feed-controls" data-feed-bar>
+        <EditorPill class="phone-controls" data-phone-bar>
           <template v-if="!folded">
             <EditorChoice v-model="deviceId" :items="devices" label="Device" />
             <BaseSeparator orientation="vertical" />
@@ -166,7 +166,7 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
           :width="width"
           label="The device"
           :value-text="onWhat"
-          class="feed-handle"
+          class="phone-handle"
           @update:width="resize"
           @release="release"
           @step="step"
@@ -177,7 +177,7 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
 </template>
 
 <style scoped>
-.feed-stage {
+.phone-stage {
   position: relative;
   display: flex;
   flex: 1;
@@ -185,60 +185,60 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
   overflow: hidden;
   border-radius: var(--editor-radius-surface);
 }
-.feed-head,
-.feed-close {
+.phone-head,
+.phone-close {
   position: absolute;
   top: 0.75rem;
   z-index: 1;
 }
-.feed-head {
+.phone-head {
   left: 0.75rem;
   display: flex;
   gap: 0.5rem;
   max-width: calc(100% - 5rem);
 }
-.feed-close {
+.phone-close {
   right: 0.75rem;
 }
-.feed-title {
+.phone-title {
   min-width: 0;
   flex-shrink: 3;
   gap: 0.5rem;
   padding-inline: 0.625rem 0.75rem;
 }
-.feed-title-icon,
-.feed-note-icon {
+.phone-title-icon,
+.phone-note-icon {
   width: 0.875rem;
   height: 0.875rem;
   flex-shrink: 0;
   color: var(--editor-text-muted);
 }
-.feed-title-name,
-.feed-title-device {
+.phone-title-name,
+.phone-title-device {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.feed-title-name {
+.phone-title-name {
   flex-shrink: 0;
   font-weight: 500;
   color: var(--editor-text);
 }
-.feed-title-device {
+.phone-title-device {
   color: var(--editor-text-dimmed);
 }
-.feed-pick {
+.phone-pick {
   min-width: 0;
   flex-shrink: 1;
 }
-.feed-pick-button {
+.phone-pick-button {
   max-width: 12rem;
 }
-.feed-note {
+.phone-note {
   flex-shrink: 0;
   padding-inline: 0.5rem;
 }
-.feed-unseen {
+.phone-unseen {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -246,16 +246,16 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.feed-room {
+.phone-room {
   display: flex;
   flex: 1;
   flex-direction: column;
   padding: 3.75rem 1rem 4.25rem;
 }
-.feed-phone {
+.phone-device {
   flex: 1;
 }
-.feed-controls {
+.phone-controls {
   position: absolute;
   bottom: 0.875rem;
   left: 50%;
@@ -265,7 +265,7 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
   transform: translateX(-50%);
   white-space: nowrap;
 }
-.feed-handle {
+.phone-handle {
   position: absolute;
   top: 50%;
   left: -0.875rem;
@@ -275,47 +275,47 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
 
 <style>
 /* The panel and its menu's rows are drawn outside this component, in the page's portal. */
-.feed-panel {
+.phone-panel {
   inset-block: 0.75rem;
   right: 0.75rem;
   max-width: none;
   border-radius: var(--editor-radius-surface);
   transition: width 0.5s cubic-bezier(0.34, 1.36, 0.64, 1);
 }
-.feed-panel--dragged {
+.phone-panel--dragged {
   transition: none;
   user-select: none;
 }
-.feed-panel[data-state='open'] {
-  animation: feed-panel-in 0.55s cubic-bezier(0.34, 1.36, 0.64, 1);
+.phone-panel[data-state='open'] {
+  animation: phone-panel-in 0.55s cubic-bezier(0.34, 1.36, 0.64, 1);
 }
-.feed-panel[data-state='closed'] {
-  animation: feed-panel-out 0.26s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+.phone-panel[data-state='closed'] {
+  animation: phone-panel-out 0.26s cubic-bezier(0.5, 0, 0.75, 0) forwards;
 }
-.feed-overlay[data-state='open'] {
-  animation: feed-overlay-in 0.25s ease-out;
+.phone-overlay[data-state='open'] {
+  animation: phone-overlay-in 0.25s ease-out;
 }
-.feed-overlay[data-state='closed'] {
-  animation: feed-overlay-in 0.26s ease-in reverse forwards;
+.phone-overlay[data-state='closed'] {
+  animation: phone-overlay-in 0.26s ease-in reverse forwards;
 }
-@keyframes feed-panel-in {
+@keyframes phone-panel-in {
   from {
     transform: translateX(calc(100% + 1.5rem));
   }
 }
-@keyframes feed-panel-out {
+@keyframes phone-panel-out {
   to {
     transform: translateX(calc(100% + 1.5rem));
   }
 }
-@keyframes feed-overlay-in {
+@keyframes phone-overlay-in {
   from {
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .feed-panel,
-  .feed-overlay {
+  .phone-panel,
+  .phone-overlay {
     animation: none !important;
     transition: none;
   }

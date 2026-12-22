@@ -1,7 +1,6 @@
 # studio/src/host
 
-`createHost.ts` makes the host from the pieces here, then each module's services (`provides(host)`), then runs each
-module's `setup(host)`.
+The host every page and module part reaches, which `createHost.ts` makes from the pieces here.
 
 | File                  | What it is                                                                                              |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -9,42 +8,34 @@ module's `setup(host)`.
 | `access.ts`           | `hostAccess`: who's signed in, and whether they may do something                                        |
 | `libraryWorkspace.ts` | What an app's library is edited with: kit, template, samples, look, and its preview's files             |
 | `librarySamples.ts`   | A library's samples: its feeds' and its own, else the app's                                             |
-| `studioSettings.ts`   | The studio's settings from its server, read once: a part by name, saved by name, its addresses and feed |
+| `studioSettings.ts`   | The studio's settings from its server, read once: a part by name, saved by name, its addresses and page |
 | `branding.ts`         | The studio's name, mark, paw, accent and welcome, and the app's own branding                            |
 | `brandingMark.ts`     | Which SVG a mark is, and the one this browser drew last                                                 |
-| `libraryFonts.ts`     | Each library's fonts, read as it opens: their families, and the stylesheets to link                     |
+| `libraryFonts.ts`     | Each library's fonts, a webview's its library's: families, stylesheets, and why a read failed           |
 | `libraryImages.ts`    | Each library's uploaded images, a webview's its library's, each with its whole address                  |
+| `moduleParts.ts`      | `moduleParts(modules)`: the host's `partsAt`, `fetchParts` and `partsReady`, by place                   |
+| `phone.ts`            | `libraryPhone`: the app's page on a library (`pageFor`), and the phone it's shown on (`phoneFor`)       |
+| `template.ts`         | `templateOf(app)`, an app's template as this Curlytail reads it, and `startLibrary`, a library from it  |
 
-**`createHost.ts`** brings together the client, the libraries, the app and each library's own, `workspaceFor`, the
-settings, branding, fonts and images, `feedFor`, `phoneFor` and the services.
+## Changing it
 
-**`access.ts`.** `me` comes from the server's `/api/me`, read once with the libraries. Until the server says, everything
-is allowed, as with no roles.
-
-- `can(role, library)` goes by the role the list of libraries gives each, else the one across the studio. `whyNot` is
-  the sentence a control that's off says.
-- `canCall(route, library)` and `whyNotCall` do the same by the least role a route needs. That's read with the sdk's
-  `routeFor`, from the server's routes and each module's, which `createHost` gives it.
-- A route in neither throws a `[curlytail]` sentence.
-
-**`libraryWorkspace.ts`** gives the app's kit with the library's own blocks, and saves its preview's files when they've
-changed.
-
-**`librarySamples.ts`.** The server keeps a library's samples as `{ feeds, list }`. Each feed is loaded side by side,
-else the app's samples are used.
-
-- `setSamples` keeps what's beside its feeds.
-- `setFeeds` loads others, keeping none when none of them loads.
-- `pasteSamples` keeps a list alone, or none for the app's again.
-- `ownSamples` says whether it has any of its own.
-
-**`branding.ts`.** The name, mark and paw are the settings', else what the studio is given, else the app's, else
-Curlytail's paw (`CurlytailPaw`, the editor's). A mark is `null` until it's known which. The `accent` and the home
-page's `welcome` are the settings' alone, and `appBranding` is the app's own.
-
-**`brandingMark.ts`** remembers the mark this browser drew last, so a page never flashes Curlytail's before the
-studio's own.
-
-**`libraryFonts.ts`.** The made stylesheet is stamped by its faces, so it's asked for again as they change. `saveFonts`,
-`addFonts` and `removeFont` change them. `addFonts` adds one file after another, picked or a site's own as the AI copied
-them, and the first refused stops the rest.
+- **Order.** The host's own pieces are made first, then every module's `provides(host)`, then every `setup(host)`, so
+  what one module asks of another doesn't depend on the order they're listed in.
+- **Access** (`access.ts`): until `/api/me` answers, everything is allowed, as with no roles. `canCall` reads a route's
+  least role with the sdk's `routeFor`, from the server's routes and each module's. A route in neither throws a
+  `[curlytail]` sentence.
+- **Samples** are kept on the server as `{ feeds, list }`. Each feed is loaded side by side, else the app's are used.
+  They're saved whole, so a change waits for the read and is refused while it failed. What's shown changes only once
+  the server has taken it.
+- **Branding**: the name, mark and paw are the settings', else what the studio is given, else the app's, else
+  Curlytail's paw. A mark is `null` until it's known, and `brandingMark.ts` remembers the last one drawn so a page never
+  flashes Curlytail's before the studio's own.
+- **Settings**: a part is saved with the rest as they were read, so while they couldn't be, `savePart` throws and the
+  Settings page says why, its fields shut.
+- **Parts**: `partsAt(place)` is every module's part at a place, each `lazy`, made once per place. `fetchParts(place)`
+  fetches their code once, each part loaded taking its stand-in's place, and one that fails said in the console.
+  `partsReady(place)` only reads whether they're in, so a computed can ask it.
+- **Template**: `templateOf` brings a template's widgets and layouts up to the version this Curlytail reads, before
+  anything compares with them.
+- **Fonts**: the made stylesheet is stamped by its faces, so it's asked for again as they change. `add` adds one
+  file after another, and the first refused stops the rest.

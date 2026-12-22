@@ -6,14 +6,10 @@
 
 </div>
 
-`@curlytail/ai-cli`, the `curlytail-ai` command: the Curlytail AI on your own `claude` login, for a studio hosted
-elsewhere. It answers the studio's pages, builds its libraries, and serves a kit's tools to an agent.
+`@curlytail/ai-cli`, the `curlytail-ai` command: the Curlytail AI on your own `claude` or `codex` login, for a
+studio hosted elsewhere.
 
-```sh
-npx https://pkg.pr.new/munsonlabs/curlytail/@curlytail/ai-cli@main serve --origin https://studio.example.com
-```
-
-Its commands and options, connecting it to a studio, building for one, and its MCP server: in the docs,
+Its commands and options, connecting it, building and its MCP server are in the docs:
 [AI command](https://curlytail-docs.pages.dev/ai-command/getting-started/introduction).
 
 | Entry                                       | What it is                                                                                        |
@@ -38,19 +34,12 @@ so it imports only Node's, and loads the rest through the dev server at its firs
 ## Published as one bundle
 
 It's published on its own as `@curlytail/ai-cli`, so it runs with nothing else installed, from a preview before any
-release:
-
-```sh
-npx https://pkg.pr.new/munsonlabs/curlytail/@curlytail/ai-cli@<commit> serve --origin https://studio.example.com
-```
-
-`vp run build` here bundles it into `dist/` (`vite.config.ts`'s `pack`), first building each package it carries.
+release. `vp run build` here bundles it into `dist/` (`vite.config.ts`'s `pack`), first building each package it carries.
 
 - **`CARRIED`** is Curlytail's packages that aren't on npm yet, each from its own build: core, the sdk, the entries it
   uses of the ai, builds, extensions, releases and webviews modules.
 - **`ON_NPM`** is what's installed with it: its `dependencies` (Vue, Hono, DOMPurify, fflate and sigil), and its
   optional peers. Those are Playwright, for reading a site's pictures, and the video player, which only drawing needs.
-
 - So the bundle holds one Curlytail, which an app's studio entry is handed as a studio's page hands it its own. A
   second copy would make blocks and kits the entry can't use.
 - When one of the carried packages is published, its line leaves `CARRIED` and joins `dependencies`.

@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import type { Bridge } from 'example-bridge'
-import { useFeedLibrary } from './library'
+import { usePageLibrary } from './library'
 import Timeline from './Timeline.vue'
 
 const props = defineProps<{ bridge: Bridge }>()
 
-const library = useFeedLibrary(props.bridge)
+const library = usePageLibrary(props.bridge)
 </script>
 
 <template>
-  <main class="feed-main">
+  <main class="app-main">
     <Timeline :bridge="bridge" :library="library" />
   </main>
 </template>
 
 <style scoped>
-.feed-main {
+.app-main {
   padding: 16px;
 }
 </style>

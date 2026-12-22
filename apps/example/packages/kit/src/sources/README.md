@@ -26,19 +26,11 @@ and the bridge, its context. `index.ts` is `kitSources`, in the order a studio l
 | `embed.ts`    | `embed`    | An iframe's address and height, inline HTML, and a social post                                                       |
 | `search.ts`   | `search`   | What the box says, the orders, and submitting: the site's results page opened                                        |
 | `remote.ts`   | `remote`   | The JSON at the story's `endpoint`, again every `refreshSeconds`                                                     |
-| `timeline.ts` | `timeline` | Where on the page the widget is: its position, the first or last, among the saved                                    |
+| `timeline.ts` | `timeline` | Where on the page the widget is: its position, and whether it's the first or the last                                |
 
-More on some of them:
-
-- **`story`** has the headline, standfirst, section, kicker, byline, image, its link and the site it goes to, classes,
-  saved, read, locked and live.
-- **`edition`** gives the edition's cover, cost and download, and opens, downloads or removes it.
-- **`embed`** puts the story's params on an iframe's address, and the app rewrites it. A social post has its author,
-  words and link.
-
-The rest are what they share: `context.ts` (the bridge from the context, and an address made whole), `items.ts` (a
-story, an edition and a term as a list's item), `timeAgo.ts`, `flashes.ts` (those still showing) and `embedAddress.ts`
-(an iframe's address with its params).
+The rest are what they share: `bridge.ts` (the bridge from the context, and the page's stories by id), `items.ts`
+(a story, an edition and a term as a list's item), `timeAgo.ts`, `flashes.ts` (those still showing) and
+`embedAddress.ts` (an iframe's address with its params).
 
 A source never decides a paywall, and the kit's `track` tracks taps, whatever the widget. An action only asks the
 bridge. It says the rarer events itself: an event added, an edition opened, a podcast played.

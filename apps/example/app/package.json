@@ -1,8 +1,8 @@
 {
-  "name": "example-feed",
+  "name": "example-app",
   "version": "0.0.0",
   "private": true,
-  "description": "The example's feed: every story in one timeline, each drawn by the widget its data matches.",
+  "description": "The example app's page: every story in one timeline, each drawn by the widget its data matches.",
   "type": "module",
   "scripts": {
     "dev": "vp dev --port 5320 --strictPort",

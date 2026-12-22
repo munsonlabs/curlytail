@@ -6,104 +6,52 @@
 
 </div>
 
-A library's kit extensions, a module of the studio: blocks of its own (a client's chart, say), added with no new app
-build. Each is a zip of a build, kept with the library and published beside it, so a release brings the very code it
-went out with. While one's being made, it can be a dev link instead, which stops a release. Leave the module out and
-libraries draw with the kit's own blocks.
+A library's kit extensions, a module of the studio: blocks of its own, added with no new app build.
 
-## Using it
+In the docs: [Extensions](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions), and making one in
+[Kit extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions).
 
-A studio lists it once, in its one list of modules, which its pages and its API share, as
-`@curlytail/studio/modules/extensions`: its studio part on the page, its server part in the API. In the docs:
-[Extensions](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions), and making one in [Kit
-extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions).
+| Entry      | What it is                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| `./server` | Its server part, `extensionsServer({ fetch, onThisMachine })`: a library's extensions, their files, and a service |
+| `./studio` | Its studio part (`defineModule`): a library's Extensions page, and `extensions`, a service                        |
+| `./client` | `extensionsClient(client)`, over the studio's client: every route, and the folders a release names                |
 
 Loading an extension into a kit is core's (`withExtensions` in `@curlytail/core/editing`), as an app does it too.
 Finding, checking and zipping one is `@curlytail/core/extensions`'.
 
-## Entries
+## Its routes
 
-| Entry      | What it is                                                                                                       |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `./server` | Its server part, `extensionsServer({ fetch })`: a library's extensions, their files, and `extensions`, a service |
-| `./studio` | Its studio part (`defineModule`): a library's Extensions page, and `extensions`, a service                       |
-| `./client` | `extensionsClient(client)`, over the studio's client: every route, and the folders a release names               |
+| Route                                        | What it does                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET /api/extensions/<library>`              | The list, `{ extensions }`                                                           |
+| `POST /api/extensions/<library>`             | Keeps a copy from `{ name, files, manifest, from }`, or a dev link from `{ url }`    |
+| `PUT /api/extensions/<library>/<id>/blocks`  | Keeps what a copy's blocks are, by type, as a page found them, for the release check |
+| `DELETE /api/extensions/<library>/<id>`      | Takes one off the list                                                               |
+| `POST /api/extensions/<library>/fetch`       | A zip's bytes from `{ url }`, for the page to unzip                                  |
+| `GET /published/<library>/extensions/<id>/…` | A kept copy's files, to any app, kept for good                                       |
 
-- **`./server`.** The default export is made with no options, so it fetches with the default `fetch`. It answers a library's extensions at
-  `/api/extensions/<library>`, and each kept copy's files under `/published/<library>/extensions/<id>/`.
-- **`./studio`.** The page is in a library's menu. Its `extensions` service adds a library's blocks to a kit
-  (`forLibrary`), and gives the folders a release names (`keptPaths`).
-- **`./client`** has the list, `addExtension`, `saveExtensionBlocks`, `removeExtension` and `keptPaths`.
-  `addExtension` adds a zip unzipped in the page, a zip's address the server fetches, or a dev link.
+## Changing it
 
-## Kept copies
-
-`POST /api/extensions/<library>` with `{ name, files, manifest, from }` keeps a copy. `files` are a build's files,
-unzipped in the page: base64 by path, only what a page loads. `manifest` says its module and stylesheets.
-
-- The server checks them again with core's `bundleProblem`, as anything can send them.
-- It keeps them under a name for what's in them, `extensions/<name>.<fingerprint>/`, beside what the library publishes.
-  An `extension.json` there says its module, stylesheets, name, files and size.
-- The same build is the same copy. One called the same takes the other's place on the list.
-- At most `MOST_EXTENSIONS` are kept a library.
-
-It answers the list, `{ extensions }`, each `{ name, id, entry, styles, files, size, from, addedAt, addedBy, blocks }`.
-`addedBy` is the person the server's auth let the request in as, its `person`: an email by default, and `this machine`
-in development.
-
-A copy's files are served at `/published/<library>/extensions/<id>/<path>`, to any app. They're kept for good, as they
-never change. A copy taken off the list (`DELETE /api/extensions/<library>/<id>`) or replaced stays while a release
-names it, and goes once none does.
-
-`PUT …/<id>/blocks` with `{ blocks }` keeps what its blocks are, by type, as a studio's page found them when it loaded
-it. A release is checked with them, as it brings them to any build.
-
-`POST /api/extensions/<library>/fetch` with `{ url }` answers a zip's bytes from its address, for the page to unzip, as
-a page can seldom read another site's files.
-
-- It fetches only from an extension's address: https, or http on this machine while one's being made.
-- It never fetches from a private host as it's written (`127.0.0.1`, `2130706433`, `10.…`, `localhost`, a cloud's
-  metadata), nor through a redirect to one (`@curlytail/sdk/addresses`). That's unless the studio is itself on this
-  machine.
-- It takes at most `MAX_EXTENSION_BYTES`, within 15 seconds.
-
-## Dev links
-
-`POST /api/extensions/<library>` with `{ url }`, a dev server's module (`http://localhost:5211/src/index.ts`), keeps a
-dev link, `{ name, id: dev-<name>, dev }`. Nothing is copied: the studio's page loads it as it is, rebuilt as it's made.
-Readers couldn't load it, so a library with one isn't published (the releases module asks `devLink`).
-
-## The service
-
-`extensions` is for another module's route, and each function is given that route's context.
-
-- `devLink(context, library)` is the library's dev link, if it has one.
-- `blocksOf(context, library)` is the blocks its kept copies add, by type, as pages found them.
-- `keep(context, library, ids)` makes a release's kept copies the list again as it's put back (the releases module's
-  restore), each as its `extension.json` says.
-
-## In the studio
-
-**The Extensions page** is at `/libraries/<library>/extensions`, in a library's menu (not a webview's). What it shows is
-in the docs: [The Extensions page](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions#the-extensions-page).
-
-- A zip is unzipped in the page, so the server only checks and keeps its files. A zip's address is fetched by the
-  server; a dev server's module makes a dev link.
-- A card's reload loads a dev link again as its server has it now, and fetches a fetched zip again.
-- An Ask box is there only when a module puts an `extensions-ask` part on it (the AI's), given `library`,
+- **A release brings the very code it went out with.** A copy is kept under a name for what's in it,
+  `extensions/<name>.<fingerprint>/`, with an `extension.json`, so the same build is the same copy. One taken off or
+  replaced stays while a release names it, and goes once none does.
+- **The server checks again.** A zip is unzipped in the page and sent as its files, but anything can send them, so
+  the server checks them with core's `bundleProblem`. At most `MOST_EXTENSIONS` are kept a library.
+- **Fetching is guarded.** `/fetch` takes https, or http on this machine while one's being made. It never fetches a
+  private host as written or through a redirect (`@curlytail/sdk/addresses`), unless the module is made with
+  `onThisMachine`, never by the address a request names. It takes at most `MAX_EXTENSION_BYTES`, within 15 seconds.
+- **An extension is trusted code.** Its scripts run in the studio's pages, signed in as whoever has one open, so an
+  editor can run code in other editors' sessions. Its scripts and styles are served as they are, with `nosniff`, and
+  any other file with `SANDBOXED_HEADERS` (`@curlytail/sdk/server`), so opened alone it runs nothing.
+- **A dev link stops a release.** Nothing is copied and readers couldn't load it, so the releases module asks
+  `devLink` and won't publish while there's one.
+- **The `extensions` service** is how other modules reach it: `devLink`, `keptPaths`, `blocksOf` and `restoreList` (a release's
+  copies made the list again on restore, answering the names it took off) on the server; `forLibrary(library, kit)` and `keptPaths(library)` in the studio.
+- `forLibrary` is what the host's `kitFor` asks, once a kit. `extensionsRead` settles whatever happens, so a library
+  opens with the kit's own blocks when its extensions can't load. Left out, `kitFor` answers the kit as it is.
+- A dev link's module is read every couple of seconds while the page is in view, and loaded under a new address once
+  its dev server has another build. Only the open library's extensions' stylesheets are on the page.
+- `addedBy` is the server auth's `person`: an email by default, and `this machine` in development.
+- An Ask box is on the page only when a module puts an `extensions-ask` part there (the AI's), given `library`,
   `extensions`, `kit` and `add`.
-
-**`forLibrary(library, kit)`** is what the host's `kitFor` asks.
-
-- It adds the library's kept copies, loaded from where it publishes them (`withExtensions`), then its dev links as they
-  are (`withModules`), to `kit`. That's its app's kit, or a webview's: a webview's library has its library's.
-- It's done once a kit. `extensionsRead` settles once they're in, whatever happens, so a library opens with the kit's
-  own blocks when they can't be.
-- A copy's blocks are told to the server the first time they load, for the release check.
-- The list is read again as the page comes back into view. A dev link's module is read every couple of seconds while
-  it's in view, and loaded again under a new address once its dev server has another build of it.
-- Only the open library's extensions' stylesheets are on the page (`showExtensionStyles`).
-
-**`keptPaths(library)`** is the folders a release names, which the releases module puts in each release.
-
-Leave the module out and `kitFor` answers the kit as it is: libraries draw with the kit's own blocks.

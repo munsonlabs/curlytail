@@ -14,18 +14,11 @@ Each file at the top is an entry, or what one exports. `server.ts` is the server
 | `paths.ts`     | Where the module answers, `/api/releases/`, route by route                               |
 | `routeList.ts` | `RELEASES_ROUTES`: its routes, each with the least role it needs                         |
 | `versions.ts`  | A build as people read it: `shortVersion`, `versionName`                                 |
+| `look.ts`      | A release's look as both halves compare it: `themeText`, `iconsText`                     |
 | `types/`       | A release, its look and changes, and the little of the server and other modules it reads |
 
-**`client.ts`** has every route. A release it sends names the library's kept extensions, and it reads what's on a
-channel as an app gets it.
-
-**`studio.ts`** gives the Releases page, its parts on the overview, home and the layout editor, its routes, the
-editor's plugin and the `releases` service.
-
-**`server/`** checks a publication, writes and reads a release, checks it against a build, points channels and puts a
-release back.
-
-**`paths.ts`** has each route's path with its parts named (`RELEASES_PATHS`), and filled in (`releasePaths`). It also
-says where a channel's index and a published file are.
-
-**`routeList.ts`** is for the studio's API page and `access.canCall`. A test holds it to the server's routes.
+- `client.ts` names the library's kept extensions in a release it sends.
+- `look.ts` reads the same tokens in another order as the same theme, and an icon set as only what's set of it.
+- `paths.ts` has each route's path with its parts named (`RELEASES_PATHS`) and filled in (`releasePaths`), and where a
+  channel's index and a published file are.
+- `routeList.ts` is for the studio's API page and `access.canCall`. A test holds it to the server's routes.

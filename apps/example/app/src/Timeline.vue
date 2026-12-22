@@ -2,13 +2,13 @@
 import { Layout, pickLayout, useContextReader } from '@curlytail/core/layout'
 import type { Bridge, Story } from 'example-bridge'
 import { computed } from 'vue'
-import type { FeedLibrary } from './library'
+import type { PageLibrary } from './library'
 import { tryingIt } from './library'
 import { useMoreStories } from './moreStories'
 import StorySkeleton from './StorySkeleton.vue'
 import StoryWidget from './StoryWidget.vue'
 
-const props = defineProps<{ bridge: Bridge; library: FeedLibrary }>()
+const props = defineProps<{ bridge: Bridge; library: PageLibrary }>()
 
 const { kit, definitions, layouts, placing, ready, failed, skipped, drift } = props.library
 // The library's first layout whose match holds for this reader, as the first widget whose match holds draws a story.

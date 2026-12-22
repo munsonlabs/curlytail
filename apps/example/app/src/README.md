@@ -1,4 +1,4 @@
-# feed/src
+# app/src
 
 `main.ts` starts the app's bridge (`example-bridge`'s `startBridge`), with a story tapped opening through `open.ts`. Then
 it mounts `App.vue` with it. `main.css` sets the page's text, light or dark as the device is, and no background, as an app
@@ -12,13 +12,13 @@ embedded in another draws on the page round it.
 | `StorySkeleton.vue` | A card's shape, pulsing, where a story is still to come                          |
 | `moreStories.ts`    | `useMoreStories(bridge, canLoad)`: the next page asked for while the end is near |
 | `near.ts`           | `watchNear(element, heard, margin)`: told as an element nears the screen         |
-| `library.ts`        | `useFeedLibrary(bridge)`: the library the bridge names, live                     |
+| `library.ts`        | `usePageLibrary(bridge)`: the library the bridge names, live                     |
 | `open.ts`           | `openStory(story)`: what the native side does with a tap, in a browser           |
 | `types/`            | `.vue` imports read as components                                                |
 
 **`Timeline.vue`** lays the stories out on the library's first layout whose `match` holds for the reader, else in a
 column. Skeletons stand in while the library and each next page come. It asks for the next page near the end, and says
-how the feed ended. While the page is being tried, it notes the drift and the widgets skipped.
+how the stories ended. While the page is being tried, it notes the drift and the widgets skipped.
 
 **`StoryWidget.vue`** draws its story with the widget its layout slot pins, else the first that matches. The widget is
 fetched once the story is near the screen, with a skeleton until then, and drawn with the bridge as its context. A
@@ -34,5 +34,5 @@ IntersectionObserver. On a page with none, it's told nothing.
 and components. It hears drift as `curlytail:drift`. `tryingIt()` says whether the page is being tried: in
 development, or with `?preview`.
 
-**`open.ts`** opens the story page installed beside the feed (`webviewPageAt`), for the library and channel the feed
+**`open.ts`** opens the story page installed beside this page (`webviewPageAt`), for the library and channel the page
 draws (`installedSettings`), so a preview's tap stays on what it's trying.

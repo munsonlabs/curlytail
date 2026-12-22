@@ -24,26 +24,12 @@ The studio's pages as routes, and how they're laid out in the header. The router
 | A module page's path                                | That page; one that `fills` the window is drawn with no header |
 | Any other                                           | Home                                                           |
 
-A module's page named as one of the studio's own throws a sentence.
+## Changing it
 
-**The pages shown.** A page is named by its route's name, as above, or a module page's `name`; a tab's the page it opens.
-
-- With `pages`, only those are shown, and home too without a `library`. Embedded without `pages`, every one but the
-  studio's own Settings (`settings`, `api`).
-- With `library`, the studio opens on its first page shown (`pages[0]`, else `dashboard`), with no home.
-- The router sends a page not shown, or one of another library, to where the studio opens.
-
-Roles still turn off what a person can't do: a page shown is one they may open, not one they're given.
-
-**Scrolling.** Another page opens at its top, and the same page stays as it is. Going back, a page opens where it was
-once it's tall enough again. That's the window's (`scrollFor`), or embedded, the frame's own scroller's
-(`scrollWithin`), with the router leaving the window alone.
-
-**The tabs.** A tab is `{ label, icon, order?, count?, shows? }`.
-
-- With no library open, `studioTabs(count)` gives Libraries and Settings.
-- `libraryTabs(modules, host, library)` gives a library's Widgets and Theme, then each module page's `tab` in its
-  `order` (50 unless it says), with Settings last.
-- Settings shows for the library's publishers where there are roles (`sharedBy`), or when a module puts a
-  `library-settings` part there, but never for a library that's part of another.
-- `libraryMenu` gives the library's menu: its Samples, then each module page's `menu`.
+- A module's page named as one of the studio's own throws a sentence.
+- **The pages shown** (`shownPages.ts`): a page is named by its route's name or a module page's `name`. The guard sends
+  a page not shown, or one of another library, to where the studio opens. Roles still apply on top.
+- **Scrolling.** Going back, a page opens where it was once it's tall enough again. Embedded, that's the frame's own
+  scroller (`scrollWithin`), and the router leaves the window and `history.scrollRestoration` alone.
+- **The tabs.** A module page's `tab` sits in its `order` (50 unless it says), with Settings last. Settings never shows
+  for a library that's part of another.

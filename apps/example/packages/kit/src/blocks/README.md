@@ -21,31 +21,17 @@ theme restyles them through the kit's tokens (`../tokens.ts`).
 | `AdSlot.vue`          | `AdSlot`, an ad slot the app's ad service fills (labelled Ad slot)                                            |
 | `adSizes.ts`          | An ad's sizes from words (`300x250, fluid`), those for a slot's width, the room to keep for them, and a label |
 | `useShownWhenSeen.ts` | Something shown once its element is near the screen, again when its service comes or goes                     |
-| `index.ts`            | `kickerBlock`, `storyBlocks`, `dfpSlotBlock` and `sectionLabelBlock`                                          |
+| `index.ts`            | `kickerBlock`, `storyBlocks`, `adSlotBlock` and `sectionLabelBlock`                                           |
 
-**`Kicker.vue`** shows a story's section in the eyebrow colour. The kit's `kicker-*` tokens size and case it: the
-timeline's is a plain small line, and the serif look's is in capitals. `Live` is a badge in the alert colour, and an
-opinion's writer is in italics.
+## Changing it
 
-**`StoryBanner.vue`** draws nothing, with no height, when a story has neither a promo line nor a kicker.
+- A tap on a footer button, a related row or a sponsor stops there, so the card around it doesn't open the story too.
+- **`StoryBanner.vue`** draws nothing, with no height, when a story has neither a promo line nor a kicker.
+- **`AdSlot.vue`** never loads an ad script. It asks the app's ad service (`advert.ads`) once it's near the screen,
+  and keeps the ad's height. With no ad service (the studio, a test, ads off), it shows what it would hold.
+- **`StoryFeed.vue`** reads the feed as the page reads its own (`../feedReader.ts`).
 
-**`StoryLinks.vue`** numbers its list or not. A row raises `open` with its story.
-
-**`StoryFooter.vue`** shows a padlock for subscribers, the story's byline, date, section and read time, then share and
-save, which raise `share` and `save`. Its `actions` slot takes up to two buttons of the widget's own.
-
-**`StoryFeed.vue`** reads the feed as the page reads its own (`../feedReader.ts`). Each story is drawn by the library's
-widget for it.
-
-**`DfpSlot.vue`** never loads an ad script. It asks the app's ad service (`ads`, bound to `advert.ads`) once it's near
-the screen, and keeps the ad's height. With no ad service (the studio, a test, ads off), it shows what it would hold.
-
-**`index.ts`.** `sectionLabelBlock` is `SectionLabel`, the kit's first kicker. It has its text alone, and is drawn by
-Kicker's component.
-
-A tap on a footer button, a related row or a sponsor stops there, so the card around it doesn't open the story too.
-
-## Retiring a block
+### Retiring a block
 
 `SectionLabel` is `retired: 'Kicker'`. A widget published with it still draws, so no release out there breaks. But a
 studio offers only Kicker for anything new. It warns on each node still using it (`validateDefinition`), and lists where

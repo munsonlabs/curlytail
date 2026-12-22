@@ -96,7 +96,7 @@ The tokens you'll set most:
 - `--editor-radius-base`: the corner every control's corner is a step of.
 - `--editor-font-sans` and `--editor-font-mono`: the type.
 
-Every token is listed in the package's README, under The look.
+Every token is listed in the docs, in [The look](https://curlytail-docs.pages.dev/pegboard/the-look#tokens).
 
 ## 6. Light and dark
 

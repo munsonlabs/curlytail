@@ -2,48 +2,25 @@
 
 The example app's bridge: what its native side gives a page, tells it as things change, and is asked of it.
 
-| Entry | What it is                                                                      |
-| ----- | ------------------------------------------------------------------------------- |
-| `.`   | `startBridge()`, the bridges it starts, their Vue plugin and the bridge's types |
+| Entry | What it is                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------------- |
+| `.`   | `startBridge()`, a pretend one for a test or a desk (`developmentBridge`), and the bridge's types |
 
 - `startBridge()` is the page's bridge, put on the page as `window.exampleBridge` (`putOnPage`).
-- `nativeBridge` and `developmentBridge` are the bridges themselves. `mockNative` is a pretend native side, and
-  `mountDevtools` is its panel.
-- `bridgePlugin` and `useBridge` are for a Vue app.
-- `withTerms`, `withoutTerms` and `followsAll` change and ask about what's followed.
+- `developmentBridge` is a bridge on a pretend native side, for a page with none: a test, or the newsroom's desk.
+- `followsAll` asks whether every term given is followed.
 - The types are a story, an edition, a feed's page, a message, an update and the bridge.
 
-It's the app's, not Curlytail's, and it names neither. The kit reads it as its widgets' context, as it is. So Curlytail
-fits around what an app already has, rather than the other way round.
+## Changing it
 
-Events go both ways.
-
-- **The page asks** the native side to do something with a message (`BridgeMessage`). It can open, save, mark read,
-  share, add to a calendar, play, show a gallery, follow, open or download an edition, track, log, open a link, show a
-  toast, take touches in a region, load the feed's next page, and say the page is ready. Two messages ask for an
-  answer: whether a reader may view a locked story, and an embed's address rewritten.
-- **The native side tells** the page what's changed with an update (`AppUpdate`). That's the stories and whether the
-  feed has more, what's saved and read, the reader, what's followed and playing, the editions and each download's
-  progress, and its strings.
-
-The bridge keeps each update, reactively, and says it to whoever listens (`on`).
-
-The feed comes a page at a time. The bridge holds the stories so far, and whether there's `more`. `loadMore()` asks for
-the next page, once at a time (`loadingMore` while it comes), and never past the last. The native side's `stories`
-update brings every story so far, and whether there's more still. A page that couldn't be read leaves both as they
-were, for the page to ask again.
-
-On a phone, the native side puts `window.exampleNative` on the page before it loads, and calls back what the page gives
-its `listen`. In a browser there's none, so a pretend one stands in (`mockNative`). It reads the feed from the
-address's `?live_domain=`, else `/samples/`, the feed's own. It reads the first page, `feed.json`, then each next page
-its `next` names, relative to it, as the page asks. It reads `editions.json` too. The address also says:
-
-- who's reading, with `?publication=` and `?subscriber`;
-- how the page shows, with `?view=front` for the front page's grid rather than a timeline;
-- whether to put up a panel that changes the reader as the native side would, with `?devtools`.
-
-The page's bridge is on the page as `window.exampleBridge`, for the page's other scripts. Whatever reads it there gets
-the bridge as this page has it. What it asks of it goes straight to the native side, past anything the page puts
-around it.
-
-`npx vp test` checks each.
+- It's the app's, not Curlytail's, and names neither. The kit reads it as its widgets' context, as it is.
+- **The page asks** the native side with a message (`BridgeMessage`). Two ask for an answer: whether a reader may view
+  a locked story, and an embed's address rewritten.
+- **The native side tells** the page what's changed with an update (`AppUpdate`). The bridge keeps each, reactively,
+  and says it to whoever listens (`on`).
+- **The feed comes a page at a time.** `loadMore()` asks for the next, once at a time and never past the last. A page
+  that couldn't be read leaves the stories and `more` as they were, and `stalled` says so till the page asks again.
+- On a phone, the native side puts `window.exampleNative` on the page before it loads. In a browser a pretend one
+  stands in (`mockNative`), reading the feed's pages from `/samples/`, or in a development build `?live_domain=`.
+- `window.exampleBridge` is the bridge as this page has it, for the page's other scripts. What they ask of it goes
+  straight to the native side, past anything the page puts around it.

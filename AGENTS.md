@@ -10,15 +10,15 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder              | What it is                                                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                    |
-| `packages/modules/` | Each feature a studio can leave out, a package each                                                                     |
-| `apps/`             | What's deployed: the studio, its API, the AI's command, `apps/docs`, the docs site, and `apps/example`, the example app |
-| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README            |
+| Folder              | What it is                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), `pegboard`, the UI kit, and `ai-cli`, the AI's command |
+| `packages/modules/` | Each feature a studio can leave out, a package each                                                                              |
+| `apps/`             | What's deployed: the studio, its API, `apps/docs`, the docs site, and `apps/example`, the example app                            |
+| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README                     |
 
-`IMPROVEMENTS.md` is what's next. `buildtools/checks/modules.md` is the map `buildtools/checks/modules.ts` writes. The
-brand's marks are in `buildtools/brand/marks/`.
+What's next is [the project board](https://github.com/orgs/munsonlabs/projects/1). `buildtools/checks/modules.md` is
+the map `buildtools/checks/modules.ts` writes. The brand's marks are in `buildtools/brand/marks/`.
 
 Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
 README starts with its purpose in a line and has a table of its entries.
@@ -35,6 +35,8 @@ Imports only point down:
 - **The published studio** (`packages/studio/bundle/`) only re-exports the editor, the server and each module as
   entries of `@curlytail/studio`, so it may import any package. `apps/studio`, `apps/api` and `apps/example` import
   only its entries and its peers.
+- **The AI's command** (`packages/ai-cli`) is published as one bundle, so it may import the foundation and the modules
+  it runs.
 
 ## Running and checking
 

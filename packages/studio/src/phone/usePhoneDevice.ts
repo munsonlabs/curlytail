@@ -10,12 +10,12 @@ export const ZOOMS = [0.5, 0.75, 1]
 // The panel keeps this much of the window either side.
 const MARGIN = 24
 
-// Remembered in this browser: how someone likes to look at a feed, not anything a library keeps.
-export function useFeedDevice() {
-  const deviceId = useStored<DeviceId>('curlytail-feed-device', 'phone')
-  const platform = useStored<DevicePlatform>('curlytail-feed-platform', 'ios')
-  const tilted = useStored('curlytail-feed-3d', true)
-  const zoom = useStored<'fit' | number>('curlytail-feed-zoom', 'fit')
+// Remembered in this browser: how someone likes to look at the app’s page, not anything a library keeps.
+export function usePhoneDevice() {
+  const deviceId = useStored<DeviceId>('curlytail-phone-device', 'phone')
+  const platform = useStored<DevicePlatform>('curlytail-phone-platform', 'ios')
+  const tilted = useStored('curlytail-phone-3d', true)
+  const zoom = useStored<'fit' | number>('curlytail-phone-zoom', 'fit')
 
   const device = computed(() => deviceOf(deviceId.value))
   const onWhat = computed(() => (platform.value === 'android' ? `an Android ${device.value.label}` : `a ${device.value.label}`))

@@ -1,8 +1,8 @@
 import { installedSettings, webviewPageAt } from '@curlytail/studio/channels'
 import { INSTALL, LIBRARY } from './library'
 
-// What the native side does with a story tapped, in a browser: its story page, from the install beside the feed, for
-// the library and channel the feed draws.
+// What the native side does with a story tapped, in a browser: its story page, from the install beside this page, for
+// the library and channel this page draws.
 export async function openStory(
   story: string,
   {

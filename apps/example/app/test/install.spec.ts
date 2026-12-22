@@ -11,7 +11,7 @@ import { renderToString } from 'vue/server-renderer'
 import { Widget } from '@curlytail/core'
 import { shareModules } from '@curlytail/core/shared'
 
-const FEED = fileURLToPath(new URL('..', import.meta.url))
+const APP = fileURLToPath(new URL('..', import.meta.url))
 const REPO = fileURLToPath(new URL('../../../..', import.meta.url))
 let dist = ''
 const appJson = () => JSON.parse(readFileSync(join(dist, 'curlytail', 'app.json'), 'utf8'))
@@ -25,20 +25,20 @@ const filesUnder = (folder: string) =>
 function builtFrom(folder: string, args: string[]) {
   const { status, stderr } = spawnSync(join(REPO, 'node_modules', '.bin', 'vp'), ['build', ...args], { cwd: folder, encoding: 'utf8' })
   if (status !== 0) throw new Error(stderr)
-  const built = join(FEED, 'dist')
+  const built = join(APP, 'dist')
   // The samples are dated from when they're built, so a story reads as new on the site; the rest is the same each time.
   const kept = filesUnder(built).filter((path) => !path.startsWith('samples/'))
   return Object.fromEntries(kept.map((path) => [path, readFileSync(join(built, path), 'utf8')]))
 }
 
 beforeAll(async () => {
-  dist = mkdtempSync(join(tmpdir(), 'example-feed-'))
-  await build({ root: FEED, configFile: join(FEED, 'vite.config.ts'), logLevel: 'silent', publicDir: false, build: { outDir: dist } })
+  dist = mkdtempSync(join(tmpdir(), 'example-app-'))
+  await build({ root: APP, configFile: join(APP, 'vite.config.ts'), logLevel: 'silent', publicDir: false, build: { outDir: dist } })
 }, 60_000)
 
 afterAll(() => rmSync(dist, { recursive: true, force: true }))
 
-describe('the feed’s build', () => {
+describe('the example app’s build', () => {
   it('installs the kit beside the app in a folder of its version, its app.json saying which and naming every file in it', () => {
     const { version, base, files } = appJson()
     expect(appJson()).toMatchObject({
@@ -75,7 +75,7 @@ describe('the feed’s build', () => {
     expect(installed(`webviews/story-page/${script}`)).toMatch(/["'`]\.\.\/\.\.\/\.\.\/["'`]/)
   })
 
-  it('writes the samples as a live domain: the feed in pages, each naming the next, and the editions', () => {
+  it('writes the samples as a live domain: the stories’ feed in pages, each naming the next, and the editions', () => {
     const sample = (name: string) => JSON.parse(readFileSync(join(dist, 'samples', name), 'utf8'))
     const pages = filesUnder(join(dist, 'samples')).filter((name) => name.startsWith('feed'))
     expect(pages.length).toBeGreaterThan(3)
@@ -108,13 +108,13 @@ describe('the feed’s build', () => {
 
   it('gives the same files the same version', async () => {
     const { version } = appJson()
-    await build({ root: FEED, configFile: join(FEED, 'vite.config.ts'), logLevel: 'silent', publicDir: false, build: { outDir: dist } })
+    await build({ root: APP, configFile: join(APP, 'vite.config.ts'), logLevel: 'silent', publicDir: false, build: { outDir: dist } })
     expect(appJson().version).toBe(version)
   }, 60_000)
 
   it('writes the same dist/, install included, built from the repo’s root with its config as from its own folder', () => {
-    const fromItsFolder = builtFrom(FEED, [])
-    const fromTheRoot = builtFrom(REPO, ['--config', join(FEED, 'vite.config.ts')])
+    const fromItsFolder = builtFrom(APP, [])
+    const fromTheRoot = builtFrom(REPO, ['--config', join(APP, 'vite.config.ts')])
     expect(Object.keys(fromTheRoot)).toContain('curlytail/app.json')
     expect(fromTheRoot).toEqual(fromItsFolder)
   }, 120_000)

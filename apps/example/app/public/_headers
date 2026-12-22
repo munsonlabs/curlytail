@@ -1,4 +1,4 @@
-# The docs' phone and a studio's preview frame the feed, so any site may. Its scripts are left open: embed.html runs
+# The docs' phone and a studio's preview frame the page, so any site may. Its scripts are left open: embed.html runs
 # one inline, as another team's page would.
 /*
   X-Content-Type-Options: nosniff

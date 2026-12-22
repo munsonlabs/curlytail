@@ -27,25 +27,8 @@ the `./vite` entry, everything Node.
 | `types/`             | The module's shared types                                                                           |
 | `vite/`              | `curlytail`, the Vite plugin, and its parts                                                         |
 
-- **`appJson.ts`** makes format 0's webview ids into pages.
-- **`installedApp.ts`** is the part of loading an app the studio's page (`studio/loadApp.ts`) and Node
-  (`node/kitFromApp.ts`) share: where a version's files are (`baseOf`, which the server reads by too), whether its build
-  has a studio entry, its webviews' pages, and the app made of its entry and its `app.json`. How the entry's run is each
-  side's own.
-- **`previewPage.ts`.** `previewPage` fills in the page's placeholders. `previewAt` gives it whole with the site's
-  address, the rest left for the studio.
-- **`appList.ts`.** `appsGiven` gives the list tidied, or why not. `editedApp` is the one it's edited with. `trimmed` is
-  an address without its last slash. `withEditedAt`, `withApp` and `withoutApp` give the list changed.
-- **`buildsClient.ts`** is for the module's studio part and for a build in Node.
-- **`paths.ts`.** `BUILDS_PATHS` is each route's path with its parts named, and `buildsPaths` fills them in, for the
-  server part and the client.
-- **`routeList.ts`** is for the studio's API page and `access.canCall`. A test holds it to the server's routes.
-- **`element/`.** `defineInstallElement` gives core's elements with an app's kit, reading libraries where its install's
-  studio publishes them. `indexAt` is where that is.
-- **`node/`** is for a build with no studio open. `kitFromApp` loads an installed app in Node, its studio entry kept by
-  version in the temp folder.
-- **`deploy/`.** `checkInstall` reads an install from its folder or its address (`installReader`) and asks the studio
-  about it. `nameStudio` writes its studio into `app.json`.
-- **`types/`** holds an install's types (`AppJson`, `App`, `PreviewFor`, `Read`), a library's apps, each part's, a
-  deploy's check and the plugin's options.
-- **`vite/`** holds the plugin's options, the studio entry's build, the dev install, serving it, and `app.json`.
+- `appJson.ts` reads format 0 too, making its webview ids into pages.
+- `installedApp.ts` is what the studio's page (`studio/loadApp.ts`) and Node (`node/loadAppInNode.ts`) share in loading an
+  install: where a version's files are (`baseOf`, which the server reads by too) and the app made of its entry. How the
+  entry's run is each side's own.
+- `routeList.ts` is for the studio's API page and `access.canCall`. A test holds it to the server's routes.

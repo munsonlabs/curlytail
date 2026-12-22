@@ -130,16 +130,3 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 - **The static sites** (pegboard's playground, the example app, the docs site): `vp run deploy sites`, or from GitHub
   once `DEPLOY_SITES` is `true`.
 - `vp run deploy` alone lists every command; [`buildtools/deploy`](buildtools/deploy) says what each does.
-
-## Layout
-
-| Folder              | What it is                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
-| `packages/modules/` | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews |
-| `apps/`             | What's deployed: the studio, its API, the AI's command, the docs site, and the example app                   |
-| `buildtools/`       | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
-
-- [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.
-- `buildtools/brand/marks/` holds the logo and each package's mark, drawn by `buildtools/brand/`.
-- `buildtools/checks/modules.md` is how the packages link up (`buildtools/checks/modules.ts` writes it).

@@ -2,11 +2,11 @@
 import { Widget } from '@curlytail/core'
 import type { Bridge, Story } from 'example-bridge'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { FeedLibrary } from './library'
+import type { PageLibrary } from './library'
 import { watchNear } from './near'
 import StorySkeleton from './StorySkeleton.vue'
 
-const props = defineProps<{ story: Story; index: number; bridge: Bridge; library: FeedLibrary; widget?: string; variant?: string }>()
+const props = defineProps<{ story: Story; index: number; bridge: Bridge; library: PageLibrary; widget?: string; variant?: string }>()
 
 const { kit, definitions, load, loadFor } = props.library
 const pinned = computed(() => (props.widget ? definitions.value.find((one) => one.id === props.widget) : undefined))
@@ -16,14 +16,14 @@ const pinned = computed(() => (props.widget ? definitions.value.find((one) => on
 const root = ref<HTMLElement>()
 const loaded = ref(false)
 let stop: (() => void) | undefined
-const draw = () => (props.widget ? load(props.widget) : loadFor(props.story)).catch(() => undefined).finally(() => (loaded.value = true))
+const loadWidget = () => (props.widget ? load(props.widget) : loadFor(props.story)).catch(() => undefined).finally(() => (loaded.value = true))
 onMounted(() => {
   stop = watchNear(root.value!, (seen) => {
     if (!seen) return
     stop?.()
-    void draw()
+    void loadWidget()
   })
-  if (!stop) void draw()
+  if (!stop) void loadWidget()
 })
 onBeforeUnmount(() => stop?.())
 </script>

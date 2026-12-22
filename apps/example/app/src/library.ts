@@ -14,7 +14,7 @@ export const LIBRARY = 'example'
 export const tryingIt = (search = globalThis.location?.search ?? '', development = !!import.meta.env.DEV) =>
   development || new URLSearchParams(search).has('preview')
 
-export function useFeedLibrary(bridge: Bridge) {
+export function usePageLibrary(bridge: Bridge) {
   const read = useInstalledLibrary(exampleKit, { install: INSTALL, library: () => bridge.publication, fallback: LIBRARY })
   const ready = shallowRef(false)
   // Drawn once its layouts are in too, so the page doesn't jump from a column to its timeline; and its components,
@@ -43,4 +43,4 @@ export function useFeedLibrary(bridge: Bridge) {
   }
 }
 
-export type FeedLibrary = ReturnType<typeof useFeedLibrary>
+export type PageLibrary = ReturnType<typeof usePageLibrary>
