@@ -54,8 +54,8 @@ with Try again (`retry`).
 **`PhonePreview.vue`** draws in the studio's light or dark.
 
 **`template.ts`.** `templateOf(app)` brings the template's widgets and layouts up to the version this Curlytail reads,
-and gives its `theme`, the kit's look (core's `kitLook`). `missingFromTemplate` and `withTemplate` add only what a
-library hasn't got.
+and gives its `theme`, the kit's look (core's `kitLook`). `missingFromTemplate` is only what a library
+hasn't got of it.
 
 - `startLibrary` gives a new library copies of the template's widgets and layouts, each knowing where it came from
   (core's `copyFromTemplate`), and the template's look as it takes it (`saveThemeTemplate`). From scratch it gets
