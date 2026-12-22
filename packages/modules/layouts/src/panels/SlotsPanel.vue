@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { atBreakpoint, sectionsOf } from '@curlytail/core/editing'
-import { BaseButton, BaseCaption, BaseDropdownMenu, BaseInput, EditorSegmented } from '@curlytail/pegboard'
+import { BaseButton, BaseCaption, BaseCheckbox, BaseDropdownMenu, BaseInput, EditorSegmented, plural } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
 import { moveSection, moveSlot, moveToSection, orderIn, sectionOf } from '../model/order'
-import { setRepeat } from '../model/sections'
+import { setRepeat, setStack } from '../model/sections'
 import { addSlot, effectiveSlot } from '../model/slots'
 import LayoutIssues from './LayoutIssues.vue'
 import LayoutMatch from './LayoutMatch.vue'
@@ -14,7 +14,11 @@ import SectionBand from './SectionBand.vue'
 const editor = useLayoutEditor()
 const columns = computed(() => editor.layout.columns ?? 12)
 const sections = computed(() =>
-  sectionsOf(editor.layout).map((section, at) => ({ repeat: section.repeat, ids: orderIn(editor.layout, editor.editing, at) })),
+  sectionsOf(editor.layout).map((section, at) => ({
+    repeat: section.repeat,
+    stack: !!section.stack,
+    ids: orderIn(editor.layout, editor.editing, at),
+  })),
 )
 const REPEATS = [
   { label: 'Once', value: 'once' },
@@ -111,6 +115,15 @@ const setTimes = (section: number, typed: string) => editor.apply(setRepeat(edit
           />
         </span>
       </div>
+      <BaseCheckbox
+        v-if="section.repeat"
+        class="slots-panel-stack"
+        :model-value="section.stack"
+        label="Each slot a column, where they sit side by side"
+        size="sm"
+        :disabled="!!editor.editing"
+        @update:model-value="editor.apply(setStack(editor.layout, at, $event === true))"
+      />
       <SectionBand :section="at" />
       <ul class="slots-panel-slots" :aria-label="`Section ${at + 1}'s slots`">
         <li v-for="id in section.ids" :key="id" class="slots-panel-slot" :data-selected="editor.selected === id || undefined">
@@ -204,6 +217,10 @@ const setTimes = (section: number, typed: string) => editor.apply(setRepeat(edit
 
 .slots-panel-times {
   width: 3.5rem;
+}
+
+.slots-panel-stack {
+  padding: 0.125rem 0.5rem;
 }
 
 .slots-panel-slots {

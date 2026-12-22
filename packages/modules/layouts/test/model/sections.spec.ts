@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { addSection, addVariant, removeSectionStyle, removeVariant, sectionStyle, setFullWidth, setSectionStyle, withMatchTest } from '../../src'
+import {
+  addSection,
+  addVariant,
+  removeSectionStyle,
+  removeVariant,
+  sectionStyle,
+  setFullWidth,
+  setRepeat,
+  setSectionStyle,
+  setStack,
+  withMatchTest,
+} from '../../src'
 import { layout } from './fixtures'
 
 describe('a section’s band', () => {
@@ -23,6 +34,15 @@ describe('a section’s band', () => {
     expect(back.variants!.find((each) => each.id === id)!.overrides).toBeUndefined()
     expect(back.variants![0]!.overrides).toEqual({ side: { hidden: true } })
     expect(back.sections[1]!.style).toEqual({ background: 'white' })
+  })
+})
+
+describe('a section stacked in columns', () => {
+  it('stacks only when it repeats, and stops when it’s set to fill once', () => {
+    expect(setStack(layout(), 1, true).sections[1]).toMatchObject({ repeat: true, stack: true })
+    expect(setStack(layout(), 0, true).sections[0]!.stack).toBeUndefined()
+    expect(setStack(setStack(layout(), 1, true), 1, false).sections[1]!.stack).toBeUndefined()
+    expect(setRepeat(setStack(layout(), 1, true), 1, false).sections[1]).toEqual({ slots: [{ id: 'feature', fill: { take: 1 } }] })
   })
 })
 

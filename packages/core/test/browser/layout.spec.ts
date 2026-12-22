@@ -81,4 +81,29 @@ describe('<Layout>, in a browser', () => {
     expect(dark).not.toBe(light)
     expect(dark).not.toBe('rgba(0, 0, 0, 0)')
   })
+
+  it('draws a section that stacks as columns side by side on a desktop, and pass by pass on a phone', async () => {
+    const stream: LayoutDefinition = {
+      version: 1,
+      id: 'stream',
+      sections: [
+        {
+          repeat: true,
+          stack: true,
+          slots: [
+            { id: 'main', span: { sm: 12, lg: 8 } },
+            { id: 'aside', span: { sm: 12, lg: 4 } },
+          ],
+        },
+      ],
+    }
+    const items = ['s1', 's2', 's3', 's4'].map((id) => ({ id }))
+    const cellsAt = async (width: number, breakpoint: string) => {
+      const { container } = await render(Layout, { props: { kit, layout: stream, items }, slots: storyIds, attrs: { style: `width: ${width}px` } })
+      await expect.poll(() => container.querySelector<HTMLElement>('.w-layout')!.dataset.breakpoint).toBe(breakpoint)
+      return [...container.querySelectorAll<HTMLElement>('.w-layout-cell')].map((cell) => `${cell.dataset.slot}:${cell.textContent}`)
+    }
+    expect(await cellsAt(1200, 'lg')).toEqual(['main:s1s3', 'aside:s2s4'])
+    expect(await cellsAt(390, 'sm')).toEqual(['main:s1', 'aside:s2', 'main:s3', 'aside:s4'])
+  })
 })

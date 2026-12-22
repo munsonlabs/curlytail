@@ -14,6 +14,7 @@ const EDITS: [string, (given: LayoutDefinition) => LayoutDefinition][] = [
   ['moveToSection', (given) => edits.moveToSection(given, 'lead', 1)],
   ['moveSection', (given) => edits.moveSection(given, 1, -1)],
   ['setRepeat', (given) => edits.setRepeat(given, 0, true)],
+  ['setStack', (given) => edits.setStack(given, 1, true)],
   ['addSection', (given) => edits.addSection(given).layout],
   ['setSectionStyle', (given) => edits.setSectionStyle(given, 'sub', 0, 'background', 'var(--w-surface)')],
   ['removeSectionStyle', (given) => edits.removeSectionStyle(edits.setSectionStyle(given, 'sub', 0, 'color', 'red'), undefined, 0)],

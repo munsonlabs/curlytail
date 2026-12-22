@@ -743,6 +743,7 @@ export interface LayoutSlot {
 export interface LayoutSection {
   id?: string
   repeat?: boolean | number
+  stack?: boolean
   style?: StyleValues
   slots: LayoutSlot[]
 }
