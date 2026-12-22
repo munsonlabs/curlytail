@@ -16,7 +16,7 @@ studio's prompt and a build with no studio open ask alike.
 | `newLayout.ts`  | `newLayoutRequest` and `layoutFrom`; `checkNewLayout` and `checkChangedLayout`; `emptySlots`, `slotChanges`    |
 | `newSample.ts`  | `askForSample`, a sample for a widget with none, asked for until one fits                                      |
 | `newBlock.ts`   | `askForBlock`, a block asked for until one works; `aiBlocksFiles`, a library's AI blocks as one extension      |
-| `edits.ts`      | `applyEdits(definition, edits)`, a model's edits applied all or nothing; `EDIT_OPS`                            |
+| `edits.ts`      | `applyEdits(definition, edits)`, a model's edits applied all or nothing; the fields a `set` takes              |
 | `nodes.ts`      | `nodesOf`, every node in a tree                                                                                |
 | `isRecord.ts`   | `isRecord`, a value that's an object and not a list                                                            |
 | `plural.ts`     | `plural(count, word)`, a count said with its word: `1 widget`, `3 widgets`                                     |
@@ -55,7 +55,8 @@ match takes it.
 it's tried, and its spec is held (`blockSpecProblems`).
 
 **`edits.ts`.** `applyEdits` takes a model's edits, or a quick command's, and applies them in order to a copy. If one
-can't apply, nothing is, and its issue is said. `EDIT_OPS` are the ops `createEditSchema` allows.
+can't apply, nothing is, and its issue is said. A `set` names one of `NODE_FIELDS` or `WIDGET_FIELDS`, which
+`createEditSchema` allows too.
 
 Advice (`narrowAdvice`, `spacingAdvice`, `coverageAdvice`…) is worked out from definitions, not drawn. It's said once,
 and it's never a refusal. What a feed of samples is made of, and a spread of them to show a model, is
