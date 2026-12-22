@@ -21,7 +21,8 @@ widget files checked or brought up, and one studio's libraries copied to another
 - **The kit goes through the app's own Vite** (`kit.ts`), not an `import`, as its `.vue` blocks, CSS and aliases need
   the plugins the app builds with. Vite is the app's, found from its folder, never the sdk's. The server watches
   nothing, so the app's `curlytail()` plugin keeps no install for it, and it closes once it's used.
-- `admitFile` takes each widget in as a studio does, and a file is written back in the same shape it was read.
+- `admitFile` takes each widget in as a studio does, with the components of every file named (`libraryOf`) as its
+  library, and a file is written back in the same shape it was read.
 - `import.ts` leaves a library the new studio has already as it is. Images and fonts are uploaded again from what's
   published, the same bytes as the same file.
 - Each studio's client has its own login (`CURLYTAIL_FROM_*`, `CURLYTAIL_TO_*`), never an argument.

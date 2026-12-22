@@ -29,10 +29,16 @@ export async function readWidgetFile(cwd: string, path: string): Promise<WidgetF
 export const writeWidgetFile = (cwd: string, file: WidgetFile, widgets: Definition[]) =>
   writeFile(resolve(cwd, file.path), `${JSON.stringify(file.written(widgets), null, 2)}\n`)
 
-// As a studio takes a widget in: brought up through the format's steps and the props the kit renamed, then checked,
-// each beside the rest of its file, so a component one of them uses is known.
-export function admitFile(kit: Kit, file: WidgetFile): Admitted[] {
-  const library = file.widgets.filter((widget): widget is Definition => typeof (widget as Definition | undefined)?.root === 'object')
+export const readWidgetFiles = (cwd: string, paths: string[]) => Promise.all(paths.map((path) => readWidgetFile(cwd, path)))
+
+const isWidget = (widget: unknown): widget is Definition => typeof (widget as Definition | undefined)?.root === 'object'
+
+// Every widget of every file named, as a studio's library is, so a component kept in one file is known in the others.
+export const widgetsOfFiles = (files: WidgetFile[]): Definition[] => files.flatMap((file) => file.widgets.filter(isWidget))
+
+// As a studio takes a widget in: brought up through the format's steps and the props the kit renamed, then checked
+// with the library's components.
+export function admitFile(kit: Kit, file: WidgetFile, library: Definition[]): Admitted[] {
   return file.widgets.map((widget) => admit(kit, widget, { library }))
 }
 
