@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/brand/marks/curlytail.svg" />
+    <!--head-->
+    <!-- Pegboard's reset is only inside its app's root: the page's own margin, round the whole site, goes here. -->
+    <style>
+      body {
+        margin: 0;
+      }
+    </style>
+    <script>
+      // The scheme picked in pegboard's theme menu (VueUse's useColorMode), set before the page is drawn so it never flashes.
+      try {
+        const picked = localStorage.getItem('vueuse-color-scheme') || 'auto'
+        const dark = picked === 'dark' || (picked === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.add(dark ? 'dark' : 'light')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"><!--app--></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

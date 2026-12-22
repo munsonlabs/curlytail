@@ -106,9 +106,7 @@ function longParagraphs(file: string, lines: string[]): string[] {
   return problems
 }
 
-// Only where the docs' pages are: on the `docs` branch, not on main.
-function brokenDocsLinks(file: string, lines: string[], pages: Set<string> | undefined): string[] {
-  if (!pages) return []
+function brokenDocsLinks(file: string, lines: string[], pages: Set<string>): string[] {
   return lines.flatMap((line, index) =>
     [...line.matchAll(DOCS_LINK)].flatMap(([, path]) => {
       const page = (path ?? '/').replace(/(.)\/$/, '$1')
@@ -117,18 +115,18 @@ function brokenDocsLinks(file: string, lines: string[], pages: Set<string> | und
   )
 }
 
-function problemsIn(file: string, pages: Set<string> | undefined): string[] {
+function problemsIn(file: string, pages: Set<string>): string[] {
   const lines = proseLines(readFileSync(file, 'utf8'))
   return [...longCells(file, lines), ...longParagraphs(file, lines), ...brokenDocsLinks(file, lines, pages)]
 }
 
 const paths = process.argv.slice(2)
-const pages = existsSync(DOCS_CONTENT) ? docsPages() : undefined
+const pages = docsPages()
 
 report(
   markdownFiles(paths.length > 0 ? paths : ['.']).flatMap((file) => problemsIn(file, pages)),
   {
     failed: `A README or docs page is hard to skim, or links to a docs page that isn't there: a cell of ${LONGEST_CELL} characters at most, a paragraph of ${LONGEST_PARAGRAPH} (or a list, a table or a heading), and a link to a page in ${DOCS_CONTENT}`,
-    passed: `Every README and docs page has cells within ${LONGEST_CELL} characters and paragraphs within ${LONGEST_PARAGRAPH}${pages ? ', and links to docs pages that exist' : ''}.`,
+    passed: `Every README and docs page has cells within ${LONGEST_CELL} characters and paragraphs within ${LONGEST_PARAGRAPH}, and links to docs pages that exist.`,
   },
 )

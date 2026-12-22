@@ -16,8 +16,11 @@ all's well. CI also runs `npm audit`, which fails on a high or critical advisory
 | `outsideApp.ts`    | An app outside the repo installs `@curlytail/studio` packed, mounts it with two modules, runs their server parts.  | `verify`, CI               |
 
 - `modules.md`, in this folder, is the map `modules.ts` writes: what each package uses and provides.
-- `modules.ts` also holds `apps/studio` and `apps/api` to `@curlytail/studio`'s entries and its peers, as an app
-  outside the repo imports them. Only `packages/studio/bundle/`, what the studio is published with, imports any package.
+- `modules.ts` also holds `apps/studio`, `apps/api` and `apps/example` to `@curlytail/studio`'s entries and its peers,
+  as an app outside the repo imports them. Only `packages/studio/bundle/`, what the studio is published with, imports
+  any package.
+- It fails a relative import that leaves its own workspace, but for the repo's own config: `RELATIVE_REACH` names each
+  (`packages/vite.source.ts`, `packages/vite.lib.ts`, `buildtools/`, the AI's dev plugin) with why it may be reached.
 - `studioPackage.ts` holds each entry to its source, and its build to its source's path. A module's entry has `node` and
   `worker` halves, its server part, and a `default`, its studio part. Every other public package is its peer.
 - `agnostic.ts` looks for a local port or a deployed address in code, and for the example (`apps/example`, or one of
@@ -26,11 +29,9 @@ all's well. CI also runs `npm audit`, which fails on a high or critical advisory
   - a table cell is 120 characters at most;
   - a paragraph of prose is 480 at most, four lines of 120 (a list, a table, code and front matter aren't counted);
   - a link to `curlytail-docs.pages.dev` names a page in `apps/docs/content`, its path without the numbers that order it.
-- The docs' pages are on the `docs` branch, so on main, with no `apps/docs/content`, `readmes.ts` doesn't check links
-  to the docs site. The `docs` branch checks them, and its CI with them.
 - Given folders or files (`node buildtools/checks/readmes.ts packages/studio`), `readmes.ts` checks only those.
-- `size.ts` measures each entry a reader's page loads with what it loads at once, gzipped together, and the
-  stylesheet, which holds every token's default and every block's CSS.
+- `size.ts` measures each entry a reader's page loads with the scripts it loads at once, gzipped together as an app's
+  bundler joins them, and a stylesheet alone. It runs on core and pegboard (`node buildtools/checks/size.ts packages/core`).
 - `bareApp.ts` builds a scratch app importing core's main entry and its stylesheet with Vite, under
   `node_modules/.cache/`. The repo has the optional peers installed for its own tests, so the check notes each one the
   build asks for instead, and fails on any.
@@ -38,5 +39,7 @@ all's well. CI also runs `npm audit`, which fails on a high or critical advisory
   `node_modules/.cache/`. The app's one list of modules (extensions and releases) is its page's, built with Vite, and its
   API's, run on Node. In Chromium, the page shows a library the API keeps, and releases' part on its card. The app's own
   page at `/studio/` embeds it in a panel, showing the library with no mark of its own and keeping the page's title.
+- An app the studio edits builds its install there too, its element with it, from `./app`, `./channels` and `./vite`
+  alone, and `./deploy` names a studio in its `app.json`.
 - It fails when the page's build reads a module it didn't list or a server's file, or the studio's build imports a
   package it doesn't name as a peer or dependency.

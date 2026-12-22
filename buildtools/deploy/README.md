@@ -92,13 +92,21 @@ account; it's tested with the API in memory.
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | `pegboard` | Pegboard's playground, at `curlytail-pegboard.pages.dev`                                        |
 | `app`      | The example's feed (`apps/example/feed`) at `curlytail-app.pages.dev`, its kit at `/curlytail/` |
+| `docs`     | The docs site (`apps/docs`), its pages built as static HTML, at `curlytail-docs.pages.dev`      |
 
 Each site names:
 
 - its package's folder, the command that builds it, and what that writes;
 - its project on the host (on Pages, its address, `<project>.pages.dev`);
 - `env`, set for its build;
-- `checks`, paths beside its first page that must answer once it's deployed (the app's `curlytail/app.json`).
+- `checks`, paths beside its first page that must answer once it's deployed (the app's `curlytail/app.json`, the docs'
+  first section and `llms.txt`).
+
+The docs' `env` has `DOCS_SITE_URL`, its live address, for its canonical links, sitemap and `llms.txt`. A preview names
+the live site too. A `docs/` branch previews only the docs: the Branch workflow deploys it no studio and no other site.
+
+From GitHub, Deploy sites runs in the `sites` environment, so a deploy can wait for approval. The live sites, `main`'s,
+deploy only from `main`.
 
 The app's `env` has `STUDIO` and `LIVE_API`: the API's address as the provider deployed it. Its install's `app.json`
 names it, so the feed and its story page read what's live there.

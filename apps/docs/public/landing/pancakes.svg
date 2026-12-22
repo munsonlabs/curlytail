@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="table" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6c98b"/>
+      <stop offset="1" stop-color="#e9a25a"/>
+    </linearGradient>
+    <linearGradient id="cake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1b25e"/>
+      <stop offset="1" stop-color="#c97a2c"/>
+    </linearGradient>
+    <linearGradient id="syrup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b4561a"/>
+      <stop offset="1" stop-color="#7d3510"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#table)"/>
+  <circle cx="120" cy="90" r="150" fill="#fbe3bd" opacity="0.5"/>
+  <circle cx="700" cy="540" r="190" fill="#d98c45" opacity="0.35"/>
+  <ellipse cx="400" cy="420" rx="300" ry="92" fill="#b86f2e" opacity="0.35"/>
+  <ellipse cx="400" cy="398" rx="290" ry="90" fill="#fffaf2"/>
+  <ellipse cx="400" cy="398" rx="236" ry="66" fill="#f3ebdd"/>
+  <g>
+    <ellipse cx="400" cy="372" rx="196" ry="52" fill="#a8621f"/>
+    <rect x="204" y="340" width="392" height="32" fill="url(#cake)"/>
+    <ellipse cx="400" cy="340" rx="196" ry="52" fill="#e9a54f"/>
+    <ellipse cx="400" cy="318" rx="192" ry="51" fill="#a8621f"/>
+    <rect x="208" y="286" width="384" height="32" fill="url(#cake)"/>
+    <ellipse cx="400" cy="286" rx="192" ry="51" fill="#e9a54f"/>
+    <ellipse cx="400" cy="264" rx="188" ry="50" fill="#a8621f"/>
+    <rect x="212" y="232" width="376" height="32" fill="url(#cake)"/>
+    <ellipse cx="400" cy="232" rx="188" ry="50" fill="#f0b766"/>
+  </g>
+  <path d="M260 236c30-40 250-44 290-4 10 12-8 22-14 40-4 12 6 30-6 34-12 4-14-22-26-24-20-4-12 38-30 40-16 2-10-30-28-30-22 0-22 46-44 46-20 0-14-40-34-42-22-2-16 26-34 26-18 0-12-30-30-34-16-2-14 18-28 14-16-6 2-40-16-66z" fill="url(#syrup)" opacity="0.92"/>
+  <rect x="366" y="196" width="68" height="44" rx="8" fill="#fff4c2"/>
+  <rect x="366" y="196" width="68" height="16" rx="8" fill="#fffbe2"/>
+  <g fill="#3b4a8f">
+    <circle cx="300" cy="222" r="15"/>
+    <circle cx="478" cy="246" r="14"/>
+    <circle cx="510" cy="214" r="13"/>
+    <circle cx="332" cy="254" r="12"/>
+    <circle cx="640" cy="430" r="15"/>
+    <circle cx="664" cy="452" r="13"/>
+    <circle cx="150" cy="440" r="14"/>
+  </g>
+  <g fill="#6f80c9">
+    <circle cx="296" cy="217" r="4"/>
+    <circle cx="474" cy="241" r="4"/>
+    <circle cx="506" cy="209" r="3.5"/>
+    <circle cx="636" cy="425" r="4"/>
+    <circle cx="146" cy="435" r="4"/>
+  </g>
+  <path d="M560 150c30-22 64-18 82 8-30 14-58 12-82-8z" fill="#4f9a5b"/>
+  <path d="M560 150c24-4 52 0 82 8" stroke="#2f6e3c" stroke-width="3" fill="none"/>
+</svg>

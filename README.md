@@ -45,9 +45,7 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 | [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own             |
 | [`apps/ai`](apps/ai)           | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                |
 | [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its feed, its newsroom (`npm run dev:example`) |
-
-The docs site, `curlytail-docs.pages.dev`, is built from its own branch, `docs`, which adds `apps/docs` to main and is
-rebased onto it as main moves.
+| [`apps/docs`](apps/docs)       | The docs site, drawn by pegboard, at `curlytail-docs.pages.dev` (`npm run dev:docs`)                 |
 
 ## Running it
 
@@ -78,6 +76,8 @@ A package's own README says what it holds and how its parts work together.
 - Pegboard, knowing nothing of Curlytail, builds on shipkit's own config.
 - An app's config is shipkit's `vueConfig(import.meta.url)`: its folders come from the config's own, so it builds the
   same run from anywhere (`vp build --config apps/example/feed/vite.config.ts` from the root).
+- Node reads a config's own imports from each package's build, so a config reads a package's entry from source with
+  `importFromSource` (`packages/vite.source.ts`), and a plugin through its dev server (`ssrLoadModule`).
 - **Tests.** `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit. They read
   every other package from source, through the `curlytail-source` entries in their `exports`
   (`packages/vite.source.ts`; the example's own packages through `sourceAliasesIn`), so nothing is built first.
@@ -97,8 +97,8 @@ what it reads:
 - The whole loop in Chromium (`apps/studio/test/loop/`): a widget of the feed's kit edited in the studio, published
   through the API, and drawn by the feed.
 - `npm run build`, with core's and pegboard's sizes against their budgets.
-- `npm run checks` ([`buildtools/checks`](buildtools/checks)), every package's type check, and
-  `node buildtools/checks/audit.ts`.
+- `npm run checks` ([`buildtools/checks`](buildtools/checks)), the docs' API pages and links, and every package's type
+  check. CI runs `npm audit` too, which needs the network.
 
 Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and checked there by pegboard's
 `npm run test:shots`.
@@ -120,7 +120,7 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
   API as a Worker or on Node.
 - **This repository's studio**: `vp run deploy api`, then `vp run deploy studio`, or **Deploy studio** from GitHub
   ([`apps/studio`](apps/studio/README.md#deploying-it) says what to set up).
-- **The static sites** (pegboard's playground, the example app): `vp run deploy sites`, or from GitHub
+- **The static sites** (pegboard's playground, the example app, the docs site): `vp run deploy sites`, or from GitHub
   once `DEPLOY_SITES` is `true`.
 - `vp run deploy` alone lists every command; [`buildtools/deploy`](buildtools/deploy) says what each does.
 
@@ -130,7 +130,7 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 | ------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
 | `packages/modules/` | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews |
-| `apps/`             | What's deployed: the studio, its API, the AI's command, and the example app                                  |
+| `apps/`             | What's deployed: the studio, its API, the AI's command, the docs site, and the example app                   |
 | `buildtools/`       | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
 
 - [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.

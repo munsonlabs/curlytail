@@ -14,3 +14,4 @@ playwright-report/
 .claude/worktrees/
 .dev.vars
 .vitest/
+apps/docs/dist

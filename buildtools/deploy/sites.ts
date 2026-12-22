@@ -39,6 +39,14 @@ export const SITES: Record<string, Site> = {
     env: { STUDIO: LIVE_API },
     checks: ['curlytail/app.json'],
   },
+  docs: {
+    folder: 'apps/docs',
+    build: ['npm', 'run', 'build'],
+    output: 'dist',
+    project: 'curlytail-docs',
+    env: { DOCS_SITE_URL: 'https://curlytail-docs.pages.dev' },
+    checks: ['guide/getting-started/introduction', 'llms.txt'],
+  },
 }
 
 export type ChosenSite = Site & { name: string }

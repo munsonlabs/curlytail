@@ -25,3 +25,5 @@ them at once.
 
 A package's README shows its mark at the top, from `main` on GitHub, so it shows on npm too.
 `buildtools/test/marks.spec.ts` holds each mark on disk to what the script draws, and each README to showing it.
+
+The docs site (`apps/docs`) serves `marks/` at `/brand/marks/`, and draws the logo in its header from `curlytail.svg`.

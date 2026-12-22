@@ -52,4 +52,4 @@ Its entries, the one list of modules its page and its API share, and every name 
 - The host never grows a key per module: what's a module's is a service. Each module's `provides(host)` is made first,
   then each `setup(host)`, so what one asks of another doesn't depend on the order they're listed in.
 - The docs' [Exports](https://curlytail-docs.pages.dev/studio-package/api/exports) page is held to its entry:
-  `npm run check:api`, in the `docs` branch's `apps/docs`, fails until a name added is listed there.
+  `npm run check:api`, in `apps/docs`, fails until a name added is listed there.

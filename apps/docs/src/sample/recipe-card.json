@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "id": "recipe-card",
+  "name": "Recipe card",
+  "match": [{ "path": "kind", "op": "equals", "value": "recipe" }],
+  "state": { "saved": false },
+  "root": {
+    "id": "card",
+    "type": "Card",
+    "children": [
+      {
+        "id": "split",
+        "type": "Stack",
+        "props": { "gap": "14px" },
+        "children": [
+          { "id": "photo", "type": "Image", "props": { "ratio": "16/9" }, "bind": { "src": "recipe.photo", "alt": "recipe.title" } },
+          {
+            "id": "words",
+            "type": "Stack",
+            "props": { "gap": "6px" },
+            "style": { "flex": "1", "min-width": "0" },
+            "children": [
+              { "id": "title", "type": "Text", "props": { "variant": "title" }, "bind": { "text": "recipe.title" } },
+              {
+                "id": "facts",
+                "type": "Stack",
+                "props": { "direction": "row", "align": "center", "gap": "10px" },
+                "children": [
+                  { "id": "time", "type": "Text", "props": { "variant": "caption", "suffix": " min" }, "bind": { "text": "recipe.minutes" } },
+                  { "id": "level", "type": "Difficulty", "bind": { "level": "recipe.level" } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "save",
+        "type": "Button",
+        "slot": "footer",
+        "props": { "label": "Save", "activeLabel": "Saved", "variant": "outline" },
+        "bind": { "active": "state.saved" },
+        "on": { "click": { "action": "state.toggle.saved" } }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "narrow",
+      "group": "width",
+      "when": { "size": ["narrow"] },
+      "overrides": {
+        "split": { "props": { "direction": "row", "align": "center" } },
+        "photo": { "props": { "ratio": "1/1" }, "style": { "width": "64px", "flex": "none" } },
+        "save": { "hidden": true }
+      }
+    },
+    {
+      "id": "wide",
+      "group": "width",
+      "when": { "size": ["wide"] },
+      "overrides": {
+        "split": { "props": { "direction": "row", "align": "center", "gap": "20px" } },
+        "photo": { "props": { "ratio": "4/3" }, "style": { "width": "44%", "flex": "none" } }
+      }
+    }
+  ]
+}

@@ -135,6 +135,17 @@ describe('the static sites’ deploy', () => {
     })
   })
 
+  it('lists the docs site, built as static pages in its folder, naming its live address, and checked at its first page', () => {
+    expect(SITES.docs).toEqual({
+      folder: 'apps/docs',
+      build: ['npm', 'run', 'build'],
+      output: 'dist',
+      project: 'curlytail-docs',
+      env: { DOCS_SITE_URL: 'https://curlytail-docs.pages.dev' },
+      checks: ['guide/getting-started/introduction', 'llms.txt'],
+    })
+  })
+
   it('builds a site in its folder with its env over the environment, the live API’s address where it names it', () => {
     const folder = mkdtempSync(join(tmpdir(), 'site-'))
     const writeEnv = 'require("node:fs").writeFileSync("built.txt", process.env.VITE_PUBLISHED + " " + process.env.PATH.length)'

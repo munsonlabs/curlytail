@@ -10,12 +10,12 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder              | What it is                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
-| `packages/modules/` | Each feature a studio can leave out, a package each                                                          |
-| `apps/`             | What's deployed: the studio, its API, the AI's command, and `apps/example`, the example app                  |
-| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README |
+| Folder              | What it is                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                    |
+| `packages/modules/` | Each feature a studio can leave out, a package each                                                                     |
+| `apps/`             | What's deployed: the studio, its API, the AI's command, `apps/docs`, the docs site, and `apps/example`, the example app |
+| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README            |
 
 `IMPROVEMENTS.md` is what's next. `buildtools/checks/modules.md` is the map `buildtools/checks/modules.ts` writes. The
 brand's marks are in `buildtools/brand/marks/`.
@@ -65,7 +65,7 @@ A package's tests read every other package from source (`packages/vite.source.ts
 - Names say what they hold. Comments only where code can't say it (a reason, a constraint): no comment that restates
   a name, no file header longer than a line; what a part does belongs in its README.
 - A README is a reference, skimmed: its purpose in a line, a table of its entries or files, and what someone changing
-  that code must know. How to use it is a page of the docs site (on the `docs` branch), linked in a line.
+  that code must know. How to use it is a page of the docs site, linked in a line.
 - A table cell says what something is in one plain line, 120 characters at most. Write plain sentences, not clipped
   phrases or chains of colons and semicolons.
 - A paragraph, in a README or a docs page, is about 3 lines; longer becomes a list, a table or a heading.

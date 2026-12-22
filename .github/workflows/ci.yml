@@ -18,6 +18,8 @@ jobs:
         with:
           task-cache: 'false'
       - run: vp check
+      # The docs' API pages held to each package's entries.
+      - run: vp run docs-app#check:api
 
   # Every package's tests, a package's test/browser/ specs in real Chromium. Pegboard's screenshots aren't among them
   # (npm run test:shots, on the machine their baselines were drawn on). Split across runners, pegboard, core and the
@@ -115,10 +117,11 @@ jobs:
       # An app outside the repo installs @curlytail/studio packed, and runs its page in Chromium and its API: it needs the
       # build too.
       - run: node buildtools/checks/outsideApp.ts
-      - run: vp run --cache @curlytail/pegboard#size
+      # Every link in the docs site, built above as static pages, goes to a page and an anchor it has.
+      - run: vp run --cache docs-app#check:pages
       # Every package's dist, and the AI command's bundle, each kept where it is from the repo's root, for a later job to
       # publish.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: |

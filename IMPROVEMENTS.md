@@ -19,7 +19,11 @@ enough to rely on, not yet hardened for strangers.
 - **An install's shared modules, nothing read at build time.** The studio entry's imports of Vue and Curlytail become
   lookups on the page's own copy by the names the bundler wrote, so no module runner stays open and a missing name
   throws only where it's used (#152).
-- **Nothing waved through the audit.** `buildtools/checks/audit.ts` lets no advisory through (#157).
+- **Nothing waved through the audit.** `buildtools/checks/audit.ts` lets no advisory through, the docs site's tree
+  among the rest (#157).
+- **A docs site.** `apps/docs`, live at the docs site: a tab for the guide and each package, the guides, the concepts
+  and every entry's API, held to the code by `check:api`, its Markdown drawn by pegboard's docs parts and built as a
+  page of HTML for every address (#245, #134 to #137, #246).
 - **Each helper inside what uses it.** The edge cache's last good answer and the lean answers are the server's, a
   site's reading, a feed's shape and the own-login agent the AI module's, tools over MCP the AI command's, the JSON
   editor pegboard's (`./json`), and the OIDC tokens and address checks the sdk's (`./oidc`, `./addresses`) (#190,
