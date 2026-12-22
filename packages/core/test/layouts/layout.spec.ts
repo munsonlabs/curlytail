@@ -133,6 +133,36 @@ describe('<Layout>', () => {
   })
 })
 
+describe('a section that stacks', () => {
+  const stream = layoutOf([
+    {
+      repeat: true,
+      stack: true,
+      slots: [
+        { id: 'main', span: { sm: 12, lg: 8 } },
+        { id: 'aside', span: { sm: 12, lg: 4 } },
+      ],
+    },
+  ])
+
+  it('draws each slot as one column of its items from every pass, where its slots sit side by side', () => {
+    const wrapper = mount(Layout, { props: { kit, layout: stream, items: stories }, slots: storyIds })
+    expect(cellTexts(wrapper)).toEqual([
+      ['main', 's1s3s5'],
+      ['aside', 's2s4'],
+    ])
+  })
+
+  it('stacks only a section that repeats, and says so of one that doesn’t', () => {
+    expect(validateLayout(kit, stream)).toEqual([])
+    const messages = (sections: LayoutSection[]) => validateLayout(kit, layoutOf(sections)).map((problem) => problem.message)
+    expect(messages([{ stack: true, slots: [{ id: 'once' }] }])).toEqual(['Section 1 stacks its slots in columns only when it repeats'])
+    expect(messages([{ repeat: true, stack: 'yes' as never, slots: [{ id: 'often' }] }])).toEqual([
+      'Section 1 stacks its slots in columns with stack: true',
+    ])
+  })
+})
+
 describe('a widget not loaded yet', () => {
   const feed = [{ id: 'a' }, { id: 'ad1', type: 'ad' }]
   const grid = layoutOf([{ slots: [{ id: 'card', fill: { take: 2 } }] }], { widths: { advert: 'full' } })

@@ -14,7 +14,8 @@ mounts, so it's first painted at it. The layout is drawn over its columns.
 
 - `<Layout>` draws each item with its `<Widget>` on the samples, on a card light or dark as the page is. An item no
   widget draws is said by its title.
-- Each slot's corners are rounded, and an empty slot is dashed. A repeating section's first pass is marked “↻ repeats”.
+- Each slot's corners are rounded, and an empty slot is dashed. A repeating section's first pass is marked “↻ repeats”, as are the
+  columns of one that stacks.
 - A slot pointed at is outlined, dashed.
 - A click picks a slot, putting its own cell in a `SelectionFrame`. Its edges are `DragHandle`s to its columns and rows.
   Each is titled with what a drag does, and the rows' handle is centred under the slot.

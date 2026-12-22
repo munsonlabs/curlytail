@@ -1,5 +1,6 @@
 import { isStyleValue } from '../definitions/styles'
-import type { Band, LayoutDefinition, LayoutSection, LayoutSlot, Placement, StyleValues } from '../types'
+import type { Band, Breakpoint, LayoutDefinition, LayoutSection, LayoutSlot, Placement, StyleValues } from '../types'
+import { atBreakpoint } from './screens'
 
 export const sectionsOf = (layout: Pick<LayoutDefinition, 'sections'>): LayoutSection[] => layout.sections ?? []
 
@@ -24,4 +25,31 @@ export function bandsOf<Item>(placed: readonly Placement<Item>[], sections: read
     else bands.push({ section: cell.section, pass: cell.pass, style: bandStyle(sections[cell.section]?.style), cells: [cell] })
   }
   return bands
+}
+
+// Its slots fit in one row of the grid at this breakpoint, a slot with no span taking the whole row.
+function sideBySide(section: LayoutSection, columns: number, breakpoint: Breakpoint): boolean {
+  const spans = section.slots.map((slot) => Math.min(atBreakpoint(slot.span, breakpoint, columns) ?? columns, columns))
+  return spans.reduce((sum, span) => sum + span, 0) <= columns
+}
+
+// A section that stacks, where its slots sit side by side, is drawn as columns: each slot's items from every pass in one
+// cell, as its first pass's.
+export function stackedOf<Item>(
+  placed: readonly Placement<Item>[],
+  layout: Pick<LayoutDefinition, 'sections' | 'columns'>,
+  breakpoint: Breakpoint,
+): Placement<Item>[] {
+  const stacks = sectionsOf(layout).map((section) => !!section.stack && sideBySide(section, layout.columns ?? 12, breakpoint))
+  const drawn: Placement<Item>[] = []
+  for (const cell of placed) {
+    if (!stacks[cell.section]) {
+      drawn.push(cell)
+      continue
+    }
+    const column = drawn.find((one) => one.section === cell.section && one.slot.id === cell.slot.id)
+    if (column) column.items.push(...cell.items)
+    else drawn.push({ slot: cell.slot, section: cell.section, pass: 0, items: [...cell.items] })
+  }
+  return drawn
 }

@@ -25,6 +25,7 @@ slot it's let go on.
 - Each section is boxed, dashed in the primary colour while it repeats.
 - Its head is its name, Once or Repeats and how many times, and its actions (a slot added, moved). The actions show as
   it's pointed at or focused, and always on a touch screen.
+- One that repeats can stack each slot as a column, where its slots sit side by side (`setStack`).
 - Under it are its `SectionBand`, and its slots in the variant's order. A slot can be picked, or moved from actions
   shown the same way.
 

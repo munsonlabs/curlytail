@@ -47,6 +47,8 @@ function sectionProblems(section: LayoutSection, index: number, known: Known): s
   }
   problems.push(...bandProblems(section.style))
   if (!isRepeat(section.repeat)) problems.push(`Section ${index + 1} repeats true (while items last) or a whole number of times`)
+  if (section.stack !== undefined && section.stack !== true) problems.push(`Section ${index + 1} stacks its slots in columns with stack: true`)
+  else if (section.stack && !section.repeat) problems.push(`Section ${index + 1} stacks its slots in columns only when it repeats`)
   return problems
 }
 

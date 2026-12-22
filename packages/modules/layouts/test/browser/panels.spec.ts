@@ -78,6 +78,18 @@ describe('the layout editor’s panels, in a browser', () => {
     await expect.poll(() => getComputedStyle(actions()).opacity).toBe('1')
   })
 
+  it('stacks a repeating section’s slots as columns from its checkbox, the canvas drawing each as one cell', async () => {
+    const state = await mountLayoutEditor()
+    await page.getByRole('button', { name: 'Slots', exact: true }).first().click()
+    const stack = page.getByRole('checkbox', { name: 'Each slot a column, where they sit side by side' })
+    await expect.poll(() => document.querySelectorAll('.slots-panel-stack').length).toBe(1)
+    await stack.click()
+    expect(state.layout.sections[1]).toMatchObject({ repeat: true, stack: true })
+    await expect.poll(() => document.querySelectorAll('.layout-canvas-frame [data-slot="card"]').length).toBe(1)
+    await stack.click()
+    expect(state.layout.sections[1]!.stack).toBeUndefined()
+  })
+
   it('folds the Full width list to start, and remembers it opened', async () => {
     await mountLayoutEditor()
     await page.getByRole('button', { name: 'Slots', exact: true }).first().click()

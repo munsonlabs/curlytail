@@ -10,13 +10,26 @@ export function setRepeat(layout: LayoutDefinition, section: number, repeat: boo
   const next = clone(layout)
   const target = next.sections[section]!
   if (repeat === true || (typeof repeat === 'number' && repeat >= 1)) target.repeat = repeat === true ? true : Math.round(repeat)
-  else delete target.repeat
+  else {
+    delete target.repeat
+    delete target.stack
+  }
   if (target.repeat)
     for (const slot of target.slots)
       if (slot.pin !== undefined) {
         delete slot.pin
         slot.fill = { take: 1 }
       }
+  return next
+}
+
+// Only a section that repeats has passes to stack into columns.
+export function setStack(layout: LayoutDefinition, section: number, stack: boolean): LayoutDefinition {
+  if (!layout.sections[section]) return layout
+  const next = clone(layout)
+  const target = next.sections[section]!
+  if (stack && target.repeat) target.stack = true
+  else delete target.stack
   return next
 }
 

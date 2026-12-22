@@ -7,7 +7,7 @@ made.
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `slots.ts`       | A slot as a variant draws it, its fields set, and slots added, removed and renamed    |
 | `order.ts`       | Which section a slot is in, a section's slots in order, and moving slots and sections |
-| `sections.ts`    | A section repeated or added, and its band                                             |
+| `sections.ts`    | A section repeated, stacked or added, and its band                                    |
 | `variants.ts`    | A variant found, added (a free id and a label), changed and removed                   |
 | `match.ts`       | Which pages a layout is for (`withMatchTest`), and its full widths (`setFullWidth`)   |
 | `fillWidgets.ts` | The widgets a slot takes the items of (`fill.widgets`)                                |
@@ -30,6 +30,7 @@ made.
 **`sections.ts`.**
 
 - A section is repeated once, while items last, or a number of times. Repeating it unpins its slots.
+- A repeating section stacks each slot as a column, or stops. One set to fill once stops stacking.
 - A section is added with a slot.
 - Its band is read as a variant draws it, and set and taken out a property at a time. A variant's band is over the
   section's, found by its id.

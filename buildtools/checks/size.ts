@@ -8,20 +8,9 @@ import { report, stop } from '../script.ts'
 // As `vp pack` prints them.
 const BYTES_IN_A_KB = 1000
 
-// A little over what each weighs now, gzipped, in kB.
-const BUDGETS = [
-  { file: 'index.mjs', kB: 23.7 },
-  { file: 'layout.mjs', kB: 14.5 },
-  { file: 'element.mjs', kB: 19 },
-  { file: 'icon.mjs', kB: 5.7 },
-  { file: 'video.mjs', kB: 1.5 },
-  { file: 'embeds.mjs', kB: 3 },
-  { file: 'forms.mjs', kB: 2 },
-  { file: 'style.css', kB: 4 },
-]
-
-// `import … from "./x.mjs"` and `import "./x.mjs"`; not `import("./x.mjs")`, which loads later.
-const STATIC_IMPORT = /(?:^|[;}\s])import\s*(?:[^"'()]*?\s*from\s*)?["'](\.{1,2}\/[^"']+)["']/g
+// `import … from "./x.mjs"` and `import "./x.mjs"`; not `import("./x.mjs")`, which loads later, nor a stylesheet, which
+// has a budget of its own.
+const STATIC_IMPORT = /(?:^|[;}\s])import\s*(?:[^"'()]*?\s*from\s*)?["'](\.{1,2}\/[^"']+\.mjs)["']/g
 
 function loadedWith(file: string, seen = new Set<string>()): Set<string> {
   if (seen.has(file)) return seen

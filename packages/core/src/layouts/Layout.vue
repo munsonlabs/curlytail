@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { isComponent } from '../components/define'
+import { isComponent } from '../components/componentSpec'
 import { injectContext, injectKit } from '../kit/provide'
+import { keyedItems } from '../render/keyedItems'
 import Widget from '../render/Widget.vue'
 import { useWidth } from '../render/useWidth'
 import { resolveScheme, themeForScheme, usePreferredScheme } from '../theme/scheme'
@@ -9,10 +10,10 @@ import { themeVars } from '../theme/themeVars'
 import type { Definition, Kit, LayoutDefinition, LayoutSlot, LibraryLoader, PlacingWidget, SchemePreference } from '../types'
 import { useContextReader } from './contextReader'
 import { useItemReader } from './itemReader'
-import { hasFullWidths, placeItems, variantIn, widgetOf } from './place'
+import { hasFullWidths, placeItems, variantIn } from './place'
 import { resolveLayout } from './resolve'
 import { atBreakpoint, screenFor } from './screens'
-import { bandsOf } from './sections'
+import { bandsOf, stackedOf } from './sections'
 
 defineOptions({ name: 'CurlytailLayout' })
 const props = withDefaults(
@@ -79,9 +80,9 @@ watch(
   { immediate: true },
 )
 
-const readItem = useItemReader(kit, context)
+const readItem = useItemReader(kit, () => props.items, context)
 const placed = computed(() => placeItems(resolved.value.layout, props.items, { showEmpty: props.showEmpty, definitions: placing.value, readItem }))
-const bands = computed(() => bandsOf(placed.value, resolved.value.layout.sections))
+const bands = computed(() => bandsOf(stackedOf(placed.value, resolved.value.layout, breakpoint.value), resolved.value.layout.sections))
 
 watch(
   placed,
@@ -115,14 +116,14 @@ const cellStyle = (slot: LayoutSlot, full: boolean | undefined) =>
 // A layout with full-width items never packs a cell into a gap above one: decided by the layout, so a page packs the same whatever its feed.
 const flow = computed(() => (hasFullWidths(resolved.value.layout) ? 'row' : undefined))
 
-// A slot pins a widget, never a component: those are drawn inside widgets.
-const definitionFor = (slot: LayoutSlot) => (slot.widget ? definitions.value.find((one) => one.id === slot.widget && !isComponent(one)) : undefined)
+// A slot pins a widget, never a component: those are drawn inside widgets. The first of an id is the one, as for a match.
+const widgetsById = computed(() => {
+  const byId = new Map<string, Definition>()
+  for (const one of definitions.value) if (!isComponent(one) && !byId.has(one.id)) byId.set(one.id, one)
+  return byId
+})
+const definitionFor = (slot: LayoutSlot) => (slot.widget ? widgetsById.value.get(slot.widget) : undefined)
 const variantFor = (slot: LayoutSlot, item: unknown) => variantIn(slot, item, placing.value)
-
-function keyOf(item: unknown, index: number): PropertyKey {
-  const id = typeof item === 'object' && item !== null ? (item as { id?: unknown }).id : undefined
-  return typeof id === 'string' || typeof id === 'number' ? id : index
-}
 </script>
 
 <template>
@@ -151,7 +152,7 @@ function keyOf(item: unknown, index: number): PropertyKey {
         :style="cellStyle(slot, full)"
       >
         <slot v-if="!held.length" name="empty" :place="slot" />
-        <template v-for="(item, index) in held" :key="keyOf(item, index)">
+        <template v-for="{ item, key } in keyedItems(held)" :key="key">
           <slot name="item" :item="item" :place="slot" :definition="definitionFor(slot)" :variant="variantFor(slot, item)">
             <Widget
               v-if="slot.widget ? definitionFor(slot) : definitions.length"

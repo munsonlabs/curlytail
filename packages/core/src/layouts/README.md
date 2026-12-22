@@ -9,10 +9,10 @@ up with none.
 
 | File               | What it does                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------------- |
-| `sections.ts`      | A layout's sections and slots in order, and the cells as drawn, in bands                  |
+| `sections.ts`      | A layout's sections and slots in order, and the cells as drawn, in bands or columns       |
 | `screens.ts`       | `SCREENS`: a phone, a tablet and a desktop, and a value set by breakpoint                 |
 | `place.ts`         | `placeItems(layout, items, options)`: which items go where                                |
-| `itemReader.ts`    | `useItemReader(kit, context)`: an item read as its widget would read it                   |
+| `itemReader.ts`    | `useItemReader(kit, items, context)`: an item read as its widget would read it            |
 | `pick.ts`          | `pickLayout(layouts, read)`: the layout a page gets                                       |
 | `resolve.ts`       | `resolveLayout(layout, read, pinned?)`: the layout as this reader gets it, in its variant |
 | `contextReader.ts` | `useContextReader(kit, context)`: a path read from the app's context                      |
@@ -25,6 +25,11 @@ up with none.
 `bandsOf(placed, sections)` answers the cells as drawn: a run of each section's (each pass of a repeating one its own),
 with the section's band style. `bandStyle` keeps only what a band may set (`BAND_PROPERTIES`: `background`, `color`,
 `padding` and `border-radius`), each a value that loads nothing.
+
+A repeating section with `stack` is drawn as columns wherever its slots sit side by side (`sideBySide`): `stackedOf`
+puts each slot's items from every pass in one cell, so a page appended only lengthens each column. Where they don't fit
+in a row, a phone, it's drawn pass by pass, in the items' order. An older Curlytail ignores `stack` and draws the passes,
+which places every item right, so it's no feature (`../formats`).
 
 **`screens.ts`.**
 
@@ -79,7 +84,7 @@ context changes, and stops with the component.
 place), `slot` or `variant` it's about. It checks:
 
 - its version (`../formats/layouts.ts`), its columns (1 to 24), its `widths`, and a copy's `template`;
-- its sections: slots, a name, none twice, and `repeat` true or a whole number;
+- its sections: slots, a name, none twice, `repeat` true or a whole number, and `stack` true, on one that repeats;
 - each slot: an id, none twice, and `validate/`'s checks;
 - a pin in a repeating section, or an item pinned twice;
 - a section and a slot by one name;
@@ -108,6 +113,7 @@ warning.
 - It draws at the screen its own width is (`screenFor`, a `ResizeObserver` on its root), a desktop until it's measured.
 - It's a grid of its `columns` (12). Each cell is its slot's `span` and `rows` at that breakpoint, and a full-width item
   is every column. Cells are packed into gaps unless the layout has full widths.
+- A section that stacks is drawn as its columns where its slots sit side by side (`stackedOf`).
 - Each item is drawn by its `<Widget>` (the slot's pinned widget, else the first that matches) in the variant its slot
   says (`variantIn`), or by its `item` slot, given them. With `showEmpty`, an empty slot draws through its `empty` slot.
 - A section with a style draws its band behind its cells, on the layout's own columns (`subgrid`). The band is in its
