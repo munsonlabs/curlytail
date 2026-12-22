@@ -39,6 +39,17 @@ describe('PageHero', () => {
     expect(waiting.getBoundingClientRect().height).toBe(document.querySelector('.arrived')!.getBoundingClientRect().height)
   })
 
+  it('stands in for a page with no mark at the height it has when it arrives, markless', async () => {
+    await mountInApp(() => [
+      h(PageHero, { title: 'Harbour Times', loading: true, markless: true, ui: { root: 'waiting' } }, { below: pills }),
+      h(PageHero, { title: 'Harbour Times', still: true, ui: { root: 'arrived' } }, { below: pills }),
+    ])
+    await expect.element(page.getByRole('heading', { name: 'Harbour Times' }).first()).toBeVisible()
+    const waiting = document.querySelector('.waiting')!
+    expect(waiting.querySelector('.page-hero-mark')).toBeNull()
+    expect(waiting.getBoundingClientRect().height).toBe(document.querySelector('.arrived')!.getBoundingClientRect().height)
+  })
+
   it('takes no room below when what’s there draws nothing', async () => {
     await mountInApp(() => [
       h(PageHero, { title: 'Empty', ui: { root: 'empty' } }, { below: () => null }),

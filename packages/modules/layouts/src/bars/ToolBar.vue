@@ -13,7 +13,7 @@ const pageMenu = computed(() => (editor.compact >= 5 ? (editor.props.menu?.(edit
 const more = computed((): BaseMenuItem[][] => [
   ...(editor.compact >= 7 ? [editor.history.menu] : []),
   ...(pageMenu.value.length ? [pageMenu.value] : []),
-  [editorModeItem(editor.mode, (picked) => (editor.mode = picked)), theme.item.value],
+  [editorModeItem(editor.mode, (picked) => (editor.mode = picked)), ...(theme.pickable ? [theme.item.value] : [])],
 ])
 const mode = computed({ get: () => editor.mode, set: (value: string) => (editor.mode = value as EditorMode) })
 </script>

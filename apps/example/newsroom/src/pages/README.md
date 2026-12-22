@@ -8,3 +8,5 @@
 
 **`StudioPage.vue`** makes the studio with `createStudioApp({ embedded: true, base: '/studio/' })` and mounts it in
 its panel, under the newsroom's header. It unmounts it as the page is left, and makes it again on the way back.
+
+It's the whole studio, not one `library`: the newsroom's library is made there, from its home.

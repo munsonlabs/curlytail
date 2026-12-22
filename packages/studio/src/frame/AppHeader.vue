@@ -16,16 +16,19 @@ import { useHost } from '@curlytail/editor/host'
 import FeedButton from '../feed/FeedButton.vue'
 import { useSession } from '../signIn/session'
 import { libraryMenu, libraryTabs, studioTabs } from '../router/libraryTabs'
+import { useEmbedding } from './embedding'
 
 // While the open library's app is read (`waiting`), only its name: its tabs, its phone and the page's actions come in
 // with it, all at once, rather than widening their pills one after another.
 const props = defineProps<{ library?: string; waiting?: boolean; setActions: (element: HTMLElement | null) => void }>()
 const host = useHost()
 const { branding, libraries, modules } = host
+const { embedded, library: keptTo, shows } = useEmbedding()
+const shown = <Item extends { to: { name: string } }>(items: Item[]) => items.filter((item) => shows(item.to.name))
 
-const tabs = computed(() => (props.library ? libraryTabs(modules, host, props.library) : studioTabs(libraries.value.length)))
-const switcher = computed<BaseMenuItem[][]>(() => [
-  ...(props.library ? [libraryMenu(modules, host, props.library)] : []),
+const tabs = computed(() => shown(props.library ? libraryTabs(modules, host, props.library) : studioTabs(libraries.value.length)))
+const libraryItems = computed(() => (props.library ? shown(libraryMenu(modules, host, props.library)) : []))
+const everyLibrary = computed<BaseMenuItem[][]>(() => [
   libraries.value.map((each) => ({
     label: each.name,
     icon: 'i-lucide-library',
@@ -35,13 +38,14 @@ const switcher = computed<BaseMenuItem[][]>(() => [
   })),
   [{ label: 'All libraries', icon: 'i-lucide-layout-grid', to: { name: 'home' } }],
 ])
+const switcher = computed(() => [libraryItems.value, ...(keptTo ? [] : everyLibrary.value)].filter((group) => group.length))
 
 const phone = computed(() => host.phoneFor(props.library))
 const feedOpen = ref(false)
 const theme = useThemeMenu()
 const moreItems = computed<BaseMenuItem[]>(() => [
   ...(phone.value ? [{ label: `${phone.value.label}, on a phone`, icon: phone.value.icon, onSelect: () => (feedOpen.value = true) }] : []),
-  theme.item.value,
+  ...(theme.pickable ? [theme.item.value] : []),
 ])
 
 const session = useSession()
@@ -67,14 +71,16 @@ watch(
 </script>
 
 <template>
-  <header ref="head" class="app-head" :data-folded="folded">
-    <EditorPill class="app-head-place" :style="glideName('app-place')" data-head-bar>
-      <BaseButton :to="{ name: 'home' }" color="neutral" variant="solid" size="sm" square aria-label="Every library">
-        <AppMark class="app-head-mark" />
-      </BaseButton>
-      <span v-if="!library" class="app-head-name">{{ branding.name.value }}</span>
-      <span v-else class="app-head-slash" aria-hidden="true">/</span>
-      <BaseDropdownMenu v-if="library" :items="switcher" :content="{ align: 'start' }">
+  <header ref="head" :class="['app-head', { 'app-head--embedded': embedded }]" :data-folded="folded">
+    <EditorPill v-if="!embedded || library" class="app-head-place" :style="glideName('app-place')" data-head-bar>
+      <template v-if="!embedded">
+        <BaseButton :to="{ name: 'home' }" color="neutral" variant="solid" size="sm" square aria-label="Every library">
+          <AppMark class="app-head-mark" />
+        </BaseButton>
+        <span v-if="!library" class="app-head-name">{{ branding.name.value }}</span>
+        <span v-else class="app-head-slash" aria-hidden="true">/</span>
+      </template>
+      <BaseDropdownMenu v-if="library && switcher.length" :items="switcher" :content="{ align: 'start' }">
         <BaseButton
           :label="host.libraryName(library)"
           trailing-icon="i-lucide-chevrons-up-down"
@@ -84,6 +90,7 @@ watch(
           :class="{ 'app-head-library--short': folded >= 4 }"
         />
       </BaseDropdownMenu>
+      <span v-else-if="library" class="app-head-name">{{ host.libraryName(library) }}</span>
     </EditorPill>
     <PageTabs
       v-if="tabs.length && !waiting"
@@ -91,12 +98,13 @@ watch(
       :label="library ? host.libraryName(library) : branding.name.value"
       :folded="folded >= 2 ? 2 : folded >= 1 ? 1 : 0"
       glide="app-nav"
+      class="app-head-tabs"
       data-head-bar
     />
     <EditorPill v-if="!waiting" class="app-head-actions" :style="glideName('app-actions')" data-head-bar>
       <FeedButton v-if="phone" v-model:open="feedOpen" :phone="phone" :folded="folded >= 5" />
       <ThemeButton v-if="folded < 5" />
-      <BaseDropdownMenu v-else :items="moreItems" :content="{ align: 'end' }">
+      <BaseDropdownMenu v-else-if="moreItems.length" :items="moreItems" :content="{ align: 'end' }">
         <BaseButton icon="i-lucide-ellipsis" size="sm" color="neutral" variant="ghost" aria-label="More" />
       </BaseDropdownMenu>
       <BaseDropdownMenu v-if="session" :items="accountItems" :content="{ align: 'end' }">
@@ -126,8 +134,15 @@ watch(
 .app-head > * {
   pointer-events: auto;
 }
+.app-head--embedded {
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
 .app-head-place {
   justify-self: start;
+}
+.app-head-tabs {
+  grid-column: 2;
 }
 .app-head-actions {
   grid-column: 3;

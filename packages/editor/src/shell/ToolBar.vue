@@ -32,7 +32,7 @@ const more = computed((): BaseMenuItem[][] => [
   ...(studio.compact >= 9 && studio.selected ? [viewport.value] : []),
   ...(studio.compact >= 8 ? [history.menu.value] : []),
   ...(pluginItems.value.length ? [pluginItems.value] : []),
-  ...(folded.value ? [[editorModeItem(studio.mode, (picked) => (studio.mode = picked)), theme.item.value]] : []),
+  ...(folded.value ? [[editorModeItem(studio.mode, (picked) => (studio.mode = picked)), ...(theme.pickable ? [theme.item.value] : [])]] : []),
   [
     { label: 'Every command', icon: 'i-lucide-command', kbds: ['meta', 'k'], onSelect: () => (studio.open.palette = true) },
     { label: 'Keyboard shortcuts', icon: 'i-lucide-keyboard', kbds: ['?'], onSelect: () => (studio.open.shortcuts = true) },

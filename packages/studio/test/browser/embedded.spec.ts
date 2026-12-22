@@ -3,7 +3,7 @@ import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h, ref } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { BaseButton, BaseModal, useNotify, useShortcuts } from '@curlytail/pegboard'
-import { defineModule } from '@curlytail/editor/host'
+import { type HostApp, defineModule } from '@curlytail/editor/host'
 import type { StudioAppOptions } from '@curlytail/studio'
 
 // The studio and the editor are imported only once the host page's looks are taken, so none of their styles is there before.
@@ -113,8 +113,7 @@ describe('the studio embedded in another app’s page, in a browser', () => {
   it('changes nothing of the page around it: its title, theme, body and the host’s own elements', async () => {
     const { serve } = await studioApp()
     serve()
-    localStorage.setItem('pegboard-contained-scheme', 'dark')
-    unmount = await mountEmbedded({}, '/notes')
+    unmount = await mountEmbedded({ scheme: 'dark' }, '/notes')
     await expect.element(page.getByRole('heading', { name: 'Notes' })).toBeVisible()
     await page.getByRole('button', { name: 'Open a note' }).click()
     await expect.element(page.getByText('Inside the studio')).toBeVisible()
@@ -246,5 +245,134 @@ describe('the studio embedded in another app’s page, in a browser', () => {
     expect(left).toEqual([])
     expect(panel.childElementCount).toBe(0)
     expect([...document.body.children]).toEqual(bodyBefore)
+  })
+})
+
+const drafts = defineModule({
+  name: 'drafts',
+  pages: [
+    {
+      path: '/libraries/:library/drafts',
+      name: 'drafts',
+      component: async () => defineComponent(() => () => h('h1', 'Drafts')),
+      tab: { label: 'Drafts', icon: 'i-lucide-files' },
+    },
+  ],
+})
+const tabNames = (named: string) =>
+  page
+    .getByRole('navigation', { name: named })
+    .getByRole('link')
+    .elements()
+    .map((tab) => tab.textContent?.trim())
+const themeButton = () => page.getByRole('button', { name: /^Theme:/ })
+
+// Mounted embedded at `at`, answering the history it's routed in, to read where it went.
+async function mountAt(at: string, options: StudioAppOptions = {}) {
+  const history = createMemoryHistory()
+  history.replace(at)
+  unmount = await mountEmbedded({ history, ...options })
+  return history
+}
+
+describe('the studio embedded as part of the app holding it, in a browser', () => {
+  it('draws its bar with no brand mark and no theme button, and leaves the studio’s own Settings out', async () => {
+    const { serve } = await studioApp()
+    serve()
+    const history = await mountAt('/settings')
+    await expect.poll(() => history.location).toBe('/')
+    await expect.poll(() => tabNames('Curlytail')).toEqual(['Libraries 1'])
+    expect(studioRoot().querySelector('.app-head-mark')).toBeNull()
+    expect(themeButton().elements()).toEqual([])
+    await page.getByRole('link', { name: 'News' }).click()
+    await expect.element(page.getByRole('button', { name: 'News' })).toBeVisible()
+    expect(themeButton().elements()).toEqual([])
+  })
+
+  it('follows the scheme the host gives as it changes, and the device’s when it gives none, whatever was picked before', async () => {
+    const { serve } = await studioApp()
+    serve()
+    localStorage.setItem('pegboard-contained-scheme', 'dark')
+    const devicesIsDark = matchMedia('(prefers-color-scheme: dark)').matches
+    unmount = await mountEmbedded()
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    expect(studioRoot().classList.contains('dark')).toBe(devicesIsDark)
+    unmount()
+    const scheme = ref<'light' | 'dark'>('dark')
+    unmount = await mountEmbedded({ scheme })
+    await expect.poll(() => studioRoot().classList.contains('dark')).toBe(true)
+    scheme.value = 'light'
+    await expect.poll(() => studioRoot().classList.contains('dark')).toBe(false)
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+  })
+
+  it('opens straight into its `library`, with no home and no other library to switch to', async () => {
+    const { serve, card } = await studioApp()
+    serve([
+      { id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card] },
+      { id: 'sport', name: 'Sport', createdAt: '2026-01-01T00:00:00.000Z', drafts: [] },
+    ])
+    const history = await mountAt('/', { library: 'news' })
+    await expect.poll(() => history.location).toBe('/libraries/news')
+    await expect.poll(() => tabNames('News')).toEqual(['Widgets', 'Theme'])
+    await page.getByRole('button', { name: 'News' }).click()
+    await expect.element(page.getByRole('menuitem', { name: 'Samples' })).toBeVisible()
+    expect(page.getByRole('menuitem', { name: 'Sport' }).elements()).toEqual([])
+    expect(page.getByRole('menuitem', { name: 'All libraries' }).elements()).toEqual([])
+    unmount()
+    const another = await mountAt('/libraries/sport/theme', { library: 'news' })
+    await expect.poll(() => another.location).toBe('/libraries/news')
+  })
+
+  it('shows only the `pages` listed, opening on the first, and sends any other to it', async () => {
+    const { serve } = await studioApp()
+    serve()
+    const history = await mountAt('/libraries/news/drafts', { library: 'news', pages: ['theme', 'dashboard'], modules: [drafts] })
+    await expect.poll(() => history.location).toBe('/libraries/news/theme')
+    await expect.poll(() => tabNames('News')).toEqual(['Widgets', 'Theme'])
+    expect(page.getByRole('button', { name: 'News' }).elements(), 'no menu: Samples isn’t listed').toEqual([])
+  })
+
+  it('keeps a full page as it was: its mark, its theme button, home and Settings', async () => {
+    const { mountStudio, serve } = await studioApp()
+    serve()
+    unmount = mountStudio('/')
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    await expect.poll(() => tabNames('Curlytail')).toEqual(['Libraries 1', 'Settings'])
+    expect(document.querySelector('.app-head-mark')).not.toBeNull()
+    await expect.element(themeButton()).toBeVisible()
+    expect(document.querySelector('.home-hero [data-slot="mark"]'), 'the studio’s own mark over home').not.toBeNull()
+  })
+
+  it('draws no mark of the studio’s own over home or a library, and the host’s where it gives one', async () => {
+    const { serve } = await studioApp()
+    serve()
+    const heroMark = () => studioRoot().querySelector('.page-hero [data-slot="mark"]')
+    unmount = await mountEmbedded()
+    await expect.element(page.getByRole('link', { name: 'News' })).toBeVisible()
+    expect(heroMark()).toBeNull()
+    await page.getByRole('link', { name: 'News' }).click()
+    await expect.element(page.getByRole('heading', { name: 'News', level: 1 })).toBeVisible()
+    expect(heroMark()).toBeNull()
+    unmount()
+    const drawn = (name: string) => defineComponent(() => () => h('svg', { 'aria-label': name }))
+    unmount = await mountEmbedded({ mark: drawn('The host’s mark'), paw: drawn('The host’s paw') })
+    await expect.element(page.getByLabelText('The host’s mark')).toBeVisible()
+    await page.getByRole('link', { name: 'News' }).click()
+    await expect.element(page.getByLabelText('The host’s paw')).toBeVisible()
+  })
+
+  it('holds no room for a mark while a library’s overview loads, so its title stays where it is', async () => {
+    const { serve, kit } = await studioApp()
+    serve()
+    let arrive = (_app: HostApp) => {}
+    const app = () => new Promise<HostApp>((resolve) => (arrive = resolve))
+    await mountAt('/libraries/news', { app })
+    await expect.element(page.getByLabelText('Loading the library')).toBeInTheDocument()
+    const titleTop = () => page.getByRole('heading', { name: 'News', level: 1 }).element().getBoundingClientRect().top
+    const waiting = titleTop()
+    arrive({ id: 'stories', kit })
+    await expect.element(page.getByLabelText('Loading the library')).not.toBeInTheDocument()
+    expect(titleTop()).toBe(waiting)
   })
 })

@@ -193,6 +193,7 @@ async function runApp(): Promise<string[]> {
     if (!(await shows(page, LIBRARY.name))) problems.push(`The studio embedded under /studio/ never showed ${LIBRARY.name}`)
     if ((await page.title()) !== EMBEDDED_TITLE) problems.push('The studio embedded under /studio/ changed the page’s title')
     if (!(await page.locator('#panel > .editor-app').count())) problems.push('The studio embedded under /studio/ isn’t in its panel')
+    if (await page.locator('.app-head-mark').count()) problems.push('The studio embedded under /studio/ drew a mark of its own')
   } finally {
     await served?.close()
     await browser.close()

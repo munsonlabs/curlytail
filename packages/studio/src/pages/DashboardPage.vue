@@ -38,6 +38,7 @@ import LookReview from '../components/LookReview.vue'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
 import { type Overview, draftGroups, overviewSeen, rememberOverview, retiredSummary, templateUpdatesLabel } from './dashboard'
 import { useTemplateUpdates } from './useTemplateUpdates'
+import { useEmbedding } from '../frame/embedding'
 
 const route = useRoute()
 const router = useRouter()
@@ -49,7 +50,8 @@ const library = String(route.params.library)
 const workspace = host.workspaceFor(library)!
 const client = workspace.client ?? host.client
 const name = computed(() => workspace.title ?? host.libraryName(library))
-const paw = host.branding.paw
+const { heroMarks } = useEmbedding()
+const paw = computed(() => (heroMarks ? heroMarks.paw : host.branding.paw.value))
 void workspace.readLook()
 
 const overview = ref<Overview>({ drafts: [], vars: {}, icons: {}, layouts: [] })

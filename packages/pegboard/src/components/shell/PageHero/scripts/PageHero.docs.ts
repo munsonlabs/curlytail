@@ -9,6 +9,7 @@ export const docs: ComponentDocs = {
     still: 'Its title and line simply there rather than rising in after the mark: for a title that glides in from where it was.',
     glide: 'A name the title glides by from the page before (`glideName`), as a card’s name grows into it.',
     loading: 'Standing in while the page loads: its mark a round skeleton, nothing coming in, busy to a screen reader.',
+    markless: 'Loading for a page that draws no mark: no skeleton holds room for one.',
     ui: 'Classes for its parts: `root`, `mark`, `title`, `description`, `below`.',
   },
   slots: {

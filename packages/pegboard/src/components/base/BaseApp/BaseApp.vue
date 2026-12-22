@@ -4,7 +4,7 @@ import { ConfigProvider, TooltipProvider } from 'reka-ui'
 import BaseToaster from '../BaseToaster/BaseToaster.vue'
 import { provideLabels } from '../../../composables/useLabels'
 import { provideContainedRoot } from '../../../composables/useContainedRoot'
-import { schemeMode } from '../../../composables/usePageScheme'
+import { provideSchemeMode } from '../../../composables/usePageScheme'
 import { providePortalTarget } from '../../../composables/usePortalTarget'
 import { provideToaster } from '../../../composables/useToaster'
 import { accentShades } from '../../../utils/accent'
@@ -15,10 +15,8 @@ const props = withDefaults(defineProps<BaseAppProps>(), { tooltipDelay: 700, con
 const root = useTemplateRef<HTMLElement>('root')
 const portals = useTemplateRef<HTMLElement>('portals')
 providePortalTarget(portals)
-if (props.contained) {
-  provideContainedRoot(root)
-  schemeMode(root)
-}
+if (props.contained) provideContainedRoot(root)
+if (props.contained || props.scheme) provideSchemeMode(props.contained ? root : undefined, () => props.scheme)
 provideToaster()
 provideLabels(() => props.labels)
 
