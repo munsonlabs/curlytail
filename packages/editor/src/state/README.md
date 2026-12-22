@@ -33,15 +33,8 @@ through `emit` as its `v-model`s. `provideStudio` shares a studio with the parts
 **`useIssues.ts`** puts a warning first when an earlier widget takes all the same data (`shadowedWidgets`), so the open
 one is never picked.
 
-**`useLook.ts`.** The look and the icon set are each a `v-model` (`useModel.ts`). `themeScope` is whether the Theme tab
-edits the library's look or the open widget's own.
-
 **`useModel.ts`.** A change shows at once and is told to the app. What the app passes later replaces it, without being
 told back.
 
-**`useWidgetList.ts`.**
-
-- `moveWidget` moves the open widget earlier or later in the order widgets are tried.
-- `removeWidget` deletes it, and opens its neighbour: the next, or else the one before it.
-- `addWidget` adds one at the end, and opens it.
-- `importWidgets` puts each in place of the one with its id, and the rest at the end. The first is opened.
+**`useWidgetList.ts`.** Removing a widget opens its neighbour. An import puts each in place of the one with its id, and
+the rest at the end.

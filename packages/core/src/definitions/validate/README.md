@@ -18,28 +18,12 @@ the node (and variant) they're about. What a node reads is checked against its s
 | `outOfScope.ts` | The sentence for a path a node reads that isn't in its scope                                 |
 | `variants.ts`   | Each variant's id, group, rule and overrides, then the tree it draws                         |
 
-**`shape.ts`** checks it's an object with an id and a root, each node has an id and a type, and its fields, its `vars`
-and a copy's `template` are the right kinds.
+## Changing it
 
-**`tree.ts`** runs the files below for each node.
-
-**`props.ts`.** Each prop must be a value its spec takes; a prop the block hasn't got is only a warning. Each binding
-must be to a prop the block has.
-
-**`component.ts`.** Each prop needs a name, a known type and an enum's options. A default and an example are its own
-to give, each of its type when given (neither for an action).
-
-**`events.ts`.** `click` goes only on a block that can be tapped. Any other event must be one the block has.
-
-**`styles.ts`.** A node's `style` and each of its states' must be an object of style values, and a state may change
-only what it may. Each `styleWhen` rule needs an `if` in scope and a `style`. Each `bindStyle` must be a path in scope
-to a string or a number.
-
-**`openPaths.ts`** notes each path read from an open source through no field it declares, each a warning
-(`openPathWarning`).
-
-**`outOfScope.ts`** gives the same sentence from props, events and conditions.
-
-**`variants.ts`.** No id twice and no spaces in one. The group must be a name. The rule may hold sizes, and a scheme of
-light or dark. An override must be of a node there is. Then it checks the tree the variant draws, saying only what's
-new to it.
+- `shape.ts` runs first, alone: past it, the rest can trust the shape. `tree.ts` then runs the others for each node.
+- A prop the block hasn't got is only a warning, so a widget with a prop a kit has dropped still draws.
+- `click` goes only on a block that can be tapped. Any other event must be one the block has.
+- A state may change only what it may (`../states.ts`). A state can't be called `toggle`.
+- `outOfScope.ts` is the one sentence for a path out of scope, from props, events and conditions alike.
+- `variants.ts` checks the tree each variant draws, saying only what's new to it, so a problem in the base isn't said
+  once per variant.

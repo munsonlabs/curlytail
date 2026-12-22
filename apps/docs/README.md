@@ -6,11 +6,8 @@
 
 </div>
 
-Curlytail's docs site: its pages are Markdown in `content/`, drawn by pegboard's docs parts (`DocsLayout`, `Prose` and the rest)
-in a Vue app, and built to a static page of HTML for every address. It's on Cloudflare Pages at
-`curlytail-docs.pages.dev`, live from `main` and a preview for each other branch.
-
-It's a workspace like the other apps: it reads pegboard from its source, and its tree is the repo's, in its audit.
+Curlytail's docs site at `curlytail-docs.pages.dev`: Markdown in `content/`, drawn by pegboard's docs parts in a Vue
+app, built to a static page of HTML for every address. It reads pegboard from its source, like the other apps.
 
 | Folder or file      | What it is                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
@@ -23,8 +20,6 @@ It's a workspace like the other apps: it reads pegboard from its source, and its
 | `public/_redirects` | Sends the addresses the pages had before the tabs to where each page is now                     |
 | `index.html`        | Every page's HTML around what's drawn: its head, and the theme set before it's drawn            |
 | `vite.config.ts`    | Vue reading Markdown too, the packages from source, one stylesheet, the dev server on 5199      |
-
-## Running it
 
 ```bash
 npm run dev:docs        # from the repo's root: the site on http://localhost:5199, each page drawn in the browser
@@ -43,9 +38,7 @@ A page is a Markdown file in `content/`, with its `title`, `description` and `na
 number in front of a name (`01.guide/01.getting-started/01.introduction.md`) orders it and is left out of the address
 (`/guide/getting-started/introduction`).
 
-- Each top folder is a tab along the top, and its pages make the tree beside every page in it.
-- A folder in a tab is a group of its tree. A page at a tab's top is in the tree on its own.
-- Each folder has a `.navigation.yml` with its title and icon.
+- Each top folder is a tab, a folder in it a group of its tree, and each folder's `.navigation.yml` its title and icon.
 - The previous and next pages follow the same order, across tabs.
 
 | Tab        | Folder              | Its sections                                                                                 |
@@ -69,10 +62,9 @@ A page names a component on lines of its own, in the `::name` block syntax:
 A heading's anchor is made from its text, lower case and joined by dashes, so links into a page keep working. A block of code is highlighted as the
 site's built, and a name after its language (` ```ts [src/kit.ts] `) is the file it heads.
 
-A guide page links into the tabs rather than repeating them, and each package's README links here. A page reads in
-short parts, as a README does: tables and short lists, a line or two of prose leading each section.
-`npm run checks` (`buildtools/checks/readmes.ts`) fails a paragraph over 480 characters on any page, and a README's
-link to a page that isn't in `content/`.
+- A guide page links into the tabs rather than repeating them, and each package's README links here.
+- A page reads in short parts, as a README does: tables and short lists, a line or two of prose leading each section.
+- `buildtools/checks/readmes.ts` fails a paragraph over 480 characters, and a README's link to a page that isn't there.
 
 ## The API pages
 
@@ -116,9 +108,5 @@ added to any entry needs its section or row. Pegboard has no API pages: its
 
 ## Deploying it
 
-It's the `docs` site in [`buildtools/deploy/sites.ts`](../../buildtools/deploy/sites.ts), so it deploys as the other
-static sites do:
-
-- `vp run deploy sites docs --branch main` from a shell, for the live site;
-- from GitHub once `DEPLOY_SITES` is `true`: `main` live, every other branch a preview, pruned with the branch;
-- a `docs/` branch previews only the docs, with no studio or other site beside them.
+It's the `docs` site in [`buildtools/deploy/sites.ts`](../../buildtools/deploy/sites.ts): `main` live, every other
+branch a preview, and a `docs/` branch previewing only the docs.

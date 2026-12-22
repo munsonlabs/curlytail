@@ -30,24 +30,10 @@ NDJSON, it answers `{ progress }` lines, then `{ answer }` or `{ error }`.
 | `agent/`           | A kit's tools for an agent, and a studio's: `kitTools`, `studioTools` (`agent/README.md`)                      |
 | `activity.ts`      | A line for each request in the terminal: what it asks for, each step, how it ended                             |
 
-**`routes.ts`.** Each route is at its path in `CALLS`. `createAiApp` makes them a Hono app, and `createAiMiddleware`
-makes them Node middleware. The middleware also answers `GET /api/ping` with the AI it asks.
-
-**`models.ts`.** `MODELS` has one line a job: the model, and how hard it thinks. `currentAi` is the AI that answers
-(`CURLYTAIL_AI`). `modelFor` gives a job's model, which `CURLYTAIL_AI_MODEL` overrides for every job. `askAi` asks the AI
-that answers.
-
-**`widgets.ts`.** The site's look goes in a theme or in each widget's vars. Its own feed and the app's layouts go with
-it.
-
-**`blocks.ts`.** The example it's shown is held to the same rules its answer is.
-
-**`siteFonts.ts`.** The fonts come back as uploads a library keeps.
-
-**`content.ts`.** `userContent` puts a request's pictures first, then its sections.
-
-**`activity.ts`** is `loggedRoutes` and `timed`.
-
-A try after the first is told what was wrong with the last (`attempt`: `{ answer, issues }`, as `askUntilItFits` makes
-it). A route given `tools` asks a stand-in for the model, or reads a site served beside it. That's how its tests run,
-with no model, no login and nothing fetched from the internet.
+- Each route is at its path in `CALLS`. The middleware also answers `GET /api/ping` with the AI it asks.
+- `MODELS` has one line a job: the model, and how hard it thinks. `CURLYTAIL_AI` picks the AI, and
+  `CURLYTAIL_AI_MODEL` overrides the model for every job.
+- The prompt puts the kit first, so a model's cache keeps it. `userContent` puts a request's pictures first.
+- `blocks.ts`'s example is held to the same rules its answer is.
+- **Tests run with no model.** A route given `tools` asks a stand-in for the model, or reads a site served beside it:
+  no login and nothing fetched from the internet.

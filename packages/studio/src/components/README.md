@@ -21,64 +21,21 @@ The parts the studio's own pages are made of, each drawn with pegboard's parts a
 | `DeletedLibraryRow.vue` | One deleted library: when it went, when it goes for good, and Restore                                           |
 | `restoreLibrary.ts`     | `useRestoreLibrary()`, bringing a library back and saying so                                                    |
 | `newLibrary.ts`         | What's said of a new library's id and its app's address, and of how it starts                                   |
+| `CurlytailPaw.vue`      | Curlytail's own paw, drawn as its mark is, in the text's colour                                                 |
+| `svgMark.ts`            | `svgMark(svg)`, a pasted SVG as a mark component (`SvgMark.vue`)                                                |
+| `SvgMark.vue`           | A pasted SVG, cleaned by core's `cleanSvg` before it's drawn                                                    |
+| `svgAspect.ts`          | `svgAspect(svg)`: an SVG's proportions from its `viewBox`, else its `width` and `height`, else square           |
 
-**`LibraryCard.vue`.**
+## Changing it
 
-- Its cover is the library's first widget a sample takes, drawn small with its app's kit in its look, once it's near
-  the screen.
-- Its name opens the overview, and glides into the overview's title as the page changes (`library-<id>`).
-- It shows the id, how many widgets, and each module's `library-card` part (given `library` and `summary`, what the
-  module says of it).
-- Its ⋯ menu goes to its widgets or the studio, or deletes it. Deleting asks twice (pegboard's `useConfirmItem`), and a
-  toast says what it takes. The library then goes to the trash, with Undo on the toast.
-
-**The skeletons.** `AskSkeleton` stands in pegboard's `PromptField` and `PromptStarters` (`loading`), with `starters`
-across (half as many on a phone), laid out as the ask boxes are. It's on home under the greeting, and in
-`OverviewSkeleton`. `OverviewSkeleton` draws, in order:
-
-- a box to ask in and four things to start from, where a module has a `library-ask` part (`AskSkeleton`);
-- three steps where one has a `library-overview` part (pegboard's `StatusCard`, loading, three across on a wide
-  screen);
-- then the cards (pegboard's `CardGridSkeleton`).
-
-Given the library's name, it draws its head too (pegboard's `PageHero`, loading). The frame draws it while the
-library's app is read.
-
-**`NewLibraryModal.vue`** asks for a name, and makes the id from it. The id is refused, in a sentence, when it's taken or
-isn't one.
-
-- When the `app` service can say, it asks where the library's app is installed: it offers an address, reads the app
-  there as it's typed, and says which is installed or why none is.
-- It asks whether to start with that app's template, else the one built in.
-- The library is then made, named its app, started, listed and opened on its overview.
-
-**`LookReview.vue`** is a dialog over the overview and the Theme page. It's given core's `lookUpdates`.
-
-- Each token the library set to something else is a pick between the template's now and the library's
-  (`BaseRadioGroup`), with what the template's was.
-- Each one it never set is listed, then and now, as it follows the template's already.
-- **Update the look** is off, saying why, until every token it set is picked, and for whoever can't save the look. It
-  emits `save` with the picks.
-
-**`LibraryFonts.vue`** shows the app's own stylesheet's address, which is never published. Font files dropped in
-(pegboard's `FileDrop`) get a `FontFaceRow` each, read from their names. Each family can go on the look's text or
-headings (`use`), and the made stylesheet's address is there to copy.
-
-**`BrandingSettings.vue`** edits the home page's heading and line, the accent with pegboard's `ColourField`, and the
-logo and paw as SVGs, showing how they draw. It saves for everyone. A part left empty isn't kept, so the next source
-shows. A refusal is the server's sentence.
-
-In `brandingForm.ts`, `typedFrom` and `brandingFrom` go between the form and what's kept, `brandingProblems` says
-what's wrong with a part, and `accentHint` warns when white text on the accent is hard to read.
-
-**`LibrarySharing.vue`** is for a library's publishers, where there are roles. It sets everyone in the studio at their
-own role, or not, and each person, domain, group or client the library is shared with at a role (pegboard's
-`BaseSelect`). Each can be taken off, and another added. Each change saves as it's made; if the API refuses one, the list
-goes back and says why. `withShare` puts a share in place of one naming the same.
-
-**Deleted libraries.** `DeletedLibraries` reads the trash again as one's restored. `useRestoreLibrary()` is made with
-its component, so a toast's Undo still works once the card has gone.
-
-**`newLibrary.ts`.** `newLibraryProblem(id, libraries)` says why an id won't do. `cleanAddress`, `addressNote` and
-`addressError` are what's said of the app's address as it's read. `startWithNote` says what starting with the template
-or from scratch gives.
+- `LibraryCard`'s name glides into the overview's title as the page changes, by its view transition name
+  (`library-<id>`).
+- Deleting a library sends it to the server's trash, with Undo on the toast. `useRestoreLibrary()` is made with its
+  component, so a toast's Undo still works once the card has gone.
+- `OverviewSkeleton` draws an ask box and a status card only where a module has a `library-ask` or `library-overview`
+  part, so the skeleton matches the page it stands for.
+- `NewLibraryModal` asks where the library's app is installed only when the `app` service can say.
+- `LookReview` is off until every token the library set is picked, and for whoever can't save the look.
+- Branding saves for everyone. A part left empty isn't kept, so the next source of it shows.
+- `LibrarySharing` saves each change as it's made, and puts the list back when the API refuses one.
+- `SvgMark` keeps the SVG's own proportions (`svgAspect.ts`) while DOMPurify loads, so nothing around it moves.

@@ -12,14 +12,7 @@ The `./channels` entry (`index.ts`): what an app's page draws what's published w
 | `WebviewLayout.vue` | One of the page's layout parts, by its name, laying out its items                         |
 | `picking.ts`        | `listenForPicking`, a framed page saying what a click lands on; `pickedAt`                |
 
-**`drafts.ts`** takes each edit as it's made, and gives the drafts in a published library's loader's shape.
-
-**`installed.ts`** reads the install beside the page (`installAt`, `installedApp`), and which library and studio it
-reads from (`installedSettings`, `studioAsked`). `driftOf` says when what's live was made for another build.
-
-**`webview.ts`.** `useWebview` reads its parts on a channel or the drafts, and provides them to `<WebviewPart>` and
-`<WebviewLayout>`. `webviewStudio` is the studio its install names. `webviewPageAt` is where the app opens a webview's
-page.
-
-**`picking.ts`.** `listenForPicking` tells a framed page the pointer's mode, and on `select` it says what a click landed
-on. `pickedAt` is the widget and node an element is in.
+- `drafts.ts` takes each edit as it's posted, and gives the drafts in a published library's loader's shape.
+- `installed.ts` reads which library and studio a page reads from the install beside it (`installedSettings`,
+  `studioAsked`). `driftOf` says when what's live was made for another build.
+- `useWebview` reads its parts on a channel or the drafts, and provides them to `<WebviewPart>` and `<WebviewLayout>`.

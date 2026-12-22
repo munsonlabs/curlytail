@@ -28,7 +28,12 @@ else the commit.
 
 **`activate.ts`** runs as `CURLYTAIL_STUDIO=<studio> node scripts/activate.ts <install's address>`.
 
-**`switching.ts`** asks about the install where it's served (`checkInstall`'s `from`). What it finds only warns, unless
-`block` is set. Then it stops, unless a reason is forced through, and says so.
+**`switching.ts`** asks about the install where it's served (`checkInstall`'s `from`). It only warns, so a rollback in
+a hurry is never held up. `CURLYTAIL_CHECK=block` makes it stop instead, and `CURLYTAIL_DEPLOY_FORCE="<why>"` lets a
+block through, printing why.
+
+In a real pipeline the deploy is an upload of `deploy/<environment>/<version>/`, and the switch is the deploy repo's.
+The studio's login comes from the environment: `CURLYTAIL_OIDC_ISSUER`, `CURLYTAIL_CLIENT_ID`,
+`CURLYTAIL_CLIENT_SECRET` and `CURLYTAIL_OIDC_AUDIENCE`, or `CURLYTAIL_TOKEN`, set as the CI service's secrets.
 
 `../test/pipeline.spec.ts` runs them against studios and sites on this machine.

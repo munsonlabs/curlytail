@@ -15,46 +15,13 @@ The bars floating round the canvas, each an `EditorPill`, and how they fold.
 | `FramesPopover.vue` | What the frames show, and the kit's theme they draw with                        |
 | `SamplePopover.vue` | The sample drawn, of those the widget takes                                     |
 
-**Along the top**, the bars sit in a row that never wraps. The plugins' `top` sit beside the middle one.
+## Changing it
 
-**`IdentityBar.vue`.** The widget's name has a puzzle before it for a component. It opens a `BaseCommandPalette`, “Find
-a widget or component…”, which says “Nothing called “x”.” when nothing is.
-
-- The widgets, the components and the starter ones are listed apart (`widgetGroups.ts`).
-- A widget is said by what it draws (“article”, “any data”), or “part of the page: header”, or “never picked: X first”.
-- A component says how many use it, or that it's unused.
-- Each is marked when it's changed. While the studio's `published` is false, the foot says “Not published yet”, and no
-  change is marked.
-- The foot also has New widget or component, and ⋯, which closes the list as it runs. ⋯ moves the widget earlier or
-  later, imports or exports, runs what the plugins' `widgetMenu` give, or deletes it.
-- A delete is undone from the toast that says so. A component a widget still draws can't be deleted, and its menu says
-  which widget.
-
-**`ViewportBar.vue`** has the width, in px beside it, with the tooltip “Drag a frame's edge for any width”. Light or
-dark is pegboard's `EditorChoice`.
-
-**`ToolBar.vue`**, in order:
-
-- Simple or Full, pegboard's `EditorSegmented` of `EDITOR_MODES`;
-- undo and redo, from pegboard's `undoControls`;
-- the plugins' `toolbarStart`;
-- the issues, and the page's theme;
-- ⋯, with every command, the shortcuts and the tour;
-- the plugins' `toolbar`.
-
-**Along the bottom**, the bar is centred on the window. `TryHint.vue` shows over it while Try is on. `PreviewBar.vue`
-has, in order:
-
-- the plugins' `bottomBar`;
-- Select or Try, pegboard's `ToolToggle`, the one that's on solid, with V and H in their tooltips;
-- the actions log (Full's);
-- `FramesPopover.vue`, what the frames show, and the kit's theme they draw with when it has more than one;
-- when the widget draws, or a component's props and uses (Full's);
-- `SamplePopover.vue`, the sample drawn, of those the widget takes. Opening it picks nothing;
-- who's reading;
-- the variant and every variant's rules (Full's, `variants/VariantsPopover.vue`);
-- a button for each panel (`data-tour="panel-button-<id>"`);
-- the zoom.
+- The top bars sit in a row that never wraps, the plugins' `top` beside the middle one. The bottom bar is centred on
+  the window.
+- The plugins' parts go in fixed places: `toolbarStart` after undo, `toolbar` last, `bottomBar` first in the bottom bar.
+- Each panel's button is marked `data-tour="panel-button-<id>"`, which the tour points at.
+- The widget list marks what each plugin's `widgetMarks` names, and says its `note` under the list.
 
 **Folding.** The studio's `compact` is how far the top folds to fit the window. Pegboard's `useFitLevel` raises it a
 step at a time, until no two bars meet, none runs off the window, and none is squeezed:

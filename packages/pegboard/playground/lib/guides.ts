@@ -1,16 +1,15 @@
 import { defineAsyncComponent, type Component } from 'vue'
 
 const TEXTS = import.meta.glob<string>('../guides/*.md', { query: '?raw', import: 'default' })
-const READMES = import.meta.glob<string>('../../src/features/*/README.md', { query: '?raw', import: 'default' })
 const EXAMPLES = import.meta.glob<Component>('../guides/*/*.vue', { import: 'default' })
 const EXAMPLE_SOURCES = import.meta.glob<string>('../guides/*/*.vue', { query: '?raw', import: 'default' })
 
-/** Where a guide's words come from: one written for the playground, or a feature's own README. */
+/** What a guide is: a first one, a recipe for a kind of screen, or one entry's feature in depth. */
 type GuideKind = 'guide' | 'recipe' | 'feature'
 
 /**
- * A page of the playground's Guides: its words are markdown, in `guides/<id>.md` or a feature's `README.md`, and the
- * examples it draws live are the `.vue` files in `guides/<id>/`, each shown with its whole source.
+ * A page of the playground's Guides: its words are markdown, in `guides/<id>.md`, and the examples it draws live are
+ * the `.vue` files in `guides/<id>/`, each shown with its whole source.
  */
 const guide = (id: string, kind: GuideKind, name: string, description: string, icon: string, text: () => Promise<string>) => ({
   id,
@@ -24,7 +23,6 @@ const guide = (id: string, kind: GuideKind, name: string, description: string, i
 export type Guide = ReturnType<typeof guide>
 
 const written = (id: string) => TEXTS[`../guides/${id}.md`]
-const readme = (feature: string) => READMES[`../../src/features/${feature}/README.md`]
 
 export const GUIDES: Guide[] = [
   guide(
@@ -65,7 +63,7 @@ export const GUIDES: Guide[] = [
     'Docks, in depth',
     'How dockable panels are laid out, moved and remembered.',
     'i-lucide-panels-left-right',
-    readme('docks'),
+    written('docks-guide'),
   ),
   guide(
     'drag-guide',
@@ -73,7 +71,7 @@ export const GUIDES: Guide[] = [
     'Drag, in depth',
     'Drag and drop: what’s dragged, where it lands, and the parts for it.',
     'i-lucide-move',
-    readme('drag'),
+    written('drag-guide'),
   ),
   guide(
     'tree-guide',
@@ -81,7 +79,7 @@ export const GUIDES: Guide[] = [
     'Layer tree, in depth',
     'A tree of layers, the functions that move them, and breadcrumbs.',
     'i-lucide-list-tree',
-    readme('tree'),
+    written('tree-guide'),
   ),
   guide(
     'devices-guide',
@@ -89,7 +87,7 @@ export const GUIDES: Guide[] = [
     'Devices, in depth',
     'A page on a phone or a tablet, and a grip that resizes it.',
     'i-lucide-smartphone',
-    readme('devices'),
+    written('devices-guide'),
   ),
   guide(
     'tour-guide',
@@ -97,7 +95,7 @@ export const GUIDES: Guide[] = [
     'Tour, in depth',
     'Its steps, what each one sets up before it’s shown, and the card that walks through them.',
     'i-lucide-sparkles',
-    readme('tour'),
+    written('tour-guide'),
   ),
   guide(
     'json-guide',
@@ -105,7 +103,7 @@ export const GUIDES: Guide[] = [
     'JSON editor, in depth',
     'The editor, its issues underlined where they are, and the document behind it, edited two ways with one undo.',
     'i-lucide-braces',
-    readme('json'),
+    written('json-guide'),
   ),
 ]
 
@@ -119,7 +117,7 @@ export function exampleOf(guideId: string, file: string) {
 
 /**
  * Where a link in a guide goes in the playground: another page's address as it is (`#/dashboard-recipe`), a feature's
- * README by its guide (`../drag` is `#/drag-guide`), any other address on the web as it is; a file in the package has
+ * folder by its guide (`../drag` is `#/drag-guide`), any other address on the web as it is; a file in the package has
  * no page, so it's not a link.
  */
 export function playgroundLink(href: string): string | undefined {

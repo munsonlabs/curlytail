@@ -26,12 +26,3 @@ Each folder is one part of drawing a widget, with its own README.
 | `starter/`     | JSON components any kit can start from, the `./starter` entry                                |
 | `element/`     | `<curlytail-widget>` and `<curlytail-layout>`, custom elements for any page                  |
 | `library/`     | Publishing and loading a library of widgets                                                  |
-
-- **`render/`** also draws a Repeat's children once per item, a widget inside another, and runs its taps.
-- **`definitions/`** also covers the names paths read, and reading a definition.
-- **`components/`** are given props, and drawn by `withComponents`.
-- **`layouts/`** are laid out at each screen.
-- **`extensions/`**: `index.ts` is the `./extensions` entry, with nothing of Vue.
-- **`starter/`** holds components of Curlytail's own blocks and tokens.
-- **`element/`** draws a published library on any page, the `./element` entry.
-- **`library/`**: an index and a hashed file per widget, and the loader that fetches only what's needed.

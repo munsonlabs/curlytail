@@ -133,6 +133,6 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 | `apps/`             | What's deployed: the studio, its API, the AI's command, the docs site, and the example app                   |
 | `buildtools/`       | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
 
-- [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.
+- What's next is [the project board](https://github.com/orgs/munsonlabs/projects/1): each step a ticket, later ideas labelled `later`.
 - `buildtools/brand/marks/` holds the logo and each package's mark, drawn by `buildtools/brand/`.
 - `buildtools/checks/modules.md` is how the packages link up (`buildtools/checks/modules.ts` writes it).

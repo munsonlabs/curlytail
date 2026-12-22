@@ -17,23 +17,10 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | `images.ts`    | A library's own images: the kinds kept, and an image's name                                     |
 | `files.ts`     | `fileEnding`, how a file's name ends                                                            |
 
-- **`api.ts`.** `fill` fills in a path's parts, encoded. `apiPaths` is one function for each path.
-- **`routes.ts`.** The routes are grouped, each with what it does, the least role it needs and an example body. A server
-  test holds the server to them. `routeFor` finds the route a call goes to (`PUT /api/libraries/news/layouts`) in such
-  a table.
-- **`matchPath.ts`** is the one reading of a route's path, the server's router's and `routeFor`'s. `:name` takes one
-  part, decoded and never empty; a `*` at the end takes the rest, which mustn't be empty.
-- **`roles.ts`.** Each role does what the one before does, and more. `roleAtLeast` and `highestRole` compare them.
-  `roleRefusal` says why something's refused or off, in a sentence.
-- **`parts.ts`.** `partOf` and `ownerOf` go between a webview and its library.
-- **`samples.ts`.** Feeds have ids of their own. It also merges samples, and says what to keep.
-- **`pages.ts`.** `{library}` and `{feed}` are filled in, and what the page already asks is kept.
-- **`preview.ts`.** The studio sends the drafts (`postDrafts`: widgets, look, icons, layouts and kept extensions). They
-  also say the pointer's mode, and what a click picked. `PageChannel` is a channel or the drafts.
+## Changing it
 
-It also exports, as types, what the server's routes answer with (`../types/`):
-
-- a library as listed, summed up or trashed;
-- an image, a library's fonts, and a snapshot and its history;
-- who's signed in (`SignedInAs`);
-- who a library is shared with (`LibraryAccess`, each `Share` a who and a role).
+- `matchPath` is the one reading of a route's path, the server's router's and `routeFor`'s. `:name` takes one part,
+  decoded and never empty; a `*` at the end takes the rest, never empty.
+- `SERVER_ROUTES` gives each route the least role it needs and an example body. A server test holds the server to it.
+- Each role does what the one before does, and more. `roleRefusal` says why something's refused, in a sentence.
+- What the server's routes answer with is typed in `../types/`, and exported here.

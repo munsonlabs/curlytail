@@ -17,8 +17,8 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 | `apps/`             | What's deployed: the studio, its API, the AI's command, `apps/docs`, the docs site, and `apps/example`, the example app |
 | `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README            |
 
-`IMPROVEMENTS.md` is what's next. `buildtools/checks/modules.md` is the map `buildtools/checks/modules.ts` writes. The
-brand's marks are in `buildtools/brand/marks/`.
+What's next is [the project board](https://github.com/orgs/munsonlabs/projects/1). `buildtools/checks/modules.md` is
+the map `buildtools/checks/modules.ts` writes. The brand's marks are in `buildtools/brand/marks/`.
 
 Every package and every folder in a `src/` has a README: what it holds, and how its parts work together. A package's
 README starts with its purpose in a line and has a table of its entries.
