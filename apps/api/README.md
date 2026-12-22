@@ -43,7 +43,7 @@ Its tsconfig names the `node` condition, so TypeScript reads each module as its 
 - Its modules are the Worker's, read as their server halves (`serverPackagesFromSource`). Builds offers
   `CURLYTAIL_APP` as a new library's app, when it's set.
 - It keeps what's published in `server/data/`, or the folder `STUDIO_DATA` names.
-- It answers the studio on 5197 (`STUDIO_ORIGINS`).
+- It answers the studio on 5197 (`STUDIO_ORIGINS`), and `npm run dev:example` adds the newsroom on 5330.
 - It has the Curlytail AI in it for this machine (`curlytailAiPlugin()`, from `packages/ai-cli`).
 
 ## Running it
@@ -54,16 +54,17 @@ npm run cloudflare   # the Worker as Cloudflare runs it (wrangler dev, with a lo
 npm test             # the Worker, and pruning a branch's API
 ```
 
-From the repo's root, `npm run dev:example` runs it beside the studio (5197) and the example's feed (5320), three
-processes as they're deployed.
+From the repo's root, `npm run dev:example` runs it beside the studio (5197), the example's feed (5320) and its newsroom
+(5330), as they're deployed. It answers the studio's and the newsroom's addresses, and lets in only the newsroom's
+stand-in provider's tokens.
 
 - Addressed as `localhost` or `127.0.0.1`, it needs no login, as the machine is yours. From any other host it asks for
   a token.
 - Its files are in `server/data/`. Git ignores it; delete it to start again. A studio's libraries kept before the API
   was an app of its own are in `apps/studio/server/data/`. They move here as they are, or `STUDIO_DATA` names that
   folder.
-- Started with `OIDC_ISSUER` and `OIDC_AUDIENCE` set, as `npm run dev:oidc` does, it lets in only that provider's
-  tokens.
+- Started with `OIDC_ISSUER` and `OIDC_AUDIENCE` set, as `npm run dev:example` and `npm run dev:oidc` do, it lets in
+  only that provider's tokens.
 
 - It answers the AI too, on the login of whoever runs it (in the docs: [The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai)).
   `POST /api/ai/build` builds a whole library with no page open

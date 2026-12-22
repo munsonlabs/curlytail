@@ -1,29 +1,29 @@
 import { nextTick, shallowReactive } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
-import { createStudio } from '@curlytail/editor'
+import { createEditor } from '@curlytail/editor'
 import { card, kit, quote, samples } from './fixtures'
 
-const studio = () => createStudio({ kit, widgets: [card, quote] })
+const editor = () => createEditor({ kit, widgets: [card, quote] })
 const ids = (widgets: readonly Definition[]) => widgets.map((widget) => widget.id)
 const anything: Definition = { version: 2, id: 'anything', root: { id: 'any', type: 'Text' } }
 
-describe('a studio’s state', () => {
+describe('an editor’s state', () => {
   it('opens the first widget with nothing picked, or the one it’s asked to', () => {
-    const state = studio()
+    const state = editor()
     expect([state.selected, state.selectedNode]).toEqual([card, undefined])
-    expect(createStudio({ kit, widgets: [card, quote], selectedId: 'quote' }).selected).toBe(quote)
+    expect(createEditor({ kit, widgets: [card, quote], selectedId: 'quote' }).selected).toBe(quote)
   })
 
   it('opens the first widget when asked for one it hasn’t got, saying so', () => {
     const emit = vi.fn()
-    const state = createStudio({ kit, widgets: [card, quote], selectedId: 'renamed-since' }, { emit })
+    const state = createEditor({ kit, widgets: [card, quote], selectedId: 'renamed-since' }, { emit })
     expect(state.selected).toBe(card)
     expect(emit).toHaveBeenCalledWith('update:selectedId', 'card')
   })
 
   it('picks a node of the open widget, and opens another with nothing picked and nothing to undo', () => {
-    const state = studio()
+    const state = editor()
     state.selectNode('title')
     expect(state.selectedNode?.id).toBe('title')
     state.apply({ ...card, name: 'Card' })
@@ -32,7 +32,7 @@ describe('a studio’s state', () => {
   })
 
   it('applies an edit to a copy, never to the widgets it was given, the widgets a new list each time', () => {
-    const state = studio()
+    const state = editor()
     const given = state.widgets
     state.apply((draft) => (draft.root.children![1]!.props = { text: 'Changed' }))
     expect(state.selected?.root.children![1]!.props).toEqual({ text: 'Changed' })
@@ -42,13 +42,13 @@ describe('a studio’s state', () => {
   })
 
   it('applies the next widget whole, following its id when it has a new one', () => {
-    const state = studio()
+    const state = editor()
     state.apply({ ...card, id: 'renamed' })
     expect([state.selectedId, ids(state.widgets)]).toEqual(['renamed', ['renamed', 'quote']])
   })
 
   it('undoes each applied version in turn, redoes them, and forgets what was undone on a new edit', () => {
-    const state = studio()
+    const state = editor()
     state.apply({ ...card, name: 'One' })
     state.apply({ ...card, name: 'Two' })
     state.undo()
@@ -63,7 +63,7 @@ describe('a studio’s state', () => {
 
   it('tells the app each list of widgets, and samples a part adds', () => {
     const emit = vi.fn()
-    const state = createStudio({ kit, widgets: [card, quote] }, { emit })
+    const state = createEditor({ kit, widgets: [card, quote] }, { emit })
     state.apply({ ...card, name: 'Card' })
     expect(emit).toHaveBeenLastCalledWith('update:widgets', [{ ...card, name: 'Card' }, quote])
     state.setSamples([{ type: 'quote' }])
@@ -71,14 +71,14 @@ describe('a studio’s state', () => {
   })
 
   it('throws a sentence for an edit with no widget open', () => {
-    expect(() => createStudio({ kit }).apply(card)).toThrow('[curlytail]')
+    expect(() => createEditor({ kit }).apply(card)).toThrow('[curlytail]')
   })
 })
 
-describe('a studio’s widgets, changed by the app', () => {
+describe('an editor’s widgets, changed by the app', () => {
   it('takes the app’s widgets as they are, the open one too, with no undo step', async () => {
     const props = shallowReactive({ kit, widgets: [card, quote] as readonly Definition[] })
-    const state = createStudio(props)
+    const state = createEditor(props)
     state.apply({ ...card, name: 'Mine' })
     props.widgets = [{ ...card, name: 'Saved elsewhere' }, quote]
     await nextTick()
@@ -87,7 +87,7 @@ describe('a studio’s widgets, changed by the app', () => {
 
   it('keeps undo when what the app passes back is the open widget as it is', async () => {
     const props = shallowReactive({ kit, widgets: [card, quote] as readonly Definition[] })
-    const state = createStudio(props)
+    const state = createEditor(props)
     state.apply({ ...card, name: 'Mine' })
     props.widgets = state.widgets.map((widget) => ({ ...widget }))
     await nextTick()
@@ -96,16 +96,16 @@ describe('a studio’s widgets, changed by the app', () => {
 
   it('opens the first widget when the open one is gone', async () => {
     const props = shallowReactive({ kit, widgets: [card, quote] as readonly Definition[], selectedId: 'quote' })
-    const state = createStudio(props)
+    const state = createEditor(props)
     props.widgets = [card]
     await nextTick()
     expect(state.selectedId).toBe('card')
   })
 })
 
-describe('a studio’s list of widgets', () => {
+describe('an editor’s list of widgets', () => {
   it('moves the open widget in the order they’re tried, stopping at either end', () => {
-    const state = studio()
+    const state = editor()
     state.moveWidget(1)
     expect(ids(state.widgets)).toEqual(['quote', 'card'])
     state.moveWidget(1)
@@ -113,7 +113,7 @@ describe('a studio’s list of widgets', () => {
   })
 
   it('deletes the open widget and opens its neighbour: the next, else the one before', () => {
-    const state = createStudio({ kit, widgets: [card, anything, quote], selectedId: 'anything' })
+    const state = createEditor({ kit, widgets: [card, anything, quote], selectedId: 'anything' })
     state.removeWidget()
     expect([ids(state.widgets), state.selectedId]).toEqual([['card', 'quote'], 'quote'])
     state.removeWidget()
@@ -123,9 +123,9 @@ describe('a studio’s list of widgets', () => {
   })
 })
 
-describe('a studio’s issues', () => {
+describe('an editor’s issues', () => {
   it('says what’s wrong with the open widget as it changes', () => {
-    const state = studio()
+    const state = editor()
     expect(state.issues).toEqual([])
     state.apply((draft) => (draft.root.children![0]!.type = 'Hologram'))
     expect(state.issues).toEqual([{ nodeId: 'title', message: 'Unknown block "Hologram"' }])
@@ -134,20 +134,20 @@ describe('a studio’s issues', () => {
   it('knows the library’s own components as blocks', () => {
     const byline: Definition = { version: 2, kind: 'component', id: 'byline', root: { id: 'name', type: 'Text', props: { text: 'By us' } } }
     const credit: Definition = { version: 2, id: 'credit', root: { id: 'credit', type: 'byline' } }
-    const state = createStudio({ kit, widgets: [credit, byline], selectedId: 'credit' })
+    const state = createEditor({ kit, widgets: [credit, byline], selectedId: 'credit' })
     expect(state.issues).toEqual([])
   })
 
   it('warns that a widget behind one taking all the same data is never picked', () => {
-    const state = createStudio({ kit, widgets: [anything, card], selectedId: 'card' })
+    const state = createEditor({ kit, widgets: [anything, card], selectedId: 'card' })
     expect(state.shadowed.get('card')?.id).toBe('anything')
     expect(state.issues).toEqual([expect.objectContaining({ severity: 'warning', message: expect.stringContaining('Never picked: “anything”') })])
   })
 })
 
-describe('a studio’s JSON', () => {
+describe('an editor’s JSON', () => {
   it('applies JSON typed as it parses, with undo, and follows the widget as it changes', async () => {
-    const state = studio()
+    const state = editor()
     expect(JSON.parse(state.text)).toEqual(card)
     state.edit(JSON.stringify({ ...card, name: 'Typed' }))
     expect([state.selected?.name, state.parseError, state.canUndo]).toEqual(['Typed', '', true])
@@ -158,7 +158,7 @@ describe('a studio’s JSON', () => {
   })
 
   it('says why JSON isn’t applied, and keeps the widget as it was', () => {
-    const state = studio()
+    const state = editor()
     state.edit('{ "id": "card"')
     expect(state.parseError).not.toBe('')
     state.edit(JSON.stringify({ id: 'card' }))
@@ -169,9 +169,9 @@ describe('a studio’s JSON', () => {
   })
 })
 
-describe('a studio’s variant', () => {
+describe('an editor’s variant', () => {
   it('pins a variant the open widget has, and none for the rules, the base or one it hasn’t', () => {
-    const state = createStudio({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }] })
+    const state = createEditor({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }] })
     expect(state.pinned).toBeUndefined()
     state.variant = 'wide'
     expect(state.pinned).toBe('wide')
@@ -183,22 +183,30 @@ describe('a studio’s variant', () => {
   })
 })
 
-describe('a studio’s mode', () => {
+describe('an editor’s mode', () => {
   const panels = [
     { id: 'props', label: 'Props' },
     { id: 'json', label: 'JSON', full: true },
   ]
-  const shownIds = (state: ReturnType<typeof createStudio>) => state.docks.panelList.value.map((panel) => panel.id)
+  const shownIds = (state: ReturnType<typeof createEditor>) => state.docks.panelList.value.map((panel) => panel.id)
 
   it('is Full until Simple is picked, which is remembered in this browser', () => {
-    const state = createStudio({ kit, widgets: [card] })
+    const state = createEditor({ kit, widgets: [card] })
     expect([state.mode, state.simple]).toEqual(['full', false])
     state.mode = 'simple'
-    expect(createStudio({ kit, widgets: [card] }).simple).toBe(true)
+    expect(createEditor({ kit, widgets: [card] }).simple).toBe(true)
+  })
+
+  it('opens in the mode the page picks, leaving the one remembered in this browser as it was', () => {
+    const picked = createEditor({ kit, widgets: [card], mode: 'simple' })
+    expect(picked.simple).toBe(true)
+    picked.mode = 'full'
+    expect(createEditor({ kit, widgets: [card], mode: 'simple' }).simple).toBe(true)
+    expect(createEditor({ kit, widgets: [card] }).simple).toBe(false)
   })
 
   it('leaves out Full’s panels while Simple, and edits the base again', async () => {
-    const state = createStudio({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }] }, { panels })
+    const state = createEditor({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }] }, { panels })
     state.variant = 'wide'
     expect(shownIds(state)).toEqual(['props', 'json'])
     state.mode = 'simple'
@@ -209,7 +217,7 @@ describe('a studio’s mode', () => {
 
 describe('following the drawn variant', () => {
   it('sends edits to the variant the focused frame draws, and to the base while it draws none', () => {
-    const state = createStudio({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }], samples })
+    const state = createEditor({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }], samples })
     state.variant = 'follow'
     const focused = state.frames.find((frame) => frame.focused)!.key
     state.drawnWith[focused] = 'wide'
@@ -230,10 +238,10 @@ describe('a tried fetch', () => {
     { label: 'fetch.gallery.data.items', value: 'a list of 2', type: 'list' as const },
     { label: 'fetch.gallery.data.items.0.title', value: 'Harbour', type: 'string' as const },
   ]
-  const paths = (state: ReturnType<typeof createStudio>, nodeId: string) => state.valuesAt(kit, photos, nodeId).map((value) => value.path)
+  const paths = (state: ReturnType<typeof createEditor>, nodeId: string) => state.valuesAt(kit, photos, nodeId).map((value) => value.path)
 
   it('offers what it answered to bind, and a repeat’s item’s fields as the first item had them, for a fetch the widget still has', () => {
-    const state = createStudio({ kit, widgets: [photos] })
+    const state = createEditor({ kit, widgets: [photos] })
     expect(paths(state, 'caption')).not.toContain('item.title')
     state.setTried('photos', 'gallery', answered)
     state.setTried('photos', 'gone', [{ label: 'fetch.gone.data.title', value: 'Old', type: 'string' }])

@@ -46,16 +46,21 @@ const { token: accessToken, problem: why } = await token()
 - An `audience` is sent as RFC 8707's `resource`, or as `audienceParameter` for a provider that names it otherwise. A
   `scope` is sent as it is.
 
-**`standInIssuer`** answers its configuration, keys and token endpoint through its own `fetch`.
+**`standInIssuer`** answers its configuration, keys, token endpoint and sign-in page through its own `fetch`. A server
+answering with that `fetch` makes it a provider on this machine, for a page to sign in with.
 
 - `sign(claims, { issuer, expiresIn, stranger, keyId })` signs a token as the issuer, or with a key it never published.
 - `client(id, secret)` is a client it gives tokens to by client credentials.
 - `approve(authorizeAddress, claims, { expiresIn })` is its sign-in page. It answers the address it sends the browser
   back to, with a code its token endpoint takes once, with the PKCE verifier.
 - `asked` is what was asked of it.
+- `/authorize` is a page asking for an email, which signs that email in as `approve` does. `/logout` sends the browser
+  back to `post_logout_redirect_uri`.
+- Every answer may be read by a page on another address, as a single-page app's sign-in asks from its own.
 
 Each takes `fetch`, the global one unless it's given another. A checker or credentials made without what they need is a
 programmer's mistake, and throws. They need an issuer; an audience or a client; and a client's id and secret. Anything a
 token, an issuer or its answer can get wrong is a `problem`, never thrown.
 
-`src/` has a file for each export, and `discover.ts`, which reads an issuer's configuration and keeps it.
+`src/` has a file for each export, `discover.ts`, which reads an issuer's configuration and keeps it, and
+`signInPage.ts`, the stand-in's sign-in page.

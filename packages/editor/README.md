@@ -69,6 +69,8 @@ a `v-model`, and so is who's reading (`context`).
 - **`tour`** (on unless `false`) starts the guided tour on a first visit, once the person is idle. It never un-picks
   what they picked.
 - **`selected-node`** picks a node of the widget it opens on, when it has it, as a link to something to change does.
+- **`mode`** (`'simple'` or `'full'`) opens it in that mode, as a page holding it alone picks. Without it, it opens in
+  the mode last picked in this browser.
 - **`kept`** names the widgets a page around them draws by name (`{ <widget>: <its part> }`, as a webview's does). The
   widget's menu says so in place of Delete, so they stay under their ids.
 

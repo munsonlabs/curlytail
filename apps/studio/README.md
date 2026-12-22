@@ -44,7 +44,7 @@ Its list of modules is the API's too. A module left out of it is gone, from the 
 npm run dev          # the page on 5197, calling the API on 5198 (apps/api's npm run dev)
 npm test             # its modules, and the deploy's refusals and settings
 npm run test:loop    # the whole loop in Chromium: the example's feed's, the API's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
-npm run dev:example  # from the repo's root: the API on 5198, the studio on 5197, the example's feed on 5320
+npm run dev:example  # from the repo's root: the API on 5198, the studio on 5197, the example's feed on 5320 and newsroom on 5330
 ```
 
 In the docs: [Run a studio](https://curlytail-docs.pages.dev/guide/getting-started/running-a-studio), a library made for the
@@ -52,10 +52,12 @@ example app and drawn by its feed.
 
 - `npm run dev:example` starts the API with `CURLYTAIL_APP=http://localhost:5320/curlytail`, so a library naming no app
   offers it in a click. A built feed's install is `http://localhost:5321/curlytail`.
+- `npm run dev:example` signs the studio in through the example's newsroom's stand-in provider
+  (`http://localhost:5330/oidc`, `apps/example/dev.ts`), and its API lets in only that provider's tokens.
 - `VITE_APP_ADDRESS`, the app a library naming none is edited with, is empty for `npm run dev`. The deploy sets it to
   the live example app's install (`https://curlytail-app.pages.dev/curlytail`).
-- On this machine nobody signs in. The dev server's `/studio.json` names no provider, and the API answers what's
-  addressed to `localhost` (`apps/api`'s README).
+- With `npm run dev` alone, nobody signs in. The dev server's `/studio.json` names no provider, and the API answers
+  what's addressed to `localhost` (`apps/api`'s README).
 
 ## Its config: studio.json
 

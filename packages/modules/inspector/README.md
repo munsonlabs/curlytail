@@ -12,10 +12,10 @@ on the canvas. Left out, the studio is a JSON editor with its Props card.
 
 ## Entries
 
-| Entry      | What it is                                                                         |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `./studio` | The module (`defineModule`): the plugin for the open library, with its field hints |
-| `.`        | `visualEditing({ fieldHints })`, the plugin for `<CurlytailStudio>`, and the model |
+| Entry      | What it is                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `./studio` | The module (`defineModule`): the plugin for the open library, with its field hints; and `visualEditing` |
+| `.`        | `visualEditing({ fieldHints })`, the plugin for `<CurlytailStudio>`, and the model                      |
 
 `./studio` reads the open library's app's field hints from `inspector.fieldHints` in its studio entry.
 

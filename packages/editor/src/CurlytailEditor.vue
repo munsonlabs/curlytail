@@ -4,10 +4,10 @@ import { CommandPalette, ShortcutsSheet, useFitLevel, useShortcuts } from '@curl
 import { DockFloating, DockGroup, DockLayout, DockPlaceButton } from '@curlytail/pegboard/docks'
 import { TourCard } from '@curlytail/pegboard/tour'
 import { paletteGroups } from './commands/paletteGroups'
-import { shortcutSheet, studioShortcuts } from './commands/studioShortcuts'
+import { shortcutSheet, editorShortcuts } from './commands/editorShortcuts'
 import PluginSlot from './plugins/PluginSlot.vue'
 import { nodeSelector } from './canvas/pickedNode'
-import StudioCanvas from './canvas/StudioCanvas.vue'
+import EditorCanvas from './canvas/EditorCanvas.vue'
 import FetchPanel from './fetch/FetchPanel.vue'
 import IconsTab from './icons/IconsTab.vue'
 import JsonPanel from './json/JsonPanel.vue'
@@ -21,48 +21,28 @@ import PreviewBar from './shell/PreviewBar.vue'
 import ToolBar from './shell/ToolBar.vue'
 import TryHint from './shell/TryHint.vue'
 import ViewportBar from './shell/ViewportBar.vue'
-import { createStudio, provideStudio } from './state/createStudio'
+import { createEditor, provideEditor } from './state/createEditor'
 import ThemeTab from './theme/ThemeTab.vue'
 import VariantHint from './variants/VariantHint.vue'
-import { useStudioTour } from './tour/useStudioTour'
-import type { StudioPanel, StudioPlugin } from './types'
+import { useEditorTour } from './tour/useEditorTour'
+import type { EditorEmit, EditorPanel, EditorProps } from './types'
 import './editorIcons'
 
-defineOptions({ name: 'CurlytailStudio' })
+defineOptions({ name: 'CurlytailEditor' })
 
-const props = withDefaults(
-  defineProps<{
-    kit: Kit
-    widgets: readonly Definition[]
-    samples?: readonly unknown[]
-    selectedId?: string
-    selectedNode?: string
-    context?: Record<string, unknown>
-    plugins?: readonly StudioPlugin[]
-    tour?: boolean
-    vars?: TokenValues
-    icons?: IconSet
-    kept?: Record<string, string>
-  }>(),
-  {
-    samples: () => [],
-    selectedId: undefined,
-    selectedNode: undefined,
-    context: undefined,
-    plugins: () => [],
-    tour: true,
-    vars: undefined,
-    icons: undefined,
-    kept: () => ({}),
-  },
-)
+const props = withDefaults(defineProps<EditorProps>(), {
+  samples: () => [],
+  plugins: () => [],
+  tour: true,
+  kept: () => ({}),
+})
 defineSlots<{
   leading?(props: { compact: boolean }): unknown
   actions?(props: { compact: boolean }): unknown
 }>()
-const emit = defineEmits<StudioEmit>()
+const emit = defineEmits<EditorEmit>()
 
-const PANELS: StudioPanel[] = [
+const PANELS: EditorPanel[] = [
   // Beside what's picked, opened as it's picked, where the eye already is.
   {
     id: 'props',
@@ -81,71 +61,71 @@ const PANELS: StudioPanel[] = [
   { id: 'json', label: 'JSON', icon: 'i-lucide-braces', side: 'end', key: 'j', open: true, full: true, component: markRaw(JsonPanel) },
 ]
 
-const studio = createStudio(props, { emit, panels: PANELS })
-provideStudio(studio)
+const editor = createEditor(props, { emit, panels: PANELS })
+provideEditor(editor)
 watch(
   () => props.selectedId,
-  (id) => id !== undefined && id !== studio.selectedId && studio.select(id),
+  (id) => id !== undefined && id !== editor.selectedId && editor.select(id),
 )
 
 watch(
-  () => studio.node,
-  (id) => id && studio.pointer === 'select' && studio.docks.panelList.value.some((panel) => panel.id === 'props') && studio.showPanel('props'),
+  () => editor.node,
+  (id) => id && editor.pointer === 'select' && editor.docks.panelList.value.some((panel) => panel.id === 'props') && editor.showPanel('props'),
 )
 
-useShortcuts(() => studioShortcuts(studio))
-const commands = computed(() => paletteGroups(studio))
-const shortcuts = computed(() => shortcutSheet(studio))
-studio.tour = useStudioTour(studio, { autoStart: props.tour })
+useShortcuts(() => editorShortcuts(editor))
+const commands = computed(() => paletteGroups(editor))
+const shortcuts = computed(() => shortcutSheet(editor))
+editor.tour = useEditorTour(editor, { autoStart: props.tour })
 
 const root = useTemplateRef<HTMLElement>('root')
-useFitLevel({ levels: 10, root: () => root.value, selector: '[data-top-bar]', level: toRef(studio, 'compact') })
-useFitLevel({ levels: 2, root: () => root.value, selector: '[data-bottom-bar]', level: toRef(studio, 'bottomCompact') })
+useFitLevel({ levels: 10, root: () => root.value, selector: '[data-top-bar]', level: toRef(editor, 'compact') })
+useFitLevel({ levels: 2, root: () => root.value, selector: '[data-bottom-bar]', level: toRef(editor, 'bottomCompact') })
 
-const docks = studio.docks
+const docks = editor.docks
 
-const drawn = (selector: string) => studio.canvas?.querySelector(`[data-frame-focused] ${selector}`) ?? undefined
-const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : undefined) ?? drawn('[data-widget]')
+const drawn = (selector: string) => editor.canvas?.querySelector(`[data-frame-focused] ${selector}`) ?? undefined
+const pickedElement = () => (editor.node ? drawn(nodeSelector(editor.node)) : undefined) ?? drawn('[data-widget]')
 </script>
 
 <template>
-  <div ref="root" class="studio">
-    <div class="studio-canvas-room">
-      <StudioCanvas />
+  <div ref="root" class="curlytail-editor">
+    <div class="curlytail-editor-canvas-room">
+      <EditorCanvas />
       <TryHint />
-      <VariantHint v-if="studio.pointer !== 'try'" />
+      <VariantHint v-if="editor.pointer !== 'try'" />
     </div>
     <DockLayout :docks="docks" />
     <DockFloating v-for="panel in docks.floatingOpen.value" :key="panel.id" :docks="docks" :panel="panel" :anchor="pickedElement" :bottom="52">
       <DockGroup :docks="docks" :group="{ active: panel, panels: [panel] }">
         <template #actions><DockPlaceButton :id="panel.id" :docks="docks" /></template>
-        <div class="studio-panel"><component :is="panel.component" /></div>
+        <div class="curlytail-editor-panel"><component :is="panel.component" /></div>
       </DockGroup>
     </DockFloating>
-    <div class="studio-top" :class="{ 'studio-top-packed': studio.compact >= 7 }">
-      <IdentityBar><slot name="leading" :compact="studio.compact >= 6" /></IdentityBar>
-      <div class="studio-top-middle">
+    <div class="curlytail-editor-top" :class="{ 'curlytail-editor-top-packed': editor.compact >= 7 }">
+      <IdentityBar><slot name="leading" :compact="editor.compact >= 6" /></IdentityBar>
+      <div class="curlytail-editor-top-middle">
         <ViewportBar />
         <PluginSlot part="top" />
       </div>
-      <ToolBar><slot name="actions" :compact="studio.compact >= 6" /></ToolBar>
+      <ToolBar><slot name="actions" :compact="editor.compact >= 6" /></ToolBar>
     </div>
-    <div class="studio-bottom">
+    <div class="curlytail-editor-bottom">
       <PreviewBar />
     </div>
     <PluginSlot part="overlays" />
-    <CommandPalette v-model:open="studio.open.palette" :groups="commands" placeholder="Jump to a widget or an element, or run a command…" />
-    <ShortcutsSheet v-model:open="studio.open.shortcuts" :groups="shortcuts" />
-    <NewWidgetModal v-model:open="studio.open.newWidget" :widgets="studio.widgets" :samples="studio.samples" @create="studio.addWidget" />
-    <ImportModal v-model:open="studio.open.import" :kit="studio.kit" :widgets="studio.widgets" @import="studio.importWidgets" />
-    <ExportModal v-model:open="studio.open.export" :widgets="studio.widgets" :selected="studio.selected" />
-    <MatchModal v-model:open="studio.open.match" />
-    <TourCard v-if="studio.tour" :tour="studio.tour" finish-label="Start editing" />
+    <CommandPalette v-model:open="editor.open.palette" :groups="commands" placeholder="Jump to a widget or an element, or run a command…" />
+    <ShortcutsSheet v-model:open="editor.open.shortcuts" :groups="shortcuts" />
+    <NewWidgetModal v-model:open="editor.open.newWidget" :widgets="editor.widgets" :samples="editor.samples" @create="editor.addWidget" />
+    <ImportModal v-model:open="editor.open.import" :kit="editor.kit" :widgets="editor.widgets" @import="editor.importWidgets" />
+    <ExportModal v-model:open="editor.open.export" :widgets="editor.widgets" :selected="editor.selected" />
+    <MatchModal v-model:open="editor.open.match" />
+    <TourCard v-if="editor.tour" :tour="editor.tour" finish-label="Start editing" />
   </div>
 </template>
 
 <style scoped>
-.studio {
+.curlytail-editor {
   position: relative;
   height: var(--editor-app-height);
   overflow: hidden;
@@ -153,13 +133,13 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
 }
 
 /* The whole window, under the panels and the bars: the canvas pans everywhere, its dots the only ones. */
-.studio-canvas-room {
+.curlytail-editor-canvas-room {
   position: absolute;
   inset: 0;
   display: flex;
 }
 
-.studio-panel {
+.curlytail-editor-panel {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -167,7 +147,7 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
   overflow-y: auto;
 }
 
-.studio-top {
+.curlytail-editor-top {
   position: absolute;
   inset: 0.75rem 0.75rem auto;
   display: grid;
@@ -177,31 +157,31 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
   pointer-events: none;
 }
 
-.studio-top > * {
+.curlytail-editor-top > * {
   min-width: 0;
   pointer-events: auto;
 }
 
 /* Short of room, the middle stops being centred: what's left goes to the toolbar, and a bar it squeezes folds more. */
-.studio-top-packed {
+.curlytail-editor-top-packed {
   grid-template-columns: auto auto minmax(0, 1fr);
 }
 
-.studio-top > :last-child {
+.curlytail-editor-top > :last-child {
   justify-self: end;
 }
 
-.studio-top > :first-child {
+.curlytail-editor-top > :first-child {
   justify-self: start;
 }
 
-.studio-top-middle {
+.curlytail-editor-top-middle {
   display: flex;
   gap: 0.5rem;
   align-items: start;
 }
 
-.studio-bottom {
+.curlytail-editor-bottom {
   position: absolute;
   inset-inline: 0;
   bottom: 0.75rem;
@@ -212,7 +192,7 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
   pointer-events: none;
 }
 
-.studio-bottom > * {
+.curlytail-editor-bottom > * {
   pointer-events: auto;
 }
 </style>

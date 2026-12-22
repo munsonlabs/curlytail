@@ -33,7 +33,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
   const node = ref(props.selectedNode && selected.value && findNode(selected.value.root, props.selectedNode) ? props.selectedNode : undefined)
   const hovered = ref<string>()
   const pointer = ref<Pointer>('select')
-  const mode = useStored<EditorMode>('curlytail-editor:mode', 'full')
+  const mode = props.mode ? ref<EditorMode>(props.mode) : useStored<EditorMode>('curlytail-editor:mode', 'full')
   const simple = computed(() => mode.value === 'simple')
   const canvas = shallowRef<HTMLElement>()
   const variant = ref<VariantChoice>('auto')
