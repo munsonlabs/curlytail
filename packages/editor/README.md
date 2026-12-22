@@ -31,7 +31,7 @@ It's published inside [`@curlytail/studio`](../studio): its `.` is `@curlytail/s
 - `EDITOR_MODES` and `editorModeItem`, Simple or Full as another editor offers it.
 - The page frame a studio's pages and a module's share: `AppPage`, `AppMark`, `CurlytailPaw`, `DraftCard`,
   `LayoutSketch`, `EditorSkeleton`, `LoadError`, `PhonePreview`, `providePageActions`, `libraryKit`, `readLibraryLook`,
-  `sampleFor` and `svgMark`. With them come the template's `templateOf`, `missingFromTemplate`, `withTemplate`,
+  `sampleFor` and `svgMark`. With them come the template's `templateOf`, `missingFromTemplate`,
   `startLibrary`, `templateUpdates`, `templateStatus` and `changedTemplate`, and `TemplateReview`, an edited copy
   reviewed against its changed template widget or layout.
 - `useDrafts`, `useLayouts`, `useLibraryTheme` and `useLibraryIcons`, which keep a library's parts in step with the
