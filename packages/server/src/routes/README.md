@@ -27,9 +27,25 @@ What each route answers. Each is registered on the handler's router by method an
 | `access.ts`    | `GET /api/me`, and `GET` and `PUT /api/libraries/<library>/access`                                      |
 | `health.ts`    | `GET /api/health`, whether the server and its storage answer, open as what's published is               |
 
-- `GET /published/` is open to any app. `PUT` stores JSON only, under a name of letters, digits and dashes, with
-  folders before it and a hash after a dot.
-- A release's files (`<library>/versions/<n>/…`) and a file named by its hash are sent `immutable` (`neverChanges`).
+- `GET /published/` is open to any app. `PUT` stores JSON only, and only a file of the studio's own (the deploy's
+  check), never one in a library's folder: a library's files are published by its releases.
+- A release's files (`<library>/versions/<n>/…`) and a file named by its hash are sent `immutable` (`nameNeverChanges`).
   Any other, a channel's index first, is sent `no-cache`, so an app always asks for the newest.
-- An uploaded SVG is sandboxed, so opened on its own it runs nothing. `fonts.css` is made again as the fonts change.
+- An uploaded SVG is sandboxed, so opened on its own it runs nothing. `fonts.css` is made again as the fonts change,
+  and a library with no fonts answers an empty one, so a page's element links it without asking first.
 - Drafts, layouts and look are answered with their revision, and a save from an older one is refused 409.
+
+## Adding a route
+
+A route is written in seven places:
+
+1. Its path in the sdk's `PATHS` (`sdk/src/api/api.ts`).
+2. A function filling that path in, in `apiPaths` beside it.
+3. An entry in the sdk's `SERVER_ROUTES` (`sdk/src/api/routes.ts`), with the least role it needs and an example body.
+4. What it answers, in a file here.
+5. That file's function called in `handler.ts`, before any route whose path would match first.
+6. A function for it in the client, in `studioClient.ts` or `draftingClient.ts`.
+7. The `PATHS` and `createClient` blocks on the docs' API pages, which are written by hand.
+
+The server's tests catch a path that isn't in `PATHS`, and a route registered other than as `SERVER_ROUTES` lists it.
+Nothing catches a missing `apiPaths` function, client function or docs block.

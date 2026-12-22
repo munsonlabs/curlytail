@@ -109,6 +109,20 @@ describe('<curlytail-widget>', () => {
     await expect.poll(() => rootOf(second)).toBeTruthy()
   })
 
+  it('adds each library’s fonts to the page’s head once, however many of its widgets are drawn', async () => {
+    const fontsFor = (library: string) => `data:text/css,/* ${library} */`
+    defineWidgetElement({ kit, indexFor, stylesheet: STYLESHEET, fontsFor, tag: 'fonts-widget' })
+    const elements = [
+      inPage<WidgetElement>('<fonts-widget library="shop" widget="product-card"></fonts-widget>'),
+      inPage<WidgetElement>('<fonts-widget library="shop" widget="product-card"></fonts-widget>'),
+      inPage<WidgetElement>('<fonts-widget library="news" widget="product-card"></fonts-widget>'),
+    ]
+    for (const element of elements) element.data = kettle
+    await expect.poll(() => elements.slice(0, 2).every((element) => rootOf(element))).toBe(true)
+    const linked = [...document.head.querySelectorAll('link[rel="stylesheet"][href^="data:"]')].map((link) => link.getAttribute('href'))
+    expect(linked).toEqual([fontsFor('shop'), fontsFor('news')])
+  })
+
   it('takes data and context a page set before the element was defined', async () => {
     const element = inPage<WidgetElement>('<late-widget library="shop" widget="product-card"></late-widget>')
     const open = vi.fn()
