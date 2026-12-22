@@ -27,8 +27,8 @@ email. Its `/studio.json` names `STUDIO_API` (else the API on 5198) and `STUDIO_
 ## Running it
 
 ```bash
-npm run dev:example  # from the repo's root: the newsroom on 5330 beside the studio, its API and the feed, signed in through the stand-in
-npm test             # the newsroom's, the feed's and the API's dev servers on free ports, and Chromium through every page
+npm run dev:example  # from the repo's root: the newsroom on 5330 beside the studio, its API and the app, signed in through the stand-in
+npm run test:loop    # the newsroom's, the app's and the API's dev servers on free ports, and Chromium through every page
 ```
 
 Open `http://localhost:5330`, sign in with any email, then make the **Example** library in the studio

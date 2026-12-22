@@ -79,11 +79,18 @@ jobs:
       - if: success()
         uses: actions/cache/save@v6
         with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.setup.outputs.task-cache-key }}
+          playwright: ${{ matrix.browser }}
+          task-cache-name: -${{ matrix.shard.name }}-${{ matrix.browser }}
+      # A shard takes a few minutes. One whose browser stops answering (now and then on Linux Chromium, #269) is stopped
+      # after ten and run once more; a test that fails is never run again.
+      - name: Tests (${{ matrix.shard.name }}, ${{ matrix.browser }})
+        run: |
+          tests() { timeout 600 vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=${{ matrix.browser }}; }
+          tests || { status=$?; [ "$status" = 124 ] || exit "$status"; echo "The tests stopped answering; running them once more."; tests; }
 
   # The whole loop: the example's feed's, the API's and the studio's dev servers, a widget of the feed's kit edited in the
-  # studio, published through the API, and drawn by the feed, in Chromium (apps/studio/test/loop/).
+  # studio, published through the API, and drawn by the feed, in Chromium (apps/studio/test/loop/); and the example's
+  # newsroom holding the studio, signed in through the stand-in provider (apps/example/newsroom/test/).
   loop:
     runs-on: ubuntu-latest
     steps:
@@ -93,11 +100,7 @@ jobs:
         with:
           playwright: chromium
       - run: vp run --cache studio-app#test:loop
-      - if: success()
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.setup.outputs.task-cache-key }}
+      - run: vp run --cache example-newsroom#test:loop
 
   build:
     runs-on: ubuntu-latest
