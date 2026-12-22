@@ -154,7 +154,7 @@ const pickedElement = () => (studio.node ? drawn(nodeSelector(studio.node)) : un
 <style scoped>
 .studio {
   position: relative;
-  height: 100dvh;
+  height: var(--editor-app-height);
   overflow: hidden;
   background-color: var(--editor-stage);
 }

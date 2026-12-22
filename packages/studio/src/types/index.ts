@@ -39,6 +39,8 @@ export interface HostOptions {
   server?: string
   headers?: SentHeaders
   session?: Session
+  // Told of a request the server refused (401), in place of the session signing in again.
+  unauthorized?: () => void
   modules?: readonly StudioModule[]
   app?: HostApp | (() => Promise<HostApp | { default: HostApp }>)
   name?: string
@@ -52,6 +54,8 @@ export interface HostOptions {
 export interface StudioAppOptions extends Omit<HostOptions, 'router'> {
   base?: string
   history?: RouterHistory
+  // Kept to the element it's mounted in, inside another app's page.
+  embedded?: boolean
 }
 
 export interface LibraryCover {

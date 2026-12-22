@@ -13,9 +13,8 @@ under pegboard's own stylesheet, with no component library and no CSS framework.
 npm install vue reka-ui @vueuse/core @munsonlabs/sigil https://pkg.pr.new/munsonlabs/curlytail/@curlytail/pegboard@main
 ```
 
-Using it, its look and tokens, every part's props and slots, and every type: in the docs,
-[Pegboard](https://curlytail-docs.pages.dev/pegboard/getting-started/introduction). Each part's demo is in its
-playground, `curlytail-pegboard.pages.dev`.
+Every part's demo, props, slots and types: its playground, `curlytail-pegboard.pages.dev`. Installing it, its look and
+its parts by group: in the docs, [Pegboard](https://curlytail-docs.pages.dev/pegboard/getting-started/introduction).
 
 ## Where things are
 
@@ -46,9 +45,9 @@ In `src/`, everything, types too, is imported by a relative path. An app may rea
 export condition), and there an alias would mean the app's own folder. Only `test/` imports by `@/` (`src/`).
 `npm run check` checks the types too: `vp check` checks the scripts, and `vue-tsc` the components.
 
-A new export needs its line in the docs' [Parts](https://curlytail-docs.pages.dev/pegboard/parts/base) or
-[Types](https://curlytail-docs.pages.dev/pegboard/api/types): `npm run check:api`, in `apps/docs`, fails until it's
-there.
+A new part needs its demo and usage in the playground (`playground/lib/catalogue.ts`), its reference made from its
+source; the playground's tests fail until each part has its usage. A new group also needs its row in the docs'
+[Parts](https://curlytail-docs.pages.dev/pegboard/parts).
 
 ## Writing a part
 
@@ -86,7 +85,7 @@ components/<kind>/<Part>/
 How it's styled:
 
 - **Tokens first.** A colour, corner, shadow, size step, speed, easing or layer (`z-index`) an app might theme is an
-  `--editor-*` token ([Tokens](https://curlytail-docs.pages.dev/pegboard/concepts/tokens)), never a literal, and the same role reads the same token in every part. A
+  `--editor-*` token ([Tokens](https://curlytail-docs.pages.dev/pegboard/the-look#tokens)), never a literal, and the same role reads the same token in every part. A
   value written in more than one part becomes a token.
 - **Its own custom properties are named for it**: `--base-<part>-<thing>` (`--base-button-height`,
   `--base-menu-item-tone`), never bare (`--tone`, `--focus`), so an app's own variables can't leak in.

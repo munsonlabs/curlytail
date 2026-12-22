@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { render } from 'vitest-browser-vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import BaseApp from '@/components/base/BaseApp/BaseApp.vue'
 import BaseDropdownMenu from '@/components/base/BaseDropdownMenu/BaseDropdownMenu.vue'
 import BasePopover from '@/components/base/BasePopover/BasePopover.vue'
 import BaseSpinner from '@/components/base/BaseSpinner/BaseSpinner.vue'
 import BaseSplitPanes from '@/components/base/BaseSplitPanes/BaseSplitPanes.vue'
 import { useLabels } from '@/composables/useLabels'
+import { usePageScheme } from '@/composables/usePageScheme'
+import { useShortcuts } from '@/composables/useShortcuts'
 import { useToaster } from '@/composables/useToaster'
 import { mountInApp } from '../mount'
 
@@ -114,6 +116,44 @@ describe('BaseApp', () => {
     expect(first.querySelector('.base-toaster')!.textContent).toContain('First')
     expect(first.querySelector('.base-toaster')!.textContent).not.toContain('Second')
     expect(second.querySelector('.base-toaster')!.textContent).toContain('Second')
+  })
+
+  it('contained, fills the element it’s in, with what’s fixed inside it placed against it', async () => {
+    const panel = Object.assign(document.createElement('div'), { style: 'margin: 3rem; height: 15rem' })
+    document.body.append(panel)
+    await render(
+      { render: () => h(BaseApp, { contained: true }, () => h('p', { style: 'position: fixed; inset: auto 0 0 auto' }, 'Pinned')) },
+      { container: panel },
+    )
+    await expect.element(page.getByText('Pinned')).toBeVisible()
+    const root = document.querySelector('.editor-app')!.getBoundingClientRect()
+    const given = panel.getBoundingClientRect()
+    expect([root.top, root.height]).toEqual([given.top, given.height])
+    expect(page.getByText('Pinned').element().getBoundingClientRect().bottom).toBe(given.bottom)
+    panel.remove()
+  })
+
+  it('contained, keeps its scheme on its root and hears its shortcuts only while focus is in it', async () => {
+    const pressed = ref(0)
+    const outside = Object.assign(document.createElement('button'), { textContent: 'The app’s own button' })
+    document.body.append(outside)
+    const Page = defineComponent(() => {
+      const scheme = usePageScheme()
+      scheme.value = 'dark'
+      useShortcuts([{ keys: ['meta', 'k'], run: () => pressed.value++ }])
+      return () => h('p', 'The page')
+    })
+    await render({ render: () => h(BaseApp, { contained: true }, () => h(Page)) })
+    await expect.element(page.getByText('The page')).toBeVisible()
+    await expect.poll(() => document.querySelector('.editor-app')!.classList.contains('dark')).toBe(true)
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    outside.focus()
+    await userEvent.keyboard('{Meta>}k{/Meta}')
+    expect(pressed.value).toBe(0)
+    await page.getByText('The page').click()
+    await userEvent.keyboard('{Meta>}k{/Meta}')
+    expect(pressed.value).toBe(1)
+    outside.remove()
   })
 
   it('gives its parts its words, English for any it leaves out', async () => {

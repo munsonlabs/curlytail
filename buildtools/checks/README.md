@@ -36,7 +36,8 @@ all's well. CI also runs `npm audit`, which fails on a high or critical advisory
   build asks for instead, and fails on any.
 - `outsideApp.ts` packs the studio and its peers, and unpacks each into a scratch app's `node_modules/`, under
   `node_modules/.cache/`. The app's one list of modules (extensions and releases) is its page's, built with Vite, and its
-  API's, run on Node. In Chromium, the page shows a library the API keeps, and releases' part on its card.
+  API's, run on Node. In Chromium, the page shows a library the API keeps, and releases' part on its card. The app's own
+  page at `/studio/` embeds it in a panel, showing the library and keeping the page's title.
 - It fails when the page's build reads a module it didn't list or a server's file, or the studio's build imports a
   package it doesn't name as a peer or dependency.
 - `audit.ts` says, for each advisory it lets through, why it can wait. It lets none through.

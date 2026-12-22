@@ -13,7 +13,7 @@
   flex-direction: column;
   width: calc(100vw - 2rem);
   max-width: var(--base-modal-width, 32rem);
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(var(--editor-app-height) - 2rem);
   overflow: hidden;
   translate: -50% -50%;
   border-radius: var(--base-modal-radius, var(--editor-radius-card));
@@ -65,7 +65,7 @@
 
 @media (min-width: 40rem) {
   :where(.base-modal) {
-    max-height: calc(100dvh - 4rem);
+    max-height: calc(var(--editor-app-height) - 4rem);
   }
   :where(.base-modal-header),
   :where(.base-modal-footer) {

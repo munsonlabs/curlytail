@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { useRafFn, useTimeoutFn } from '@vueuse/core'
+import { useTimeoutFn } from '@vueuse/core'
+import { useFixedFrame } from '../../../composables/useFixedFrame'
+import { useWhileMoving } from '../../../composables/useWhileMoving'
 import type { SelectionFrameProps } from './scripts/SelectionFrame.types'
 
 type Box = { top: number; left: number; width: number; height: number }
@@ -12,19 +14,22 @@ const props = withDefaults(defineProps<SelectionFrameProps>(), {
 })
 
 const boxes = ref<Box[]>([])
-function track() {
+const fixedFrame = useFixedFrame()
+function track(): boolean {
+  const frame = fixedFrame()
   const next = (props.elements() ?? []).map((element) => {
     const { top, left, width, height } = element.getBoundingClientRect()
-    return { top, left, width, height }
+    return { top: top - frame.top, left: left - frame.left, width, height }
   })
-  if (JSON.stringify(next) !== JSON.stringify(boxes.value)) boxes.value = next
+  if (JSON.stringify(next) === JSON.stringify(boxes.value)) return false
+  boxes.value = next
+  return true
 }
-const tracking = useRafFn(track, { immediate: false })
+const tracking = useWhileMoving(track)
 function follow(hidden: boolean | undefined) {
-  tracking.pause()
+  tracking.stop()
   if (hidden) return void (boxes.value = [])
-  track()
-  tracking.resume()
+  tracking.start()
 }
 // What it frames is on the page only once it's mounted: on a server, nothing is.
 onMounted(() => follow(props.hidden))

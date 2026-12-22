@@ -2,6 +2,7 @@ import { toValue, type MaybeRefOrGetter } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { escapeClosesALayer } from '../utils/dismiss'
 import { isTyping } from '../utils/isTyping'
+import { heardWithin, useContainedRoot } from './useContainedRoot'
 import { useKeyBindings } from './useKeyBindings'
 import type { ScriptDocs } from '../types/docs'
 import type { KeyBindings, Shortcut, ShortcutGroup, ShortcutItem } from '../types/keys'
@@ -49,12 +50,14 @@ export function matches(event: KeyboardEvent, keys: string[]): boolean {
  * (`escapeClosesALayer`): Reka UI's layers hear it after these, and only if it isn't stopped. The list can change (a
  * ref, or a getter). One with an `id` can be given other keys by the person (`ShortcutsSheet` with `rebindable`), and
  * is heard on those instead, `also` with them: `bindings` says which, the page's own `useKeyBindings()` unless it's
- * given another.
+ * given another. Inside a `contained` `BaseApp`, only keys pressed while focus is in it are heard.
  */
 export function useShortcuts(shortcuts: MaybeRefOrGetter<Shortcut[]>, { bindings = useKeyBindings() }: { bindings?: KeyBindings } = {}): void {
   const combinations = (shortcut: Shortcut) =>
     bindings.isRebound(shortcut.id) ? [bindings.keysOf(shortcut)] : [shortcut.keys, ...(shortcut.also ?? [])]
+  const root = useContainedRoot()
   useEventListener(globalThis.window, 'keydown', (event) => {
+    if (!heardWithin(root, event)) return
     if (event.key === 'Escape' && escapeClosesALayer()) return
     const typing = isTyping(event)
     const shortcut = toValue(shortcuts).find(

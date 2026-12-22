@@ -7,14 +7,14 @@ export interface EditorTheme {
   icon: string
 }
 
-/** A route as a page change sees it: Vue Router's, as far as `transitionPages` reads one. */
+/** A route as a page change sees it: Vue Router's, as far as `transitionPages` and `fadePagesIn` read one. */
 export interface PageRoute {
   path: string
   matched: unknown[]
 }
 
-/** The part of Vue Router `transitionPages` hooks into. */
+/** The part of Vue Router `transitionPages` and `fadePagesIn` hook into. */
 export interface PageRouter {
   beforeResolve: (guard: (to: PageRoute, from: PageRoute) => Promise<void> | void) => unknown
-  afterEach: (hook: () => unknown) => unknown
+  afterEach: (hook: (to: PageRoute, from: PageRoute) => unknown) => unknown
 }

@@ -94,6 +94,25 @@
 .editor-app .dark {
   color-scheme: dark;
 }
+/* A `contained` `BaseApp`: a box filling the element it's mounted in, outside the layer so no rule of the page's undoes it.
+   Its layout containment makes it what a fixed part inside is placed against, and its scheme beats the page's. */
+.editor-app.editor-app-contained {
+  display: block;
+  position: relative;
+  height: 100%;
+  contain: layout;
+  container-type: size;
+  --editor-app-height: 100cqh;
+}
+.editor-app-contained:focus {
+  outline: none;
+}
+.editor-app-contained.light {
+  color-scheme: light;
+}
+.editor-app-contained.dark {
+  color-scheme: dark;
+}
 /* The page's scheme as `usePageScheme` puts it on `<html>`: the browser's scrollbars and overscroll are drawn in it too. */
 :root.light {
   color-scheme: light;

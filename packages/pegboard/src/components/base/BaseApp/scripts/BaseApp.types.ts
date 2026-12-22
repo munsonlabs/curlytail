@@ -8,5 +8,6 @@ export interface BaseAppProps {
   tooltipDelay?: number
   labels?: Partial<Labels>
   accent?: string
+  contained?: boolean
   ui?: { root?: string; portals?: string }
 }

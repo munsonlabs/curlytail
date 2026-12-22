@@ -100,7 +100,7 @@ const plugins = [...host.pluginsFor({ ...host, library, workspace }), libraryFil
 <style scoped>
 .editor-page-error {
   display: grid;
-  height: 100dvh;
+  height: var(--editor-app-height);
   place-items: center;
   background: var(--editor-stage);
 }

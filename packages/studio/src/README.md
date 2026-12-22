@@ -1,7 +1,8 @@
 # studio/src
 
 `index.ts` is the entry. `createStudioApp.ts` makes the app: the host, the router (each change of page a view
-transition), and the frame, with the host provided to every page. Each folder is one part, with its own README.
+transition, or embedded, a fade within it), and the frame, with the host provided to every page. Unmounted, it stops
+what the host watches and the history it made. Each folder is one part, with its own README.
 
 | Folder        | What it holds                                                                                        |
 | ------------- | ---------------------------------------------------------------------------------------------------- |

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // An app outside the repo installs @curlytail/studio as npm would, its packed tarball beside its peers': its page mounts
-// the studio with two modules, and its API runs their server parts from the same list. Run after a build.
+// the studio with two modules, another embeds it under /studio/, and its API runs their server parts. An app the studio
+// edits builds its install with the app's own entries, and names its studio for a deploy. Run after a build.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -15,6 +16,7 @@ const PEERS = ['packages/core', 'packages/sdk', 'packages/pegboard']
 const APP = resolve('node_modules/.cache/outside-app')
 
 const PICKED = ['extensions', 'releases']
+const EMBEDDED_TITLE = 'The app'
 const LIBRARY = { id: 'field-notes', name: 'Field notes' }
 
 interface Manifest {
@@ -63,6 +65,23 @@ const { config } = await readStudioConfig()
 createStudioApp({ modules, server: config.api }).mount('#studio')
 `,
   )
+  // The app's own page at /studio/, with its own title and header, holding the studio in a panel.
+  mkdirSync(join(APP, 'studio'))
+  writeFileSync(
+    join(APP, 'studio', 'index.html'),
+    `<!doctype html><title>${EMBEDDED_TITLE}</title><header>The app's own header</header>
+<div id="panel" style="height: 30rem"></div><script type="module" src="../embedded.js"></script>\n`,
+  )
+  writeFileSync(
+    join(APP, 'embedded.js'),
+    `import '@curlytail/pegboard/style.css'
+import { createStudioApp, readStudioConfig } from '@curlytail/studio'
+import { modules } from './modules.js'
+
+const { config } = await readStudioConfig()
+createStudioApp({ modules, server: config.api, embedded: true, base: '/studio/' }).mount('#panel')
+`,
+  )
   writeFileSync(
     join(APP, 'api.js'),
     `import { localOnly } from '@curlytail/studio/server'
@@ -72,6 +91,44 @@ import { modules } from './modules.js'
 export const startApi = (folder, origins) => serveApi({ storage: fileStorage(folder), auth: localOnly, origins, modules, port: 0 })
 `,
   )
+}
+
+// An app the studio edits: its studio entry, a page reading what's published, and `curlytail()` installing it with its
+// element, each from the studio's entries for an app.
+function writeEditedApp(): void {
+  const app = join(APP, 'edited')
+  mkdirSync(app)
+  writeFileSync(
+    join(app, 'studio.js'),
+    `import { createKit } from '@curlytail/core'
+import { defineApp } from '@curlytail/studio/app'
+
+export default defineApp({ id: 'recipes', kit: createKit({ id: 'recipes' }), samples: [], widgets: [] })
+`,
+  )
+  writeFileSync(join(app, 'index.html'), '<!doctype html><script type="module" src="./page.js"></script>\n')
+  writeFileSync(join(app, 'page.js'), `import { useInstalledLibrary } from '@curlytail/studio/channels'\n\nconsole.log(typeof useInstalledLibrary)\n`)
+  writeFileSync(
+    join(app, 'vite.config.js'),
+    `import { curlytail } from '@curlytail/studio/vite'
+
+export default { plugins: [curlytail({ id: 'recipes', entry: 'studio.js', element: true })] }
+`,
+  )
+  writeFileSync(join(app, 'deploy.js'), `export { nameStudio } from '@curlytail/studio/deploy'\n`)
+}
+
+/** Its build installs the app beside its page, with its element, and its deploy step names a studio there. */
+async function buildEditedApp(): Promise<string[]> {
+  const app = join(APP, 'edited')
+  await build({ root: app, logLevel: 'silent', configFile: join(app, 'vite.config.js') })
+  const install = join(app, 'dist', 'curlytail')
+  if (!existsSync(join(install, 'app.json'))) return ['The app it edits built no install']
+  const { nameStudio } = await import(pathToFileURL(join(app, 'deploy.js')).href)
+  const named = await nameStudio(install, 'https://studio.example.com')
+  const problems = named.problem ? [`Its deploy step couldn't name the studio: ${named.problem}`] : []
+  if (!named.appJson?.files?.includes('element/build.js')) problems.push('The app it edits built no element')
+  return problems
 }
 
 // What the page's build read of the studio's: the halves of the modules it picked, and nothing of a server's.
@@ -89,7 +146,8 @@ function pageProblems(read: string[]): string[] {
 async function buildPage(): Promise<string[]> {
   const read: string[] = []
   const reading: Plugin = { name: 'outside-app:read', load: (id) => void read.push(id) }
-  await build({ root: APP, logLevel: 'silent', configFile: false, plugins: [reading], build: { outDir: 'dist' } })
+  const input = [join(APP, 'index.html'), join(APP, 'studio', 'index.html')]
+  await build({ root: APP, logLevel: 'silent', configFile: false, plugins: [reading], build: { outDir: 'dist', rolldownOptions: { input } } })
   return pageProblems(read)
 }
 
@@ -131,6 +189,10 @@ async function runApp(): Promise<string[]> {
     if (!(await shows(page, LIBRARY.name))) problems.push(`The studio never showed ${LIBRARY.name}, the library its API keeps`)
     // Releases' part on the library's card, drawn from what its server part says of the library.
     if (!(await shows(page, 'Not live'))) problems.push('The studio never showed where the library is live, from releases')
+    await page.goto(`${pageOrigin}/studio/`)
+    if (!(await shows(page, LIBRARY.name))) problems.push(`The studio embedded under /studio/ never showed ${LIBRARY.name}`)
+    if ((await page.title()) !== EMBEDDED_TITLE) problems.push('The studio embedded under /studio/ changed the page’s title')
+    if (!(await page.locator('#panel > .editor-app').count())) problems.push('The studio embedded under /studio/ isn’t in its panel')
   } finally {
     await served?.close()
     await browser.close()
@@ -148,8 +210,10 @@ const problems = undeclaredImports()
 try {
   for (const folder of [STUDIO, ...PEERS]) install(folder)
   writeApp()
+  writeEditedApp()
   problems.push(...(await buildPage()))
   problems.push(...(await runApp()))
+  problems.push(...(await buildEditedApp()))
 } catch (error) {
   problems.push(`It didn't run: ${(error as Error).message}`)
 }
@@ -157,5 +221,5 @@ rmSync(APP, { recursive: true, force: true })
 
 report(problems, {
   failed: 'An app outside the repo can’t run the studio from @curlytail/studio',
-  passed: `An app outside the repo installs @curlytail/studio, mounts it with ${PICKED.join(' and ')}, and runs their server parts.`,
+  passed: `An app outside the repo installs @curlytail/studio, mounts it with ${PICKED.join(' and ')}, runs their server parts, and builds an app's install.`,
 })

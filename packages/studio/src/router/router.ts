@@ -1,4 +1,4 @@
-import { type RouteLocationNormalized, type RouterHistory, createRouter, createWebHistory } from 'vue-router'
+import { type RouterHistory, createRouter, createWebHistory } from 'vue-router'
 import type { ModulePage, StudioModule } from '@curlytail/editor/host'
 import { scrollFor } from './scrollFor'
 
@@ -11,21 +11,19 @@ const SettingsPage = () => import('../pages/SettingsPage.vue')
 const ApiPage = () => import('../pages/ApiPage.vue')
 const EditorPage = () => import('../pages/EditorPage.vue')
 
-// A page is drawn afresh, and opened at its top, when this changes: another route, or another library.
-export const pageKey = (route: RouteLocationNormalized) => `${String(route.name)}:${String(route.params.library ?? '')}`
-
 const moduleRoute = ({ path, name, component, fills }: ModulePage) => ({ path: `/${path.replace(/^\//, '')}`, name, component, meta: { fills } })
 
 const OWN_PAGES = ['home', 'settings', 'api', 'dashboard', 'theme', 'samples', 'library-settings', 'edit']
 
-export function createStudioRouter(modules: readonly StudioModule[], history: RouterHistory = createWebHistory()) {
+// Kept to an element (`embedded`), the router leaves the window's scroll alone: the frame's own is `scrollWithin`'s.
+export function createStudioRouter(modules: readonly StudioModule[], history: RouterHistory = createWebHistory(), { embedded = false } = {}) {
   for (const module of modules)
     for (const page of module.pages ?? [])
       if (OWN_PAGES.includes(page.name))
         throw new Error(`[curlytail] ${module.name}'s page can't be named "${page.name}": it's one of the studio's own.`)
   return createRouter({
     history,
-    scrollBehavior: scrollFor(pageKey),
+    scrollBehavior: embedded ? undefined : scrollFor,
     routes: [
       { path: '/', name: 'home', component: HomePage },
       {
