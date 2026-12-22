@@ -8,25 +8,32 @@ on:
 permissions:
   contents: read
 
-# Each job runs its steps through `vp run --cache`, restores its own task cache in Setup, and saves it once it succeeds.
+# The test, loop, build and checks jobs run their steps through `vp run --cache`, each job's task cache kept by Setup.
+# Each stops after 30 minutes, ten times its usual: a hung runner fails, to be run again, instead of holding a release.
 jobs:
-  check:
+  format-lint-types:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up
+        uses: ./.github/actions/setup
         with:
           task-cache: 'false'
-      - run: vp check
-      # The docs' API pages held to each package's entries.
-      - run: vp run docs-app#check:api
+      - name: Format, lint and types (vp check)
+        run: vp check
+      - name: The docs' API pages against each package's entries
+        run: vp run docs-app#check:api
 
-  # Every package's tests, a package's test/browser/ specs in real Chromium. Pegboard's screenshots aren't among them
-  # (npm run test:shots, on the machine their baselines were drawn on). Split across runners, pegboard, core and the
-  # editor, the modules and the rest each a runner of its own, one package at a time on each: a runner's few cores
-  # shared by several packages' browsers miss a test's waits.
+  # Every package's tests, a package's test/browser/ specs in real Chromium, and in WebKit too on main and in Pull
+  # request's runs: as a pull request opens, but not on the pushes Branch runs after. Pegboard's screenshots aren't
+  # among them (npm run test:shots, on the machine their baselines were drawn on). Split across runners, pegboard, core
+  # and the editor, the modules and the rest each a runner of its own, one package at a time on each: a runner's few
+  # cores shared by several packages' browsers miss a test's waits.
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -41,45 +48,10 @@ jobs:
             }
     name: test (${{ matrix.shard.name }}, ${{ matrix.browser }})
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up
         uses: ./.github/actions/setup
-        with:
-          playwright: chromium
-          task-cache-name: -${{ matrix.shard.name }}
-      - run: vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=chromium
-      - if: success()
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.setup.outputs.task-cache-key }}
-
-  # The browser specs in the Safari engine too: main only.
-  test-webkit:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard:
-          - { name: pegboard, filter: '--filter @curlytail/pegboard' }
-          - { name: core-editor, filter: '--filter @curlytail/core --filter @curlytail/editor' }
-          - { name: modules, filter: "--filter './packages/modules/*'" }
-          - {
-              name: rest,
-              filter: "--filter !@curlytail/pegboard --filter !@curlytail/core --filter !@curlytail/editor --filter '!./packages/modules/*' --filter !curlytail",
-            }
-    name: test-webkit (${{ matrix.shard.name }})
-    steps:
-      - uses: actions/checkout@v7
-      - id: setup
-        uses: ./.github/actions/setup
-        with:
-          playwright: webkit
-          task-cache-name: -${{ matrix.shard.name }}
-      - run: vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=webkit
-      - if: success()
-        uses: actions/cache/save@v6
         with:
           playwright: ${{ matrix.browser }}
           task-cache-name: -${{ matrix.shard.name }}-${{ matrix.browser }}
@@ -90,58 +62,64 @@ jobs:
           tests() { timeout 600 vp run ${{ matrix.shard.filter }} --cache --concurrency-limit 1 test -- --browser.name=${{ matrix.browser }}; }
           tests || { status=$?; [ "$status" = 124 ] || exit "$status"; echo "The tests stopped answering; running them once more."; tests; }
 
-  # The whole loop: the example's feed's, the API's and the studio's dev servers, a widget of the feed's kit edited in the
-  # studio, published through the API, and drawn by the feed, in Chromium (apps/studio/test/loop/); and the example's
+  # The whole loop: the example app's, the API's and the studio's dev servers, a widget of the app's kit edited in the
+  # studio, published through the API, and drawn by the app, in Chromium (apps/studio/test/loop/); and the example's
   # newsroom holding the studio, signed in through the stand-in provider (apps/example/newsroom/test/).
   loop:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up
         uses: ./.github/actions/setup
         with:
           playwright: chromium
-      - run: vp run --cache studio-app#test:loop
-      - run: vp run --cache example-newsroom#test:loop
+      - name: The studio's loop
+        run: vp run --cache studio-app#test:loop
+      - name: The example's newsroom
+        run: vp run --cache example-newsroom#test:loop
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up
         uses: ./.github/actions/setup
         with:
           playwright: chromium
-      - run: vp run -r --cache build
-      # What readers download of core and pegboard, each against its budget, and core's stylesheet whole: they need the
-      # build.
-      - run: node buildtools/checks/size.ts packages/core packages/pegboard
-      - run: node buildtools/checks/stylesheet.ts
-      # A fresh app with core and Vue alone builds, none of core's optional peers installed: it needs the build too.
-      - run: node buildtools/checks/bareApp.ts
-      # An app outside the repo installs @curlytail/studio packed, and runs its page in Chromium and its API: it needs the
-      # build too.
-      - run: node buildtools/checks/outsideApp.ts
-      # Every link in the docs site, built above as static pages, goes to a page and an anchor it has.
-      - run: vp run --cache docs-app#check:pages
-      # Every package's dist, for a later job to publish. The artifact is rooted at `packages/`, the paths' common folder,
-      # so it's downloaded there.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Build every package
+        run: vp run -r --cache build
+      - name: The checks that read the build (buildtools/checks)
+        run: vp run checks:built
+      - name: Every link in the docs site goes to a page and an anchor it has
+        run: vp run --cache docs-app#check:pages
+      # Every public package is in packages/; the modules are private, carried by the studio. The artifact is rooted at
+      # `packages/`, the paths' common folder, so it's downloaded there.
+      - name: Keep each package's dist for a later job to publish
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: packages/*/dist
           retention-days: 1
 
-  packages:
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - id: setup
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up
         uses: ./.github/actions/setup
-      - run: vp run --cache checks
-      # The build tools' own tests: what Release publishes, and when.
-      - run: vp run --cache test:buildtools
-      # Every package's types, each by its own tsconfig, and the build tools' (the root's typecheck).
-      - run: vp run -r --cache typecheck
-      # No high or critical advisory against a dependency (.npmrc's audit-level).
-      - run: npm audit
+      - name: The repo's checks (buildtools/checks)
+        run: vp run --cache checks
+      - name: The build tools' tests
+        run: vp run --cache test:buildtools
+      - name: The build tools' types
+        run: vp run --cache typecheck:buildtools
+      - name: Every package's types
+        run: vp run -r --cache typecheck
+      - name: No high or critical advisory against a dependency (npm audit, at .npmrc's level)
+        run: npm audit
