@@ -2,13 +2,17 @@ name: Deploy sites
 
 on:
   # Release deploys the live sites after CI passes on main, Branch each branch's previews; both once DEPLOY_SITES is
-  # `true`. Dispatch deploys a branch by hand, every site or the one named.
+  # `true`. Either, or dispatch by hand, deploys every site or the one named.
   workflow_call:
     inputs:
       branch:
         description: The branch to deploy; main is the live sites
         type: string
         required: true
+      site:
+        description: One site from buildtools/deploy/sites.ts; empty for every site
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       branch:
@@ -16,7 +20,7 @@ on:
         type: string
         default: main
       site:
-        description: One site from buildtools/deploy/sites.ts (pegboard, app); empty for every site
+        description: One site from buildtools/deploy/sites.ts (pegboard, app, docs); empty for every site
         type: string
         default: ''
 

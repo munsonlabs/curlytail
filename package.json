@@ -6,20 +6,15 @@
   "workspaces": [
     "packages/*",
     "packages/modules/*",
-    "packages/ai-cli",
-    "apps/api",
-    "apps/example",
-    "apps/studio",
+    "apps/*",
+    "apps/example/*",
     "apps/example/packages/*",
-    "apps/example/feed",
-    "apps/example/newsroom",
-    "apps/example/story-page",
     "apps/example/extensions/*"
   ],
   "type": "module",
   "scripts": {
-    "dev": "vp run -r dev",
     "dev:example": "vp run example#dev",
+    "dev:docs": "vp run docs-app#dev",
     "dev:oidc": "node apps/studio/oidc/devOidc.ts",
     "pipeline:example": "vp run example#pipeline",
     "build": "vp run -r build",

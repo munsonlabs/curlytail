@@ -28,8 +28,8 @@ Its entries are in `package.json`'s `exports`, each for one thing, so an app dow
   at all.
 - What a reader downloads of each entry a reader's page loads, and of the stylesheet, has a budget
   (`buildtools/checks/size.ts`), set a little over what it weighs.
-- The docs' API pages are held to every entry: `npm run check:api`, in the `docs` branch's `apps/docs`, fails until a
-  name added to one is listed, linked to the file that declares it, or one taken out is gone.
+- The docs' API pages are held to every entry: `npm run check:api`, in `apps/docs`, fails until a name added to one is
+  listed, linked to the file that declares it, or one taken out is gone.
 - `test/shared.spec.ts` reads the entries from `package.json`. One added and not in `SHARED_MODULES` fails until it's
   shared. `OPTIONAL_MODULES`, the icon and video entries, are shared only once the page has loaded them or a host says
   how, so an app's bundler never looks for a peer the app hasn't got.

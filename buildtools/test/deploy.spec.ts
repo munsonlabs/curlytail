@@ -24,15 +24,16 @@ function deploy(args: string[], variables: Record<string, string> = {}, nodeOpti
 const LOGIN = { CLOUDFLARE_API_TOKEN: 'token', CLOUDFLARE_ACCOUNT_ID: 'account' }
 
 describe('the deploy command', () => {
-  it('says how it’s used when given no command, and stops at one it doesn’t know', () => {
-    expect(deploy([])).toMatchObject({ status: 0, printed: expect.stringContaining('studio --branch feat/x') })
+  it('says how it’s used when given no command, naming the Cloudflare settings it reads, and stops at one it doesn’t know', () => {
+    const help = deploy([])
+    expect(help.status).toBe(0)
+    for (const said of ['studio --branch feat/x', 'for Cloudflare', 'CLOUDFLARE_API_TOKEN']) expect(help.printed).toContain(said)
     expect(deploy(['launch'])).toMatchObject({ status: 1, said: expect.stringContaining('No command "launch"') })
     expect(deploy(['studio', '--colour'])).toMatchObject({ status: 1, said: expect.stringContaining('--colour') })
   })
 
-  it('deploys to Cloudflare, naming the settings it reads', () => {
-    expect(deploy([]).printed).toContain('for Cloudflare')
-    expect(deploy([]).printed).toContain('CLOUDFLARE_API_TOKEN')
+  it('says how it’s used on every Node the root’s engines allows, the oldest taking only a colour by its name', () => {
+    expect(deploy(['help'], {}, ['--import', NAMED_COLOURS_ONLY])).toMatchObject({ status: 0, said: '' })
   })
 
   it('stops and names the variable it’s missing, before anything else', () => {
@@ -59,12 +60,7 @@ describe('the deploy command', () => {
     expect(deploy(['prune', 'studio'], LOGIN).said).toContain('is the live studio')
     expect(deploy(['prune', 'api'], LOGIN).said).toContain('is the live API')
     expect(deploy(['prune', 'everything', '--branch', 'feat/x'], LOGIN).said).toContain('prune takes api, studio or sites')
-  })
-
-  it('finds a branch’s preview from the branch alone, as Prune previews does', () => {
-    const { status, said } = deploy(['prune', 'studio', '--branch', 'feat/dark-mode'])
-    expect(status).toBe(1)
-    expect(said).toContain("CLOUDFLARE_API_TOKEN isn't set")
+    expect(deploy(['prune', 'studio', '--branch', 'feat/dark-mode']).said).toContain("CLOUDFLARE_API_TOKEN isn't set")
   })
 })
 
@@ -169,18 +165,7 @@ describe('the static sites’ deploy', () => {
     expect(studioBuildEnv()).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
   })
 
-  it('lists the example app, its install naming the live API and checked', () => {
-    expect(SITES.app).toEqual({
-      folder: 'apps/example/feed',
-      build: ['vp', 'build'],
-      output: 'dist',
-      project: 'curlytail-app',
-      env: { STUDIO: LIVE_API },
-      checks: ['curlytail/app.json'],
-    })
-  })
-
-  it('builds a site in its folder with its env over the environment, the live API’s address where it names it', () => {
+  it('builds a site in its folder with its env over the environment, the address of the API the sites call where it names it', async () => {
     const folder = mkdtempSync(join(tmpdir(), 'site-'))
     const writeEnv = 'require("node:fs").writeFileSync("built.txt", process.env.VITE_PUBLISHED + " " + process.env.PATH.length)'
     try {

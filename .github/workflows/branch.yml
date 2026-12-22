@@ -23,10 +23,14 @@ jobs:
     uses: ./.github/workflows/packages-preview.yml
 
   # The branch's own studio, beside the live one, once CI passes: on when the repository variable DEPLOY_PREVIEWS is
-  # `true`. Prune previews takes it down when the branch is deleted.
+  # `true`. Prune previews takes it down when the branch is deleted. None for a `docs/` branch, which previews only the
+  # docs, nor for main run by hand, whose studio and sites are the live ones Release deploys. None for a `dependabot/`
+  # branch either, whose runs get no Actions secrets to deploy with.
   studio-preview:
     needs: verify
-    if: vars.DEPLOY_PREVIEWS == 'true'
+    if: >-
+      vars.DEPLOY_PREVIEWS == 'true' && github.ref_name != 'main' && !startsWith(github.ref_name, 'docs/') &&
+      !startsWith(github.ref_name, 'dependabot/')
     uses: ./.github/workflows/deploy-studio.yml
     with:
       branch: ${{ github.ref_name }}
@@ -34,11 +38,15 @@ jobs:
 
   # The static sites (buildtools/deploy/sites.ts) for this branch, each at its own address on Pages, once CI passes:
   # on when the repository variable DEPLOY_SITES is `true`. Prune previews deletes them when the branch is deleted.
-  # With studio previews on, after the branch's studio and API, as the example app names that API.
+  # With studio previews on, after the branch's studio and API, as the example app names that API. A `docs/` branch
+  # deploys only the docs site, and a `dependabot/` one none.
   sites-preview:
     needs: [verify, studio-preview]
-    if: ${{ !failure() && !cancelled() && vars.DEPLOY_SITES == 'true' }}
+    if: >-
+      ${{ !failure() && !cancelled() && vars.DEPLOY_SITES == 'true' && github.ref_name != 'main' &&
+      !startsWith(github.ref_name, 'dependabot/') }}
     uses: ./.github/workflows/deploy-sites.yml
     with:
       branch: ${{ github.ref_name }}
+      site: ${{ startsWith(github.ref_name, 'docs/') && 'docs' || '' }}
     secrets: inherit

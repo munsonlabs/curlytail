@@ -1,0 +1,7 @@
+# The one script not in a file is index.html's theme, allowed by its hash (test/headers.spec.ts keeps it right). The
+# home page's phone frames the example app, and asks it and the API its app.json names whether its library is live.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-cDjOp0U1ip6dCuu/h6iNAyXWeuhOgT5O5u/FJf0DyjQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; frame-src https://curlytail-app.pages.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

@@ -12,8 +12,8 @@ Widgets as JSON, the studio that edits them, and the server that publishes them.
 
 ---
 
-Widgets as JSON, drawn by an app's own components; a studio that edits them; a server that publishes them. An app
-gives Curlytail a kit, and its widgets can change from then on without a release of the app.
+An app gives Curlytail a kit of its own components, and its widgets can change from then on without a release of the
+app.
 
 **The docs: [curlytail-docs.pages.dev](https://curlytail-docs.pages.dev).** Start at
 [What Curlytail is](https://curlytail-docs.pages.dev/guide/getting-started/introduction), then
@@ -31,7 +31,7 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 | [`@curlytail/server`](packages/server)     | Inside `@curlytail/studio`                                                                                           | The studio's server: its API and what's published, as a Worker or on any Node host           |
 | [`@curlytail/studio`](packages/studio)     | [![npm](https://img.shields.io/npm/v/@curlytail/studio?label=)](https://www.npmjs.com/package/@curlytail/studio)     | The studio in one package: its app, the editor alone, its API, and each module               |
 | [`@curlytail/pegboard`](packages/pegboard) | [![npm](https://img.shields.io/npm/v/@curlytail/pegboard?label=)](https://www.npmjs.com/package/@curlytail/pegboard) | The UI kit an editor in Vue is made of, on Reka UI; it imports nothing of Curlytail          |
-| [`@curlytail/ai-cli`](packages/ai-cli)             | [![npm](https://img.shields.io/npm/v/@curlytail/ai-cli?label=)](https://www.npmjs.com/package/@curlytail/ai-cli)     | The `curlytail-ai` command: the AI on your own Claude Code login, as one bundle              |
+| [`@curlytail/ai-cli`](packages/ai-cli)     | [![npm](https://img.shields.io/npm/v/@curlytail/ai-cli?label=)](https://www.npmjs.com/package/@curlytail/ai-cli)     | The `curlytail-ai` command: the AI on your own Claude Code or Codex login, as one bundle     |
 
 - **Modules** (`packages/modules/`): each feature a studio can leave out, in one list its pages and its API share, each
   an entry of `@curlytail/studio`: `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`
@@ -43,11 +43,8 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | [`apps/studio`](apps/studio)   | The studio as it's deployed: plain static files on Cloudflare Pages                                  |
 | [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own             |
-| [`packages/ai-cli`](packages/ai-cli)           | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                |
-| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its feed, its newsroom (`npm run dev:example`) |
-
-The docs site, `curlytail-docs.pages.dev`, is built from its own branch, `docs`, which adds `apps/docs` to main and is
-rebased onto it as main moves.
+| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its page, its newsroom (`npm run dev:example`) |
+| [`apps/docs`](apps/docs)       | The docs site, drawn by pegboard, at `curlytail-docs.pages.dev` (`npm run dev:docs`)                 |
 
 ## Running it
 
@@ -59,7 +56,7 @@ npm install                                     # Node is the version in .node-v
 npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
-npm run dev:example                             # the studio on 5197, its API on 5198, the example's feed on 5320 and newsroom on 5330
+npm run dev:example                             # the studio on 5197, its API on 5198, the example app on 5320 and its newsroom on 5330
 npm run dev:oidc                                # the same, signing in through an OIDC provider in Docker
 npx vp check                                    # format, lint and types
 npx vp run -r typecheck                         # every package's types, each by its own tsconfig
@@ -69,7 +66,7 @@ npx vp run verify                               # every check CI runs, and every
 ```
 
 In the docs: [Run a studio](https://curlytail-docs.pages.dev/guide/getting-started/running-a-studio) walks through the loop,
-and [the example's README](apps/example/README.md) says how the feed draws a library named `Example`.
+and [the example's README](apps/example/README.md) says how the example app draws a library named `Example`.
 
 ## Working on it
 
@@ -79,7 +76,9 @@ A package's own README says what it holds and how its parts work together.
   built to `dist/` as `.mjs` with its types. Vue and the repo's packages are left out.
 - Pegboard, knowing nothing of Curlytail, builds on shipkit's own config.
 - An app's config is shipkit's `vueConfig(import.meta.url)`: its folders come from the config's own, so it builds the
-  same run from anywhere (`vp build --config apps/example/feed/vite.config.ts` from the root).
+  same run from anywhere (`vp build --config apps/example/app/vite.config.ts` from the root).
+- Node reads a config's own imports from each package's build, so a config reads a package's entry from source with
+  `importFromSource` (`packages/vite.source.ts`), and a plugin through its dev server (`ssrLoadModule`).
 - **Tests.** `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit. They read
   every other package from source, through the `curlytail-source` entries in their `exports`
   (`packages/vite.source.ts`; the example's own packages through `sourceAliasesIn`), so nothing is built first.
@@ -98,11 +97,14 @@ what it reads:
 - `vp check`: format, lint and types.
 - Every package's tests, the browser specs in Chromium; in WebKit too on `main` and as a pull request opens, not on
   each push after it.
-- The whole loop in Chromium (`apps/studio/test/loop/`): a widget of the feed's kit edited in the studio, published
-  through the API, and drawn by the feed.
-- `npm run build`, with core's and pegboard's sizes against their budgets.
-- `npm run checks` ([`buildtools/checks`](buildtools/checks)), every package's type check, and
-  `node buildtools/checks/audit.ts`.
+- The whole loop in Chromium (`apps/studio/test/loop/`): a widget of the example app's kit edited in the studio,
+  published through the API, and drawn by the app. The example's newsroom holding the studio, signed in through the stand-in
+  provider (`apps/example/newsroom/test/`).
+- `npm run build`, then `npm run checks:built`: core's and pegboard's sizes against their budgets, core's stylesheet,
+  a bare app, an app outside the repo, and what each public package ships.
+- `npm run checks` ([`buildtools/checks`](buildtools/checks)), the build tools' own tests and types
+  (`npm run test:buildtools` and `typecheck:buildtools`), the docs' API pages and links, and every package's type
+  check. CI runs `npm audit` too, which needs the network.
 
 Pegboard's screenshots aren't among them: their baselines are drawn on one machine, and checked there by pegboard's
 `npm run test:shots`.
@@ -122,9 +124,10 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 - **A studio of your own**: in the docs,
   [Deploying a studio](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio), its page on any static host and its
   API as a Worker or on Node.
-- **This repository's studio**: `vp run deploy api`, then `vp run deploy studio`, or **Deploy studio** from GitHub
+- **This repository's studio**: `vp run deploy api`, then `vp run deploy studio`, on `main` (on another branch they
+  deploy its preview), or **Deploy studio** from GitHub
   ([`apps/studio`](apps/studio/README.md#deploying-it) says what to set up).
-- **The static sites** (pegboard's playground, the example app): `vp run deploy sites`, or from GitHub
+- **The static sites** (pegboard's playground, the example app, the docs site): `vp run deploy sites`, or from GitHub
   once `DEPLOY_SITES` is `true`.
 - `vp run deploy` alone lists every command; [`buildtools/deploy`](buildtools/deploy) says what each does.
 
@@ -134,7 +137,7 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 | ------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
 | `packages/modules/` | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews |
-| `apps/`             | What's deployed: the studio, its API, the AI's command, and the example app                                  |
+| `apps/`             | What's deployed: the studio, its API, the AI's command, the docs site, and the example app                   |
 | `buildtools/`       | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
 
 - [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.

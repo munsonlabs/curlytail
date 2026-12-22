@@ -26,6 +26,6 @@ It's part of the foundation, so it knows the server's own paths, never a module'
   core's peer. `./checks` imports core's `./editing` too.
 - `SERVER_ROUTES` is the server's routes as data, each with the least role it needs. The server's test holds it to
   what the server registers.
-- The docs' API pages are held to every entry: `npm run check:api`, in the `docs` branch's `apps/docs`, fails until a
-  name added to one is listed, linked to the file that declares it.
+- The docs' API pages are held to every entry: `npm run check:api`, in `apps/docs`, fails until a name added to one is
+  listed, linked to the file that declares it.
 - `bin/curlytail.js` runs `src/command/` through Vite where there's source, so a change runs with nothing built.

@@ -34,12 +34,20 @@ export const SITES: Record<string, Site> = {
     project: 'curlytail-pegboard',
   },
   app: {
-    folder: 'apps/example/feed',
+    folder: 'apps/example/app',
     build: ['vp', 'build'],
     output: 'dist',
     project: 'curlytail-app',
-    env: { STUDIO: LIVE_API },
+    env: { STUDIO: SITES_API },
     checks: ['curlytail/app.json'],
+  },
+  docs: {
+    folder: 'apps/docs',
+    build: ['npm', 'run', 'build'],
+    output: 'dist',
+    project: 'curlytail-docs',
+    env: { DOCS_SITE_URL: 'https://curlytail-docs.pages.dev' },
+    checks: ['guide/getting-started/introduction', 'llms.txt'],
   },
 }
 
