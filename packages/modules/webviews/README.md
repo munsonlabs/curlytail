@@ -14,9 +14,10 @@ is always a library and its webviews together. Leave the module out and librarie
 
 ## Using it
 
-It's in a studio's pages' list of modules alone, as a webview's library is kept and released with its library's. An app
-says its webviews in its studio entry (`defineApp({ webviews })`, `@curlytail/builds/app`). In the docs:
-[Webviews](https://curlytail-docs.pages.dev/studio-package/the-studio/webviews).
+A studio lists it once, in its one list of modules, which its pages and its API share, as
+`@curlytail/studio/modules/webviews`. It has no server part, as a webview's library is kept and released with its
+library's: in the API it's its name alone. An app says its webviews in its studio entry (`defineApp({ webviews })`,
+`@curlytail/builds/app`). In the docs: [Webviews](https://curlytail-docs.pages.dev/studio-package/the-studio/webviews).
 
 ## Entries
 

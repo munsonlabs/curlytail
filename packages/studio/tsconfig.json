@@ -1,8 +1,8 @@
 {
   "extends": "@munsonlabs/shipkit/tsconfig/lib",
   "compilerOptions": {
-    "customConditions": ["curlytail-source", "source"]
+    "customConditions": ["curlytail-source"]
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts", "*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "bundle/**/*.ts", "test/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist"]
 }

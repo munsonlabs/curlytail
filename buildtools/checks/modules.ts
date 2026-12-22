@@ -1,17 +1,9 @@
 #!/usr/bin/env node
-// How Curlytail's packages link up, and the map of it (buildtools/checks/modules.md):
-// - Imports point down: foundation (core, sdk, editor) imports no host or module, a host no module, a module only
-//   foundation and pegboard (its tests may also run it with hosts and other modules), each through an exported entry.
-// - A module's `studio.js` loads its components lazily: no `.vue` imported at the top.
-// - Every service a package asks for (`service('name')`) is in its `curlytail.uses` or `provides`, and every one it uses
-//   is asked for. A service is optional, so one provided by none is shown on the map, not refused.
-// - A studio app's pages and server list the same modules that have both parts.
-//
-//   node buildtools/checks/modules.ts           checks
-//   node buildtools/checks/modules.ts --write   writes modules.md beside it, then checks
+// How Curlytail's packages link up, held to the layers, and the map of it (modules.md, with --write): see the README.
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { filesUnder, report, workspaceFolders } from '../script.ts'
+import { dirname, join } from 'node:path'
+import { filesUnder, manifestOf, report, workspaceFolders } from '../script.ts'
 
 interface Package {
   folder: string
@@ -37,9 +29,12 @@ const MAY_IMPORT: Record<string, string[]> = {
 }
 const FOUNDATION = ['packages/core', 'packages/sdk', 'packages/editor']
 const HOSTS = ['packages/server', 'packages/studio']
+const BUNDLE = 'packages/studio/bundle'
+// The AI's command, published as one bundle: the foundation, and the modules whose server and clients it runs.
+const AI_CLI = 'packages/ai-cli'
 
 const CURLYTAIL_IMPORT = /(?:from|import\()\s*['"](@curlytail\/[^'"]+)['"]/g
-const SERVICE_CALL = /\bservice\(\s*['"]([\w-]+)['"]/g
+const SERVICE_CALL = /\bservice(?:<[^>]*>)?\(\s*['"]([\w-]+)['"]/g
 const TOP_LEVEL_VUE_IMPORT = /^import\s[^\n]*['"][^'"\n]+\.vue['"]/m
 
 function curlytailPackages(): Package[] {
@@ -64,14 +59,16 @@ function filesIn(folder: string, parts: string[]): string[] {
     .filter((file) => /\.(?:m?[jt]s|vue)$/.test(file) && !file.endsWith('.d.ts'))
 }
 
-const codeFiles = (folder: string) => filesIn(folder, ['src', 'bin', 'test'])
+const codeFiles = (folder: string) => filesIn(folder, ['src', 'bin', 'bundle', 'test'])
 
 const sourceFiles = (folder: string) => filesIn(folder, ['src', 'bin'])
 
-function foldersAllowedFor(pkg: Package, file: string, modules: Package[]): string[] {
+function foldersAllowedFor(pkg: Package, file: string, packages: Package[]): string[] {
+  if (file.startsWith(`${BUNDLE}/`)) return packages.map((each) => each.folder)
+  if (pkg.folder === AI_CLI) return [...FOUNDATION, ...packages.filter((each) => each.isModule).map((module) => module.folder)]
   if (!pkg.isModule) return MAY_IMPORT[pkg.folder] ?? []
   if (!file.startsWith(join(pkg.folder, 'test'))) return [...FOUNDATION, PEGBOARD]
-  return [...FOUNDATION, PEGBOARD, ...HOSTS, ...modules.map((module) => module.folder)]
+  return [...FOUNDATION, PEGBOARD, ...HOSTS, ...packages.filter((each) => each.isModule).map((module) => module.folder)]
 }
 
 /** `@curlytail/core/editing` → `@curlytail/core` and `./editing`. */
@@ -83,11 +80,7 @@ function splitSpecifier(specifier: string): { packageName: string; entry: string
 function importProblems(pkg: Package, packagesByName: Map<string, Package>): string[] {
   const problems: string[] = []
   for (const file of codeFiles(pkg.folder)) {
-    const allowed = foldersAllowedFor(
-      pkg,
-      file,
-      [...packagesByName.values()].filter((each) => each.isModule),
-    )
+    const allowed = foldersAllowedFor(pkg, file, [...packagesByName.values()])
     for (const [, specifier] of readFileSync(file, 'utf8').matchAll(CURLYTAIL_IMPORT)) {
       const { packageName, entry } = splitSpecifier(specifier)
       const imported = packagesByName.get(packageName)
@@ -137,22 +130,53 @@ function mapProblems(map: string): string[] {
   return unpadded(written) === unpadded(map) ? [] : [`${MAP_FILE} is out of date: run node buildtools/checks/modules.ts --write`]
 }
 
-const STUDIO_APPS = [{ pages: 'apps/studio/src/modules.ts', server: 'apps/api/src/modules.ts' }]
+// Every code file of the repo's, from its root: none built, installed or ignored.
+const repoCode = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
+  .split('\n')
+  .filter((file) => /\.(?:m?[jt]s|vue)$/.test(file) && !file.endsWith('.d.ts'))
 
-/** `@curlytail/releases/studio` → `@curlytail/releases`. */
-function modulesListed(file: string): Set<string> {
-  if (!existsSync(file)) return new Set()
-  const names = [...readFileSync(file, 'utf8').matchAll(CURLYTAIL_IMPORT)].map(([, specifier]) => splitSpecifier(specifier).packageName)
-  return new Set(names)
+const APPS = ['apps/studio', 'apps/api', 'apps/example']
+
+/** What an app may import of Curlytail's: `@curlytail/studio`'s entries, and its peers. */
+function appProblems(packagesByName: Map<string, Package>): string[] {
+  const studio = packagesByName.get('@curlytail/studio')
+  const peers = Object.keys(manifestOf('packages/studio').peerDependencies ?? {})
+  const appFiles = repoCode.filter((file) => APPS.some((app) => file.startsWith(`${app}/`)))
+  return appFiles.flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(CURLYTAIL_IMPORT)].flatMap(([, specifier]) => {
+      const { packageName, entry } = splitSpecifier(specifier)
+      if (peers.includes(packageName)) return []
+      if (packageName !== studio?.name) return [`${file}: imports ${packageName}; an app imports @curlytail/studio and its peers alone`]
+      return entry in studio.exports ? [] : [`${file}: imports ${specifier}, which @curlytail/studio doesn't export`]
+    }),
+  )
 }
 
-function studioAppProblems(packages: Package[]): string[] {
-  const both = packages.filter((pkg) => pkg.isModule && './studio' in pkg.exports && './server' in pkg.exports)
-  return STUDIO_APPS.flatMap(({ pages, server }) => {
-    const [inPages, inServer] = [modulesListed(pages), modulesListed(server)]
-    return both
-      .filter((pkg) => inPages.has(pkg.name) !== inServer.has(pkg.name))
-      .map((pkg) => `${inPages.has(pkg.name) ? server : pages}: ${pkg.name} is in the other list, and not in this one`)
+const RELATIVE_IMPORT = /(?:\bfrom|\bimport\(?)\s*['"](\.{1,2}\/[^'"?]+)/g
+
+// What a relative import may reach outside its own workspace, each the repo's own and never published.
+const RELATIVE_REACH: Record<string, string> = {
+  'packages/vite.source.ts': 'the aliases a config or a test reads every package from source by',
+  'packages/vite.lib.ts': "every package's build, the same for each",
+  'buildtools/': "the repo's own scripts: the loop tests' dev servers, a deploy's (tested beside the app it deploys) and the brand's marks",
+  'packages/ai-cli/src/vite.ts': "the AI in the API's dev server, loading modules that aren't published from source",
+  'apps/example/aliases.ts': "the example's own packages read from source by its configs, as the repo's are",
+}
+
+const mayReach = (target: string) => Object.keys(RELATIVE_REACH).some((path) => target === path || (path.endsWith('/') && target.startsWith(path)))
+
+/** Each relative import that leaves the workspace it's written in for anything but the repo's own config. */
+function relativeImportProblems(): string[] {
+  const workspaces = workspaceFolders()
+  const workspaceOf = (file: string) => workspaces.filter((folder) => file.startsWith(`${folder}/`)).sort((a, b) => b.length - a.length)[0]
+  return repoCode.flatMap((file) => {
+    const own = workspaceOf(file)
+    if (!own) return []
+    return [...readFileSync(file, 'utf8').matchAll(RELATIVE_IMPORT)].flatMap(([, specifier]) => {
+      const target = join(dirname(file), specifier)
+      if (target.startsWith(`${own}/`) || mayReach(target)) return []
+      return [`${file}: imports ${specifier}, outside ${own}; import it through a package's entry`]
+    })
   })
 }
 
@@ -168,7 +192,8 @@ const problems = [
   ...packages.flatMap(lazyStudioProblems),
   ...packages.flatMap(serviceProblems),
   ...mapProblems(map),
-  ...studioAppProblems(packages),
+  ...appProblems(packagesByName),
+  ...relativeImportProblems(),
 ]
 
 report(problems, {

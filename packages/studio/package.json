@@ -1,11 +1,14 @@
 {
   "name": "@curlytail/studio",
   "version": "0.0.0",
-  "private": true,
-  "description": "The whole studio as an app: libraries, settings, and the modules it's given.",
+  "description": "The studio for Curlytail widgets, in one package: the studio as an app, the editor alone, its API, and each module, an entry each.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/munsonlabs/curlytail.git",
+    "directory": "packages/studio"
+  },
   "files": [
-    "src",
     "dist"
   ],
   "type": "module",
@@ -15,7 +18,201 @@
       "curlytail-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
+    },
+    "./editor": {
+      "curlytail-source": "./bundle/editor.ts",
+      "import": "./dist/editor.mjs",
+      "types": "./dist/editor.d.mts"
+    },
+    "./module": {
+      "curlytail-source": "./bundle/module.ts",
+      "import": "./dist/module.mjs",
+      "types": "./dist/module.d.mts"
+    },
+    "./server": {
+      "curlytail-source": "./bundle/server.ts",
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
+    },
+    "./server/node": {
+      "curlytail-source": "./bundle/server/node.ts",
+      "import": "./dist/server/node.mjs",
+      "types": "./dist/server/node.d.mts"
+    },
+    "./modules": {
+      "node": {
+        "curlytail-source": "./bundle/modules/server.ts",
+        "import": "./dist/modules/server.mjs",
+        "types": "./dist/modules/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/server.ts",
+        "import": "./dist/modules/server.mjs",
+        "types": "./dist/modules/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/studio.ts",
+        "import": "./dist/modules/studio.mjs",
+        "types": "./dist/modules/studio.d.mts"
+      }
+    },
+    "./modules/ai": {
+      "node": {
+        "curlytail-source": "./bundle/modules/ai/server.ts",
+        "import": "./dist/modules/ai/server.mjs",
+        "types": "./dist/modules/ai/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/ai/server.ts",
+        "import": "./dist/modules/ai/server.mjs",
+        "types": "./dist/modules/ai/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/ai/studio.ts",
+        "import": "./dist/modules/ai/studio.mjs",
+        "types": "./dist/modules/ai/studio.d.mts"
+      }
+    },
+    "./modules/ai/server": {
+      "curlytail-source": "./bundle/modules/ai/server.ts",
+      "import": "./dist/modules/ai/server.mjs",
+      "types": "./dist/modules/ai/server.d.mts"
+    },
+    "./modules/builds": {
+      "node": {
+        "curlytail-source": "./bundle/modules/builds/server.ts",
+        "import": "./dist/modules/builds/server.mjs",
+        "types": "./dist/modules/builds/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/builds/server.ts",
+        "import": "./dist/modules/builds/server.mjs",
+        "types": "./dist/modules/builds/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/builds/studio.ts",
+        "import": "./dist/modules/builds/studio.mjs",
+        "types": "./dist/modules/builds/studio.d.mts"
+      }
+    },
+    "./modules/builds/server": {
+      "curlytail-source": "./bundle/modules/builds/server.ts",
+      "import": "./dist/modules/builds/server.mjs",
+      "types": "./dist/modules/builds/server.d.mts"
+    },
+    "./modules/extensions": {
+      "node": {
+        "curlytail-source": "./bundle/modules/extensions/server.ts",
+        "import": "./dist/modules/extensions/server.mjs",
+        "types": "./dist/modules/extensions/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/extensions/server.ts",
+        "import": "./dist/modules/extensions/server.mjs",
+        "types": "./dist/modules/extensions/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/extensions/studio.ts",
+        "import": "./dist/modules/extensions/studio.mjs",
+        "types": "./dist/modules/extensions/studio.d.mts"
+      }
+    },
+    "./modules/extensions/server": {
+      "curlytail-source": "./bundle/modules/extensions/server.ts",
+      "import": "./dist/modules/extensions/server.mjs",
+      "types": "./dist/modules/extensions/server.d.mts"
+    },
+    "./modules/inspector": {
+      "node": {
+        "curlytail-source": "./bundle/modules/inspector/server.ts",
+        "import": "./dist/modules/inspector/server.mjs",
+        "types": "./dist/modules/inspector/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/inspector/server.ts",
+        "import": "./dist/modules/inspector/server.mjs",
+        "types": "./dist/modules/inspector/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/inspector/studio.ts",
+        "import": "./dist/modules/inspector/studio.mjs",
+        "types": "./dist/modules/inspector/studio.d.mts"
+      }
+    },
+    "./modules/inspector/server": {
+      "curlytail-source": "./bundle/modules/inspector/server.ts",
+      "import": "./dist/modules/inspector/server.mjs",
+      "types": "./dist/modules/inspector/server.d.mts"
+    },
+    "./modules/layouts": {
+      "node": {
+        "curlytail-source": "./bundle/modules/layouts/server.ts",
+        "import": "./dist/modules/layouts/server.mjs",
+        "types": "./dist/modules/layouts/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/layouts/server.ts",
+        "import": "./dist/modules/layouts/server.mjs",
+        "types": "./dist/modules/layouts/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/layouts/studio.ts",
+        "import": "./dist/modules/layouts/studio.mjs",
+        "types": "./dist/modules/layouts/studio.d.mts"
+      }
+    },
+    "./modules/layouts/server": {
+      "curlytail-source": "./bundle/modules/layouts/server.ts",
+      "import": "./dist/modules/layouts/server.mjs",
+      "types": "./dist/modules/layouts/server.d.mts"
+    },
+    "./modules/releases": {
+      "node": {
+        "curlytail-source": "./bundle/modules/releases/server.ts",
+        "import": "./dist/modules/releases/server.mjs",
+        "types": "./dist/modules/releases/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/releases/server.ts",
+        "import": "./dist/modules/releases/server.mjs",
+        "types": "./dist/modules/releases/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/releases/studio.ts",
+        "import": "./dist/modules/releases/studio.mjs",
+        "types": "./dist/modules/releases/studio.d.mts"
+      }
+    },
+    "./modules/releases/server": {
+      "curlytail-source": "./bundle/modules/releases/server.ts",
+      "import": "./dist/modules/releases/server.mjs",
+      "types": "./dist/modules/releases/server.d.mts"
+    },
+    "./modules/webviews": {
+      "node": {
+        "curlytail-source": "./bundle/modules/webviews/server.ts",
+        "import": "./dist/modules/webviews/server.mjs",
+        "types": "./dist/modules/webviews/server.d.mts"
+      },
+      "worker": {
+        "curlytail-source": "./bundle/modules/webviews/server.ts",
+        "import": "./dist/modules/webviews/server.mjs",
+        "types": "./dist/modules/webviews/server.d.mts"
+      },
+      "default": {
+        "curlytail-source": "./bundle/modules/webviews/studio.ts",
+        "import": "./dist/modules/webviews/studio.mjs",
+        "types": "./dist/modules/webviews/studio.d.mts"
+      }
+    },
+    "./modules/webviews/server": {
+      "curlytail-source": "./bundle/modules/webviews/server.ts",
+      "import": "./dist/modules/webviews/server.mjs",
+      "types": "./dist/modules/webviews/server.d.mts"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "dev": "vp pack --watch",
@@ -25,21 +222,39 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@curlytail/core": "*",
-    "@curlytail/editor": "*",
-    "@curlytail/pegboard": "*",
-    "@curlytail/sdk": "*",
-    "@munsonlabs/sitereader": "*",
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.7",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@lezer/highlight": "1.2.5",
+    "@munsonlabs/sigil": "^0.1.0",
+    "aws4fetch": "1.0.20",
+    "jose": "6.2.19",
     "oidc-client-ts": "3.5.0",
     "vue-router": "4.6.4"
   },
   "devDependencies": {
+    "@curlytail/ai": "*",
+    "@curlytail/builds": "*",
+    "@curlytail/editor": "*",
+    "@curlytail/extensions": "*",
+    "@curlytail/inspector": "*",
+    "@curlytail/layouts": "*",
+    "@curlytail/releases": "*",
+    "@curlytail/server": "*",
+    "@curlytail/webviews": "*",
     "@munsonlabs/shipkit": "*",
+    "@munsonlabs/sitereader": "*",
     "@munsonlabs/tokengate": "*",
     "vue": "3.5.42"
   },
   "peerDependencies": {
-    "vue": ">=3"
+    "@curlytail/core": "0.x",
+    "@curlytail/pegboard": "0.x",
+    "@curlytail/sdk": "0.x",
+    "vue": "^3.5.0"
   },
   "curlytail": {
     "uses": [

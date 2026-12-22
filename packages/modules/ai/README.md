@@ -11,9 +11,10 @@ answer is held to the kit before it's kept, and asked again until it fits. Leave
 
 ## Using it
 
-A studio lists it twice, in its pages' modules and its API's. A dev server that runs the AI adds its routes as
-middleware (`createAiMiddleware`, from `./node`), as `curlytailAiPlugin` in `packages/ai-cli` does. In the docs:
-[The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai).
+A studio lists it once, in its one list of modules, which its pages and its API share, as
+`@curlytail/studio/modules/ai`: its studio part on the page, its server part in the API. A dev server that runs the AI
+adds its routes as middleware (`createAiMiddleware`, from `./node`), as `curlytailAiPlugin` in `packages/ai-cli` does. In the
+docs: [The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai).
 
 ## Entries
 

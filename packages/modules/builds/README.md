@@ -20,7 +20,8 @@ The stories feed installs with its plugin (`./vite`).
 
 ## Using it
 
-A studio lists it twice, `buildsStudio()` in its pages' modules and `builds` in its API's. In the docs:
+A studio lists it once, in its one list of modules, which its pages and its API share, as
+`@curlytail/studio/modules/builds`: its studio part on the page, its server part in the API. In the docs:
 [Builds](https://curlytail-docs.pages.dev/studio-package/the-studio/builds).
 
 ## Entries

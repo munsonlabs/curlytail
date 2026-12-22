@@ -6,15 +6,29 @@
 
 </div>
 
-The whole studio as an app: its libraries, its settings, and the modules it's given. It isn't published yet;
-`apps/studio` is the studio deployed with it.
+The studio for Curlytail widgets in one package: the studio as an app, the editor alone, its API, and each module, an
+entry each. `apps/studio` and `apps/api` are the studio deployed with it.
 
-Its app, its host and every name it exports: in the docs,
+```sh
+npm install @curlytail/studio @curlytail/core @curlytail/sdk @curlytail/pegboard vue
+```
+
+Its entries, the one list of modules its page and its API share, and every name it exports: in the docs,
 [Studio](https://curlytail-docs.pages.dev/studio-package/getting-started/introduction). What a person does in it:
 [The studio](https://curlytail-docs.pages.dev/studio-package/the-studio/overview).
 
 ## Changing it
 
+- **What's published** is `src/`, the studio's app frame and a host like the server, and `bundle/`, the other entries.
+  `bundle/` only re-exports the editor, the server and each module, a module's halves in `modules/<name>/`. It's the
+  one folder that may import any package (`buildtools/checks/modules.ts`).
+- `vp pack` builds both into one `dist/`, the entries and their sources named in `package.json`'s exports. It carries
+  every package of the repo's but its peers (`vue`, core, the sdk, pegboard), each from its source, its types too, and
+  leaves what's on npm to the app. Each chunk imports its own styles. Only `dist/` ships.
+- A module's entry is its studio part by default, and its server part under the `node` and `worker` conditions. In the
+  repo, `packages/vite.source.ts` reads it the same way, `serverPackagesFromSource` for an API.
+- `npm run checks` holds its entries, what it ships and its peers (`buildtools/checks/studioPackage.ts`). After a build,
+  `buildtools/checks/outsideApp.ts` installs it packed into an app outside the repo and runs its page and its API.
 - The router names no module's page. Each change of page is a view transition (pegboard's `transitionPages`): the
   header's pills, its tabs' highlight and each library's card glide into place while the rest crossfades.
 - Every page is drawn in pegboard's `BaseApp`. A page that `fills` the window (an editor) has it to itself; any other

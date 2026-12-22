@@ -6,39 +6,42 @@
 
 </div>
 
-The studio's API as it's deployed: [`@curlytail/server`](../../packages/server) with the modules that have a server
-part (`src/modules.ts`). It's a Cloudflare Worker of its own over an R2 bucket, at an address of its own.
+The studio's API as it's deployed: [`@curlytail/studio`](../../packages/studio)'s server with the studio's modules
+(`apps/studio/src/modules.ts`), each its server part here. It's a Cloudflare Worker of its own over an R2 bucket, at an
+address of its own.
 
 - It answers `/api/*`, letting in only its OIDC provider's tokens.
 - It answers `/published/*`, open to any app.
 - Anything else is a 404.
 
 The studio's page ([`apps/studio`](../studio)) is static files elsewhere, calling it by its address. The API answers it
-with CORS (`STUDIO_ORIGINS`). Its module list and the studio's name the same modules, or `npm run checks` fails.
+with CORS (`STUDIO_ORIGINS`). It imports only `@curlytail/studio`'s entries and its peers, as an app outside would.
 
 | File             | What it is                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------- |
-| `src/modules.ts` | `serverModules`, the modules' server parts                                          |
-| `src/worker.ts`  | The Worker: `cloudflareWorker({ modules })` (`@curlytail/server/cloudflare`)        |
+| `src/worker.ts`  | The Worker: `cloudflareWorker({ modules })` (`@curlytail/studio/server`)            |
 | `wrangler.json`  | The Worker as wrangler deploys it: `curlytail-api` on the `curlytail-studio` bucket |
 | `vite.config.ts` | On this machine: the server in Vite's dev server (`curlytailServer`, from source)   |
 
-**`src/modules.ts`** lists:
+**`src/worker.ts`.** Its modules are the studio's list, imported from `apps/studio/src/modules.ts`. Under a Worker's
+export condition, each `@curlytail/studio/modules/<name>` is that module's server part:
 
 - ai: a build handed to the Curlytail AI it names;
 - builds: each library's apps;
 - extensions: each library's own blocks;
-- releases: publishing.
+- releases: publishing;
+- the inspector, layouts and webviews, which have none, their names alone.
 
-**`src/worker.ts`.** Its sign-in is `oidcFromEnv()`, or what's addressed to this machine. Its CORS is `STUDIO_ORIGINS`,
-and its bucket `LIBRARIES`.
+Its tsconfig names the `node` condition, so TypeScript reads each module as its server part too. Its sign-in is
+`oidcFromEnv()`, or what's addressed to this machine. Its CORS is `STUDIO_ORIGINS`, and its bucket `LIBRARIES`.
 
 **`wrangler.json`.** Beside it, `wrangler.preview.json` is a branch's Worker (named by the deploy), on
 `curlytail-studio-previews`.
 
 **`vite.config.ts`.**
 
-- Its modules are the Worker's. Builds offers `CURLYTAIL_APP` as a new library's app, when it's set.
+- Its modules are the Worker's, read as their server halves (`serverPackagesFromSource`). Builds offers
+  `CURLYTAIL_APP` as a new library's app, when it's set.
 - It keeps what's published in `server/data/`, or the folder `STUDIO_DATA` names.
 - It answers the studio on 5197 (`STUDIO_ORIGINS`).
 - It has the Curlytail AI in it for this machine (`curlytailAiPlugin()`, from `packages/ai-cli`).
@@ -73,7 +76,7 @@ your own is in the docs: [Deploying a studio](https://curlytail-docs.pages.dev/g
 
 1. stops and names any setting it's missing;
 2. makes the R2 bucket when it's missing;
-3. builds every package (the Worker bundles the modules' builds);
+3. builds every package (the Worker bundles `@curlytail/studio`'s build);
 4. deploys the Worker with `wrangler deploy`, its settings given as it's deployed.
 
 Those settings are `STUDIO_ORIGINS`, the studio's address, and each of its sign-in settings that's set: `OIDC_ISSUER`,

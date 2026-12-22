@@ -1,7 +1,7 @@
 // The API on Workers, a Worker of its own over R2, letting in only its provider's tokens; a branch's beside the live one.
 import { execFileSync } from 'node:child_process'
 import { done, step, stop } from '../../script.ts'
-import { cloudflareApi, ensureBucket, readLogin } from './api.ts'
+import { PERMISSION, cloudflareApi, ensureBucket, readLogin } from './client.ts'
 import { checkLocked, checkPublishing, checkSignedIn, untilItsUp } from './checks.ts'
 import { ensureProject } from './pages.ts'
 import { deletePreviewFolder, keptUnder } from './r2.ts'
@@ -21,7 +21,7 @@ async function scriptHeaders(): Promise<Record<string, string>> {
 /** With the deploy's own client of the provider set, it also publishes a file signed in as it and reads it back. */
 export async function deployApi(which: { branch?: string }): Promise<void> {
   const api = whichApi(which)
-  const login = readLogin()
+  const login = readLogin([PERMISSION.r2, PERMISSION.pages, PERMISSION.workers])
   const call = cloudflareApi(login)
   let address = ''
   if (!process.env.OIDC_ISSUER?.trim()) console.log('\n  No OIDC_ISSUER set: the API lets nobody in but to what it publishes until it is.')
@@ -35,8 +35,8 @@ export async function deployApi(which: { branch?: string }): Promise<void> {
     console.log(`  ${studioAddress}`)
 
     step(`Building, and deploying the Worker "${api.worker}" as ${api.isLive ? 'the live API' : `${api.branch}'s preview`}`)
-    // The Worker bundles its modules from their builds, and what those import, so every package is built first.
-    execFileSync('vp', ['run', '-r', '--cache', 'build'], { cwd: API_FOLDER_ON_DISK, stdio: 'inherit' })
+    // The Worker bundles @curlytail/studio's build, and what it imports, so they're built first.
+    execFileSync('vp', studioPackagesBuild(), { cwd: API_FOLDER_ON_DISK, stdio: 'inherit' })
     deployWorker(login, { folder: API_FOLDER_ON_DISK, worker: api.worker, preview: !api.isLive, vars: apiVars(api, studioAddress) })
     address = api.isLive ? await liveApiAddress(call, api.worker) : await workerAddress(call, api.worker)
     await untilItsUp(address)
@@ -60,7 +60,7 @@ export async function deployApi(which: { branch?: string }): Promise<void> {
 export async function pruneApi(which: { branch?: string }): Promise<void> {
   const api = whichApi(which)
   if (api.isLive) stop('That is the live API: prune only takes down a preview, named by --branch.')
-  const call = cloudflareApi(readLogin())
+  const call = cloudflareApi(readLogin([PERMISSION.r2, PERMISSION.workers]))
 
   try {
     step(`What ${api.branch}'s API published, in the "${STUDIO.previewBucket}" bucket`)

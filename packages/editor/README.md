@@ -9,6 +9,9 @@
 The editor for Curlytail widgets, as a component: the canvas, a block's props, the widget as JSON, what's wrong with
 it, and undo.
 
+It's published inside [`@curlytail/studio`](../studio): its `.` is `@curlytail/studio/editor`, and its `./host` is
+`@curlytail/studio/module`.
+
 ## Entries
 
 | Entry    | What it is                                                                              |

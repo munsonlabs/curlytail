@@ -8,6 +8,9 @@
 
 The studio's server: its API and what's published, behind its auth, on any host.
 
+It's published inside [`@curlytail/studio`](../studio): its `.` and `./cloudflare` are `@curlytail/studio/server`, and
+its `./node` is `@curlytail/studio/server/node`.
+
 The server knows no host. Where it runs gives it a **Storage** for each request, where what's published is kept. It's
 also given an **auth**, which says whether a request may come in. `./cloudflare` runs it as a Worker over R2, letting in
 its OIDC provider's tokens. `./node` runs it in Vite's dev server, or on any Node host or container. The studio's page is

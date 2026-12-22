@@ -13,9 +13,10 @@ libraries draw with the kit's own blocks.
 
 ## Using it
 
-A studio lists it twice, in its pages' modules and its API's. In the docs:
-[Extensions](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions), and making one in
-[Kit extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions).
+A studio lists it once, in its one list of modules, which its pages and its API share, as
+`@curlytail/studio/modules/extensions`: its studio part on the page, its server part in the API. In the docs:
+[Extensions](https://curlytail-docs.pages.dev/studio-package/the-studio/extensions), and making one in [Kit
+extensions](https://curlytail-docs.pages.dev/guide/guides/kit-extensions).
 
 Loading an extension into a kit is core's (`withExtensions` in `@curlytail/core/editing`), as an app does it too.
 Finding, checking and zipping one is `@curlytail/core/extensions`'.

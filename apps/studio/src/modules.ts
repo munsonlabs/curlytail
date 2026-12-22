@@ -1,20 +1,10 @@
-import type { StudioModule } from '@curlytail/editor/host'
-import ai from '@curlytail/ai/studio'
-import { buildsStudio } from '@curlytail/builds/studio'
-import extensions from '@curlytail/extensions/studio'
-import inspector from '@curlytail/inspector/studio'
-import layouts from '@curlytail/layouts/studio'
-import releases from '@curlytail/releases/studio'
-import webviews from '@curlytail/webviews/studio'
+import ai from '@curlytail/studio/modules/ai'
+import builds from '@curlytail/studio/modules/builds'
+import extensions from '@curlytail/studio/modules/extensions'
+import inspector from '@curlytail/studio/modules/inspector'
+import layouts from '@curlytail/studio/modules/layouts'
+import releases from '@curlytail/studio/modules/releases'
+import webviews from '@curlytail/studio/modules/webviews'
 
-// The API's are in apps/api/src/modules.ts. `npm run checks` keeps a module with a server part in both lists or
-// neither; inspector, layouts and webviews have none, so they're in this one alone.
-export const studioModules: StudioModule[] = [
-  ai,
-  buildsStudio({ followInstalls: import.meta.env.DEV }),
-  extensions,
-  inspector,
-  layouts,
-  releases,
-  webviews,
-]
+// The pages' and the API's (apps/api) one list: each import is a module's studio half on the page, its server half there.
+export const modules = [ai, builds, extensions, inspector, layouts, releases, webviews]

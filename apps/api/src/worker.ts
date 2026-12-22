@@ -1,4 +1,4 @@
-import { cloudflareWorker } from '@curlytail/server/cloudflare'
-import { serverModules } from './modules'
+import { cloudflareWorker } from '@curlytail/studio/server'
+import { modules } from 'studio-app/modules'
 
-export default cloudflareWorker({ modules: serverModules })
+export default cloudflareWorker({ modules })

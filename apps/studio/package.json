@@ -15,17 +15,10 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@curlytail/ai": "*",
-    "@curlytail/builds": "*",
     "@curlytail/core": "*",
-    "@curlytail/editor": "*",
-    "@curlytail/extensions": "*",
-    "@curlytail/inspector": "*",
-    "@curlytail/layouts": "*",
     "@curlytail/pegboard": "*",
-    "@curlytail/releases": "*",
+    "@curlytail/sdk": "*",
     "@curlytail/studio": "*",
-    "@curlytail/webviews": "*",
     "vue": "3.5.42"
   },
   "devDependencies": {

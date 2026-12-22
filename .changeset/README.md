@@ -2,11 +2,9 @@
 
 Every change to what a published package ships needs a changeset: a small file in this folder naming the packages it
 touches, the bump level, and the line that will appear in their changelogs. Releases are driven by
-[Changesets](https://github.com/changesets/changesets), as in `munsonlabs/packages`.
+[Changesets](https://github.com/changesets/changesets).
 
-- The published packages are `@curlytail/core`, `@curlytail/sdk`, `@curlytail/pegboard` and `@curlytail/ai-cli`.
-- A private one needs none, as Changesets leaves it alone (`privatePackages` in `config.json`): it's never versioned
-  and never tagged.
+A change to a package the studio carries (the editor, the server, a module) is the studio's.
 
 ## Writing one
 
@@ -41,10 +39,11 @@ Merging that pull request publishes to npm every public package whose version np
 
 A `private` package is left as it is, with no version and no changelog, and is never published.
 
-Four packages are public, and the rest are private:
+Five packages are public, and the rest are private:
 
 - `@curlytail/core` and `@curlytail/sdk`, what an app installs;
 - `@curlytail/pegboard`, the UI kit;
+- `@curlytail/studio`, the studio as one bundle carrying the editor, the server and the modules, an entry each;
 - `@curlytail/ai-cli` (`packages/ai-cli`), the AI's command as one bundle carrying what isn't on npm yet.
 
 Each one's first changeset waits here, so their first release is a Version Packages pull request, never a `0.0.0`

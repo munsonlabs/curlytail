@@ -2,7 +2,7 @@
   "name": "api-app",
   "version": "0.0.0",
   "private": true,
-  "description": "The studio's API as it's deployed: @curlytail/server as a Cloudflare Worker over R2, with the modules the studio's pages have a server part of, at an address of its own; and on this machine, on a port of its own.",
+  "description": "The studio's API as it's deployed, a Cloudflare Worker over R2, and on this machine a dev server of its own.",
   "type": "module",
   "scripts": {
     "dev": "vp dev --port 5198 --strictPort",
@@ -11,11 +11,10 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@curlytail/ai": "*",
-    "@curlytail/builds": "*",
-    "@curlytail/extensions": "*",
-    "@curlytail/releases": "*",
-    "@curlytail/server": "*"
+    "@curlytail/core": "*",
+    "@curlytail/sdk": "*",
+    "@curlytail/studio": "*",
+    "studio-app": "*"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

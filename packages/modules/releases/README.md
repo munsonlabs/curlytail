@@ -13,8 +13,9 @@ is pointing the channel at an earlier release.
 
 ## Using it
 
-A studio lists it twice, in its pages' modules and its API's. In the docs:
-[Releases and channels](https://curlytail-docs.pages.dev/studio-package/the-studio/releases).
+A studio lists it once, in its one list of modules, which its pages and its API share, as
+`@curlytail/studio/modules/releases`: its studio part on the page, its server part in the API. In the docs: [Releases
+and channels](https://curlytail-docs.pages.dev/studio-package/the-studio/releases).
 
 ## Entries
 
