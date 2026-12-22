@@ -1,9 +1,9 @@
 import { CONDITION_OPS } from '@curlytail/core/editing'
 import type { ComponentProp, Definition, Kit } from '@curlytail/core'
 import { type DescribedBlock, describeKit } from '@curlytail/sdk/checks'
+import { NODE_FIELDS, WIDGET_FIELDS } from './edits'
 
-// JSON Schemas for a model's structured output, made from the kit: a list of edits (`createEditSchema`), or a list of
-// whole widgets (`createWidgetsSchema`). Only the kit's blocks, props and paths are in them.
+// JSON Schemas for a model's structured output, made from the kit: a list of edits, or of whole widgets.
 
 type Schema = Record<string, unknown>
 
@@ -114,7 +114,7 @@ const DEFINITION = {
   properties: {
     version: { type: 'integer' },
     kind: { const: 'component', description: 'Only for a component: a reusable piece widgets use as a block, given props.' },
-    id: { type: 'string' },
+    id: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]*$' },
     name: { type: 'string' },
     match: { type: 'array', items: conditionTest(DATA_PATH) },
     vars: STRINGS,
@@ -139,15 +139,15 @@ const edit = (op: string, properties: Schema, required: string[] = []) => ({
 })
 
 // A `set` of a path under one of `fields`, on whatever `target` names (a node, a variant, or neither: the widget).
-const setEdit = (target: Schema, fields: string) =>
-  edit('set', { ...target, path: { type: 'string', pattern: `^(${fields})(\\..+)?$` }, value: {} }, [...Object.keys(target), 'path'])
+const setEdit = (target: Schema, fields: readonly string[]) =>
+  edit('set', { ...target, path: { type: 'string', pattern: `^(${fields.join('|')})(\\.[\\w-]+)*$` }, value: {} }, [...Object.keys(target), 'path'])
 
 const named = { type: 'string' }
 
 const EDITS = [
-  setEdit({ node: named }, 'props|bind|on|if|style|bindStyle|styleWhen|hover|pressed|focus|slot'),
-  setEdit({ variant: named }, 'group|when|vars|overrides'),
-  setEdit({}, 'name|match|vars|state|props'),
+  setEdit({ node: named }, NODE_FIELDS),
+  setEdit({ variant: named }, ['group', 'when', 'vars', 'overrides']),
+  setEdit({}, WIDGET_FIELDS),
   edit('add', { parent: named, index: INDEX, node: { $ref: '#/$defs/node' } }, ['parent', 'node']),
   edit('remove', { node: named }, ['node']),
   edit('move', { node: named, parent: named, index: INDEX }, ['node', 'parent']),

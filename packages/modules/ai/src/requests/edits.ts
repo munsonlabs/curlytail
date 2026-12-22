@@ -1,4 +1,5 @@
 import type { Definition, TreeNode, Variant } from '@curlytail/core'
+import { isRecord } from '@curlytail/core/definitions'
 import { clone, findNode, parentOf } from '@curlytail/core/editing'
 import { nodesOf } from './nodes'
 
@@ -22,14 +23,12 @@ export interface EditProblem {
 
 type Bag = Record<string, unknown>
 
-const NODE_FIELDS = ['props', 'bind', 'on', 'if', 'style', 'bindStyle', 'styleWhen', 'hover', 'pressed', 'focus', 'slot']
+export const NODE_FIELDS = ['props', 'bind', 'on', 'if', 'style', 'bindStyle', 'styleWhen', 'hover', 'pressed', 'focus', 'slot']
 // A widget's own `props` are a component's: what its uses can give it.
-const WIDGET_FIELDS = ['name', 'match', 'vars', 'state', 'fixedColors', 'props']
+export const WIDGET_FIELDS = ['name', 'match', 'vars', 'state', 'fixedColors', 'props']
 
 // What an edit names (a node, a variant), as a sentence says it.
 const named = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value))
-
-const isBag = (value: unknown): value is Bag => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 // They reach what every object is made from, so setting one would change every object, never the widget.
 const UNSETTABLE = new Set(['__proto__', 'constructor', 'prototype'])
@@ -40,7 +39,7 @@ function setPath(target: Bag, path: string, value: unknown) {
   const last = keys.pop()!
   let current = target
   for (const key of keys) {
-    if (!isBag(current[key])) {
+    if (!isRecord(current[key])) {
       if (value === null) return
       current[key] = {}
     }
@@ -86,7 +85,7 @@ function addNode(draft: Definition, edit: Edit): string | undefined {
   const parent = findNode(draft.root, named(edit.parent))
   if (!parent) return `no node "${named(edit.parent)}"`
   const node = edit.node as Partial<TreeNode> | undefined
-  if (!isBag(node) || typeof node.id !== 'string' || typeof node.type !== 'string') return 'needs a "node" with an id and a type'
+  if (!isRecord(node) || typeof node.id !== 'string' || typeof node.type !== 'string') return 'needs a "node" with an id and a type'
   if (findNode(draft.root, node.id)) return `there's already a node "${node.id}"`
   const children = (parent.children ??= [])
   children.splice(insertAt(children, edit.index), 0, node as TreeNode)
@@ -119,7 +118,7 @@ function moveNode(draft: Definition, edit: Edit): string | undefined {
 
 function addVariant(draft: Definition, edit: Edit): string | undefined {
   const variant = edit.variant as Partial<Variant> | undefined
-  if (!isBag(variant) || typeof variant.id !== 'string') return 'needs a "variant" with an id'
+  if (!isRecord(variant) || typeof variant.id !== 'string') return 'needs a "variant" with an id'
   if (draft.variants?.some((each) => each.id === variant.id)) return `there's already a variant "${variant.id}"`
   ;(draft.variants ??= []).push(variant as Variant)
   return undefined
@@ -132,7 +131,7 @@ function removeVariant(draft: Definition, edit: Edit): string | undefined {
 }
 
 function replaceWidget(draft: Definition, edit: Edit): string | undefined {
-  if (!isBag(edit.definition) || !isBag(edit.definition.root)) return 'needs a whole "definition"'
+  if (!isRecord(edit.definition) || !isRecord(edit.definition.root)) return 'needs a whole "definition"'
   for (const key of Object.keys(draft)) delete (draft as unknown as Bag)[key]
   Object.assign(draft, clone(edit.definition))
   return undefined
@@ -149,10 +148,10 @@ const OPS: Record<string, (draft: Definition, edit: Edit) => string | undefined>
   replace: replaceWidget,
 }
 
-export const EDIT_OPS = Object.keys(OPS)
+const EDIT_OPS = Object.keys(OPS)
 
 function applyEdit(draft: Definition, edit: Edit): string | undefined {
-  const op = isBag(edit) ? OPS[String(edit.op)] : undefined
+  const op = isRecord(edit) ? OPS[String(edit.op)] : undefined
   if (!op) return `unknown op "${String((edit as Partial<Edit> | undefined)?.op)}": use ${EDIT_OPS.join(', ')}`
   return op(draft, edit)
 }
