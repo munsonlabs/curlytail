@@ -1,5 +1,6 @@
 import { type JWTPayload, SignJWT, base64url, exportJWK, generateKeyPair } from 'jose'
 import type { Fetch } from './discover'
+import { signInPage } from './signInPage'
 
 export interface StandInOptions {
   issuer?: string
@@ -36,7 +37,12 @@ interface Approval {
 
 const KEY_ID = 'stand-in'
 
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
+// Any page may read it, as a single-page app's sign-in asks it from its own address.
+const OPEN_TO_ANY_PAGE = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type' }
+
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', ...OPEN_TO_ANY_PAGE } })
+
+const sentTo = (address: string) => new Response(null, { status: 302, headers: { location: address } })
 
 const randomId = () => base64url.encode(crypto.getRandomValues(new Uint8Array(16)))
 
@@ -52,8 +58,8 @@ function clientOf(request: Request, form: URLSearchParams): { id: string; secret
 }
 
 /**
- * An OIDC issuer in memory, for tests: its configuration, keys and token endpoint answered by `fetch`, nothing sent
- * over a network. Its tokens are signed with a key it makes as it starts.
+ * An OIDC issuer in memory, for tests: its configuration, keys, token endpoint and sign-in page answered by `fetch`,
+ * nothing sent over a network unless a server answers with it. Its tokens are signed with a key it makes as it starts.
  */
 export async function standInIssuer({ issuer = 'https://issuer.example.com', tokenAuthMethods, otherwise }: StandInOptions = {}) {
   const own = await generateKeyPair('RS256', { extractable: true })
@@ -138,6 +144,22 @@ export async function standInIssuer({ issuer = 'https://issuer.example.com', tok
     return json({ error: 'unsupported_grant_type' }, 400)
   }
 
+  // Its sign-in page, answered with the email typed in: back where the authorize address said, with a code.
+  async function authorize(request: Request): Promise<Response> {
+    if (request.method !== 'POST') return signInPage(request.url, issuer)
+    const form = new URLSearchParams(await request.text())
+    const email = form.get('email')?.trim()
+    const asking = form.get('asking') ?? ''
+    if (!email || !asking.startsWith(`${issuer}/authorize`)) return signInPage(asking || request.url, issuer)
+    return sentTo(approve(asking, { email, email_verified: true }))
+  }
+
+  // Signed out, back where the page asked, or to its sign-in page.
+  function logout(request: Request): Response {
+    const back = new URL(request.url).searchParams.get('post_logout_redirect_uri')
+    return sentTo(back ?? `${issuer}/authorize`)
+  }
+
   const configuration = {
     issuer,
     jwks_uri: `${issuer}/jwks`,
@@ -154,7 +176,10 @@ export async function standInIssuer({ issuer = 'https://issuer.example.com', tok
     asked.push(`${request.method} ${pathname}`)
     if (request.url === `${issuer}/.well-known/openid-configuration`) return json(configuration)
     if (request.url === configuration.jwks_uri) return json({ keys: [publicKey] })
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: OPEN_TO_ANY_PAGE })
     if (request.url === configuration.token_endpoint && request.method === 'POST') return token(request)
+    if (pathname === new URL(configuration.authorization_endpoint).pathname) return authorize(request)
+    if (pathname === new URL(configuration.end_session_endpoint).pathname) return logout(request)
     return json({ error: 'not_found' }, 404)
   }
 

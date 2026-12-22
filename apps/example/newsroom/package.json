@@ -1,0 +1,28 @@
+{
+  "name": "example-newsroom",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example's newsroom: the app's own pages for its editors, signed in with its own provider, holding the whole studio under /studio/ and a widget's editor alone in a panel on its desk, each sending the app's token to the studio's API.",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 5330 --strictPort",
+    "build": "vp build",
+    "test": "vp test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/core": "*",
+    "@curlytail/pegboard": "*",
+    "@curlytail/sdk": "*",
+    "@curlytail/studio": "*",
+    "example-bridge": "*",
+    "example-kit": "*",
+    "oidc-client-ts": "3.5.0",
+    "vue": "3.5.42",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@munsonlabs/shipkit": "*",
+    "playwright": "*"
+  }
+}

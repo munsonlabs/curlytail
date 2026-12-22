@@ -41,12 +41,12 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 
 ## Apps
 
-| App                            | What it is                                                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| [`apps/studio`](apps/studio)   | The studio as it's deployed: plain static files on Cloudflare Pages                                    |
-| [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own               |
-| [`apps/ai`](apps/ai)           | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                  |
-| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its feed, its story page (`npm run dev:example`) |
+| App                            | What it is                                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio)   | The studio as it's deployed: plain static files on Cloudflare Pages                                  |
+| [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own             |
+| [`apps/ai`](apps/ai)           | `@curlytail/ai-cli`, the `curlytail-ai` command: the AI on your own Claude Code login                |
+| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its feed, its newsroom (`npm run dev:example`) |
 
 The docs site, `curlytail-docs.pages.dev`, is built from its own branch, `docs`, which adds `apps/docs` to main and is
 rebased onto it as main moves.
@@ -60,7 +60,7 @@ npm install                                     # Node is the version in .node-v
 npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
-npm run dev:example                             # the studio on 5197, its API on 5198, the example's feed on 5320
+npm run dev:example                             # the studio on 5197, its API on 5198, the example's feed on 5320 and newsroom on 5330
 npm run dev:oidc                                # the same, signing in through an OIDC provider in Docker
 npm run dev                                     # every package's dev task: pegboard's playground, the rest rebuilt as you save
 npx vp check                                    # format, lint and types

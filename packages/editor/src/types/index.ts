@@ -23,6 +23,8 @@ export interface StudioProps {
   icons?: IconSet
   // The widgets a page around them draws by name, which stay: `{ <widget>: <its part's name> }`.
   kept?: Record<string, string>
+  // The mode it opens in, picked by the page; without one, the mode last picked in this browser.
+  mode?: EditorMode
 }
 
 export type PartName = 'bottomBar' | 'top' | 'toolbarStart' | 'toolbar' | 'overlays' | 'themeTools'

@@ -39,7 +39,7 @@ npm run preview   # serves dist/ on 5321
 npm test          # the feed with a studio answered in memory, read to its end; where a story opens; and its build
 ```
 
-`npm run dev:example` from the repo's root runs it beside the studio and its API (`../README.md`). Open the network tab
+`npm run dev:example` from the repo's root runs it beside the studio, its API and the newsroom (`../README.md`). Open the network tab
 and reload. First comes `app.json`, then the studio's index, the layouts and the library's components. Then one file
 comes for each kind of story as it nears. Scroll to the end and `samples/feed-2.json` comes, then the next, until the
 last.

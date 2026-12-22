@@ -190,6 +190,14 @@ describe('a studio’s mode', () => {
     expect(createStudio({ kit, widgets: [card] }).simple).toBe(true)
   })
 
+  it('opens in the mode the page picks, leaving the one remembered in this browser as it was', () => {
+    const picked = createStudio({ kit, widgets: [card], mode: 'simple' })
+    expect(picked.simple).toBe(true)
+    picked.mode = 'full'
+    expect(createStudio({ kit, widgets: [card], mode: 'simple' }).simple).toBe(true)
+    expect(createStudio({ kit, widgets: [card] }).simple).toBe(false)
+  })
+
   it('leaves out Full’s panels while Simple, and edits the base again', async () => {
     const state = createStudio({ kit, widgets: [{ ...card, variants: [{ id: 'wide', overrides: {} }] }] }, { panels })
     state.variant = 'wide'

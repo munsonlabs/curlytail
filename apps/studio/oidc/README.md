@@ -1,8 +1,8 @@
 # studio-app/oidc
 
-`npm run dev:oidc`, from the repo's root, runs the example's loop with the studio signing in through an OIDC provider on
-this machine. The loop is `npm run dev:example`: the API, the studio and the feed, each a process of its own. It's the
-whole flow a deployed studio has, with nothing to sign up for.
+`npm run dev:oidc`, from the repo's root, runs the example's loop signing in through an OIDC provider in Docker, in place
+of the newsroom's stand-in. The loop is `npm run dev:example`: the API, the studio, the feed and the newsroom, each a
+process of its own. It's the whole flow a deployed studio has, with nothing to sign up for.
 
 The provider is [mock-oauth2-server](https://github.com/navikt/mock-oauth2-server) in Docker, at
 `http://localhost:8089/curlytail`. Its sign-in page takes any name, and the claims typed under it

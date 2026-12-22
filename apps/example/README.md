@@ -6,7 +6,8 @@ The example app, and Curlytail's deployed demo. It's a made-up news app with:
 - its Curlytail kit;
 - a feed that draws every kind of story in one timeline and loads more as it's read;
 - the story page a story opens on;
-- four kit extensions.
+- four kit extensions;
+- its newsroom, the app's own pages for its editors, holding the studio.
 
 Everything Curlytail does with an app is somewhere in here. "Starting small", below, is the least of it.
 
@@ -20,9 +21,12 @@ feed/         example-feed: the feed, one timeline of the bridge's stories, the 
               end; its vite.config.ts installs the app beside it at /curlytail/, and embed.html draws widgets on a page
               with no Vue of its own
 story-page/   example-story-page: a webview, one story read whole, built into the install by the feed
+newsroom/     example-newsroom: the app's own pages for its editors, signed in, holding the whole studio under /studio/
+              and the editor alone in a panel on its desk
 extensions/   chart-element and chart-vue, drawn from their props; saved-stories, through Curlytail's handle, and
               saved-count, reading the page's bridge itself
 scripts/      its pipeline: build, pack, check against each environment's studio, deploy; and checking before a switch
+dev.ts        npm run dev:example: every dev server, signed in through the newsroom's stand-in provider
 ```
 
 What a widget can be is in `packages/kit`:
@@ -42,8 +46,11 @@ kit's second look, picked in the studio's Theme panel, is paper and ink with ser
 ## Running it
 
 ```bash
-npm run dev:example    # from the repo's root (vp run dev here): the studio on 5197, its API on 5198, the feed on 5320
+npm run dev:example    # from the repo's root (vp run dev here): the studio on 5197, its API on 5198, the feed on 5320, the newsroom on 5330
 ```
+
+Each signs in through the newsroom's stand-in provider (`http://localhost:5330/oidc`), whose page takes any email, and
+the API lets in only its tokens. A setting already set, as `npm run dev:oidc` sets them, is kept (`dev.ts`).
 
 In the docs: [Run a studio](https://curlytail-docs.pages.dev/guide/getting-started/running-a-studio). For the whole example,
 in the studio:
@@ -111,6 +118,12 @@ reader's two:
 2. Put the reader's two in a widget the feed draws, such as the search's at the top of the timeline.
 3. Save a story or two in the studio's phone, and see both follow.
 4. **Publish** and **Make it live**. Reload the feed and it draws them too.
+
+## Its newsroom
+
+The newsroom (`newsroom/`, its README) is how an app holds the studio. It signs its editors in itself and sends the
+studio its token. At `http://localhost:5330/studio/` is the whole studio, embedded. On its desk is the editor alone, on
+the Example library's pull quote, saving with its own Save.
 
 ## Starting small
 

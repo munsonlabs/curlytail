@@ -26,6 +26,7 @@ import { createStudio, provideStudio } from './state/createStudio'
 import ThemeTab from './theme/ThemeTab.vue'
 import VariantHint from './variants/VariantHint.vue'
 import { useStudioTour } from './tour/useStudioTour'
+import type { EditorMode } from './shell/editorModes'
 import type { StudioPanel, StudioPlugin } from './types'
 import './editorIcons'
 
@@ -44,6 +45,7 @@ const props = withDefaults(
     vars?: TokenValues
     icons?: IconSet
     kept?: Record<string, string>
+    mode?: EditorMode
   }>(),
   {
     samples: () => [],
@@ -55,6 +57,7 @@ const props = withDefaults(
     vars: undefined,
     icons: undefined,
     kept: () => ({}),
+    mode: undefined,
   },
 )
 defineSlots<{
