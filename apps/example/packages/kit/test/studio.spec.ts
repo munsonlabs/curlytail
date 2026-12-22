@@ -61,7 +61,7 @@ describe('the timeline’s layout', () => {
     ])
   })
 
-  it('opens with the search, a story with a picture, the day’s edition, live coverage and a catch-up strip, then a column with a shorter one beside it where one comes next', () => {
+  it('opens with the search, a story with a picture, the day’s edition, live coverage and a catch-up strip, then a wide column and a narrow one taking the stories in turn', () => {
     const timeline = placed({ subscriber: false }, timelineLayout)
     expect(timeline.slice(0, 9)).toEqual([
       ['search', ['search']],
@@ -70,9 +70,9 @@ describe('the timeline’s layout', () => {
       ['live', ['storm-live']],
       ['catch-up', ['catch-up']],
       ['main', ['rail-strike']],
-      ['main', ['coast-gallery']],
-      ['aside', ['morning-brief']],
-      ['main', ['open-studios']],
+      ['aside', ['coast-gallery']],
+      ['main', ['morning-brief']],
+      ['aside', ['open-studios']],
     ])
     expect(timeline.flatMap(([, items]) => items).sort()).toEqual(samples.map((sample) => sample.id).sort())
   })

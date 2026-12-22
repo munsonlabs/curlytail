@@ -1,7 +1,6 @@
 import type { LayoutDefinition } from '@curlytail/core'
 
 const isKind = (kind: string) => [{ path: 'kind', op: 'equals' as const, value: kind }]
-const isAnyOf = (...kinds: string[]) => [{ path: 'kind', op: 'in' as const, value: kinds }]
 
 export const frontLayout: LayoutDefinition = {
   version: 1,
@@ -35,7 +34,7 @@ export const frontLayout: LayoutDefinition = {
 }
 
 // The page as a timeline, the app's other way of showing it: one story under another on a phone, and on a desktop a
-// main column with the shorter ones beside it, the day's edition and live coverage up top, and a catch-up strip.
+// wide column and a narrow one taking the stories in turn, the day's edition and live coverage up top, and a catch-up strip.
 export const timelineLayout: LayoutDefinition = {
   version: 1,
   id: 'timeline',
@@ -57,13 +56,10 @@ export const timelineLayout: LayoutDefinition = {
     {
       id: 'stream',
       repeat: true,
+      stack: true,
       slots: [
         { id: 'main', span: { md: 12, lg: 8 }, fill: { take: 1 } },
-        {
-          id: 'aside',
-          span: { md: 12, lg: 4 },
-          fill: { take: 1, where: isAnyOf('quote', 'podcast', 'term', 'follow', 'photo', 'tides', 'notice', 'social', 'advert') },
-        },
+        { id: 'aside', span: { md: 12, lg: 4 }, fill: { take: 1 } },
       ],
     },
   ],

@@ -43,26 +43,10 @@ onBeforeUnmount(() => stop?.())
 </template>
 
 <style scoped>
-.story-widget {
-  height: 100%;
-}
-
-/* A widget fills its place in a row of the layout, so a short card leaves no gap under it. */
-.story-widget > :deep(.w-root) {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.story-widget > :deep(.w-root > *) {
-  flex: 1;
-}
-
 .story-widget-plain {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  height: 100%;
   box-sizing: border-box;
   padding: 12px;
   border: 1px dashed light-dark(#d4d4d8, #3f3f46);
