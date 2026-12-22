@@ -1,0 +1,28 @@
+/*
+ * Global: the code is HTML the app gives it (`html`, drawn with v-html), which a scoped sheet doesn't reach. Its colours
+ * are shiki's for light and for dark at once (`defaultColor: false`), each a custom property on every token.
+ */
+:where(.prose-code-body) {
+  margin: 0;
+  overflow-x: auto;
+  padding: 0.875rem 1rem;
+  font-family: var(--editor-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--editor-text);
+  tab-size: 2;
+}
+:where(.prose-code-body) :where(pre) {
+  margin: 0;
+  background: none;
+  font: inherit;
+}
+:where(.prose-code-body) :where(pre, code) {
+  white-space: pre;
+}
+:where(.prose-code-body) :where(.shiki, .shiki span) {
+  color: var(--shiki-light);
+}
+:where(.dark) :where(.prose-code-body) :where(.shiki, .shiki span) {
+  color: var(--shiki-dark);
+}

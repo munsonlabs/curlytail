@@ -1,0 +1,36 @@
+:where(.docs-on-this-page) {
+  font-size: 0.8125rem;
+}
+:where(.docs-on-this-page-title) {
+  margin-block-end: 0.5rem;
+  font-weight: 600;
+  color: var(--editor-text);
+}
+:where(.docs-on-this-page-list) {
+  border-inline-start: 1px solid var(--editor-border);
+}
+:where(.docs-on-this-page-link) {
+  display: block;
+  margin-inline-start: -1px;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem 0;
+  border-inline-start: 1px solid transparent;
+  color: var(--editor-text-muted);
+  line-height: 1.4;
+  transition:
+    color var(--editor-duration-fast) var(--editor-ease),
+    border-color var(--editor-duration-fast) var(--editor-ease);
+}
+:where(.docs-on-this-page-list [data-depth='3'] .docs-on-this-page-link) {
+  padding-inline-start: 1.5rem;
+}
+:where(.docs-on-this-page-list [data-depth='4'] .docs-on-this-page-link) {
+  padding-inline-start: 2.25rem;
+}
+:where(.docs-on-this-page-link:hover) {
+  color: var(--editor-text);
+}
+:where(.docs-on-this-page-link[aria-current]) {
+  border-inline-start-color: var(--editor-primary);
+  color: var(--editor-primary);
+}

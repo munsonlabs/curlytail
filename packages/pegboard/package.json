@@ -70,11 +70,9 @@
     "test": "vp test",
     "test:shots": "PEGBOARD_SCREENSHOTS=1 vp test --project screenshots",
     "test:shots:update": "PEGBOARD_SCREENSHOTS=1 vp test --project screenshots --update",
-    "lint": "vp lint",
-    "fmt": "vp fmt",
     "check": "vp check && vp run typecheck",
     "typecheck": "vue-tsc --noEmit",
-    "icons": "node buildtools/bundle-icons.ts && vp fmt src/components/base/BaseIcon/scripts/pegboardIcons.ts playground/lib/playgroundIcons.ts"
+    "icons": "node buildtools/bundle-icons.ts && vp fmt src/components/base/BaseIcon/scripts/pegboardIcons.ts src/utils/docsIcons.ts playground/lib/playgroundIcons.ts"
   },
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",

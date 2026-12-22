@@ -1,0 +1,30 @@
+:where(.prose-callout) {
+  position: relative;
+  display: block;
+  border-radius: var(--editor-radius-card);
+}
+:where(a.prose-callout) {
+  transition: box-shadow var(--editor-duration-fast) var(--editor-ease);
+}
+:where(a.prose-callout:hover) {
+  box-shadow: 0 0 0 1px var(--editor-border-strong);
+}
+:where(a.prose-callout:focus-visible) {
+  outline: 2px solid var(--editor-primary);
+  outline-offset: 2px;
+}
+/* Its words are the page's, in the page's colour: only its tint, edge and icon say what kind it is. */
+:where(.prose-callout-alert) {
+  --base-alert-padding: 0.875rem 1rem;
+}
+:where(a.prose-callout .prose-callout-alert) {
+  padding-inline-end: 2.5rem;
+}
+:where(.prose-callout-arrow) {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--editor-text-dimmed);
+}

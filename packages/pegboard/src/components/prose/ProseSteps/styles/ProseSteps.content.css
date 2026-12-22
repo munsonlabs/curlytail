@@ -1,0 +1,33 @@
+/* Global: its steps are what the app slots in (a heading for each, and what follows it), which a scoped sheet doesn't reach. */
+:where(.prose-steps) {
+  counter-reset: prose-step;
+  margin-inline-start: 0.875rem;
+  padding-inline-start: 1.75rem;
+  border-inline-start: 1px solid var(--editor-border);
+}
+:where(.prose-steps) > :where(* + *) {
+  margin-block-start: var(--prose-gap, 1rem);
+}
+:where(.prose-steps) > :where(h3, h4) {
+  position: relative;
+  counter-increment: prose-step;
+}
+:where(.prose-steps) > :where(h3, h4):where(:not(:first-child)) {
+  margin-block-start: 2rem;
+}
+:where(.prose-steps) > :where(h3, h4)::before {
+  content: counter(prose-step);
+  position: absolute;
+  inset-inline-start: -2.625rem;
+  inset-block-start: -0.125rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: 50%;
+  background: var(--editor-page);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--editor-text);
+}

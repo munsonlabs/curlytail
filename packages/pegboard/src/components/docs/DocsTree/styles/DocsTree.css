@@ -1,0 +1,4 @@
+:where(.docs-tree) {
+  --dashboard-nav-link-height: var(--docs-tree-link-height, 2rem);
+  --dashboard-nav-link-font-size: var(--docs-tree-font-size, 0.8125rem);
+}

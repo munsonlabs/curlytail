@@ -1,0 +1,10 @@
+:where(.docs-search:not([data-compact])) {
+  justify-content: flex-start;
+  width: var(--docs-search-width, 14rem);
+  color: var(--editor-placeholder);
+}
+:where(.docs-search-kbds) {
+  display: flex;
+  gap: 0.125rem;
+  margin-inline-start: auto;
+}
