@@ -17,10 +17,10 @@ export function logoPaths(svg: string): string[] {
   return [...svg.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map(([, d]) => d!)
 }
 
-/** Every Curlytail package, module and app (third-party packages know nothing of Curlytail, so wear no mark of it). */
+/** Every Curlytail package, module and app (the example's are an app's own, so wear no mark of it). */
 export function markedPackages(folders: { folder: string; name: string }[]): MarkedPackage[] {
   return folders
-    .filter(({ folder }) => /^(packages|apps)\//.test(folder) && !folder.startsWith('packages/third-party/') && !folder.startsWith('apps/example'))
+    .filter(({ folder }) => /^(packages|apps)\//.test(folder) && !folder.startsWith('apps/example'))
     .map(({ folder, name }) => ({ folder, id: name.replace(/^@curlytail\//, '') }))
 }
 

@@ -63,7 +63,7 @@ a page can seldom read another site's files.
 
 - It fetches only from an extension's address: https, or http on this machine while one's being made.
 - It never fetches from a private host as it's written (`127.0.0.1`, `2130706433`, `10.…`, `localhost`, a cloud's
-  metadata), nor through a redirect to one (`@munsonlabs/sitereader/hosts`). That's unless the studio is itself on this
+  metadata), nor through a redirect to one (`@curlytail/sdk/addresses`). That's unless the studio is itself on this
   machine.
 - It takes at most `MAX_EXTENSION_BYTES`, within 15 seconds.
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { BaseButton, BaseFormField, BaseInput, DisabledReason, StatusRow, useAction } from '@curlytail/pegboard'
-import { webAddressProblem } from '@munsonlabs/sitereader/names'
+import { webAddressProblem } from '@curlytail/sdk/addresses'
 import { trimmed } from '../appList'
 import type { LibraryApp, ReadLibraryApp } from '../types/index'
 

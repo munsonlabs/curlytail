@@ -10,11 +10,11 @@ The state every part and plugin reads.
 | `useModel.ts`      | A `v-model` kept here, so a change shows at once                                           |
 | `useWidgetList.ts` | `moveWidget`, `removeWidget`, `addWidget` and `importWidgets`: the list of widgets changed |
 
-**`createStudio.ts`** makes the state from `<CurlytailStudio>`'s props (or the same as options), and tells it back
-through `emit` as its `v-model`s. `provideStudio` shares a studio with the parts below, and `useStudio` finds it.
+**`createEditor.ts`** makes the state from `<CurlytailEditor>`'s props (or the same as options), and tells it back
+through `emit` as its `v-model`s. `provideEditor` shares an editor with the parts below, and `useEditor` finds it.
 
-- **Editing.** The open widget is a document of jsonpad's (`useEditableDocument`). `apply` takes the next widget, or a
-  function given a copy (`clone`) to change.
+- **Editing.** The open widget is a document of pegboard's (`useEditableDocument`, from `@curlytail/pegboard/json`).
+  `apply` takes the next widget, or a function given a copy (`clone`) to change.
 - **JSON typed.** `edit` takes JSON typed, and applies it whenever it parses and is a widget. When it isn't,
   `json/widgetProblem.ts` says why, in `parseError`. A burst of typing is one undo step. `text` follows the widget,
   except while it's being typed.

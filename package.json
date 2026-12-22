@@ -5,7 +5,6 @@
   "description": "Curlytail: widgets as JSON, the studio that edits them, and the server that publishes them",
   "workspaces": [
     "packages/*",
-    "packages/third-party/*",
     "packages/modules/*",
     "packages/ai-cli",
     "apps/api",

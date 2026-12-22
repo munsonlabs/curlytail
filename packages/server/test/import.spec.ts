@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { bytesAsBase64, createClient } from '@curlytail/sdk/client'
 import { run } from '@curlytail/sdk/command'
-import { standInIssuer } from '@munsonlabs/tokengate/standin'
-import { createHandler, oidc } from '../src/index'
-import { tokenLock } from './tokenLock'
-import { memoryStorage } from './memoryStorage'
+import { standInIssuer } from '@curlytail/sdk/oidc/standin'
+import { createHandler, memoryStorage, oidc } from '../src/index'
+import { tokenAuth } from './tokenAuth'
+import { PNG, WOFF2, said, twoStudios } from './twoStudios'
 
-// Made up for the test: each studio locked with one of its own, so neither works for the other.
+// Made up for the test: each studio signed in to with a token of its own, so neither works for the other.
 const FROM_TOKEN = crypto.randomUUID()
 const TO_TOKEN = crypto.randomUUID()
 const ENV = { CURLYTAIL_FROM_TOKEN: FROM_TOKEN, CURLYTAIL_TO_TOKEN: TO_TOKEN }

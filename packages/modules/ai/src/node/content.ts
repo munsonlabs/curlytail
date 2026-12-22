@@ -1,14 +1,8 @@
-import type { Content, ImageBlock, JsonSchema } from '@munsonlabs/ghostwriter'
-import type { Shot } from '@munsonlabs/sitereader'
+import type { Content, ImageBlock, JsonSchema } from '../own-login'
+import type { Picture } from '../types/index'
 import type { Ask } from './models'
 
-// A picture as a model takes one: base64, and what kind it is.
-export interface Picture {
-  mediaType: string
-  data: string
-}
-
-const imageBlock = (image: Picture | Shot): ImageBlock => ({
+const imageBlock = (image: Picture): ImageBlock => ({
   type: 'image',
   source: { type: 'base64', media_type: image.mediaType, data: image.data },
 })

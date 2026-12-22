@@ -11,16 +11,21 @@ import { extensionsServer } from '@curlytail/extensions/server'
 export type Answer = { status: number; headers: Headers; body: any }
 
 // A studio with the extensions module and releases, over files in a folder of its own; a zip's address answered by `zips`.
-export function studioWith({ zips = {} as Record<string, Uint8Array>, host = 'studio.example.com', more = [] as ServerModule[] } = {}) {
+export function studioWith({
+  zips = {} as Record<string, Uint8Array>,
+  host = 'studio.example.com',
+  more = [] as ServerModule[],
+  onThisMachine = false,
+} = {}) {
   const storage = fileStorage(mkdtempSync(join(tmpdir(), 'curlytail-extensions-')))
   const fetched: string[] = []
-  const fetch = async (url: string, { local }: { local: boolean }) => {
-    fetched.push(`${url}${local ? ' (local)' : ''}`)
+  const fetch = async (url: string, { onThisMachine }: { onThisMachine: boolean }) => {
+    fetched.push(`${url}${onThisMachine ? ' (local)' : ''}`)
     return zips[url] ? new Response(zips[url] as BodyInit) : new Response('', { status: 404 })
   }
   // Signed in as whoever a request's `x-signed-in` names, as an auth knows a person.
   const signedIn = (request: Request) => ({ person: request.headers.get('x-signed-in') ?? undefined })
-  const handler = createHandler({ auth: signedIn, modules: [extensionsServer({ fetch }), releases, ...more] })
+  const handler = createHandler({ auth: signedIn, modules: [extensionsServer({ fetch, onThisMachine }), releases, ...more] })
   async function send(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Answer> {
     const request = new Request(`https://${host}${path}`, {
       method,

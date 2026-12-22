@@ -1,4 +1,4 @@
-import { gzipped, withETag } from '@munsonlabs/thinwire'
+import { gzipped, withETag } from '../wire'
 import { isPublishedPath } from '../paths'
 
 // What every reader's app asks for again and again: tagged, so one unchanged is a 304, and gzipped where it's asked for.

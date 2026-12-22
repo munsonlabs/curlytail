@@ -11,7 +11,7 @@ What the docks hold, each reading and changing the editor's state (`useLayoutEdi
 | `SectionBand.vue`  | A section's band: its background, text colour, padding and corners                   |
 | `LayoutMatch.vue`  | Used when…: the layout's `match`, a test at a time                                   |
 | `LayoutWidths.vue` | Full width: a checkbox for each widget whose items take a row of their own           |
-| `JsonPanel.vue`    | The layout as JSON (jsonpad's `JsonEditor`), and the issues                          |
+| `JsonPanel.vue`    | The layout as JSON (pegboard's `JsonEditor`), and the issues                         |
 | `LayoutIssues.vue` | What `validateLayout` finds, pegboard's `IssueList`, each issue picking its slot     |
 
 **`InsertTab.vue`.** A click gives the picked slot that widget's items. A tile dragged onto the canvas gives them to the

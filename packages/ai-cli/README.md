@@ -47,7 +47,7 @@ npx https://pkg.pr.new/munsonlabs/curlytail/@curlytail/ai-cli@<commit> serve --o
 `vp run build` here bundles it into `dist/` (`vite.config.ts`'s `pack`), first building each package it carries.
 
 - **`CARRIED`** is Curlytail's packages that aren't on npm yet, each from its own build: core, the sdk, the entries it
-  uses of the ai, builds, extensions, releases and webviews modules, ghostwriter, sitereader, feedshape and mcpline.
+  uses of the ai, builds, extensions, releases and webviews modules.
 - **`ON_NPM`** is what's installed with it: its `dependencies` (Vue, Hono, DOMPurify, fflate and sigil), and its
   optional peers. Those are Playwright, for reading a site's pictures, and the video player, which only drawing needs.
 

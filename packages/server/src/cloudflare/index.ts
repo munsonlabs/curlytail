@@ -1,19 +1,20 @@
-import { type ResponseCache, throughCache } from '@munsonlabs/lastgood'
+import { type ResponseCache, throughCache } from '../cache'
+import { notTheServers } from '../answers'
 import { anyOf } from '../auth/anyOf'
 import { localOnly } from '../auth/localOnly'
+import type { ListSetting } from '../auth/listSetting'
 import { oidcFromEnv } from '../auth/oidc'
+import { type Setting, settingIn } from '../auth/setting'
 import { isPublishedPath } from '../paths'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
-import type { Auth, Env, Origins, ServerModule, Storage } from '../types/index'
+import type { Auth, Env, ServerModule, Storage } from '../types/index'
 import { r2Storage } from './r2'
 
 export { r2Storage, type R2Bucket } from './r2'
 
-type Folder = string | ((env: Env) => string | undefined)
-
-function studioStorage(env: Env, bucket: string, folder: Folder): Storage {
-  return inFolder(r2Storage(env[bucket]), (typeof folder === 'function' ? folder(env) : folder) ?? '')
+function studioStorage(env: Env, bucket: string, folder: Setting): Storage {
+  return inFolder(r2Storage(env[bucket]), settingIn(folder, env) ?? '')
 }
 
 // Cloudflare's cache at the edge, in a Worker; none anywhere else.

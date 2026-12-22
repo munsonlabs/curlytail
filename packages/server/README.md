@@ -116,7 +116,7 @@ from the same provider, by client credentials. So people and scripts come in the
 ### Signing in with any OIDC provider
 
 `oidc({ issuer, audience })` lets in a request carrying `Authorization: Bearer <token>` from any provider that speaks
-OIDC. `@munsonlabs/tokengate` checks it here with the standards alone:
+OIDC. The sdk's `tokenChecker` (`@curlytail/sdk/oidc`) checks it here with the standards alone:
 
 - the issuer's keys, found through its `/.well-known/openid-configuration` and kept;
 - the signature, the issuer and the expiry;
@@ -207,13 +207,13 @@ who and a role.
   list, or read from a host's `env` (`(env) => env.STUDIO_ORIGINS`, separated by commas), as a Worker's settings come
   with each request. It's what lets a studio whose page is served from another address than its server's ask it.
 - **The body's size.** A request's body is read only up to `bodyLimit` bytes (10 MB without it), with
-  `@munsonlabs/thinwire`'s `bodyWithin`. A body over it, by its `Content-Length` or counted as it arrives, is answered
+  `bodyWithin` (`src/wire/`). A body over it, by its `Content-Length` or counted as it arrives, is answered
   413 with a sentence saying the limit, before any route reads it, `/published/` included. `serveApi`,
   `curlytailServer` and `cloudflareWorker` each take `bodyLimit` and hand it on. In Node a body is read only as the
   handler reads it, so one over the limit is never held whole, and its connection closes once the 413 is sent.
 - **Caching.** In Node (`toNodeMiddleware`, `curlytailServer`, `serveApi`), what's published is tagged with a weak
   `ETag` of its bytes. A request naming it is answered 304 with nothing, and a reader that takes gzip gets it gzipped,
-  both by `@munsonlabs/thinwire`. As a Worker, the edge compresses, and its cache (`lastgood`) keeps what never changes.
+  both by `src/wire/`. As a Worker, the edge compresses, and its cache (`src/cache/`) keeps what never changes.
 - **Errors.** A route that throws a `ServerError(message, status)` answers that status with `{ error: message }`. Any
   other error is logged, and answers 500 with a sentence, never its stack.
 - **Its routes** are every path in the sdk's `PATHS`. Each is given the store kept for its request's Storage. They cover:
@@ -298,8 +298,7 @@ docs, [On Node](https://curlytail-docs.pages.dev/guide/guides/deploying-a-studio
 
 ## As a Worker
 
-What's published goes through the edge's cache (`caches.default`, `@munsonlabs/lastgood`'s
-`throughCache`), so readers keep their widgets when the studio can't answer:
+What's published goes through the edge's cache (`caches.default`, `src/cache/`'s `throughCache`), so readers keep their widgets when the studio can't answer:
 
 - A file that never changes (a release's, or one named by its hash, sent `immutable`) is served from the edge once it's
   there, never reading the bucket.

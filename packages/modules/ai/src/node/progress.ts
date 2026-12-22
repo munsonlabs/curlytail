@@ -1,7 +1,6 @@
-import type { AskProgress } from '@munsonlabs/ghostwriter'
+import type { AskProgress } from '../own-login'
 
-// How far an answer has got, as the sentences a studio shows while it waits: a step only when it's changed, so the
-// stream of a model's answer (many small pieces) becomes a few lines.
+// How far an answer has got, as the sentences a studio shows while it waits: a step only when it's changed.
 
 export type Progress = (fields: { step: string }) => void
 export type Step = (step: string) => void

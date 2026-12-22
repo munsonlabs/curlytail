@@ -99,6 +99,14 @@ export const GUIDES: Guide[] = [
     'i-lucide-sparkles',
     readme('tour'),
   ),
+  guide(
+    'json-guide',
+    'feature',
+    'JSON editor, in depth',
+    'The editor, its issues underlined where they are, and the document behind it, edited two ways with one undo.',
+    'i-lucide-braces',
+    readme('json'),
+  ),
 ]
 
 /** A guide's example, `Toolbar.vue` in `guides/<guide>/`: the component, loaded when it's drawn, and its source. */

@@ -5,6 +5,15 @@ import type { Attempt } from '../requests/asking'
 // The app's examples for the AI's rules, by name (`{ bindPath: 'story.title' }`): its `ai.guide`.
 export type AiGuide = Record<string, string>
 
+// A picture as a model takes one: base64, and what kind it is.
+export interface Picture {
+  mediaType: string
+  data: string
+}
+
+// What a check says of an answer: it passed, with what it made of it, or why it won't do, or what would make it better.
+export type Checked<Passed> = { passed: Passed } | { problems: string[]; advice?: true }
+
 // A library scored for some data, to compare one build with another.
 export interface LibraryScore {
   widgets: number
@@ -34,7 +43,7 @@ export interface NewWidgetsAsked {
   feedOf?: (sample: unknown) => string | undefined
   // The app's layout samples: one for each way it can ask a story drawn.
   layouts?: readonly unknown[]
-  // The widget open in the studio, for its style.
+  // The widget open in the editor, for its style.
   reference?: Definition
   theme?: TokenValues
   cover?: 'kit'
@@ -125,7 +134,7 @@ export interface BlockRequest {
   group: string
   // The block to change, sent on every try.
   block?: { code: string }
-  attempt?: { answer: { code?: string }; issues: string[] }
+  attempt?: { answer: { code?: string }; problems: string[] }
 }
 
 export interface AskingForBlock {
@@ -181,7 +190,7 @@ export interface BuildApp {
   ai?: { guide?: AiGuide }
 }
 
-export type Loaded<T> = ({ problem?: undefined } & T) | { problem: string }
+export type OrProblem<T> = ({ problem?: undefined } & T) | { problem: string }
 
 // What a build reads of a studio and saves to it, as whoever asked: the host makes it of its modules' clients.
 export interface BuildStudio {
@@ -202,7 +211,7 @@ export interface BuildStudio {
   extensionBlocks(library: string): Promise<Record<string, BlockSpec>>
   // As the studio publishes: its drafts, layouts, look and icons, and its webviews', the release put on Preview; or why
   // nothing went.
-  publish(library: string, note: string): Promise<Loaded<{ number: number }>>
+  publish(library: string, note: string): Promise<OrProblem<{ number: number }>>
   makeLive(library: string, release: number): Promise<unknown>
 }
 

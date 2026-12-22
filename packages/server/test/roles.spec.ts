@@ -1,10 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vite-plus/test'
-import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
-import { type OidcRoles, createHandler, localOnly, oidc, oidcFromEnv } from '../src/index'
-import { memoryStorage } from './memoryStorage'
-
-const API = 'https://api.example.com'
+import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
+import { type OidcRoles, createHandler, localOnly, memoryStorage, oidc, oidcFromEnv } from '../src/index'
+import { API, signedInStudio } from './signedInStudio'
 
 let issuer: StandInIssuer
 

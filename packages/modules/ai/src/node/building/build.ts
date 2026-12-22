@@ -1,17 +1,16 @@
-import type { BlockSpec, Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
-import { siteIn } from '@munsonlabs/sitereader/names'
+import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
+import { siteIn } from '@curlytail/sdk/addresses'
 import { samplesToBuildFor } from '../../requests/newWidgets'
 import { plural } from '../../requests/plural'
-import type { BuildApp, BuildPhase, BuildRequest, BuildStudio, Built, Loaded } from '../../types/index'
+import type { BuildApp, BuildPhase, BuildRequest, BuildStudio, Built, OrProblem } from '../../types/index'
 import { libraryKit } from '../libraryKit'
 import type { AiTools } from '../tools'
 import { askForLayout, askForWidgets } from './asking'
 import { dataFor, keyOf, samplesToKeep } from './data'
 
-// One build, step by step, as the studio's page would: the widgets asked for and checked, saved to the drafts with the
-// look and the samples, a layout of the site the prompt names, then published, and made live, when asked.
+// One build, step by step, as the studio's page would.
 
-export type Step = (text: string, fields?: { phase?: BuildPhase; widgets?: string[]; layout?: string }) => void
+export type OnBuildStep = (text: string, fields?: { phase?: BuildPhase; widgets?: string[]; layout?: string }) => void
 
 export interface Building {
   request: BuildRequest
@@ -55,7 +54,7 @@ async function release({ studio, library, request, step }: Building) {
   return number
 }
 
-export async function build(building: Building): Promise<Loaded<Built>> {
+export async function build(building: Building): Promise<OrProblem<Built>> {
   const { request, library, app, studio, tools, step } = building
   const { prompt, cover } = request
   const sampleKey = app.sampleKey ?? keyOf
@@ -71,7 +70,7 @@ export async function build(building: Building): Promise<Loaded<Built>> {
   const samplesUrls = data.feeds.map((feed) => feed.url)
   const samples = samplesToBuildFor({
     prompt,
-    samples: data.fromFeeds,
+    samples: data.startingSamples,
     sampleKey,
     samplesUrls,
     layouts: app.layoutSamples,

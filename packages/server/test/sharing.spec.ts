@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from 'vite-plus/test'
-import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
 import { type ModuleStore, type OidcRoles, type ServerModule, createHandler, oidc } from '../src/index'
 import { memoryStorage } from './memoryStorage'
 
@@ -18,20 +18,10 @@ beforeEach(async () => {
 })
 
 function studio(roles: OidcRoles = ROLES, modules: ServerModule[] = []) {
-  const handler = createHandler({ auth: oidc({ issuer: issuer.issuer, audience: API, roles, fetch: issuer.fetch }), modules })
-  const storage = memoryStorage()
-  const as = (claims: Record<string, unknown>) => async (method: string, path: string, body?: unknown) => {
-    const token = await issuer.sign({ aud: API, studio_role: ROLE_CLAIMED[claims.email as string], ...claims })
-    const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' }
-    const init = { method, headers, ...(body !== undefined && { body: JSON.stringify(body) }) }
-    const answer = (await handler.fetch(new Request(`https://studio.example.com${path}`, init), { storage }))!
-    return { status: answer.status, body: await answer.json() }
-  }
-  return { storage, as }
+  const auth = oidc({ issuer: issuer.issuer, audience: API, roles, fetch: issuer.fetch })
+  const { storage, as } = signedInStudio({ issuer, auth, modules })
+  return { storage, as: (claims: Record<string, unknown>) => as({ studio_role: ROLE_CLAIMED[claims.email as string], ...claims }) }
 }
-
-const listedIn = async (ask: ReturnType<ReturnType<typeof studio>['as']>, path = '/api/libraries') =>
-  ((await ask('GET', path)).body.libraries as { id: string; role?: string }[]).map(({ id, role }) => `${id}:${role}`)
 
 describe('a library shared with the people it’s for', () => {
   it('is its maker’s to publish, and nobody else’s to see till it’s shared', async () => {
@@ -176,8 +166,19 @@ const shelf: ServerModule = {
   },
 }
 
-async function twoLibraries(roles?: OidcRoles) {
-  const { as } = studio(roles, [shelf])
+// A module listing across libraries in its summary of each, and in a route anyone may ask, with no one signed in.
+let sharingOf: () => Sharing
+const counter: ServerModule = {
+  name: 'counter',
+  published(router, { service }) {
+    sharingOf = () => service<Sharing>('sharing')!
+    router.get('/counted.json', async (_request, context) => Response.json({ libraries: await sharingOf().libraries(context) }))
+  },
+  summary: async (store) => (await sharingOf().libraries({ store })).length,
+}
+
+async function twoLibraries(roles?: OidcRoles, modules: ServerModule[] = [shelf]) {
+  const { as } = studio(roles, modules)
   const ed = as({ email: 'ed@example.com' })
   await ed('POST', '/api/libraries', { id: 'news' })
   await ed('POST', '/api/libraries', { id: 'sport' })
@@ -199,6 +200,17 @@ describe('a module answering across libraries', () => {
   it('lists every library for an admin, and for anyone where no role is set', async () => {
     expect(await listedIn((await twoLibraries())({ email: 'ada@example.com' }), '/api/shelf/')).toEqual(['news:publisher', 'sport:publisher'])
     expect(await listedIn((await twoLibraries({}))({ email: 'kit@example.com' }), '/api/shelf/')).toEqual(['news:undefined', 'sport:undefined'])
+  })
+
+  it('lists in a module’s summary of a library only those its person may see, and none for a request with no one', async () => {
+    const as = await twoLibraries(ROLES, [counter])
+    const summary = await as({ email: 'kit@example.com' })('GET', '/api/libraries/summary')
+    expect(summary.body.libraries.map(({ id, modules }) => `${id}:${modules.counter}`)).toEqual(['news:1'])
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const published = await as({ email: 'kit@example.com' })('GET', '/published/counted.json')
+    expect([published.status, published.body]).toEqual([500, { error: 'The server failed; its log says why.' }])
+    expect(`${logged.mock.calls[0][1]}`).toContain('[curlytail] Only a route behind the sign-in has access to read')
+    logged.mockRestore()
   })
 
   it('can’t be provided by a module, as the server offers it itself', () => {

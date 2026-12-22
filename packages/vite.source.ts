@@ -8,10 +8,10 @@ import type { Alias } from 'vite'
 
 type Entry = { 'curlytail-source'?: string; node?: Entry; default?: Entry }
 
-// Which half of an entry with one for each (`node`, the server's; `default`, the page's) a side reads.
-type Side = 'page' | 'server'
+// Which half of a module's entry (`node`, its server half; `default`, its studio half) a side reads.
+type Side = 'studio' | 'server'
 
-const PACKAGE_FOLDERS = ['.', 'modules', 'third-party']
+const PACKAGE_FOLDERS = ['.', 'modules']
 
 export const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 
@@ -39,7 +39,7 @@ function packagesIn(folder: string): string[] {
 const aliasOf = ([specifier, file]: [string, string]) => ({ find: new RegExp(`^${escapeForRegExp(specifier)}$`), replacement: file })
 
 /** The same for every package directly in `folder` (an example's `packages/`, say). */
-export function sourceAliasesIn(folder: string, side: Side = 'page'): { find: RegExp; replacement: string }[] {
+export function sourceAliasesIn(folder: string, side: Side = 'studio'): { find: RegExp; replacement: string }[] {
   return packagesIn(folder).flatMap((pkg) => sourcesOf(pkg, side).map(aliasOf))
 }
 
@@ -48,8 +48,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 
 const folders = PACKAGE_FOLDERS.map((parent) => join(here, parent))
 
-/** Every entry of the repo's packages and the file it's read from, as the page reads them. */
-export const sourceFiles: Record<string, string> = Object.fromEntries(folders.flatMap(packagesIn).flatMap((pkg) => sourcesOf(pkg, 'page')))
+/** Every entry of the repo's packages and the file it's read from, a module's studio half for its entry. */
+export const sourceFiles: Record<string, string> = Object.fromEntries(folders.flatMap(packagesIn).flatMap((pkg) => sourcesOf(pkg, 'studio')))
 
 export const packagesFromSource = folders.flatMap((folder) => sourceAliasesIn(folder))
 

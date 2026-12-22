@@ -1,9 +1,8 @@
-import type { JsonSchema } from '@munsonlabs/ghostwriter'
-import type { SiteRead } from '@munsonlabs/sitereader'
-import { siteName } from '@munsonlabs/sitereader/names'
-import type { Attempt } from '../requests/asking'
-import type { AiGuide } from '../types/index'
-import { askWithKit, createAnswerSchema, issuesSaid, userContent } from './content'
+import type { JsonSchema } from '../own-login'
+import type { SiteRead } from '../site'
+import { siteName } from '@curlytail/sdk/addresses'
+import type { newWidgetsRequest } from '../requests/newWidgets'
+import { askWithKit, createAnswerSchema, problemsSaid, userContent } from './content'
 import { type Examples, examplesFor } from './examples'
 import { askingStep, modelFor } from './models'
 import { type Progress, stepper, widgetSteps } from './progress'
@@ -61,20 +60,9 @@ function contentFor(asked: WidgetsAsked, site: SiteRead | undefined, ex: Example
   if (attempt)
     sections.push(
       `<last_attempt>\n${JSON.stringify(attempt.answer)}\n</last_attempt>`,
-      `Those widgets need changing:\n${issuesSaid(attempt.issues)}\nSend them all again, with that done, and a note on what they are.`,
+      `Those widgets need changing:\n${problemsSaid(attempt.problems)}\nSend them all again, with that done, and a note on what they are.`,
     )
   return userContent(sections, site?.shots)
-}
-
-// A site read for a job, each of sitereader's steps said as the studio's.
-export async function siteFor(url: string | undefined, { site }: AiTools, step: (step: string) => void, signal?: AbortSignal) {
-  if (!url) return undefined
-  const reading = siteName(url)
-  try {
-    return await site.readSite(url, signal, (sentence) => step(`${reading}: ${sentence.toLowerCase()}`))
-  } catch (error) {
-    throw new Error(`${reading} couldn’t be read: ${(error as Error).message}`, { cause: error })
-  }
 }
 
 export async function generateWidgets(asked: WidgetsAsked, signal: AbortSignal | undefined, progress: Progress | undefined, tools: AiTools) {

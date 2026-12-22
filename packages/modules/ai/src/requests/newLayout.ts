@@ -1,10 +1,9 @@
 import { admitLayout, allSlots, isComponent, placeItems, validateLayout } from '@curlytail/core/editing'
 import type { Definition, LayoutDefinition, LayoutProblem, LayoutSlot } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
-import { spreadOf } from '@munsonlabs/feedshape'
-import { siteIn } from '@munsonlabs/sitereader/names'
-import type { LayoutAnswer, NewLayoutAsked, NewLayoutChecked, SlotChanges } from '../types/index'
+import { spreadOf } from '../feed'
+import { siteIn } from '@curlytail/sdk/addresses'
+import type { Checked, LayoutAnswer, NewLayoutAsked, NewLayoutChecked, SlotChanges } from '../types/index'
 
 // Asking for a layout and holding what comes back to the kit and the library's widgets.
 
@@ -41,22 +40,22 @@ export function newLayoutRequest({ prompt, kit, samples = [], sampleKey, widgets
   }
 }
 
-const atSlot = (issue: LayoutProblem) => (issue.slot ? `Slot "${issue.slot}": ${issue.message}` : issue.message)
+const atSlot = (problem: LayoutProblem) => (problem.slot ? `Slot "${problem.slot}": ${problem.message}` : problem.message)
 
 // A slot naming a widget the library hasn't got is refused, not dropped: the layout would place items in a slot that
 // draws nothing, and the model is told which.
-function slotWidgetIssues(layout: LayoutDefinition, widgets: readonly Definition[]) {
-  const issues: string[] = []
+function slotWidgetProblems(layout: LayoutDefinition, widgets: readonly Definition[]) {
+  const problems: string[] = []
   for (const slot of allSlots(layout)) {
     if (slot.variant !== undefined && slot.widget === undefined)
-      issues.push(`Slot "${slot.id}" names a variant but no widget: name the widget too, or neither`)
+      problems.push(`Slot "${slot.id}" names a variant but no widget: name the widget too, or neither`)
     if (slot.widget === undefined) continue
     const widget = widgets.find((each) => each.id === slot.widget && !isComponent(each))
-    if (!widget) issues.push(`Slot "${slot.id}" draws with "${slot.widget}", which isn't one of the library's widgets`)
+    if (!widget) problems.push(`Slot "${slot.id}" draws with "${slot.widget}", which isn't one of the library's widgets`)
     else if (slot.variant !== undefined && !(widget.variants ?? []).some((variant) => variant.id === slot.variant))
-      issues.push(`Slot "${slot.id}" picks variant "${slot.variant}", which "${widget.id}" hasn't got`)
+      problems.push(`Slot "${slot.id}" picks variant "${slot.variant}", which "${widget.id}" hasn't got`)
   }
-  return issues
+  return problems
 }
 
 // The slots the samples never fill as the page places them: a column missing from a section placed once, or a slot of
@@ -82,37 +81,33 @@ const emptyAdvice = (id: string) =>
 export function checkNewLayout(
   { kit, widgets = [], layouts = [], samples = [], advise = false }: NewLayoutChecked,
   { layout: given }: LayoutAnswer,
-): Checked<{ layout: LayoutDefinition }, string[]> & { advice?: true } {
-  if (!given || typeof given !== 'object') return { issues: ['No layout came back.'] }
+): Checked<{ layout: LayoutDefinition }> {
+  if (!given || typeof given !== 'object') return { problems: ['No layout came back.'] }
   const { layout, problems } = admitLayout(kit, given, { check: false })
-  if (problems.length) return { issues: problems.map(atSlot) }
-  const issues = [
+  if (problems.length) return { problems: problems.map(atSlot) }
+  const found = [
     ...validateLayout(kit, layout)
-      .filter((issue) => issue.severity !== 'warning')
+      .filter((problem) => problem.severity !== 'warning')
       .map(atSlot),
     ...(layouts.some((each) => each.id === layout.id) ? [`There's a layout "${layout.id}" already: give it another id`] : []),
-    ...slotWidgetIssues(layout, widgets),
+    ...slotWidgetProblems(layout, widgets),
   ]
-  if (issues.length) return { issues }
+  if (found.length) return { problems: found }
   const empty = advise && samples.length ? emptySlots(layout, samples) : []
-  return empty.length ? { issues: empty.map(emptyAdvice), advice: true } : { passed: { layout } }
+  return empty.length ? { problems: empty.map(emptyAdvice), advice: true } : { passed: { layout } }
 }
 
 // An answer changing `before`, held as a new one is, and to keeping its id; what the answer can't say is kept from
 // `before`: its name (the editor's to change), its match, its variants and its widths.
-export function checkChangedLayout(
-  context: NewLayoutChecked,
-  answer: LayoutAnswer,
-  before: LayoutDefinition,
-): Checked<{ layout: LayoutDefinition }, string[]> & { advice?: true } {
+export function checkChangedLayout(context: NewLayoutChecked, answer: LayoutAnswer, before: LayoutDefinition): Checked<{ layout: LayoutDefinition }> {
   const changed = answer.layout as Partial<LayoutDefinition> | undefined
   if (changed && typeof changed === 'object' && changed.id !== before.id)
-    return { issues: [`Keep the layout's id, "${before.id}": it's this layout changed, not a new one`] }
+    return { problems: [`Keep the layout's id, "${before.id}": it's this layout changed, not a new one`] }
   const { name, match, variants, widths } = before
   // Its widths are checked with, so a full-width item isn't counted in a slot's take.
   const kept = changed && typeof changed === 'object' && widths ? { ...answer, layout: { ...changed, widths } } : answer
   const checked = checkNewLayout(context, kept)
-  if ('issues' in checked) return checked
+  if ('problems' in checked) return checked
   return {
     passed: {
       layout: { ...checked.passed.layout, ...(name && { name }), ...(match && { match }), ...(variants && { variants }), ...(widths && { widths }) },

@@ -28,7 +28,6 @@
     "@curlytail/core": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
-    "@munsonlabs/jsonpad": "*",
     "@munsonlabs/sigil": "0.1.0"
   },
   "devDependencies": {

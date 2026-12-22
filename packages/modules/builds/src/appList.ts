@@ -1,5 +1,5 @@
-import { webAddressProblem } from '@munsonlabs/sitereader/names'
-import type { LibraryApp, LibraryApps, Read } from './types/index'
+import { webAddressProblem } from '@curlytail/sdk/addresses'
+import type { LibraryApp, LibraryApps, OrProblem } from './types/index'
 
 export const trimmed = (address: string) => address.replace(/\/+$/, '')
 
@@ -16,7 +16,7 @@ const tidied = (app: unknown) => {
   return { name: text(name), address: trimmed(text(address)) }
 }
 
-export function appsGiven(given: unknown): Read<{ named: LibraryApps }> {
+export function appsGiven(given: unknown): OrProblem<{ named: LibraryApps }> {
   if (!isList(given)) return { problem: "A library's apps are a list: { apps: [{ name, address }], edit }." }
   const apps = given.apps.map(tidied)
   if (apps.some((app) => !app.name)) return { problem: 'Every app needs a name: Production, Staging…' }

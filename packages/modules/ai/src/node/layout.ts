@@ -1,6 +1,7 @@
-import { siteName } from '@munsonlabs/sitereader/names'
-import type { Attempt } from '../requests/asking'
-import { askWithKit, issuesSaid, userContent } from './content'
+import { siteName } from '@curlytail/sdk/addresses'
+import type { newLayoutRequest } from '../requests/newLayout'
+import type { SiteRead } from '../site'
+import { askWithKit, problemsSaid, userContent } from './content'
 import { askingStep, modelFor } from './models'
 import { type Progress, oneSteps, stepper } from './progress'
 import { siteFor, siteSection } from './site'
@@ -115,7 +116,7 @@ function contentFor({ prompt, samples, widgets, layouts, layout, attempt }: Layo
   if (attempt)
     sections.push(
       `<last_attempt>\n${JSON.stringify(attempt.answer.layout)}\n</last_attempt>`,
-      `That layout needs changing:\n${issuesSaid(attempt.issues)}\nSend it again, whole, with that done, and a note on what it is.`,
+      `That layout needs changing:\n${problemsSaid(attempt.problems)}\nSend it again, whole, with that done, and a note on what it is.`,
     )
   return userContent(sections, site?.shots ?? [])
 }

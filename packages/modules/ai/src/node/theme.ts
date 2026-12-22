@@ -1,12 +1,13 @@
-import { summariseCss } from '@munsonlabs/sitereader'
-import { siteName } from '@munsonlabs/sitereader/names'
+import { summariseCss } from '../site'
+import { userContent } from './content'
 import { modelFor } from './models'
 import { type Progress, oneSteps, stepper } from './progress'
+import { refused } from './refused'
+import { unreadable } from './site'
 import { fontsFor } from './siteFonts'
 import type { AiTools } from './tools'
 
-// A website's look as the kit's tokens, at `/api/theme`: its most used colours, fonts and radii mapped onto them by a
-// small model, and the site's own files for the fonts it picked copied back as uploads the library can keep.
+// A website's look as the kit's tokens, at `/api/theme`, mapped by a small model, with its fonts' own files.
 
 export interface ThemeAsked {
   url: string
@@ -53,7 +54,7 @@ export async function extractTheme({ url, tokens }: ThemeAsked, signal: AbortSig
     css,
     fonts: faces,
   } = await tools.site.pageCss(url, signal).catch((error: Error) => {
-    throw new Error(`${siteName(url)} couldn’t be read: ${error.message}`, { cause: error })
+    throw unreadable(url, error)
   })
   const families = [...new Set(faces.map((face) => face.family))]
   const answer = (await tools.ask(

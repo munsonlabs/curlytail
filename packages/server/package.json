@@ -31,9 +31,6 @@
   },
   "dependencies": {
     "@curlytail/sdk": "*",
-    "@munsonlabs/lastgood": "*",
-    "@munsonlabs/thinwire": "*",
-    "@munsonlabs/tokengate": "*",
     "aws4fetch": "1.0.20"
   },
   "devDependencies": {

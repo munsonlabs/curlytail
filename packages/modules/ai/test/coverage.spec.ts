@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { Definition } from '@curlytail/core'
-import { summariseFeed } from '@munsonlabs/feedshape'
 import { coverageAdvice, kindField, repetitionAdvice, scoreLibrary, splitAdvice } from '@curlytail/ai/requests'
 import { text, widget } from './fixtures'
 

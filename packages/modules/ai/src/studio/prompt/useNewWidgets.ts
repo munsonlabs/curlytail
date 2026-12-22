@@ -1,8 +1,8 @@
 import { type Ref, toRaw, watch } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
 import { iconNamesFor } from '@curlytail/sdk/checks'
-import { siteIn, siteName } from '@munsonlabs/sitereader/names'
-import { MAX_ATTEMPTS, checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from '../../requests/index'
+import { siteIn, siteName } from '@curlytail/sdk/addresses'
+import { checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from '../../requests/index'
 import { plural } from '../../requests/plural'
 import type { AiCall, AiGuide, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../../types/index'
 import type { MissingBlock, RunLog } from './runLog'
@@ -40,34 +40,25 @@ interface Waiting {
 // kept or discarded.
 export function useNewWidgets(options: NewWidgetsOptions) {
   const { kit, samples, sampleKey, setSamples, widgets, setWidgets, look, call, log } = options
-  const asking = useGenerated<Waiting>({ call, log })
-  const { result, review } = asking
+  function putBack(waiting: Waiting) {
+    setWidgets(widgets.value.filter((widget) => !waiting.widgets.includes(widget.id)))
+    if (waiting.lookBefore) look.setVars(waiting.lookBefore)
+    if (waiting.samplesBefore) setSamples(waiting.samplesBefore)
+  }
+  const generated = useGenerated<Waiting>({ call, log, putBack })
+  const { review } = generated
 
   // Any other change to the library keeps them.
   watch(widgets, (list) => {
-    if (review.value && toRaw(list) !== review.value.library) asking.keep()
+    if (review.value && toRaw(list) !== review.value.library) generated.keep()
   })
 
-  function discard() {
-    const waiting = review.value
-    if (!waiting) return
-    review.value = undefined
-    setWidgets(widgets.value.filter((widget) => !waiting.widgets.includes(widget.id)))
-    if (waiting.lookBefore) look.setVars(waiting.lookBefore)
-    if (waiting.samples.length) setSamples(samples().filter((sample) => !waiting.samples.includes(sampleKey(sample))))
-    log.decide('discarded')
-    result.value = { ok: true, note: 'Discarded.' }
-  }
-
   async function run(prompt: string, { cover }: { cover?: 'kit' } = {}) {
-    if (!prompt.trim() || asking.running.value) return
+    if (!prompt.trim() || generated.running.value) return
     const logged = log.start({ mode: 'widgets', prompt })
-    if (!call()) {
-      result.value = { ok: false, note: 'No AI is connected to ask for new widgets.' }
-      return logged.finish('failed', { note: result.value.note })
-    }
     const site = siteIn(prompt)
     const lookNow = look.vars()
+    const samplesNow = toRaw(samples())
     const samplesUrls = options.samplesUrls?.() ?? []
     const building = samplesToBuildFor({
       prompt,
@@ -80,11 +71,12 @@ export function useNewWidgets(options: NewWidgetsOptions) {
     // Read while the model answers, not before: an answer checked before it's here is advised of no icons.
     let iconNames: Set<string> | undefined
     void iconNamesFor(kit()).then((names) => (iconNames = names))
-    await asking.attempt<WidgetsAnswer & { missing?: unknown }, NewWidgetsPassed>(logged, {
-      asking: 'Asking for new widgets',
+    await generated.ask<WidgetsAnswer & { missing?: unknown }, NewWidgetsPassed>(logged, {
+      noAi: 'No AI is connected to ask for new widgets.',
+      firstStep: 'Asking for new widgets',
       detail: () => (site ? `reading ${siteName(site)} first` : 'a build: the larger model'),
-      request: (attempt) => ({
-        ...newWidgetsRequest({
+      request: (attempt) =>
+        newWidgetsRequest({
           prompt,
           kit: kit(),
           samples: building,
@@ -95,9 +87,8 @@ export function useNewWidgets(options: NewWidgetsOptions) {
           theme: lookNow,
           cover,
           guide: options.guide?.(),
+          attempt,
         }),
-        ...(attempt && { attempt }),
-      }),
       check: (answer, { advise }) => {
         const list = Array.isArray(answer.widgets) ? answer.widgets : []
         logged.step('Checking them against the kit', plural(list.length, 'widget'))
@@ -125,12 +116,12 @@ export function useNewWidgets(options: NewWidgetsOptions) {
           added.length && `${plural(added.length, 'sample')} to preview them with`,
           tokens.length && `the library’s look set (${plural(tokens.length, 'token')})`,
         ].filter(Boolean)
-        return { changes: review.value.widgets, summary: `${said.join(', ')}.`, ...(missing.length && { missing }) }
+        return { waiting: true, summary: `${said.join(', ')}.`, ...(missing.length && { missing }) }
       },
     })
   }
 
-  return { ...asking, discard, run }
+  return { ...generated, run }
 }
 
 export type NewWidgets = ReturnType<typeof useNewWidgets>

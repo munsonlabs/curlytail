@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { standInIssuer } from '@munsonlabs/tokengate/standin'
-import { type Auth, type ServerModule, anyOf, createHandler, localOnly, oidc } from '../src/index'
-import { memoryStorage } from './memoryStorage'
+import { standInIssuer } from '@curlytail/sdk/oidc/standin'
+import { type Auth, type ServerModule, anyOf, createHandler, localOnly, memoryStorage, oidc } from '../src/index'
 
 const API = 'https://api.example.com'
 

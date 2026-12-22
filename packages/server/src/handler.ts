@@ -1,5 +1,6 @@
-import { bodyWithin } from '@munsonlabs/thinwire'
+import { bodyWithin } from './wire'
 import { accessOf } from './access/access'
+import type { ListSetting } from './auth/listSetting'
 import { checkRole } from './access/check'
 import { answerError, notHere, notSaidJson, refused, sayJson, tooLarge } from './answers'
 import { answerPreflight, originsIn, withCors } from './cors'

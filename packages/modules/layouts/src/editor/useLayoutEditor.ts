@@ -2,7 +2,7 @@ import { computed, type InjectionKey, inject, provide, reactive, ref, shallowRef
 import type { Breakpoint, Definition, Kit, LayoutDefinition, SchemePreference } from '@curlytail/core'
 import { SCREENS } from '@curlytail/core/layout'
 import { clone, validateLayout } from '@curlytail/core/editing'
-import { useEditableDocument } from '@munsonlabs/jsonpad'
+import { useEditableDocument } from '@curlytail/pegboard/json'
 import { NARROW_BELOW, undoControls, usePageScheme, useStored } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'

@@ -1,11 +1,10 @@
-import { isComponent, matchDefinition } from '@curlytail/core/editing'
+import { isComponent, matchDefinition, readPath } from '@curlytail/core/editing'
 import type { Definition, TreeNode } from '@curlytail/core'
-import type { FeedSummary } from '@munsonlabs/feedshape'
+import type { FeedSummary } from '../feed'
 import type { LibraryScore } from '../types/index'
 import { nodesOf } from './nodes'
 
-// Whether a set of widgets is a good library for some data, worked out without drawing: the samples nothing draws, the
-// pieces several widgets repeat where a component would do, the parts drawn twice, and a score to compare builds with.
+// Whether a set of widgets is a good library for some data, worked out without drawing, and a score.
 
 const read = (sample: unknown, path: string) => readPath(sample, path.split('.'))
 

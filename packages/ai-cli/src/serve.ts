@@ -1,6 +1,16 @@
-import { type LocalServer, serveLocal } from '@munsonlabs/ghostwriter'
-import { type AiTools, type Log, buildRoutes, createAiApp, createBuilder, currentAi, routeNames, timed } from '@curlytail/ai/node'
-import { kitFromApp } from '@curlytail/builds/node'
+import {
+  type AiTools,
+  type LocalServer,
+  type Log,
+  buildRoutes,
+  createAiApp,
+  createBuilder,
+  currentAi,
+  routeNames,
+  serveLocal,
+  timed,
+} from '@curlytail/ai/node'
+import { loadAppInNode } from '@curlytail/builds/node'
 import { serverHeaders } from '@curlytail/sdk/login'
 import pkg from '../package.json' with { type: 'json' }
 import { buildStudio } from './studioClient'
@@ -18,12 +28,14 @@ export interface ServeOptions {
   tools?: Partial<AiTools>
 }
 
-// The AI's routes on this machine for a studio hosted elsewhere (ghostwriter's `serveLocal`): on 127.0.0.1 only, the
+// The AI's routes on this machine for a studio hosted elsewhere (the AI module's `serveLocal`): on 127.0.0.1 only, the
 // token on every request, only the sites given. Its ping says its version, the AI it asks and its routes.
-export function serveAi({ port, token, origins, studio, log, tools }: ServeOptions): Promise<LocalServer> {
+export function serveAi({ port, token, origins, studio, apps = [], log, tools }: ServeOptions): Promise<LocalServer> {
   const say = timed(log)
   const load = async (address: string) =>
-    apps.includes(address) ? kitFromApp(address) : { problem: `This AI loads only the apps it was started with (--app), and ${address} isn't one.` }
+    apps.includes(address)
+      ? loadAppInNode(address)
+      : { problem: `This AI loads only the apps it was started with (--app), and ${address} isn't one.` }
   const routes = studio
     ? buildRoutes(createBuilder({ studio, load, studioFor: buildStudio, headers: () => serverHeaders(), tools, log: say }))
     : undefined

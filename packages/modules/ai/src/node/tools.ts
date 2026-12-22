@@ -1,7 +1,7 @@
-import { pageCss, publicBytes, readSite } from '@munsonlabs/sitereader'
+import { pageCss, publicBytes, readSite } from '../site'
 import { type Ask, askAi } from './models'
 
-// What a route asks with: the AI answering, and what reads a website (sitereader's, which fetches only public
+// What a route asks with: the AI answering, and what reads a website (`../site/`, which fetches only public
 // addresses). Given others, a test stands in for the model, or reads a site served beside it.
 export interface AiTools {
   ask: Ask

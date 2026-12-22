@@ -22,7 +22,7 @@ asks when it draws (`MatchFields`). It emits `create` with what it makes.
 to the version written and checks it against the kit and the library's components. `withImported` puts each in place
 of the widget with its id, and adds the rest after.
 
-**`ImportModal.vue`** takes JSON typed or pasted (jsonpad's `JsonEditor`) or a file (`FileDrop`). Before it's added, it
+**`ImportModal.vue`** takes JSON typed or pasted (pegboard's `JsonEditor`) or a file (`FileDrop`). Before it's added, it
 says whether each adds or replaces a widget, what was changed to bring it in, and its problems. It emits `import` with
 them.
 

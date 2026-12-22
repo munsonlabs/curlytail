@@ -1,8 +1,6 @@
-import { type AskClaudeOptions, type AskOptions, askClaude, askCodex } from '@munsonlabs/ghostwriter'
+import { type AskClaudeOptions, type AskOptions, askClaude, askCodex } from '../own-login'
 
-// Which AI answers, which model each job is asked of and how hard it thinks: one table, so moving a job to another
-// model is one line. Claude Code unless `CURLYTAIL_AI` is `codex`, whose models are left to its own default;
-// `CURLYTAIL_AI_MODEL` names one model for every job instead, each keeping its effort.
+// Which AI answers, which model each job is asked of and how hard it thinks: one table, a line a job.
 
 export type Ask = (options: AskOptions, signal?: AbortSignal) => Promise<unknown>
 

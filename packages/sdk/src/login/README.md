@@ -4,8 +4,8 @@ The `./login` entry: what a script sends a locked server, read from the environm
 into a command's arguments, where the shell's history and the list of what's running would show it.
 
 A script comes in the way people do, through the studio's OIDC provider, as a client of its own, by client credentials.
-The token is asked for with `@munsonlabs/tokengate`, which is carried in the sdk's build, as it isn't on npm. It runs on
-`fetch` alone, so Node, a Worker or a browser runs it alike.
+The token is asked for with `clientCredentials`, the `./oidc` entry's (`../oidc/`). It runs on `fetch` alone, so Node,
+a Worker or a browser runs it alike.
 
 | File               | What it is                                                                       |
 | ------------------ | -------------------------------------------------------------------------------- |

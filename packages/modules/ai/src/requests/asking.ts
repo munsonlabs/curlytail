@@ -1,4 +1,4 @@
-import { type AskedUntilRight, type Checked, askUntilRight } from '@munsonlabs/ghostwriter/asking'
+import type { Checked } from '../types/index'
 
 // How many times an answer gets to be put right before it's given up on, wherever it's asked for.
 export const MAX_ATTEMPTS = 3
@@ -9,36 +9,39 @@ const askingLabel = (tries: number, firstStep: string) => (tries ? `Asking again
 // What a try after the first is told: the answer that didn't fit, and why.
 export interface Attempt<Answer> {
   answer: Answer
-  issues: string[]
+  problems: string[]
 }
 
 export interface AskingUntilItFits<Answer, Passed> {
   ask: (attempt: Attempt<Answer> | undefined) => Promise<Answer>
-  check: (answer: Answer) => Checked<Passed, string[]> | Promise<Checked<Passed, string[]>>
+  // `advise` is true until advice has been given once, and never on the last try, which would give a good answer up.
+  check: (answer: Answer, asked: { advise: boolean }) => Checked<Passed> | Promise<Checked<Passed>>
   // What's being asked for, said as the first try starts.
-  asking: string
+  firstStep: string
   onStep?: (step: string) => void
   // Why a try didn't fit, where it's said apart from the steps (a thread marks the step failed): as a step otherwise.
-  onRefused?: (issues: string[]) => void
+  onRefused?: (problems: string[]) => void
 }
 
 // The one loop the studio's prompt and a build with no studio open both ask with: each try told what was wrong with the
-// last, said as a step, up to MAX_ATTEMPTS.
-export function askUntilItFits<Answer, Passed>({
+// last, said as a step, up to MAX_ATTEMPTS. What passed comes back with how many tries it took.
+export async function askUntilItFits<Answer, Passed>({
   ask,
   check,
-  asking,
+  firstStep,
   onStep = () => {},
-  onRefused = (issues) => onStep(`Didn’t fit: ${issues.join('; ')}`),
-}: AskingUntilItFits<Answer, Passed>): Promise<AskedUntilRight<Answer, Passed, string[]>> {
-  return askUntilRight<Answer, Passed, string[], Attempt<Answer>>({
-    ask: (attempt, tries) => {
-      onStep(askingLabel(tries, asking))
-      return ask(attempt)
-    },
-    check,
-    retry: (answer, issues) => ({ answer, issues }),
-    refused: onRefused,
-    tries: MAX_ATTEMPTS,
-  })
+  onRefused = (problems) => onStep(`Didn’t fit: ${problems.join('; ')}`),
+}: AskingUntilItFits<Answer, Passed>): Promise<{ answer: Answer; passed: Passed; tries: number } | { problems: string[] }> {
+  let attempt: Attempt<Answer> | undefined
+  let advised = false
+  for (let tries = 0; tries < MAX_ATTEMPTS; tries++) {
+    onStep(askingLabel(tries, firstStep))
+    const answer = await ask(attempt)
+    const checked = await check(answer, { advise: !advised && tries < MAX_ATTEMPTS - 1 })
+    if ('passed' in checked) return { answer, passed: checked.passed, tries: tries + 1 }
+    advised ||= !!checked.advice
+    onRefused(checked.problems)
+    attempt = { answer, problems: checked.problems }
+  }
+  return { problems: attempt!.problems }
 }

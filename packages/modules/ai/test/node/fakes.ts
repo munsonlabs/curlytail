@@ -3,8 +3,8 @@ import type { AddressInfo } from 'node:net'
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fontFaces, outlinePage, summariseCss } from '@munsonlabs/sitereader'
-import { NDJSON } from '@munsonlabs/ghostwriter/client'
+import { fontFaces, outlinePage, summariseCss } from '../../src/site'
+import { NDJSON } from '../../src/own-login/readAnswer'
 import type { AiTools, Ask } from '@curlytail/ai/node'
 
 // A stand-in for the model: answers what `answers` gives for each request, and keeps what it was asked.
@@ -48,7 +48,7 @@ async function text(url: string) {
   return response.text()
 }
 
-// Sitereader's own reading of a page, its CSS and its fonts, fetching from the site on this machine, which sitereader
+// The site reader's own reading of a page, its CSS and its fonts, fetching from the site on this machine, which it
 // itself would never: it reads only public addresses.
 export const readerOfLocalSites = (): AiTools['site'] => ({
   async pageCss(url) {
@@ -68,9 +68,6 @@ export const readerOfLocalSites = (): AiTools['site'] => ({
     return { url: new URL(url), bytes: new Uint8Array(await response.arrayBuffer()) }
   },
 })
-
-// The site reader as it is, but reading a feed served on this machine, which it itself never would.
-export const feedsOnThisMachine = (): AiTools['site'] => ({ readSite, pageCss, publicBytes: readerOfLocalSites().publicBytes })
 
 // Each line of a progress stream, as JSON.
 export async function linesOf(response: Response): Promise<unknown[]> {

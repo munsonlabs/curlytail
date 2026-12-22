@@ -1,7 +1,6 @@
 import { parseArgs } from 'node:util'
-import { type Tunnel, openTunnel } from '@munsonlabs/ghostwriter'
-import { type AiTools, evaluate } from '@curlytail/ai/node'
-import { agentTools, appAt, editSchema, readJson, serveAgent } from './agent'
+import { AIS, type AiTools, type Tunnel, chooseAi, editWidget, evaluate, openTunnel } from '@curlytail/ai/node'
+import { agentTools, appOfOption, editSchema, readJson, serveAgent } from './agent'
 import { scoredInWords, totalInWords } from './scores'
 import { serveAi } from './serve'
 import { USAGE } from './usage'
@@ -52,11 +51,14 @@ function keptToken(env: Running['env'] & object): string | undefined {
   return token
 }
 
-function chooseAi(env: Running['env'] & object, { ai, model }: { ai?: string; model?: string }) {
-  if (ai !== undefined && !AIS.includes(ai)) throw new Mistyped(`--ai is claude or codex: ${ai} isn't one.`)
-  if (ai) env.CURLYTAIL_AI = ai
-  if (model) env.CURLYTAIL_AI_MODEL = model
-  if (env.CURLYTAIL_AI && !AIS.includes(env.CURLYTAIL_AI)) throw new Mistyped(`CURLYTAIL_AI is claude or codex: ${env.CURLYTAIL_AI} isn't one.`)
+// `--ai` and `--model`, else what the environment says, told to the AI module (`chooseAi`) as it is: the environment's left alone.
+function checkedAiChoice(env: Running['env'] & object, given: { ai?: string; model?: string }) {
+  if (given.ai !== undefined && !isAi(given.ai)) throw new Mistyped(`--ai is claude or codex: ${given.ai} isn't one.`)
+  const ai = given.ai || env.CURLYTAIL_AI
+  if (ai && !isAi(ai)) throw new Mistyped(`CURLYTAIL_AI is claude or codex: ${ai} isn't one.`)
+  const chosen = { ai, model: given.model || env.CURLYTAIL_AI_MODEL }
+  chooseAi(chosen)
+  return chosen
 }
 
 const SERVE_OPTIONS = {
@@ -74,7 +76,7 @@ async function serve(
   { out, err, tunnel = openTunnel, tools, env, signal }: Required<Pick<Running, 'out' | 'err' | 'env'>> & Running,
 ) {
   const { values } = parseArgs({ args, options: SERVE_OPTIONS, strict: true })
-  const { ai, model } = chooseAi(env, values)
+  const { ai, model } = checkedAiChoice(env, values)
   const studio = values.studio === undefined ? undefined : originOf(values.studio, '--studio')
   const origins = [...new Set([...(values.origin ?? []).map((given) => originOf(given, '--origin')), ...(studio ? [studio] : [])])]
   if (!origins.length) throw new Mistyped('Name the studio whose pages it answers: --origin https://studio.example.com. It answers no other site.')
@@ -151,7 +153,7 @@ async function kitCommand(
   if (!path) throw new Mistyped('Name the widget file to edit, then the edits: a file, or - for stdin.')
   const read = await readJson(edits, input)
   if (read.problem !== undefined) throw new Mistyped(read.problem)
-  const answer = await tools.find((tool) => tool.name === 'edit_widget')!.run({ path, edits: read.json })
+  const answer = await editWidget(loaded.app.kit, { path, edits: read.json })
   const { text, isError } = typeof answer === 'string' ? { text: answer, isError: false } : answer
   if (isError) throw new Mistyped(text)
   out(text)
@@ -171,15 +173,23 @@ const EVAL_OPTIONS = {
 // then a total: 1 when any failed.
 async function evalFeeds(args: string[], { out, tools, env }: Running & { out: (line: string) => void; env: NonNullable<Running['env']> }) {
   const { values, positionals: feeds } = parseArgs({ args, options: EVAL_OPTIONS, allowPositionals: true, strict: true })
-  chooseAi(env, values)
+  checkedAiChoice(env, values)
   if (!feeds.length) throw new Mistyped('Name a feed to build for: curlytail-ai eval <feed address>… --app <address>.')
   const bad = feeds.find((feed) => !isWebAddress(feed))
   if (bad) throw new Mistyped(`A feed is an http or https address: ${bad} isn't one.`)
   if (values.cover !== undefined && values.cover !== 'kit') throw new Mistyped(`--cover is kit: ${values.cover} isn't it.`)
-  const loaded = await appAt(values.app)
+  const loaded = await appOfOption(values.app)
   if (loaded.problem !== undefined) throw new Mistyped(loaded.problem)
   const onScored = values.json ? undefined : (scored: Parameters<typeof scoredInWords>[0]) => out(scoredInWords(scored))
-  const evaluated = await evaluate({ feeds, app: loaded.app, site: values.site, cover: values.cover && 'kit', tools, onScored })
+  const evaluated = await evaluate({
+    feeds,
+    app: loaded.app,
+    site: values.site,
+    cover: values.cover ? 'kit' : undefined,
+    tools,
+    onThisMachine: true,
+    onScored,
+  })
   out(values.json ? JSON.stringify(evaluated, null, 2) : totalInWords(evaluated))
   return evaluated.total.built === evaluated.total.feeds ? 0 : 1
 }

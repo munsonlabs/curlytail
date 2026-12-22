@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import type { JsonHandlers } from '@munsonlabs/ghostwriter'
+import type { JsonHandlers } from '../../own-login'
 import type { SentHeaders } from '@curlytail/sdk/client'
-import type { BuildApp, BuildJob, BuildRequest, BuildStudio, Built, Loaded } from '../../types/index'
+import type { BuildApp, BuildJob, BuildRequest, BuildStudio, Built, OrProblem } from '../../types/index'
 import { refused } from '../refused'
 import { type AiTools, defaultTools } from '../tools'
 import { type OnBuildStep, build } from './build'
@@ -12,7 +12,7 @@ export interface BuilderOptions<App extends BuildApp> {
   // The studio's address, or a function answering it once it's known (a dev server's own).
   studio: string | (() => string | undefined)
   // The app installed at an address, loaded here.
-  load: (address: string) => Promise<Loaded<{ app: App }>>
+  load: (address: string) => Promise<OrProblem<{ app: App }>>
   // The studio as a build reads it and saves to it, signed in with `headers`.
   studioFor: (at: { base: string; headers: SentHeaders }, app?: App) => BuildStudio
   // What it saves with when the request brings no login: this machine's own.
@@ -48,11 +48,11 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
   const studioNow = () => (typeof studio === 'function' ? studio() : studio)?.replace(/\/+$/, '')
 
   // The app is found and loaded before anything's saved, so a build that can't start leaves no library behind.
-  async function run(request: BuildRequest, base: string, saving: SentHeaders, step: OnBuildStep): Promise<Loaded<Built>> {
+  async function run(request: BuildRequest, base: string, saving: SentHeaders, step: OnBuildStep): Promise<OrProblem<Built>> {
     const library = libraryOf(request)!
-    const studio = studioFor({ base, headers: saving })
-    const isNew = !(await studio.libraries()).some((each) => each.id === library.id)
-    const named = isNew ? undefined : await studio.appAddress(library.id)
+    const client = studioFor({ base, headers: saving })
+    const isNew = !(await client.libraries()).some((each) => each.id === library.id)
+    const named = isNew ? undefined : await client.appAddress(library.id)
     const address = request.app?.trim().replace(/\/+$/, '') ?? named
     // The app's code runs here, so a build only takes an app for a library that names none yet.
     if (named && address !== named) return { problem: `${library.id}'s app is ${named}: change it in the studio, not by a build.` }
@@ -61,14 +61,14 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
     const loaded = await load(address)
     if (loaded.problem !== undefined) return loaded
     if (isNew) {
-      await studio.createLibrary(library.id, library.name)
-      await studio.saveLayouts(library.id, [])
+      await client.createLibrary(library.id, library.name)
+      await client.saveLayouts(library.id, [])
     }
-    if (address !== named) await studio.setAppAddress(library.id, address)
+    if (address !== named) await client.setAppAddress(library.id, address)
     return build({ request, library, app: loaded.app, studio: studioFor({ base, headers: saving }, loaded.app), tools: using, onThisMachine, step })
   }
 
-  function start({ login, ...request }: BuildRequest): Loaded<{ job: BuildJob }> {
+  function start({ login, ...request }: BuildRequest): OrProblem<{ job: BuildJob }> {
     const base = studioNow()
     const problem = refusal(request, base)
     if (problem) return { problem }
@@ -99,7 +99,7 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
     return { job }
   }
 
-  function status({ job }: { job?: string }): Loaded<{ job: BuildJob }> {
+  function status({ job }: { job?: string }): OrProblem<{ job: BuildJob }> {
     const found = typeof job === 'string' ? jobs.get(job) : undefined
     return found ? { job: found } : { problem: `No build ${job}: it isn’t one of the last ${KEPT} this AI started.` }
   }
@@ -111,7 +111,7 @@ export type Builder = ReturnType<typeof createBuilder>
 
 // A builder's two routes, at the paths the studio's own hand a build to: each answers the job, or refuses in a sentence.
 export function buildRoutes(builder: Pick<Builder, 'start' | 'status'>, paths = { start: '/api/build', status: '/api/build/status' }): JsonHandlers {
-  const answer = (made: Loaded<{ job: BuildJob }>) => {
+  const answer = (made: OrProblem<{ job: BuildJob }>) => {
     if (made.problem !== undefined) throw refused(made.problem)
     return made.job
   }

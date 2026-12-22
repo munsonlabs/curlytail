@@ -1,7 +1,7 @@
 import { toRaw } from 'vue'
 import type { Definition, Kit, LayoutDefinition } from '@curlytail/core'
 import { clone } from '@curlytail/core/editing'
-import { siteIn, siteName } from '@munsonlabs/sitereader/names'
+import { siteIn, siteName } from '@curlytail/sdk/addresses'
 import { checkChangedLayout, checkNewLayout, newLayoutRequest, slotChanges } from '../../requests/index'
 import { plural } from '../../requests/plural'
 import type { AiCall, LayoutAnswer, SampleKey } from '../../types/index'

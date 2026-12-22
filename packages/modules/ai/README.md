@@ -59,12 +59,13 @@ the API page, and `NOT_LISTED` are the Curlytail AI's own routes, which it doesn
 - Claude Code answers them on your login (`claude -p`), or Codex with `CURLYTAIL_AI=codex`. The model each job is asked
   of is in one table, `MODELS`.
 - Progress comes back as NDJSON, and the terminal gets a line for each request.
-- A website is read with `@munsonlabs/sitereader`. Its outline and look go to new widgets and a layout. Its CSS, as the
+- A website is read with `src/site/`. Its outline and look go to new widgets and a layout. Its CSS, as the
   kit's tokens, and its font files go to `/api/theme`.
 - `createBuilder` and `buildRoutes` build a whole library with no studio page open. A job is answered at once, its steps
   can be asked about, and it saves as whoever asked.
 - `evaluate` builds a library for each feed and scores it, saving nothing, to compare versions of the rules.
 - `kitTools` and `studioTools` give an agent a kit's tools and a studio's, held to the studio's checks.
+- `serveLocal` and `openTunnel` serve the routes on this machine and reach them through a tunnel, for `curlytail-ai`.
 
 ## Asking and checking
 

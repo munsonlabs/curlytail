@@ -1,5 +1,7 @@
-import { afterAll, describe, expect, it } from 'vite-plus/test'
-import type { Tunnel } from '@munsonlabs/ghostwriter'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { afterAll, describe, expect, it, vi } from 'vite-plus/test'
+import type { Tunnel } from '@curlytail/ai/node'
 import { type Running, run } from '../src/cli'
 import pkg from '../package.json' with { type: 'json' }
 

@@ -20,14 +20,14 @@ its parts by group: in the docs, [Pegboard](https://curlytail-docs.pages.dev/peg
 
 `src/` is its `index.ts` and six folders, by what a file is:
 
-| Folder                   | What's in it                                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `src/components/<kind>/` | Only components, a folder for each kind, as the playground's sidebar groups them                     |
-| `src/composables/`       | Every `use…`, a file each, named for its main one (`useZoom.ts`)                                     |
-| `src/utils/`             | Plain functions, each used on its own or by several parts (`formatWhen.ts`, `snap.ts`, `slugify.ts`) |
-| `src/features/<name>/`   | The other entries (`drag`, `docks`, `tree`, `devices`, `tour`), a folder each, each with its guide   |
-| `src/types/`             | What several parts share, a file for each kind of part and each feature                              |
-| `src/styles/`            | The global stylesheet, `style.css`'s files, a file each in the order they cascade                    |
+| Folder                   | What's in it                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `src/components/<kind>/` | Only components, a folder for each kind, as the playground's sidebar groups them                      |
+| `src/composables/`       | Every `use…`, a file each, named for its main one (`useZoom.ts`)                                      |
+| `src/utils/`             | Plain functions, each used on its own or by several parts (`formatWhen.ts`, `snap.ts`, `slugify.ts`)  |
+| `src/features/<name>/`   | The other entries (`drag`, `docks`, `tree`, `devices`, `tour`, `json`), a folder each, with its guide |
+| `src/types/`             | What several parts share, a file for each kind of part and each feature                               |
+| `src/styles/`            | The global stylesheet, `style.css`'s files, a file each in the order they cascade                     |
 
 - In `src/components/<kind>/`, each part is in a folder named for it, with its sheets in `styles/` and its docs, types
   and helpers in `scripts/` ([Writing a part](#writing-a-part)).

@@ -14,6 +14,13 @@ const PREBUNDLED = [
   '@atlaskit/pragmatic-drag-and-drop/combine',
   '@atlaskit/pragmatic-drag-and-drop/element/adapter',
   '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element',
+  '@codemirror/commands',
+  '@codemirror/lang-json',
+  '@codemirror/language',
+  '@codemirror/lint',
+  '@codemirror/state',
+  '@codemirror/view',
+  '@lezer/highlight',
   '@munsonlabs/sigil',
   '@vueuse/core',
   'axe-core',
@@ -142,7 +149,7 @@ export default {
     // The playground's demos, which the accessibility spec mounts, import pegboard by its name: its source, here.
     alias: [
       { find: /^@curlytail\/pegboard$/, replacement: source('./src/index.ts') },
-      { find: /^@curlytail\/pegboard\/(drag|docks|tour|devices|tree)$/, replacement: `${source('./src/features/')}$1/index.ts` },
+      { find: /^@curlytail\/pegboard\/(drag|docks|tour|devices|tree|json)$/, replacement: `${source('./src/features/')}$1/index.ts` },
     ],
   },
   pack: {
@@ -155,8 +162,9 @@ export default {
       tour: 'src/features/tour/index.ts',
       devices: 'src/features/devices/index.ts',
       tree: 'src/features/tree/index.ts',
+      json: 'src/features/json/index.ts',
     },
-    deps: { ...basePack.deps, neverBundle: ['vue', /^@munsonlabs\//, /^@vueuse\//, /^@atlaskit\//] },
+    deps: { ...basePack.deps, neverBundle: ['vue', /^@munsonlabs\//, /^@vueuse\//, /^@atlaskit\//, /^@codemirror\//, /^@lezer\//] },
     // The parts' own styles, imported by the entries that draw them, as their source's are: an app imports only style.css.
     css: { ...basePack.css, fileName: 'parts.css', inject: true },
   },

@@ -1,8 +1,7 @@
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { holdPage } from '@curlytail/pegboard'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
 import { type Attempt, MAX_ATTEMPTS, askUntilItFits } from '../../requests/index'
-import type { AiCall } from '../../types/index'
+import type { AiCall, Checked } from '../../types/index'
 import type { Run, RunEntry, RunLog } from './runLog'
 
 export interface Result {
@@ -10,20 +9,29 @@ export interface Result {
   note?: string
 }
 
-interface Asking<Answer, Passed> {
+interface AskOptions<Answer, Passed> {
+  // What's said when no AI is connected to ask.
+  noAi: string
   // What the first try is said as, and what each try asks of: which model, say.
-  asking: string
+  firstStep: string
   detail?: () => string
   request: (attempt: Attempt<Answer> | undefined) => unknown
-  check: (answer: Answer) => Checked<Passed, string[]>
+  check: (answer: Answer, asked: { advise: boolean }) => Checked<Passed>
   // Lands what passed, and says what it did for the log.
   accept: (passed: Passed, answer: Answer) => Partial<RunEntry>
 }
 
+interface GeneratedOptions<Waiting> {
+  call: () => AiCall | undefined
+  log: RunLog
+  // Undoes the change waiting, as `discard` does.
+  putBack: (waiting: Waiting) => void
+}
+
 // What asking the AI and checking its answer share wherever it's asked: whether it's running, how the last went, the
-// change waiting to be kept or discarded, and `attempt`, which asks until an answer fits (`askUntilItFits`) and stops
+// change waiting to be kept or discarded, and `ask`, which asks until an answer fits (`askUntilItFits`) and stops
 // when it's stopped.
-export function useGenerated<Waiting>({ call, log }: { call: () => AiCall | undefined; log: RunLog }) {
+export function useGenerated<Waiting>({ call, log, putBack }: GeneratedOptions<Waiting>) {
   const running = ref(false)
   const result = shallowRef<Result>()
   // What's waiting to be kept or discarded, as the asker needs to put it back.
@@ -53,8 +61,21 @@ export function useGenerated<Waiting>({ call, log }: { call: () => AiCall | unde
     review.value = undefined
   }
 
-  async function attempt<Answer extends { note?: string }, Passed>(run: Run, asking: Asking<Answer, Passed>) {
-    const generate = call()!
+  function discard() {
+    const waiting = review.value
+    if (!waiting) return
+    review.value = undefined
+    putBack(waiting)
+    log.decide('discarded')
+    result.value = { ok: true, note: 'Discarded.' }
+  }
+
+  async function ask<Answer extends { note?: string }, Passed>(run: Run, options: AskOptions<Answer, Passed>) {
+    const generate = call()
+    if (!generate) {
+      result.value = { ok: false, note: options.noAi }
+      return run.finish('failed', { note: options.noAi })
+    }
     running.value = true
     result.value = undefined
     controller = new AbortController()
@@ -89,7 +110,8 @@ export function useGenerated<Waiting>({ call, log }: { call: () => AiCall | unde
     result,
     review,
     keep,
-    attempt,
+    discard,
+    ask,
     stop: () => controller?.abort(),
     canGenerate: computed(() => !!call()),
     history: log.entries,

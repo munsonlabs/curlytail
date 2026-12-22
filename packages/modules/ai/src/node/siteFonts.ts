@@ -1,4 +1,4 @@
-import { type FontFaceFile, firstFamily } from '@munsonlabs/sitereader'
+import { type FontFaceFile, firstFamily } from '../site'
 import type { FontUpload } from '@curlytail/sdk/client'
 import type { AiTools } from './tools'
 

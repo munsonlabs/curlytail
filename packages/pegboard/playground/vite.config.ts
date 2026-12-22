@@ -11,7 +11,7 @@ export default mergeConfig(base, {
   resolve: {
     alias: [
       { find: /^@curlytail\/pegboard$/, replacement: source('../src/index.ts') },
-      { find: /^@curlytail\/pegboard\/(drag|docks|tour|devices|tree)$/, replacement: `${source('../src/features/')}$1/index.ts` },
+      { find: /^@curlytail\/pegboard\/(drag|docks|tour|devices|tree|json)$/, replacement: `${source('../src/features/')}$1/index.ts` },
     ],
   },
   server: { port: 5420, strictPort: true },

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from 'vue'
 import { BaseAlert, BaseCaption } from '@curlytail/pegboard'
-import type { JsonIssue } from '@munsonlabs/jsonpad'
+import type { JsonIssue } from '@curlytail/pegboard/json'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
 import LayoutIssues from './LayoutIssues.vue'
 
 // CodeMirror loads with the first JSON shown, not with the page.
-const JsonEditor = defineAsyncComponent(() => import('@munsonlabs/jsonpad').then((jsonpad) => jsonpad.JsonEditor))
+const JsonEditor = defineAsyncComponent(() => import('@curlytail/pegboard/json').then((json) => json.JsonEditor))
 
 const editor = useLayoutEditor()
 const underlined = computed((): JsonIssue[] =>
@@ -44,7 +44,7 @@ const underlined = computed((): JsonIssue[] =>
   padding: 0.75rem;
 }
 
-/* jsonpad reads Nuxt UI's variables: these are pegboard's. */
+/* The JSON editor reads Nuxt UI's variables: these are pegboard's. */
 .json-panel-code {
   --ui-primary: var(--editor-primary);
   --ui-success: var(--editor-success);

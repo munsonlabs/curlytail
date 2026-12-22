@@ -39,9 +39,9 @@ const TOP_LEVEL_VUE_IMPORT = /^import\s[^\n]*['"][^'"\n]+\.vue['"]/m
 
 function curlytailPackages(): Package[] {
   return workspaceFolders()
-    .filter((folder) => folder.startsWith('packages/') && !folder.startsWith('packages/third-party/'))
+    .filter((folder) => folder.startsWith('packages/'))
     .map((folder) => {
-      const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
+      const manifest = manifestOf(folder)
       return {
         folder,
         name: manifest.name,

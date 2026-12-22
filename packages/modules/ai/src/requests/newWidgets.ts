@@ -1,14 +1,13 @@
-import { admit, isComponent, kitTokens, matchDefinition, shadowedWidgets, validateDefinition, withComponents } from '@curlytail/core/editing'
+import { isRecord } from '@curlytail/core/definitions'
+import { admit, isComponent, kitTokens, matchDefinition, shadowedWidgets, validateDefinition } from '@curlytail/core/editing'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
-import { describeKit, formatIssue, iconAdvice } from '@curlytail/sdk/checks'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
-import { spreadOf, summariseFeed } from '@munsonlabs/feedshape'
-import { sameSite, siteIn } from '@munsonlabs/sitereader/names'
-import type { NewWidgetsAsked, NewWidgetsChecked, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../types/index'
+import { describeKit, formatProblem, iconAdvice } from '@curlytail/sdk/checks'
+import { spreadOf, summariseFeed } from '../feed'
+import { sameSite, siteIn } from '@curlytail/sdk/addresses'
+import type { Checked, NewWidgetsAsked, NewWidgetsChecked, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../types/index'
 import { coverageAdvice, kindField, repetitionAdvice, splitAdvice } from './coverage'
 import { createWidgetsSchema } from './editSchema'
 import { checkedGuide } from './guide'
-import { isRecord } from './isRecord'
 import { narrowAdvice } from './narrow'
 import { spacingAdvice } from './spacing'
 
@@ -90,7 +89,7 @@ export function newWidgetsRequest(asked: NewWidgetsAsked) {
   }
 }
 
-function lookIssues(kit: Kit, theme: TokenValues = {}) {
+function lookProblems(kit: Kit, theme: TokenValues = {}) {
   const names = new Set(kitTokens(kit).map((token) => `--w-${token.name}`))
   return Object.keys(theme)
     .filter((key) => !names.has(key))
@@ -103,7 +102,7 @@ function newSamples(samples: readonly unknown[], added: readonly unknown[], samp
   return added.filter((sample) => held.get(sampleKey(sample)) !== JSON.stringify(sample))
 }
 
-function sampleIssues(samples: readonly unknown[], added: readonly unknown[], sampleKey: SampleKey) {
+function sampleProblems(samples: readonly unknown[], added: readonly unknown[], sampleKey: SampleKey) {
   const keys = new Set(samples.map(sampleKey))
   return added.flatMap((sample) => {
     const key = sample && typeof sample === 'object' ? sampleKey(sample) : undefined
@@ -120,17 +119,17 @@ interface WidgetContext {
   drawable: unknown[]
 }
 
-function widgetIssues(widget: Definition, { kit, library, drawable }: WidgetContext) {
-  const refused = validateDefinition(withComponents(kit, library), widget)
-    .filter((issue) => issue.severity !== 'warning')
-    .map((issue) => formatIssue(issue, { prefix: `"${widget.id}"` }))
+function widgetProblems(widget: Definition, { kit, library, drawable }: WidgetContext) {
+  const refused = validateDefinition(kit, widget, { definitions: library })
+    .filter((problem) => problem.severity !== 'warning')
+    .map((problem) => formatProblem(problem, { prefix: `"${widget.id}"` }))
   // A component draws with its props' defaults; a widget needs data its match takes.
   const previewed = isComponent(widget) || drawable.some((data) => matchDefinition(data, [widget]))
   return previewed ? refused : [...refused, `"${widget.id}": no sample has data its match takes, so it has no preview: add one to "samples"`]
 }
 
 // The new widgets never picked: one before each takes all its data first.
-function orderIssues(list: readonly Definition[], library: readonly Definition[]) {
+function orderProblems(list: readonly Definition[], library: readonly Definition[]) {
   const added = new Set(list.map((widget) => widget.id))
   return [...shadowedWidgets(library)]
     .filter(([id]) => added.has(id))
@@ -140,7 +139,7 @@ function orderIssues(list: readonly Definition[], library: readonly Definition[]
     )
 }
 
-function idIssues(list: readonly Definition[], widgets: readonly Definition[]) {
+function idProblems(list: readonly Definition[], widgets: readonly Definition[]) {
   const taken = new Set(widgets.map((widget) => widget.id))
   return list.flatMap((widget) => {
     const twice = taken.has(widget.id)
@@ -159,28 +158,25 @@ function libraryAdvice({ prompt = '', samples, sampleKey, samplesUrls }: NewWidg
 
 // An answer held to the kit, the library's ids and the samples: each widget brought up to the version the studio
 // writes, as anything from outside it is, then checked. With `advise`, one with nothing wrong is sent back once with
-// what would make it better, as `{ issues, advice: true }`: the asker stops advising after it.
-export function checkNewWidgets(
-  checked: NewWidgetsChecked,
-  { widgets: given, samples: sent = [], theme }: WidgetsAnswer,
-): Checked<NewWidgetsPassed, string[]> & { advice?: true } {
+// what would make it better, as `{ problems, advice: true }`: the asker stops advising after it.
+export function checkNewWidgets(checked: NewWidgetsChecked, { widgets: given, samples: sent = [], theme }: WidgetsAnswer): Checked<NewWidgetsPassed> {
   const { kit, widgets, samples, sampleKey, advise = false, iconNames } = checked
-  if (!Array.isArray(given) || !given.length) return { issues: ['No widgets came back.'] }
-  if (!Array.isArray(sent)) return { issues: ['"samples" must be a list.'] }
+  if (!Array.isArray(given) || !given.length) return { problems: ['No widgets came back.'] }
+  if (!Array.isArray(sent)) return { problems: ['"samples" must be a list.'] }
   const definitions = given.filter(isRecord) as unknown as Definition[]
-  if (definitions.length !== given.length) return { issues: ['Every widget is a JSON object: { "version", "id", "name", "root" }.'] }
-  const list = definitions.map((widget) => admit(kit, widget, { library: definitions, check: false }).definition)
+  if (definitions.length !== given.length) return { problems: ['Every widget is a JSON object: { "version", "id", "name", "root" }.'] }
+  const list = definitions.map((widget) => admit(kit, widget, { definitions, check: false }).definition)
   const added = newSamples(samples, sent, sampleKey)
   // Components in the same answer count: widgets in it can use them.
   const context: WidgetContext = { kit, library: [...widgets, ...list], drawable: [...samples, ...added] }
-  const issues = [
-    ...lookIssues(kit, theme),
-    ...sampleIssues(samples, added, sampleKey),
-    ...idIssues(list, widgets),
-    ...orderIssues(list, context.library),
-    ...list.flatMap((widget) => widgetIssues(widget, context)),
+  const problems = [
+    ...lookProblems(kit, theme),
+    ...sampleProblems(samples, added, sampleKey),
+    ...idProblems(list, widgets),
+    ...orderProblems(list, context.library),
+    ...list.flatMap((widget) => widgetProblems(widget, context)),
   ]
-  if (issues.length) return { issues }
+  if (problems.length) return { problems }
   const advice = advise
     ? [
         ...libraryAdvice(checked, context.library),
@@ -189,5 +185,5 @@ export function checkNewWidgets(
         ...iconAdvice(list, { kit, iconNames }),
       ]
     : []
-  return advice.length ? { issues: advice, advice: true } : { passed: { next: list, added, ...(theme && { theme }) } }
+  return advice.length ? { problems: advice, advice: true } : { passed: { next: list, added, ...(theme && { theme }) } }
 }

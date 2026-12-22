@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
-import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
+import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
 import { cloudflareWorker } from '../src/cloudflare/index'
 import { fakeR2Bucket } from './fakeR2Bucket'
 

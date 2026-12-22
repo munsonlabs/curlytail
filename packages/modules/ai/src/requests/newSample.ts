@@ -1,12 +1,11 @@
+import { isRecord } from '@curlytail/core/definitions'
 import { isComponent, matchDefinition } from '@curlytail/core/editing'
 import type { Definition, Kit } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
-import { spreadOf } from '@munsonlabs/feedshape'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
-import type { AiCall, AiGuide, SampleKey } from '../types/index'
+import { spreadOf } from '../feed'
+import type { AiCall, AiGuide, Checked, SampleKey } from '../types/index'
 import { type Attempt, askUntilItFits } from './asking'
 import { checkedGuide } from './guide'
-import { isRecord } from './isRecord'
 
 // Asking for a sample for a widget that has none, and holding what comes back to the library's order.
 
@@ -43,16 +42,16 @@ export function sampleRequest({ kit, definition, widgets, samples, sampleKey, gu
   }
 }
 
-export function checkSample({ definition, widgets, samples, sampleKey }: SampleAsked, answer: SampleAnswer): Checked<unknown, string[]> {
-  const { sample } = answer ?? {}
-  if (!isRecord(sample)) return { issues: ['The sample must be one record.'] }
+export function checkSample({ definition, widgets, samples, sampleKey }: NewSampleAsked, answer: SampleAnswer): Checked<unknown> {
+  const { sample } = answer
+  if (!isRecord(sample)) return { problems: ['The sample must be one record.'] }
   const key = sampleKey(sample)
-  if (key == null || key === '') return { issues: ['The sample needs an id.'] }
-  if (samples.some((other) => sampleKey(other) === key)) return { issues: [`Another sample has the id ${JSON.stringify(key)}: give it a new one.`] }
+  if (key == null || key === '') return { problems: ['The sample needs an id.'] }
+  if (samples.some((other) => sampleKey(other) === key)) return { problems: [`Another sample has the id ${JSON.stringify(key)}: give it a new one.`] }
   const drawnBy = matchDefinition(sample, widgets)
   if (drawnBy?.id === definition.id) return { passed: sample }
   return {
-    issues: [
+    problems: [
       drawnBy
         ? `"${drawnBy.id}" comes first and draws it: give it what "${definition.id}"'s match takes and "${drawnBy.id}"'s doesn't.`
         : `No widget draws it: it needs what "${definition.id}"'s match takes.`,
@@ -63,10 +62,10 @@ export function checkSample({ definition, widgets, samples, sampleKey }: SampleA
 // A sample the widget draws, from `generate` (the AI's `/api/sample`), asked again with what was wrong until one is.
 export async function askForSample(generate: AiCall, asked: NewSampleAsked, { signal }: { signal?: AbortSignal } = {}): Promise<unknown> {
   const result = await askUntilItFits<SampleAnswer, unknown>({
-    asking: 'Writing a sample',
+    firstStep: 'Writing a sample',
     ask: (attempt) => generate(sampleRequest({ ...asked, attempt }), { signal }),
     check: (answer) => checkSample(asked, answer),
   })
-  if ('issues' in result) throw new Error(`The AI couldn't make a sample this widget draws. ${result.issues[0]}`)
+  if ('problems' in result) throw new Error(`The AI couldn't make a sample this widget draws. ${result.problems[0]}`)
   return result.passed
 }

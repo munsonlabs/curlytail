@@ -1,8 +1,8 @@
 # ai/src/node
 
 The `./node` entry: the AI's routes. Claude Code answers them on your login (`claude -p`), or Codex with
-`CURLYTAIL_AI=codex`, through `@munsonlabs/ghostwriter`. A website is read through `@munsonlabs/sitereader`, which
-fetches only public addresses.
+`CURLYTAIL_AI=codex`, through `../own-login/`. A website is read through `../site/`, which fetches only public
+addresses.
 
 Each route takes what the studio's `./requests` made. It writes the prompt from Curlytail's rules with the kit first, so
 a model's cache keeps it, and asks for an answer held to a JSON Schema. It answers JSON. To a request that accepts
