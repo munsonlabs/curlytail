@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useHost } from '@curlytail/editor/host'
 import { CardGridSkeleton, PageHero, SectionMark, StatusCard } from '@curlytail/pegboard'
+import { useEmbedding } from '../frame/embedding'
 import AskSkeleton from './AskSkeleton.vue'
 
 // The overview's shape while it loads, so nothing moves when it arrives: a box to ask in and what to start from where a
@@ -11,10 +12,11 @@ defineProps<{ name?: string }>()
 const host = useHost()
 const asks = host.partsAt('library-ask').length > 0
 const steps = host.partsAt('library-overview').length > 0
+const { heroMarks } = useEmbedding()
 </script>
 
 <template>
-  <PageHero v-if="name" :title="name" loading>
+  <PageHero v-if="name" :title="name" loading :markless="heroMarks && !heroMarks.paw">
     <template #below><div class="overview-skeleton-pills" /></template>
   </PageHero>
   <div class="overview-skeleton" aria-busy="true" aria-label="Loading the library">

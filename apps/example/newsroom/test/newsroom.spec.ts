@@ -63,6 +63,8 @@ describe('the example’s newsroom, holding the studio', () => {
     expect(page.url()).toBe(`${newsroom}/studio/libraries/example`)
     expect(await page.title(), 'the newsroom keeps its title').toBe('Example newsroom')
     expect(await page.locator('.studio-panel > .editor-app').count(), 'the studio is in the newsroom’s panel').toBe(1)
+    expect(await page.locator('.app-head-mark').count(), 'the studio has no mark of its own').toBe(0)
+    expect(await page.getByRole('button', { name: /^Theme:/ }).count(), 'nor a theme to pick').toBe(0)
   })
 
   it('saves an edit in the studio’s editor through the API, with the newsroom’s token', async () => {

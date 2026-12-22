@@ -15,8 +15,8 @@ const descriptionIs = computed(() => (rises.value ? Entrance : 'p'))
 
 <template>
   <section data-slot="root" :class="['page-hero', ui?.root]" :aria-busy="loading || undefined">
-    <BaseSkeleton v-if="loading" data-slot="mark" :class="['page-hero-mark', 'page-hero-mark-loading', ui?.mark]" />
-    <Entrance v-else-if="slots.mark" motion="pop" data-slot="mark" :class="['page-hero-mark', ui?.mark]"><slot name="mark" /></Entrance>
+    <BaseSkeleton v-if="loading && !markless" data-slot="mark" :class="['page-hero-mark', 'page-hero-mark-loading', ui?.mark]" />
+    <Entrance v-else-if="!loading && slots.mark" motion="pop" data-slot="mark" :class="['page-hero-mark', ui?.mark]"><slot name="mark" /></Entrance>
     <component
       :is="titleIs"
       v-bind="rises ? { as: 'h1' } : {}"

@@ -36,8 +36,9 @@ import {
 } from '@curlytail/pegboard'
 import LookReview from '../components/LookReview.vue'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
-import { type Overview, draftGroups, overviewSeen, rememberOverview, retiredSummary, templateUpdatesLabel } from './dashboard'
+import { type Overview, draftGroups, overviewSeen, rememberOverview, retiredSummary, templateUpdatesLabel } from './overview'
 import { useTemplateUpdates } from './useTemplateUpdates'
+import { useEmbedding } from '../frame/embedding'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,10 +48,11 @@ const host = useHost()
 const library = String(route.params.library)
 // The frame draws this page only once the library's app is in.
 const workspace = host.workspaceFor(library)!
-const client = workspace.client ?? host.client
+const client = host.client
 const name = computed(() => workspace.title ?? host.libraryName(library))
-const paw = host.branding.paw
-void workspace.readLook()
+const { heroMarks } = useEmbedding()
+const paw = computed(() => (heroMarks ? heroMarks.paw : host.branding.paw.value))
+void workspace.readOwnerLook()
 
 const overview = ref<Overview>({ drafts: [], vars: {}, icons: {}, layouts: [] })
 const shown = ref(false)
@@ -173,7 +175,7 @@ const cantEdit = computed(() => host.access.whyNotCall(`PUT ${PATHS.drafts}`, li
 const emptyActions = computed(() => {
   if (cantEdit.value) return []
   const openStudio = {
-    label: 'Open the studio',
+    label: 'Open the editor',
     icon: 'i-lucide-pencil-ruler',
     color: 'neutral' as const,
     variant: 'soft' as const,
@@ -220,7 +222,7 @@ const reload = () => {
       </DisabledReason>
       <DisabledReason v-slot="{ off }" :reason="cantEdit">
         <BaseButton
-          label="Open the studio"
+          label="Open the editor"
           icon="i-lucide-pencil-ruler"
           size="sm"
           color="neutral"
@@ -237,11 +239,11 @@ const reload = () => {
       :glide="`library-${library}`"
       still
     >
-      <template v-if="paw" #mark><component :is="paw" class="dashboard-paw" /></template>
+      <template v-if="paw" #mark><component :is="paw" class="overview-paw" /></template>
       <template #below>
-        <div class="dashboard-pills">
+        <div class="overview-pills">
           <Suspense v-if="loaded">
-            <div class="dashboard-pills-row">
+            <div class="overview-pills-row">
               <BaseBadge color="neutral" variant="quiet" icon="i-lucide-shapes" :label="widgetCount" />
               <BaseDropdownMenu v-if="updatesLabel" :items="templates.menu.value" :content="{ align: 'center' }">
                 <BaseButton
@@ -272,8 +274,8 @@ const reload = () => {
     <template v-else>
       <ModuleParts v-model:drafts="overview.drafts" v-model:vars="overview.vars" place="library-ask" :library="library" />
       <ModuleParts place="library-overview" :library="library" :drafts="drafts" :vars="overview.vars" :icons="overview.icons" />
-      <div v-if="groups.length" class="dashboard-divider"><SectionMark icon="i-lucide-layout-grid" /></div>
-      <section v-for="group in groups" :key="group.id" class="dashboard-group">
+      <div v-if="groups.length" class="overview-divider"><SectionMark icon="i-lucide-layout-grid" /></div>
+      <section v-for="group in groups" :key="group.id" class="overview-group">
         <SectionPill :label="group.label" :count="group.items.length">
           <template v-if="group.id === 'widgets' && !cantEdit && (retired || kitChanges.length || fromTemplate.length)" #control>
             <BaseDropdownMenu v-if="retired" :items="retiredItems" :content="{ align: 'end' }">
@@ -382,18 +384,18 @@ const reload = () => {
 </template>
 
 <style scoped>
-.dashboard-paw {
+.overview-paw {
   height: 3rem;
   rotate: 20deg;
 }
-.dashboard-pills {
+.overview-pills {
   display: flex;
   width: 100%;
   min-height: 1.5rem;
   justify-content: center;
 }
 /* One line, scrolling sideways where it's longer than the page is wide: a second would move what's under it. */
-.dashboard-pills-row {
+.overview-pills-row {
   display: flex;
   max-width: 100%;
   align-items: center;
@@ -401,15 +403,15 @@ const reload = () => {
   overflow-x: auto;
   scrollbar-width: none;
 }
-.dashboard-pills-row > :deep(*) {
+.overview-pills-row > :deep(*) {
   flex-shrink: 0;
 }
-.dashboard-divider {
+.overview-divider {
   display: flex;
   height: 3rem;
   align-items: center;
 }
-.dashboard-group {
+.overview-group {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;

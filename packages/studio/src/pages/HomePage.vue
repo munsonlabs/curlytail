@@ -19,10 +19,12 @@ import { type LibrarySummary, PATHS } from '@curlytail/sdk/api'
 import AskSkeleton from '../components/AskSkeleton.vue'
 import LibraryCard from '../components/LibraryCard.vue'
 import NewLibraryModal from '../components/NewLibraryModal.vue'
+import { useEmbedding } from '../frame/embedding'
 import { coverOf } from './cover'
 import { welcomeFor } from './welcome'
 
 const host = useHost()
+const { heroMarks } = useEmbedding()
 const { libraries } = host
 const welcome = computed(() => welcomeFor(host.branding.welcome.value, new Date().getHours()))
 
@@ -88,7 +90,7 @@ const cantCreate = computed(() => host.access.whyNotCall(`POST ${PATHS.libraries
       :description="`${serverError}. Is the studio’s server running?`"
     />
     <PageHero :title="welcome.heading" :description="welcome.line" :ui="{ mark: 'home-mark', below: 'home-asking' }" class="home-hero">
-      <template #mark><AppMark /></template>
+      <template v-if="!heroMarks || heroMarks.mark" #mark><AppMark :mark="heroMarks?.mark" /></template>
       <template #below>
         <AskSkeleton v-if="askLoading" :starters="3" aria-busy="true" aria-label="Loading the ask box" />
         <ModuleParts v-else place="home-ask" />

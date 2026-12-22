@@ -16,7 +16,8 @@ It imports only `@curlytail/studio`'s entries and its peers, as an app outside t
   provider the newsroom signs in with.
 - **Signing in** is the newsroom's (`oidc-client-ts`), and the studio sends its token (`headers`). A 401 signs it in
   again (`unauthorized`).
-- **The studio** is `createStudioApp({ embedded: true, base: '/studio/' })`, with the modules it picks.
+- **The studio** is `createStudioApp({ embedded: true, base: '/studio/' })`, with the modules it picks. It has no mark
+  or theme button of its own, and is light or dark as the device is, as the newsroom is.
 - **The desk** has `<CurlytailStudio>` from `@curlytail/studio/editor`, in Simple mode with visual editing, on the
   library's pull quote. Nothing is saved until its Save.
 

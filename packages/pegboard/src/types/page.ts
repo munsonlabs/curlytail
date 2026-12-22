@@ -1,6 +1,9 @@
 /** The page's scheme, and so the editor's theme. */
 export type PageScheme = 'light' | 'dark'
 
+/** The scheme an app gives its `BaseApp`: light, dark, or `auto`, the device's. */
+export type AppScheme = PageScheme | 'auto'
+
 export interface EditorTheme {
   value: PageScheme
   label: string

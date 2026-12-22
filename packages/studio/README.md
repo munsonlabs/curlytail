@@ -31,8 +31,9 @@ Its entries, the one list of modules its page and its API share, and every name 
   `buildtools/checks/outsideApp.ts` installs it packed into an app outside the repo and runs its page and its API.
 - The router names no module's page. Each change of page is a view transition (pegboard's `transitionPages`): the
   header's pills, its tabs' highlight and each library's card glide into place while the rest crossfades.
-- `embedded` keeps it to the element it's mounted in, `BaseApp`'s `contained`: no title, no `<body>` style, its theme
-  and scroll its own. [Embedding](https://curlytail-docs.pages.dev/studio-package/features/embedding).
+- `embedded` keeps it to the element it's mounted in, `BaseApp`'s `contained`: no title, no `<body>` style, its scroll
+  its own, its scheme the app's. `library` and `pages` narrow it (`src/types/`).
+  [Embedding](https://curlytail-docs.pages.dev/studio-package/features/embedding).
 - Every page is drawn in pegboard's `BaseApp`. A page that `fills` the window (an editor) has it to itself; any other
   sits under the header, whose parts fold a step at a time on one row.
 - **While it loads**, a loader is held back a moment so a quick load never shows it. A library's overview shows its own

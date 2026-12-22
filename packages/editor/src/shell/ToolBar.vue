@@ -29,14 +29,14 @@ const pluginItems = computed(() =>
   pluginsFolded.value ? editor.shownParts('toolbarStart').flatMap((part) => (part.menu ? [part.menu(editor)] : [])) : [],
 )
 const more = computed((): BaseMenuItem[][] => [
-  ...(studio.compact >= 9 && studio.selected ? [viewport.value] : []),
-  ...(studio.compact >= 8 ? [history.menu.value] : []),
+  ...(editor.compact >= 9 && editor.selected ? [viewport.value] : []),
+  ...(editor.compact >= 8 ? [history.menu.value] : []),
   ...(pluginItems.value.length ? [pluginItems.value] : []),
-  ...(folded.value ? [[editorModeItem(studio.mode, (picked) => (studio.mode = picked)), theme.item.value]] : []),
+  ...(folded.value ? [[editorModeItem(editor.mode, (picked) => (editor.mode = picked)), ...(theme.pickable ? [theme.item.value] : [])]] : []),
   [
-    { label: 'Every command', icon: 'i-lucide-command', kbds: ['meta', 'k'], onSelect: () => (studio.open.palette = true) },
-    { label: 'Keyboard shortcuts', icon: 'i-lucide-keyboard', kbds: ['?'], onSelect: () => (studio.open.shortcuts = true) },
-    { label: 'Take the tour', icon: 'i-lucide-circle-help', onSelect: () => studio.tour?.start() },
+    { label: 'Every command', icon: 'i-lucide-command', kbds: ['meta', 'k'], onSelect: () => (editor.open.palette = true) },
+    { label: 'Keyboard shortcuts', icon: 'i-lucide-keyboard', kbds: ['?'], onSelect: () => (editor.open.shortcuts = true) },
+    { label: 'Take the tour', icon: 'i-lucide-circle-help', onSelect: () => editor.tour?.start() },
   ],
 ])
 const mode = computed({ get: () => editor.mode, set: (value: string) => (editor.mode = value as EditorMode) })

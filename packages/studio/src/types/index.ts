@@ -1,7 +1,8 @@
-import type { Component } from 'vue'
+import type { Component, MaybeRefOrGetter } from 'vue'
 import type { RouterHistory } from 'vue-router'
-import type { Definition, IconSet, TokenValues } from '@curlytail/core'
+import type { Definition, IconSet, LayoutDefinition, LookOrigin, TokenValues } from '@curlytail/core'
 import type { HostApp, StudioModule } from '@curlytail/editor/host'
+import type { AppScheme } from '@curlytail/pegboard'
 import type { SentHeaders } from '@curlytail/sdk/client'
 
 export interface StudioRouter {
@@ -59,6 +60,12 @@ export interface StudioAppOptions extends Omit<HostOptions, 'router'> {
   history?: RouterHistory
   // Kept to the element it's mounted in, inside another app's page.
   embedded?: boolean
+  // The scheme it's drawn in, with no theme to pick: `auto` (the device's) when it's embedded and none is given.
+  scheme?: MaybeRefOrGetter<AppScheme>
+  // The one library it opens on, with no home and no other library.
+  library?: string
+  // The only pages it shows, by their route names, the first the one it opens on with `library`.
+  pages?: readonly string[]
 }
 
 export interface LibraryCover {
@@ -66,4 +73,18 @@ export interface LibraryCover {
   definitions: Definition[]
   data: unknown
   look: { vars: TokenValues; icons: IconSet }
+}
+
+// An app's template: what a library started from it is given.
+export interface AppTemplate {
+  widgets: Definition[]
+  layouts: LayoutDefinition[]
+  // The look a library that sets nothing has, which a library started from the template takes.
+  look: TokenValues
+}
+
+export interface TemplateClient {
+  saveDrafts(library: string, widgets: unknown[]): Promise<unknown>
+  saveLayouts(library: string, layouts: unknown[]): Promise<unknown>
+  saveThemeTemplate(library: string, template: LookOrigin | null): Promise<unknown>
 }

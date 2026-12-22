@@ -6,13 +6,13 @@ import BaseTooltip from '../../base/BaseTooltip/BaseTooltip.vue'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
 import { useThemeMenu } from '../../../composables/useThemeMenu'
 
-const { current, items } = useThemeMenu()
+const { current, items, pickable } = useThemeMenu()
 const labels = useLabels()
 const name = computed(() => fillLabel(labels.value.themeButton, { theme: current.value.label }))
 </script>
 
 <template>
-  <BaseDropdownMenu :items="items" :content="{ align: 'end' }">
+  <BaseDropdownMenu v-if="pickable" :items="items" :content="{ align: 'end' }">
     <BaseTooltip :text="name">
       <BaseButton :icon="current.icon" size="md" color="neutral" variant="ghost" :aria-label="name" />
     </BaseTooltip>

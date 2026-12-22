@@ -7,6 +7,7 @@ import BaseDropdownMenu from '@/components/base/BaseDropdownMenu/BaseDropdownMen
 import BasePopover from '@/components/base/BasePopover/BasePopover.vue'
 import BaseSpinner from '@/components/base/BaseSpinner/BaseSpinner.vue'
 import BaseSplitPanes from '@/components/base/BaseSplitPanes/BaseSplitPanes.vue'
+import ThemeButton from '@/components/shell/ThemeButton/ThemeButton.vue'
 import { useLabels } from '@/composables/useLabels'
 import { usePageScheme } from '@/composables/usePageScheme'
 import { useShortcuts } from '@/composables/useShortcuts'
@@ -154,6 +155,23 @@ describe('BaseApp', () => {
     await userEvent.keyboard('{Meta>}k{/Meta}')
     expect(pressed.value).toBe(1)
     outside.remove()
+  })
+
+  it('contained and given a scheme, draws that one as it changes, remembers none, and has no theme to pick', async () => {
+    localStorage.setItem('pegboard-contained-scheme', 'dark')
+    const scheme = ref<'light' | 'dark'>('light')
+    const Page = defineComponent(() => {
+      const shown = usePageScheme()
+      return () => [h('p', `The page, ${shown.value}`), h(ThemeButton)]
+    })
+    await render({ render: () => h(BaseApp, { contained: true, scheme: scheme.value }, () => h(Page)) })
+    await expect.element(page.getByText('The page, light')).toBeVisible()
+    expect(document.querySelector('.editor-app')!.classList.contains('dark')).toBe(false)
+    expect(page.getByRole('button', { name: /^Theme:/ }).elements()).toEqual([])
+    scheme.value = 'dark'
+    await expect.element(page.getByText('The page, dark')).toBeVisible()
+    expect(document.querySelector('.editor-app')!.classList.contains('dark')).toBe(true)
+    localStorage.removeItem('pegboard-contained-scheme')
   })
 
   it('gives its parts its words, English for any it leaves out', async () => {

@@ -2,9 +2,8 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { BaseApp, BaseEmpty } from '@curlytail/pegboard'
-import { AppPage, EditorSkeleton, ModuleParts, providePageActions } from '@curlytail/editor'
+import { AppPage, ModuleParts, StudioSkeleton, providePageActions } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { ownerOf } from '@curlytail/sdk/api'
 import OverviewSkeleton from '../components/OverviewSkeleton.vue'
 import { pageKey } from '../router/pageKey'
 import AppHeader from './AppHeader.vue'
@@ -16,7 +15,7 @@ import { useStylesheets } from './useStylesheets'
 
 const host = useHost()
 const route = useRoute()
-const { embedded, scroller } = useEmbedding()
+const { embedded, scroller, scheme } = useEmbedding()
 // Come to from another of the studio's pages, the editor's shape is drawn at once: there's been a page already.
 const cameFromPage = ref(false)
 onBeforeUnmount(useRouter().afterEach((to, from) => (cameFromPage.value = from.matched.length > 0)))
@@ -44,9 +43,14 @@ if (!embedded) watch(host.branding.name, (name) => (document.title = name), { im
 </script>
 
 <template>
-  <BaseApp :accent="accent" :contained="embedded" :ui="{ root: embedded ? 'studio-frame studio-frame--embedded' : 'studio-frame' }">
+  <BaseApp
+    :accent="accent"
+    :contained="embedded"
+    :scheme="scheme()"
+    :ui="{ root: embedded ? 'studio-frame studio-frame--embedded' : 'studio-frame' }"
+  >
     <div ref="scroller" class="studio-view">
-      <EditorSkeleton v-if="!ready && fills" :kind="fills" :name="library" :following="cameFromPage" />
+      <StudioSkeleton v-if="!ready && fills" :kind="fills" :name="library" :following="cameFromPage" />
       <AppLoader v-else-if="!routed || (!ready && !overviewWaiting)" />
       <div v-else-if="appMissing" class="studio-page editor-page studio-app-missing">
         <ModuleParts place="app-missing" :library="library" :problem="problem" />
