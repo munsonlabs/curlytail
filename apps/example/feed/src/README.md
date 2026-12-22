@@ -1,11 +1,12 @@
 # feed/src
 
 `main.ts` starts the app's bridge (`example-bridge`'s `startBridge`), with a story tapped opening through `open.ts`. Then
-it mounts `App.vue` with it. `main.css` is the page's own background, light or dark as the device is.
+it mounts `App.vue` with it. `main.css` sets the page's text, light or dark as the device is, and no background, as an app
+embedded in another draws on the page round it.
 
 | File                | What it is                                                                       |
 | ------------------- | -------------------------------------------------------------------------------- |
-| `App.vue`           | The page: a plain header, the library's name, over the timeline                  |
+| `App.vue`           | The page: the timeline alone, with no header or branding of its own              |
 | `Timeline.vue`      | The bridge's stories on the library's layout, loading more near the end          |
 | `StoryWidget.vue`   | One story, drawn by its widget once it's near the screen                         |
 | `StorySkeleton.vue` | A card's shape, pulsing, where a story is still to come                          |

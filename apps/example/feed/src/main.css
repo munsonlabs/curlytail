@@ -1,10 +1,15 @@
 :root {
   color-scheme: light dark;
+  /* The kit's timeline themes' colours (example-kit's themes.ts), so what the page draws itself matches its widgets. */
+  --app-text: light-dark(#333333, #ececec);
+  --app-muted: light-dark(#616161, #a1a1aa);
+  --app-card: light-dark(#ffffff, #1c1c1f);
+  --app-surface: light-dark(#e9ecef, #2a2a2e);
+  --app-line: light-dark(#d4d4d8, #3f3f46);
 }
 
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: light-dark(#f4f5f7, #0d1520);
-  color: light-dark(#122033, #eef1f5);
+  color: var(--app-text);
 }
