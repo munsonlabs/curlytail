@@ -1,6 +1,7 @@
 import { computed, nextTick, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useEventListener, useResizeObserver } from '@vueuse/core'
 import { isTyping } from '../utils/isTyping'
+import { heardWithin, useContainedRoot } from './useContainedRoot'
 import { pointerDrag } from '../features/drag/scripts/pointerDrag'
 import type { FitOptions, Size } from '../types/canvas'
 
@@ -92,8 +93,9 @@ export function useCanvasView(
 
   const space = ref(false)
   const panning = ref(false)
+  const root = useContainedRoot()
   useEventListener(window, 'keydown', (event) => {
-    if (event.code !== 'Space' || isTyping(event)) return
+    if (event.code !== 'Space' || isTyping(event) || ownsSpace(event) || !heardWithin(root, event)) return
     event.preventDefault()
     space.value = true
   })

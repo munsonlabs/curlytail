@@ -2,6 +2,7 @@ import { toValue, type MaybeRefOrGetter } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { escapeClosesALayer } from '../utils/dismiss'
 import { isTyping } from '../utils/isTyping'
+import { heardWithin, useContainedRoot } from './useContainedRoot'
 import { useKeyBindings } from './useKeyBindings'
 import type { ScriptDocs } from '../types/docs'
 import type { KeyBindings, Shortcut, ShortcutGroup, ShortcutItem } from '../types/keys'
@@ -41,24 +42,26 @@ export function matches(event: KeyboardEvent, keys: string[]): boolean {
   return event.altKey && /^[a-z]$/.test(main) && event.code === `Key${main.toUpperCase()}`
 }
 
-/**
- * An editor's keyboard shortcuts, heard on the window: each `{ keys, also?, run, id?, whileTyping?, when? }`, `keys` as
- * `matches` takes them, `also` more combinations that do the same (`[['meta', '=']]` beside `['meta', '+']`). The first
- * that matches runs and the browser's own is stopped. While typing in a field only those `whileTyping` run; `when()`
- * false skips one. Escape is left to a menu, popover, select or dialog open over the page, which closes on it
- * (`escapeClosesALayer`): Reka UI's layers hear it after these, and only if it isn't stopped. The list can change (a
- * ref, or a getter). One with an `id` can be given other keys by the person (`ShortcutsSheet` with `rebindable`), and
- * is heard on those instead, `also` with them: `bindings` says which, the page's own `useKeyBindings()` unless it's
- * given another.
- */
+const isOneKey = (keys: string[]): boolean => !keys.some((key) => ['meta', 'ctrl', 'alt'].includes(key.toLowerCase()))
+
+// A menu or a list finds an item by its letters, and a dialog's keys are its own, so a one-key shortcut waits outside them.
+const inALayer = (event: Event): boolean => !!(event.target as Element | null)?.closest?.('[role="menu"], [role="listbox"], [role="dialog"]')
+
+/** An editor's keyboard shortcuts, heard on the window: each `{ keys, also?, run, id?, whileTyping?, when? }`. */
 export function useShortcuts(shortcuts: MaybeRefOrGetter<Shortcut[]>, { bindings = useKeyBindings() }: { bindings?: KeyBindings } = {}): void {
   const combinations = (shortcut: Shortcut) =>
     bindings.isRebound(shortcut.id) ? [bindings.keysOf(shortcut)] : [shortcut.keys, ...(shortcut.also ?? [])]
+  const root = useContainedRoot()
   useEventListener(globalThis.window, 'keydown', (event) => {
+    // A key a part has handled already, a menu item's Enter or a gradient stop's Delete, is no shortcut's.
+    if (event.defaultPrevented || !heardWithin(root, event)) return
     if (event.key === 'Escape' && escapeClosesALayer()) return
     const typing = isTyping(event)
+    // Escape is the layers' own business above: only a layer that stays open leaves it to the editor.
+    const layer = event.key !== 'Escape' && inALayer(event)
+    const pressed = (each: Shortcut) => (keys: string[]) => matches(event, keys) && (!layer || each.whileTyping || !isOneKey(keys))
     const shortcut = toValue(shortcuts).find(
-      (each) => (!typing || each.whileTyping) && (each.when?.() ?? true) && combinations(each).some((keys) => matches(event, keys)),
+      (each) => (!typing || each.whileTyping) && (each.when?.() ?? true) && combinations(each).some(pressed(each)),
     )
     if (!shortcut) return
     event.preventDefault()
@@ -88,6 +91,8 @@ export const docs: ScriptDocs = {
       'For each press it goes down the list and takes the first shortcut whose `keys` (or any of `also`) `matches` the event, and whose `when()` isn’t false.',
       '`matches` reads `meta` as ⌘ or Ctrl. Shift must match exactly for a letter or digit (⌘Z isn’t ⇧⌘Z), but not for a symbol, whose key may need Shift to type (`?`). A digit is also found by its key’s place (`Digit1`), since ⇧1 types `!`.',
       'While you’re typing in a field (`isTyping`), only shortcuts marked `whileTyping` run, so ⌘Z in a field undoes the typing, not the editor.',
+      'In an open menu, list or dialog, a key with no ⌘, Ctrl or Alt is left to it (a menu finds an item by its letter), unless the shortcut is marked `whileTyping`.',
+      'A key a part has already handled (`defaultPrevented`) runs no shortcut.',
       'Escape is left alone while a menu, popover, select or dialog that closes on it is open (`escapeClosesALayer`): it closes that alone, and the editor’s own Escape (deselecting, say) waits for the next press.',
       'A match stops the browser’s own handling (`preventDefault`) and runs. `shortcutGroups` just regroups the same list by `group` for the sheet.',
       'The list can change (a ref, or a getter). One with an `id` can be given other keys by the person (`ShortcutsSheet` with `rebindable`), and is heard on those instead, `also` with them: `bindings` says which, the page’s own `useKeyBindings()` unless it’s given another.',

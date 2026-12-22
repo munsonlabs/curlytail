@@ -3,15 +3,22 @@ import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { ConfigProvider, TooltipProvider } from 'reka-ui'
 import BaseToaster from '../BaseToaster/BaseToaster.vue'
 import { provideLabels } from '../../../composables/useLabels'
+import { provideContainedRoot } from '../../../composables/useContainedRoot'
+import { schemeMode } from '../../../composables/usePageScheme'
 import { providePortalTarget } from '../../../composables/usePortalTarget'
 import { provideToaster } from '../../../composables/useToaster'
 import { accentShades } from '../../../utils/accent'
 import type { BaseDirection } from '../../../types/base'
 import type { BaseAppProps } from './scripts/BaseApp.types'
 
-const props = withDefaults(defineProps<BaseAppProps>(), { tooltipDelay: 700 })
+const props = withDefaults(defineProps<BaseAppProps>(), { tooltipDelay: 700, contained: false })
+const root = useTemplateRef<HTMLElement>('root')
 const portals = useTemplateRef<HTMLElement>('portals')
 providePortalTarget(portals)
+if (props.contained) {
+  provideContainedRoot(root)
+  schemeMode(root)
+}
 provideToaster()
 provideLabels(() => props.labels)
 
@@ -32,7 +39,14 @@ const accentTokens = computed(() => {
 </script>
 
 <template>
-  <div data-slot="root" :class="['editor-app', ui?.root]" :dir="shownDirection" :style="accentTokens">
+  <div
+    ref="root"
+    data-slot="root"
+    :class="['editor-app', contained && 'editor-app-contained', ui?.root]"
+    :tabindex="contained ? -1 : undefined"
+    :dir="shownDirection"
+    :style="accentTokens"
+  >
     <ConfigProvider :dir="shownDirection ?? 'ltr'">
       <TooltipProvider :delay-duration="tooltipDelay">
         <BaseToaster v-bind="toaster">

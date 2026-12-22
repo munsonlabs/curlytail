@@ -16,7 +16,7 @@ withDefaults(defineProps<{ label?: string }>(), { label: 'Fetching the studio…
 <style scoped>
 .app-loader {
   display: grid;
-  height: 100dvh;
+  height: var(--editor-app-height);
   place-items: center;
   background: var(--editor-page);
   /* Held back a moment, so a quick load never shows it. */

@@ -7,6 +7,7 @@ What every page is drawn in.
 | `StudioFrame.vue`    | The app's root, in pegboard's `BaseApp`: the loader, the header and the open page       |
 | `useLibraryReady.ts` | Whether the open page can be drawn, and whether its library has no app at all           |
 | `useStylesheets.ts`  | Stylesheets linked into the page while they're listed                                   |
+| `embedding.ts`       | Whether the studio's `embedded`, and the element its pages scroll in then               |
 | `AppHeader.vue`      | The header: three pills folding a step at a time on one row (pegboard's `useFitLevel`)  |
 | `AppLoader.vue`      | On the way in: the studio's mark and what's being waited for, in pegboard's `BaseEmpty` |
 | `studioIcons.ts`     | The Lucide icons the frame and the feed's panel draw beyond pegboard's and the editor's |
@@ -18,7 +19,11 @@ What every page is drawn in.
 - the modules' `app-missing` parts for a library with no app;
 - a page that `fills` the window alone, and any other under the header.
 
-It links the open library's fonts, and titles the tab with the studio's name. The branding's accent is pegboard's
+It links the open library's fonts, and titles the tab with the studio's name.
+
+**Embedded**, its `BaseApp` is `contained`: the frame's root fills the element it's mounted in, and the pages scroll in
+its `.studio-view` there. It leaves the tab's title to the app, and styles only its root, where a full page styles
+`<body>`. The branding's accent is pegboard's
 (`BaseApp`'s `accent`): what's picked and in focus across the studio's chrome, shaded to read in light and dark.
 
 **`useLibraryReady.ts`.** A page can be drawn once the libraries are read. A library's page also waits for the app to be

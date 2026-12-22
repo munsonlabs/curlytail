@@ -110,7 +110,7 @@ const room = computed(() => ({
 <style scoped>
 .layout-editor {
   position: relative;
-  height: 100dvh;
+  height: var(--editor-app-height);
   overflow: hidden;
   background-color: var(--editor-stage);
 }

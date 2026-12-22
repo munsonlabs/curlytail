@@ -118,7 +118,7 @@ const discardMenu = (apply: (next: LayoutDefinition) => void) =>
 <style scoped>
 .layout-page-error {
   display: grid;
-  height: 100dvh;
+  height: var(--editor-app-height);
   place-items: center;
   background: var(--editor-stage);
 }

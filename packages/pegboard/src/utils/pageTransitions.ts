@@ -1,5 +1,6 @@
 import { nextTick } from 'vue'
-import { canTransition } from './motion'
+import { DURATION_SLOW } from './durations'
+import { canTransition, prefersReducedMotion } from './motion'
 import type { PageRouter } from '../types/page'
 
 /** How long the page has to stay unchanged to count as drawn, and the longest the next page is waited for. */
@@ -38,6 +39,19 @@ export function transitionPages(router: PageRouter, { settles = (): Node | undef
     await settled(settles() ?? document.body)
     drawn?.()
     drawn = undefined
+  })
+}
+
+/**
+ * Every page change of `router` as the next page fading in, within `element` alone: for an app kept to its element
+ * (`BaseApp`'s `contained`), where a view transition would take the whole document. A change that stays on the page is
+ * left alone.
+ */
+export function fadePagesIn(router: PageRouter, element: () => Element | null | undefined): void {
+  router.afterEach(async (to, from) => {
+    if (prefersReducedMotion() || !from.matched.length || to.path === from.path) return
+    await nextTick()
+    element()?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DURATION_SLOW, easing: 'ease-out' })
   })
 }
 

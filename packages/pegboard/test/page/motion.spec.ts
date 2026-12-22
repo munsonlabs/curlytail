@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { canTransition, morph, prefersReducedMotion, returnTo, spawnFrom } from '@/utils/motion'
-import { transitionPages } from '@/utils/pageTransitions'
+import { fadePagesIn, transitionPages } from '@/utils/pageTransitions'
 import type { PageRoute, PageRouter } from '@/types/page'
 
 interface KeptAnimation {
@@ -43,6 +43,18 @@ describe('Motion, for a reader who wants it', () => {
     expect(done).toHaveBeenCalledOnce()
     returnTo(element, button, done)
     expect(animations.some((animation) => moves(animation.keyframes))).toBe(true)
+  })
+
+  it('fades the next page in within its element, but not the first page or one that stays put', async () => {
+    prefers(false)
+    const { element, animations } = animated()
+    const hooks: Parameters<PageRouter['afterEach']>[0][] = []
+    fadePagesIn({ beforeResolve: () => {}, afterEach: (hook) => hooks.push(hook) }, () => element)
+    await hooks[0]({ path: '/a', matched: [{}] }, { path: '/', matched: [] })
+    await hooks[0]({ path: '/a', matched: [{}] }, { path: '/a', matched: [{}] })
+    expect(animations).toEqual([])
+    await hooks[0]({ path: '/b', matched: [{}] }, { path: '/a', matched: [{}] })
+    expect(animations.map((animation) => animation.keyframes)).toEqual([[{ opacity: 0 }, { opacity: 1 }]])
   })
 })
 
@@ -91,5 +103,14 @@ describe('Motion, for a reader who’s asked for less', () => {
     expect(guards[0]({ path: '/b' } as PageRoute, { path: '/a', matched: [{}] })).toBeUndefined()
     expect(startViewTransition).not.toHaveBeenCalled()
     delete (document as Partial<Document>).startViewTransition
+  })
+
+  it('changes pages within an element at once, fading nothing', async () => {
+    prefers(true)
+    const { element } = animated()
+    const hooks: Parameters<PageRouter['afterEach']>[0][] = []
+    fadePagesIn({ beforeResolve: () => {}, afterEach: (hook) => hooks.push(hook) }, () => element)
+    await hooks[0]({ path: '/b', matched: [{}] }, { path: '/a', matched: [{}] })
+    expect(element.animate).not.toHaveBeenCalled()
   })
 })

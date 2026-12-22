@@ -7,6 +7,7 @@ The studio's pages as routes, and how they're laid out in the header. The router
 | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | `router.ts`      | `createStudioRouter(modules, history)`, the studio's routes and each module's                               |
 | `scrollFor.ts`   | Where a page opens: at its top, as it was, or where it was when going back                                  |
+| `pageKey.ts`     | `pageKey(route)`, which changes for another page: another route, or another library                         |
 | `libraryTabs.ts` | The tabs with no library open (`studioTabs`), a library's tabs (`libraryTabs`) and its menu (`libraryMenu`) |
 
 **The routes.**
@@ -25,7 +26,8 @@ The studio's pages as routes, and how they're laid out in the header. The router
 A module's page named as one of the studio's own throws a sentence.
 
 **Scrolling.** Another page opens at its top, and the same page stays as it is. Going back, a page opens where it was
-once it's tall enough again.
+once it's tall enough again. That's the window's (`scrollFor`), or embedded, the frame's own scroller's
+(`scrollWithin`), with the router leaving the window alone.
 
 **The tabs.** A tab is `{ label, icon, order?, count?, shows? }`.
 

@@ -259,7 +259,7 @@ const shows = (view: 'tokens' | 'widgets') => !stacked.value || showing.value ==
   .theme-page :deep(.theme-page-tokens) {
     position: sticky;
     top: 5rem;
-    max-height: calc(100vh - 6rem);
+    max-height: calc(var(--editor-app-height) - 6rem);
     overflow-y: auto;
   }
 }

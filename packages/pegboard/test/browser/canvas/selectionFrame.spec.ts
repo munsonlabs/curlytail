@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
+import { render } from 'vitest-browser-vue'
 import { h, ref } from 'vue'
+import BaseApp from '@/components/base/BaseApp/BaseApp.vue'
 import SelectionFrame from '@/components/canvas/SelectionFrame/SelectionFrame.vue'
 import { mountInApp } from '../mount'
 
@@ -22,6 +24,25 @@ describe('SelectionFrame', () => {
 
     top.value = 140
     await expect.poll(frameBox).toEqual([140, 60, 200, 100])
+  })
+
+  it('draws round what’s selected in a contained app away from the page’s corner', async () => {
+    const panel = Object.assign(document.createElement('div'), { style: 'margin: 3rem 0 0 5rem; height: 15rem' })
+    document.body.append(panel)
+    await render(
+      {
+        render: () =>
+          h(BaseApp, { contained: true }, () => [
+            h('div', { 'data-picked': '', style: 'margin: 20px 0 0 30px; width: 80px; height: 40px' }),
+            h(SelectionFrame, { elements: () => [...document.querySelectorAll('[data-picked]')], label: 'Image' }),
+          ]),
+      },
+      { container: panel },
+    )
+    await expect.element(page.getByText('Image')).toBeVisible()
+    const { top, left } = document.querySelector('[data-picked]')!.getBoundingClientRect()
+    expect(frameBox()).toEqual([top, left, 80, 40].map(Math.round))
+    panel.remove()
   })
 
   it('draws nothing while hidden', async () => {

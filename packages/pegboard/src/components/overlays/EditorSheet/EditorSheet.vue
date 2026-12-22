@@ -25,7 +25,9 @@ function measure(event: Event) {
   below.value = Math.max(0, Math.ceil((event.currentTarget as Element).getBoundingClientRect().bottom - window.innerHeight))
 }
 const style = computed(() =>
-  props.expands ? { height: '100dvh', maxHeight: 'none', paddingBottom: `${below.value}px` } : props.height && { height: props.height },
+  props.expands
+    ? { height: 'var(--editor-app-height)', maxHeight: 'none', paddingBottom: `${below.value}px` }
+    : props.height && { height: props.height },
 )
 const SHEET_PARTS = {
   content: 'editor-sheet',
