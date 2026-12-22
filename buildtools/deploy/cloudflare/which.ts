@@ -10,8 +10,6 @@ export const STUDIO = { project: 'curlytail', output: 'dist', bucket: 'curlytail
 /** The live API's Worker; a branch's is named for its branch beside it. */
 export const API = { worker: 'curlytail-api' }
 
-export type Studio = ReturnType<typeof whichStudio>
-
 /** A branch as Pages names its previews' alias: lower case, a dash for any run of other characters, 28 at most. */
 export const branchSlug = (branch: string): string =>
   branch
@@ -20,14 +18,13 @@ export const branchSlug = (branch: string): string =>
     .slice(0, 28)
     .replace(/^-+|-+$/g, '')
 
-/** The live studio (`main`, Pages' production), or `branch`'s preview, each environment with its bucket. */
+/** The live studio (`main`, Pages' production), or `branch`'s preview, each with its bucket. */
 export function whichStudio({ branch }: { branch?: string } = {}) {
   const isLive = !branch || branch === 'main'
   return {
     ...STUDIO,
     branch: isLive ? 'main' : (branch as string),
     isLive,
-    environment: (isLive ? 'production' : 'preview') as 'production' | 'preview',
     bucket: isLive ? STUDIO.bucket : STUDIO.previewBucket,
   }
 }
