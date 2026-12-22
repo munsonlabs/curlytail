@@ -31,5 +31,6 @@ What each route answers. Each is registered on the handler's router by method an
   folders before it and a hash after a dot.
 - A release's files (`<library>/versions/<n>/…`) and a file named by its hash are sent `immutable` (`neverChanges`).
   Any other, a channel's index first, is sent `no-cache`, so an app always asks for the newest.
-- An uploaded SVG is sandboxed, so opened on its own it runs nothing. `fonts.css` is made again as the fonts change.
+- An uploaded SVG is sandboxed, so opened on its own it runs nothing. `fonts.css` is made again as the fonts change,
+  and a library with no fonts answers an empty one, so a page's element links it without asking first.
 - Drafts, layouts and look are answered with their revision, and a save from an older one is refused 409.

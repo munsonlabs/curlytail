@@ -118,9 +118,13 @@ describe('a library’s images', () => {
 })
 
 describe('a library’s fonts', () => {
-  it('has none to start with, and no stylesheet', async () => {
+  it('has none to start with, and an empty stylesheet, where a library the studio hasn’t got has none', async () => {
     expect((await answer('GET', '/api/libraries/news/fonts')).body).toEqual({ fonts: {} })
-    expect((await ask('GET', '/published/news/fonts.css')).status).toBe(404)
+    const css = await ask('GET', '/published/news/fonts.css')
+    expect(css.status).toBe(200)
+    expect(css.headers.get('content-type')).toBe('text/css; charset=utf-8')
+    expect(await css.text()).toBe('')
+    expect((await ask('GET', '/published/sport/fonts.css')).status).toBe(404)
   })
 
   it('keeps a font file as a face read from its name, in fonts.css with an @font-face for it that anyone can load', async () => {
@@ -187,13 +191,13 @@ describe('a library’s fonts', () => {
     expect((await answer('PUT', '/api/libraries/news/fonts', {})).status).toBe(400)
   })
 
-  it('takes a file away, and the stylesheet with the last of them', async () => {
+  it('takes a file away, and the stylesheet’s faces with the last of them', async () => {
     await uploadFont('Inter-Bold.woff2', woff2)
     const { faces } = (await uploadFont('Playfair.otf', font('OTTO'))).body.fonts
     expect((await answer('DELETE', `/api/libraries/news/fonts/files/${faces[0].file}`)).body.fonts.faces).toEqual([faces[1]])
     expect((await ask('GET', `/published/news/fonts/${faces[0].file}`)).status).toBe(404)
     expect((await answer('DELETE', `/api/libraries/news/fonts/files/${faces[0].file}`)).status).toBe(404)
     expect((await answer('DELETE', `/api/libraries/news/fonts/files/${faces[1].file}`)).body.fonts).toEqual({})
-    expect((await ask('GET', '/published/news/fonts.css')).status).toBe(404)
+    expect(await (await ask('GET', '/published/news/fonts.css')).text()).toBe('')
   })
 })

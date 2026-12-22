@@ -1,33 +1,24 @@
 import { h } from 'vue'
 import type { ElementOptions, SchemePreference } from '../types'
-import { checkElementOptions, loaderFor } from './libraryLoaders'
-import { pageElementClass } from './pageElement'
+import { defineLibraryElement } from './libraryElement'
 import WidgetView from './WidgetView.vue'
 
 export function defineWidgetElement(options: ElementOptions): CustomElementConstructor {
-  checkElementOptions('defineWidgetElement', options)
-  const tag = options.tag ?? 'curlytail-widget'
-  const defined = customElements.get(tag)
-  if (defined) return defined
-  const WidgetElement = pageElementClass({
-    attributes: ['library', 'widget', 'channel', 'scheme', 'eager'],
-    properties: ['data', 'context'],
+  return defineLibraryElement(options, {
+    definer: 'defineWidgetElement',
+    tag: 'curlytail-widget',
+    attributes: ['widget', 'eager'],
+    properties: ['data'],
     fromPage: 'data',
-    stylesheet: options.stylesheet,
-    view({ attributes, properties, host }) {
-      const { library, widget, channel = 'live', scheme = 'auto', eager } = attributes
-      if (!library) return null
-      return h(WidgetView, {
-        loader: loaderFor(options, library, channel),
+    view: ({ attributes, properties, host }, loader) =>
+      h(WidgetView, {
+        loader,
         host,
-        widget,
+        widget: attributes.widget,
         data: properties.data,
         context: properties.context ?? options.context,
-        scheme: scheme as SchemePreference,
-        eager: eager !== undefined,
-      })
-    },
+        scheme: (attributes.scheme ?? 'auto') as SchemePreference,
+        eager: attributes.eager !== undefined,
+      }),
   })
-  customElements.define(tag, WidgetElement)
-  return WidgetElement
 }

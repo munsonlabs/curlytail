@@ -4,17 +4,18 @@
 published library on a page built with any tools or none. For a user:
 [A page with no Vue](https://curlytail-docs.pages.dev/guide/getting-started/installing#a-page-with-no-vue).
 
-| File                | What it does                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `index.ts`          | The entry: `defineWidgetElement` and `defineLayoutElement`                               |
-| `pageElement.ts`    | `pageElementClass(…)`, what both elements are made of                                    |
-| `widgetElement.ts`  | `defineWidgetElement({ kit, context, indexFor, stylesheet, tag })`: `<curlytail-widget>` |
-| `WidgetView.vue`    | What it mounts: the widget named, or else the one its data matches, as `part="widget"`   |
-| `layoutElement.ts`  | `defineLayoutElement(…)`: `<curlytail-layout>`                                           |
-| `LayoutView.vue`    | What it mounts: the library's layout of that id, its items placed, as `part="layout"`    |
-| `libraryLoaders.ts` | One library loader for each kit and index, and the options both are checked for          |
-| `pageEvents.ts`     | `withPageEvents(kit, host)`: the kit's guard and track telling the page first            |
-| `pageData.ts`       | `pageData(element)`: the JSON in an element's `<script type="application/json">`         |
+| File                | What it does                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `index.ts`          | The entry: `defineWidgetElement` and `defineLayoutElement`                                |
+| `pageElement.ts`    | `pageElementClass(…)`, what both elements are made of                                     |
+| `libraryElement.ts` | `defineLibraryElement(…)`: an element drawing from the library it names, its fonts linked |
+| `widgetElement.ts`  | `defineWidgetElement({ kit, context, indexFor, stylesheet, fontsFor, tag })`              |
+| `WidgetView.vue`    | What it mounts: the widget named, or else the one its data matches, as `part="widget"`    |
+| `layoutElement.ts`  | `defineLayoutElement(…)`: `<curlytail-layout>`                                            |
+| `LayoutView.vue`    | What it mounts: the library's layout of that id, its items placed, as `part="layout"`     |
+| `libraryLoaders.ts` | One library loader for each kit and index, and the options both are checked for           |
+| `pageEvents.ts`     | `withPageEvents(kit, host)`: the kit's guard and track telling the page first             |
+| `pageData.ts`       | `pageData(element)`: the JSON in an element's `<script type="application/json">`          |
 
 ## Changing it
 

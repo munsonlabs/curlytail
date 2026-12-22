@@ -36,7 +36,7 @@ const edgeSheet = (): CSSStyleSheet => {
 // A link, not a fetch: a stylesheet from another origin needs no CORS, and the browser reads one address once.
 const stylesheetLink = (href: string): HTMLLinkElement => Object.assign(document.createElement('link'), { rel: 'stylesheet', href })
 
-function linkInPage(href: string): void {
+export function linkInPage(href: string): void {
   if (![...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].some((link) => link.getAttribute('href') === href))
     document.head.append(stylesheetLink(href))
 }

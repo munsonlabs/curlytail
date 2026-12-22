@@ -162,7 +162,11 @@ export const SERVER_ROUTES: RouteGroup[] = [
     routes: [
       { method: 'GET', path: PATHS.published, does: 'A published file: JSON, under a name of letters, digits and dashes, folders before it.' },
       { method: 'GET', path: PATHS.publishedImage, does: 'One of a library’s uploaded images, which never changes.' },
-      { method: 'GET', path: PATHS.publishedFontsCss, does: 'The stylesheet made from a library’s uploaded fonts, asked for fresh.' },
+      {
+        method: 'GET',
+        path: PATHS.publishedFontsCss,
+        does: 'The stylesheet made from a library’s uploaded fonts, empty when it has none, asked for fresh.',
+      },
       { method: 'GET', path: PATHS.publishedFont, does: 'One of a library’s uploaded font files, which never changes.' },
       { method: 'GET', path: PATHS.previewFile, does: 'A file of a library’s phone preview, never kept.' },
     ],

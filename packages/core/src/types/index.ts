@@ -329,6 +329,7 @@ export interface ElementOptions {
   context?: unknown
   indexFor: (where: { library: string; channel: string }) => string
   stylesheet: string
+  fontsFor?: (library: string) => string
   tag?: string
 }
 
