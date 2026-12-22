@@ -1,0 +1,10 @@
+/* Global: it styles the class it gives `BaseAlert`'s description (`ui.description`), which a scoped sheet doesn't reach. */
+:where(.prose-callout-body) {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--editor-text);
+  opacity: 1;
+}
+:where(.prose-callout-body) > :where(* + *) {
+  margin-block-start: 0.5rem;
+}

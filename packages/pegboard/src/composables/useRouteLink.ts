@@ -20,11 +20,11 @@ interface Router {
 
 const ANOTHER_SITE = /^([a-z][a-z\d+.-]*:|\/\/)/i
 
-/** Whether a click on a link is the router's to follow, as vue-router's own `RouterLink` decides. */
-function routerFollows(event: MouseEvent) {
+/** Whether a click on `link` is the router's to follow, as vue-router's own `RouterLink` decides. */
+export function routerFollows(event: MouseEvent, link = event.currentTarget as Element | null) {
   if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.defaultPrevented) return false
   if (event.button !== undefined && event.button !== 0) return false
-  const target = (event.currentTarget as Element | null)?.getAttribute('target')
+  const target = link?.getAttribute('target')
   return !target || !/\b_blank\b/i.test(target)
 }
 

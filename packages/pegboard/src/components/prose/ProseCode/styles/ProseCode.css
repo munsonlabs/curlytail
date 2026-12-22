@@ -1,0 +1,35 @@
+:where(.prose-code) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--prose-code-radius, var(--editor-radius-card));
+  background: var(--prose-code-background, var(--editor-field));
+}
+:where(.prose-code-head) {
+  padding-block: 0.5rem;
+  padding-inline: 1rem 3rem;
+  border-block-end: 1px solid var(--editor-border);
+  background: var(--editor-surface);
+  font-family: var(--editor-font-mono);
+  font-size: 0.75rem;
+  color: var(--editor-text-muted);
+}
+:where(.prose-code-copy) {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+  opacity: 0;
+  transition: opacity var(--editor-duration-fast) var(--editor-ease);
+}
+:where(.prose-code[data-named] .prose-code-copy) {
+  inset-block-start: 0.125rem;
+  opacity: 1;
+}
+:where(.prose-code:hover .prose-code-copy, .prose-code-copy:focus-visible) {
+  opacity: 1;
+}
+@media (hover: none) {
+  :where(.prose-code-copy) {
+    opacity: 1;
+  }
+}

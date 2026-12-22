@@ -14,8 +14,8 @@ const LUCIDE_NAME = /i-lucide-([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9$-])/g
 const PEGBOARD_ASSEMBLED = ['panel-left', 'panel-right']
 const PLAYGROUND_ASSEMBLED = ['star', 'heart', 'cloud', 'bookmark', 'camera', 'calendar', 'map-pin']
 
-function lucideNamedIn(patterns: string[]): Set<string> {
-  const files = patterns.flatMap((pattern) => globSync(pattern, { cwd: PACKAGE }))
+function lucideNamedIn(patterns: string[], exclude: string[] = []): Set<string> {
+  const files = patterns.flatMap((pattern) => globSync(pattern, { cwd: PACKAGE, exclude }))
   const names = files.flatMap((file) => [...readFileSync(`${PACKAGE}/${file}`, 'utf8').matchAll(LUCIDE_NAME)].map((match) => match[1]))
   return new Set(names)
 }
@@ -40,7 +40,10 @@ async function writeIcons(file: string, constant: string, names: string[], about
   writeFileSync(`${PACKAGE}/${file}`, source)
 }
 
-const pegboard = new Set([...lucideNamedIn(['src/**/*.vue', 'src/**/*.ts']), ...PEGBOARD_ASSEMBLED])
+// The docs and prose parts' own icons are added as one of them is drawn, so an app drawing none never loads them.
+const DOCS_PARTS = ['src/components/docs/**', 'src/components/prose/**']
+const pegboard = new Set([...lucideNamedIn(['src/**/*.vue', 'src/**/*.ts'], DOCS_PARTS), ...PEGBOARD_ASSEMBLED])
+const docs = [...lucideNamedIn(DOCS_PARTS.flatMap((folder) => [`${folder}/*.vue`, `${folder}/*.ts`]))].filter((name) => !pegboard.has(name))
 const playground = [...lucideNamedIn(['playground/**/*.vue', 'playground/**/*.ts', 'playground/**/*.md']), ...PLAYGROUND_ASSEMBLED].filter(
   (name) => !pegboard.has(name),
 )
@@ -50,6 +53,12 @@ await writeIcons(
   'PEGBOARD_ICONS',
   [...pegboard],
   'The Lucide icons pegboard’s own parts draw, as SVG, so they’re drawn on their first frame without a network.',
+)
+await writeIcons(
+  'src/utils/docsIcons.ts',
+  'DOCS_ICONS',
+  docs,
+  'The Lucide icons the docs and prose parts draw beside pegboard’s, added the first time one is drawn.',
 )
 await writeIcons(
   'playground/lib/playgroundIcons.ts',

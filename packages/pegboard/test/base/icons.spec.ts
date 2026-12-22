@@ -3,22 +3,46 @@ import { lucideFromCdn } from '@/index'
 import { iconName } from '@/components/base/BaseIcon/scripts/iconName'
 import { PEGBOARD_ICONS } from '@/components/base/BaseIcon/scripts/pegboardIcons'
 import { svgParts } from '@/components/base/BaseIcon/scripts/svgParts'
+import { DOCS_ICONS } from '@/utils/docsIcons'
 
-const SOURCES: Record<string, string> = import.meta.glob(['../../src/**/*.vue', '../../src/**/*.ts'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
+const SOURCES: Record<string, string> = import.meta.glob(
+  ['../../src/**/*.vue', '../../src/**/*.ts', '!../../src/components/docs/**', '!../../src/components/prose/**'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+)
+const DOCS_SOURCES: Record<string, string> = import.meta.glob(
+  [
+    '../../src/components/docs/**/*.vue',
+    '../../src/components/docs/**/*.ts',
+    '../../src/components/prose/**/*.vue',
+    '../../src/components/prose/**/*.ts',
+  ],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+)
+const lucideNamedIn = (sources: Record<string, string>) =>
+  new Set(
+    Object.values(sources).flatMap((source) => [...source.matchAll(/i-lucide-([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9$-])/g)].map((match) => match[1])),
+  )
 // Names put together as it draws them, which no search of the source finds whole.
 const ASSEMBLED = ['panel-left', 'panel-right']
 
 describe('Pegboard’s own icons', () => {
   it('has every Lucide icon its source names, so none waits on the network (`npm run icons` writes them)', () => {
-    const named = new Set(
-      Object.values(SOURCES).flatMap((source) => [...source.matchAll(/i-lucide-([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9$-])/g)].map((match) => match[1])),
-    )
-    const missing = [...named, ...ASSEMBLED].filter((name) => !(name in PEGBOARD_ICONS))
+    const missing = [...lucideNamedIn(SOURCES), ...ASSEMBLED].filter((name) => !(name in PEGBOARD_ICONS))
     expect(missing).toEqual([])
+  })
+
+  it('has the docs and prose parts’ own apart, so an app drawing none of them never loads them', () => {
+    const missing = [...lucideNamedIn(DOCS_SOURCES)].filter((name) => !(name in PEGBOARD_ICONS) && !(name in DOCS_ICONS))
+    expect(missing).toEqual([])
+    expect(Object.keys(DOCS_ICONS).filter((name) => name in PEGBOARD_ICONS)).toEqual([])
   })
 })
 

@@ -91,6 +91,16 @@ export interface Labels {
   dockResizeSide: string
   dockResizeSideHint: string
   dockShowPanel: string
+  docsMenu: string
+  docsMore: string
+  docsNext: string
+  docsOnThisPage: string
+  docsPages: string
+  docsPrevious: string
+  docsSearch: string
+  docsSearchPlaceholder: string
+  docsSource: string
+  docsTabs: string
   done: string
   fileDropBusy: string
   fileDropChoose: string
@@ -144,6 +154,10 @@ export interface Labels {
   promptThread: string
   /** `{time}` is how long it's been thinking: `12s`. */
   promptThreadThinking: string
+  proseCalloutDanger: string
+  proseCalloutNote: string
+  proseCalloutTip: string
+  proseCalloutWarning: string
   redo: string
   reload: string
   right: string

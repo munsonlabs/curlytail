@@ -1,0 +1,8 @@
+/* Global: it styles the class it gives the pages' sheet (`EditorSheet`'s `ui.content`), drawn in a portal. */
+/* Floating clear of the screen's edges, every corner round, as a pill or a panel over the page is. */
+:where(.docs-layout-sheet) {
+  inset-inline: 0.5rem;
+  bottom: 0.5rem;
+  border-radius: var(--editor-radius-surface);
+  box-shadow: var(--editor-shadow-lg);
+}

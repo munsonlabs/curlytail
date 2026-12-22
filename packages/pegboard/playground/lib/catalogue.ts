@@ -910,6 +910,50 @@ export const CATALOGUE = [
     ],
   },
   {
+    label: 'Prose',
+    icon: 'i-lucide-text',
+    summary: 'Words to read: Markdown’s HTML, code to copy, callouts and steps.',
+    items: [
+      entry(
+        'prose',
+        'Prose',
+        'Prose, ProseCode, ProseCallout, ProseSteps',
+        'Markdown’s HTML as words to read, each heading’s anchor a link to itself; code highlighted as it’s built, with a copy button; a note, a tip, a warning or a danger; and numbered steps.',
+        'prose/ProseDemo',
+      ),
+    ],
+  },
+  {
+    label: 'Docs',
+    icon: 'i-lucide-book-open',
+    summary: 'A docs site around its prose: its layout, a page’s head and the pages around it, and finding a page.',
+    items: [
+      entry(
+        'docs-layout',
+        'Docs layout',
+        'DocsLayout',
+        'A docs site’s frame, floating over the page: its logo, its sections as tabs, search, the theme and the source; the tree of pages, the page, and “On this page”. On a phone, the tree in a drawer.',
+        'docs/DocsLayoutDemo',
+        { full: true, ownsKeys: true },
+      ),
+      entry(
+        'docs-page',
+        'Docs page',
+        'DocsPageHead, DocsPager',
+        'A docs page: its title, the line under it and the group it’s in, its words, and the pages before and after.',
+        'docs/DocsPageDemo',
+      ),
+      entry(
+        'docs-navigation',
+        'Docs navigation',
+        'DocsTree, DocsOnThisPage, DocsSearch',
+        'Finding a docs page: the tree of a section’s pages, “On this page” marking the heading being read, and search over the site’s index in the command palette.',
+        'docs/DocsNavigationDemo',
+        { ownsKeys: true },
+      ),
+    ],
+  },
+  {
     label: 'Features',
     icon: 'i-lucide-puzzle',
     summary: 'The other entries: docks, trees, dragging, devices, tours and a JSON editor.',

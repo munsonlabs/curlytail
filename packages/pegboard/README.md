@@ -35,7 +35,8 @@ its parts by group: in the docs, [Pegboard](https://curlytail-docs.pages.dev/peg
 - A feature's folder is laid out the same way inside: its `index.ts`, its parts in `components/`, and its composables
   and plain functions in `scripts/`.
 - `src/types/` has `keys.ts` (shortcuts and commands), `page.ts` (the theme and page changes), `labels.ts`, `docs.ts`
-  (what a `docs` export holds), `style.d.ts` (for `style.css`) and `vite-env.d.ts`.
+  (what a `docs` export holds), `docsSite.ts` (a docs site's pages, for the `Docs*` parts), `prose.ts`
+  (`ProseCallout`'s kinds), `style.d.ts` (for `style.css`) and `vite-env.d.ts`.
 
 A part's name says what it is. `Base*` is a primitive every other part is drawn with (a button, a menu, a field).
 `Editor*` is the editor's own shell (a surface, a pill, a panel's head, a toolbar). Every other part is named for what
@@ -342,7 +343,7 @@ npm run dev:pack           # the built entries, rebuilt on every change, for an 
 npm test                   # the specs, and test/browser/'s in Chromium and WebKit (npx vp exec playwright install chromium webkit, once)
 npm run test:shots         # every demo's screenshot against its baseline: before committing a change to how something looks
 npm run test:shots:update  # the screenshot baselines, written again from what the demos draw now
-npm run icons              # pegboard's Lucide icons, and the playground's, as SVG: after naming one it hasn't drawn before
+npm run icons              # pegboard's Lucide icons, the docs and prose parts' and the playground's, as SVG
 npm run size               # after npm run build: each entry's gzipped size against its budget
 ```
 
