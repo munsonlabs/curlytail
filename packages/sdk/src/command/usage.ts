@@ -8,10 +8,20 @@ export const USAGE = `Usage: curlytail <command>, run in your app's folder
                                   what changed
 
   curlytail import <from> <to>    Every library of one studio copied to another, with its webviews, images and
-                                  fonts: one the new studio has is left as it is. Releases aren't copied. Each
-                                  studio's login is its own: CURLYTAIL_FROM_OIDC_ISSUER, _CLIENT_ID and
-                                  _CLIENT_SECRET (and _OIDC_AUDIENCE), a client of its provider, or _TOKEN; the
-                                  same with CURLYTAIL_TO_
+                                  fonts: one the new studio has, or has in its trash, is left as it is. Releases
+                                  aren't copied. Each studio's login is its own: CURLYTAIL_FROM_OIDC_ISSUER,
+                                  _CLIENT_ID and _CLIENT_SECRET (and _OIDC_AUDIENCE), a client of its provider, or
+                                  _TOKEN; the same with CURLYTAIL_TO_
+  curlytail backup <studio> <folder>
+                                  Every library of a studio written into a new folder, with manifest.json, each
+                                  file's sha-256. Releases aren't in it
+  curlytail restore <folder> <studio> [--overwrite]
+                                  A backup written to a studio once every file matches its manifest. A library the
+                                  studio has is refused, unless --overwrite; one in its trash is refused even so
+                                  For both, the studio's login: CURLYTAIL_OIDC_ISSUER, _CLIENT_ID and _CLIENT_SECRET
+                                  (and _OIDC_AUDIENCE), a client of its provider, or CURLYTAIL_TOKEN
+                                  With roles on, a login sees only the libraries shared with it: make its client
+                                  an admin (OIDC_ADMINS) to back up, import or restore every one
 
 A file is one widget, a list of them, or a library's { "widgets": [...] }. The files named are one library, so a
 widget knows a component kept in another of them.
