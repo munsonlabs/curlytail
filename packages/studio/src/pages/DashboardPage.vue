@@ -65,9 +65,14 @@ const read = ref(false)
 const current = computed(() => loaded.value && read.value)
 const serverError = ref('')
 const missing = ref(false)
-const kit = computed(() => libraryKit(workspace.kit, { look: workspace.look.value, vars: overview.value.vars, icons: overview.value.icons }))
+const kit = computed(() =>
+  libraryKit(workspace.kit, { ownerLook: workspace.ownerLook.value, vars: overview.value.vars, icons: overview.value.icons }),
+)
 const drafts = computed(() => overview.value.drafts)
-const show = (next: Overview) => ((overview.value = next), (shown.value = true))
+function show(next: Overview) {
+  overview.value = next
+  shown.value = true
+}
 
 // Back on it, it's as it was left, so it opens where it was scrolled to; what's changed comes in after.
 const seen = overviewSeen(client, library)
@@ -100,15 +105,20 @@ async function load() {
 }
 void load()
 
-const fromTemplate = computed(() => (loaded.value ? missingFromTemplate(workspace.widgets, drafts.value) : []))
+// Saved first: what's drawn changes only once the library has them.
+async function saveDrafts(next: Definition[]) {
+  await client.saveDrafts(library, next)
+  overview.value = { ...overview.value, drafts: next }
+}
+
+const fromTemplate = computed(() => (current.value ? missingFromTemplate(workspace.widgets, drafts.value) : []))
 const fromTemplateNames = computed(() => fromTemplate.value.map((widget) => widget.name ?? widget.id).join(', '))
 const applyTemplate = useAction(async () => {
   const added = fromTemplate.value.length
   const next = [...drafts.value, ...fromTemplate.value.map(copyFromTemplate)]
   try {
-    await client.saveDrafts(library, next)
-    overview.value = { ...overview.value, drafts: next }
-    toast.add({ title: `Added ${added} widget${added === 1 ? '' : 's'} from the template`, icon: 'i-lucide-layout-template' })
+    await saveDrafts(next)
+    toast.add({ title: `Added ${plural(added, 'widget')} from the template`, icon: 'i-lucide-layout-template' })
   } catch (error) {
     notify.failed(error)
   }
@@ -134,10 +144,9 @@ const updateDrafts = useAction(async () => {
   const { drafts: updated, changes } = updateToKit(kit.value, drafts.value)
   const next = [...updated]
   try {
-    await client.saveDrafts(library, next)
-    overview.value = { ...overview.value, drafts: next }
+    await saveDrafts(next)
     toast.add({
-      title: `Made ${changes.length} change${changes.length === 1 ? '' : 's'} to bring the drafts up to the kit`,
+      title: `Made ${plural(changes.length, 'change')} to bring the drafts up to the kit`,
       description: changes.map(describeChange).join('; '),
       icon: 'i-lucide-wand-sparkles',
     })
@@ -151,8 +160,7 @@ const adding = ref(false)
 const addDraft = useAction(async (definition: Definition) => {
   const next = [...drafts.value, definition]
   try {
-    await client.saveDrafts(library, next)
-    overview.value = { ...overview.value, drafts: next }
+    await saveDrafts(next)
     await router.push({ name: 'edit', params: { library, widget: definition.id } })
   } catch (error) {
     notify.failed(error)
@@ -162,8 +170,28 @@ const addDraft = useAction(async (definition: Definition) => {
 // A viewer looks: what changes the drafts is off, saying who can.
 const cantEdit = computed(() => host.access.whyNotCall(`PUT ${PATHS.drafts}`, library))
 
+const emptyActions = computed(() => {
+  if (cantEdit.value) return []
+  const openStudio = {
+    label: 'Open the studio',
+    icon: 'i-lucide-pencil-ruler',
+    color: 'neutral' as const,
+    variant: 'soft' as const,
+    to: { name: 'edit', params: { library } },
+  }
+  if (!fromTemplate.value.length) return [openStudio]
+  const apply = {
+    label: 'Apply template',
+    icon: 'i-lucide-layout-template',
+    color: 'neutral' as const,
+    loading: applyTemplate.running,
+    onClick: applyTemplate.run,
+  }
+  return [apply, openStudio]
+})
+
 // What the app's template, as this build has it, has changed of the widgets, layouts and look the library took from it.
-const templates = useTemplateUpdates({ client, library, workspace, overview, loaded, cantEdit })
+const templates = useTemplateUpdates({ client, library, workspace, overview, loaded: current, cantEdit })
 const updatesLabel = computed(() => templateUpdatesLabel(templates.count.value))
 
 const groups = computed(() => draftGroups(drafts.value))
@@ -326,30 +354,7 @@ const reload = () => {
         :description="
           cantEdit ?? (fromTemplate.length ? 'Make your own in the studio, or start with the template’s.' : 'Make your own in the studio.')
         "
-        :actions="
-          cantEdit
-            ? []
-            : [
-                ...(fromTemplate.length
-                  ? [
-                      {
-                        label: 'Apply template',
-                        icon: 'i-lucide-layout-template',
-                        color: 'neutral' as const,
-                        loading: applyTemplate.running,
-                        onClick: applyTemplate.run,
-                      },
-                    ]
-                  : []),
-                {
-                  label: 'Open the studio',
-                  icon: 'i-lucide-pencil-ruler',
-                  color: 'neutral' as const,
-                  variant: 'soft' as const,
-                  to: { name: 'edit', params: { library } },
-                },
-              ]
-        "
+        :actions="emptyActions"
       />
     </template>
     <TemplateReview
