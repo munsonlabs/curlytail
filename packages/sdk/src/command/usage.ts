@@ -13,7 +13,8 @@ export const USAGE = `Usage: curlytail <command>, run in your app's folder
                                   _CLIENT_SECRET (and _OIDC_AUDIENCE), a client of its provider, or _TOKEN; the
                                   same with CURLYTAIL_TO_
 
-A file is one widget, a list of them, or a library's { "widgets": [...] }.
+A file is one widget, a list of them, or a library's { "widgets": [...] }. The files named are one library, so a
+widget knows a component kept in another of them.
 
   --kit <file>      The kit: a module exporting \`kit\`, a kit as its default, or an app's studio entry. Else the
                     studio entry the app's curlytail() plugin names, else src/kit.ts, src/kit/index.ts or src/studio.ts

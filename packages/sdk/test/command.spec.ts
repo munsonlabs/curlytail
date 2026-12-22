@@ -63,6 +63,24 @@ describe('the curlytail command', { timeout: 30_000 }, () => {
     expect(broken.output).toMatch(/broken\.json\n {2}error #root: .*Marquee/)
   })
 
+  it('knows a component kept in another file named, and still fails a widget using one none of them has', async () => {
+    const badge = {
+      version: 2,
+      kind: 'component',
+      id: 'sale-badge',
+      root: { id: 'badge', type: 'Ribbon', props: { text: 'Sale' } },
+    }
+    const usesBadge = { ...card, root: { id: 'root', type: 'Stack', children: [{ id: 'badge', type: 'sale-badge' }] } }
+    const usesUnknown = { ...card, id: 'other', root: { id: 'root', type: 'Stack', children: [{ id: 'tag', type: 'price-tag' }] } }
+    const at = widgetFiles({ 'badge.json': badge, 'card.json': usesBadge, 'other.json': usesUnknown })
+
+    const fine = await curlytail(['validate', at('card.json'), at('badge.json')])
+    expect(fine).toEqual({ exitCode: 0, output: `${at('card.json')}: ok\n${at('badge.json')}: ok` })
+    const unknown = await curlytail(['validate', at('other.json'), at('badge.json')])
+    expect(unknown.exitCode).toBe(1)
+    expect(unknown.output).toMatch(/other\.json\n {2}error #tag: .*price-tag/)
+  })
+
   it("advises an icon the kit's set hasn't got, with the names nearest it, without failing", async () => {
     const withIcon = { ...card, root: { id: 'next', type: 'Icon', props: { name: 'chevron-rigth' } } }
     const at = widgetFiles({ 'icon.json': withIcon })
