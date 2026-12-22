@@ -1,5 +1,5 @@
-import { summariseCss } from '@munsonlabs/sitereader'
-import { siteName } from '@munsonlabs/sitereader/names'
+import { summariseCss } from '../site'
+import { siteName } from '@curlytail/sdk/addresses'
 import { modelFor } from './models'
 import { type Progress, oneSteps, stepper } from './progress'
 import { fontsFor } from './siteFonts'

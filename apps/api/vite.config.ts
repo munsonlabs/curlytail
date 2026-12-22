@@ -12,9 +12,9 @@ const DEV_STUDIO = 'http://localhost:5197'
 const studioOrigins = () => (process.env.STUDIO_ORIGINS || DEV_STUDIO).split(',').map((origin) => origin.trim())
 
 // Loaded by the dev server, which reads every package from source, each module as its server half: the config's own
-// imports are Node's, which reads only what's built. Its modules are the Worker's, the studio's list, but for the address
-// builds offers a new library: `CURLYTAIL_APP`, an app's dev install. `npm run dev:oidc` signs in with a provider, as the
-// deployed API does; `npm run dev`, nobody, on this machine.
+// imports are Node's, which reads only what's built. Its modules are the Worker's, the studio's list, but on this machine:
+// builds and extensions read addresses here, and builds offers `CURLYTAIL_APP`, an app's dev install, as a new library's.
+// `npm run dev:oidc` signs in with a provider, as the deployed API does; `npm run dev`, nobody, on this machine.
 function apiServer(folder: string): Plugin {
   return {
     name: 'api:server',
@@ -22,11 +22,18 @@ function apiServer(folder: string): Plugin {
     async configureServer(server) {
       const { curlytailServer } = (await server.ssrLoadModule('@curlytail/studio/server/node')) as typeof import('@curlytail/studio/server/node')
       const { oidcFromEnv } = (await server.ssrLoadModule('@curlytail/studio/server')) as typeof import('@curlytail/studio/server')
-      const listed = (await server.ssrLoadModule(fileURLToPath(new URL('../studio/src/modules.ts', import.meta.url)))) as { modules: ServerModule[] }
+      const listed = (await server.ssrLoadModule('studio-app/modules')) as { modules: ServerModule[] }
       const { buildsServer } = (await server.ssrLoadModule(
         '@curlytail/studio/modules/builds/server',
       )) as typeof import('@curlytail/studio/modules/builds/server')
-      const modules = listed.modules.map((module) => (module.name === 'builds' ? buildsServer({ suggested: process.env.CURLYTAIL_APP }) : module))
+      const { extensionsServer } = (await server.ssrLoadModule(
+        '@curlytail/studio/modules/extensions/server',
+      )) as typeof import('@curlytail/studio/modules/extensions/server')
+      const onThisMachine: Record<string, ServerModule> = {
+        builds: buildsServer({ suggested: process.env.CURLYTAIL_APP, onThisMachine: true }),
+        extensions: extensionsServer({ onThisMachine: true }),
+      }
+      const modules = listed.modules.map((module) => onThisMachine[module.name] ?? module)
       const auth = process.env.OIDC_ISSUER ? oidcFromEnv() : undefined
       curlytailServer({ folder, modules, auth, origins: studioOrigins() }).configureServer(server)
     },

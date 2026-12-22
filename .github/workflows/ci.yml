@@ -124,14 +124,8 @@ jobs:
           path: |
             packages/*/dist
             packages/modules/*/dist
-            packages/third-party/*/dist
             apps/ai/dist
           retention-days: 1
-      - if: success()
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.setup.outputs.task-cache-key }}
 
   packages:
     runs-on: ubuntu-latest

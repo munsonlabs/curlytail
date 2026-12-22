@@ -1,4 +1,4 @@
-import { type Fetch, type TokenChecker, tokenChecker } from '@munsonlabs/tokengate'
+import { type Fetch, type TokenChecker, tokenChecker } from '@curlytail/sdk/oidc'
 import type { Who } from '../access/who'
 import type { Auth, Settings, SignedIn } from '../types/index'
 import { type ListSetting, listIn } from './listSetting'

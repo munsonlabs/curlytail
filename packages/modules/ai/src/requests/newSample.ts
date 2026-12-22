@@ -1,12 +1,11 @@
+import { isRecord } from '@curlytail/core/definitions'
 import { isComponent, matchDefinition } from '@curlytail/core/editing'
 import type { Definition, Kit } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
-import { spreadOf } from '@munsonlabs/feedshape'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
-import type { AiCall, AiGuide, SampleKey } from '../types/index'
+import { spreadOf } from '../feed'
+import type { AiCall, AiGuide, Checked, SampleKey } from '../types/index'
 import { type Attempt, askUntilItFits } from './asking'
 import { checkedGuide } from './guide'
-import { isRecord } from './isRecord'
 
 // Asking for a sample for a widget that has none, and holding what comes back to the library's order.
 
@@ -39,7 +38,7 @@ export function sampleRequest({ kit, definition, widgets, samples, sampleKey, gu
   }
 }
 
-export function checkSample({ definition, widgets, samples, sampleKey }: SampleAsked, answer: SampleAnswer): Checked<unknown, string[]> {
+export function checkSample({ definition, widgets, samples, sampleKey }: SampleAsked, answer: SampleAnswer): Checked<unknown> {
   const { sample } = answer ?? {}
   if (!isRecord(sample)) return { issues: ['The sample must be one record.'] }
   const key = sampleKey(sample)

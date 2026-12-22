@@ -7,19 +7,17 @@ import { useHost } from '@curlytail/editor/host'
 import { PATHS } from '@curlytail/sdk/api'
 import BrandingSettings from '../components/BrandingSettings.vue'
 import DeletedLibraries from '../components/DeletedLibraries.vue'
-import { webAddressProblem } from '@munsonlabs/sitereader/names'
-import { type AddressRow, addressRows } from './settings'
+import { webAddressProblem } from '@curlytail/sdk/addresses'
+import { addressRows } from './settings'
 
 const notify = useNotify()
-const { access, modules, servicesWith, settings } = useHost()
+const host = useHost()
+const { access, modules, settings } = host
 // The studio's own are a publisher's to change: anyone else sees them as they are.
 const cantChange = computed(() => access.whyNotCall(`PUT ${PATHS.settings}`))
 const sections = modules.flatMap((module) => (module.settings ? [{ name: module.name, part: lazy(module.settings) }] : []))
 
-const rows = computed(() => [
-  ...addressRows({ feedUrl: settings.builtFeed }),
-  ...servicesWith<{ addressRows(): AddressRow[] }>('addressRows').flatMap((each) => each.addressRows()),
-])
+const rows = computed(() => [...addressRows({ feedUrl: settings.builtFeed }), ...modules.flatMap((module) => module.addressRows?.(host) ?? [])])
 const saved = computed(() => settings.part<Record<string, string>>('addresses') ?? {})
 const typed = ref<Record<string, string>>({})
 watch(saved, (kept) => (typed.value = Object.fromEntries(rows.value.map((row) => [row.name, kept[row.name] ?? '']))), {

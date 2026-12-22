@@ -1,6 +1,5 @@
 import { parseArgs } from 'node:util'
-import { type Tunnel, openTunnel } from '@munsonlabs/ghostwriter'
-import { type AiTools, evaluate } from '@curlytail/ai/node'
+import { type AiTools, type Tunnel, chooseAi as askThisAi, editWidget, evaluate, openTunnel } from '@curlytail/ai/node'
 import { agentTools, appAt, editSchema, readJson, serveAgent } from './agent'
 import { scoredInWords, totalInWords } from './scores'
 import { serveAi } from './serve'
@@ -46,11 +45,12 @@ function keptToken(env: Running['env'] & object): string | undefined {
   return token
 }
 
-function chooseAi(env: Running['env'] & object, { ai, model }: { ai?: string; model?: string }) {
-  if (ai !== undefined && !AIS.includes(ai)) throw new Mistyped(`--ai is claude or codex: ${ai} isn't one.`)
-  if (ai) env.CURLYTAIL_AI = ai
-  if (model) env.CURLYTAIL_AI_MODEL = model
-  if (env.CURLYTAIL_AI && !AIS.includes(env.CURLYTAIL_AI)) throw new Mistyped(`CURLYTAIL_AI is claude or codex: ${env.CURLYTAIL_AI} isn't one.`)
+// `--ai` and `--model`, else what the environment says, told to the AI's server part as it is: the environment's left alone.
+function chooseAi(env: Running['env'] & object, given: { ai?: string; model?: string }) {
+  if (given.ai !== undefined && !AIS.includes(given.ai)) throw new Mistyped(`--ai is claude or codex: ${given.ai} isn't one.`)
+  const ai = given.ai || env.CURLYTAIL_AI
+  if (ai && !AIS.includes(ai)) throw new Mistyped(`CURLYTAIL_AI is claude or codex: ${ai} isn't one.`)
+  askThisAi({ ai, model: given.model || env.CURLYTAIL_AI_MODEL })
 }
 
 const SERVE_OPTIONS = {
@@ -139,7 +139,7 @@ async function kitCommand(
   if (!path) throw new Mistyped('Name the widget file to edit, then the edits: a file, or - for stdin.')
   const read = await readJson(edits, input)
   if (read.problem !== undefined) throw new Mistyped(read.problem)
-  const answer = await tools.find((tool) => tool.name === 'edit_widget')!.run({ path, edits: read.json })
+  const answer = await editWidget(loaded.app.kit, { path, edits: read.json })
   const { text, isError } = typeof answer === 'string' ? { text: answer, isError: false } : answer
   if (isError) throw new Mistyped(text)
   out(text)
@@ -167,7 +167,7 @@ async function evalFeeds(args: string[], { out, tools, env }: Running & { out: (
   const loaded = await appAt(values.app)
   if (loaded.problem !== undefined) throw new Mistyped(loaded.problem)
   const onScored = values.json ? undefined : (scored: Parameters<typeof scoredInWords>[0]) => out(scoredInWords(scored))
-  const evaluated = await evaluate({ feeds, app: loaded.app, site: values.site, cover: values.cover && 'kit', tools, onScored })
+  const evaluated = await evaluate({ feeds, app: loaded.app, site: values.site, cover: values.cover ? 'kit' : undefined, tools, onScored })
   out(values.json ? JSON.stringify(evaluated, null, 2) : totalInWords(evaluated))
   return evaluated.total.built === evaluated.total.feeds ? 0 : 1
 }

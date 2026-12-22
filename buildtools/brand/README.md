@@ -20,7 +20,7 @@ npm run marks   # node buildtools/brand/marks.ts
 **`glyphs.ts`** names each glyph by its package's name without `@curlytail/`. A glyph's `line` is stroked and its `fill`
 filled.
 
-**`mark.ts`.** `markedPackages` is every package, module and app but the third-party ones. `drawMarks` draws all of
+**`mark.ts`.** `markedPackages` is every package, module and app but the example's. `drawMarks` draws all of
 them at once.
 
 A package's README shows its mark at the top, from `main` on GitHub, so it shows on npm too.

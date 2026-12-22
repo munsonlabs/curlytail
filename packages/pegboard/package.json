@@ -1,7 +1,7 @@
 {
   "name": "@curlytail/pegboard",
-  "version": "0.1.0",
-  "description": "What an editor in Vue is made of, on Reka UI: its base parts (buttons, menus, popovers, dialogs, fields, toasts), its look (tokens light and dark, floating pills and surfaces, panel heads, keys, a segmented control, a field that suggests), dragging and dropping (`/drag`), a tree of layers (`/tree`), and dockable panels (`/docks`).",
+  "version": "0.0.0",
+  "description": "What an editor in Vue is made of, on Reka UI: its base parts (buttons, menus, popovers, dialogs, fields, toasts), its look (tokens light and dark, floating pills and surfaces, panel heads, keys, a segmented control, a field that suggests), dragging and dropping (`/drag`), a tree of layers (`/tree`), dockable panels (`/docks`), and a JSON editor in CodeMirror (`/json`).",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -50,6 +50,11 @@
       "import": "./dist/tree.mjs",
       "types": "./dist/tree.d.mts"
     },
+    "./json": {
+      "curlytail-source": "./src/features/json/index.ts",
+      "import": "./dist/json.mjs",
+      "types": "./dist/json.d.mts"
+    },
     "./style.css": {
       "types": "./src/types/style.d.ts",
       "default": "./src/styles/index.css"
@@ -74,6 +79,13 @@
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "^3.2.1",
+    "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.7",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@lezer/highlight": "^1.2.5",
     "fuse.js": "^7.5.0",
     "vaul-vue": "^0.4.1"
   },

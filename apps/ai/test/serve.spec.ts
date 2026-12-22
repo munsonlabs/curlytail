@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vite-plus/test'
-import type { Tunnel } from '@munsonlabs/ghostwriter'
+import type { Tunnel } from '@curlytail/ai/node'
 import { type Running, run } from '../src/cli'
 import pkg from '../package.json' with { type: 'json' }
 

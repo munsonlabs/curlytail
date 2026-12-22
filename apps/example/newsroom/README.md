@@ -21,7 +21,7 @@ It imports only `@curlytail/studio`'s entries and its peers, as an app outside t
 - **The desk** has `<CurlytailStudio>` from `@curlytail/studio/editor`, in Simple mode with visual editing, on the
   library's pull quote. Nothing is saved until its Save.
 
-**`devServer.ts`** serves `standInIssuer` (`@munsonlabs/tokengate/standin`) at `/oidc`, whose sign-in page takes any
+**`devServer.ts`** serves `standInIssuer` (`@curlytail/sdk/oidc/standin`) at `/oidc`, whose sign-in page takes any
 email. Its `/studio.json` names `STUDIO_API` (else the API on 5198) and `STUDIO_OIDC_ISSUER` (else that stand-in), so
 `npm run dev:oidc`'s provider takes its place. It isn't deployed: a deployed one needs a provider, as the studio does.
 

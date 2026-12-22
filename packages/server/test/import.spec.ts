@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { bytesAsBase64, createClient } from '@curlytail/sdk/client'
 import { run } from '@curlytail/sdk/command'
-import { standInIssuer } from '@munsonlabs/tokengate/standin'
+import { standInIssuer } from '@curlytail/sdk/oidc/standin'
 import { createHandler, oidc } from '../src/index'
 import { tokenLock } from './tokenLock'
 import { memoryStorage } from './memoryStorage'

@@ -60,5 +60,4 @@ can't apply, nothing is, and its issue is said. A `set` names one of `NODE_FIELD
 
 Advice (`narrowAdvice`, `spacingAdvice`, `coverageAdvice`…) is worked out from definitions, not drawn. It's said once,
 and it's never a refusal. What a feed of samples is made of, and a spread of them to show a model, is
-`@munsonlabs/feedshape`'s. Asking until an answer passes is `@munsonlabs/ghostwriter/asking`'s, which `askUntilItFits`
-gives Curlytail's tries and words.
+`../feed/`'s.

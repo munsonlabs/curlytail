@@ -1,9 +1,0 @@
-{
-  "extends": "@munsonlabs/shipkit/tsconfig/lib",
-  "compilerOptions": {
-    "customConditions": ["source"],
-    "noImplicitAny": true
-  },
-  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts", "*.ts"],
-  "exclude": ["node_modules", "dist"]
-}

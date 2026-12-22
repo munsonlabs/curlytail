@@ -5,6 +5,7 @@ host and no other module.
 
 - **The app's guide:** its examples for the AI's rules (`AiGuide`).
 - **A library's score** for some data (`LibraryScore`).
+- **What a check says of an answer** (`Checked`): `{ passed }`, or why it won't do, `{ issues }`.
 - **What each kind of answer is asked for with, answers in and is held to:**
   - new widgets: `NewWidgetsAsked`, `WidgetsAnswer`, `NewWidgetsChecked` and `NewWidgetsPassed`;
   - a layout: `NewLayoutAsked`, `LayoutAnswer`, `NewLayoutChecked` and `SlotChanges`;

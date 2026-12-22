@@ -1,14 +1,13 @@
-import { admit, isComponent, kitTokens, matchDefinition, shadowedWidgets, validateDefinition, withComponents } from '@curlytail/core/editing'
+import { isRecord } from '@curlytail/core/definitions'
+import { admit, isComponent, kitTokens, matchDefinition, shadowedWidgets, validateDefinition } from '@curlytail/core/editing'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
 import { describeKit, formatIssue, iconAdvice } from '@curlytail/sdk/checks'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
-import { spreadOf, summariseFeed } from '@munsonlabs/feedshape'
-import { sameSite, siteIn } from '@munsonlabs/sitereader/names'
-import type { NewWidgetsAsked, NewWidgetsChecked, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../types/index'
+import { spreadOf, summariseFeed } from '../feed'
+import { sameSite, siteIn } from '@curlytail/sdk/addresses'
+import type { Checked, NewWidgetsAsked, NewWidgetsChecked, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../types/index'
 import { coverageAdvice, kindField, repetitionAdvice, splitAdvice } from './coverage'
 import { createWidgetsSchema } from './editSchema'
 import { checkedGuide } from './guide'
-import { isRecord } from './isRecord'
 import { narrowAdvice } from './narrow'
 import { spacingAdvice } from './spacing'
 
@@ -118,7 +117,7 @@ interface WidgetContext {
 }
 
 function widgetIssues(widget: Definition, { kit, library, drawable }: WidgetContext) {
-  const refused = validateDefinition(withComponents(kit, library), widget)
+  const refused = validateDefinition(kit, widget, { library })
     .filter((issue) => issue.severity !== 'warning')
     .map((issue) => formatIssue(issue, { prefix: `"${widget.id}"` }))
   // A component draws with its props' defaults; a widget needs data its match takes.
@@ -160,7 +159,7 @@ function libraryAdvice({ prompt = '', samples, sampleKey, samplesUrls }: NewWidg
 export function checkNewWidgets(
   checked: NewWidgetsChecked,
   { widgets: given, samples: sent = [], theme }: WidgetsAnswer,
-): Checked<NewWidgetsPassed, string[]> & { advice?: true } {
+): Checked<NewWidgetsPassed> & { advice?: true } {
   const { kit, widgets, samples, sampleKey, advise = false, iconNames } = checked
   if (!Array.isArray(given) || !given.length) return { issues: ['No widgets came back.'] }
   if (!Array.isArray(sent)) return { issues: ['"samples" must be a list.'] }

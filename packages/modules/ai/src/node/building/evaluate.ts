@@ -1,5 +1,5 @@
-import { summariseFeed } from '@munsonlabs/feedshape'
-import { siteDomain } from '@munsonlabs/sitereader/names'
+import { summariseFeed } from '../../feed'
+import { siteDomain } from '@curlytail/sdk/addresses'
 import { kindField, scoreLibrary } from '../../requests/coverage'
 import { basedOn, samplesToBuildFor } from '../../requests/newWidgets'
 import type { BuildApp, LibraryScore } from '../../types/index'

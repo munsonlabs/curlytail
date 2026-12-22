@@ -2,9 +2,9 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseFormField, BaseInput, EditorSegmented, NameIdModal, useAction, useNotify } from '@curlytail/pegboard'
-import { startLibrary, templateOf } from '@curlytail/editor'
+import { startLibrary, templateOf } from '../host/template'
 import { type AppService, type HostApp, useHost } from '@curlytail/editor/host'
-import { webAddressProblem } from '@munsonlabs/sitereader/names'
+import { webAddressProblem } from '@curlytail/sdk/addresses'
 import { addressError, addressNote, cleanAddress, newLibraryProblem, startWithNote } from './newLibrary'
 
 const open = defineModel<boolean>('open', { default: false })

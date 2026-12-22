@@ -1,4 +1,4 @@
-import type { JsonSchema } from '@munsonlabs/ghostwriter'
+import type { JsonSchema } from '../own-login'
 import type { Attempt } from '../requests/asking'
 import type { AiGuide } from '../types/index'
 import { type Picture, askWithKit, createAnswerSchema, issuesSaid, userContent } from './content'

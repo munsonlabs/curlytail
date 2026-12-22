@@ -1,4 +1,4 @@
-import { webAddressProblem } from '@munsonlabs/sitereader/names'
+import { webAddressProblem } from '@curlytail/sdk/addresses'
 import type { LibraryApp, LibraryApps, Read } from './types/index'
 
 export const trimmed = (address: string) => address.replace(/\/+$/, '')

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { type JsonHandler, type JsonHandlers, jsonMiddleware, jsonRoutes } from '@munsonlabs/ghostwriter'
+import { type JsonHandler, type JsonHandlers, jsonMiddleware, jsonRoutes } from '../own-login'
 import { CALLS, type CallName } from '../calls'
 import { type Log, loggedRoutes } from './activity'
 import { generateBlock } from './blocks'
@@ -36,7 +36,7 @@ export interface AiRoutesOptions {
   tools?: Partial<AiTools>
 }
 
-// Every route the AI answers, at its path, asked with `tools` (the AI answering and sitereader by default).
+// Every route the AI answers, at its path, asked with `tools` (the AI answering and the site reader by default).
 function aiRoutes({ routes, log, tools }: AiRoutesOptions = {}): JsonHandlers {
   const using = { ...defaultTools, ...tools }
   const own = Object.fromEntries(

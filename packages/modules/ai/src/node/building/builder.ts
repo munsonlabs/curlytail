@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { JsonHandlers } from '@munsonlabs/ghostwriter'
+import type { JsonHandlers } from '../../own-login'
 import type { SentHeaders } from '@curlytail/sdk/client'
 import type { BuildApp, BuildJob, BuildRequest, BuildStudio, Built, Loaded } from '../../types/index'
 import { type AiTools, defaultTools } from '../tools'

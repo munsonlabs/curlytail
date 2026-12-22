@@ -11,18 +11,20 @@ its paths (`paths.ts`, from the sdk's `PATHS`).
   and answers 500 (`answers.ts`, with the answers every route shares).
 - **What a host gives.** `types/` names it: a **Storage** (`storage/`) and an **auth**.
 
-| Folder        | What it holds                                                                       |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `storage/`    | `s3Storage`, a Storage on any host, and what every Storage shares                   |
-| `store/`      | `createStore(storage)`: the libraries and what each keeps, changed one at a time    |
-| `modules/`    | Each module's server part mounted: its name, services, routes and what it publishes |
-| `routes/`     | What each route answers, a file for each part of the API                            |
-| `auth/`       | The locks that work on any host (`oidc`, `localOnly`, `anyOf`), and the roles       |
-| `access/`     | What a request let in may do, and each route's least role checked                   |
-| `problems/`   | What's wrong with what a request sends, as a sentence a route answers 400 with      |
-| `types/`      | What a host gives the handler, and what the handler answers with                    |
-| `node/`       | The `./node` entry, everything Node                                                 |
-| `cloudflare/` | The `./cloudflare` entry, everything Cloudflare                                     |
+| Folder        | What it holds                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `storage/`    | `s3Storage`, a Storage on any host, and what every Storage shares                        |
+| `store/`      | `createStore(storage)`: the libraries and what each keeps, changed one at a time         |
+| `modules/`    | Each module's server part mounted: its name, services, routes and what it publishes      |
+| `routes/`     | What each route answers, a file for each part of the API                                 |
+| `auth/`       | The locks that work on any host (`oidc`, `localOnly`, `anyOf`), and the roles            |
+| `access/`     | What a request let in may do, and each route's least role checked                        |
+| `problems/`   | What's wrong with what a request sends, as a sentence a route answers 400 with           |
+| `wire/`       | What goes over the wire kept lean: a body read within a limit, an answer tagged, gzipped |
+| `cache/`      | `throughCache`: an answer through the edge's cache, its last good one kept               |
+| `types/`      | What a host gives the handler, and what the handler answers with                         |
+| `node/`       | The `./node` entry, everything Node                                                      |
+| `cloudflare/` | The `./cloudflare` entry, everything Cloudflare                                          |
 
 - `storage/` has `s3Storage` (`s3.ts`), what keeps a Storage to a folder of another (`folder.ts`), and the keys every
   Storage takes (`keys.ts`).

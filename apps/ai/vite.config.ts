@@ -13,10 +13,6 @@ const CARRIED = [
   '@curlytail/releases',
   '@curlytail/sdk',
   '@curlytail/webviews',
-  '@munsonlabs/feedshape',
-  '@munsonlabs/ghostwriter',
-  '@munsonlabs/mcpline',
-  '@munsonlabs/sitereader',
 ]
 
 // What's on npm, installed with it: its dependencies, and its optional peers where they're installed (Playwright, for

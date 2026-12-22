@@ -10,13 +10,12 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder                  | What it is                                                                                                                   |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit                         |
-| `packages/modules/`     | Each feature a studio can leave out, a package each                                                                          |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, feedshape, mcpline, thinwire, tokengate |
-| `apps/`                 | What's deployed: the studio, its API, the AI's command, and `apps/example`, the example app                                  |
-| `buildtools/`           | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README                 |
+| Folder              | What it is                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
+| `packages/modules/` | Each feature a studio can leave out, a package each                                                          |
+| `apps/`             | What's deployed: the studio, its API, the AI's command, and `apps/example`, the example app                  |
+| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README |
 
 `IMPROVEMENTS.md` is what's next. `buildtools/checks/modules.md` is the map `buildtools/checks/modules.ts` writes. The
 brand's marks are in `buildtools/brand/marks/`.
@@ -33,9 +32,9 @@ Imports only point down:
 - **A module** imports the foundation, never another module; it reaches another through a service.
 - **Pegboard** (`packages/pegboard`), the UI kit, imports nothing of Curlytail; only what draws (the editor, the studio,
   a module) imports it.
-- **Third-party** (`packages/third-party/`) knows nothing of Curlytail.
 - **The published studio** (`packages/studio/bundle/`) only re-exports the editor, the server and each module as
-  entries of `@curlytail/studio`, so it may import any package. `apps/studio` and `apps/api` import only its entries.
+  entries of `@curlytail/studio`, so it may import any package. `apps/studio`, `apps/api` and `apps/example` import
+  only its entries and its peers.
 
 ## Running and checking
 
@@ -84,4 +83,5 @@ A package's tests read every other package from source (`packages/vite.source.ts
   address a package needs is an option; `buildtools/checks/agnostic.ts` catches one written in.
 - A package's entry exports what something outside it imports, and nothing more.
 - Styles are a component's own `<style scoped>`, on classes named for its parts (`library-card-foot`), not utility
-  classes in the template.
+  classes in the template. Core's blocks are the exception: their CSS is global, on `w-` classes (`w-stack`), and ships
+  as one `style.css` an app imports.

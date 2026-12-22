@@ -1,8 +1,8 @@
 import type { BlockSpec } from '@curlytail/core'
+import { isRecord } from '@curlytail/core/definitions'
 import { extensionFileType, isExtensionAddress, isExtensionId, isModuleAddress } from '@curlytail/core/extensions'
 import { LIBRARY_ID } from '@curlytail/sdk/api'
-import { bodyOf, knownLibrary, ServerError } from '@curlytail/sdk/server'
-import { isPrivateHost } from '@munsonlabs/sitereader/hosts'
+import { bodyOf, knownLibrary, SANDBOXED_HEADERS, ServerError } from '@curlytail/sdk/server'
 import type { ExtensionsRouteContext, ExtensionsRouter, ExtensionsServerOptions } from '../types/index'
 import { extensionFiles } from './extensionFiles'
 import { fetchedZip } from './fetchedZip'
@@ -21,13 +21,12 @@ function filesOf(sent: unknown): Record<string, Uint8Array> | undefined {
   }
 }
 
-const isBlocks = (blocks: unknown): blocks is Record<string, BlockSpec> =>
-  typeof blocks === 'object' && blocks !== null && !Array.isArray(blocks) && JSON.stringify(blocks).length <= MOST_BLOCKS_JSON
+const isBlocks = (blocks: unknown): blocks is Record<string, BlockSpec> => isRecord(blocks) && JSON.stringify(blocks).length <= MOST_BLOCKS_JSON
 
 // A webview has its library's extensions, so its id isn't one here.
 const known = (context: ExtensionsRouteContext) => knownLibrary(context, { webviews: false })
 
-export function extensionsRoutes(router: ExtensionsRouter, { fetch }: Required<ExtensionsServerOptions>) {
+export function extensionsRoutes(router: ExtensionsRouter, { fetch, onThisMachine }: Required<ExtensionsServerOptions>) {
   router.get('/:library', async (_request, context) =>
     Response.json({ extensions: await extensionFiles(context.store).extensions(await known(context)) }),
   )
@@ -51,8 +50,7 @@ export function extensionsRoutes(router: ExtensionsRouter, { fetch }: Required<E
 
   router.post('/:library/fetch', async (request, context) => {
     await known(context)
-    const local = isPrivateHost(new URL(request.url).hostname)
-    const fetched = await fetchedZip(fetch, ((await bodyOf(request)) as { url?: unknown }).url, local)
+    const fetched = await fetchedZip(fetch, ((await bodyOf(request)) as { url?: unknown }).url, onThisMachine)
     if (fetched.error) throw new ServerError(fetched.error)
     return new Response(fetched.zip as BodyInit, { headers: { 'Content-Type': 'application/zip' } })
   })
@@ -73,6 +71,12 @@ export function extensionsRoutes(router: ExtensionsRouter, { fetch }: Required<E
   })
 }
 
+// An editor adds an extension, and its scripts and styles run in the pages that load it, so they're served as they are;
+// any other file, an SVG say, opened on its own, runs nothing.
+const RUN_AS_THEY_ARE = ['text/javascript', 'text/css']
+
+const headersFor = (type: string) => (RUN_AS_THEY_ARE.includes(type) ? { 'X-Content-Type-Options': 'nosniff' } : SANDBOXED_HEADERS)
+
 // A kept copy's files, open to any app: named for what's in them, so kept for good.
 export function extensionsPublished(router: ExtensionsRouter) {
   router.get('/:library/extensions/:id/*', async (_request, { params, rest, store }) => {
@@ -82,6 +86,7 @@ export function extensionsPublished(router: ExtensionsRouter) {
       throw new ServerError(`Nothing is published as ${library}/extensions/${id}/${rest}.`, 404)
     const bytes = await store.published(library).storage.readBytes(`extensions/${id}/${rest}`)
     if (bytes === undefined) throw new ServerError(`Nothing is published as ${library}/extensions/${id}/${rest}.`, 404)
-    return new Response(bytes as BodyInit, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable' } })
+    const headers = { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable', ...headersFor(type) }
+    return new Response(bytes as BodyInit, { headers })
   })
 }

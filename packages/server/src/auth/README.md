@@ -23,11 +23,13 @@ is given its settings with each request, never when it starts. Unset, it lets no
 | `listSetting.ts` | `ListSetting`, a list or a setting separated by commas, and `listIn`, its items           |
 
 **`localOnly.ts`.** A request addressed to `localhost` or `127.0.0.1`, as a dev server's are, comes in as
-`this machine`. A request to any other host is refused.
+`this machine`. A request to any other host is refused. The address is what the sender wrote, so a host lets it
+decide only where nothing else can reach it: the Node middleware refuses one naming this machine from elsewhere.
 
 **`oidc.ts`.** `oidc({ issuer, audience or clientId, allow, claims, person })` checks the token with
-`@munsonlabs/tokengate`, finding its keys through the issuer's discovery. With `allow`, only its emails, domains, groups
-or clients are let in. `oidcFromEnv()` is the same, read from the `OIDC_*` settings.
+`@curlytail/sdk/oidc`'s `tokenChecker`, finding its keys through the issuer's discovery. With `allow`, only its emails,
+domains, groups or clients are let in. An email counts only where the token says it was verified, unless
+`trustUnverifiedEmail` is `'true'`. `oidcFromEnv()` is the same, read from the `OIDC_*` settings.
 
 **`anyOf.ts`.** A refusal asks for what the first auth that asks wants.
 

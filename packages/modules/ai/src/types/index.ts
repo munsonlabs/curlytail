@@ -4,6 +4,9 @@ import type { FeedAddress, KeptSamples } from '@curlytail/sdk/api'
 // The app's examples for the AI's rules, by name (`{ bindPath: 'story.title' }`): its `ai.guide`.
 export type AiGuide = Record<string, string>
 
+// What a check says of an answer: it passed, with what it made of it, or why it won't do.
+export type Checked<Passed> = { passed: Passed } | { issues: string[] }
+
 // A library scored for some data, to compare one build with another.
 export interface LibraryScore {
   widgets: number

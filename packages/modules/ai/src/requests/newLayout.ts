@@ -1,10 +1,9 @@
 import { admitLayout, allSlots, isComponent, placeItems, validateLayout } from '@curlytail/core/editing'
 import type { Definition, LayoutDefinition, LayoutProblem, LayoutSlot } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
-import { spreadOf } from '@munsonlabs/feedshape'
-import { siteIn } from '@munsonlabs/sitereader/names'
-import type { LayoutAnswer, NewLayoutAsked, NewLayoutChecked, SlotChanges } from '../types/index'
+import { spreadOf } from '../feed'
+import { siteIn } from '@curlytail/sdk/addresses'
+import type { Checked, LayoutAnswer, NewLayoutAsked, NewLayoutChecked, SlotChanges } from '../types/index'
 
 // Asking for a layout and holding what comes back to the kit and the library's widgets.
 
@@ -82,7 +81,7 @@ const emptyAdvice = (id: string) =>
 export function checkNewLayout(
   { kit, widgets = [], layouts = [], samples = [], advise = false }: NewLayoutChecked,
   { layout: given }: LayoutAnswer,
-): Checked<{ layout: LayoutDefinition }, string[]> & { advice?: true } {
+): Checked<{ layout: LayoutDefinition }> & { advice?: true } {
   if (!given || typeof given !== 'object') return { issues: ['No layout came back.'] }
   const { layout, problems } = admitLayout(kit, given, { check: false })
   if (problems.length) return { issues: problems.map(atSlot) }
@@ -104,7 +103,7 @@ export function checkChangedLayout(
   context: NewLayoutChecked,
   answer: LayoutAnswer,
   before: LayoutDefinition,
-): Checked<{ layout: LayoutDefinition }, string[]> & { advice?: true } {
+): Checked<{ layout: LayoutDefinition }> & { advice?: true } {
   const changed = answer.layout as Partial<LayoutDefinition> | undefined
   if (changed && typeof changed === 'object' && changed.id !== before.id)
     return { issues: [`Keep the layout's id, "${before.id}": it's this layout changed, not a new one`] }

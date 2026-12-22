@@ -1,7 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite-plus'
-// From its source, as the page's packages are: a config loads before aliases apply, and so needs nothing built first.
-import { standInIssuer } from '../../../packages/third-party/tokengate/src/standin.ts'
 
 // The studio's API on this machine (apps/api's npm run dev).
 const DEV_API = 'http://localhost:5198'
@@ -34,12 +32,14 @@ async function send(res: ServerResponse, response: Response): Promise<void> {
   res.end(Buffer.from(await response.arrayBuffer()))
 }
 
-/** A stand-in OIDC provider at `/oidc` (`@munsonlabs/tokengate/standin`), its sign-in page taking any email, and `/studio.json` naming it. */
+/** A stand-in OIDC provider at `/oidc` (`@curlytail/sdk/oidc/standin`), its sign-in page taking any email, and `/studio.json` naming it. */
 export const newsroomDevServer = (): Plugin => ({
   name: 'newsroom:dev-server',
   apply: 'serve',
   async configureServer(server) {
     const origin = `http://localhost:${server.config.server.port}`
+    // Through the dev server, from source: Node reads a config's own imports from each package's build.
+    const { standInIssuer } = (await server.ssrLoadModule('@curlytail/sdk/oidc/standin')) as typeof import('@curlytail/sdk/oidc/standin')
     const provider = await standInIssuer({ issuer: `${origin}/oidc` })
     server.middlewares.use((req, res, next) => {
       const path = new URL(req.url ?? '/', origin).pathname

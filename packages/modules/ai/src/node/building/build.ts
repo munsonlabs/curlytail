@@ -1,5 +1,5 @@
 import type { BlockSpec, Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
-import { siteIn } from '@munsonlabs/sitereader/names'
+import { siteIn } from '@curlytail/sdk/addresses'
 import { samplesToBuildFor } from '../../requests/newWidgets'
 import { plural } from '../../requests/plural'
 import type { BuildApp, BuildPhase, BuildRequest, BuildStudio, Built, Loaded } from '../../types/index'

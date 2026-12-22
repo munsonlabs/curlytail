@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
-import { summariseCss } from '@munsonlabs/sitereader'
-import type { AiTools, Ask } from '@curlytail/ai/node'
+import { type AiTools, type Ask, summariseCss } from '@curlytail/ai/node'
 import { run } from '../src/cli'
 import { installedApp } from './fixtures/installed'
 

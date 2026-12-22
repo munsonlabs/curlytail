@@ -1,4 +1,4 @@
-import type { JsonHandler, JsonHandlers } from '@munsonlabs/ghostwriter'
+import type { JsonHandler, JsonHandlers } from '../own-login'
 
 // What the AI's server is doing, a line at a time, for the terminal it runs in: each request as it comes, the steps
 // the studio is shown, and how it ended.

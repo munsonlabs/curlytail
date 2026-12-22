@@ -1,5 +1,5 @@
-import type { Content, ImageBlock, JsonSchema } from '@munsonlabs/ghostwriter'
-import type { Shot } from '@munsonlabs/sitereader'
+import type { Content, ImageBlock, JsonSchema } from '../own-login'
+import type { Shot } from '../site'
 import type { Ask } from './models'
 
 // A picture as a model takes one: base64, and what kind it is.

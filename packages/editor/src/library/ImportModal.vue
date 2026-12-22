@@ -6,7 +6,7 @@ import { listedIssues } from '../json/listedIssues'
 import { readImport } from './imported'
 
 // CodeMirror loads with the first JSON shown, not with the page.
-const JsonEditor = defineAsyncComponent(() => import('@munsonlabs/jsonpad').then((jsonpad) => jsonpad.JsonEditor))
+const JsonEditor = defineAsyncComponent(() => import('@curlytail/pegboard/json').then((json) => json.JsonEditor))
 
 const open = defineModel<boolean>('open', { default: false })
 const props = withDefaults(defineProps<{ kit: Kit; widgets?: readonly Definition[] }>(), { widgets: () => [] })
@@ -60,7 +60,7 @@ function confirm() {
 </template>
 
 <style scoped>
-/* jsonpad reads Nuxt UI's variables: these are pegboard's. */
+/* The JSON editor reads Nuxt UI's variables: these are pegboard's. */
 .import-modal-code {
   --ui-primary: var(--editor-primary);
   --ui-text: var(--editor-text);

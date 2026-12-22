@@ -1,6 +1,7 @@
+import { plural } from '@curlytail/pegboard'
 import type { HostApp } from '@curlytail/editor/host'
 import { LIBRARY_ID } from '@curlytail/sdk/api'
-import { webAddressProblem } from '@munsonlabs/sitereader/names'
+import { webAddressProblem } from '@curlytail/sdk/addresses'
 
 export function newLibraryProblem(id: string, libraries: readonly { id: string }[]): string | undefined {
   if (!id) return undefined

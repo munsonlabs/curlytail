@@ -5,14 +5,14 @@ import type { Definition } from '@curlytail/core'
 import { CurlytailStudio } from '@curlytail/editor'
 import { BaseCommandPalette, BaseDropdownMenu, BaseSelect, useToaster } from '@curlytail/pegboard'
 import type { BaseMenuItem, BasePaletteGroup } from '@curlytail/pegboard'
-import { JsonEditor } from '@munsonlabs/jsonpad'
+import { JsonEditor } from '@curlytail/pegboard/json'
 import { card, kit, opened, quote, samples } from './fixtures'
 
 const mountStudio = () => mount(CurlytailStudio, { props: { kit, widgets: [card, quote], samples }, attachTo: document.body })
 const lastWidgets = (wrapper: ReturnType<typeof mountStudio>) => wrapper.emitted<[Definition[]]>('update:widgets')!.at(-1)![0]
 const choose = (wrapper: ReturnType<typeof mountStudio>, holder: string, value: string) =>
   wrapper.get(holder).getComponent(BaseSelect).setValue(value)
-/** The widget as JSON, in jsonpad's editor once it's loaded: its text, and typing into it as its `v-model` does. */
+/** The widget as JSON, in pegboard's JSON editor once it's loaded: its text, and typing into it as its `v-model` does. */
 const jsonOf = (wrapper: ReturnType<typeof mountStudio>) => vi.waitFor(() => wrapper.getComponent(JsonEditor))
 const focusedFrame = (wrapper: ReturnType<typeof mountStudio>) => wrapper.get('[data-frame-focused] .canvas-frame-paper')
 const openWidget = async (wrapper: ReturnType<typeof mountStudio>, label: string) => {

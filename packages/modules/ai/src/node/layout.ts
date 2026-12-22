@@ -1,4 +1,4 @@
-import { siteName } from '@munsonlabs/sitereader/names'
+import { siteName } from '@curlytail/sdk/addresses'
 import type { Attempt } from '../requests/asking'
 import { askWithKit, issuesSaid, userContent } from './content'
 import { askingStep, modelFor } from './models'

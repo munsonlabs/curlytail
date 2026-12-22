@@ -16,13 +16,7 @@
     "dist"
   ],
   "type": "module",
-  "types": "./dist/index.d.mts",
   "exports": {
-    ".": {
-      "curlytail-source": "./src/index.ts",
-      "import": "./dist/index.mjs",
-      "types": "./dist/index.d.mts"
-    },
     "./api": {
       "curlytail-source": "./src/api/index.ts",
       "import": "./dist/api.mjs",
@@ -48,6 +42,21 @@
       "import": "./dist/checks.mjs",
       "types": "./dist/checks.d.mts"
     },
+    "./addresses": {
+      "curlytail-source": "./src/addresses/index.ts",
+      "import": "./dist/addresses.mjs",
+      "types": "./dist/addresses.d.mts"
+    },
+    "./oidc": {
+      "curlytail-source": "./src/oidc/index.ts",
+      "import": "./dist/oidc.mjs",
+      "types": "./dist/oidc.d.mts"
+    },
+    "./oidc/standin": {
+      "curlytail-source": "./src/oidc/standin.ts",
+      "import": "./dist/oidc/standin.mjs",
+      "types": "./dist/oidc/standin.d.mts"
+    },
     "./command": {
       "curlytail-source": "./src/command/index.ts",
       "import": "./dist/command.mjs",
@@ -61,14 +70,13 @@
     "dev": "vp pack --watch",
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "vue-tsc --noEmit",
-    "check": "vp check"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@curlytail/core": "*"
+    "@curlytail/core": "^0.0.0",
+    "jose": "^6.2.19"
   },
   "devDependencies": {
-    "@munsonlabs/shipkit": "*",
-    "@munsonlabs/tokengate": "*"
+    "@munsonlabs/shipkit": "*"
   }
 }

@@ -1,4 +1,4 @@
-import { bodyWithin } from '@munsonlabs/thinwire'
+import { bodyWithin } from './wire'
 import { accessOf } from './access/access'
 import { checkRole } from './access/check'
 import { answerError, notHere, notSaidJson, refused, sayJson, tooLarge } from './answers'

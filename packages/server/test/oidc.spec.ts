@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vite-plus/test'
-import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
+import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
 import { createHandler, oidc, oidcFromEnv } from '../src/index'
 import { memoryStorage } from './memoryStorage'
 

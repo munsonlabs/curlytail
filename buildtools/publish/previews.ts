@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const PACKAGE_FOLDERS = ['packages', 'packages/modules', 'packages/third-party', 'apps']
+const PACKAGE_FOLDERS = ['packages', 'packages/modules', 'apps']
 
 function publicPackages(): string[] {
   return PACKAGE_FOLDERS.filter((parent) => existsSync(parent)).flatMap((parent) =>

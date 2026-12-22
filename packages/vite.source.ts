@@ -11,7 +11,7 @@ type Entry = { 'curlytail-source'?: string; node?: Entry; default?: Entry }
 // Which half of an entry with one for each (`node`, the server's; `default`, the page's) a side reads.
 type Side = 'page' | 'server'
 
-const PACKAGE_FOLDERS = ['.', 'modules', 'third-party']
+const PACKAGE_FOLDERS = ['.', 'modules']
 
 export const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 

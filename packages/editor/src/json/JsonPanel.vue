@@ -3,15 +3,15 @@ import { computed, defineAsyncComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import { BaseAlert, BaseBadge, BaseCaption, EditorSection, IssueList } from '@curlytail/pegboard'
 import type { Issue } from '@curlytail/pegboard'
-import type { JsonEditorExposed, JsonIssue } from '@munsonlabs/jsonpad'
+import type { JsonEditorExposed, JsonIssue } from '@curlytail/pegboard/json'
 import '../editorIcons'
 import { issueNode, listedIssues } from './listedIssues'
-import { useStudio } from '../state/createStudio'
+import { useStudioState } from '../state/createStudio'
 
 // CodeMirror loads with the first JSON shown, not with the page.
-const JsonEditor = defineAsyncComponent(() => import('@munsonlabs/jsonpad').then((jsonpad) => jsonpad.JsonEditor))
+const JsonEditor = defineAsyncComponent(() => import('@curlytail/pegboard/json').then((json) => json.JsonEditor))
 
-const studio = useStudio()
+const studio = useStudioState()
 const underlined = computed((): JsonIssue[] =>
   studio.issues.map((issue) => ({ id: issue.nodeId, message: issue.message, severity: issue.severity ?? 'error' })),
 )
@@ -73,7 +73,7 @@ function pick(issue: Issue) {
   min-height: 0;
 }
 
-/* jsonpad reads Nuxt UI's variables: these are pegboard's. */
+/* The JSON editor reads Nuxt UI's variables: these are pegboard's. */
 .json-panel-code {
   --ui-primary: var(--editor-primary);
   --ui-success: var(--editor-success);

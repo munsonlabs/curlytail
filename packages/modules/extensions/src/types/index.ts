@@ -1,5 +1,6 @@
 import type { BlockSpec } from '@curlytail/core'
 import type { ExtensionManifest } from '@curlytail/core/extensions'
+import type { AskedIn } from '@curlytail/sdk/server'
 
 // One of a library's extensions, as its list has it: a kept copy of a build's files, or a dev link to a module.
 export interface KeptExtension extends ExtensionManifest {
@@ -85,17 +86,19 @@ export interface ExtensionsRouter {
   delete(path: string, answer: ExtensionsRouteAnswer): void
 }
 
-export type OwnStore = (context: { store: any }) => ExtensionsStore
+export type OwnStore = (context: AskedIn) => ExtensionsStore
 
 // `extensions`, the service: another module's route reaching a library's extensions.
 export interface ExtensionsService {
-  devLink(context: { store: object }, library: string): Promise<DevLink | undefined>
-  keep(context: { store: object }, library: string, kept: readonly string[]): Promise<LibraryExtension[]>
-  blocksOf(context: { store: object }, library: string): Promise<Record<string, BlockSpec>>
+  devLink(context: AskedIn, library: string): Promise<DevLink | undefined>
+  keep(context: AskedIn, library: string, kept: readonly string[]): Promise<LibraryExtension[]>
+  blocksOf(context: AskedIn, library: string): Promise<Record<string, BlockSpec>>
 }
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
 export interface ExtensionsServerOptions {
   fetch?: (url: string, options: { local: boolean }) => Promise<Response>
+  // The studio's server runs on this machine, as a dev server does, so it may fetch from this machine and its network.
+  onThisMachine?: boolean
 }

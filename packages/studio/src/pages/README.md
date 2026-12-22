@@ -89,7 +89,7 @@ library, and the kit's can come back.
 
 **Settings.** Each module's `settings` part is given `name`, its module's, to save under. The addresses the studio opens
 what's published at are the feed's, then each module's `addressRows`. In `settings.ts`, the feed's row says what it's
-built with, and what's wrong with one typed is sitereader's `webAddressProblem`. Sharing shows for a library's
+built with, and what's wrong with one typed is the sdk's `webAddressProblem`. Sharing shows for a library's
 publishers, where there are roles.
 
 **The API page** lists the server's routes (`SERVER_ROUTES`) and each module's, a table each, and each route opens to a

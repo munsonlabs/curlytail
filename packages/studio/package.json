@@ -1,7 +1,7 @@
 {
   "name": "@curlytail/studio",
   "version": "0.0.0",
-  "description": "The studio for Curlytail widgets, in one package: the studio as an app, the editor alone, its API, and each module, an entry each.",
+  "description": "The studio for Curlytail widgets, in one package: the studio as an app, the editor alone, its API, each module, and what an app it edits imports, an entry each.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -19,10 +19,30 @@
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
+    "./app": {
+      "curlytail-source": "./bundle/app.ts",
+      "import": "./dist/app.mjs",
+      "types": "./dist/app.d.mts"
+    },
+    "./channels": {
+      "curlytail-source": "./bundle/channels.ts",
+      "import": "./dist/channels.mjs",
+      "types": "./dist/channels.d.mts"
+    },
+    "./deploy": {
+      "curlytail-source": "./bundle/deploy.ts",
+      "import": "./dist/deploy.mjs",
+      "types": "./dist/deploy.d.mts"
+    },
     "./editor": {
       "curlytail-source": "./bundle/editor.ts",
       "import": "./dist/editor.mjs",
       "types": "./dist/editor.d.mts"
+    },
+    "./element": {
+      "curlytail-source": "./bundle/element.ts",
+      "import": "./dist/element.mjs",
+      "types": "./dist/element.d.mts"
     },
     "./module": {
       "curlytail-source": "./bundle/module.ts",
@@ -38,6 +58,11 @@
       "curlytail-source": "./bundle/server/node.ts",
       "import": "./dist/server/node.mjs",
       "types": "./dist/server/node.d.mts"
+    },
+    "./vite": {
+      "curlytail-source": "./bundle/vite.ts",
+      "import": "./dist/vite.mjs",
+      "types": "./dist/vite.d.mts"
     },
     "./modules": {
       "node": {
@@ -218,22 +243,14 @@
     "dev": "vp pack --watch",
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "vue-tsc --noEmit",
-    "check": "vp check"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@codemirror/commands": "6.11.1",
-    "@codemirror/lang-json": "6.0.2",
-    "@codemirror/language": "6.13.1",
-    "@codemirror/lint": "6.9.7",
-    "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.43.15",
-    "@lezer/highlight": "1.2.5",
     "@munsonlabs/sigil": "^0.1.0",
-    "aws4fetch": "1.0.20",
-    "jose": "6.2.19",
-    "oidc-client-ts": "3.5.0",
-    "vue-router": "4.6.4"
+    "@vitejs/plugin-vue": "^6.0.11",
+    "aws4fetch": "^1.0.20",
+    "oidc-client-ts": "^3.5.0",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@curlytail/ai": "*",
@@ -246,21 +263,27 @@
     "@curlytail/server": "*",
     "@curlytail/webviews": "*",
     "@munsonlabs/shipkit": "*",
-    "@munsonlabs/sitereader": "*",
-    "@munsonlabs/tokengate": "*",
     "vue": "3.5.42"
   },
   "peerDependencies": {
     "@curlytail/core": "0.x",
     "@curlytail/pegboard": "0.x",
     "@curlytail/sdk": "0.x",
+    "vite": "^8.0.0",
     "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "curlytail": {
     "uses": [
-      "app",
-      "extensions",
-      "releases"
+      "app"
+    ],
+    "provides": [
+      "fonts",
+      "images"
     ]
   }
 }

@@ -23,6 +23,7 @@ answers with its `url` and `close()`.
 
 **`published.ts`.** Both `toNodeMiddleware` and `serveApi` answer what's published this way. It's tagged (`withETag`), so
 a reader asking again for one unchanged gets a 304. It's gzipped (`gzipped`) for a reader that takes gzip. Both are
-`@munsonlabs/thinwire`'s.
+`../wire/`'s.
 
-**`fileStorage.ts`.** A key is a path in the folder.
+**`fileStorage.ts`.** A key is a path in the folder. A file is written beside its place and renamed into it, so a
+crash mid-write leaves the one before; a list skips one half written.

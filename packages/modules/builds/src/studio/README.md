@@ -56,7 +56,7 @@ change to the app a library opened with reloads the page. For whoever can't name
 `BUILDS_PATHS`), Add an app and each row's controls are off, saying who can.
 
 **`AppRow.vue`** shows what's installed with a `StatusDot`, and has Edit with this, Edit and Remove. It's a form when
-it's edited or added, its address checked with sitereader's `webAddressProblem`. With `cantChange`, each control is off
+it's edited or added, its address checked with the sdk's `webAddressProblem`. With `cantChange`, each control is off
 through `DisabledReason`, and the form's fields too.
 
 **`LibraryAppPills.vue`** reads what's installed before it's drawn, and each pill leads to the library's Settings.

@@ -1,5 +1,5 @@
 import type { PromptStarter } from '@curlytail/pegboard'
-import { typedSite } from '@munsonlabs/sitereader/names'
+import { typedSite } from '@curlytail/sdk/addresses'
 import { layoutFrom } from '../../requests/newLayout'
 import { basedOn } from '../../requests/newWidgets'
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
+import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
 import { createClient } from '@curlytail/sdk/client'
 import { serverHeaders } from '@curlytail/sdk/login'
 

@@ -4,28 +4,28 @@ import type { Definition } from '@curlytail/core'
 import { clone, findNode } from '@curlytail/core/editing'
 import { useNotify, useStored } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
-import { useEditableDocument } from '@munsonlabs/jsonpad'
+import { useEditableDocument } from '@curlytail/pegboard/json'
 import { usePreview } from '../canvas/usePreview'
 import { useTried } from '../fetch/useTried'
 import { useReader } from '../canvas/useReader'
-import type { JsonEditorExposed } from '@munsonlabs/jsonpad'
+import type { JsonEditorExposed } from '@curlytail/pegboard/json'
 import { widgetProblem } from '../json/widgetProblem'
 import type { EditorMode } from '../shell/editorModes'
-import type { Edit, Pointer, Studio, StudioPanel, StudioProps, StudioSetup, VariantChoice } from '../types'
+import type { Edit, Pointer, Studio, StudioPanel, StudioProps, StudioSetup, StudioState, VariantChoice } from '../types'
 import { usePlugins } from '../plugins/usePlugins'
 import { useIssues } from './useIssues'
 import { useLook } from './useLook'
 import { useModel } from './useModel'
 import { useWidgetList } from './useWidgetList'
 
-const STUDIO: InjectionKey<Studio> = Symbol('curlytail-studio')
+const STUDIO: InjectionKey<StudioState> = Symbol('curlytail-studio')
 
 // Below this many px between the sides, the panels float over the canvas rather than squeeze it.
 const CANVAS_MIN = 520
 
 const sameWidget = (one: Definition | undefined, other: Definition | undefined) => JSON.stringify(one) === JSON.stringify(other)
 
-export function createStudio(props: StudioProps, { emit = () => {}, panels = [] }: StudioSetup = {}): Studio {
+export function createStudio(props: StudioProps, { emit = () => {}, panels = [] }: StudioSetup = {}): StudioState {
   const widgets = shallowRef<readonly Definition[]>(props.widgets ?? [])
   const selectedId = ref<string | undefined>(props.selectedId ?? widgets.value[0]?.id)
   const selected = computed(() => widgets.value.find((widget) => widget.id === selectedId.value))
@@ -154,7 +154,7 @@ export function createStudio(props: StudioProps, { emit = () => {}, panels = [] 
 
   const { issues, shadowed } = useIssues(() => look.lookKit.value, widgets, selected)
 
-  const studio: Studio = reactive({
+  const studio: StudioState = reactive({
     props: computed(() => props),
     kit: look.lookKit,
     vars: look.vars,
@@ -228,10 +228,14 @@ function edited(current: Definition, edit: (draft: Definition) => void): Definit
   return draft
 }
 
-export const provideStudio = (studio: Studio) => provide(STUDIO, studio)
+export const provideStudio = (studio: StudioState) => provide(STUDIO, studio)
 
-export function useStudio(): Studio {
+// The studio's own parts: the shell's state too.
+export function useStudioState(): StudioState {
   const studio = inject(STUDIO)
   if (!studio) throw new Error('[curlytail] A studio’s part is drawn inside <CurlytailStudio>, or below provideStudio().')
   return studio
 }
+
+// A plugin's part: what it may rely on.
+export const useStudio = (): Studio => useStudioState()

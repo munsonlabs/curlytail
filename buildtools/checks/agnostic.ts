@@ -35,7 +35,7 @@ const OWN_PORTS: Record<string, string[]> = { 'packages/modules/ai/': ['4317'] }
 
 const owns = (file: string, port: string) => Object.entries(OWN_PORTS).some(([folder, ports]) => file.startsWith(folder) && ports.includes(port))
 
-const isCode = (file: string) => /^packages\/(?:modules\/|third-party\/)?[^/]+\/(?:src|bin|bundle)\//.test(file)
+const isCode = (file: string) => /^packages\/(?:modules\/)?[^/]+\/(?:src|bin|bundle)\//.test(file)
 
 function packageFiles(): string[] {
   const files = execFileSync('git', ['ls-files', 'packages'], { encoding: 'utf8' }).split('\n')

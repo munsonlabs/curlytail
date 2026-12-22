@@ -1,5 +1,5 @@
 import { isExtensionAddress, MAX_EXTENSION_BYTES } from '@curlytail/core/extensions'
-import { fetchPublicHost } from '@munsonlabs/sitereader/hosts'
+import { fetchPublicHost } from '@curlytail/sdk/addresses'
 import type { ExtensionsServerOptions } from '../types/index'
 
 const FETCH_MS = 15_000

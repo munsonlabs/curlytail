@@ -911,7 +911,7 @@ export const CATALOGUE = [
   {
     label: 'Features',
     icon: 'i-lucide-puzzle',
-    summary: 'The other entries: docks, trees, dragging, devices and tours.',
+    summary: 'The other entries: docks, trees, dragging, devices, tours and a JSON editor.',
     items: [
       entry(
         'docks',
@@ -965,6 +965,14 @@ export const CATALOGUE = [
         'A guided tour over the real interface, each step setting up what it points at.',
         'features/tour/TourDemo',
         { api: ['useGuidedTour', 'tourTarget', 'TourCard'] },
+      ),
+      entry(
+        'json-editor',
+        'JSON editor',
+        '@curlytail/pegboard/json',
+        'JSON in CodeMirror, highlighted and folded, with its own undo; where it doesn’t parse, and each issue, underlined at the object it’s about.',
+        'features/json/JsonEditorDemo',
+        { api: ['JsonEditor', 'useEditableDocument'] },
       ),
     ],
   },

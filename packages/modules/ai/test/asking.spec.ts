@@ -31,6 +31,20 @@ describe('asking until an answer fits', () => {
     expect(steps).toEqual(['Writing the widget', expect.stringMatching(/^Didn’t fit: .*Hologram/), 'Asking again (2 of 3)'])
   })
 
+  it('says why a try didn’t fit to onRefused, when it’s given, and not as a step', async () => {
+    const steps: string[] = []
+    const refused: string[][] = []
+    const answers = [swing('Hologram'), swing('Swing')]
+    await askUntilItFits({
+      asking: 'Writing',
+      ask: async () => answers[steps.length - 1]!,
+      check: kitCheck,
+      onStep: (step) => steps.push(step),
+      onRefused: (issues) => refused.push(issues),
+    })
+    expect([steps, refused]).toEqual([['Writing', 'Asking again (2 of 3)'], [[expect.stringContaining('Hologram')]]])
+  })
+
   it('gives up after the tries allowed, with what was still wrong', async () => {
     let tries = 0
     const result = await askUntilItFits({ asking: 'Writing', ask: async () => (tries++, swing('Hologram')), check: kitCheck })

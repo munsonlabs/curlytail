@@ -4,7 +4,7 @@
 shares. It's given to them with `provideLayoutEditor`, and read with `useLayoutEditor()`.
 
 The layout is one document edited two ways: by the parts (`apply`) and as JSON (`edit`). Undo works across both
-(jsonpad's `useEditableDocument`). A drag of a slot's edge is one undo step however far it goes (`resize`).
+(pegboard's `useEditableDocument`). A drag of a slot's edge is one undo step however far it goes (`resize`).
 
 It holds:
 

@@ -11,9 +11,9 @@ const logo = logoPaths(readFileSync(LOGO_FILE, 'utf8'))
 const { marks, unglyphed } = drawMarks(packages, GLYPHS, logo)
 
 describe('the brand marks', () => {
-  it('are one for every package, module and app of Curlytail, and none for a third-party package', () => {
+  it('are one for every package, module and app of Curlytail, and none for the example’s', () => {
     expect(packages.map(({ folder }) => folder)).toEqual(expect.arrayContaining(['packages/core', 'packages/modules/ai', 'apps/ai']))
-    expect(packages.some(({ folder }) => folder.startsWith('packages/third-party/') || folder.startsWith('apps/example'))).toBe(false)
+    expect(packages.some(({ folder }) => folder.startsWith('apps/example'))).toBe(false)
     expect(unglyphed).toEqual([])
     expect(Object.keys(GLYPHS).sort()).toEqual(packages.map(({ id }) => id).sort())
   })

@@ -1,7 +1,7 @@
 import { type Ref, toRaw, watch } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
 import { iconNamesFor } from '@curlytail/sdk/checks'
-import { siteIn, siteName } from '@munsonlabs/sitereader/names'
+import { siteIn, siteName } from '@curlytail/sdk/addresses'
 import { MAX_ATTEMPTS, checkNewWidgets, newWidgetsRequest, samplesToBuildFor } from '../../requests/index'
 import { plural } from '../../requests/plural'
 import type { AiCall, AiGuide, NewWidgetsPassed, SampleKey, WidgetsAnswer } from '../../types/index'

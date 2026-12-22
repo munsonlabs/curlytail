@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
-import { type Tool, serveMcp } from '@munsonlabs/mcpline'
 import { createEditSchema } from '@curlytail/ai/requests'
-import { kitTools, studioTools } from '@curlytail/ai/node'
+import { type AgentTool, kitTools, studioTools } from '@curlytail/ai/node'
 import { type NodeApp, kitFromApp } from '@curlytail/builds/node'
 import type { Definition } from '@curlytail/core'
 import { isComponent } from '@curlytail/core/editing'
 import { serverHeaders } from '@curlytail/sdk/login'
 import pkg from '../package.json' with { type: 'json' }
+import { serveMcp } from './mcp'
 import { buildStudio } from './studioClient'
 
 const INSTRUCTIONS =
@@ -18,13 +18,13 @@ export async function appAt(address: string | undefined): Promise<{ app: NodeApp
 }
 
 // The kit's tools, and the studio's beside them when one's named, signed in as this machine: make_live only with `live`.
-export function agentTools(app: NodeApp, studioAddress?: string, live = false): Tool[] {
+export function agentTools(app: NodeApp, studioAddress?: string, live = false): AgentTool[] {
   const studio = studioAddress && buildStudio({ base: studioAddress, headers: () => serverHeaders() }, app)
   const componentsOf = studio ? async (library: string) => ((await studio.drafts(library)) as Definition[]).filter(isComponent) : undefined
   return [...kitTools({ kit: app.kit, samples: app.samples, componentsOf }), ...(studio ? studioTools({ kit: app.kit, studio, live }) : [])]
 }
 
-export const serveAgent = (tools: Tool[], streams: Parameters<typeof serveMcp>[1]) =>
+export const serveAgent = (tools: AgentTool[], streams: Parameters<typeof serveMcp>[1]) =>
   serveMcp({ name: 'curlytail-ai', version: pkg.version, instructions: INSTRUCTIONS, tools }, streams)
 
 export const editSchema = (app: NodeApp) => JSON.stringify(createEditSchema(app.kit), null, 2)

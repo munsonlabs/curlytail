@@ -1,6 +1,6 @@
-import type { JsonSchema } from '@munsonlabs/ghostwriter'
-import type { SiteRead } from '@munsonlabs/sitereader'
-import { siteName } from '@munsonlabs/sitereader/names'
+import type { JsonSchema } from '../own-login'
+import type { SiteRead } from '../site'
+import { siteName } from '@curlytail/sdk/addresses'
 import type { Attempt } from '../requests/asking'
 import type { AiGuide } from '../types/index'
 import { askWithKit, createAnswerSchema, issuesSaid, userContent } from './content'
@@ -81,7 +81,7 @@ function contentFor(asked: WidgetsAsked, site: SiteRead | undefined, ex: Example
   return userContent(sections, site?.shots)
 }
 
-// A site read for a job, each of sitereader's steps said as the studio's.
+// A site read for a job, each of the site reader's steps said as the studio's.
 export async function siteFor(url: string | undefined, { site }: AiTools, step: (step: string) => void, signal?: AbortSignal) {
   if (!url) return undefined
   const reading = siteName(url)

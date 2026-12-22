@@ -1,8 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { holdPage } from '@curlytail/pegboard'
-import type { Checked } from '@munsonlabs/ghostwriter/asking'
 import { type Attempt, MAX_ATTEMPTS, askUntilItFits } from '../../requests/index'
-import type { AiCall } from '../../types/index'
+import type { AiCall, Checked } from '../../types/index'
 import type { Run, RunEntry, RunLog } from './runLog'
 
 export interface Result {
@@ -15,7 +14,7 @@ interface Asking<Answer, Passed> {
   asking: string
   detail?: () => string
   request: (attempt: Attempt<Answer> | undefined) => unknown
-  check: (answer: Answer) => Checked<Passed, string[]>
+  check: (answer: Answer) => Checked<Passed>
   // Lands what passed, and says what it did for the log.
   accept: (passed: Passed, answer: Answer) => Partial<RunEntry>
 }

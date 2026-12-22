@@ -1,4 +1,4 @@
-import { ACCEPT_PROGRESS, isProgressStream, readAnswer } from '@munsonlabs/ghostwriter/client'
+import { ACCEPT_PROGRESS, isProgressStream, readAnswer } from '../../own-login/client'
 import { CALLS, type CallName } from '../../calls'
 import type { AiCall, CallOptions } from '../../types/index'
 

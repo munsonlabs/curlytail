@@ -38,9 +38,8 @@
     "@curlytail/editor": "*",
     "@curlytail/pegboard": "*",
     "@curlytail/sdk": "*",
-    "@munsonlabs/feedshape": "*",
-    "@munsonlabs/ghostwriter": "*",
-    "@munsonlabs/sitereader": "*"
+    "@hono/node-server": "2.1.6",
+    "hono": "4.13.16"
   },
   "devDependencies": {
     "@curlytail/extensions": "*",
@@ -52,7 +51,13 @@
     "vue-router": "4.6.4"
   },
   "peerDependencies": {
-    "vue": ">=3"
+    "playwright": "*",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
   },
   "curlytail": {
     "uses": [

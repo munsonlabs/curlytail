@@ -20,8 +20,8 @@ The command, the client, the checks and every name each entry exports: in the do
 
 It's part of the foundation, so it knows the server's own paths, never a module's.
 
-- Nothing in `./api`, `./server` or `./login` imports anything at all but `@munsonlabs/tokengate`, which is carried in
-  the sdk's build. So a browser, Node or a Worker runs them alike.
+- Nothing in `./api`, `./server`, `./login`, `./oidc` or `./addresses` imports anything but each other and `jose`, on
+  web standards alone. So a browser, Node or a Worker runs them alike.
 - `./client` imports only core's `./editing`, to bring drafts up to the version this Curlytail reads, and with it Vue,
   core's peer. `./checks` imports core's `./editing` too.
 - `SERVER_ROUTES` is the server's routes as data, each with the least role it needs. The server's test holds it to

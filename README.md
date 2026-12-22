@@ -36,8 +36,6 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 - **Modules** (`packages/modules/`): each feature a studio can leave out, in one list its pages and its API share, each
   an entry of `@curlytail/studio`: `ai`, `builds`, `extensions`, `inspector`, `layouts`, `releases` and `webviews`
   ([Modules](https://curlytail-docs.pages.dev/studio-package/the-studio/modules)).
-- **Third-party** (`packages/third-party/`): packages that know nothing of Curlytail: `jsonpad`, `ghostwriter`,
-  `sitereader`, `thinwire`, `lastgood`, `feedshape`, `mcpline` and `tokengate`.
 
 ## Apps
 
@@ -76,9 +74,8 @@ and [the example's README](apps/example/README.md) says how the feed draws a lib
 A package's own README says what it holds and how its parts work together.
 
 - **Builds.** A package's `vite.config.ts` calls `curlytailLibrary` (`packages/vite.lib.ts`) with its entries, each
-  built to `dist/` as `.mjs` with its types. Vue and the repo's packages are left out, but a private one a public
-  package carries is `bundled` (the sdk's `@munsonlabs/tokengate`).
-- Pegboard and the third-party packages, knowing nothing of Curlytail, build on shipkit's own config.
+  built to `dist/` as `.mjs` with its types. Vue and the repo's packages are left out.
+- Pegboard, knowing nothing of Curlytail, builds on shipkit's own config.
 - An app's config is shipkit's `vueConfig(import.meta.url)`: its folders come from the config's own, so it builds the
   same run from anywhere (`vp build --config apps/example/feed/vite.config.ts` from the root).
 - **Tests.** `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit. They read
@@ -129,13 +126,12 @@ Pegboard's screenshots aren't among them: their baselines are drawn on one machi
 
 ## Layout
 
-| Folder                  | What it is                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `packages/`             | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
-| `packages/modules/`     | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews |
-| `packages/third-party/` | Packages that know nothing of Curlytail: jsonpad, ghostwriter, sitereader, lastgood, and more                |
-| `apps/`                 | What's deployed: the studio, its API, the AI's command, and the example app                                  |
-| `buildtools/`           | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
+| Folder              | What it is                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), and `pegboard`, the UI kit         |
+| `packages/modules/` | Each feature a studio can leave out: the AI, builds, extensions, visual editing, layouts, releases, webviews |
+| `apps/`             | What's deployed: the studio, its API, the AI's command, and the example app                                  |
+| `buildtools/`       | The repo's own scripts: checks, previews, deploying, and the brand's marks                                   |
 
 - [`IMPROVEMENTS.md`](IMPROVEMENTS.md) is what's next: what's done, being done, not working yet, and later.
 - `buildtools/brand/marks/` holds the logo and each package's mark, drawn by `buildtools/brand/`.

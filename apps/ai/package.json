@@ -39,11 +39,7 @@
     "@curlytail/releases": "*",
     "@curlytail/sdk": "*",
     "@curlytail/webviews": "*",
-    "@munsonlabs/feedshape": "*",
-    "@munsonlabs/ghostwriter": "*",
-    "@munsonlabs/mcpline": "*",
-    "@munsonlabs/shipkit": "*",
-    "@munsonlabs/sitereader": "*"
+    "@munsonlabs/shipkit": "*"
   },
   "peerDependencies": {
     "@munsonlabs/video-player": "^0.3.6",

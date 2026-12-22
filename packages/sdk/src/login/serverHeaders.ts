@@ -1,4 +1,4 @@
-import { clientCredentials } from '@munsonlabs/tokengate'
+import { clientCredentials } from '../oidc'
 import { ServerError } from '../server/serverError'
 
 type Environment = Record<string, string | undefined>

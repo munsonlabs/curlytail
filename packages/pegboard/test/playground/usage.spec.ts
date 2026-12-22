@@ -16,6 +16,7 @@ const ENTRY_POINTS: Record<string, Record<string, unknown>> = {
   '@curlytail/pegboard/tour': await import('../../src/features/tour/index'),
   '@curlytail/pegboard/devices': await import('../../src/features/devices/index'),
   '@curlytail/pegboard/tree': await import('../../src/features/tree/index'),
+  '@curlytail/pegboard/json': await import('../../src/features/json/index'),
 }
 const EXPORTED = new Set(Object.values(ENTRY_POINTS).flatMap((entry) => Object.keys(entry)))
 

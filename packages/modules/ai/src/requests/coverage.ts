@@ -1,6 +1,6 @@
 import { isComponent, matchDefinition } from '@curlytail/core/editing'
 import type { Definition, TreeNode } from '@curlytail/core'
-import type { FeedSummary } from '@munsonlabs/feedshape'
+import type { FeedSummary } from '../feed'
 import type { LibraryScore } from '../types/index'
 import { nodesOf } from './nodes'
 

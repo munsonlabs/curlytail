@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { type StandInIssuer, standInIssuer } from '@munsonlabs/tokengate/standin'
+import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
 import { createHost, signIn } from '@curlytail/studio'
 
 const API = 'https://api.example.com'

@@ -1,4 +1,4 @@
-import { type AskClaudeOptions, type AskOptions, askClaude, askCodex } from '@munsonlabs/ghostwriter'
+import { type AskClaudeOptions, type AskOptions, askClaude, askCodex } from '../own-login'
 
 // Which AI answers, which model each job is asked of and how hard it thinks: one table, so moving a job to another
 // model is one line. Claude Code unless `CURLYTAIL_AI` is `codex`, whose models are left to its own default;

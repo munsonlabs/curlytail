@@ -95,6 +95,31 @@ describe('a library’s extensions on the server', () => {
       expect((await defaultFetch(outside, url)).body.error).toContain(why)
   })
 
+  it('fetches from this machine only when its server runs here, never because a request is addressed to it', async () => {
+    const zips = { 'http://localhost:5211/chart.zip': zipExtension({ 'chart.js': 'export default {}' }) }
+    const fetchFrom = async (studio: ReturnType<typeof studioWith>) => {
+      await aLibrary(studio)
+      await studio.send('POST', '/api/extensions/news/fetch', { url: 'http://localhost:5211/chart.zip' })
+      return studio.fetched
+    }
+    expect(await fetchFrom(studioWith({ zips, host: 'localhost:5198' }))).toEqual(['http://localhost:5211/chart.zip'])
+    expect(await fetchFrom(studioWith({ zips, onThisMachine: true }))).toEqual(['http://localhost:5211/chart.zip (local)'])
+  })
+
+  it('serves its scripts and styles as they are, and any other file sandboxed, so opened alone it runs nothing', async () => {
+    const studio = await aLibrary()
+    const files = { ...CHART, 'logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>' }
+    const [kept] = (await studio.send('POST', '/api/extensions/news', { name: 'chart', ...bundle(files, CHART_MANIFEST) })).body.extensions
+    const headersOf = async (file: string) => {
+      const { headers } = await studio.send('GET', `/published/news/extensions/${kept.id}/${file}`)
+      return [headers.get('x-content-type-options'), headers.get('content-security-policy')]
+    }
+    expect(await headersOf('chart.js')).toEqual(['nosniff', null])
+    expect(await headersOf('chart.css')).toEqual(['nosniff', null])
+    expect(await headersOf('logo.svg')).toEqual(['nosniff', expect.stringContaining('sandbox')])
+    expect(await headersOf('extension.json')).toEqual(['nosniff', expect.stringContaining('sandbox')])
+  })
+
   it('takes a dev link to a module as it is, keeping nothing, and publishing stops while it’s there', async () => {
     const studio = await aLibrary()
     const dev = 'http://localhost:5211/chart/src/index.ts'
