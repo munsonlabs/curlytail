@@ -12,6 +12,14 @@ export const USAGE = `Usage: curlytail <command>, run in your app's folder
                                   studio's login is its own: CURLYTAIL_FROM_OIDC_ISSUER, _CLIENT_ID and
                                   _CLIENT_SECRET (and _OIDC_AUDIENCE), a client of its provider, or _TOKEN; the
                                   same with CURLYTAIL_TO_
+  curlytail backup <studio> <folder>
+                                  Every library of a studio written into a new folder, with manifest.json, each
+                                  file's sha-256. Releases aren't in it
+  curlytail restore <folder> <studio> [--overwrite]
+                                  A backup written to a studio once every file matches its manifest. A library the
+                                  studio has is refused, unless --overwrite
+                                  For both, the studio's login: CURLYTAIL_OIDC_ISSUER, _CLIENT_ID and _CLIENT_SECRET
+                                  (and _OIDC_AUDIENCE), a client of its provider, or CURLYTAIL_TOKEN
 
 A file is one widget, a list of them, or a library's { "widgets": [...] }. The files named are one library, so a
 widget knows a component kept in another of them.

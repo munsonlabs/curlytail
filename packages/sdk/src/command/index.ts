@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util'
 import { describeKit } from '../checks/describe'
 import { withKit } from './kit'
-import { importStudio } from './studios'
+import { backupStudio, importStudio, restoreStudio } from './studios'
 import { Mistyped } from './mistyped'
 import { USAGE } from './usage'
 import { migrate, validate } from './widgets'
@@ -14,7 +14,7 @@ export interface Running {
   err?: (line: string) => void
   // What the icon sets' lists are fetched with.
   fetch?: typeof fetch
-  // Where `import` reads each studio's login.
+  // Where `import`, `backup` and `restore` read a studio's login.
   env?: Record<string, string | undefined>
 }
 
@@ -42,7 +42,9 @@ export async function run(argv: string[], running: Running = {}): Promise<number
   const { cwd = process.cwd(), out = console.log, err = console.error, env = process.env } = running
   const [command, ...args] = argv
   try {
-    if (command === 'import') return await importStudio(args, { out, env })
+    if (command === 'import') return await importStudio(args, { out, env, cwd })
+    if (command === 'backup') return await backupStudio(args, { out, env, cwd })
+    if (command === 'restore') return await restoreStudio(args, { out, env, cwd })
     if (KIT_COMMANDS.includes(command!)) return await kitCommand(command!, args, { ...running, cwd, out })
     out(USAGE)
     return command === undefined || command === '--help' || command === 'help' ? 0 : 1
