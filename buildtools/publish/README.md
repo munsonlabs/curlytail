@@ -1,13 +1,21 @@
 # Publishing
 
 `previews.ts` publishes every public package (one that isn't `private`) to pkg.pr.new, never npm, from the build CI
-tested. That's those in `packages/`, and in `apps/` the AI command, `@curlytail/ai-cli`, as one bundle. The Packages
-preview workflow runs it on every green push, so one commit's packages install together. Running it again for a commit
-already previewed passes, as pkg.pr.new never replaces one.
+tested, with the `pkg-pr-new` the lockfile pins. That's those in `packages/` (core, the sdk, pegboard and the studio),
+and in `apps/` the AI command, `@curlytail/ai-cli`, as one bundle.
+
+The Packages preview workflow runs it on every green push, so one commit's packages install together. Running it again
+for a commit already previewed passes, as pkg.pr.new never replaces one.
 
 ```sh
 npm install https://pkg.pr.new/munsonlabs/curlytail/@curlytail/core@<commit>
 npx https://pkg.pr.new/munsonlabs/curlytail/@curlytail/ai-cli@<commit> serve --origin https://studio.example.com
+```
+
+The studio's peers aren't on npm before the first release, so its preview is installed with theirs, of one commit:
+
+```sh
+npm install https://pkg.pr.new/munsonlabs/curlytail/@curlytail/{studio,core,sdk,pegboard}@<commit> vue
 ```
 
 CI's build uploads each package's `dist/` and `apps/ai/dist/` as one artifact, each kept where it is from the repo's

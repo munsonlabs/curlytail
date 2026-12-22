@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
+import { modules } from 'studio-app/modules'
 import worker from '../src/worker'
 
 const STUDIO = 'https://studio.example.com'
@@ -21,6 +22,11 @@ describe('the API as a Worker of its own', () => {
     const fromStudio = await asking(STUDIO)
     expect([fromStudio.status, fromStudio.headers.get('access-control-allow-origin')]).toEqual([204, STUDIO])
     expect((await asking('https://other.example.com')).headers.get('access-control-allow-origin')).toBeNull()
+  })
+
+  it('runs the studio’s list of modules as their server parts: the inspector, layouts and webviews their names alone', () => {
+    const answering = modules.filter((module) => typeof module.routes === 'function').map((module) => module.name)
+    expect([modules.length, answering]).toEqual([7, ['ai', 'builds', 'extensions', 'releases']])
   })
 
   it('has no page: an address that isn’t its API or what’s published is a 404', async () => {

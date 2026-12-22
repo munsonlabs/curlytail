@@ -34,6 +34,8 @@ Imports only point down:
 - **Pegboard** (`packages/pegboard`), the UI kit, imports nothing of Curlytail; only what draws (the editor, the studio,
   a module) imports it.
 - **Third-party** (`packages/third-party/`) knows nothing of Curlytail.
+- **The published studio** (`packages/studio/bundle/`) only re-exports the editor, the server and each module as
+  entries of `@curlytail/studio`, so it may import any package. `apps/studio` and `apps/api` import only its entries.
 
 ## Running and checking
 
@@ -55,8 +57,8 @@ A package's tests read every other package from source (`packages/vite.source.ts
 - **Commit in small steps,** one idea each: `type(scope): what it does now, in words`, ending `(#N)` when it's a ticket's.
 - **Docs follow code** in the same commit.
 - **A changeset** (`npx changeset`), one sentence, comes with a change to what a published package (core, sdk,
-  pegboard, ai-cli) ships, in the same commit; a private package, docs, tests and the playground need none
-  (`.changeset/README.md`).
+  pegboard, studio, ai-cli) ships, in the same commit. The studio carries the editor, the server and the modules, so a
+  change to one is the studio's; docs, tests and the playground need none (`.changeset/README.md`).
 
 ## How the code is written
 

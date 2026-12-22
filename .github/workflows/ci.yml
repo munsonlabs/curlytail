@@ -105,11 +105,18 @@ jobs:
       - uses: actions/checkout@v7
       - id: setup
         uses: ./.github/actions/setup
+        with:
+          playwright: chromium
       - run: vp run -r --cache build
-      # What readers download, against its budget: it needs the build.
-      - run: node buildtools/checks/size.ts
+      # What readers download of core and pegboard, each against its budget, and core's stylesheet whole: they need the
+      # build.
+      - run: node buildtools/checks/size.ts packages/core packages/pegboard
+      - run: node buildtools/checks/stylesheet.ts
       # A fresh app with core and Vue alone builds, none of core's optional peers installed: it needs the build too.
       - run: node buildtools/checks/bareApp.ts
+      # An app outside the repo installs @curlytail/studio packed, and runs its page in Chromium and its API: it needs the
+      # build too.
+      - run: node buildtools/checks/outsideApp.ts
       - run: vp run --cache @curlytail/pegboard#size
       # Every package's dist, and the AI command's bundle, each kept where it is from the repo's root, for a later job to
       # publish.

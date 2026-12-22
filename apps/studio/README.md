@@ -11,24 +11,24 @@ The studio as it's deployed: [`@curlytail/studio`](../../packages/studio)'s `cre
 in with the studio's OIDC provider, and calls its API, [`apps/api`](../api), at that app's address. Both are read from
 `/studio.json` on its own address as the page starts, so one build is any studio.
 
-A module left out of its list and the API's is gone, from the pages and the server alike. `npm run checks` fails when
-the two lists name different modules.
+It imports only `@curlytail/studio`'s entries and its peers, as an app outside the repo would, read from source here.
+Its list of modules is the API's too. A module left out of it is gone, from the pages and the server alike.
 
 - This app is the page and the glue: the studio and the server are the packages', and the page only ever asks its API.
 - So the page moves to any static host as it is, and the API to any host the server runs on.
 - The static host must answer an address it has no file for with `index.html`, for the studio's router.
 
-| File                 | What it is                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| `index.html`, `src/` | The studio's page (`src/README.md`)                                                |
-| `vite.config.ts`     | The page's dev server and build, the packages read from source                     |
-| `devStudioJson.ts`   | `/studio.json` on this machine, never the committed file                           |
-| `studio.json`        | The live studio's config, committed: its API's address and its provider (below)    |
-| `public/_headers`    | `/studio.json` served `no-cache` on Pages, so a change reaches every page at once  |
-| `oidc/`              | `npm run dev:oidc`: the example's loop signing in through a stand-in OIDC provider |
+| File                 | What it is                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `index.html`, `src/` | The studio's page (`src/README.md`)                                                     |
+| `vite.config.ts`     | The page's dev server and build, the packages read from source, each module's page half |
+| `devStudioJson.ts`   | `/studio.json` on this machine, never the committed file                                |
+| `studio.json`        | The live studio's config, committed: its API's address and its provider (below)         |
+| `public/_headers`    | `/studio.json` served `no-cache` on Pages, so a change reaches every page at once       |
+| `oidc/`              | `npm run dev:oidc`: the example's loop signing in through a stand-in OIDC provider      |
 
 - **The page** is `createStudioApp` with `src/modules.ts`'s modules. Its API and sign-in are `/studio.json`'s.
-- Each library is edited with the app it names (`@curlytail/builds`, Settings → Apps). A library naming none is edited
+- Each library is edited with the app it names (builds, Settings → Apps). A library naming none is edited
   with the app built in, when `VITE_APP_ADDRESS` names one.
 - The icons the studio names are built in by the packages that name them. Any other is fetched from `lucide-static`,
   and nothing from Iconify.
@@ -42,7 +42,7 @@ the two lists name different modules.
 
 ```bash
 npm run dev          # the page on 5197, calling the API on 5198 (apps/api's npm run dev)
-npm test             # its modules and the API's, and the deploy's refusals and settings
+npm test             # its modules, and the deploy's refusals and settings
 npm run test:loop    # the whole loop in Chromium: the example's feed's, the API's and this dev server on free ports, a widget edited, published and drawn by the feed (test/loop/)
 npm run dev:example  # from the repo's root: the API on 5198, the studio on 5197, the example's feed on 5320
 ```

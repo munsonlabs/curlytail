@@ -25,10 +25,9 @@
     "build": "vp run -r build",
     "test": "vp run -r test",
     "check": "vp check",
-    "checks": "node buildtools/checks/packages.ts && node buildtools/checks/agnostic.ts && node buildtools/checks/modules.ts && node buildtools/checks/readmes.ts",
+    "checks": "node buildtools/checks/packages.ts && node buildtools/checks/studioPackage.ts && node buildtools/checks/agnostic.ts && node buildtools/checks/modules.ts && node buildtools/checks/readmes.ts",
     "typecheck": "tsc -p buildtools/tsconfig.json",
     "test:buildtools": "vp test run --root buildtools",
-    "prepare": "vp config --no-agent",
     "version-packages": "changeset version && npm install --package-lock-only",
     "deploy": "node buildtools/deploy/cli.ts",
     "marks": "node buildtools/brand/marks.ts"

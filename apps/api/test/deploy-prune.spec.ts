@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { inFolder } from '@curlytail/server'
-import { type R2Bucket, r2Storage } from '@curlytail/server/cloudflare'
+import { type R2Bucket, inFolder, r2Storage } from '@curlytail/studio/server'
 import { pruneApi } from '../../../buildtools/deploy/cloudflare/apiApp.ts'
 import { deletePreviewFolder } from '../../../buildtools/deploy/cloudflare/r2.ts'
 import { pruneStudio } from '../../../buildtools/deploy/cloudflare/studio.ts'

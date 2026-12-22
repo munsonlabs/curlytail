@@ -35,7 +35,7 @@ export async function deployApi(which: { branch?: string }): Promise<void> {
     console.log(`  ${studioAddress}`)
 
     step(`Building, and deploying the Worker "${api.worker}" as ${api.isLive ? 'the live API' : `${api.branch}'s preview`}`)
-    // The Worker bundles its modules from their builds, and what those import, so every package is built first.
+    // The Worker bundles @curlytail/studio's build, and what it imports, so every package is built first.
     execFileSync('vp', ['run', '-r', '--cache', 'build'], { cwd: API_FOLDER_ON_DISK, stdio: 'inherit' })
     deployWorker(login, { folder: API_FOLDER_ON_DISK, worker: api.worker, preview: !api.isLive, vars: apiVars(api, studioAddress) })
     address = api.isLive ? await liveApiAddress(call, api.worker) : await workerAddress(call, api.worker)
