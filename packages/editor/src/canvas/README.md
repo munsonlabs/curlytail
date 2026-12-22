@@ -25,8 +25,7 @@ and the one that scrolls. The open widget is drawn on it with `<Widget>`, as an 
 
 ## The frames
 
-There's a frame for each of `studio.frames`: one, on the sample picked, until the Frames popover draws several. Its
-slot can draw something else instead.
+There's a frame for each of `studio.frames`: one, on the sample picked, until the Frames popover draws several.
 
 - **Layout.** The frames sit side by side, wrapping into centred rows as wide as the canvas shows at its zoom. That's
   at 100% while it fits, so fitting and the rows never chase each other, and never narrower than the widest frame.

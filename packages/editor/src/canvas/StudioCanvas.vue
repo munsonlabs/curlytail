@@ -162,77 +162,75 @@ const pickedLabel = computed(() =>
     @mouseleave="studio.hovered = undefined"
   >
     <div class="studio-canvas-content" :style="contentStyle">
-      <slot>
-        <BaseEmpty
-          v-if="!studio.selected"
-          class="studio-canvas-empty"
-          icon="i-lucide-square-dashed"
-          title="No widget"
-          description="Start one from the widget menu, top left."
-          variant="none"
-          size="sm"
-        />
-        <BaseEmpty
-          v-else-if="!studio.previews.length"
-          class="studio-canvas-empty"
-          icon="i-lucide-square-dashed"
-          title="No sample matches this widget"
-          description="Its match takes none of the samples: add one it does, to draw it with."
-          :actions="[{ label: 'Add a sample it matches', icon: 'i-lucide-plus', color: 'neutral', variant: 'soft', onClick: addSample }]"
-          variant="none"
-          size="sm"
-        />
-        <div v-else ref="frames" class="studio-canvas-frames" :style="rows">
-          <CanvasFrame
-            v-for="frame in studio.frames"
-            :key="frame.key"
-            class="studio-canvas-frame"
-            :label="frame.label"
-            :icon="frame.icon"
-            :width="frame.width"
+      <BaseEmpty
+        v-if="!studio.selected"
+        class="studio-canvas-empty"
+        icon="i-lucide-square-dashed"
+        title="No widget"
+        description="Start one from the widget menu, top left."
+        variant="none"
+        size="sm"
+      />
+      <BaseEmpty
+        v-else-if="!studio.previews.length"
+        class="studio-canvas-empty"
+        icon="i-lucide-square-dashed"
+        title="No sample matches this widget"
+        description="Its match takes none of the samples: add one it does, to draw it with."
+        :actions="[{ label: 'Add a sample it matches', icon: 'i-lucide-plus', color: 'neutral', variant: 'soft', onClick: addSample }]"
+        variant="none"
+        size="sm"
+      />
+      <div v-else ref="frames" class="studio-canvas-frames" :style="rows">
+        <CanvasFrame
+          v-for="frame in studio.frames"
+          :key="frame.key"
+          class="studio-canvas-frame"
+          :label="frame.label"
+          :icon="frame.icon"
+          :width="frame.width"
+          :scheme="frame.scheme"
+          :focused="frame.focused"
+          :ui="{ paper: dragging ? 'studio-canvas-paper-dragged' : undefined }"
+          :data-frame-focused="frame.focused || undefined"
+          :data-frame-variant="frame.variant ?? studio.drawnWith[frame.key] ?? 'base'"
+          @focus="frame.focus"
+        >
+          <Widget
+            :kit="drawnKit"
+            :context="studio.readerContext"
+            :definition="studio.selected"
+            :definitions="studio.widgets"
+            :data="frame.data"
+            :variant="frame.variant"
             :scheme="frame.scheme"
-            :focused="frame.focused"
-            :ui="{ paper: dragging ? 'studio-canvas-paper-dragged' : undefined }"
-            :data-frame-focused="frame.focused || undefined"
-            :data-frame-variant="frame.variant ?? studio.drawnWith[frame.key] ?? 'base'"
-            @focus="frame.focus"
+            :theme="studio.theme"
+            @variant="(id) => (studio.drawnWith[frame.key] = id)"
           >
-            <Widget
-              :kit="drawnKit"
-              :context="studio.readerContext"
-              :definition="studio.selected"
-              :definitions="studio.widgets"
-              :data="frame.data"
-              :variant="frame.variant"
-              :scheme="frame.scheme"
-              :theme="studio.theme"
-              @variant="(id) => (studio.drawnWith[frame.key] = id)"
-            >
-              <template v-if="studio.pointer === 'select'" #placeholder="standIn">
-                <CanvasPlaceholder
-                  :label="standIn.block.label ?? standIn.block.type"
-                  :note="placeholderNote(standIn)"
-                  :tone="standIn.error === undefined ? 'neutral' : 'error'"
-                />
-              </template>
-            </Widget>
-            <FrameEdges
-              v-if="frame.focused && resizable"
-              :width="frame.width"
-              :scale="studio.scale"
-              @resize="(width, side) => resize(frame, width, side)"
-              @dragging="dragging = $event"
-            />
-            <template #meta>
-              <span v-if="drawnVariant(frame)" class="studio-canvas-variant" :title="`Drawn as ${drawnVariant(frame)}`">
-                <BaseIcon name="i-lucide-git-branch" />{{ drawnVariant(frame) }}
-              </span>
-              <span v-if="otherWidth(frame)" class="studio-canvas-width" title="The width it’s drawn at">{{ frame.width }}</span>
-              <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
+            <template v-if="studio.pointer === 'select'" #placeholder="standIn">
+              <CanvasPlaceholder
+                :label="standIn.block.label ?? standIn.block.type"
+                :note="placeholderNote(standIn)"
+                :tone="standIn.error === undefined ? 'neutral' : 'error'"
+              />
             </template>
-          </CanvasFrame>
-        </div>
-      </slot>
+          </Widget>
+          <FrameEdges
+            v-if="frame.focused && resizable"
+            :width="frame.width"
+            :scale="studio.scale"
+            @resize="(width, side) => resize(frame, width, side)"
+            @dragging="dragging = $event"
+          />
+          <template #meta>
+            <span v-if="drawnVariant(frame)" class="studio-canvas-variant" :title="`Drawn as ${drawnVariant(frame)}`">
+              <BaseIcon name="i-lucide-git-branch" />{{ drawnVariant(frame) }}
+            </span>
+            <span v-if="otherWidth(frame)" class="studio-canvas-width" title="The width it’s drawn at">{{ frame.width }}</span>
+            <BaseIcon :name="frame.scheme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="`Drawn ${frame.scheme}`" />
+          </template>
+        </CanvasFrame>
+      </div>
     </div>
     <SelectionFrame
       :id="studio.node"
