@@ -6,6 +6,7 @@ The example's feed, and the deployed demo: one timeline of the bridge's stories.
 - The page is laid out by the library's first layout whose rule holds for the reader (`pickLayout`).
 - The next page of the feed is asked for as the reader nears the end.
 - A story opens on the story page installed beside the feed.
+- It has no header and no background of its own: it's an app embedded in another, which brands the page round it.
 
 | File                 | What it is                                                                      |
 | -------------------- | ------------------------------------------------------------------------------- |

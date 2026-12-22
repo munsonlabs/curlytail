@@ -5,6 +5,5 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: light-dark(#f4f5f7, #0d1520);
   color: light-dark(#122033, #eef1f5);
 }

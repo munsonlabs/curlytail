@@ -123,9 +123,16 @@ describe('the feed', () => {
     expect(published).toContainEqual(expect.stringMatching(/^widgets\/live-blog\.\w+\.json$/))
   })
 
-  it('heads the page with the library’s name, the one the bridge names as its publication', async () => {
-    const { page } = await opened({ publication: 'north', served: { library: 'north' } })
-    expect(page.get('.feed-title').text()).toBe('north')
+  it('draws the library the bridge names as its publication', async () => {
+    const { asked } = await opened({ publication: 'north', served: { library: 'north' } })
+    expect(asked).toContain(`${STUDIO}/published/north/index.json`)
+  })
+
+  it('draws its widgets with no header of its own, as an app embedded in another', async () => {
+    const { page } = await opened()
+    expect(page.find('header').exists()).toBe(false)
+    expect(page.find('h1').exists()).toBe(false)
+    expect(page.find('[data-story] [data-widget]').exists()).toBe(true)
   })
 
   it('lays the stories out by the library’s first layout whose rule holds: the timeline, opening with the search', async () => {
