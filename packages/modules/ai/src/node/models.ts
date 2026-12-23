@@ -1,13 +1,12 @@
-import { type AskClaudeOptions, type AskOptions, askClaude, askCodex } from '../own-login'
+import type { AskOptions } from '../own-login/types'
 
-// Which AI answers, which model each job is asked of and how hard it thinks: one table, a line a job.
+// Which AI answers, which model each job is asked of and how hard it thinks: one table, a line a job, with no Node.
 
 export type Ask = (options: AskOptions, signal?: AbortSignal) => Promise<unknown>
 
 export const AIS = {
-  // Claude Code is always told the model and effort, which every job here has.
-  claude: { id: 'claude', name: 'Claude', ask: ((options, signal) => askClaude(options as AskClaudeOptions, signal)) as Ask },
-  codex: { id: 'codex', name: 'Codex', ask: askCodex as Ask },
+  claude: { id: 'claude', name: 'Claude' },
+  codex: { id: 'codex', name: 'Codex' },
 } as const
 
 export type AiId = keyof typeof AIS
@@ -33,6 +32,9 @@ export type Job = keyof typeof MODELS
 
 let chosen: { ai?: string; model?: string } = {}
 
+// A Worker has no `process`: there, nothing is set.
+const setting = (name: string): string | undefined => (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[name]
+
 // What a command tells it to ask, over `CURLYTAIL_AI` and `CURLYTAIL_AI_MODEL`: the AI, and one model for every job.
 export function chooseAi(choice: { ai?: string; model?: string }) {
   chosen = choice
@@ -41,18 +43,16 @@ export function chooseAi(choice: { ai?: string; model?: string }) {
 // The AI answering: the one chosen, else `CURLYTAIL_AI`'s, Claude when it names none; one it doesn't know is said, as
 // the answer to what asked.
 export function currentAi() {
-  const id = chosen.ai || process.env.CURLYTAIL_AI || 'claude'
+  const id = chosen.ai || setting('CURLYTAIL_AI') || 'claude'
   if (!(id in AIS)) throw new Error(`CURLYTAIL_AI is "${id}": it's claude or codex`)
   return AIS[id as AiId]
 }
 
-export function modelFor(job: Job): { model?: string; effort: string } {
-  const model = chosen.model || process.env.CURLYTAIL_AI_MODEL
-  return { ...MODELS[job][currentAi().id], ...(model && { model }) }
+// The job goes with what's asked, so an asker that keeps its own models, or counts what's spent, knows which it is.
+export function modelFor(job: Job): { job: Job; model?: string; effort: string } {
+  const model = chosen.model || setting('CURLYTAIL_AI_MODEL')
+  return { job, ...MODELS[job][currentAi().id], ...(model && { model }) }
 }
-
-// Asks the AI answering, the same request either way.
-export const askAi: Ask = (options, signal) => currentAi().ask(options, signal)
 
 // "Asking Claude", "Asking Codex": the step that says who's been asked.
 export const askingStep = (rest = '') => `Asking ${currentAi().name}${rest}`

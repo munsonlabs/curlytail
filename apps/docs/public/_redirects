@@ -7,3 +7,4 @@
 /pegboard/concepts/* /pegboard/the-look 301
 /pegboard/parts/* /pegboard/parts 301
 /pegboard/api/* /pegboard/parts 301
+/ai-command/* /ai/:splat 301

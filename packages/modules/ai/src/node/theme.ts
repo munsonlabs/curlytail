@@ -1,4 +1,4 @@
-import { summariseCss } from '../site'
+import { summariseCss } from '../site/css/summary'
 import { userContent } from './content'
 import { modelFor } from './models'
 import { type Progress, oneSteps, stepper } from './progress'

@@ -33,7 +33,7 @@ In `cloudflare/`:
 | `pages.ts`      | Pages for the studio and the sites: a project, deploying, a branch's previews.               |
 | `which.ts`      | Which studio and API a command is for, and what each is deployed with.                       |
 | `studioJson.ts` | The studio's `studio.json`, made from the API's sign-in settings and written into the build. |
-| `workers.ts`    | Workers for the API: its address, deploying it with `wrangler deploy`, deleting a branch's.  |
+| `workers.ts`    | Workers for the API: its address, deploying it, its secrets, deleting a branch's.            |
 | `client.ts`     | Cloudflare's API for one account, its login read from the environment, and the bucket.       |
 | `r2.ts`         | The previews bucket's files, through R2's API.                                               |
 | `checks.ts`     | The checks from outside, once something's deployed.                                          |
@@ -46,6 +46,10 @@ In `cloudflare/`:
   call to Cloudflare adds its permission to each command that makes it.
 - `cloudflare/` needs nothing installed, so it runs on a bare Node in Prune previews. Another host would be a folder
   beside it, its functions imported by `cli.ts` in their place.
+- A secret of the API's (`ANTHROPIC_API_KEY`) goes to `wrangler secret put` on its input, never a `--var`, which the
+  log and the dashboard show. A Worker keeps its secrets from one deploy to the next, so with none set it's deleted.
+- The key is never in a build's environment: the API's builds run without it, and Deploy studio unsets it before the
+  studio's page is built.
 - The API deploys first, told the studio's address for CORS. The studio's `studio.json` is made from the API's address
   and sign-in settings, so the two never differ, and refused with no provider and client.
 - A branch's preview is a pair: a Worker of its own (`curlytail-api-<branch>`) on the previews bucket, in a folder named

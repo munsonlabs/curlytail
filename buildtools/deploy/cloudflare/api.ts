@@ -1,12 +1,12 @@
 // The API on Workers, a Worker of its own over R2, letting in only its provider's tokens; a branch's beside the live one.
 import { execFileSync } from 'node:child_process'
-import { done, step, stop } from '../../script.ts'
+import { done, step, stop, tick } from '../../script.ts'
 import { PERMISSION, cloudflareApi, ensureBucket, readLogin } from './client.ts'
 import { checkLocked, checkPublishing, checkSignedIn, untilItsUp } from './checks.ts'
 import { ensureProject } from './pages.ts'
 import { deletePreviewFolder, keptUnder } from './r2.ts'
 import { API_FOLDER_ON_DISK, STUDIO, apiVars, studioAddressOf, studioPackagesBuild, whichApi } from './which.ts'
-import { deleteWorker, deployWorker, liveApiAddress, workerAddress } from './workers.ts'
+import { deleteSecret, deleteWorker, deployWorker, liveApiAddress, putSecret, workerAddress } from './workers.ts'
 
 // What a script sends, read from the environment by the sdk as its build has it: built by then, as the deploy builds
 // the studio and its peers before it checks. The deploy's own client comes in from the provider the API trusts.
@@ -36,8 +36,19 @@ export async function deployApi(which: { branch?: string }): Promise<void> {
 
     step(`Building, and deploying the Worker "${api.worker}" as ${api.isLive ? 'the live API' : `${api.branch}'s preview`}`)
     // The Worker bundles @curlytail/studio's build, and what it imports, so they're built first.
-    execFileSync('vp', studioPackagesBuild(), { cwd: API_FOLDER_ON_DISK, stdio: 'inherit' })
-    deployWorker(login, { folder: API_FOLDER_ON_DISK, worker: api.worker, preview: !api.isLive, vars: apiVars(api, studioAddress) })
+    // Without the AI's key, which only the Worker's secret needs: no package's build can read it.
+    const { ANTHROPIC_API_KEY: _key, ...withoutKey } = process.env
+    execFileSync('vp', studioPackagesBuild(), { cwd: API_FOLDER_ON_DISK, stdio: 'inherit', env: withoutKey })
+    const deployed = { folder: API_FOLDER_ON_DISK, worker: api.worker, preview: !api.isLive }
+    deployWorker(login, { ...deployed, vars: apiVars(api, studioAddress) })
+    const aiKey = process.env.ANTHROPIC_API_KEY?.trim()
+    if (aiKey) {
+      step('The key the API asks the Claude API with, as a secret of the Worker')
+      putSecret(login, { ...deployed, name: 'ANTHROPIC_API_KEY', value: aiKey })
+    } else {
+      step('No ANTHROPIC_API_KEY set: the API answers no AI itself, so any key it kept is taken away')
+      console.log(`  ${(await deleteSecret(call, api.worker, 'ANTHROPIC_API_KEY')) ? 'taken away' : 'there was none'} ${tick()}`)
+    }
     address = api.isLive ? await liveApiAddress(call, api.worker) : await workerAddress(call, api.worker)
     await untilItsUp(address)
 

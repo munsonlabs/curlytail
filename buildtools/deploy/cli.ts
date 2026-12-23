@@ -17,6 +17,7 @@ const SETTINGS = [
   ['OIDC_ROLE_CLAIM, OIDC_ADMINS', 'api, optional: the claim each one’s role is in, and who’s an admin whatever it says'],
   ['OIDC_*', 'api, optional: every other OIDC_ setting the server reads, OIDC_EMAIL_CLAIM among them'],
   ['CURLYTAIL_CLIENT_ID, CURLYTAIL_CLIENT_SECRET', 'api, optional: the deploy’s own client of the provider, for the publishing check'],
+  ['ANTHROPIC_API_KEY', 'api, optional: a secret of the API’s, so it answers the AI itself on the Claude API'],
   ['DEPLOY_PREVIEWS', 'sites, optional: true for a branch’s sites to call that branch’s own API, not the live one'],
 ]
 

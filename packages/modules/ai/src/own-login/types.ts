@@ -36,6 +36,8 @@ export interface AskOptions {
   model?: string
   /** How hard it thinks: `low`, `medium`, `high`, `xhigh` or `max`. */
   effort?: string
+  /** The job it's for, as `MODELS` names it (`widgets`, `tweak`…). */
+  job?: string
   onProgress?: (progress: AskProgress) => void
 }
 

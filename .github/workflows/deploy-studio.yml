@@ -45,9 +45,12 @@ jobs:
           task-cache: 'false'
       # A branch's preview is its own API and its studio at its own address on Pages, as Prune previews finds them; main's
       # are the live ones, named so a checkout with no branch can't be taken for another. The API first, as the studio's
-      # page is built with its address.
+      # page is built with its address, and the AI's key is taken away before the studio's page is built.
       - name: Deploy the API, then the studio
-        run: vp run deploy api --branch "${STUDIO_BRANCH:-main}" && vp run deploy studio --branch "${STUDIO_BRANCH:-main}"
+        run: |
+          vp run deploy api --branch "${STUDIO_BRANCH:-main}"
+          unset ANTHROPIC_API_KEY
+          vp run deploy studio --branch "${STUDIO_BRANCH:-main}"
         env:
           STUDIO_BRANCH: ${{ inputs.branch }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -74,3 +77,5 @@ jobs:
           # The deploy's own client of the provider, so its checks get in and publish: optional.
           CURLYTAIL_CLIENT_ID: ${{ secrets.CURLYTAIL_CLIENT_ID }}
           CURLYTAIL_CLIENT_SECRET: ${{ secrets.CURLYTAIL_CLIENT_SECRET }}
+          # The key the API asks the Claude API with, so it answers the AI itself: optional, and only ever a secret.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

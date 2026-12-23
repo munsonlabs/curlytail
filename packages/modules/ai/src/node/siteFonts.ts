@@ -1,5 +1,7 @@
-import { type FontFaceFile, firstFamily } from '../site'
+import { bytesAsBase64 } from '@curlytail/sdk/api'
 import type { FontUpload } from '@curlytail/sdk/client'
+import { firstFamily } from '../site/css/fonts'
+import type { FontFaceFile } from '../site/types'
 import type { AiTools } from './tools'
 
 // The font files a matched look needs, copied from the site as a library takes an upload.
@@ -21,7 +23,7 @@ function facesFor(vars: Record<string, string>, faces: readonly FontFaceFile[]):
 async function copied(face: FontFaceFile, { site }: AiTools, signal?: AbortSignal): Promise<FontUpload> {
   const { bytes } = await site.publicBytes(face.url, signal, MOST_FONT_BYTES)
   const { family, weight, style, ending } = face
-  return { name: `${family} ${weight} ${style}.${ending}`, family, weight, style, data: Buffer.from(bytes).toString('base64') }
+  return { name: `${family} ${weight} ${style}.${ending}`, family, weight, style, data: bytesAsBase64(bytes) }
 }
 
 // Those faces' files, fetched: one that can't be had is left out, and the look falls back to the rest of its stack.

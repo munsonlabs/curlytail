@@ -91,19 +91,19 @@ describe('a build asked of a studio that can’t run a model', () => {
 describe('the AI’s server part', () => {
   const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 
-  // Every file `file` imports, with what it imports, from the source.
+  // Every file `file` imports, with what it imports, from the source: a type alone is gone once it's built.
   function importedBy(file: string, seen = new Set<string>()): Set<string> {
     if (seen.has(file)) return seen
     seen.add(file)
-    for (const [, from] of readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g))
+    for (const [, from] of readFileSync(file, 'utf8').matchAll(/^(?:import|export) (?!type )[^;]*? from '([^']+)'/gm))
       if (from!.startsWith('.')) importedBy(`${join(dirname(file), from!)}.ts`.replace(/\/index\.ts\.ts$/, '/index.ts'), seen)
       else seen.add(from!)
     return seen
   }
 
-  it('imports nothing of Node, so a Worker runs it', () => {
+  it('imports nothing of Node, so a Worker runs it: Curlytail’s own, and the Claude API’s SDK, which only fetches', () => {
     const outside = [...importedBy(join(SOURCE, 'server.ts'))].filter((each) => !each.startsWith(SOURCE))
-    expect(outside.filter((each) => each.startsWith('node:') || !each.startsWith('@curlytail/'))).toEqual([])
+    expect(outside.filter((each) => each.startsWith('node:') || !each.startsWith('@curlytail/'))).toEqual(['@anthropic-ai/sdk'])
   })
 
   it('lists its routes on the studio’s server with the least role the server holds each to', () => {

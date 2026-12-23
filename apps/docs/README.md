@@ -42,14 +42,14 @@ number in front of a name (`01.guide/01.getting-started/01.introduction.md`) ord
 - Each top folder is a tab, a folder in it a group of its tree, and each folder's `.navigation.yml` its title and icon.
 - The previous and next pages follow the same order, across tabs.
 
-| Tab        | Folder              | Its sections                                                                                 |
-| ---------- | ------------------- | -------------------------------------------------------------------------------------------- |
-| Guide      | `01.guide`          | Getting started, then the guides, a task each ending with a result the reader can check      |
-| Core       | `02.core`           | Getting started, its concepts (a page per idea a person must hold), its entries, its API     |
-| SDK        | `03.sdk`            | Getting started, its features, its API                                                       |
-| Pegboard   | `04.pegboard`       | Getting started, its look, and its parts by group, each linked to its demo in the playground |
-| AI command | `05.ai-command`     | Getting started, its features, its API                                                       |
-| Studio     | `06.studio-package` | Getting started, the studio page by page with what each module adds, its features, its API   |
+| Tab      | Folder              | Its sections                                                                                 |
+| -------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| Guide    | `01.guide`          | Getting started, then the guides, a task each ending with a result the reader can check      |
+| Core     | `02.core`           | Getting started, its concepts (a page per idea a person must hold), its entries, its API     |
+| SDK      | `03.sdk`            | Getting started, its features, its API                                                       |
+| Pegboard | `04.pegboard`       | Getting started, its look, and its parts by group, each linked to its demo in the playground |
+| AI       | `05.ai`             | Getting started, a quick start first, its features, its API                                  |
+| Studio   | `06.studio-package` | Getting started, the studio page by page with what each module adds, its features, its API   |
 
 A page names a component on lines of its own, in the `::name` block syntax:
 

@@ -15,7 +15,7 @@ drawn.
 **`service.ts`.** The `ai` service has:
 
 - `call(name)`, what answers each of the AI's calls now: a Curlytail AI connected in Settings, else the studio's own
-  server once a ping says it runs one;
+  server once a ping says it runs one, else its API once `/api/ai/hosted` says it answers the AI itself;
 - `answering`, whether anything does;
 - `bar`, whether the prompt is open and the text it opens with; `ask(draft)` opens it and `close()` closes it;
 - the app's `guide`, and `keepFonts`.

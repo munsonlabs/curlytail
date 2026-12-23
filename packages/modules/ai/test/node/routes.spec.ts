@@ -225,8 +225,8 @@ describe('the model each job is asked of', () => {
   it('takes one model for every job from CURLYTAIL_AI_MODEL, and says an AI it doesn’t know', async () => {
     process.env.CURLYTAIL_AI_MODEL = 'claude-sonnet-5-5'
     expect([modelFor('widgets'), modelFor('theme')]).toEqual([
-      { model: 'claude-sonnet-5-5', effort: 'high' },
-      { model: 'claude-sonnet-5-5', effort: 'low' },
+      { job: 'widgets', model: 'claude-sonnet-5-5', effort: 'high' },
+      { job: 'theme', model: 'claude-sonnet-5-5', effort: 'low' },
     ])
     process.env.CURLYTAIL_AI = 'gemini'
     expect(await (await post(createAiApp(), '/api/widgets', request())).json()).toEqual({ error: 'CURLYTAIL_AI is "gemini": it\'s claude or codex' })

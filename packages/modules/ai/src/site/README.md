@@ -23,6 +23,9 @@ redirect or the browser's own requests.
   name up first. The checks with no lookup are the sdk's (`@curlytail/sdk/addresses`).
 - The browser reaches the internet only through a proxy of its own (`browser/publicProxy.ts`), which looks up and
   checks every request it makes, then sends it to the address it checked.
+- **A Worker reads a site too.** `readSite`, `pageCss` and `publicBytes` are Node's reader, which looks each name up
+  and has the browser. The API's own AI makes one of `site.ts`'s `siteReader`, `public/fetch.ts`'s `publicFetching` and
+  `public/named.ts`'s `assertPublicName`, each imported from its file, as this entry brings the browser.
 - **A browser is optional.** Pictures, and a site that turns away a plain request (a 403 to anything not a browser),
   need Playwright's Chromium, the module's optional peer. Without it a site is read from its markup (`drawn` says
   which), and it fails only when the browser is turned away as well.

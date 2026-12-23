@@ -1,6 +1,6 @@
 export { API_BASE, CHANNEL_FILES, PATHS, PUBLISHED_BASE, apiPaths, channelFile, fill, type Channel } from './api'
 export { DRAFTED_KINDS } from './drafted'
-export { fileEnding } from './files'
+export { bytesAsBase64, fileEnding } from './files'
 export { FONT_FORMATS, type Face, faceFromFileName, faceProblem, fontFamilies, fontsCss } from './fonts'
 export { IMAGE_FORMATS, imageName } from './images'
 export { type PathMatch, matchPath } from './matchPath'

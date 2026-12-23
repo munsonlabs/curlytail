@@ -286,6 +286,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@munsonlabs/sigil": "^0.1.0",
     "@vitejs/plugin-vue": "^6.0.11",
     "aws4fetch": "^1.0.20",

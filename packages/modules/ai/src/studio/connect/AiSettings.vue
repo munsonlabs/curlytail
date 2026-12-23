@@ -20,7 +20,7 @@ const submit = () => connect(url.value.trim(), token.value.trim())
 <template>
   <Card
     title="AI"
-    description="What answers the prompt, the ask boxes and Match a website. It runs on someone’s own login: nothing here holds a key."
+    description="What answers the prompt, the ask boxes and Match a website: the studio’s own, or a Curlytail AI on your machine."
     icon="i-lucide-sparkles"
     color="ai"
     variant="raised"
@@ -28,13 +28,16 @@ const submit = () => connect(url.value.trim(), token.value.trim())
     <div class="ai-settings">
       <StatusRow
         title="This studio’s own"
-        :color="ai.ownStatus.value === 'on' ? 'success' : 'neutral'"
+        :color="ai.ownStatus.value === 'on' || ai.ownStatus.value === 'hosted' ? 'success' : 'neutral'"
+        :badge="ai.ownStatus.value === 'hosted' ? 'Hosted' : undefined"
         :note="
           ai.ownStatus.value === 'on'
             ? 'Its server answers, on the login of whoever runs it.'
-            : ai.ownStatus.value === 'checking'
-              ? 'Asking…'
-              : 'Its server runs no AI: connect one on your machine.'
+            : ai.ownStatus.value === 'hosted'
+              ? 'Its API answers, on the Claude API with a key only it holds.'
+              : ai.ownStatus.value === 'checking'
+                ? 'Asking…'
+                : 'Its server runs no AI: connect one on your machine.'
         "
       />
       <StatusRow v-if="state.status === 'on'" title="Yours" badge="In use" :detail="state.url" note="Keep it running while you work." color="success">

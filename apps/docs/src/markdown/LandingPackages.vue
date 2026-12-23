@@ -26,9 +26,9 @@ const PACKAGES = [
     install: `npm install vue reka-ui @vueuse/core @munsonlabs/sigil ${PREVIEW}/pegboard@main`,
   },
   {
-    title: 'AI command',
-    to: '/ai-command/getting-started/introduction',
-    description: 'The studio’s AI on your own login, and a kit’s tools for an agent.',
+    title: 'AI',
+    to: '/ai/getting-started/quick-start',
+    description: 'The studio’s AI, hosted or on your own login, and a kit’s tools for an agent.',
     icon: 'i-lucide-sparkles',
     install: `npx ${PREVIEW}/ai-cli@main serve --origin https://studio.example.com`,
   },

@@ -60,6 +60,7 @@ The studio's `studio.json` is made from the API's settings: its address, and `OI
 | `API_ADDRESS`                                          | Optional: the live API's own domain, in place of its workers.dev address     |
 | `OIDC_ALLOW_EMAILS`, `_DOMAINS`, `_GROUPS`, `_CLIENTS` | The API's, optional: who of the provider's may come in                       |
 | `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`       | The API's, optional: the deploy's own client of the provider, for its check  |
+| `ANTHROPIC_API_KEY`                                    | The API's, optional: a secret, so it answers the AI itself on the Claude API |
 | `OIDC_ROLE_CLAIM`                                      | The API's, optional: a claim of the provider's tokens holding a role         |
 | `OIDC_ADMINS`                                          | The API's, optional: who's an admin whatever their token says                |
 | `OIDC_EMAIL_CLAIM`, `_GROUPS_CLAIM`, `_PERSON_CLAIM`   | The API's, optional: the claims an email, groups and a person are read from  |
@@ -74,7 +75,7 @@ The studio's `studio.json` is made from the API's settings: its address, and `OI
 - **A branch's preview** is its Pages preview (`feat-dark-mode.curlytail.pages.dev`), calling that branch's own API on
   the previews bucket. The provider's client takes `*.curlytail.pages.dev` as a redirect.
 - **From GitHub**, Deploy studio runs both in the `studio` environment, so a deploy can wait for approval. Its
-  secrets are the Cloudflare ones and the deploy's client, and the `OIDC_*` settings are variables.
+  secrets are the Cloudflare ones, the deploy's client and the AI's key, and the `OIDC_*` settings are variables.
 - The live studio deploys only from `main`: run by hand from another branch, Deploy studio stops unless it's given
   that branch, to deploy its preview.
 - `DEPLOY_STUDIO=true` deploys every green push to `main`. `DEPLOY_PREVIEWS=true` deploys every other branch's preview,

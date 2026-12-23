@@ -2,7 +2,7 @@
 
 Claude Code, or OpenAI's Codex, on your own login, for a web page to use. It needs no API key, only the `claude` or
 `codex` you're already signed in to. `../node/` asks the AI with it and serves its routes with it; `curlytail-ai` (in
-`packages/ai-cli`) serves them on this machine and opens a tunnel to them, through the `./node` entry.
+`packages/ai-cli`) serves them on this machine, and with `--tunnel` opens a tunnel to them, through the `./node` entry.
 
 | Export (`index.ts`)                                                         | What it is                                                               |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -15,10 +15,13 @@ Claude Code, or OpenAI's Codex, on your own login, for a web page to use. It nee
 | `openTunnel(url, { timeout, onStop, onFetch })`                             | Makes `serveLocal`'s address reachable through a Cloudflare quick tunnel |
 | `tunnelAddress(text)`                                                       | The tunnel's address, found in what `cloudflared` prints                 |
 
-`readAnswer.ts` and `stream.ts` need no Node, so a page or a Worker takes them as they are: `readAnswer` reads a
-progress stream, and `streamAnswer` answers one (`jsonRoutes` is made with it). `types.ts` holds the Node part's shapes;
-a page's are in `readAnswer.ts`, so they need nothing of Node's. `claude/`, `codex/` and `local/` each have a
-README.
+`readAnswer.ts`, `stream.ts` and `reply.ts` need no Node, so a page or a Worker takes them as they are:
+
+- `readAnswer` reads a progress stream, and `streamAnswer` answers one (`jsonRoutes` is made with it).
+- `reply.ts` asks for a schema in words and reads the JSON a reply holds, for Codex and the Claude API (`../hosted/`).
+- `types.ts` holds the Node part's shapes; a page's are in `readAnswer.ts`, so they need nothing of Node's.
+
+`claude/`, `codex/` and `local/` each have a README.
 
 `lines.ts` reads what a command prints a JSON line at a time (`lineReader`, `parseLine`), for both `askClaude` and
 `askCodex`.

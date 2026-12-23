@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { lineReader, parseLine } from '../lines'
+import { parseReply, schemaInWords } from '../reply'
 import type { AskCodexOptions, Content, ImageBlock, JsonSchema } from '../types'
 import { type CodexEvent, codexFailure, createCodexProgress } from './codexStream'
 import { strictSchema, withoutNulls } from './strictSchema'
@@ -96,19 +97,9 @@ interface PromptParts {
 /** What Codex reads: the instructions, the request, and the schema in words when `--output-schema` can't hold it. */
 export function promptFor({ system, text, schema, strict }: PromptParts) {
   const parts = [`<instructions>\n${system}\n</instructions>`, text]
-  if (!strict)
-    parts.push(
-      `Answer with one JSON value and nothing else (no prose, no code fence), matching this JSON Schema:\n<schema>\n${JSON.stringify(schema)}\n</schema>`,
-    )
+  if (!strict) parts.push(schemaInWords(schema))
   parts.push('Everything you need is above: answer from it, without running commands or opening files.')
   return parts.filter(Boolean).join('\n\n')
-}
-
-/** The reply as JSON: the value it holds, from its first `{` or `[` to its last `}` or `]`, so a fence round it is no matter. */
-export function parseReply(reply: string): unknown {
-  const start = reply.search(/[[{]/)
-  const end = Math.max(reply.lastIndexOf('}'), reply.lastIndexOf(']'))
-  return JSON.parse(reply.slice(start, end + 1))
 }
 
 /** `content` (a string, or message content blocks) as its text and its pictures. */

@@ -2,31 +2,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { type JsonHandler, type JsonHandlers, jsonMiddleware, jsonRoutes } from '../own-login'
 import { CALLS, type CallName } from '../calls'
 import { type Log, loggedRoutes } from './activity'
-import { generateBlock } from './blocks'
-import { changeWidget } from './change'
+import { ANSWERS } from './answers'
 import { currentAi } from './models'
-import { generateLayout } from './layout'
-import { generateSample } from './sample'
-import { extractTheme } from './theme'
 import { type AiTools, defaultTools } from './tools'
-import { generateWidgets } from './widgets'
-
-type Route = (
-  body: never,
-  signal: AbortSignal | undefined,
-  progress: ((fields: { step: string }) => void) | undefined,
-  tools: AiTools,
-) => Promise<unknown>
-
-// Each of the AI's calls, by the name the studio asks it by.
-const ANSWERS: Record<CallName, Route> = {
-  changeWidget,
-  generateWidgets,
-  extractTheme,
-  generateSample,
-  generateLayout,
-  generateBlock,
-}
 
 export interface AiRoutesOptions {
   // Routes a server adds beside the AI's own (a build with no studio open, say).

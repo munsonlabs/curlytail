@@ -101,11 +101,14 @@ describe('the server as Node middleware', () => {
     const middleware = toNodeMiddleware(createHandler({ auth: localOnly }), fileStorage(aFolder()))
     const fromTheNetwork = { method: 'GET', url: '/api/me', headers: { host: 'localhost:5197' }, socket: { remoteAddress: '192.168.1.20' } }
     const answered = new Promise<{ status: number; body: string }>((resolve) => {
+      const written: Uint8Array[] = []
       const res = {
         req: { complete: true },
         statusCode: 0,
         setHeader: () => {},
-        end: (body: Buffer) => resolve({ status: res.statusCode, body: body.toString('utf8') }),
+        once: () => {},
+        write: (chunk: Uint8Array) => written.push(chunk),
+        end: () => resolve({ status: res.statusCode, body: Buffer.concat(written).toString('utf8') }),
       }
       middleware(fromTheNetwork as unknown as IncomingMessage, res as unknown as ServerResponse, () => resolve({ status: 0, body: 'passed on' }))
     })

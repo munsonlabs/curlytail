@@ -11,7 +11,9 @@ NDJSON, it answers `{ progress }` lines, then `{ answer }` or `{ error }`.
 | File               | What it is                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `routes.ts`        | `aiRoutes({ routes, log, tools })`, every route at its path; `createAiApp`, `createAiMiddleware`, `routeNames` |
-| `models.ts`        | `AIS`, the AIs that answer; `MODELS`, the model each job is asked of; `currentAi`, `modelFor` and `askAi`      |
+| `answers.ts`       | `ANSWERS`: what answers each call, needing no Node, for these routes and the API's own (`../hosted/`)          |
+| `models.ts`        | `AIS`, the AIs that answer; `MODELS`, the model each job is asked of; `currentAi` and `modelFor`, no Node      |
+| `askers.ts`        | `askAi`: Claude Code or Codex on this machine's login, as `currentAi` says                                     |
 | `tools.ts`         | `AiTools`, what a route asks with: the AI answering, and what reads a site; `defaultTools`                     |
 | `change.ts`        | `/api/change`: edits to one widget, a tweak of a small model and a build of a large one                        |
 | `widgets.ts`       | `/api/widgets`: new widgets, with a site read first                                                            |
@@ -34,7 +36,9 @@ NDJSON, it answers `{ progress }` lines, then `{ answer }` or `{ error }`.
 
 - Each route is at its path in `CALLS`. The middleware also answers `GET /api/ping` with the AI it asks.
 - `MODELS` has one line a job: the model, and how hard it thinks. `CURLYTAIL_AI` picks the AI, Codex's models left to
-  its own default. `CURLYTAIL_AI_MODEL` overrides the model for every job, each keeping its effort.
+  its own default. `CURLYTAIL_AI_MODEL` overrides the model for every job, each keeping its effort. `modelFor` names
+  the job too, for an asker that counts.
+- What a call's answer needs, `answers.ts` and the files it imports, uses no Node, so a Worker answers with it.
 - The prompt puts the kit first, so a model's cache keeps it. `userContent` puts a request's pictures first.
 - `blocks.ts` needs nothing of Curlytail's: the request says what a block is held to, and what asked checks the answer
   and tries it. Its example is held to the same rules its answer is.

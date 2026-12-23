@@ -15,7 +15,8 @@ const studioOrigins = () => (process.env.STUDIO_ORIGINS || DEV_STUDIO).split(','
 function apiServer(folder: string): Plugin {
   return {
     name: 'api:server',
-    apply: 'serve',
+    // Not under the tests (mode `test`), whose Vite inlines every package, the Claude API's SDK's own CommonJS ones too.
+    apply: (_config, { command, mode }) => command === 'serve' && mode !== 'test',
     async configureServer(server) {
       const { curlytailServer } = (await server.ssrLoadModule('@curlytail/studio/server/node')) as typeof import('@curlytail/studio/server/node')
       const { oidcFromEnv } = (await server.ssrLoadModule('@curlytail/studio/server')) as typeof import('@curlytail/studio/server')

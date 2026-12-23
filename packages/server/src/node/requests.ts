@@ -38,6 +38,19 @@ export async function sendResponse(response: Response, res: ServerResponse): Pro
   for (const [name, value] of response.headers) if (name !== 'set-cookie') res.setHeader(name, value)
   const cookies = response.headers.getSetCookie()
   if (cookies.length) res.setHeader('set-cookie', cookies)
-  // As bytes, so a file that isn't text arrives as it was.
-  res.end(Buffer.from(await response.arrayBuffer()))
+  await sendBody(response, res)
+}
+
+// As bytes, so a file that isn't text arrives as it was, and a piece at a time as it's made, so an answer that takes a
+// minute (the AI's, streamed) is heard as it goes. A client gone stops it.
+async function sendBody(response: Response, res: ServerResponse): Promise<void> {
+  if (!response.body) return void res.end()
+  const reader = response.body.getReader()
+  res.once('close', () => void reader.cancel().catch(() => {}))
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done || res.destroyed) break
+    res.write(value)
+  }
+  res.end()
 }

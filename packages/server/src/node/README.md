@@ -14,7 +14,8 @@ The `./node` entry: the server in Node, and nothing of Node anywhere else in the
 | `fileLock.ts`    | `fileLock`, the folder's `lock`: a file made only where there's none                            |
 
 **`requests.ts`.** The request is at the address its Host names. Its body is read only as the handler reads it, and the
-connection closes when a body was left unread.
+connection closes when a body was left unread. An answer is sent a piece at a time as it's made, so a streamed one (the
+AI's) is heard as it goes, and it stops when the client goes.
 
 **`devServer.ts`.** `curlytailServer({ folder, auth, origins, modules, bodyLimit, env })` runs over `fileStorage`, with
 the modules it's given. Its auth is `localOnly` unless it's given another, and its settings are `env`, the process's.

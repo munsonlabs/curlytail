@@ -1,4 +1,4 @@
-// Cloudflare Workers, for the API: its address, deploying it with wrangler, and deleting a branch's.
+// Cloudflare Workers, for the API: its address, deploying it with wrangler, its secrets, and deleting a branch's.
 import { execFileSync } from 'node:child_process'
 import type { Call, Login } from './client.ts'
 import { API, whichApi } from './which.ts'
@@ -34,6 +34,28 @@ export function deployWorker(
     stdio: 'inherit',
     env: { ...process.env, CLOUDFLARE_API_TOKEN: login.token, CLOUDFLARE_ACCOUNT_ID: login.account },
   })
+}
+
+/** A secret of the Worker's, sent to wrangler on its input: never a flag, a file or a line of the log. */
+export function putSecret(
+  login: Login,
+  { folder, worker, preview, name, value }: { folder: string; worker: string; preview: boolean; name: string; value: string },
+): void {
+  execFileSync('npx', ['wrangler', 'secret', 'put', name, `--config=${preview ? 'wrangler.preview.json' : 'wrangler.json'}`, `--name=${worker}`], {
+    cwd: folder,
+    input: value,
+    stdio: ['pipe', 'inherit', 'inherit'],
+    env: { ...process.env, CLOUDFLARE_API_TOKEN: login.token, CLOUDFLARE_ACCOUNT_ID: login.account },
+  })
+}
+
+/** A secret an earlier deploy put, taken away, as a Worker keeps its secrets from one deploy to the next. Answers
+ * whether there was one. */
+export async function deleteSecret(call: Call, worker: string, name: string): Promise<boolean> {
+  const secrets: { name: string }[] = await call('GET', `/workers/scripts/${worker}/secrets`)
+  if (!secrets.some((secret) => secret.name === name)) return false
+  await call('DELETE', `/workers/scripts/${worker}/secrets/${name}`)
+  return true
 }
 
 /** Answers whether there was one to delete. */

@@ -157,9 +157,17 @@ export interface MadeBlock {
   block: Record<string, unknown>
 }
 
-// The little of a studio's server its server part uses: a POST at a path under `/api/ai/`.
+// The little of a route's context the server part reads: the API's settings, with its key.
+export interface AiRouteContext {
+  env?: Record<string, any>
+}
+
+export type AiRouteAnswer = (request: Request, context: AiRouteContext) => Promise<Response>
+
+// The little of a studio's server its server part uses: a route at a path under `/api/ai/`.
 export interface AiRouter {
-  post(path: string, answer: (request: Request) => Promise<Response>): void
+  get(path: string, answer: AiRouteAnswer): void
+  post(path: string, answer: AiRouteAnswer): void
 }
 
 // How a call to the AI goes: stopped with `signal`, told what it's doing as it goes with `onProgress`.

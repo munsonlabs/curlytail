@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { localOnly, memoryStorage } from '../src/index'
+import { type ServerModule, localOnly, memoryStorage } from '../src/index'
 import { serveApi } from '../src/node/index'
 import { tokenAuth } from './tokenAuth'
 
@@ -14,9 +14,9 @@ afterEach(async () => {
   while (closing.length) await closing.pop()!()
 })
 
-async function served() {
+async function served(modules: ServerModule[] = []) {
   const storage = memoryStorage()
-  const api = await serveApi({ storage, port: 0, auth: tokenAuth(TOKEN) })
+  const api = await serveApi({ storage, port: 0, auth: tokenAuth(TOKEN), modules })
   closing.push(api.close)
   const ask = (path: string, init: RequestInit = {}) => fetch(`${api.url}${path}`, init)
   return { ask, storage }
@@ -56,10 +56,35 @@ describe('serveApi', () => {
     closing.push(api.close)
     const fromTheNetwork = { method: 'GET', url: '/api/me', headers: { host: 'localhost' }, socket: { remoteAddress: '192.168.1.20' } }
     const status = new Promise<number>((resolve) => {
-      const res = { req: { complete: true }, statusCode: 0, setHeader: () => {}, end: () => resolve(res.statusCode) }
+      const res = { req: { complete: true }, statusCode: 0, setHeader: () => {}, once: () => {}, write: () => {}, end: () => resolve(res.statusCode) }
       api.server.emit('request', fromTheNetwork as unknown as IncomingMessage, res as unknown as ServerResponse)
     })
     expect(await status).toBe(403)
+  })
+
+  it('sends an answer a piece at a time as it’s made, so one that takes a minute is heard as it goes', async () => {
+    let finish = () => {}
+    const finished = new Promise<void>((resolve) => (finish = resolve))
+    const slow: ServerModule = {
+      name: 'slow',
+      routes: (router) =>
+        router.get('/answer', async () => {
+          const body = new ReadableStream<Uint8Array>({
+            async start(out) {
+              out.enqueue(new TextEncoder().encode('{"progress":{}}\n'))
+              await finished
+              out.enqueue(new TextEncoder().encode('{"answer":1}\n'))
+              out.close()
+            },
+          })
+          return new Response(body, { headers: { 'content-type': 'application/x-ndjson' } })
+        }),
+    }
+    const { ask } = await served([slow])
+    const reader = (await ask('/api/slow/answer', { headers: SIGNED_IN })).body!.pipeThrough(new TextDecoderStream()).getReader()
+    expect((await reader.read()).value).toBe('{"progress":{}}\n')
+    finish()
+    expect((await reader.read()).value).toBe('{"answer":1}\n')
   })
 
   it('refuses to start with no auth', async () => {

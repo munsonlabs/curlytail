@@ -9,3 +9,8 @@ export const CALLS = {
 } as const
 
 export type CallName = keyof typeof CALLS
+
+// The same calls answered by a studio's API itself, under its own `/api/ai/`, where it holds a key for the Claude API.
+export const HOSTED_CALLS = Object.fromEntries(Object.entries(CALLS).map(([name, path]) => [name, path.replace(/^\/api\//, '/api/ai/')])) as {
+  [Name in CallName]: string
+}

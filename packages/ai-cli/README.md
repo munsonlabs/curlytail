@@ -10,7 +10,7 @@
 studio hosted elsewhere.
 
 Its commands and options, connecting it, building and its MCP server are in the docs:
-[AI command](https://curlytail-docs.pages.dev/ai-command/getting-started/introduction).
+[AI](https://curlytail-docs.pages.dev/ai/getting-started/introduction).
 
 | Entry                                       | What it is                                                                                        |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
