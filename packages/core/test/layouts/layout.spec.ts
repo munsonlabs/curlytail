@@ -181,8 +181,37 @@ describe('a widget not loaded yet', () => {
     expect(wrapper.findAll('.w-layout-cell').map((cell) => cell.attributes('data-full') ?? '')).toEqual(['', 'true'])
     await flushPromises()
     await flushPromises()
-    expect(asked).toEqual(expect.arrayContaining(['story', 'advert']))
+    expect(asked).toEqual(['index', 'library'])
     expect(wrapper.findAll('[data-widget]').map((widget) => widget.attributes('data-widget'))).toEqual(['story', 'advert'])
+  })
+
+  it('is drawn by the widget the index picks, though a broader one later in it is loaded first', async () => {
+    const brief: Definition = { ...storyCard, id: 'brief', match: ['!type', { path: 'id', op: 'equals', value: 'b' }] }
+    const { files } = withoutBundle(createPublication(kit, [brief, storyCard]))
+    const fetch = vi.fn(async (url: string | URL) => new Response(files[String(url).replace('https://example.com/library/', '')]))
+    const library = createLibraryLoader(kit, 'https://example.com/library/index.json', { fetch })
+    await library.load('story')
+    const wrapper = mount(Layout, { props: { library, layout: grid, items: [{ id: 'b' }] } })
+    await flushPromises()
+    expect(wrapper.findAll('[data-widget]').map((widget) => widget.attributes('data-widget'))).toEqual(['brief'])
+  })
+
+  it('is the one a slot pins, loaded and drawn though the index picks another for its item', async () => {
+    const hero: Definition = { ...storyCard, id: 'hero' }
+    const { files } = withoutBundle(createPublication(kit, [storyCard, hero]))
+    const asked: string[] = []
+    const fetch = vi.fn(async (url: string | URL) => {
+      const path = String(url).replace('https://example.com/library/', '')
+      asked.push(path.split('/').pop()!.split('.')[0]!)
+      return new Response(files[path])
+    })
+    const library = createLibraryLoader(kit, 'https://example.com/library/index.json', { fetch })
+    await library.ready
+    const pinned = layoutOf([{ slots: [{ id: 'lead', widget: 'hero' }] }])
+    const wrapper = mount(Layout, { props: { library, layout: pinned, items: [{ id: 'a' }] } })
+    await flushPromises()
+    expect(asked).toEqual(['index', 'hero'])
+    expect(wrapper.findAll('[data-widget]').map((widget) => widget.attributes('data-widget'))).toEqual(['hero'])
   })
 
   it('is placed by what placing says, and drawn only from definitions', () => {

@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { LibraryError, Widget, createKit, createLibraryLoader } from '@curlytail/core'
 import type { Definition, Publication } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
+import { servedFiles, withoutBundle } from '../fixtures'
 
 const kit = createKit({
   id: 'shop',
@@ -20,6 +21,10 @@ const widget = (id: string, kind: string, more: Partial<Definition> = {}): Defin
 const card = widget('card', 'product')
 const offer = widget('offer', 'offer')
 const broken = widget('broken', 'broken', { root: { id: 'x', type: 'Hologram' } })
+const chip: Definition = { version: 2, kind: 'component', id: 'chip', root: { id: 'label', type: 'Text' } }
+// What a loader reads as one bundle at most, as the docs say: 50 kB of JSON.
+const BUNDLED_AT_MOST = 50_000
+const long = widget('long', 'long', { root: { id: 'words', type: 'Text', props: { text: 'x'.repeat(BUNDLED_AT_MOST) } } })
 
 const INDEX_URL = 'https://cdn.example.com/lib/index.json'
 
@@ -44,8 +49,29 @@ describe('createLibraryLoader', () => {
     expect(asked).toEqual(['index.json'])
   })
 
+  it('never picks a component for an item, though it has no match and comes first', async () => {
+    const { library } = loaderOf(createPublication(kit, [chip, offer]).files)
+    await library.ready
+    expect(library.pick({ kind: 'offer' })).toBe('offer')
+    expect(await library.loadFor({ kind: 'offer' })).toEqual(offer)
+    expect(library.pick({ kind: 'video' })).toBeUndefined()
+  })
+
+  it('loads the components a widget is built from with it, and theirs, before saying it’s loaded', async () => {
+    const frame: Definition = {
+      version: 2,
+      kind: 'component',
+      id: 'frame',
+      root: { id: 'box', type: 'Box', children: [{ id: 'tag', type: 'chip' }] },
+    }
+    const framed = widget('framed', 'framed', { root: { id: 'use', type: 'frame' } })
+    const { library } = loaderOf(withoutBundle(createPublication(kit, [chip, frame, framed, card])).files)
+    expect(await library.load('framed')).toEqual(framed)
+    expect(library.definitions.value.map((definition) => definition.id).sort()).toEqual(['chip', 'frame', 'framed'])
+  })
+
   it('fetches only the widget file the data matches, once for two items matching it', async () => {
-    const { index, files } = createPublication(kit, [card, offer])
+    const { index, files } = withoutBundle(createPublication(kit, [card, offer]))
     const { library, asked } = loaderOf(files)
     const [first, second] = await Promise.all([library.loadFor({ kind: 'product' }), library.loadFor({ kind: 'product' })])
     expect([first, second]).toEqual([card, card])
@@ -70,6 +96,18 @@ describe('createLibraryLoader', () => {
     expect(drawn.find('[data-widget]').exists()).toBe(false)
   })
 
+  it('no longer says a widget is skipped once a refresh brings it fixed', async () => {
+    const served = { ...createPublication(kit, [card, broken]).files }
+    const { library } = loaderOf(served)
+    expect(await library.load('broken')).toBeUndefined()
+    expect(library.skipped.value.map((widget) => widget.id)).toEqual(['broken'])
+    const fixed = { ...broken, root: card.root }
+    Object.assign(served, createPublication(kit, [card, fixed]).files)
+    expect(await library.refresh()).toBe(true)
+    expect(await library.load('broken')).toEqual(fixed)
+    expect(library.skipped.value).toEqual([])
+  })
+
   it('loads a widget with only warnings, as it draws', async () => {
     const leftover = { ...card, root: { ...card.root, props: { renamedSince: 'end' } } }
     const { library } = loaderOf(createPublication(kit, [leftover]).files)
@@ -78,7 +116,7 @@ describe('createLibraryLoader', () => {
   })
 
   it('skips a file that isn’t a widget under an index checked against this very kit, as no check ran on it', async () => {
-    const { index, files } = createPublication(kit, [card])
+    const { index, files } = withoutBundle(createPublication(kit, [card]))
     expect(index.checked).toBeDefined()
     const { library } = loaderOf({ ...files, [index.widgets[0].file]: 'null' })
     expect(await library.loadFor({ kind: 'product' })).toBeUndefined()
@@ -96,7 +134,7 @@ describe('createLibraryLoader', () => {
   })
 
   it('asks again for a widget whose file didn’t load', async () => {
-    const { index, files } = createPublication(kit, [card])
+    const { index, files } = withoutBundle(createPublication(kit, [card]))
     const { [index.widgets[0].file]: cardFile, ...withoutCard } = files
     const served = { ...withoutCard }
     const { library } = loaderOf(served)
@@ -144,5 +182,71 @@ describe('createLibraryLoader', () => {
       props: { kit: library.kit.value, definitions: library.definitions.value, data: { kind: 'offer', title: 'Two for one' } },
     })
     expect([drawn.get('[data-widget]').attributes('data-widget'), drawn.text()]).toEqual(['offer', 'Two for one'])
+  })
+
+  it('draws an item with the widget the index picks, though a broader one later in it is loaded first', async () => {
+    const quick = widget('quick', 'product', { match: [...card.match!, { path: 'tags', op: 'includes', value: 'quick' }] })
+    const { library } = loaderOf(withoutBundle(createPublication(kit, [quick, card])).files)
+    await library.loadFor({ kind: 'product' })
+    const data = { kind: 'product', tags: ['quick'], title: 'Ten-minute soup' }
+    const drawn = mount(defineComponent({ setup: () => () => h(Widget, { kit: library.kit.value, definitions: library.definitions.value, data }) }))
+    await flushPromises()
+    expect(drawn.get('[data-widget]').attributes('data-widget')).toBe('quick')
+  })
+})
+
+describe('a library’s bundle', () => {
+  it('loads a small library in one request, every widget from its bundle', async () => {
+    const { index, files } = createPublication(kit, [card, offer])
+    const { library, asked } = loaderOf(files)
+    expect(await Promise.all([library.load('card'), library.load('offer')])).toEqual([card, offer])
+    expect(asked).toEqual(['index.json', index.bundle!.file])
+  })
+
+  it('fetches only the widget files asked for in a library too large for one', async () => {
+    const { index, files } = createPublication(kit, [card, offer, long])
+    expect(index.bundle!.bytes).toBeGreaterThan(BUNDLED_AT_MOST)
+    const { library, asked } = loaderOf(files)
+    expect(await library.load('card')).toEqual(card)
+    expect(asked).toEqual(['index.json', index.widgets[0].file])
+  })
+
+  it('checks each widget from it as one from its own file, skipping one that fails and saying why', async () => {
+    const { index, files } = createPublication(kit, [card, broken])
+    expect(index.checked).toBeUndefined()
+    const { library, asked } = loaderOf(files)
+    expect(await Promise.all([library.load('card'), library.load('broken')])).toEqual([card, undefined])
+    expect(library.skipped.value).toEqual([{ id: 'broken', problems: [{ nodeId: 'x', message: 'Unknown block "Hologram"' }] }])
+    expect(asked).toEqual(['index.json', index.bundle!.file])
+  })
+
+  it('skips a widget in it that isn’t one under an index checked against this very kit, as no check ran on it', async () => {
+    const { index, files } = createPublication(kit, [card])
+    expect(index.checked).toBeDefined()
+    const tampered = { ...JSON.parse(files[index.bundle!.file]), [index.widgets[0].file]: null }
+    const { library } = loaderOf({ ...files, [index.bundle!.file]: JSON.stringify(tampered) })
+    expect(await library.load('card')).toBeUndefined()
+    expect(library.skipped.value).toEqual([{ id: 'card', problems: [{ message: 'A widget is an object: { "version", "id", "root" }' }] }])
+  })
+
+  it('is never fetched again on a refresh, which fetches only the widgets whose files changed', async () => {
+    const before = createPublication(kit, [card, offer])
+    const served = { ...before.files }
+    const { library, asked } = loaderOf(served)
+    await Promise.all([library.load('card'), library.load('offer')])
+    const renamed = { ...offer, name: 'Two for one' }
+    const after = createPublication(kit, [card, renamed])
+    Object.assign(served, after.files)
+    expect(await library.refresh()).toBe(true)
+    expect(asked).toEqual(['index.json', before.index.bundle!.file, 'index.json', after.index.widgets[1].file])
+    expect(library.definitions.value).toEqual([card, renamed])
+  })
+
+  it('leaves each widget to its own file when it can’t be read', async () => {
+    const { index, files } = createPublication(kit, [card, offer])
+    const { [index.bundle!.file]: _missing, ...served } = files
+    const { library, asked } = loaderOf(served)
+    expect(await Promise.all([library.load('card'), library.load('offer')])).toEqual([card, offer])
+    expect(asked).toEqual(['index.json', index.bundle!.file, index.widgets[0].file, index.widgets[1].file])
   })
 })

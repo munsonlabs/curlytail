@@ -45,7 +45,7 @@ describe('a widget drawn through the library loader', () => {
     const drawn = drawWith(library, { type: 'quote', title: 'Hi' })
     await flushPromises()
     expect(drawn.get('[data-widget="quote"]').text()).toBe('Hi')
-    expect(asked).toEqual(['index.json', expect.stringMatching(/^widgets\/quote\./)])
+    expect(asked).toEqual(['index.json', expect.stringMatching(/^library\./)])
   })
 
   it('draws the widget its Widget block names, once that one is loaded', async () => {
@@ -56,7 +56,7 @@ describe('a widget drawn through the library loader', () => {
     expect(drawn.find('[data-widget="byline"]').exists()).toBe(false)
     await flushPromises()
     expect(drawn.get('[data-widget="card"] [data-widget="byline"]').text()).toBe('Ada')
-    expect(asked.filter((name) => name.includes('byline'))).toHaveLength(1)
+    expect(asked).toEqual(['index.json', expect.stringMatching(/^library\./)])
   })
 
   it('draws the widget its Widget block’s data matches, loaded the same way, never the one around it', async () => {

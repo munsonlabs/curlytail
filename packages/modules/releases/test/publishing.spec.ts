@@ -49,6 +49,19 @@ describe('publishing a release', () => {
     expect(JSON.parse(files.get(`published/news/versions/1/${index.layouts}`)!)).toEqual([expect.objectContaining({ id: 'front' })])
   })
 
+  it('writes the bundle beside the widgets, refusing one that doesn’t carry each widget as its own file has it', async () => {
+    const { files, send, publishing } = studioWith()
+    await send('POST', '/api/libraries', { id: 'news' })
+    const sent = publishing([card()])
+    const { index, files: sentFiles } = sent.publication
+    const otherwise = { ...sentFiles, [index.bundle!.file]: JSON.stringify({ [index.widgets[0]!.file]: card('Not what was checked') }) }
+    expect((await send('POST', '/api/releases/news', { ...sent, publication: { index, files: otherwise } })).body.error).toBe(
+      'The index’s bundle has to be in the publication, { file, bytes }, with each widget as its own file has it.',
+    )
+    expect((await send('POST', '/api/releases/news', sent)).status).toBe(201)
+    expect(files.get(`published/news/versions/1/${index.bundle!.file}`)).toBe(sentFiles[index.bundle!.file])
+  })
+
   it('is a library a loader reads from its folder, its layouts too, once asked', async () => {
     const { send, publish, fetchPublished } = studioWith()
     await send('POST', '/api/libraries', { id: 'news' })
@@ -107,7 +120,7 @@ describe('publishing a release', () => {
     const sent = publishing([card()])
     const refused = async (body: unknown) => (await send('POST', '/api/releases/news', body)).body.error
     expect(await refused({ ...sent, publication: { ...sent.publication, files: { ...sent.publication.files, '../index.json': '{}' } } })).toBe(
-      "../index.json isn't a file a publication has: its index, and widgets/<id>.<hash>.json for each widget.",
+      "../index.json isn't a file a publication has: its index, widgets/<id>.<hash>.json for each widget, and library.<hash>.json.",
     )
     expect(await refused({ ...sent, publication: { ...sent.publication, files: { 'widgets/../../x.abc.json': '{}' } } })).toMatch(
       /isn't a file a publication has/,

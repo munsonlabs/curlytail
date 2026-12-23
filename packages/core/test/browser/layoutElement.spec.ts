@@ -59,7 +59,7 @@ describe('<curlytail-layout>', () => {
     const element = inPage<LayoutElement>('<fresh-layout library="shop" layout="front"></fresh-layout>')
     element.items = []
     await expect.poll(() => element.shadowRoot?.querySelector('.w-layout')).toBeTruthy()
-    const widgetsAsked = () => asked.slice(before).filter((address) => address.includes('/widgets/'))
+    const widgetsAsked = () => asked.slice(before).filter((address) => /\/(?:widgets\/|library\.)/.test(address))
     expect(widgetsAsked()).toEqual([])
     element.items = [{ id: 'p4', kind: 'product', title: 'Saucer' }]
     await expect.poll(() => element.shadowRoot?.textContent).toContain('Saucer')

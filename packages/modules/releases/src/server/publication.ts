@@ -2,15 +2,27 @@ import { isRecord, layoutShapeProblems } from '@curlytail/core/definitions'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
 import type { Drawn, PublishBody } from '../types/index'
 
-// The files a publication has (`createPublication`'s): its index and a file per widget, none climbing out of its folder.
-const PUBLICATION_FILE = /^(?:index\.json|widgets\/[\w-]+\.[a-z0-9]+\.json)$/
+// The files a publication has (`createPublication`'s): its index, a file per widget and its bundle, none climbing out of
+// its folder.
+const PUBLICATION_FILE = /^(?:index\.json|library\.[a-z0-9]+\.json|widgets\/[\w-]+\.[a-z0-9]+\.json)$/
 
-function parses(text: unknown): boolean {
+function parsed(text: unknown): unknown {
   try {
-    return typeof text === 'string' && isRecord(JSON.parse(text))
+    return typeof text === 'string' ? JSON.parse(text) : undefined
   } catch {
-    return false
+    return undefined
   }
+}
+
+// A loader draws a small library from its bundle, so the bundle carries each widget just as its file, which is checked.
+function bundleProblem(index: Record<string, unknown>, files: Record<string, unknown>): string | undefined {
+  if (index.bundle === undefined) return undefined
+  const { file, bytes } = isRecord(index.bundle) ? index.bundle : {}
+  const bundled = typeof file === 'string' && typeof bytes === 'number' ? parsed(files[file]) : undefined
+  const entries = index.widgets as { file: string }[]
+  if (!isRecord(bundled) || entries.some((entry) => JSON.stringify(bundled[entry.file]) !== files[entry.file]))
+    return 'The index’s bundle has to be in the publication, { file, bytes }, with each widget as its own file has it.'
+  return undefined
 }
 
 function publicationProblem(publication: unknown): string | undefined {
@@ -18,10 +30,24 @@ function publicationProblem(publication: unknown): string | undefined {
     return 'Send the publication to release: { index, files }.'
   const { index, files } = publication
   if (index.format !== 'blocks-index' || !Array.isArray(index.widgets) || !index.widgets.length) return 'A release has widgets: publish one at least.'
+  if (index.extensions !== undefined && !(Array.isArray(index.extensions) && index.extensions.every((path) => typeof path === 'string')))
+    return 'The index’s extensions are a list of the folders they’re kept in.'
   const outside = Object.keys(files).find((path) => !PUBLICATION_FILE.test(path))
-  if (outside) return `${outside} isn't a file a publication has: its index, and widgets/<id>.<hash>.json for each widget.`
-  const missing = index.widgets.find((entry: { file?: unknown }) => typeof entry?.file !== 'string' || !parses(files[entry.file]))
+  if (outside) return `${outside} isn't a file a publication has: its index, widgets/<id>.<hash>.json for each widget, and library.<hash>.json.`
+  const missing = index.widgets.find((entry: { file?: unknown }) => typeof entry?.file !== 'string' || !isRecord(parsed(files[entry.file])))
   if (missing) return `The index names ${String(missing.file)}, which the publication hasn't got as JSON.`
+  return bundleProblem(index, files)
+}
+
+// Each a layout's shape, so what reads them as layouts as it's written and checked can.
+function layoutsProblem(layouts: unknown): string | undefined {
+  if (layouts === undefined) return undefined
+  if (!Array.isArray(layouts)) return 'Send the layouts as a list, each with its id.'
+  for (const layout of layouts) {
+    if (!isRecord(layout) || typeof layout.id !== 'string') return 'Send the layouts as a list, each with its id.'
+    const [problem] = layoutShapeProblems(layout)
+    if (problem) return `The ${layout.id} layout: ${problem.message}.`
+  }
   return undefined
 }
 

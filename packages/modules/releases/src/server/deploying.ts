@@ -6,10 +6,6 @@ import { versionFolder } from './releases'
 
 export const CHANNELS = Object.keys(CHANNEL_FILES) as ChannelName[]
 
-// Up to this much JSON, every widget is in a channel's index itself, so an app draws its first screen after one
-// request; past it, each stays a file of its own, asked for as it's drawn.
-export const MOST_INLINE = 200_000
-
 const DEPLOYMENTS = 'deployments.json'
 
 export function deploying(store: ReleasesStore) {
@@ -27,14 +23,6 @@ export function deploying(store: ReleasesStore) {
 
   const deployments = (id: string) => store.library(id).readJson<Deployment[]>(DEPLOYMENTS, [])
 
-  // Each file stays, so a loader reading only paths still finds it; one reading `definition` asks for nothing more.
-  async function withContents(id: string, index: ChannelIndex): Promise<ChannelIndex> {
-    const texts = await Promise.all(index.widgets.map((entry) => store.published(id).storage.read(entry.file)))
-    const size = texts.reduce((sum, text) => sum + (text?.length ?? 0), 0)
-    if (size > MOST_INLINE || texts.some((text) => text === undefined)) return index
-    return { ...index, widgets: index.widgets.map((entry, at) => ({ ...entry, definition: JSON.parse(texts[at]!) })) }
-  }
-
   // An index of a release (or one of its webviews, `at` its folder) as a channel has it: its paths from the library's folder.
   const pointedAt = (at: string, index: LibraryIndex, release: number, deployedAt: string): ChannelIndex => ({
     ...index,
@@ -42,6 +30,7 @@ export function deploying(store: ReleasesStore) {
     deployedAt,
     widgets: index.widgets.map((entry) => ({ ...entry, file: at + entry.file })),
     ...(index.layouts && { layouts: at + index.layouts }),
+    ...(index.bundle && { bundle: { ...index.bundle, file: at + index.bundle.file } }),
   })
 
   // Each of the release's webviews on the channel too, `index.<webview>.json`; one the release hasn't got is taken off.
@@ -51,11 +40,7 @@ export function deploying(store: ReleasesStore) {
     const webviews = await files.namesUnder(`${versionFolder(number)}/webviews`)
     for (const webview of webviews) {
       const index = await files.readJson<LibraryIndex | undefined>(`${at}${webview}/index.json`, undefined)
-      if (index)
-        await files.storage.write(
-          channelFile(channel, webview),
-          JSON.stringify(await withContents(id, pointedAt(`${at}${webview}/`, index, number, deployedAt))),
-        )
+      if (index) await files.storage.write(channelFile(channel, webview), JSON.stringify(pointedAt(`${at}${webview}/`, index, number, deployedAt)))
     }
     const before = (await files.readJson<ChannelIndex | undefined>(CHANNEL_FILES[channel], undefined))?.webviews ?? []
     for (const gone of before.filter((webview) => !webviews.includes(webview))) await files.storage.remove(channelFile(channel, gone))
@@ -70,7 +55,7 @@ export function deploying(store: ReleasesStore) {
     const deployedAt = new Date().toISOString()
     const webviews = await deployWebviews(id, channel, number, deployedAt)
     const pointed = { ...pointedAt(at, index, number, deployedAt), ...(webviews.length && { webviews }) }
-    await store.published(id).storage.write(CHANNEL_FILES[channel], JSON.stringify(await withContents(id, pointed)))
+    await store.published(id).storage.write(CHANNEL_FILES[channel], JSON.stringify(pointed))
     await store.library(id).writeJson(DEPLOYMENTS, [{ channel, release: number, deployedAt }, ...(await deployments(id))])
   }
 

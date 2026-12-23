@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { buildIssues, createPublication, kitManifest } from '@curlytail/core/editing'
-import { loadPublished } from '../fixtures'
+import { buildProblems, createPublication, kitManifest } from '@curlytail/core/editing'
+import { loadPublished, withoutBundle } from '../fixtures'
 
 // A Curlytail that knows a widget feature an older one would ignore and draw wrong: a widget hidden on some screens.
 vi.mock('../../src/formats/featureList', () => ({
@@ -34,10 +34,10 @@ describe('a widget feature', () => {
       "Hidden: It uses hidden-on, which the app installed doesn't know: install a newer build of the app first",
     ])
     const fromNewer = { ...note, id: 'later', requires: ['hidden-on', 'glows'] }
-    const publication = createPublication(kit, [note, fromNewer])
+    const publication = withoutBundle(createPublication(kit, [note, fromNewer]))
     publication.files[publication.index.widgets[1]!.file] = JSON.stringify(fromNewer)
     expect((await loadPublished(kit, publication)).skipped).toEqual([
-      { id: 'later', name: 'Note', issues: [{ message: "It needs glows, which this Curlytail doesn't know: it was made with a newer one" }] },
+      { id: 'later', name: 'Note', problems: [{ message: "It needs glows, which this Curlytail doesn't know: it was made with a newer one" }] },
     ])
   })
 })

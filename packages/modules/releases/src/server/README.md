@@ -12,6 +12,7 @@ by the sdk's contracts for the `builds` and `extensions` services.
 | `releases.ts`        | `releaseStore(store)`: the releases recorded, and `publish`                                |
 | `releaseLook.ts`     | `lookOf`, the hashes of a release's look; `fileHash`, a widget's hash from its file's name |
 | `described.ts`       | `describedReleases`: releases as the pages list them                                       |
+| `widgetVersions.ts`  | `widgetVersions(releases)`: each widget's versions, numbered once for the list and History |
 | `deploying.ts`       | `deploying(store)`: where each channel points, every deploy, and `deploy`                  |
 | `channelCheck.ts`    | `channelCheck`: whether a release goes on a channel with the apps installed now            |
 | `installCheck.ts`    | `installCheck(modules, context, body)`: a build about to be installed, checked             |
@@ -20,9 +21,10 @@ by the sdk's contracts for the `builds` and `extensions` services.
 | `puttingBack.ts`     | `puttingBack(store, releases)`: a release or a widget's version put back                   |
 
 - `routes.ts` lets a release through only once the `builds` service (its build) and the `extensions` service (its
-  dev links) let it, and a channel only once `channelCheck` does.
+  dev links and kept copies) let it, and a channel only once `channelCheck` does.
 - `publish` writes a release's files once under `versions/<n>/`, its index last, then its record.
-- `deploy` makes a channel's index from the release's, inlining every widget up to `MOST_INLINE`.
+- `deploy` makes a channel's index from the release's, its widgets, layouts and bundle at their paths from the library.
+- `publishProblem` refuses a bundle that doesn't hold each widget as its own file does, as only the files are checked.
 - `installCheck` checks every library running the build that the person may see (`builds`' `running`).
 - `puttingBack` keeps a template copy's draft `template`, as a release has none. It saves the drafts at the revision
   it read them at, so a save made meanwhile is refused (409), never lost.

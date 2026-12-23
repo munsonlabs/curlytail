@@ -18,11 +18,12 @@ const mini: Definition = {
 }
 
 describe('createPublication', () => {
-  it('answers an index and a file per widget, each named by a hash of what’s in it, the index last', () => {
+  it('answers an index, a file per widget and one of every widget, each named by a hash of what’s in it, the index last', () => {
     const { index, files } = createPublication(kit, [productCard, mini], { publishedAt: '2026-10-10T09:00:00.000Z' })
     expect(Object.keys(files)).toEqual([
       expect.stringMatching(/^widgets\/product-card\.[a-z0-9]+\.json$/),
       expect.stringMatching(/^widgets\/mini\.[a-z0-9]+\.json$/),
+      expect.stringMatching(/^library\.[a-z0-9]+\.json$/),
       'index.json',
     ])
     expect(index).toEqual({
@@ -30,13 +31,15 @@ describe('createPublication', () => {
       version: 1,
       kit: 'shop',
       publishedAt: '2026-10-10T09:00:00.000Z',
-      checked: kitStamp(kit),
+      checked: createPublication(kit, []).index.checked,
+      bundle: { file: Object.keys(files)[2], bytes: new TextEncoder().encode(files[Object.keys(files)[2]]).byteLength },
       widgets: [
         { id: 'product-card', file: Object.keys(files)[0] },
         { id: 'mini', name: 'Mini', match: mini.match, file: Object.keys(files)[1] },
       ],
     })
     expect(JSON.parse(files[index.widgets[1].file])).toEqual(mini)
+    expect(JSON.parse(files[index.bundle!.file])).toEqual({ [index.widgets[0].file]: productCard, [index.widgets[1].file]: mini })
     expect(JSON.parse(files['index.json'])).toEqual(index)
   })
 
@@ -44,6 +47,12 @@ describe('createPublication', () => {
     const fileOf = (definition: Definition) => createPublication(kit, [definition]).index.widgets[0].file
     expect(fileOf(structuredClone(mini))).toBe(fileOf(mini))
     expect(fileOf({ ...mini, name: 'Changed' })).not.toBe(fileOf(mini))
+  })
+
+  it('names its bundle anew whenever a widget in it changes, and the same when none does', () => {
+    const bundleOf = (definitions: Definition[]) => createPublication(kit, definitions).index.bundle?.file
+    expect(bundleOf([productCard, structuredClone(mini)])).toBe(bundleOf([productCard, mini]))
+    expect(bundleOf([productCard, { ...mini, name: 'Changed' }])).not.toBe(bundleOf([productCard, mini]))
   })
 
   it('puts the library’s vars in the index, leaving each widget’s file as it was', () => {

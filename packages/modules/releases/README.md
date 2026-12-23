@@ -59,8 +59,9 @@ as `@curlytail/studio/channels`.
 
 ## Channels
 
-- A channel's index is the release's, with paths from the library's folder, which release, when, and its build. Each
-  widget's `definition` is inlined while they come to no more than `MOST_INLINE` (200,000 characters of JSON).
+- A channel's index is the release's, with paths from the library's folder, which release, when, and its build. Its
+  `bundle` names the release's, so a loader reads a small library's widgets in one request, from a file kept for good.
+  The studio's `onChannel` reads every widget from it, and from each widget's file when it can't.
 - Pointing a channel back is a rollback: nothing else is written. Every deploy is recorded in `deployments.json`.
 - With `builds`, it's checked again as it goes: Live with every app the library names, Preview with the one it's
   edited with. Another build that still draws it adds a `note`. One that can't is refused 409.

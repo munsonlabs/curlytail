@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit, createLibraryLoader, Widget } from '@curlytail/core'
 import type { Definition, IndexCache, Publication } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
+import { servedFiles, withoutBundle } from '../fixtures'
 
 const checker = vi.hoisted(() => ({ calls: 0 }))
 vi.mock('../../src/definitions/validate', async (importOriginal) => {
@@ -170,15 +171,14 @@ describe('an index that isn’t stamped', () => {
     expect(widget.get('[data-node-id="inside"]').text()).toBe('In the slot')
   })
 
-  it('reads each component’s file once, though it’s read to check with and loaded as a widget too', async () => {
-    const server = serverOf(createPublication(kit, [badged, broken, badge]).files)
+  it('reads each component’s file once, though it’s read to check with and loaded as a widget too, and no other widget’s to check with', async () => {
+    const server = serverOf(withoutBundle(createPublication(kit, [badged, broken, badge])).files)
     const library = createLibraryLoader(kit, INDEX_URL, { fetch: server.fetch })
     await Promise.all([library.load('badged'), library.load('badge')])
     expect(server.fetch.mock.calls.map(([url]) => url.pathname.replace(/^\/lib\//, '').split('.')[0])).toEqual([
       'index',
-      'widgets/badged',
-      'widgets/broken',
       'widgets/badge',
+      'widgets/badged',
     ])
   })
 })

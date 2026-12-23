@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { createLibraryLoader } from '@curlytail/core'
 import { createClient } from '@curlytail/sdk/client'
 import { copyFromTemplate, kitManifest } from '@curlytail/core/editing'
 import { releasesClient } from '@curlytail/releases/client'
-import { MOST_INLINE } from '../src/server/deploying'
-import { ADDRESS, card, front, kit, quote, studioOverApp, studioWith, withoutQuote } from './fixtures/studio'
+import { ADDRESS, card, extensionsWith, front, kit, quote, studioOverApp, studioWith, withoutQuote } from './fixtures/studio'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -65,14 +65,31 @@ describe('a channel', () => {
     })
   })
 
-  it('carries every widget of a small library in its index, and leaves a large one’s in their files', async () => {
+  it('points the index at the release’s bundle, from which a loader reads a small library in one request', async () => {
     const { studio, releases } = await libraryWithReleases(1)
-    await releases.publish('news', { widgets: [card('x'.repeat(MOST_INLINE))] })
     await releases.deploy('news', 'live', 1)
-    expect(channelIndex(studio).widgets[0].definition.root.children[0].props.text).toBe('Release 1')
-    await releases.deploy('news', 'live', 2)
-    expect(channelIndex(studio).widgets[0]).not.toHaveProperty('definition')
-    expect((await releases.onChannel('news', 'live')).widgets[0]?.id).toBe('card')
+    const index = channelIndex(studio)
+    expect(index.bundle.file).toMatch(/^versions\/1\/library\.[a-z0-9]+\.json$/)
+    expect(index.widgets[0]).not.toHaveProperty('definition')
+    const asked: string[] = []
+    const fetch = (url: URL) => (asked.push(url.pathname), studio.fetchPublished(url))
+    const loader = createLibraryLoader(kit, 'https://studio.example.com/published/news/index.json', { fetch })
+    expect((await loader.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Release 1' })
+    expect(asked).toEqual(['/published/news/index.json', `/published/news/${index.bundle.file}`])
+  })
+
+  it('gives the studio what’s on a channel from its bundle in one request, or from each widget’s file without it', async () => {
+    const { studio, releases } = await libraryWithReleases(0)
+    await releases.publish('news', { widgets: [card(), quote] })
+    await releases.deploy('news', 'live', 1)
+    const bundle = `/published/news/${channelIndex(studio).bundle.file}`
+    const asked: string[] = []
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => (asked.push(new URL(url).pathname), studio.asked(url, init)))
+    const ids = async () => (await releases.onChannel('news', 'live')).widgets.map((widget) => widget.id)
+    expect(await ids()).toEqual(['card', 'quote'])
+    expect(asked.filter((path) => path.includes('/versions/'))).toEqual([bundle])
+    studio.files.delete(bundle.slice(1))
+    expect(await ids()).toEqual(['card', 'quote'])
   })
 
   it('points the index at the release’s layouts, which the loader reads from there', async () => {
