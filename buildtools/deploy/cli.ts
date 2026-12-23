@@ -18,6 +18,7 @@ const SETTINGS = [
   ['OIDC_*', 'api, optional: every other OIDC_ setting the server reads, OIDC_EMAIL_CLAIM among them'],
   ['CURLYTAIL_CLIENT_ID, CURLYTAIL_CLIENT_SECRET', 'api, optional: the deploy’s own client of the provider, for the publishing check'],
   ['ANTHROPIC_API_KEY', 'api, optional: a secret of the API’s, so it answers the AI itself on the Claude API'],
+  ['AI_DAILY_LIMIT', 'api, optional: the tokens each person may spend a day on the API’s own AI'],
   ['DEPLOY_PREVIEWS', 'sites, optional: true for a branch’s sites to call that branch’s own API, not the live one'],
 ]
 

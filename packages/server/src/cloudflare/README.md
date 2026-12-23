@@ -14,6 +14,7 @@ The `./cloudflare` entry: the server on Cloudflare, and nothing of Cloudflare an
 - takes its CORS origins from `STUDIO_ORIGINS`, and its bucket's folder from `STUDIO_FOLDER`, unless told otherwise;
 - answers with the handler's answer, or a 404 in a sentence for what isn't the server's;
 - makes its routes and modules once an isolate, and a store for each request;
+- hands each route the Worker's `waitUntil`, so what it starts can finish once the client has gone;
 - answers a `GET` under `/published/` through the edge's cache (`edgeCache()`, `caches.default` where there is one).
   When the bucket fails, it serves the last good answer (`throughCache`).
 

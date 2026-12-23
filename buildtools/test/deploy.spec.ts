@@ -120,18 +120,20 @@ describe('which API a deploy is for', () => {
     expect(branchSlug('fix/a-very-long-branch-name-indeed-it-is')).toBe('fix-a-very-long-branch-name')
   })
 
-  it('tells the API its studio’s address, a preview its folder, and each sign-in setting that’s set', () => {
+  it('tells the API its studio’s address, a preview its folder, and each sign-in and AI setting that’s set', () => {
     const env = {
       OIDC_ISSUER: 'https://auth.example.com',
       OIDC_AUDIENCE: 'https://api.example.com',
       OIDC_ALLOW_DOMAINS: ' example.com ',
       OIDC_CLIENT_ID: '',
+      AI_DAILY_LIMIT: '500000',
     }
     expect(apiVars(whichApi(), 'https://curlytail.pages.dev', env)).toEqual({
       STUDIO_ORIGINS: 'https://curlytail.pages.dev',
       OIDC_ISSUER: 'https://auth.example.com',
       OIDC_AUDIENCE: 'https://api.example.com',
       OIDC_ALLOW_DOMAINS: 'example.com',
+      AI_DAILY_LIMIT: '500000',
     })
     expect(apiVars(whichApi({ branch: 'feat/x' }), 'https://feat-x.curlytail.pages.dev', {})).toEqual({
       STUDIO_ORIGINS: 'https://feat-x.curlytail.pages.dev',

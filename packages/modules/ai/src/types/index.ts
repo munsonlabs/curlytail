@@ -157,9 +157,24 @@ export interface MadeBlock {
   block: Record<string, unknown>
 }
 
-// The little of a route's context the server part reads: the API's settings, with its key.
+// The little of the server's module store the server part keeps its use in: its own files, changed one at a time.
+export interface AiStore {
+  studio: {
+    readJson<Value>(key: string, fallback: Value): Promise<Value>
+    writeJson(key: string, value: unknown): Promise<void>
+  }
+  oneAtATime<Args extends unknown[], Result>(change: (...args: Args) => Promise<Result>): (...args: Args) => Promise<Result>
+}
+
+// The little of a route's context the server part reads: the API's settings, with its key; who asked, and what they
+// may do; and its own store.
 export interface AiRouteContext {
   env?: Record<string, any>
+  person?: string
+  access?: { admin: boolean; client?: string }
+  store: AiStore
+  // A Worker's `ctx.waitUntil`, which keeps what's handed to it running once the request's client has gone.
+  waitUntil?: (work: Promise<unknown>) => void
 }
 
 export type AiRouteAnswer = (request: Request, context: AiRouteContext) => Promise<Response>
@@ -178,6 +193,15 @@ export interface CallOptions {
 
 // One of the AI's calls (`CALLS`): a request in, its answer out, or a throw saying why not.
 export type AiCall = (request: unknown, options?: CallOptions) => Promise<any>
+
+// Where a person stands today with the API's own AI: tokens used, the limit when there's one, and when the day turns;
+// `problem` when the limit is set wrong, so the AI answers nothing.
+export interface HostedToday {
+  used: number
+  limit?: number
+  problem?: string
+  resetsAt: string
+}
 
 // A Curlytail AI on someone's own machine, as Settings connects it: its address and the token it printed.
 export interface AiAddress {

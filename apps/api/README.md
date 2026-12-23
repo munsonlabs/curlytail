@@ -37,6 +37,8 @@ npm test             # the Worker, and pruning a branch's API
   set, as `dev:example` and `dev:oidc` set them, it lets in only that provider's tokens.
 - With `ANTHROPIC_API_KEY`, a secret, it answers the AI's calls itself on the Claude API (the AI module's
   `src/hosted/`). The deploy sets it with `wrangler secret put`, never as a var.
+- `AI_DAILY_LIMIT` is the tokens each person may spend a day on it, a whole number; unset, no limit. Set wrong, the AI
+  answers nothing until it's put right.
 - In dev it keeps its libraries in `server/data/` (git ignores it), or the folder `STUDIO_DATA` names. Builds
   offers `CURLYTAIL_APP` as a new library's app, and the Curlytail AI runs on the login of whoever runs it.
 - In dev, builds and extensions read addresses on this machine (`onThisMachine`). The Worker, under
@@ -50,8 +52,9 @@ npm test             # the Worker, and pruning a branch's API
 the bucket when it's missing, builds every package, deploys the Worker with its settings, and checks from outside that
 the API asks for a token and the deploy's own client gets in and publishes.
 
-- Its settings are `STUDIO_ORIGINS` and each of the studio's sign-in settings that's set (`apps/studio`'s README), and
-  `ANTHROPIC_API_KEY` as a secret when it's set. When it's not, the deploy deletes the one the Worker kept.
+- Its settings are `STUDIO_ORIGINS`, each of the studio's sign-in settings that's set (`apps/studio`'s README), and
+  `AI_DAILY_LIMIT` when it's set. `ANTHROPIC_API_KEY` goes as a secret when it's set; when it's not, the deploy deletes
+  the one the Worker kept.
 - Its address is `https://curlytail-api.<subdomain>.workers.dev`, or the domain `API_ADDRESS` names.
 - The token needs **Workers Scripts** Edit, **Workers R2 Storage** Edit and **Cloudflare Pages** Edit, as it makes the
   studio's Pages project too. The account needs R2 turned on once.

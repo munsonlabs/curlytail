@@ -43,6 +43,9 @@ export interface Auth {
 export interface Host {
   storage: Storage
   env?: Env
+  // A Worker's `ctx.waitUntil`: what a route hands it keeps running once whoever asked has gone, where a Worker would
+  // otherwise stop it. Elsewhere there's none, and nothing is stopped.
+  waitUntil?: (work: Promise<unknown>) => void
 }
 
 // `role`, the least a request needs for it; none for what's published, which is open.

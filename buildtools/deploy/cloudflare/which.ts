@@ -65,11 +65,14 @@ const SERVER_SIGN_IN = [
   'OIDC_ADMINS',
 ]
 
+/** The AI module's settings of the API's: the tokens each person may spend a day on its own AI. */
+export const AI_SETTINGS = ['AI_DAILY_LIMIT']
+
 type Environment = Record<string, string | undefined>
 
-/** The API's settings: its studio's address for CORS, a preview's folder, and its sign-in, each that's set here. */
+/** The API's settings: its studio's address for CORS, a preview's folder, its sign-in and its AI's, each that's set here. */
 export function apiVars(api: { folder: string }, studioAddress: string, env: Environment = process.env): Record<string, string> {
-  const signIn = SERVER_SIGN_IN.filter((name) => env[name]?.trim()).map((name) => [name, env[name]!.trim()])
+  const signIn = [...SERVER_SIGN_IN, ...AI_SETTINGS].filter((name) => env[name]?.trim()).map((name) => [name, env[name]!.trim()])
   return { STUDIO_ORIGINS: studioAddress, ...(api.folder && { STUDIO_FOLDER: api.folder }), ...Object.fromEntries(signIn) }
 }
 

@@ -79,3 +79,5 @@ jobs:
           CURLYTAIL_CLIENT_SECRET: ${{ secrets.CURLYTAIL_CLIENT_SECRET }}
           # The key the API asks the Claude API with, so it answers the AI itself: optional, and only ever a secret.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The tokens each person may spend a day on it: unset, no limit.
+          AI_DAILY_LIMIT: ${{ vars.AI_DAILY_LIMIT }}

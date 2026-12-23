@@ -10,5 +10,7 @@
 is never a quiet wait. A failure is thrown in the AI's own sentence. The API's own is reached with the studio's login,
 through its client's `raw`, at `HOSTED_CALLS`.
 
+**`AiSettings.vue`** says **Hosted** where the API answers the AI itself, with today's tokens against the limit.
+
 **`connection.ts`.** The connection is checked as it's made and kept between visits. It's marked when the AI stops
 answering.

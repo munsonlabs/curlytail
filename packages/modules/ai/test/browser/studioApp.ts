@@ -18,7 +18,7 @@ export const card = (): Definition => ({
 export type Answers = Record<string, (body: Record<string, unknown>) => unknown>
 
 // The studio's server, as the studio asks it, over one library kept in memory, "news", and the AI's routes `answers`
-// has: with none, the studio's server runs no AI.
+// has: with none, the studio's server runs no AI. Its API's own (`/api/ai/…`) answer with no ping, as a deployed one does.
 export function serve(answers: Answers = {}) {
   const news = {
     drafts: [card()],
@@ -30,7 +30,7 @@ export function serve(answers: Answers = {}) {
   }
   const listed = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', widgets: 1 }]
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
-    if (path === '/api/ping') return Object.keys(answers).length ? { ok: true, ai: 'claude' } : undefined
+    if (path === '/api/ping') return Object.keys(answers).some((each) => !each.startsWith('/api/ai/')) ? { ok: true, ai: 'claude' } : undefined
     if (answers[path]) return (news.asked.push(path), answers[path](body))
     if (path === '/api/settings') return { settings: {} }
     if (path === '/api/libraries') return { libraries: listed }

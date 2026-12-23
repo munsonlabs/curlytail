@@ -58,7 +58,7 @@ afterEach(() => {
 
 describe('the AI answered by the API itself, on the Claude API', () => {
   it('says it answers the AI when it holds a key, and hands nothing on to the Claude API when it holds none', async () => {
-    expect(await (await api()('/api/ai/hosted')).json()).toEqual({ hosted: true })
+    expect(await (await api()('/api/ai/hosted')).json()).toMatchObject({ hosted: true })
     const asked = standInClaudeApi(() => ({ text: '{}' }))
     const without = api({})
     expect(await (await without('/api/ai/hosted')).json()).toEqual({ hosted: false })

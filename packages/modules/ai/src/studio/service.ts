@@ -4,7 +4,7 @@ import type { FontUpload } from '@curlytail/sdk/client'
 import { morph } from '@curlytail/pegboard'
 import { type CallName, HOSTED_CALLS } from '../calls'
 import { checkedGuide } from '../requests/guide'
-import type { AiCall } from '../types/index'
+import type { AiCall, HostedToday } from '../types/index'
 import { createAiClient } from './connect/aiClient'
 import { useAiConnection } from './connect/connection'
 
@@ -20,9 +20,14 @@ export function aiService(host: Host) {
   const own = createAiClient({ url: host.client.base })
   const hosted = createAiClient({ send: host.client.requests.raw, paths: HOSTED_CALLS })
   const ownStatus = ref<OwnStatus>('checking')
+  // Where the person stands today with the API's own AI, as it last said.
+  const hostedToday = ref<HostedToday>()
   const isHosted = () =>
-    host.client.requests.api<{ hosted?: boolean }>('GET', '/api/ai/hosted').then(
-      (answer) => answer.hosted === true,
+    host.client.requests.api<{ hosted?: boolean; today?: HostedToday }>('GET', '/api/ai/hosted').then(
+      (answer) => {
+        hostedToday.value = answer.today
+        return answer.hosted === true
+      },
       () => false,
     )
   let pinged: Promise<void> | undefined
@@ -45,6 +50,11 @@ export function aiService(host: Host) {
   return {
     connection,
     ownStatus,
+    hostedToday,
+    // Asks the API again where the person stands today, as Settings → AI opens.
+    async checkToday() {
+      if (ownStatus.value === 'hosted') await isHosted()
+    },
     checkOwn,
     call,
     answering,

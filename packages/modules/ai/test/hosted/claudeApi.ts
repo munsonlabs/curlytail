@@ -75,15 +75,15 @@ const streamOf = (reply: Reply, model: string) =>
     },
   )
 
-// `reply` answers each message asked; `sites` answers a page by its address.
-export function standInClaudeApi(reply: (asked: Asked) => Reply, sites: Record<string, [string, string]> = {}) {
+// `reply` answers each message asked, once it's ready; `sites` answers a page by its address.
+export function standInClaudeApi(reply: (asked: Asked) => Reply | Promise<Reply>, sites: Record<string, [string, string]> = {}) {
   const asked: Asked[] = []
   vi.stubGlobal('fetch', async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = String(input instanceof Request ? input.url : input)
     if (url.startsWith('https://api.anthropic.com/v1/messages')) {
       const sent = { headers: new Headers(init.headers), body: JSON.parse(init.body as string) as Asked['body'] }
       asked.push(sent)
-      const answer = reply(sent)
+      const answer = await reply(sent)
       if (answer.status) return Response.json(ERRORS[answer.status], { status: answer.status })
       return streamOf(answer, sent.body.model)
     }

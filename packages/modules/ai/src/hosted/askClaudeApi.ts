@@ -24,8 +24,8 @@ export interface ClaudeApiOptions {
   baseURL?: string
 }
 
-// The most an answer is written to: a whole library of widgets, with thinking first.
-const MAX_TOKENS = 64_000
+/** The most an answer is written to: a whole library of widgets, with thinking first. */
+export const MAX_TOKENS = 64_000
 
 type Effort = NonNullable<Anthropic.OutputConfig['effort']>
 

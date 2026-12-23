@@ -18,9 +18,20 @@ export const AI_ROUTES: RouteGroup[] = [
     id: 'hosted',
     title: 'The AI, answered by the API',
     about:
-      'Where the API holds a key for the Claude API, it answers the AI’s calls itself, as the studio’s pages ask them. A request that accepts application/x-ndjson hears each step as a { progress } line, then { answer } or { error }. Without a key, each call is a 404.',
+      'Where the API holds a key for the Claude API, it answers the AI’s calls itself, as the studio’s pages ask them. A request that accepts application/x-ndjson hears each step as a { progress } line, then { answer } or { error }. Each person has a limit a day, in tokens, where AI_DAILY_LIMIT sets one: past it, a call is a 429 saying when it resets, and while it’s set wrong, a 503. Without a key, each call is a 404.',
     routes: [
-      { method: 'GET', path: '/api/ai/hosted', role: 'viewer', does: 'Whether the API answers the AI itself.' },
+      {
+        method: 'GET',
+        path: '/api/ai/hosted',
+        role: 'viewer',
+        does: 'Whether the API answers the AI itself, and the tokens you’ve used today against the limit, with when it resets.',
+      },
+      {
+        method: 'GET',
+        path: '/api/ai/usage',
+        role: 'viewer',
+        does: 'A day’s use of the AI by person and job, in answers and tokens: everyone’s to an admin, else your own. ?day=2026-01-31',
+      },
       ...(Object.keys(CALLS) as CallName[]).map((name) => ({
         method: 'POST',
         path: HOSTED_CALLS[name],

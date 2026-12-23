@@ -80,6 +80,20 @@ describe('the studio’s Worker', () => {
     expect(mounted).toBe(1)
   })
 
+  it('hands a route its waitUntil, so what the route starts can finish once whoever asked has gone', async () => {
+    const counting = Promise.resolve()
+    const notes = {
+      name: 'notes',
+      routes: (router) => router.get('/', async (_request, context) => (context.waitUntil(counting), Response.json({}))),
+    }
+    const keptRunning: Promise<unknown>[] = []
+    const env = studio({ LET_IN_THIS_MACHINE: 'true' })
+    const answer = await cloudflareWorker({ modules: [notes] }).fetch(new Request('https://localhost/api/notes/'), env, {
+      waitUntil: (work) => void keptRunning.push(work),
+    })
+    expect([answer.status, keptRunning]).toEqual([200, [counting]])
+  })
+
   it('answers an API path it doesn’t have with a 404 once signed in, and any other path with a 404 in a sentence', async () => {
     expect((await ask('/api/nothing', studio(), signedIn)).status).toBe(404)
     const page = await ask('/', studio())

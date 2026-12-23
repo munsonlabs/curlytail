@@ -8,7 +8,7 @@ import { type Setting, settingIn } from '../auth/setting'
 import { isPublishedPath } from '../paths'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
-import type { Auth, Env, ServerModule, Storage } from '../types/index'
+import type { Auth, Env, Host, ServerModule, Storage } from '../types/index'
 import { r2Storage } from './r2'
 
 export { r2Storage, type R2Bucket } from './r2'
@@ -53,15 +53,16 @@ export function cloudflareWorker({
   bodyLimit,
 }: CloudflareOptions = {}) {
   const handle = createHandler({ auth, origins, modules, bodyLimit })
-  async function answer(request: Request, env: Env) {
-    return (await handle.fetch(request, { storage: studioStorage(env, bucket, folder), env })) ?? notTheServers()
+  async function answer(request: Request, env: Env, waitUntil?: Host['waitUntil']) {
+    return (await handle.fetch(request, { storage: studioStorage(env, bucket, folder), env, waitUntil })) ?? notTheServers()
   }
   return {
     fetch(request: Request, env: Env, context?: WorkerContext) {
       // What's published goes through the edge, so readers keep their widgets while the studio can't answer.
       const cache = isPublishedPath(new URL(request.url).pathname) ? edgeCache() : undefined
       const waitUntil = context && ((keeping: Promise<unknown>) => context.waitUntil(keeping))
-      return cache ? throughCache(request, () => answer(request, env), cache, { waitUntil }) : answer(request, env)
+      const answering = () => answer(request, env, waitUntil)
+      return cache ? throughCache(request, answering, cache, { waitUntil }) : answering()
     },
   }
 }

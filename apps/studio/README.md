@@ -61,6 +61,7 @@ The studio's `studio.json` is made from the API's settings: its address, and `OI
 | `OIDC_ALLOW_EMAILS`, `_DOMAINS`, `_GROUPS`, `_CLIENTS` | The API's, optional: who of the provider's may come in                       |
 | `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`       | The API's, optional: the deploy's own client of the provider, for its check  |
 | `ANTHROPIC_API_KEY`                                    | The API's, optional: a secret, so it answers the AI itself on the Claude API |
+| `AI_DAILY_LIMIT`                                       | The API's, optional: the tokens each person may spend a day on its own AI    |
 | `OIDC_ROLE_CLAIM`                                      | The API's, optional: a claim of the provider's tokens holding a role         |
 | `OIDC_ADMINS`                                          | The API's, optional: who's an admin whatever their token says                |
 | `OIDC_EMAIL_CLAIM`, `_GROUPS_CLAIM`, `_PERSON_CLAIM`   | The API's, optional: the claims an email, groups and a person are read from  |

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseFormField, BaseInput, Card, StatusRow } from '@curlytail/pegboard'
 import { aiOf } from '../service'
@@ -9,7 +9,19 @@ const ai = aiOf(useHost())
 const { state, connect, disconnect, check } = ai.connection
 onMounted(() => {
   void check()
-  void ai.checkOwn()
+  void ai.checkOwn().then(ai.checkToday)
+})
+
+const tokens = (count: number) => count.toLocaleString('en')
+const hours = (until: string) => Math.max(1, Math.round((Date.parse(until) - Date.now()) / 3_600_000))
+
+// Today's use of the API's own AI, against the limit where there's one.
+const todaySaid = computed(() => {
+  const today = ai.hostedToday.value
+  if (!today) return ''
+  if (today.problem) return today.problem
+  if (today.limit === undefined) return `You’ve used ${tokens(today.used)} tokens today, with no limit.`
+  return `Today: ${tokens(today.used)} of ${tokens(today.limit)} tokens. It resets at midnight UTC, in ${hours(today.resetsAt)}h.`
 })
 
 const url = ref(state.url || 'http://127.0.0.1:4317')
@@ -34,7 +46,7 @@ const submit = () => connect(url.value.trim(), token.value.trim())
           ai.ownStatus.value === 'on'
             ? 'Its server answers, on the login of whoever runs it.'
             : ai.ownStatus.value === 'hosted'
-              ? 'Its API answers, on the Claude API with a key only it holds.'
+              ? `Its API answers, on the Claude API with a key only it holds. ${todaySaid}`
               : ai.ownStatus.value === 'checking'
                 ? 'Asking…'
                 : 'Its server runs no AI: connect one on your machine.'
