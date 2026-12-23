@@ -8,6 +8,7 @@ export type {
   ExtensionsServerContract,
   InstalledAppRead,
   ModuleServices,
+  ReleasesServerContract,
   ServerServices,
   SharingServerContract,
 } from './services'

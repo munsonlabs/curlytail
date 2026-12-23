@@ -6,6 +6,8 @@ import { answerError, notHere, notSaidJson, refused, sayJson, tooLarge } from '.
 import { answerPreflight, originsIn, withCors } from './cors'
 import { isOpenPath, isServerPath } from './paths'
 import { checkedModules, moduleServices, mountPublished, mountRoutes } from './modules/mountModules'
+import { mcpRoutes } from './mcp/mcpRoutes'
+import { protectedResourceRoutes } from './mcp/protectedResource'
 import { createRouter } from './router'
 import { accessRoutes } from './routes/access'
 import { draftingRoutes } from './routes/drafting'
@@ -56,11 +58,13 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
   fontRoutes(router)
   settingsRoutes(router, mounted)
   mountRoutes(router, mounted, services)
+  mcpRoutes(router, mounted, services)
+  protectedResourceRoutes(router, auth)
 
   async function answer(request: Request, path: string, host: Host): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, originsIn(origins, host.env ?? {}))
     const admitted = isOpenPath(path) ? undefined : await auth(request, host.env ?? {})
-    if (admitted === false) return refused(auth)
+    if (admitted === false) return refused(auth, request, host.env ?? {})
     if (admitted && notSaidJson(request)) return sayJson()
     const read = await bodyWithin(request, bodyLimit)
     return read ? answerRoute(read, path, host, admitted) : tooLarge(bodyLimit)

@@ -24,8 +24,17 @@ const extensionBlocks = async (library: string): Promise<Record<string, BlockSpe
 
 const named = (tools: AgentTool[], name: string) => tools.find((tool) => tool.name === name)!
 
+// A widget's file on this machine, as `curlytail-ai` gives the tools one.
+const files = { read: async (path: string) => readFileSync(path, 'utf8'), write: async (path: string, text: string) => writeFileSync(path, text) }
+
 describe('a kit’s tools for an agent', () => {
-  const tools = kitTools({ kit, samples: [{ id: 'a', type: 'seat' }], componentsOf: async () => [badge], extensionBlocks })
+  const tools = kitTools({ kit, samples: [{ id: 'a', type: 'seat' }], componentsOf: async () => [badge], extensionBlocks, files })
+
+  it('offer no file where they’re given none, as on a studio’s API', async () => {
+    const edit = named(kitTools({ kit }), 'edit_widget')
+    expect(edit.inputSchema.properties).not.toHaveProperty('path')
+    expect(await edit.run({ path: '/etc/hosts.json', edits: [] })).toEqual({ text: 'Give the widget.', isError: true })
+  })
 
   it('describe the kit and list its samples', async () => {
     expect(JSON.parse((await named(tools, 'describe_kit').run({})) as string)).toMatchObject({ id: 'votes' })

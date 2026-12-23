@@ -1,5 +1,5 @@
 import type { BlockSpec, Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
-import type { FeedAddress, KeptSamples } from '@curlytail/sdk/api'
+import type { FeedAddress, KeptSamples, Role } from '@curlytail/sdk/api'
 import type { Attempt } from '../requests/asking'
 
 // The app's examples for the AI's rules, by name (`{ bindPath: 'story.title' }`): its `ai.guide`.
@@ -166,6 +166,19 @@ export interface AiStore {
   oneAtATime<Args extends unknown[], Result>(change: (...args: Args) => Promise<Result>): (...args: Args) => Promise<Result>
 }
 
+// What the server part's tools for an agent read: a library's drafts and samples, kept as the studio keeps them; the
+// library `/mcp/<library>` names, and the person's role in it.
+export interface AiToolContext extends AiRouteContext {
+  params: Record<string, string>
+  role?: Role
+  store: AiStore & {
+    drafts(id: string): Promise<unknown[]>
+    revisions(id: string): Promise<{ drafts: number }>
+    saveDrafts(id: string, widgets: unknown[], revision?: number): Promise<unknown>
+    samples(id: string): Promise<KeptSamples>
+  }
+}
+
 // The little of a route's context the server part reads: the API's settings, with its key; who asked, and what they
 // may do; and its own store.
 export interface AiRouteContext {
@@ -292,13 +305,5 @@ export interface BuildJob extends Partial<Built> {
   error?: string
 }
 
-// What an agent's tool answers: its text, and whether it's the agent's to put right.
-export type AgentAnswer = string | { text: string; isError?: boolean }
-
-// A tool an agent calls (through MCP, say): what it sees of it, and what runs.
-export interface AgentTool {
-  name: string
-  description: string
-  inputSchema: Record<string, unknown>
-  run: (args: Record<string, unknown>) => AgentAnswer | Promise<AgentAnswer>
-}
+// A tool an agent calls (through MCP, say), and what it answers: the sdk's, which serves it.
+export type { McpAnswer as AgentAnswer, McpTool as AgentTool } from '@curlytail/sdk/mcp'

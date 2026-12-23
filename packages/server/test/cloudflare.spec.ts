@@ -36,7 +36,10 @@ describe('the studio’s Worker', () => {
   it('lets nothing in without a token from the studio’s provider, asking for one', async () => {
     for (const path of ['/api/me', '/api/libraries']) {
       const refused = await ask(path, studio())
-      expect([refused.status, refused.headers.get('www-authenticate')]).toEqual([401, 'Bearer realm="Curlytail studio"'])
+      expect([refused.status, refused.headers.get('www-authenticate')]).toEqual([
+        401,
+        `Bearer realm="Curlytail studio", resource_metadata="https://api.example.com/.well-known/oauth-protected-resource${path}"`,
+      ])
     }
   })
 

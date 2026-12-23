@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { createEditSchema } from '@curlytail/ai/requests'
-import { type AgentTool, kitTools, studioTools } from '@curlytail/ai/node'
+import { AGENT_INSTRUCTIONS, type AgentTool, type WidgetFiles, kitTools, studioTools } from '@curlytail/ai/node'
 import { type NodeApp, loadAppInNode } from '@curlytail/builds/node'
 import type { Definition } from '@curlytail/core'
 import { isComponent } from '@curlytail/core/editing'
@@ -9,8 +9,11 @@ import pkg from '../package.json' with { type: 'json' }
 import { serveMcp } from './mcp'
 import { buildStudio } from './studioClient'
 
-const INSTRUCTIONS =
-  "Curlytail widgets are JSON drawn by an app's kit. Read describe_kit first; check a widget with validate_widget and change one with edit_widget. With a studio: list_drafts, save_draft, then publish (to Preview), and make_live where it's allowed."
+// A widget's file on this machine, read and written back by `edit_widget` and `curlytail-ai edit`.
+export const machineFiles: WidgetFiles = {
+  read: (path) => readFile(path, 'utf8').catch(() => undefined),
+  write: (path, text) => writeFile(path, text),
+}
 
 export async function appOfOption(address: string | undefined): Promise<{ app: NodeApp; problem?: undefined } | { problem: string }> {
   if (!address) return { problem: 'Name the app whose kit it uses: --app, the address of the folder its app.json is in.' }
@@ -23,13 +26,13 @@ export function agentTools(app: NodeApp, studioAddress?: string, live = false): 
   const componentsOf = studio ? async (library: string) => ((await studio.drafts(library)) as Definition[]).filter(isComponent) : undefined
   const extensionBlocks = studio ? studio.extensionBlocks : undefined
   return [
-    ...kitTools({ kit: app.kit, samples: app.samples, componentsOf, extensionBlocks }),
+    ...kitTools({ kit: app.kit, samples: app.samples, componentsOf, extensionBlocks, files: machineFiles }),
     ...(studio ? studioTools({ kit: app.kit, studio, live }) : []),
   ]
 }
 
 export const serveAgent = (tools: AgentTool[], streams: Parameters<typeof serveMcp>[1]) =>
-  serveMcp({ name: 'curlytail-ai', version: pkg.version, instructions: INSTRUCTIONS, tools }, streams)
+  serveMcp({ name: 'curlytail-ai', version: pkg.version, instructions: AGENT_INSTRUCTIONS, tools }, streams)
 
 export const editSchema = (app: NodeApp) => JSON.stringify(createEditSchema(app.kit), null, 2)
 

@@ -3,7 +3,8 @@ import { type Fetch, currentFetch, keptDiscovery } from './discover'
 
 export interface TokenCheckerOptions {
   issuer: string
-  // What the token must be for (its `aud`); or, from a provider whose tokens carry none, the client it was given to.
+  // What the token must be for (its `aud`), or an address under it; or, from a provider whose tokens carry none, the
+  // client it was given to.
   audience?: string
   clientId?: string
   fetch?: Fetch
@@ -24,7 +25,6 @@ const CLOCK_TOLERANCE = 60
 
 const CLAIM_PROBLEMS: Record<string, string> = {
   iss: 'The token is from another issuer.',
-  aud: 'The token is for another audience.',
   nbf: "The token isn't good yet.",
 }
 
@@ -40,6 +40,11 @@ function tokenProblemOf(error: unknown): string | undefined {
 
 const givenTo = (claims: JWTPayload, clientId: string) => claims.client_id === clientId || claims.azp === clientId
 
+// A provider may name a token's audience by the address it was asked for (RFC 8707's `resource`), `<api>/mcp/news`,
+// so one under the audience is taken as for it too.
+const isFor = (claims: JWTPayload, audience: string) =>
+  [claims.aud ?? []].flat().some((aud) => aud === audience || aud.startsWith(`${audience.replace(/\/$/, '')}/`))
+
 export function tokenChecker({ issuer, audience, clientId, fetch = currentFetch }: TokenCheckerOptions): TokenChecker {
   if (!issuer) throw new Error('[curlytail] tokenChecker needs the issuer its tokens come from.')
   if (!audience && !clientId) throw new Error('[curlytail] tokenChecker needs an audience, or the clientId of a provider whose tokens carry none.')
@@ -54,10 +59,10 @@ export function tokenChecker({ issuer, audience, clientId, fetch = currentFetch 
     try {
       const { payload } = await jwtVerify(token, keys, {
         issuer: found.configuration.issuer,
-        audience,
         algorithms: ALGORITHMS,
         clockTolerance: CLOCK_TOLERANCE,
       })
+      if (audience && !isFor(payload, audience)) return { problem: 'The token is for another audience.' }
       if (!audience && !givenTo(payload, clientId!)) return { problem: 'The token was given to another client.' }
       return { claims: payload }
     } catch (error) {

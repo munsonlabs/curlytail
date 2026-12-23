@@ -34,7 +34,10 @@ domains, groups or clients are let in. An email counts only where the token says
 An issuer whose configuration or keys can't be read is answered 503 and logged, never refused 401: a studio answers a
 401 by signing in again, which would loop.
 
-**`anyOf.ts`.** A refusal asks for what the first auth that asks wants.
+**`anyOf.ts`.** A refusal asks for what the first auth that asks wants, and points where the first that says does.
+
+**`signInAt`.** An auth that takes a provider's tokens says where they come from, for a client that signs people in
+itself: `oidc()`'s is its issuer. A 401 then points to `/.well-known/oauth-protected-resource` and the path asked.
 
 **`roles.ts`.** `rolesFor` gives a token's role across the studio: the highest its role claim gives, or a viewer when it
 gives none. It's an admin when the claim says so, or when the `admins` list names it, whatever its token says, so a

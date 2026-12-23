@@ -116,7 +116,11 @@ export function oidc({
     const signedIn: SignedIn = { ...who, ...rolesFor(roles, who, checked.claims, env) }
     return typeof known === 'string' ? { person: known.toLowerCase(), ...signedIn } : signedIn
   }
-  return Object.assign(auth, { asksFor: 'Bearer realm="Curlytail studio"' })
+  const signInAt = (env: Env) => {
+    const from = settingIn(issuer, env)
+    return from ? { issuer: from } : undefined
+  }
+  return Object.assign(auth, { asksFor: 'Bearer realm="Curlytail studio"', signInAt })
 }
 
 // The settings a host reads from its environment, so a deployed studio's provider is its settings alone.

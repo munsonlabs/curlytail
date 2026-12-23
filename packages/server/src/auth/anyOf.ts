@@ -9,5 +9,6 @@ export function anyOf(...auths: Auth[]): Auth {
     return false
   }
   either.asksFor = auths.find((auth) => auth.asksFor)?.asksFor
+  either.signInAt = (env) => auths.map((auth) => auth.signInAt?.(env)).find(Boolean)
   return either
 }

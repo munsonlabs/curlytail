@@ -22,6 +22,7 @@ describe('the definitions entry', () => {
       'isRecord',
       'keepingTemplate',
       'layoutShapeProblems',
+      'manifestKit',
       'matchDefinition',
       'upgradeDefinition',
       'upgradeLayout',

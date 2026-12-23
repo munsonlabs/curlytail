@@ -95,7 +95,9 @@ describe('the AI’s server part', () => {
   function importedBy(file: string, seen = new Set<string>()): Set<string> {
     if (seen.has(file)) return seen
     seen.add(file)
-    for (const [, from] of readFileSync(file, 'utf8').matchAll(/^(?:import|export) (?!type )[^;]*? from '([^']+)'/gm))
+    for (const [, from] of readFileSync(file, 'utf8')
+      .matchAll(/^(?:import|export) (?!type )[^;]*? from '([^']+)'|import\('([^']+)'\)/gm)
+      .map(([found, at, loaded]) => [found, at ?? loaded]))
       if (from!.startsWith('.')) importedBy(`${join(dirname(file), from!)}.ts`.replace(/\/index\.ts\.ts$/, '/index.ts'), seen)
       else seen.add(from!)
     return seen

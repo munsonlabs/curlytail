@@ -57,6 +57,11 @@
       "import": "./dist/oidc/standin.mjs",
       "types": "./dist/oidc/standin.d.mts"
     },
+    "./mcp": {
+      "workspace-source": "./src/mcp/index.ts",
+      "import": "./dist/mcp.mjs",
+      "types": "./dist/mcp.d.mts"
+    },
     "./command": {
       "workspace-source": "./src/command/index.ts",
       "import": "./dist/command.mjs",

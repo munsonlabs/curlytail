@@ -9,5 +9,6 @@ export default curlytailLibrary({
   addresses: 'src/addresses/index.ts',
   oidc: 'src/oidc/index.ts',
   'oidc/standin': 'src/oidc/standin.ts',
+  mcp: 'src/mcp/index.ts',
   command: 'src/command/index.ts',
 })

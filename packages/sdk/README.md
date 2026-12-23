@@ -19,6 +19,7 @@ Curlytail without a screen: the server's paths and answers, its client, checking
 | `./addresses`    | Website addresses and hosts, and fetching only from a public one                         |
 | `./oidc`         | Tokens from any OIDC provider, checked or got by client credentials                      |
 | `./oidc/standin` | An OIDC issuer in memory, for tests and a dev server                                     |
+| `./mcp`          | An MCP server's answers to an agent, tools only, on stdio or over HTTP                   |
 | `./command`      | The `curlytail` command as a function, and `importLibraries`                             |
 
 ## Changing it

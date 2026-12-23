@@ -1,5 +1,5 @@
 import type { ModuleServices } from '@curlytail/sdk/server'
-import type { ReleaseDrawn, ReleasesRouteContext } from '../types/index'
+import type { ReleaseDrawn, ReleasesContext } from '../types/index'
 import { versionName } from '../versions'
 import { cantDraw } from './buildCheck'
 import { buildOf } from './installedBuild'
@@ -13,7 +13,7 @@ interface Checked {
 // another that still draws it, with a note saying so. Otherwise, what to do, in a sentence.
 async function appCheck(
   modules: ModuleServices,
-  context: ReleasesRouteContext,
+  context: ReleasesContext,
   at: { library: string; number: number; which?: string },
   drawn: ReleaseDrawn,
 ) {
@@ -36,7 +36,7 @@ async function appCheck(
 // edited with. The first error, else every note. Nothing to say without the builds module.
 export async function channelCheck(
   modules: ModuleServices,
-  context: ReleasesRouteContext,
+  context: ReleasesContext,
   { library, number, channel, drawn }: { library: string; number: number; channel: string; drawn: ReleaseDrawn },
 ): Promise<Checked> {
   const builds = modules.service('builds')

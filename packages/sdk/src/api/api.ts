@@ -42,6 +42,10 @@ export const PATHS = {
   publishedFontsCss: `${PUBLISHED_BASE}/:library/fonts.css`,
   publishedFont: `${PUBLISHED_BASE}/:library/fonts/:file`,
   previewFile: `${PUBLISHED_BASE}/samples/:library/:name`,
+  mcp: '/mcp',
+  libraryMcp: '/mcp/:library',
+  protectedResource: '/.well-known/oauth-protected-resource',
+  protectedResourceOf: '/.well-known/oauth-protected-resource/*',
 } as const
 
 export function fill(path: string, params: Record<string, string>): string {

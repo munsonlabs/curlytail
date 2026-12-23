@@ -24,8 +24,8 @@ npm test             # the Worker, and pruning a branch's API
 
 ## Changing it
 
-- It answers `/api/*`, letting in only its OIDC provider's tokens, and `/published/*`, open to any app. Anything else
-  is a 404. With no `OIDC_ISSUER`, it lets nobody in but to what it publishes.
+- It answers `/api/*` and `/mcp/*`, letting in only its OIDC provider's tokens, and `/published/*`, open to any app.
+  `/.well-known/oauth-protected-resource/*` tells an agent's connector which provider signs it in. Anything else is a 404. With no `OIDC_ISSUER`, it lets nobody in but to what it publishes.
 - Its modules are the studio's list, `studio-app/modules` (`apps/studio/src/modules.ts`). Under a Worker's export
   condition, and in its tsconfig, each `@curlytail/studio/modules/<name>` is that module's server part.
 - It imports only `@curlytail/studio`'s entries and its peers, as an app outside would. CORS is `STUDIO_ORIGINS`, and

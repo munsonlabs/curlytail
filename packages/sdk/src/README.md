@@ -12,4 +12,5 @@ Each folder is an entry of its own, with its own README. There's no main entry: 
 | `checks/`    | The `./checks` entry: a kit described, a widget's problems and icons said                                             |
 | `addresses/` | The `./addresses` entry: website addresses in text, and hosts told private by how they're written                     |
 | `oidc/`      | The `./oidc` entry: tokens from any standard OIDC provider; `./oidc/standin`, a provider for tests                    |
+| `mcp/`       | The `./mcp` entry: an MCP server's answers to an agent, tools only, on stdio or over HTTP                             |
 | `command/`   | The `curlytail` command, as `./command`: a kit described, widgets checked, libraries imported, backed up and restored |

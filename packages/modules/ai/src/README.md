@@ -15,6 +15,7 @@ What's at the top is an entry's:
 | `studio/`      | The prompt in the editor, the ask boxes, Match a website, and connecting an AI               |
 | `server.ts`    | Its server part: the AI answered on the Claude API with a key, and a build handed on         |
 | `hosted/`      | The AI answered by the API itself on the Claude API, streamed, with a key only it holds      |
+| `mcp/`         | The kit's and the studio's tools for an agent on the API's `/mcp`, one library's at a time   |
 | `forward.ts`   | `forwardBuild`, which hands a build to a Curlytail AI; `BUILD_PATHS`                         |
 | `routeList.ts` | `AI_ROUTES`, a build's routes as data for the studio's API page; `NOT_LISTED`                |
 | `calls.ts`     | `CALLS`: each of the AI's calls by the name the studio asks it, its path; `HOSTED_CALLS`     |

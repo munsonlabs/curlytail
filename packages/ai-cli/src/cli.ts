@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 import { AIS, type AiTools, type Tunnel, chooseAi, editWidget, evaluate, openTunnel } from '@curlytail/ai/node'
-import { agentTools, appOfOption, editSchema, readJson, serveAgent } from './agent'
+import { agentTools, appOfOption, editSchema, machineFiles, readJson, serveAgent } from './agent'
 import { scoredInWords, totalInWords } from './scores'
 import { serveAi } from './serve'
 import { USAGE } from './usage'
@@ -153,7 +153,7 @@ async function kitCommand(
   if (!path) throw new Mistyped('Name the widget file to edit, then the edits: a file, or - for stdin.')
   const read = await readJson(edits, input)
   if (read.problem !== undefined) throw new Mistyped(read.problem)
-  const answer = await editWidget(loaded.app.kit, { path, edits: read.json })
+  const answer = await editWidget(loaded.app.kit, { path, edits: read.json }, machineFiles)
   const { text, isError } = typeof answer === 'string' ? { text: answer, isError: false } : answer
   if (isError) throw new Mistyped(text)
   out(text)

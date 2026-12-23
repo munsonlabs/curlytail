@@ -62,7 +62,11 @@
   },
   "curlytail": {
     "uses": [
-      "layouts"
+      "builds",
+      "extensions",
+      "layouts",
+      "releases",
+      "sharing"
     ],
     "provides": [
       "ai"

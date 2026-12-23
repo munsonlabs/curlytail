@@ -204,7 +204,7 @@ describe('every route', () => {
     expect(handler.routes()).toHaveLength(listed.length)
   })
 
-  it('needs no login under /published/ or for /api/health, and one for the rest of /api/ once an auth is set', async () => {
+  it('needs no login under /published/, for /api/health or where to sign in, and one for the rest once an auth is set', async () => {
     for (const { method, path } of handler.routes()) {
       const filled = path
         .replace(':library', 'news')
@@ -213,7 +213,7 @@ describe('every route', () => {
         .replace(':name', 'feed.json')
         .replace('*', 'news/index.json')
       const { status } = await ask(method, filled, method === 'GET' ? undefined : {}, {})
-      if (path.startsWith('/published/') || path === '/api/health') expect([200, 404]).toContain(status)
+      if (path.startsWith('/published/') || path === '/api/health' || path.startsWith('/.well-known/')) expect([200, 404]).toContain(status)
       else expect([method, path, status]).toEqual([method, path, 401])
     }
   })

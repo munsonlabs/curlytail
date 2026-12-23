@@ -5,8 +5,8 @@ its paths (`paths.ts`, from the sdk's `PATHS`).
 
 - **Routes.** `router.ts` registers each route by method and path, with `:name` a part filled in (the sdk's
   `matchPath`). `routes/` says what each answers, over the store kept for the request's Storage.
-- **Paths.** `/published/` is open, to any site (CORS `*`). `/api/` answers only once its auth lets the request in,
-  and CORS only to the studio's `origins` (`cors.ts`). Any other path gets nothing.
+- **Paths.** `/published/` and where to sign in are open, to any site. `/api/` and `/mcp` answer only once its auth
+  lets the request in, and CORS only to the studio's `origins` (`cors.ts`). Any other path gets nothing.
 - **Bodies.** A body is read only up to `bodyLimit` (10 MB, by `wire/`), and one over it is answered 413 before any
   route reads it. A `POST` that doesn't say it's JSON is answered 415, so another site's form can't change anything.
 - **Errors.** A thrown `ServerError` (the sdk's, `@curlytail/sdk/server`) answers its status. Anything else is logged
@@ -21,6 +21,7 @@ its paths (`paths.ts`, from the sdk's `PATHS`).
 | `routes/`     | What each route answers, a file for each part of the API                                 |
 | `auth/`       | The auths that work on any host (`oidc`, `localOnly`, `anyOf`), and the roles            |
 | `access/`     | What a request let in may do, and each route's least role checked                        |
+| `mcp/`        | `/mcp`, each module's tools for an agent, and where a client signs in                    |
 | `problems/`   | What's wrong with what a request sends, as a sentence a route answers 400 with           |
 | `wire/`       | What goes over the wire kept lean: a body read within a limit, an answer tagged, gzipped |
 | `cache/`      | `throughCache`: an answer through the edge's cache, its last good one kept               |

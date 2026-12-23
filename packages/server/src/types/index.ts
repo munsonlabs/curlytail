@@ -1,4 +1,5 @@
 import type { Role } from '@curlytail/sdk/api'
+import type { McpTool } from '@curlytail/sdk/mcp'
 import type { AskedIn, ModuleServices, ServerServices } from '@curlytail/sdk/server'
 import type { Who } from '../access/who'
 import type { Store } from '../store/index'
@@ -33,10 +34,17 @@ export interface Access extends Who {
   admin: boolean
 }
 
+// Where a client that signs people in itself (an agent's connector) gets a token for this API: the provider's issuer.
+export interface SignInAt {
+  issuer: string
+}
+
 export interface Auth {
   (request: Request, env: Env): boolean | SignedIn | Promise<boolean | SignedIn>
   // What a refused request is asked to send (`WWW-Authenticate`), answered 401; without it, a 403.
   asksFor?: string
+  // Where its tokens come from, for `/.well-known/oauth-protected-resource`; nothing where none do.
+  signInAt?: (env: Env) => SignInAt | undefined
 }
 
 /** What a host gives the handler for each request. */
@@ -87,8 +95,20 @@ export interface ModuleRouter {
 // A module's own store for the request whose route's context (any module's) it's given.
 export type OwnStore = (context: AskedIn) => ModuleStore
 
+// What a module's MCP tools are made with: its route's context, with the request's role in the library `/mcp/<library>`
+// names (else across the studio).
+export type ModuleToolContext = ModuleRouteContext & { role?: Role }
+
+// A module's tools for an agent connected to `/mcp`, made for each request as the person it names; and what the agent
+// reads of them as it connects.
+export interface ModuleMcp {
+  instructions?: string
+  tools(context: ModuleToolContext, modules: ModuleServices): McpTool[] | Promise<McpTool[]>
+}
+
 export interface ServerModule {
   name: string
+  mcp?: ModuleMcp
   routes?(router: ModuleRouter, modules: ModuleServices): void
   published?(router: ModuleRouter, modules: ModuleServices): void
   provides?: Partial<ServerServices> | ((own: OwnStore, modules: ModuleServices) => Partial<ServerServices>)

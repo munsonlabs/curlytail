@@ -38,3 +38,11 @@ export async function checkRole(least: Role | undefined, context: RouteContext):
   const role = where ? where.role : access.role
   if (!roleAtLeast(role, least)) throw new ServerError(roleRefusal(least, role, where && `of ${where.name}`), 403)
 }
+
+/** A request's role where it is: in the library its path names, else across the studio; a publisher where roles are off. */
+export async function roleHere(context: RouteContext): Promise<Role | undefined> {
+  const access = accessIn(context.access)
+  if (!access.roles || access.admin) return 'publisher'
+  const where = await libraryNamed(context, access)
+  return where ? where.role : access.role
+}

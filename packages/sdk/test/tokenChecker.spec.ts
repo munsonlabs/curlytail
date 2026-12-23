@@ -35,6 +35,13 @@ describe('a token checked against its issuer', () => {
     expect(await forTheApi()(token)).toEqual({ problem: 'The token is for another audience.' })
   })
 
+  it('lets in one for an address under its audience, as a provider names one by the resource asked for, but not a look-alike', async () => {
+    const forNews = await issuer.sign({ aud: ['https://api.example.com/mcp/news'] })
+    const lookAlike = await issuer.sign({ aud: 'https://api.example.com.example.net/mcp' })
+    expect((await forTheApi()(forNews)).claims?.aud).toEqual(['https://api.example.com/mcp/news'])
+    expect(await forTheApi()(lookAlike)).toEqual({ problem: 'The token is for another audience.' })
+  })
+
   it('refuses one signed by a key that isn’t the issuer’s, under its key’s name or another', async () => {
     const forged = await issuer.sign({ aud: 'https://api.example.com' }, { stranger: true })
     const unknown = await issuer.sign({ aud: 'https://api.example.com' }, { stranger: true, keyId: 'someone-else' })

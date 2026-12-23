@@ -16,6 +16,7 @@ export interface ModuleServices {
 export interface ServerServices {
   builds: BuildsServerContract
   extensions: ExtensionsServerContract
+  releases: ReleasesServerContract
   sharing: SharingServerContract
 }
 
@@ -47,4 +48,10 @@ export interface ExtensionsServerContract {
   keptPaths(context: AskedIn, library: string): Promise<string[]>
   blocksOf(context: AskedIn, library: string): Promise<Record<string, BlockSpec>>
   restoreList(context: AskedIn, library: string, kept: readonly string[]): Promise<string[]>
+}
+
+/** `releases`: a library's drafts published as the studio's Publish does, put on Preview; and a release made live. */
+export interface ReleasesServerContract {
+  publish(context: AskedIn, library: string, note: string): Promise<{ number: number; problem?: undefined } | { problem: string }>
+  makeLive(context: AskedIn, library: string, release: number): Promise<unknown>
 }

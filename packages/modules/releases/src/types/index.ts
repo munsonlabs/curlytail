@@ -126,6 +126,9 @@ export interface ReleasesStore {
   library(id: string): KeptJson
   published(id: string): KeptJson
   drafts(id: string): Promise<unknown[]>
+  layouts(id: string): Promise<unknown[] | undefined>
+  theme(id: string): Promise<Record<string, unknown>>
+  icons(id: string): Promise<Record<string, unknown>>
   revisions(id: string): Promise<Revisions>
   // With `revision`, refused (409) when the drafts have been saved since that one.
   saveDrafts(id: string, widgets: unknown[], revision?: number): Promise<number>
@@ -136,9 +139,13 @@ export interface ReleasesStore {
   newHistoryStep(id: string): Promise<void>
 }
 
-export interface ReleasesRouteContext {
-  params: Record<string, string>
+// What publishing and deploying read: the module's own store for the request.
+export interface ReleasesContext {
   store: ReleasesStore
+}
+
+export interface ReleasesRouteContext extends ReleasesContext {
+  params: Record<string, string>
 }
 
 export type ReleasesRouteAnswer = (request: Request, context: ReleasesRouteContext) => Promise<Response>

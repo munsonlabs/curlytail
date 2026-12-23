@@ -229,11 +229,33 @@ export const SERVER_ROUTES: RouteGroup[] = [
     ],
   },
   {
+    id: 'mcp',
+    title: 'Agents',
+    about:
+      'An agent connects over MCP (Streamable HTTP), each message a JSON-RPC POST answered as JSON, with a token as any script, as the person it names. /mcp/<library> has the tools for that library’s kit.',
+    routes: [
+      { method: 'POST', path: PATHS.mcp, role: 'viewer', does: 'An MCP message: the modules’ tools, each held to the role it needs.' },
+      { method: 'POST', path: PATHS.libraryMcp, role: 'viewer', does: 'An MCP message, with the tools for the library’s kit.' },
+      { method: 'GET', path: PATHS.mcp, role: 'viewer', does: 'Answered 405: the server sends nothing of its own to listen for.' },
+      { method: 'GET', path: PATHS.libraryMcp, role: 'viewer', does: 'Answered 405, as GET /mcp is.' },
+      { method: 'DELETE', path: PATHS.mcp, role: 'viewer', does: 'Answered 405: there’s no session to end.' },
+      { method: 'DELETE', path: PATHS.libraryMcp, role: 'viewer', does: 'Answered 405, as DELETE /mcp is.' },
+    ],
+  },
+  {
     id: 'server',
     title: 'Server',
-    about: 'The server itself, open to anyone: a host’s checks ask it with no login.',
+    about: 'The server itself, open to anyone: a host’s checks ask it with no login, and a client where to sign in.',
     open: true,
-    routes: [{ method: 'GET', path: PATHS.health, does: 'Whether the server and its storage answer.' }],
+    routes: [
+      { method: 'GET', path: PATHS.health, does: 'Whether the server and its storage answer.' },
+      {
+        method: 'GET',
+        path: PATHS.protectedResource,
+        does: 'Where a client signs in for a token the API takes: the provider’s issuer, for the API (RFC 9728).',
+      },
+      { method: 'GET', path: PATHS.protectedResourceOf, does: 'The same, for an address under the API, as a 401 there points to.' },
+    ],
   },
 ]
 

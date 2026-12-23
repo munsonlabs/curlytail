@@ -25,7 +25,9 @@ describe('a bearer token from an OIDC provider', () => {
     for (const token of [undefined, 'not-a-token', await issuer.sign({ aud: 'https://other.example.com' })]) {
       const refused = await handler.fetch(carrying(token), { storage })
       expect(refused!.status).toBe(401)
-      expect(refused!.headers.get('www-authenticate')).toBe('Bearer realm="Curlytail studio"')
+      expect(refused!.headers.get('www-authenticate')).toBe(
+        'Bearer realm="Curlytail studio", resource_metadata="https://studio.example.com/.well-known/oauth-protected-resource/api/me"',
+      )
     }
   })
 

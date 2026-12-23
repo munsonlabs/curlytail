@@ -1,5 +1,5 @@
 import { type ModuleServices, bodyOf, knownLibrary, ServerError } from '@curlytail/sdk/server'
-import type { ChannelName, PublishBody, ReleasesRouter, ReleasesRouteContext } from '../types/index'
+import type { ChannelName, PublishBody, ReleasesContext, ReleasesRouter, ReleasesRouteContext } from '../types/index'
 import { versionName } from '../versions'
 import { releaseProblem } from './buildCheck'
 import { channelCheck } from './channelCheck'
@@ -16,7 +16,7 @@ import { releaseStore } from './releases'
 // A release goes out for the app as it's installed, with only what that build can draw. A page opened before another
 // build was installed says which it opened with, and is refused, so it can't release for the old one.
 // A library naming no app can't be released for one it doesn't name.
-async function checkedBuild(modules: ModuleServices, context: ReleasesRouteContext, library: string, body: PublishBody) {
+async function checkedBuild(modules: ModuleServices, context: ReleasesContext, library: string, body: PublishBody) {
   const build = await installedBuild(modules, context, library)
   if (build === null) throw new ServerError(`${library} names no app: say where its app is installed, on its Settings.`, 409)
   if (!build) return undefined
@@ -32,7 +32,7 @@ async function checkedBuild(modules: ModuleServices, context: ReleasesRouteConte
 
 // Readers' pages load the extensions a release names, so it names only the library's kept copies, never another address,
 // and none goes out while one is a dev link, which readers couldn't load.
-async function checkExtensions(modules: ModuleServices, context: ReleasesRouteContext, library: string, { publication, webviews = {} }: PublishBody) {
+async function checkExtensions(modules: ModuleServices, context: ReleasesContext, library: string, { publication, webviews = {} }: PublishBody) {
   const extensions = modules.service('extensions')
   const devLink = await extensions?.devLink(context, library)
   if (devLink) throw new ServerError(`${devLink.name} is a dev link: add its build’s zip in its place before publishing.`, 409)
@@ -62,6 +62,28 @@ function wholeNumber(value: unknown, what: string): number {
 
 const known = (context: ReleasesRouteContext) => knownLibrary(context, { webviews: false })
 
+/** A release of what's sent, checked against the app installed, kept; what the route and the `releases` service publish. */
+export async function publishSent(modules: ModuleServices, context: ReleasesContext, library: string, body: unknown) {
+  const problem = publishProblem(body)
+  if (problem) throw new ServerError(problem)
+  const sent = body as PublishBody
+  await checkExtensions(modules, context, library, sent)
+  const build = await checkedBuild(modules, context, library, sent)
+  const made = build && { build: build.app.version, buildLabel: build.app.appJson.label }
+  const publish = context.store.oneAtATime(releaseStore(context.store).publish)
+  return publish(library, { note: sent.note, publication: sent.publication, layouts: sent.layouts, webviews: sent.webviews, ...made })
+}
+
+/** A release put on a channel, checked again as the app installed may have changed since it was published. */
+export async function deployTo(modules: ModuleServices, context: ReleasesContext, library: string, channel: ChannelName, number: number) {
+  const releases = releasesIn(context.store)
+  const drawn = await releases.releaseOf(library, number)
+  const { error, note } = await channelCheck(modules, context, { library, number, channel, drawn })
+  if (error) throw new ServerError(error, 409)
+  await context.store.oneAtATime(releases.deploy)(library, channel, number)
+  return { channels: await releases.channels(library), ...(note && { note }) }
+}
+
 function releasesIn(store: ReleasesRouteContext['store']) {
   const own = releaseStore(store)
   return { ...own, ...deploying(store), ...releaseReading(store), ...puttingBack(store, own.releases) }
@@ -85,21 +107,7 @@ export function releasesRoutes(router: ReleasesRouter, modules: ModuleServices) 
     '/:library',
     async (request, context) => {
       const library = await known(context)
-      const body = await bodyOf(request)
-      const problem = publishProblem(body)
-      if (problem) throw new ServerError(problem)
-      const sent = body as PublishBody
-      await checkExtensions(modules, context, library, sent)
-      const build = await checkedBuild(modules, context, library, sent)
-      const made = build && { build: build.app.version, buildLabel: build.app.appJson.label }
-      const publish = context.store.oneAtATime(releaseStore(context.store).publish)
-      const release = await publish(library, {
-        note: sent.note,
-        publication: sent.publication,
-        layouts: sent.layouts,
-        webviews: sent.webviews,
-        ...made,
-      })
+      const release = await publishSent(modules, context, library, await bodyOf(request))
       return Response.json({ release }, { status: 201 })
     },
     'publisher',
@@ -113,12 +121,7 @@ export function releasesRoutes(router: ReleasesRouter, modules: ModuleServices) 
       const channel = context.params.channel as ChannelName
       if (!CHANNELS.includes(channel)) throw new ServerError(`No channel "${channel}": there's ${CHANNELS.join(' and ')}.`, 404)
       const number = wholeNumber(((await bodyOf(request)) as { release?: unknown }).release, 'The release')
-      const releases = releasesIn(context.store)
-      const drawn = await releases.releaseOf(library, number)
-      const { error, note } = await channelCheck(modules, context, { library, number, channel, drawn })
-      if (error) throw new ServerError(error, 409)
-      await context.store.oneAtATime(releases.deploy)(library, channel, number)
-      return Response.json({ channels: await releases.channels(library), ...(note && { note }) })
+      return Response.json(await deployTo(modules, context, library, channel, number))
     },
     'publisher',
   )

@@ -1,7 +1,8 @@
 import { PassThrough } from 'node:stream'
 import { describe, expect, it } from 'vite-plus/test'
 import type { AgentTool as Tool } from '@curlytail/ai/node'
-import { VERSIONS, serveMcp } from '../src/mcp'
+import { MCP_VERSIONS as VERSIONS } from '@curlytail/sdk/mcp'
+import { serveMcp } from '../src/mcp'
 
 const tools: Tool[] = [
   {
