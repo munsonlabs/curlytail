@@ -3,7 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BaseFormField, BaseInput, EditorSegmented, NameIdModal, useAction, useNotify } from '@curlytail/pegboard'
 import { startLibrary, templateOf } from '../host/template'
-import { type AppService, type HostApp, useHost } from '@curlytail/editor/host'
+import { type HostApp, useHost } from '@curlytail/editor/host'
 import { webAddressProblem } from '@curlytail/sdk/addresses'
 import { addressError, addressNote, cleanAddress, newLibraryProblem, startWithNote } from './newLibrary'
 
@@ -17,8 +17,8 @@ const id = ref('')
 const problem = computed(() => newLibraryProblem(id.value, host.libraries.value))
 
 // Where a module gives each library its own app (builds), a new one says where it's installed, and starts from its template.
-const apps = host.service<AppService>('app')
-const asksForApp = !!(apps?.appAt && apps.setAddress)
+const apps = host.service('app')
+const asksForApp = !!apps
 const address = ref('')
 const addressApp = shallowRef<HostApp>()
 const reading = ref(false)

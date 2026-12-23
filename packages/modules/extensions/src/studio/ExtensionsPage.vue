@@ -8,7 +8,7 @@ import { BaseButton, BaseIcon, BaseTooltip, CardGrid, CardGridSkeleton, SectionP
 import { EXTENSIONS_PATHS } from '../paths'
 import type { ShownExtension } from '../types/index'
 import type { Sent } from '../upload'
-import type { ExtensionsStudioService } from './service'
+import { extensionsOf } from './service'
 import ExtensionAdd from './ExtensionAdd.vue'
 import ExtensionCard from './ExtensionCard.vue'
 import { HEAVY_EXTENSIONS, totalOf } from './extensionCard'
@@ -19,7 +19,7 @@ const library = String(useRoute().params.library)
 const toast = useToaster()
 const notify = useNotify()
 // The frame draws this page only once the library's app is in: its own blocks are added to that app's kit.
-const own = host.service<ExtensionsStudioService>('extensions')!.forLibrary(library, host.appOf(library)!.kit)
+const own = extensionsOf(host).forLibrary(library, host.appOf(library)!.kit)
 const read = ref(false)
 void own.extensionsRead.finally(() => (read.value = true))
 

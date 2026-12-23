@@ -14,13 +14,13 @@ import {
 } from '@curlytail/pegboard'
 import { RELEASES_PATHS } from '../paths'
 import type { Deployment } from '../types/index'
-import type { ReleasesService } from './service'
+import { releasesOf } from './service'
 
 // Every time one of the library's channels was pointed at a release, newest first: an earlier one can be gone back
 // to, Live rolled back to it or Preview given it again.
 const props = defineProps<{ library: string }>()
 const host = useHost()
-const releases = host.service<ReleasesService>('releases')!
+const releases = releasesOf(host)
 const canPublish = computed(() => host.access.canCall(`POST ${RELEASES_PATHS.channel}`, props.library))
 const { published } = releases
 const toast = useToaster()

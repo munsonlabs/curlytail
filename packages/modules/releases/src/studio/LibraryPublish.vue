@@ -4,7 +4,7 @@ import type { Definition, IconSet, LayoutDefinition, TokenValues } from '@curlyt
 import { useHost } from '@curlytail/editor/host'
 import { RELEASES_PATHS } from '../paths'
 import PublishPopover from './PublishPopover.vue'
-import type { ReleasesService } from './service'
+import { releasesOf } from './service'
 import { usePublish } from './usePublish'
 import { usePublishState } from './usePublishState'
 
@@ -12,7 +12,7 @@ import { usePublishState } from './usePublishState'
 // changed since what's live read from the server as it opens, and what the page hasn't saved yet saved first.
 const props = defineProps<{ library: string; beforePublish?: () => Promise<unknown>; compact?: boolean }>()
 const host = useHost()
-const releases = host.service<ReleasesService>('releases')!
+const releases = releasesOf(host)
 const { publishing, publish } = usePublish({
   releases,
   client: host.client,

@@ -3,14 +3,14 @@ import type { Definition } from '@curlytail/core'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, useAction, useNotify, useToaster } from '@curlytail/pegboard'
 import { askForSample } from '../../requests/index'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 import { libraryForAi } from './libraryForAi'
 
 const props = defineProps<{ library: string; definition: Definition; drafts: readonly Definition[] }>()
 const host = useHost()
 const notify = useNotify()
 const toast = useToaster()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 void ai.checkOwn()
 const workspace = host.workspaceFor(props.library)!
 

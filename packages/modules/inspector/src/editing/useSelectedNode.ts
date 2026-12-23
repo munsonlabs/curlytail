@@ -2,7 +2,6 @@ import { computed } from 'vue'
 import { useCopy } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import { findNode, parentOf, slotNames } from '@curlytail/core/editing'
-import type { AiContract } from '@curlytail/editor/host'
 import { addableBlocks } from '../model/blocks'
 import { hiddenIn, setHidden } from '../model/fields'
 import { fitsIn, slotChoices } from '../model/fits'
@@ -14,39 +13,39 @@ import { useEditing } from './useEditing'
 
 // The node selected, and everything that can be done to it, as actions and as the menus that offer them.
 export function useSelectedNode() {
-  const { studio, kit, applyAndSelect } = useEditing()
-  const definition = () => studio.selected
-  const node = computed(() => (studio.selected && studio.node ? findNode(studio.selected.root, studio.node) : undefined))
+  const { editor, kit, applyAndSelect } = useEditing()
+  const definition = () => editor.selected
+  const node = computed(() => (editor.selected && editor.node ? findNode(editor.selected.root, editor.node) : undefined))
   const spec = computed(() => (node.value ? kit.value.blocks[node.value.type] : undefined))
-  const isRoot = computed(() => !!node.value && node.value.id === studio.selected?.root.id)
-  const parent = computed(() => (studio.selected && node.value ? parentOf(studio.selected.root, node.value.id) : undefined))
-  const hidden = computed(() => (studio.selected ? hiddenIn(studio.selected, studio.pinned) : new Set<string>()))
-  const editsStructure = computed(() => !!node.value && !studio.pinned && !isRoot.value)
+  const isRoot = computed(() => !!node.value && node.value.id === editor.selected?.root.id)
+  const parent = computed(() => (editor.selected && node.value ? parentOf(editor.selected.root, node.value.id) : undefined))
+  const hidden = computed(() => (editor.selected ? hiddenIn(editor.selected, editor.pinned) : new Set<string>()))
+  const editsStructure = computed(() => !!node.value && !editor.pinned && !isRoot.value)
 
-  const apply = (edit: (widget: NonNullable<typeof studio.selected>, id: string) => typeof studio.selected) => {
+  const apply = (edit: (widget: NonNullable<typeof editor.selected>, id: string) => typeof editor.selected) => {
     const widget = definition()
     if (!widget || !node.value) return
     const next = edit(widget, node.value.id)
-    if (next && next !== widget) studio.apply(next)
+    if (next && next !== widget) editor.apply(next)
   }
 
   function remove() {
     if (!editsStructure.value) return
     const up = parent.value?.id
     apply(removeNode)
-    studio.selectNode(up)
+    editor.selectNode(up)
   }
   const duplicate = () => editsStructure.value && applyAndSelect(duplicateNode(definition()!, node.value!.id))
   const wrap = () => editsStructure.value && applyAndSelect(wrapInStack(definition()!, node.value!.id))
-  const move = (by: number) => !isRoot.value && apply((widget, id) => moveBy(widget, studio.pinned, id, by))
+  const move = (by: number) => !isRoot.value && apply((widget, id) => moveBy(widget, editor.pinned, id, by))
   const toggleHidden = (id = node.value?.id) =>
-    id && studio.pinned && id !== studio.selected?.root.id && studio.apply(setHidden(definition()!, studio.pinned, id, !hidden.value.has(id)))
-  const removeOrHide = () => (studio.pinned ? toggleHidden() : remove())
-  const selectContainer = () => parent.value && studio.selectNode(parent.value.id)
+    id && editor.pinned && id !== editor.selected?.root.id && editor.apply(setHidden(definition()!, editor.pinned, id, !hidden.value.has(id)))
+  const removeOrHide = () => (editor.pinned ? toggleHidden() : remove())
+  const selectContainer = () => parent.value && editor.selectNode(parent.value.id)
   const canIndent = computed(() => editsStructure.value && !!indentTarget(kit.value, definition()!, node.value!.id))
   const canMoveOut = computed(() => editsStructure.value && canOutdent(definition()!, node.value!.id))
 
-  const ai = computed(() => studio.service<AiContract>('ai'))
+  const ai = computed(() => editor.service('ai'))
   const copy = useCopy()
   const copyJson = () => node.value && void copy(JSON.stringify(node.value, null, 2), `Copied #${node.value.id} as JSON`)
 
@@ -65,7 +64,7 @@ export function useSelectedNode() {
 
   // Inside a container, by its slots when it has any; after anything else; both for a container that isn't the root.
   const addItems = computed((): BaseMenuItem[][] => {
-    if (!node.value || studio.pinned) return []
+    if (!node.value || editor.pinned) return []
     if (!spec.value?.container) return [blockItems('after')]
     const slots = slotNames(spec.value)
     const inside = slots.length
@@ -108,12 +107,12 @@ export function useSelectedNode() {
     [
       { label: 'Copy as JSON', icon: 'i-lucide-clipboard', onSelect: copyJson },
       // The JSON is Full's: Simple has no panel to show it in.
-      ...(studio.simple
+      ...(editor.simple
         ? []
-        : [{ label: 'Show in the JSON', icon: 'i-lucide-braces', onSelect: () => node.value && void studio.showInJson(node.value.id) }]),
+        : [{ label: 'Show in the JSON', icon: 'i-lucide-braces', onSelect: () => node.value && void editor.showInJson(node.value.id) }]),
     ],
     [
-      studio.pinned
+      editor.pinned
         ? {
             label: node.value && hidden.value.has(node.value.id) ? 'Show in this variant' : 'Hide in this variant',
             icon: 'i-lucide-eye-off',
@@ -135,14 +134,14 @@ export function useSelectedNode() {
       },
       { label: 'Out of its container', icon: 'i-lucide-indent-decrease', disabled: !canMoveOut.value, onSelect: () => apply(outdentNode) },
       ...(slotItems.value.length
-        ? [{ label: `Slot in the ${parent.value?.type}`, icon: 'i-lucide-panels-top-left', disabled: !!studio.pinned, children: slotItems.value }]
+        ? [{ label: `Slot in the ${parent.value?.type}`, icon: 'i-lucide-panels-top-left', disabled: !!editor.pinned, children: slotItems.value }]
         : []),
     ],
-    designPanelItems(studio),
+    designPanelItems(editor),
   ])
 
   return {
-    studio,
+    editor,
     kit,
     node,
     spec,

@@ -5,7 +5,7 @@ import { useHost } from '@curlytail/editor/host'
 import { AiMark, BaseButton, BasePopover, BaseTooltip, EditorPill, useShortcuts } from '@curlytail/pegboard'
 import { createRunLog } from '../prompt/runLog'
 import { useLayoutAsk } from '../prompt/useLayoutAsk'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
 import { libraryForAi } from './libraryForAi'
@@ -21,7 +21,7 @@ const props = defineProps<{
   compact?: boolean
 }>()
 const host = useHost()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 
 const changing = reactive(
   useLayoutAsk({

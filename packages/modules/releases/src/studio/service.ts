@@ -1,8 +1,8 @@
 import { reactive } from 'vue'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
-import { type ExtensionsContract, type Host, type WebviewParts, type WebviewsContract, madeOnce } from '@curlytail/editor/host'
+import { type Host, type WebviewParts, madeOnce } from '@curlytail/editor/host'
 import type { Channel } from '@curlytail/sdk/api'
-import { type OnChannelNow, type Published, type ReleasesClient, releasesClient } from '../client'
+import { type OnChannelNow, type Published, releasesClient } from '../client'
 import { discardable } from './changes'
 
 export interface PublishedOf extends Published {
@@ -19,22 +19,15 @@ export const deployedToast = (number: number, channel: Channel, note?: string) =
   ...(note && { description: note }),
 })
 
-// Each library's releases client, the open library's releases and channels, what's live of a library, and going there.
+// The releases client, the open library's releases and channels, what's live of a library, and going there.
 export function releasesService(host: Host) {
-  const clients = madeOnce()
-  // Its kit as it's edited, and the build its app has loaded, which the server checks is still the one installed.
-  const extensions = () => host.service<ExtensionsContract>('extensions')
   // A library's webviews, where a module gives it some, released with it: what each sends, or why it can't go.
-  const webviewParts = async (library: string): Promise<WebviewParts> =>
-    (await host.service<WebviewsContract>('webviews')?.releaseParts(library)) ?? { parts: {} }
-  const clientFor = (library: string): ReleasesClient =>
-    clients(library, () =>
-      releasesClient(host.client, {
-        kit: () => host.workspaceFor(library)!.kit,
-        build: () => host.appOf(library)?.version,
-        extensions: async (owner) => (await extensions()?.keptPaths(owner)) ?? [],
-      }),
-    )
+  const webviewParts = async (library: string): Promise<WebviewParts> => (await host.service('webviews')?.releaseParts(library)) ?? { parts: {} }
+  const client = releasesClient(host.client, {
+    kit: (library) => host.workspaceFor(library)!.kit,
+    build: (library) => host.appOf(library)?.version,
+    extensions: async (library) => (await host.service('extensions')?.keptPaths(library)) ?? [],
+  })
 
   const published = reactive<PublishedOf>({ library: undefined, releases: [], channels: {}, deployments: [] })
   async function refreshPublished(library = published.library) {
@@ -95,3 +88,6 @@ export function releasesService(host: Host) {
 }
 
 export type ReleasesService = ReturnType<typeof releasesService>
+
+// Its own parts read all of it, where the map types it only as far as other modules may rely on it.
+export const releasesOf = (host: Pick<Host, 'service'>) => host.service('releases') as ReleasesService

@@ -2,12 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseFormField, BaseInput, Card, StatusRow } from '@curlytail/pegboard'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 
-// Settings → AI: whether the studio's own server answers the AI (its dev server does, on the login of whoever runs it),
-// and a Curlytail AI on someone's own machine, connected with the address and token it printed. The connection is this
-// browser's: the token is the person's own, never the studio's.
-const ai = useHost().service<AiService>('ai')!
+// The connection is this browser's: the token is the person's own, never the studio's.
+const ai = aiOf(useHost())
 const { state, connect, disconnect, check } = ai.connection
 onMounted(() => {
   void check()

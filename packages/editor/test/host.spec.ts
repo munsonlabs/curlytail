@@ -47,12 +47,12 @@ describe('ModuleParts', () => {
 describe('useHost', () => {
   it('reaches the host’s services from a part, or nothing where none is given', () => {
     let found: unknown[] = []
-    mountIn(hostOf({ services: { releases: { channels: () => ['live'] } } }), () => {
+    mountIn(hostOf({ services: { releases: { channelsOf: () => ({ live: true }) } } }), () => {
       const host = useHost()
-      found = [host.service<{ channels: () => string[] }>('releases')?.channels(), host.service('layouts')]
+      found = [host.service('releases')?.channelsOf('news'), host.service('layouts')]
       return null
     })
-    expect(found).toEqual([['live'], undefined])
+    expect(found).toEqual([{ live: true }, undefined])
   })
 
   it('throws a sentence outside a studio', () => {

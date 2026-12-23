@@ -67,10 +67,10 @@ export function extensionsWith(devLinks: Record<string, string>, kept: Record<st
     name: 'extensions',
     provides: {
       extensions: {
-        devLink: async (_context: unknown, library: string) => devLinks[library] && { name: devLinks[library] },
+        devLink: async (_context: unknown, library: string) => (devLinks[library] ? { name: devLinks[library] } : undefined),
         keptPaths: async (_context: unknown, library: string) => kept[library] ?? [],
         blocksOf: async () => ({}),
-        keep: async () => [],
+        restoreList: async () => [],
       },
     },
   }

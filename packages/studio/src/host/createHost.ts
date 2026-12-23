@@ -2,7 +2,7 @@ import { computed, ref, shallowRef } from 'vue'
 import type { Kit } from '@curlytail/core'
 import { type ListedLibrary, SERVER_ROUTES, ownerOf, partOf } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
-import { type AppService, type Host, type HostApp, type KitFor, type LibraryWorkspace, madeOnce } from '@curlytail/editor/host'
+import { type Host, type HostApp, type KitFor, type LibraryWorkspace, type ServiceOf, type StudioServices, madeOnce } from '@curlytail/editor/host'
 import type { HostOptions } from '../types'
 import { hostAccess } from './access'
 import { useBranding } from './branding'
@@ -83,7 +83,7 @@ export function createHost({
   const routes = [...SERVER_ROUTES, ...modules.flatMap((module) => module.routes ?? [])]
   const { access, read: readAccess } = hostAccess(client, { libraries, libraryName, routes })
 
-  const appService = () => service<AppService>('app')
+  const appService = () => service('app')
 
   async function loadApp() {
     const loadGiven = async () => {

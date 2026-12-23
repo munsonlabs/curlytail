@@ -57,3 +57,6 @@ export function aiService(host: Host) {
 }
 
 export type AiService = ReturnType<typeof aiService>
+
+// Its own parts read all of it, where the map types it only as far as other modules may rely on it.
+export const aiOf = (host: Pick<Host, 'service'>) => host.service('ai') as AiService

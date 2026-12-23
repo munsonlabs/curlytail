@@ -2,12 +2,12 @@
 import type { Definition } from '@curlytail/core'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseTooltip } from '@curlytail/pegboard'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 
 // On a widget's card on the overview: the editor opened on it with the prompt already open, to ask for a change.
 const props = defineProps<{ library: string; definition: Definition }>()
 const host = useHost()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 void ai.checkOwn()
 
 function askAboutIt() {

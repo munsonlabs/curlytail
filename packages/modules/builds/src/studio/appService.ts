@@ -12,6 +12,9 @@ import { installedPages, readInstalled } from './loadApp'
 
 const NONE: LibraryApps = { apps: [] }
 
+// Its own parts read all of it, where the map types it only as far as other modules may rely on it.
+export const appServiceOf = (host: Pick<Host, 'service'>) => host.service('app') as BuildsAppService
+
 export function appService(host: Host, { followInstalls: following = false } = {}): BuildsAppService {
   const client = buildsClient(host.client)
   const libraries = ref<Record<string, LibraryApps>>({})

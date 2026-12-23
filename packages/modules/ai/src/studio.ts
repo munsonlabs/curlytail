@@ -1,7 +1,7 @@
 import { defineModule } from '@curlytail/editor/host'
 import { AI_ROUTES } from './routeList'
 import { aiPlugin } from './studio/plugin'
-import { type AiService, aiService } from './studio/service'
+import { aiOf, aiService } from './studio/service'
 
 export type { AiService } from './studio/service'
 
@@ -20,5 +20,5 @@ export default defineModule({
   },
   routes: AI_ROUTES,
   provides: (host) => ({ ai: aiService(host) }),
-  plugin: (context) => aiPlugin(context.service<AiService>('ai')!, context),
+  plugin: (context) => aiPlugin(aiOf(context), context),
 })

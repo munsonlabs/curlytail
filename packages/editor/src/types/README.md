@@ -14,5 +14,5 @@ The shapes the editor's parts share. `index.ts` holds these:
 - A **frame** is one the canvas draws. It has a key, label and icon, the widget's width, scheme, data and variant
   there, whether it's focused, and how to focus it. A **frame mode** is what the frames show.
 
-`host.ts` holds a module's types and the host's (`StudioModule`, `Host`, `HostAccess`, `Services`…), and
-`services.ts` what one module asks of another's service (`ReleasesContract`…), both of which `./host` exports. `vite-env.d.ts` lets TypeScript read `.vue` imports.
+`host.ts` holds a module's types and the host's (`StudioModule`, `Host`, `HostAccess`…), and
+`services.ts` every service of a studio by its name (`StudioServices`), each one's contract (`ReleasesContract`…) and how one is found (`ServiceOf`), both of which `./host` exports. `vite-env.d.ts` lets TypeScript read `.vue` imports.

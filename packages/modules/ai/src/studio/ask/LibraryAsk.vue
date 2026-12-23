@@ -10,23 +10,20 @@ import { layoutFrom } from '../../requests/newLayout'
 import { createRunLog } from '../prompt/runLog'
 import { useLayoutAsk } from '../prompt/useLayoutAsk'
 import { useNewWidgets } from '../prompt/useNewWidgets'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
 import { libraryForAi } from './libraryForAi'
 import { WIDGET_STARTERS, appStarters, type Starter, widgetsPrompt } from './starters'
 
-// New widgets asked for on a library's overview, described or from a website: added to its drafts with the samples they
-// need, where they wait to be kept or discarded. Kept, a library built from a site gets that site's front page laid
-// out too, where the studio has layouts.
 const props = defineProps<{ library: string }>()
 const drafts = defineModel<Definition[]>('drafts', { required: true })
 const vars = defineModel<TokenValues>('vars', { required: true })
 const host = useHost()
 const notify = useNotify()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 const workspace = host.workspaceFor(props.library)!
-const client = workspace.client ?? host.client
+const client = host.client
 const forAi = libraryForAi(workspace, () => drafts.value)
 const log = createRunLog()
 const failed = (error: unknown) => notify.failed(error)
@@ -40,7 +37,7 @@ function saveVars(next: TokenValues) {
   client.saveTheme(props.library, next).catch(failed)
 }
 
-const making = reactive(
+const newWidgets = reactive(
   useNewWidgets({
     ...forAi,
     widgets: drafts,
@@ -54,9 +51,9 @@ const making = reactive(
 )
 
 // The site a library's being built from, while its widgets wait: kept, its front page is laid out with them.
-const layingOut = !!host.service('layouts')
+const hasLayouts = !!host.service('layouts')
 const { layouts } = useLayouts(client, props.library, { seed: workspace.layouts })
-const laying = reactive(
+const layoutAsk = reactive(
   useLayoutAsk({
     ...forAi,
     layouts: () => (layouts.value ?? []) as LayoutDefinition[],
@@ -65,23 +62,23 @@ const laying = reactive(
     log,
   }),
 )
-let building: string | undefined
+let builtFromSite: string | undefined
 const reviewer = reactive({
-  history: computed(() => making.history),
+  history: computed(() => newWidgets.history),
   keep() {
-    if (laying.review) laying.keep()
-    else making.keep()
-    if (building && layingOut) void laying.run(layoutFrom(building))
-    building = undefined
+    if (layoutAsk.review) layoutAsk.keep()
+    else newWidgets.keep()
+    if (builtFromSite && hasLayouts) void layoutAsk.run(layoutFrom(builtFromSite))
+    builtFromSite = undefined
   },
   discard() {
-    if (laying.review) laying.discard()
-    else making.discard()
-    building = undefined
+    if (layoutAsk.review) layoutAsk.discard()
+    else newWidgets.discard()
+    builtFromSite = undefined
   },
 })
-const running = computed(() => making.running || laying.running)
-const stop = () => (laying.running ? laying.stop() : making.stop())
+const running = computed(() => newWidgets.running || layoutAsk.running)
+const stop = () => (layoutAsk.running ? layoutAsk.stop() : newWidgets.stop())
 
 const MODES = [
   { value: 'describe', label: 'Describe', icon: 'i-lucide-sparkles' },
@@ -110,9 +107,9 @@ function start(starter: Starter) {
 function ask(typed: string) {
   const prompt = mode.value === 'website' ? (typedSite(typed) ? widgetsPrompt(typed) : undefined) : typed.trim()
   if (!prompt) return
-  building = mode.value === 'website' ? typedSite(typed) : undefined
+  builtFromSite = mode.value === 'website' ? typedSite(typed) : undefined
   text.value = ''
-  void making.run(prompt, { cover: coverKit.value ? 'kit' : undefined })
+  void newWidgets.run(prompt, { cover: coverKit.value ? 'kit' : undefined })
 }
 
 // Sent here asking (`?ask=`, from home): asked at once, and the address forgets it, so a reload doesn't ask again.
@@ -142,9 +139,9 @@ if (asked) {
       <BaseTooltip v-if="canCoverKit" text="Also what the feed hasn’t got: a widget for each kind any app draws">
         <BaseCheckbox v-model="coverKit" label="Every kind" />
       </BaseTooltip>
-      <template v-if="making.history.length" #answer><AskThread :generated="reviewer" :library="props.library" /></template>
+      <template v-if="newWidgets.history.length" #answer><AskThread :generated="reviewer" :library="props.library" /></template>
     </AskCard>
-    <PromptStarters v-if="!making.history.length" :items="starters" :columns="4" @pick="start($event as Starter)" />
+    <PromptStarters v-if="!newWidgets.history.length" :items="starters" :columns="4" @pick="start($event as Starter)" />
   </section>
 </template>
 

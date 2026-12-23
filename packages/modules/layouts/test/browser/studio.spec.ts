@@ -17,6 +17,8 @@ const discarding = defineModule({
   name: 'releases',
   provides: () => ({
     releases: {
+      channelsOf: () => ({}),
+      releases: async () => ({ releases: [], channels: {} }),
       liveLayouts: async () => [live],
       discardable: (layout: LayoutDefinition) => (layout.id === 'home' && layout.name !== live.name ? { live } : { why: 'Nothing’s changed' }),
     },

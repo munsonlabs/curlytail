@@ -1,10 +1,10 @@
 import { ref } from 'vue'
 import type { LayoutDefinition } from '@curlytail/core'
-import type { Host, ReleasesContract } from '@curlytail/editor/host'
+import type { Host } from '@curlytail/editor/host'
 
 // The layout as readers have it, for one changed since: none without a module that publishes them, or until it's read.
 export function useLiveLayouts(host: Host, library: string) {
-  const releases = host.service<ReleasesContract>('releases')
+  const releases = host.service('releases')
   const live = ref<LayoutDefinition[]>([])
   void releases?.liveLayouts(library).then(
     (list) => (live.value = list),

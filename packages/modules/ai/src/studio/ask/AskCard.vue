@@ -2,12 +2,9 @@
 import { onMounted, useTemplateRef } from 'vue'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseTooltip, MarkTrail, PromptField } from '@curlytail/pegboard'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 
-// Asking the AI, as a card on a page: what to ask, sent with its button or ⌘↵, the studio's paw walking faintly behind it
-// (pressed in while it answers). Its default slot is beside the button (what it's asked in); `#answer` is under it all.
-// With no AI to ask, its foot says where to connect one, so the card is as tall either way and nothing moves when it
-// learns which. `locked`, for someone who can't ask here, it can't be typed in, its placeholder saying why.
+// With no AI to ask, its foot says where to connect one: as tall either way, so nothing moves once it knows which.
 withDefaults(
   defineProps<{ placeholder: string; action?: string; running?: boolean; single?: boolean; disabled?: boolean; locked?: boolean; trail?: boolean }>(),
   {
@@ -18,7 +15,7 @@ withDefaults(
 const emit = defineEmits<{ ask: [text: string]; stop: [] }>()
 const text = defineModel<string>('text', { default: '' })
 const host = useHost()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 const paw = host.branding.paw
 const field = useTemplateRef<{ focus(): Promise<void> }>('field')
 onMounted(() => void ai.checkOwn())

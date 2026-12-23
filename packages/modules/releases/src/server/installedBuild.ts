@@ -1,15 +1,8 @@
-import type { BlockSpec, KitManifest } from '@curlytail/core'
-import type { AskedIn, BuildsServerContract, ExtensionsServerContract, InstalledAppRead, ModuleServices } from '@curlytail/sdk/server'
+import type { AskedIn, InstalledAppRead, ModuleServices } from '@curlytail/sdk/server'
 import type { BuildToCheck } from '../types/index'
 import { versionName } from '../versions'
 
 export type InstalledBuild = BuildToCheck & { app: InstalledAppRead }
-
-type Builds = BuildsServerContract<KitManifest>
-type Extensions = ExtensionsServerContract<Record<string, BlockSpec>>
-
-export const buildsIn = ({ service }: ModuleServices) => service<Builds>('builds')
-export const extensionsIn = ({ service }: ModuleServices) => service<Extensions>('extensions')
 
 // What one of a library's apps can draw as it's installed: its build's kit, and the blocks the library's extensions add.
 export async function buildOf(modules: ModuleServices, context: AskedIn, library: string, app: InstalledAppRead): Promise<InstalledBuild> {

@@ -1,10 +1,11 @@
 import { createApp, h, shallowRef } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
-import { defineModule, provideHost } from '@curlytail/editor/host'
+import { type HostApp, defineModule, provideHost } from '@curlytail/editor/host'
 import { ModuleParts } from '@curlytail/editor'
 import { createHost } from '@curlytail/studio'
 import CurlytailPaw from '../src/components/CurlytailPaw.vue'
+import { fakeAppService } from './fakeAppService'
 
 const kit = createKit({ sources: [] })
 const json = (body: unknown) => Response.json(body)
@@ -104,10 +105,10 @@ describe('createHost', () => {
   it('runs every module’s setup once every module’s services exist, whatever order they’re listed in', () => {
     serve()
     const seen: unknown[] = []
-    const asks = defineModule({ name: 'asks', setup: (host) => seen.push(host.service<{ id: string }>('later')?.id) })
-    const later = defineModule({ name: 'later', provides: () => ({ later: { id: 'there' } }) })
+    const asks = defineModule({ name: 'asks', setup: (host) => seen.push(host.service('layouts')) })
+    const later = defineModule({ name: 'later', provides: () => ({ layouts: true }) })
     createHost({ modules: [asks, later] })
-    expect(seen).toEqual(['there'])
+    expect(seen).toEqual([true])
   })
 
   it('asks the modules for a library’s kit and the channels its phone offers, naming none of them', async () => {
@@ -143,7 +144,7 @@ describe('createHost', () => {
 
   it('edits a library with its own app where a module gives it one, else with the one built in, and says why one didn’t load', async () => {
     serve()
-    const own: Record<string, unknown> = { paper: { id: 'paper-app', kit }, loading: null }
+    const own: Record<string, HostApp | null> = { paper: { id: 'paper-app', kit }, loading: null }
     const builds = defineModule({
       name: 'builds',
       provides: () => ({

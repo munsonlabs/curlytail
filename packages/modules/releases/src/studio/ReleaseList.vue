@@ -18,13 +18,13 @@ import { RELEASES_PATHS } from '../paths'
 import type { DescribedRelease } from '../types/index'
 import ReleasePanel from './ReleasePanel.vue'
 import { releaseShown } from './releaseShown'
-import { type ReleasesService, deployedToast } from './service'
+import { deployedToast, releasesOf } from './service'
 
 // Every release, newest first: which channel it's on, its note, what it changed, the app it was made for, when. A row
 // opens its details beside the table; its menu makes it live (an earlier one is a rollback), previews it or restores it.
 const props = defineProps<{ library: string }>()
 const host = useHost()
-const releases = host.service<ReleasesService>('releases')!
+const releases = releasesOf(host)
 const { published } = releases
 const toast = useToaster()
 const notify = useNotify()

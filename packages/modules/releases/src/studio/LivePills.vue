@@ -4,11 +4,11 @@ import type { Definition, IconSet, TokenValues } from '@curlytail/core'
 import { useHost } from '@curlytail/editor/host'
 import { BaseBadge } from '@curlytail/pegboard'
 import { changedParts, livePills, notLiveAsDrafted } from './live'
-import type { ReleasesService } from './service'
+import { releasesOf } from './service'
 
 // Under a library's name on its overview: which release is live, and what isn't live as drafted.
 const props = defineProps<{ library: string; drafts: Definition[]; vars?: TokenValues; icons?: IconSet }>()
-const releases = useHost().service<ReleasesService>('releases')!
+const releases = releasesOf(useHost())
 const live = releases.useLive(props.library)
 // Read before it's drawn, so the overview's pills (in a Suspense) come in together, none moving another.
 await live.read().catch(() => undefined)

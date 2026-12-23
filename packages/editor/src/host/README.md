@@ -25,7 +25,12 @@ place in a `<Suspense>` (the editors' bars, the overview's pills), to show it on
 
 The host's context never grows a key per module. What's a module's is a service, reached by name, and always optional.
 What the host asks of the modules is a key of theirs: `kitFor`, `workspaceFor`, `channelsOf` and `addressRows`.
-What one module asks of another's service is a contract in `../types/services.ts`, which the provider `satisfies`.
+
+**Services.** Each is declared once, in `StudioServices` (`../types/services.ts`), its contract (`…Contract`) beside it.
+
+- It types what `service(name)` answers and what `provides` gives, so a name not in it fails the typecheck.
+- A change to a contract fails at whichever side no longer fits it: the provider or a caller.
+- A module's own parts read the whole of its own service through one accessor of its own, such as `releasesOf`.
 
 **Access.** What the person signed in may do is the host's `access`. A control that calls one route asks by that route
 (`canCall`, `whyNotCall`), its least role read from `SERVER_ROUTES` or the module's `routes`, so the studio turns off

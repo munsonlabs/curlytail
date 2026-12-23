@@ -2,9 +2,8 @@
 import { computed } from 'vue'
 import type { TokenValues } from '@curlytail/core'
 import { BaseCaption, BaseSwitch, EditorSegmented } from '@curlytail/pegboard'
-import type { TokenFont } from '@curlytail/pegboard'
 import PluginSlot from '../plugins/PluginSlot.vue'
-import { useStudio } from '../state/createStudio'
+import { useEditor } from '../state/createEditor'
 import type { ThemeScope } from '../state/useLook'
 import ThemeTokens from './ThemeTokens.vue'
 
@@ -13,10 +12,10 @@ const SCOPES = [
   { value: 'library', label: 'All widgets', icon: 'i-lucide-library' },
   { value: 'widget', label: 'This widget', icon: 'i-lucide-square' },
 ]
-const scope = computed({ get: () => studio.themeScope, set: (value: string | number) => (studio.themeScope = value as ThemeScope) })
-const fonts = computed(() => studio.service<{ families(): TokenFont[] }>('fonts')?.families() ?? [])
+const scope = computed({ get: () => editor.themeScope, set: (value: string | number) => (editor.themeScope = value as ThemeScope) })
+const fonts = computed(() => editor.service('fonts')?.families() ?? [])
 
-const values = computed(() => (studio.themeScope === 'library' ? studio.vars : (studio.selected?.vars ?? {})))
+const values = computed(() => (editor.themeScope === 'library' ? editor.vars : (editor.selected?.vars ?? {})))
 // The kit's first theme names what the library's look goes over; the library's own name, when the host gives one.
 const kitTheme = computed(() => editor.props.kit.themes[0]?.label ?? editor.props.kit.themes[0]?.id ?? 'its own')
 function setFixed(on: boolean) {

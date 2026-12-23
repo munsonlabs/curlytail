@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { type ServerModule, type SignedIn, type Storage, createHandler } from '@curlytail/server'
-import { type BuildsService, buildsServer } from '@curlytail/builds/server'
+import { buildsServer } from '@curlytail/builds/server'
 
 const ADDRESS = 'https://feed.example.com/curlytail'
 
@@ -38,7 +38,7 @@ const checker: ServerModule = {
   name: 'checker',
   routes(router, { service }) {
     router.get('/:library', async (_request, context) => {
-      const builds = service<BuildsService>('builds')!
+      const builds = service('builds')!
       const app = await builds.libraryApp(context, context.params.library)
       return Response.json({ version: app?.version, kit: app && (await builds.kitAt(app)) })
     })

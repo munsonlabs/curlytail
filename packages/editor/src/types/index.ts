@@ -1,5 +1,4 @@
 import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode, ValueInScope } from '@curlytail/core'
-import type { Client } from '@curlytail/sdk/client'
 import type { Component } from 'vue'
 import type { BaseColour, BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
 import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
@@ -10,8 +9,9 @@ import type { EditorMode } from '../shell/editorModes'
 import type { LoggedCall } from '../canvas/useReader'
 import type { AnswerPath } from '../fetch/answerPaths'
 import type { ThemeScope } from '../state/useLook'
+import type { ServiceOf, StudioServices } from './services'
 
-export interface StudioProps {
+export interface EditorProps {
   kit: Kit
   widgets?: readonly Definition[]
   selectedId?: string
@@ -78,12 +78,12 @@ export interface EditorPlugin extends Partial<Record<PartName, PluginPart[]>> {
   widgetMarks?: (editor: Editor) => WidgetMarks | undefined
   commands?: (editor: Editor) => PaletteGroup[]
   shortcuts?: ShortcutGroup[]
-  tour?: (studio: Studio) => GuidedTourStep[]
-  setup?: (studio: Studio) => void
-  provides?: Record<string, unknown>
+  tour?: (editor: Editor) => GuidedTourStep[]
+  setup?: (editor: Editor) => void
+  provides?: Partial<StudioServices>
 }
 
-export interface StudioEmit {
+export interface EditorEmit {
   (event: 'update:widgets', widgets: readonly Definition[]): void
   (event: 'update:selectedId', id: string | undefined): void
   (event: 'update:samples', samples: readonly unknown[]): void
@@ -166,7 +166,7 @@ export interface Editor {
   readonly notify: Notify
   readonly open: { palette: boolean; shortcuts: boolean; newWidget: boolean; import: boolean; export: boolean; match: boolean; variants: boolean }
   tour: GuidedTour | undefined
-  service<Service = unknown>(name: string): Service | undefined
+  service: ServiceOf
   shownParts(part: PartName): ShownPart[]
   fromPlugins<Key extends keyof PluginGifts>(key: Key): PluginGifts[Key][]
   resetDocks(): void
@@ -217,11 +217,4 @@ export interface LookClient {
 export interface DraftStatus {
   label: string
   color: BaseColour
-}
-
-export type SyncClient = Pick<Client, 'drafts' | 'saveDrafts' | 'layouts' | 'saveLayouts' | 'theme' | 'saveTheme' | 'icons' | 'saveIcons'>
-
-export interface SyncOptions<Value> {
-  seed?: Value
-  delay?: number
 }

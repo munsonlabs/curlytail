@@ -1,7 +1,8 @@
 import { API_BASE, PATHS, PUBLISHED_BASE, type Role } from '@curlytail/sdk/api'
+import type { ModuleServices, ServerServices } from '@curlytail/sdk/server'
 import type { Router } from '../router'
 import { moduleStore, sameRequestStore } from '../store/moduleStore'
-import type { ModuleContext, ModuleRouteAnswer, ModuleRouter, ServerModule } from '../types/index'
+import type { ModuleRouteAnswer, ModuleRouter, ServerModule } from '../types/index'
 import { SHARING, sharing } from './sharing'
 
 const MODULE_NAME = /^[a-z][a-z0-9-]*$/
@@ -22,17 +23,17 @@ export function checkedModules(modules: readonly ServerModule[]): readonly Serve
   return modules
 }
 
-function provided({ name, provides }: ServerModule, context: ModuleContext): Record<string, unknown> {
-  const services = typeof provides === 'function' ? provides(({ store }) => sameRequestStore(store, name), context) : (provides ?? {})
-  if (SHARING in services) throw new Error(`[curlytail] The server offers the "${SHARING}" service itself: "${name}" can't provide one.`)
-  return services
+function provided({ name, provides }: ServerModule, services: ModuleServices): Partial<ServerServices> {
+  const given = typeof provides === 'function' ? provides(({ store }) => sameRequestStore(store, name), services) : (provides ?? {})
+  if (SHARING in given) throw new Error(`[curlytail] The server offers the "${SHARING}" service itself: "${name}" can't provide one.`)
+  return given
 }
 
-export function moduleContext(modules: readonly ServerModule[]): ModuleContext {
-  const services: Record<string, unknown> = { [SHARING]: sharing }
-  const context: ModuleContext = { service: <Service = unknown>(name: string) => services[name] as Service | undefined }
-  for (const module of modules) Object.assign(services, provided(module, context))
-  return context
+export function moduleServices(modules: readonly ServerModule[]): ModuleServices {
+  const byName: Partial<ServerServices> = { [SHARING]: sharing }
+  const services: ModuleServices = { service: (name) => byName[name] }
+  for (const module of modules) Object.assign(byName, provided(module, services))
+  return services
 }
 
 function scopedRouter(router: Router, base: string, name: string): ModuleRouter {

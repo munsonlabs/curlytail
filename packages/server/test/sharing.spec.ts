@@ -1,10 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { type StandInIssuer, standInIssuer } from '@curlytail/sdk/oidc/standin'
-import { type ModuleStore, type OidcRoles, type ServerModule, createHandler, oidc } from '../src/index'
-import { memoryStorage } from './memoryStorage'
-
-const API = 'https://api.example.com'
+import type { SharingServerContract } from '@curlytail/sdk/server'
+import { type OidcRoles, type ServerModule, createHandler, oidc } from '../src/index'
+import { API, listedIn, signedInStudio } from './signedInStudio'
 
 const ROLES: OidcRoles = { claim: 'studio_role', admins: ['ada@example.com'] }
 
@@ -151,27 +150,23 @@ describe('a library shared with the people it’s for', () => {
   })
 })
 
-interface Sharing {
-  libraries(context: { store: ModuleStore }): Promise<{ id: string; role?: string }[]>
-}
-
 // A module answering across libraries, as builds' app list does: it has no list of every library but the server's service.
 const shelf: ServerModule = {
   name: 'shelf',
   routes(router, { service }) {
     router.get('/', async (_request, context) => {
       if ('libraries' in context.store) throw new Error('A module’s store lists every library.')
-      return Response.json({ libraries: await service<Sharing>('sharing')!.libraries(context) })
+      return Response.json({ libraries: await service('sharing')!.libraries(context) })
     })
   },
 }
 
 // A module listing across libraries in its summary of each, and in a route anyone may ask, with no one signed in.
-let sharingOf: () => Sharing
+let sharingOf: () => SharingServerContract
 const counter: ServerModule = {
   name: 'counter',
   published(router, { service }) {
-    sharingOf = () => service<Sharing>('sharing')!
+    sharingOf = () => service('sharing')!
     router.get('/counted.json', async (_request, context) => Response.json({ libraries: await sharingOf().libraries(context) }))
   },
   summary: async (store) => (await sharingOf().libraries({ store })).length,
@@ -214,7 +209,7 @@ describe('a module answering across libraries', () => {
   })
 
   it('can’t be provided by a module, as the server offers it itself', () => {
-    const impostor: ServerModule = { name: 'impostor', provides: { sharing: {} } }
+    const impostor: ServerModule = { name: 'impostor', provides: { sharing: { libraries: async () => [] } } }
     expect(() => createHandler({ auth: () => true, modules: [impostor] })).toThrow(
       `[curlytail] The server offers the "sharing" service itself: "impostor" can't provide one.`,
     )

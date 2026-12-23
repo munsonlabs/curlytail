@@ -1,9 +1,8 @@
 import { ownerOf } from '@curlytail/sdk/api'
 import { MODULE_NAME, keptPath } from './paths'
-import { extensionFiles } from './server/extensionFiles'
+import { extensionList } from './server/extensionList'
 import { fetchZipFrom } from './server/fetchedZip'
 import { extensionsPublished, extensionsRoutes } from './server/routes'
-import type { BlockSpec } from '@curlytail/core'
 import type { AskedIn, ExtensionsServerContract } from '@curlytail/sdk/server'
 import type { DevLink, ExtensionsRouter, ExtensionsServerOptions, ExtensionsService, OwnStore } from './types/index'
 
@@ -15,11 +14,11 @@ function extensionsService(own: OwnStore): { extensions: ExtensionsService } {
     extensions: {
       devLink: async (context, library) => (await listFor(context).extensions(library)).find((entry): entry is DevLink => entry.dev !== undefined),
       keptPaths: async (context, library) =>
-        (await filesFor(context).extensions(library)).filter((entry) => entry.dev === undefined).map((entry) => keptPath(entry.id)),
-      keep: (context, library, kept) => own(context).oneAtATime(filesFor(context).keep)(ownerOf(library), kept),
+        (await listFor(context).extensions(library)).filter((entry) => entry.dev === undefined).map((entry) => keptPath(entry.id)),
+      restoreList: (context, library, kept) => own(context).oneAtATime(listFor(context).restoreList)(ownerOf(library), kept),
       blocksOf: async (context, library) =>
-        Object.assign({}, ...(await filesFor(context).extensions(library)).map((entry) => (entry.dev === undefined ? (entry.blocks ?? {}) : {}))),
-    } satisfies ExtensionsServerContract<Record<string, BlockSpec>>,
+        Object.assign({}, ...(await listFor(context).extensions(library)).map((entry) => (entry.dev === undefined ? (entry.blocks ?? {}) : {}))),
+    } satisfies ExtensionsServerContract,
   }
 }
 

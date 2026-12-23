@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef } from 'vue'
-import { useStudio } from '@curlytail/editor'
-import type { WebviewPageService } from './webviewPage'
-import { type PageLook, pageDrafts } from './webviews'
+import { useEditor } from '@curlytail/editor'
+import type { PageLook } from '@curlytail/editor/host'
+import { pageDrafts } from './webviews'
 import WebviewPreview from './WebviewPreview.vue'
 
 // The webview being edited, its whole page, on these drafts as they're edited: with the pointer on select, a click on
 // it opens the widget it lands on.
-const studio = useStudio()
-const page = studio.service<WebviewPageService>('webviewPage')!
+const editor = useEditor()
+const page = editor.service('webviewPage')!
 const look = shallowRef<PageLook>()
 void page.pageLook().then((read) => (look.value = read))
-const drafts = computed(() => look.value && pageDrafts(page.library, studio.widgets, studio.vars, look.value))
+const drafts = computed(() => look.value && pageDrafts(page.library, editor.widgets, editor.vars, look.value))
 
 async function open({ widget, node }: { widget: string; node: string }) {
-  if (!studio.widgets.some((each) => each.id === widget)) return
-  if (studio.selectedId !== widget) studio.select(widget)
+  if (!editor.widgets.some((each) => each.id === widget)) return
+  if (editor.selectedId !== widget) editor.select(widget)
   await nextTick()
-  studio.node = node
+  editor.node = node
 }
 </script>
 
@@ -29,7 +29,7 @@ async function open({ widget, node }: { widget: string; node: string }) {
       :channels="page.channels()"
       :drafts="drafts"
       :titled="false"
-      :pointer="studio.pointer"
+      :pointer="editor.pointer"
       @pick="open"
     />
   </div>

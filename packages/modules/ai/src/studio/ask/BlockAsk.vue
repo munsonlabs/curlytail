@@ -6,9 +6,9 @@ import { readLibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseCaption, BaseInput, PromptStarters, PromptThread } from '@curlytail/pegboard'
 import { askForBlock } from '../../requests/index'
-import type { BlockRequest, MadeBlock } from '../../types/index'
+import type { MadeBlock } from '../../types/index'
 import { createRunLog } from '../prompt/runLog'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import BlockTrialFrame from './BlockTrialFrame.vue'
 import { type ListedExtension, keepAiBlock } from './aiBlocks'
@@ -23,7 +23,7 @@ const props = defineProps<{
   add: (sent: { name: string; zip: Uint8Array }) => Promise<unknown>
 }>()
 const host = useHost()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 
 const text = ref('')
 const change = ref('')

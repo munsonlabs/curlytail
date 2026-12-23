@@ -6,12 +6,13 @@ import './buildsIcons'
 import { FIRST_APP, editedApp, withApp, withoutApp } from '../appList'
 import { BUILDS_PATHS } from '../paths'
 import type { BuildsAppService, LibraryApps, ReadLibraryApps } from '../types/index'
+import { appServiceOf } from './appService'
 import AppRow from './AppRow.vue'
 
 // `read`, its apps when they've been read already, drawn with the card.
 const props = defineProps<{ library: string; read?: ReadLibraryApps }>()
 const host = useHost()
-const app = host.service<BuildsAppService>('app')!
+const app = appServiceOf(host)
 // A viewer looks: naming its apps is off, saying who can.
 const cantChange = computed(() => host.access.whyNotCall(`PUT ${BUILDS_PATHS.library}`, props.library))
 const notify = useNotify()

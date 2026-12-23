@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { type ModuleStore, ServerError, type ServerModule, createHandler } from '../src/index'
-import { memoryStorage } from './memoryStorage'
+import { type ModuleStore, ServerError, type ServerModule, createHandler, memoryStorage } from '../src/index'
+
+// The made-up modules' services, added to the map as a module outside Curlytail would add its own.
+declare module '@curlytail/sdk/server' {
+  interface ServerServices {
+    notes: { count(): number }
+    counter: { count(context: { store: ModuleStore }): Promise<number> }
+  }
+}
 
 const byHeader = (request: Request) => request.headers.get('x-editor') === 'yes'
 const asEditor = { 'x-editor': 'yes', 'content-type': 'application/json' }
@@ -18,7 +25,7 @@ const notes: ServerModule = {
       Response.json({ notes: await store.library(params.library).readJson('notes.json', []) }),
     )
     router.get('/:library/pinned', async (_request, { store, params }) =>
-      Response.json({ pinned: await store.library(params.library).readJson('pinned.json', 'none of mine'), releases: service('releases') ?? 'none' }),
+      Response.json({ pinned: await store.library(params.library).readJson('pinned.json', 'none of mine'), builds: service('builds') ?? 'none' }),
     )
   },
   published(router) {
@@ -34,7 +41,7 @@ const pins: ServerModule = {
   routes(router, { service }) {
     router.put('/:library', async (request, { store, params }) => {
       await store.library(params.library).writeJson('pinned.json', await request.json())
-      return Response.json({ notes: service<{ count: () => number }>('notes')?.count() })
+      return Response.json({ notes: service('notes')?.count() })
     })
   },
 }
@@ -70,7 +77,7 @@ describe('a module on the server', () => {
   it('reaches another module through its service, or finds nothing when none provides it', async () => {
     const { send } = serverWith([pins, notes])
     expect(await (await send('PUT', '/api/pins/news', [])).json()).toEqual({ notes: 1 })
-    expect(await (await send('GET', '/api/notes/news/pinned')).json()).toMatchObject({ releases: 'none' })
+    expect(await (await send('GET', '/api/notes/news/pinned')).json()).toMatchObject({ builds: 'none' })
     expect(await (await serverWith([pins]).send('PUT', '/api/pins/news', [])).json()).toEqual({})
   })
 
@@ -88,9 +95,7 @@ describe('a module on the server', () => {
     const reader: ServerModule = {
       name: 'reader',
       routes(router, { service }) {
-        router.get('/', async (_request, context) =>
-          Response.json({ count: await service<{ count(context: { store: ModuleStore }): Promise<number> }>('counter')?.count(context) }),
-        )
+        router.get('/', async (_request, context) => Response.json({ count: await service('counter')?.count(context) }))
       },
     }
     const { storage, send } = serverWith([reader, counter])

@@ -2,17 +2,17 @@
 import { computed, shallowRef } from 'vue'
 import type { Definition, TokenValues } from '@curlytail/core'
 import type { PageChannel } from '@curlytail/sdk/api'
-import { type ReleasesContract, useHost } from '@curlytail/editor/host'
-import { type PageLook, pageDrafts, pageOf, type WebviewsService } from './webviews'
+import { type PageLook, useHost } from '@curlytail/editor/host'
+import { pageDrafts, pageOf, webviewsOf } from './webviews'
 import WebviewPreview from './WebviewPreview.vue'
 
 // On a webview's overview: its page, whole, where its app installs one, on the drafts the overview draws.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ library: string; drafts?: readonly Definition[]; vars?: TokenValues }>()
 const host = useHost()
-const webviews = host.service<WebviewsService>('webviews')!
+const webviews = webviewsOf(host)
 const webview = webviews.webviewOf(props.library)
-const releases = host.service<ReleasesContract>('releases')
+const releases = host.service('releases')
 const channels = computed(() => (webview ? (releases?.channelsOf(webview.owner) ?? {}) : {}))
 const at = (channel: PageChannel) => (webview ? pageOf(webview, channel) : undefined)
 const look = shallowRef<PageLook>()

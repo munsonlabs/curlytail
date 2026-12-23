@@ -6,22 +6,19 @@ import { PromptStarters, SiteIcon } from '@curlytail/pegboard'
 import { typedSite } from '@curlytail/sdk/addresses'
 import { createRunLog } from '../prompt/runLog'
 import { useLayoutAsk } from '../prompt/useLayoutAsk'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
 import { libraryForAi } from './libraryForAi'
 import { LAYOUT_STARTERS, type Starter, layoutPrompt } from './starters'
 
-// A new layout on a library's Layouts page, described ("the top story big, then three across") or a site's address to lay
-// out as its front page: the library's widgets laid out, added to `layouts`, waiting to be kept or discarded. Off, the
-// field saying who can, for someone who can't change the layouts (`cantChange`, from the page).
 const props = defineProps<{ library: string; cantChange?: string }>()
 const layouts = defineModel<LayoutDefinition[]>('layouts', { required: true })
 const host = useHost()
-const ai = host.service<AiService>('ai')!
+const ai = aiOf(host)
 const workspace = host.workspaceFor(props.library)!
 const widgets = ref<Definition[]>([])
-void (workspace.client ?? host.client).drafts(props.library).then(
+void host.client.drafts(props.library).then(
   (list) => (widgets.value = list as Definition[]),
   () => undefined,
 )

@@ -2,20 +2,13 @@
 import { computed } from 'vue'
 import { ImagePicker, useAction } from '@curlytail/pegboard'
 import type { PickedImage } from '@curlytail/pegboard'
-import { useStudio } from '../state/createStudio'
-
-export interface ImagesService {
-  images(): PickedImage[]
-  read(): Promise<unknown>
-  add(files: File[]): Promise<unknown>
-  remove(file: string): Promise<unknown>
-}
+import { useEditor } from '../state/createEditor'
 
 const props = defineProps<{ modelValue?: string }>()
 const emit = defineEmits<{ change: [url: string] }>()
-const studio = useStudio()
-const library = computed(() => studio.service<ImagesService>('images'))
-const failed = (title: string) => (error: unknown) => studio.notify.failed(error, title)
+const editor = useEditor()
+const library = computed(() => editor.service('images'))
+const failed = (title: string) => (error: unknown) => editor.notify.failed(error, title)
 const opened = (open: boolean) => open && library.value?.read().catch(failed('The images weren’t read'))
 const pick = (url: string) => url !== props.modelValue && emit('change', url)
 const uploading = useAction((files: File[]) => library.value?.add(files).catch(failed('An image wasn’t uploaded')))

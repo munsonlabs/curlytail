@@ -26,9 +26,10 @@ Curlytail without a screen: the server's paths and answers, its client, checking
 It's part of the foundation, so it knows the server's own paths, never a module's.
 
 - Nothing in `./api`, `./server`, `./login`, `./oidc` or `./addresses` imports anything but each other and `jose`, on
-  web standards alone. So a browser, Node or a Worker runs them alike.
-- `./client` imports only core's `./editing`, to bring drafts up to the version this Curlytail reads, and with it Vue,
-  core's peer. `./checks` imports core's `./editing` too.
+  web standards alone. So a browser, Node or a Worker runs them alike. `./server` names core's types, with
+  `import type`, which is gone as it runs.
+- `./client` imports only core's `./editing`, to bring drafts up to the version this Curlytail reads (and with it Vue,
+  core's peer), and core's `./definitions`, for `isRecord`. `./checks` imports core's `./editing` too.
 - `SERVER_ROUTES` is the server's routes as data, each with the least role it needs. The server's test holds it to
   what the server registers.
 - `npm run check:api`, in `apps/docs`, fails until a name added to an entry is on its API page.

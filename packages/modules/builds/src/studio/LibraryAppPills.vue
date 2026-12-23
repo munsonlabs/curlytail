@@ -4,9 +4,10 @@ import { BaseBadge } from '@curlytail/pegboard'
 import { useHost } from '@curlytail/editor/host'
 import './buildsIcons'
 import type { BuildsAppService, ReadLibraryApp, ReadLibraryApps } from '../types/index'
+import { appServiceOf } from './appService'
 
 const props = defineProps<{ library: string }>()
-const app = useHost().service<BuildsAppService>('app')!
+const app = appServiceOf(useHost())
 
 // Read before it's drawn, so the overview's pills (in a Suspense) come in together, none moving another.
 const apps: ReadLibraryApps | undefined = await app.libraryApps(props.library).catch(() => undefined)

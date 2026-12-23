@@ -7,14 +7,14 @@ import type { Channel } from '@curlytail/sdk/api'
 import { BaseAlert, SectionMark } from '@curlytail/pegboard'
 import ChannelSteps from './ChannelSteps.vue'
 import { notLiveAsDrafted } from './live'
-import type { ReleasesService } from './service'
+import { releasesOf } from './service'
 import { usePublish } from './usePublish'
 import { usePublishState } from './usePublishState'
 
 // On a library's overview: its drafts on their way to readers, with the one thing to do next at each step.
 const props = defineProps<{ library: string; drafts: Definition[]; vars?: TokenValues; icons?: IconSet }>()
 const host = useHost()
-const releases = host.service<ReleasesService>('releases')!
+const releases = releasesOf(host)
 const workspace = host.workspaceFor(props.library)!
 
 // A release carries the layouts too, so a change to them alone is one to publish.
@@ -39,14 +39,11 @@ const channel = (name: Channel) => ({
 })
 // What the builds installed at the library's apps can't draw of the drafts, as they are now.
 const builds = ref<BuiltApp[]>([])
-void releases
-  .clientFor(props.library)
-  .builds(props.library)
-  .then(
-    (list) => (builds.value = list),
-    () => undefined,
-  )
-const issues = computed(() => buildIssues(builds.value, props.drafts, layouts.value))
+void releases.client.builds(props.library).then(
+  (list) => (builds.value = list),
+  () => undefined,
+)
+const issues = computed(() => buildProblems(builds.value, props.drafts, layouts.value))
 const cantDraw = computed(() => issues.value.some((issue) => issue.severity !== 'warning'))
 const SHOWN = 6
 

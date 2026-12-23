@@ -1,16 +1,9 @@
 import { ref } from 'vue'
 import type { TokenValues } from '@curlytail/core'
-import { type AppService, type ExtensionsContract, type Host, type LibraryWorkspace, type WebviewParts, madeOnce } from '@curlytail/editor/host'
+import { type Host, type LibraryWorkspace, type PageLook, type WebviewParts, madeOnce } from '@curlytail/editor/host'
 import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import { keptPartsOf, savedDrafts, webviewLibrary, webviewParts } from '../parts'
 import type { AppWebview, Webview, WebviewsApp } from '../types/index'
-
-export interface PageLook {
-  look: TokenValues
-  icons: Record<string, unknown>
-  layouts: unknown[]
-  extensions: string[]
-}
 
 // The drafts its page is posted: these widgets in its library's look under their own, with the library's icons and
 // the extensions a release would name.
@@ -59,7 +52,7 @@ function workspaceOf(host: Host, webview: Webview): Partial<LibraryWorkspace> {
       },
       // On another of its library's apps: where that one's install has its page.
       urlIn: (app: string) => {
-        const page = host.service<AppService>('app')?.pagesOf?.(owner, app)?.webviewPages[webview.id]
+        const page = host.service('app')?.pagesOf(owner, app)?.webviewPages[webview.id]
         return page && pageOf({ owner, page })
       },
       label: 'The webview',
@@ -100,7 +93,7 @@ export function webviewsService(host: Host) {
 
   // Its library's kept extensions, by address, where a module keeps them: a dev link is only the studio's, as no release names it.
   async function keptExtensions(owner: string): Promise<string[]> {
-    const extensions = host.service<ExtensionsContract>('extensions')
+    const extensions = host.service('extensions')
     const paths = (await extensions?.keptPaths(owner).catch(() => [])) ?? []
     const published = `${host.origin().replace(/\/+$/, '')}${PUBLISHED_BASE}/${owner}/`
     return paths.map((path) => new URL(path, published).href)
@@ -139,3 +132,6 @@ export function webviewsService(host: Host) {
 }
 
 export type WebviewsService = ReturnType<typeof webviewsService>
+
+// Its own parts read all of it, where the map types it only as far as other modules may rely on it.
+export const webviewsOf = (host: Pick<Host, 'service'>) => host.service('webviews') as WebviewsService

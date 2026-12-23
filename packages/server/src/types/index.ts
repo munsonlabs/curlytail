@@ -1,5 +1,5 @@
 import type { Role } from '@curlytail/sdk/api'
-import type { AskedIn, ModuleServices } from '@curlytail/sdk/server'
+import type { AskedIn, ModuleServices, ServerServices } from '@curlytail/sdk/server'
 import type { Who } from '../access/who'
 import type { Store } from '../store/index'
 import type { ModuleStore } from '../store/moduleStore'
@@ -86,9 +86,9 @@ export type OwnStore = (context: AskedIn) => ModuleStore
 
 export interface ServerModule {
   name: string
-  routes?(router: ModuleRouter, context: ModuleContext): void
-  published?(router: ModuleRouter, context: ModuleContext): void
-  provides?: Record<string, unknown> | ((own: OwnStore, context: ModuleContext) => Record<string, unknown>)
+  routes?(router: ModuleRouter, modules: ModuleServices): void
+  published?(router: ModuleRouter, modules: ModuleServices): void
+  provides?: Partial<ServerServices> | ((own: OwnStore, modules: ModuleServices) => Partial<ServerServices>)
   settingsProblem?(part: unknown): string | undefined
   summary?(store: ModuleStore, library: string): Promise<unknown>
 }

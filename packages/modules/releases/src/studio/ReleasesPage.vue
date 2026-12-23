@@ -7,11 +7,11 @@ import { BaseButton, CardGridSkeleton, EditorSegmented } from '@curlytail/pegboa
 import DeployList from './DeployList.vue'
 import DraftHistory from './DraftHistory.vue'
 import ReleaseList from './ReleaseList.vue'
-import type { ReleasesService } from './service'
+import { releasesOf } from './service'
 
 // `/libraries/<library>/releases`: its releases, each never changing once published; with `?view=deploys`, every time
 // a channel was pointed at one; with `?view=history`, the drafts as they were saved, to go back to.
-const releases = useHost().service<ReleasesService>('releases')!
+const releases = releasesOf(useHost())
 const route = useRoute()
 const router = useRouter()
 const library = String(route.params.library)

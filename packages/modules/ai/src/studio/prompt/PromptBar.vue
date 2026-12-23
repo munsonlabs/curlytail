@@ -17,30 +17,28 @@ import {
   PromptThread,
 } from '@curlytail/pegboard'
 import { nodesOf } from '../../requests/nodes'
-import type { AiService } from '../service'
+import { WIDGET_STARTERS, appStarters } from '../ask/starters'
+import { aiOf } from '../service'
 import { QUICK_COMMANDS } from './quickCommands'
-import { type RunEntry, runLabel, runOf, waitingRun } from './runLog'
+import { type RunEntry, anotherTake, promptShown, runLabel, waitingRun } from './runLog'
 import type { NewWidgets } from './useNewWidgets'
-import type { Picture, Prompt } from './usePrompt'
+import type { Picture } from '../../types/index'
+import type { WidgetChange } from './useWidgetChange'
 
-// The prompt, grown out of Ask AI: what it's about as chips (the widget, the element picked), things to ask while it's
-// empty, `@` to name an element, a design to copy; under it, what's been asked and how each went, with Keep, Discard or
-// Try another on the change waiting. With no AI to ask, quick commands, and where to connect one. `making`, it asks for
-// new widgets instead, switched to and from where both can be asked; what's waiting from either is kept or discarded by
-// the one that made it (`reviewers`, by the run's mode).
-type Asker = UnwrapNestedRefs<Prompt> | UnwrapNestedRefs<NewWidgets>
+type Asker = UnwrapNestedRefs<WidgetChange> | UnwrapNestedRefs<NewWidgets>
 const props = defineProps<{
-  prompt: Asker
+  asker: Asker
   draft?: string
   switchable?: boolean
+  // What's waiting is kept or discarded by the asker that made it, by the run's mode.
   reviewers?: Partial<Record<RunEntry['mode'], Asker>>
   // The library's app, whose own ideas for new widgets (`ai.suggestions`) come first.
   app?: HostApp
 }>()
 const making = defineModel<boolean>('making', { default: false })
 const emit = defineEmits<{ close: []; 'draft-used': [] }>()
-const studio = useStudio()
-const ai = studio.service<AiService>('ai')!
+const editor = useEditor()
+const ai = aiOf(editor)
 
 const text = ref(props.draft ?? '')
 if (props.draft) emit('draft-used')
@@ -51,11 +49,11 @@ const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 // Typing a new request keeps the change waiting, as any other edit would.
 watch(text, (typed) => {
   if (!typed) return
-  props.prompt.result = undefined
-  props.prompt.keep()
+  props.asker.result = undefined
+  props.asker.keep()
 })
 
-const canAsk = computed(() => props.prompt.canGenerate)
+const canAsk = computed(() => props.asker.canGenerate)
 const placeholder = computed(() => {
   if (making.value) return 'Describe the widgets to add, or name a website to base them on…'
   return canAsk.value
@@ -90,7 +88,7 @@ function attach(event: Event) {
 }
 
 // The element picked on the canvas, unless it's the widget itself or it's been left out.
-const element = computed(() => (!making.value && studio.node && studio.node !== studio.selected?.root.id ? studio.node : undefined))
+const element = computed(() => (!making.value && editor.node && editor.node !== editor.selected?.root.id ? editor.node : undefined))
 const leftOut = ref<string>()
 watch(element, () => (leftOut.value = undefined))
 const aboutElement = computed(() => element.value && leftOut.value !== element.value)
@@ -99,8 +97,8 @@ const aboutElement = computed(() => element.value && leftOut.value !== element.v
 const mention = computed(() => text.value.match(/@([\w-]*)$/)?.[1])
 const mentions = computed(() => {
   const typed = mention.value
-  if (typed === undefined || making.value || !studio.selected) return []
-  return nodesOf(studio.selected.root)
+  if (typed === undefined || making.value || !editor.selected) return []
+  return nodesOf(editor.selected.root)
     .map((node: TreeNode) => node.id)
     .filter((id) => id.startsWith(typed))
     .slice(0, 8)
@@ -115,33 +113,33 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     return name(mentions.value[0]!)
   }
-  if (event.key === 'Escape' && !props.prompt.running) emit('close')
+  if (event.key === 'Escape' && !props.asker.running) emit('close')
 }
 
 async function send() {
-  if (!text.value.trim() || props.prompt.running) return
+  if (!text.value.trim() || props.asker.running) return
   const named = aboutElement.value && !text.value.includes(`#${element.value}`)
   const asked = named ? `#${element.value}: ${text.value}` : text.value
   const attached = picture.value
   text.value = ''
   picture.value = undefined
-  await props.prompt.run(asked, { image: attached && { mediaType: attached.mediaType, data: attached.data } })
+  await props.asker.run(asked, { image: attached && { mediaType: attached.mediaType, data: attached.data } })
   // It didn't go: given back to change.
-  if (!props.prompt.result?.ok && !text.value) {
+  if (!props.asker.result?.ok && !text.value) {
     text.value = named ? asked.slice(element.value!.length + 3) : asked
     picture.value = attached
   }
 }
 
 async function tryAnother(entry: RunEntry) {
-  props.prompt.discard()
+  props.asker.discard()
   text.value = ''
-  await props.prompt.run(anotherTake(entry.prompt))
+  await props.asker.run(anotherTake(entry.prompt))
 }
 
-const entries = computed(() => props.prompt.history.map((entry) => ({ ...entry, prompt: promptShown(entry.prompt), label: runLabel(entry) })))
-const waiting = computed(() => waitingRun(props.prompt.history))
-const reviewerOf = (entry: RunEntry) => props.reviewers?.[entry.mode] ?? props.prompt
+const entries = computed(() => props.asker.history.map((entry) => ({ ...entry, prompt: promptShown(entry.prompt), label: runLabel(entry) })))
+const waiting = computed(() => waitingRun(props.asker.history))
+const reviewerOf = (entry: RunEntry) => props.reviewers?.[entry.mode] ?? props.asker
 const current = computed(() => (making.value ? 'widgets' : 'change'))
 </script>
 
@@ -155,18 +153,18 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
       label="Prompt"
       :placeholder="placeholder"
       :action="making ? 'Make them' : 'Generate'"
-      :locked="prompt.running"
-      :running="prompt.running"
+      :locked="asker.running"
+      :running="asker.running"
       autofocus
       @send="send"
-      @stop="prompt.stop"
+      @stop="asker.stop"
       @keydown="onKeydown"
     >
       <template #head>
         <div class="prompt-bar-head">
-          <AiOrb :thinking="prompt.running" />
+          <AiOrb :thinking="asker.running" />
           <span class="prompt-bar-title">Ask AI</span>
-          <span class="prompt-bar-about">{{ making ? 'new widgets' : `about ${studio.selected?.name ?? 'this widget'}` }}</span>
+          <span class="prompt-bar-about">{{ making ? 'new widgets' : `about ${editor.selected?.name ?? 'this widget'}` }}</span>
           <BaseTooltip
             v-if="switchable"
             :text="making ? 'Making new widgets: switch to changing this one' : 'Changing this widget: switch to making new ones'"
@@ -176,7 +174,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
               label="Make new widgets"
               class="prompt-bar-switch"
               :aria-pressed="making"
-              :disabled="prompt.running"
+              :disabled="asker.running"
               @click="making = !making"
             />
           </BaseTooltip>
@@ -186,7 +184,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
         </div>
         <div class="prompt-bar-chips">
           <BaseBadge v-if="making" label="Added to the library" icon="i-lucide-copy-plus" color="neutral" variant="soft" />
-          <BaseBadge v-else :label="studio.selected?.name" icon="i-lucide-layout-template" color="neutral" variant="soft" />
+          <BaseBadge v-else :label="editor.selected?.name" icon="i-lucide-layout-template" color="neutral" variant="soft" />
           <span v-if="aboutElement" class="prompt-bar-element">
             <BaseBadge :label="`#${element}`" icon="i-lucide-mouse-pointer-2" color="primary" variant="soft" />
             <EditorIconButton icon="i-lucide-x" :label="`Leave #${element} out`" @click="leftOut = element" />
@@ -194,7 +192,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
           <template v-if="canAsk && !making">
             <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="prompt-bar-file" @change="attach" />
             <BaseTooltip text="Attach a screenshot or design to copy">
-              <EditorIconButton icon="i-lucide-paperclip" label="Attach a design" :disabled="prompt.running" @click="fileInput?.click()" />
+              <EditorIconButton icon="i-lucide-paperclip" label="Attach a design" :disabled="asker.running" @click="fileInput?.click()" />
             </BaseTooltip>
           </template>
         </div>
@@ -220,7 +218,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
             @click="name(id)"
           />
         </div>
-        <PromptSuggestions v-else-if="!text && !prompt.running" :items="suggestions" align="start" @pick="text = $event" />
+        <PromptSuggestions v-else-if="!text && !asker.running" :items="suggestions" align="start" @pick="text = $event" />
         <p v-if="ai.answering.value === 'no'" class="prompt-bar-none">
           <BaseCaption text="No AI is connected: quick commands work, anything else needs one." />
           <BaseButton label="Connect one in Settings" size="xs" color="neutral" variant="soft" @click="ai.connectInSettings()" />
@@ -237,7 +235,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
           <BaseButton label="Keep" size="sm" color="neutral" @click="reviewerOf(entry).keep()" />
           <BaseButton label="Discard" size="sm" color="neutral" variant="ghost" @click="reviewerOf(entry).discard()" />
           <BaseButton
-            v-if="prompt.canGenerate && entry.mode === current"
+            v-if="asker.canGenerate && entry.mode === current"
             label="Try another"
             icon="i-lucide-refresh-cw"
             size="sm"

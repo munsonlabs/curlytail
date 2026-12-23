@@ -1,8 +1,43 @@
 import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
-import type { Channel } from '@curlytail/sdk/api'
+import type { TokenFont } from '@curlytail/pegboard'
+import type { Channel, PageChannel } from '@curlytail/sdk/api'
+import type { HostApp, LibraryImagesOf } from './host'
 
-// What a module asks of another's service, said once: the module that provides it `satisfies` it, and the one asking
-// imports it, as a module never imports another.
+// A module never imports another: it asks for a service by its name, which `StudioServices` ties to its contract.
+
+/** A studio's service found by its name, nothing where none gives it. */
+export type ServiceOf = <Name extends keyof StudioServices>(name: Name) => StudioServices[Name] | undefined
+
+/** Every service of a studio, by name, and what it offers: a module's, for the host's `service(name)`, or a plugin's, for the editor's. */
+export interface StudioServices {
+  ai: AiContract
+  app: AppContract
+  extensions: ExtensionsContract
+  fieldHints: FieldHints
+  fonts: FontsContract
+  images: LibraryImagesOf
+  /** `layouts`: there only while the layouts module is, so the AI may lay widgets out. */
+  layouts: true
+  releases: ReleasesContract
+  webviewPage: WebviewPageContract
+  webviews: WebviewsContract
+}
+
+/** `app`: each library's app, read where it's installed, and the addresses and pages it's at. */
+export interface AppContract {
+  load(): Promise<void>
+  // `null` while its app is read, `undefined` for none of its own (the one built in is used then).
+  appOf(library: string): HostApp | null | undefined
+  problemOf(library: string): string | undefined
+  // Where a new library's app is offered, the app installed at an address and why there's none, and naming it a library's.
+  offeredAddress(): string
+  appAt(address: string, options?: { retry?: boolean }): Promise<HostApp | undefined>
+  problemAt(address: string): string | undefined
+  setAddress(library: string, address: string): Promise<unknown>
+  // A library's apps by name, the one it's edited with among them, and the pages each one's install opens.
+  appsOf(library: string): { apps: { name: string }[]; edit?: string }
+  pagesOf(library: string, app: string): { preview?: string; webviewPages: Record<string, string> } | null | undefined
+}
 
 /** `extensions`: the folders of a library's kept extensions, as a release names them. */
 export interface ExtensionsContract {
@@ -42,4 +77,28 @@ export interface WebviewsContract {
 /** `ai`, the editor's: opens the prompt, starting with `draft`. */
 export interface AiContract {
   ask(draft?: string): void
+}
+
+/** `fonts`, the editor's: the families a theme's font tokens offer. */
+export interface FontsContract {
+  families(): TokenFont[]
+}
+
+/** `fieldHints`: by block type and prop, the names of a sample's fields a dropped block binds to first. */
+export type FieldHints = Record<string, Record<string, string[]>>
+
+/** What a webview's page draws its drafts with besides them: its library's look, icons, layouts and extensions. */
+export interface PageLook {
+  look: TokenValues
+  icons: Record<string, unknown>
+  layouts: unknown[]
+  extensions: string[]
+}
+
+/** `webviewPage`: the webview open in the editor, its page on each channel, and what that page draws with. */
+export interface WebviewPageContract {
+  library: string
+  at(channel: PageChannel): string | undefined
+  channels(): Partial<Record<PageChannel, boolean>>
+  pageLook(): Promise<PageLook | undefined>
 }

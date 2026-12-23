@@ -1,16 +1,14 @@
-import { defineModule, type Host, type ReleasesContract, type WebviewsContract } from '@curlytail/editor/host'
+import { defineModule, type Host } from '@curlytail/editor/host'
 import { webviewPage } from './studio/webviewPage'
-import { pageOf, type WebviewsService, webviewsService } from './studio/webviews'
+import { pageOf, webviewsOf, webviewsService } from './studio/webviews'
 
 export type { WebviewsService } from './studio/webviews'
 export type { AppWebview, Webview } from './types/index'
 
-const webviewsOf = (host: Host) => host.service<WebviewsService>('webviews')!
-
 // A library whose app has webviews, and isn't one of them.
 const hasWebviews = (host: Host, library: string) => webviewsOf(host).list(library).length > 0 && !webviewsOf(host).webviewOf(library)
 
-const channelsOf = (host: Host, library: string) => host.service<ReleasesContract>('releases')?.channelsOf(library) ?? {}
+const channelsOf = (host: Host, library: string) => host.service('releases')?.channelsOf(library) ?? {}
 
 export default defineModule({
   name: 'webviews',
@@ -29,7 +27,7 @@ export default defineModule({
     },
   ],
   parts: { 'library-overview': () => import('./studio/WebviewOverview.vue') },
-  provides: (host) => ({ webviews: webviewsService(host) satisfies WebviewsContract }),
+  provides: (host) => ({ webviews: webviewsService(host) }),
   workspaceFor: (host, library) => webviewsOf(host).workspaceFor(library),
   addressRows: (host) => webviewsOf(host).addressRows(),
   plugin: (host) => {

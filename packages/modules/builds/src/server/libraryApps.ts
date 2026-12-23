@@ -17,7 +17,7 @@ function keptApps(kept: unknown): LibraryApps {
 }
 
 export function sharingIn({ service }: ModuleServices): SharingServerContract {
-  const sharing = service<SharingServerContract>('sharing')
+  const sharing = service('sharing')
   if (!sharing) throw new Error('[curlytail] builds lists libraries through the sharing service its host offers: this host offers none.')
   return sharing
 }

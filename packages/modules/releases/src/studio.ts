@@ -1,9 +1,9 @@
 import { type Component, defineComponent, h } from 'vue'
-import { type ReleasesContract, defineModule, useHost } from '@curlytail/editor/host'
+import { type Host, defineModule, useHost } from '@curlytail/editor/host'
 import { MODULE_NAME } from './paths'
 import { RELEASES_ROUTES } from './routeList'
 import { releasesPlugin } from './studio/plugin'
-import { type ReleasesService, releasesService } from './studio/service'
+import { releasesOf, releasesService } from './studio/service'
 
 export type { Live, ReleasesService } from './studio/service'
 
@@ -34,9 +34,9 @@ export default defineModule({
         label: 'Releases',
         icon: 'i-lucide-package',
         order: 40,
-        shows: ownLibrary,
+        shows: isOwnLibrary,
         count: (host, library) => {
-          const { published } = host.service<ReleasesService>('releases')!
+          const { published } = releasesOf(host)
           return published.library === library ? published.releases.length : 0
         },
       },
@@ -50,9 +50,8 @@ export default defineModule({
     'layout-trailing': () => import('./studio/LibraryPublish.vue'),
   },
   routes: RELEASES_ROUTES,
-  provides: (host) => ({ releases: releasesService(host) satisfies ReleasesContract }),
-  channelsOf: (host, library) => host.service<ReleasesService>('releases')!.channelsOf(library),
+  provides: (host) => ({ releases: releasesService(host) }),
+  channelsOf: (host, library) => releasesOf(host).channelsOf(library),
   // A webview's library is published with its own, from there.
-  plugin: ({ library, service, workspace }) =>
-    workspace?.owner ? undefined : releasesPlugin({ releases: service<ReleasesService>('releases')!, library }),
+  plugin: ({ library, service, workspace }) => (workspace?.owner ? undefined : releasesPlugin({ releases: releasesOf({ service }), library })),
 })

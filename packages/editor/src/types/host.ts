@@ -2,7 +2,8 @@ import type { Component, Ref } from 'vue'
 import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
 import type { Channel, Feed, FeedAddress, Fonts, Image, ListedLibrary, Role, RouteGroup, SignedInAs } from '@curlytail/sdk/api'
 import type { Client, FetchSamplesOptions, FontUpload } from '@curlytail/sdk/client'
-import type { StudioPlugin } from './index'
+import type { EditorPlugin } from './index'
+import type { ServiceOf, StudioServices } from './services'
 
 export type Loader = () => Promise<Component | { default: Component }>
 
@@ -43,19 +44,14 @@ export interface StudioModule {
   settings?: Loader
   parts?: Record<string, Loader>
   routes?: RouteGroup[]
-  provides?: (host: Host) => Record<string, unknown>
+  provides?: (host: Host) => Partial<StudioServices>
   setup?: (host: Host) => void
-  plugin?: (context: PluginContext) => StudioPlugin | undefined
+  plugin?: (context: PluginContext) => EditorPlugin | undefined
   // What the host asks of the modules, each answered by the first that gives one.
   kitFor?: (host: Host, library: string, kit: Kit) => KitFor
   workspaceFor?: (host: Host, library: string) => Partial<LibraryWorkspace> | undefined
   channelsOf?: (host: Host, library: string) => Partial<Record<Channel, boolean>>
   addressRows?: (host: Host) => AddressRow[]
-}
-
-export interface Services {
-  service<Service = unknown>(name: string): Service | undefined
-  add(provided?: Record<string, unknown>): void
 }
 
 export type GoTo = string | { name: string; params?: Record<string, string>; query?: Record<string, string> }

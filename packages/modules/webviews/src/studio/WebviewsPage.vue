@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
 import { Widget } from '@curlytail/core'
 import { AppPage, libraryKit } from '@curlytail/editor'
-import { type ReleasesContract, type ReleasesRead, useHost } from '@curlytail/editor/host'
+import { type ReleasesRead, useHost } from '@curlytail/editor/host'
 import { PATHS } from '@curlytail/sdk/api'
 import {
   BaseButton,
@@ -21,7 +21,7 @@ import {
 } from '@curlytail/pegboard'
 import type { Webview } from '../types/index'
 import { coverOf, statusOf } from './webviewCover'
-import type { WebviewsService } from './webviews'
+import { webviewsOf } from './webviews'
 
 const host = useHost()
 const route = useRoute()
@@ -29,8 +29,8 @@ const router = useRouter()
 const notify = useNotify()
 const scheme = usePageScheme()
 const library = String(route.params.library)
-const webviews = host.service<WebviewsService>('webviews')!.list(library)
-const releases = host.service<ReleasesContract>('releases')
+const webviews = webviewsOf(host).list(library)
+const releases = host.service('releases')
 
 // Each webview's drafts, or `null` when they couldn't be read: never taken for none, as Start would save over them.
 const drafts = ref<Record<string, Definition[] | null>>({})

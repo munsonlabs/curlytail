@@ -59,3 +59,6 @@ export function extensionsService(host: Host) {
 }
 
 export type ExtensionsStudioService = ReturnType<typeof extensionsService>
+
+// Its own parts read all of it, where the map types it only as far as other modules may rely on it.
+export const extensionsOf = (host: Pick<Host, 'service'>) => host.service('extensions') as ExtensionsStudioService

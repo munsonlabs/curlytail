@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useStudio } from '@curlytail/editor'
+import { useEditor } from '@curlytail/editor'
 import { AiMark, BaseButton, BaseTooltip, EditorPill, useShortcuts } from '@curlytail/pegboard'
-import type { AiService } from '../service'
+import { aiOf } from '../service'
 
 // Ask AI, top centre in a pill of its own: the prompt grows out of it (`morph`), so while it's open the pill isn't what
-// morphs. One of the top bars the studio folds to fit; short of room, the mark alone, its words in the tooltip.
-const studio = useStudio()
-const ai = studio.service<AiService>('ai')!
-const toggle = () => (ai.prompt.open ? ai.close() : ai.ask())
+// morphs. One of the top bars the editor folds to fit; short of room, the mark alone, its words in the tooltip.
+const editor = useEditor()
+const ai = aiOf(editor)
+const toggle = () => (ai.bar.open ? ai.close() : ai.ask())
 
 useShortcuts([{ keys: ['meta', 'j'], run: toggle, whileTyping: true }])
 </script>
@@ -27,7 +27,7 @@ useShortcuts([{ keys: ['meta', 'j'], run: toggle, whileTyping: true }])
         @click="toggle"
       >
         <AiMark />
-        <template v-if="studio.compact < 1">Ask AI</template>
+        <template v-if="editor.compact < 1">Ask AI</template>
       </BaseButton>
     </BaseTooltip>
   </EditorPill>

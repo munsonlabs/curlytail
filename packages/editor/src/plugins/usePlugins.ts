@@ -1,12 +1,13 @@
 import type { Component } from 'vue'
-import type { PartName, PluginGifts, PluginPart, PluginPartWith, ShownPart, Studio, StudioPlugin } from '../types'
+import type { PartName, PluginGifts, PluginPart, PluginPartWith, ShownPart, Editor, EditorPlugin } from '../types'
+import type { ServiceOf, StudioServices } from '../types/services'
 
 const asPart = (part: PluginPart): PluginPartWith =>
   typeof part === 'object' && 'component' in part ? (part as PluginPartWith) : { component: part as Component }
 
-export function usePlugins(plugins: () => readonly StudioPlugin[], studio: () => Studio) {
-  const service = <Service = unknown>(name: string): Service | undefined =>
-    plugins().reduce<unknown>((found, plugin) => plugin.provides?.[name] ?? found, undefined) as Service | undefined
+export function usePlugins(plugins: () => readonly EditorPlugin[], editor: () => Editor) {
+  const service: ServiceOf = (name) =>
+    plugins().reduce<StudioServices[typeof name] | undefined>((found, plugin) => plugin.provides?.[name] ?? found, undefined)
 
   const shownParts = (part: PartName): ShownPart[] =>
     plugins().flatMap((plugin) =>

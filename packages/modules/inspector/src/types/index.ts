@@ -25,7 +25,7 @@ export type DraggedItem = {
   props?: Record<string, unknown>
 }
 
-export type FieldHints = Record<string, Record<string, string[]>>
+export type { FieldHints } from '@curlytail/editor/host'
 
 export type CanvasAction = 'duplicate' | 'moveUp' | 'moveDown' | 'remove' | 'deselect'
 
