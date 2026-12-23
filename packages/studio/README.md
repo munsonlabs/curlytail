@@ -38,10 +38,10 @@ Its entries, the one list of modules its page and its API share, and every name 
   shape under the header instead, and a page that `fills` shows an editor's.
 - **Apply template** copies keep the template widget they came from. The overview marks a copy, a layout or the look
   the app's build has changed, and its pill counts them all: [Template updates](https://curlytail-docs.pages.dev/studio-package/the-studio/template-updates).
-- **The editor page** opens `<CurlytailStudio>` on the library's drafts, look and icon set (`src/sync/`), keeping the widgets a webview's page draws (`kept`). It's given the kit in the
+- **The editor page** opens `<CurlytailEditor>` on the library's drafts, look and icon set (`src/sync/`), keeping the widgets a webview's page draws (`kept`). It's given the kit in the
   library's look, its samples, each module's `plugin`, and the library's fonts and images as the `fonts` and `images`
   services.
-- The host never grows a key per module: what's a module's is a service. Each module's `provides(host)` is made first,
-  then each `setup(host)`, so what one asks of another doesn't depend on the order they're listed in.
+- **Any module left out** is tested, each in turn: `test/withoutEachModule.spec.ts` calls every route of the rest's API,
+  none answering 500, and its browser twin draws every page of the rest. A new page goes in its `PAGES`, held to every module's.
 - The docs' [Exports](https://curlytail-docs.pages.dev/studio-package/api/exports) page is held to its entry:
   `npm run check:api`, in `apps/docs`, fails until a name added is listed there.

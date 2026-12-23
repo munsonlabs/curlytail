@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { allModules } from '@curlytail/studio/modules'
-import ai from '@curlytail/studio/modules/ai/server'
-import builds from '@curlytail/studio/modules/builds/server'
-import extensions from '@curlytail/studio/modules/extensions/server'
-import inspector from '@curlytail/studio/modules/inspector/server'
-import layouts from '@curlytail/studio/modules/layouts/server'
 import releases from '@curlytail/studio/modules/releases'
-import releasesServer from '@curlytail/studio/modules/releases/server'
-import webviews from '@curlytail/studio/modules/webviews/server'
-
-const serverParts = [ai, builds, extensions, inspector, layouts, releasesServer, webviews]
+import { serverParts } from './everyModuleBut'
 
 describe('the modules, an entry each', () => {
   it('names each the same on the page and on the server, so one list serves both', () => {
@@ -29,6 +21,6 @@ describe('the modules, an entry each', () => {
       'extensions',
       'releases',
     ])
-    expect([inspector, layouts, webviews]).toEqual([{ name: 'inspector' }, { name: 'layouts' }, { name: 'webviews' }])
+    expect(serverParts.filter((module) => !module.routes)).toEqual([{ name: 'inspector' }, { name: 'layouts' }, { name: 'webviews' }])
   })
 })
