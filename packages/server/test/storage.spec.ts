@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
@@ -99,6 +99,50 @@ describe('storage in files', () => {
 
     expect(readdirSync(folder).sort()).toEqual(['.libraries.json.crashed.writing', 'libraries.json'])
     expect(await storage.list('')).toEqual(['libraries.json'])
+  })
+
+  it('holds a lock file for one process at a time, saying who holds it, the next taking it once it’s let go', async () => {
+    const folder = aFolder()
+    const [one, another] = [fileStorage(folder), fileStorage(folder)]
+    const letGo = await one.lock!('.change-lock')
+    expect(JSON.parse(readFileSync(join(folder, '.change-lock'), 'utf8'))).toMatchObject({ pid: process.pid })
+    let taken = false
+    const waiting = another.lock!('.change-lock').then((next) => ((taken = true), next))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(taken).toBe(false)
+    await letGo()
+    await (
+      await waiting
+    )()
+    expect([taken, existsSync(join(folder, '.change-lock'))]).toEqual([true, false])
+  })
+
+  it('takes over a lock file not renewed for a minute, as its process is gone, and never lets go of one taken over since', async () => {
+    const folder = aFolder()
+    const [gone, next] = [fileStorage(folder), fileStorage(folder)]
+    const letGoLate = await gone.lock!('.change-lock')
+    const aMinuteAgo = new Date(Date.now() - LEASE_MS - 1000)
+    utimesSync(join(folder, '.change-lock'), aMinuteAgo, aMinuteAgo)
+    const letGo = await next.lock!('.change-lock')
+    await letGoLate()
+    expect(existsSync(join(folder, '.change-lock'))).toBe(true)
+    await letGo()
+    expect(readdirSync(folder)).toEqual([])
+  })
+
+  it('gives a stale lock file to only one of two taking it over at once', async () => {
+    const folder = aFolder()
+    writeFileSync(join(folder, '.change-lock'), '')
+    const aMinuteAgo = new Date(Date.now() - LEASE_MS - 1000)
+    utimesSync(join(folder, '.change-lock'), aMinuteAgo, aMinuteAgo)
+    const taking = [fileStorage(folder), fileStorage(folder)].map((storage) => storage.lock!('.change-lock'))
+    const letGoFirst = await Promise.race(taking)
+    const settled = await Promise.race([Promise.all(taking), new Promise((resolve) => setTimeout(() => resolve('one waits'), 300))])
+    expect(settled).toBe('one waits')
+    await letGoFirst()
+    const [letGoOne, letGoOther] = await Promise.all(taking)
+    await (letGoOne === letGoFirst ? letGoOther : letGoOne)()
+    expect(readdirSync(folder)).toEqual([])
   })
 })
 

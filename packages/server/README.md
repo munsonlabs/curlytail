@@ -36,10 +36,11 @@ request may come in. The studio's page is static files on any host, never served
 
 ## The code
 
-`createStore(storage)` keeps the libraries as JSON files, a folder per library (`src/store/` has the layout).
+[`src/README.md`](src/README.md) maps the folders, and each folder's README says how its part works. Two rules hold
+across them all:
 
-- **One change at a time.** Changes run through one queue. Over storage that locks (R2, S3), each also holds
-  `.change-lock`, taken only by a write on the version that was read, so changes take turns across Workers too.
+- **One change at a time.** Changes run through one queue, and each also holds `.change-lock` where storage locks, so
+  they take turns across processes too. R2 and S3 keep it as a lease written on a condition, a folder as a lock file.
 - **Revisions.** Drafts, look and layouts each have one. A save from an older copy is refused 409, never written over.
 - **History.** Every save snapshots all three, the newest 50 kept. Restoring one saves it as a snapshot of its own.
 - **The trash.** A deleted library is kept 30 days with what it published. Nothing runs on a timer: what's older goes

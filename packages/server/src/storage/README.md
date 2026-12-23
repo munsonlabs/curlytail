@@ -25,4 +25,6 @@ ignores them can't keep two processes apart, so run one process per bucket there
 
 - it's taken only by a write on the version that was read, and let go only while it's still that lease;
 - it's renewed while it's held, so a long change keeps it, and taken over once it's older;
-- after a minute's wait, the lock is given up on with a 503 in a sentence.
+- after a minute's wait, the lock is given up on with a 503 in a sentence (`waitForTurn`).
+
+A folder's lock file (`../node/fileLock.ts`) shares these timings and `waitForTurn`.

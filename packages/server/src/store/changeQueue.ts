@@ -1,6 +1,6 @@
 import type { Storage } from '../types/index'
 
-// The key changes take turns on in storage that can lock one (R2's, which many Workers share).
+// The key changes take turns on in storage that can lock one (a folder's, R2's or S3's, which many processes share).
 export const CHANGE_LOCK = '.change-lock'
 
 // A change awaits its reads and writes, and another may start in between: two would read the same file, and the second

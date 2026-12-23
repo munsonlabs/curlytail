@@ -34,6 +34,14 @@ describe('the store’s changes', () => {
     expect((await one.libraries()).map(({ id }) => id).sort()).toEqual(['news', 'sport', 'weather'])
   })
 
+  it('take turns across processes sharing a folder: two stores over it creating libraries at once both land', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'curlytail-store-'))
+    folders.push(folder)
+    const [one, another] = [createStore(fileStorage(folder)), createStore(fileStorage(folder))]
+    await Promise.all([one.create({ id: 'news' }), another.create({ id: 'sport' }), one.create({ id: 'weather' })])
+    expect((await one.libraries()).map(({ id }) => id).sort()).toEqual(['news', 'sport', 'weather'])
+  })
+
   it('let go of the lease even when a change throws', async () => {
     const bucket = fakeR2Bucket()
     const store = createStore(r2Storage(bucket))

@@ -3,10 +3,11 @@
 `createStore(storage)`: everything the server keeps, as JSON files laid out in one place, over any Storage.
 
 - **Changes take turns** through one queue (`changeQueue.ts`), so two can't both read a file and write over each other.
-  Over storage that can `lock` (R2's and S3's), each also holds `.change-lock`, so they take turns across Workers too. A change
-  that fails lets go.
-- **Raw and queued.** Each part's own store writes with `write…` (`writeDrafts`), never queued; `createStore` gives
-  each as `save…`, through the queue. A new library and who it's shared with are one change (`create(given, access)`).
+  Over storage that can `lock` (a folder's, R2's and S3's), each also holds `.change-lock`, so they take turns across
+  processes too. A change that fails lets go.
+- **Raw and queued.** Each part's own store (`libraries.ts`, `fonts.ts`…) writes its files directly, never queued,
+  whatever its functions are called. Only `createStore`'s functions take turns, so a route or a module calls only
+  those. A new library and who it's shared with are one change (`create(given, sharedWith)`).
 - **Revisions.** Drafts, look and layouts each have one (`drafting.ts`). A save sent with an older one is refused (409, in
   a sentence) rather than written over someone's work.
 - **History.** Every save snapshots the three (`history.ts`). Saves within five minutes update the newest snapshot, and

@@ -14,7 +14,7 @@ interface ConditionalObjects {
 export const LEASE_MS = 60_000
 
 // Renewed this often while it's held, so a long change (a library copied to the trash) keeps it however long it takes.
-const RENEW_MS = LEASE_MS / 3
+export const RENEW_MS = LEASE_MS / 3
 
 const WAIT_MS = 60_000
 
@@ -31,6 +31,17 @@ function leaseEnd(text: string): number {
     return Number(JSON.parse(text).until) || 0
   } catch {
     return 0
+  }
+}
+
+/** Asks `take` until it answers, a moment apart, and gives up after a minute with a 503 in a sentence. */
+export async function waitForTurn<Held>(take: () => Promise<Held | undefined>): Promise<Held> {
+  const giveUp = Date.now() + WAIT_MS
+  for (;;) {
+    const held = await take()
+    if (held) return held
+    if (Date.now() > giveUp) throw new ServerError('Another change has held the studio for a minute: try again.', 503)
+    await pause(RETRY_MS + Math.random() * RETRY_MS)
   }
 }
 
@@ -61,16 +72,11 @@ export function leaseLock(objects: ConditionalObjects): (key: string) => Promise
     }
   }
 
-  return async (key) => {
-    const giveUp = Date.now() + WAIT_MS
-    for (;;) {
+  return (key) =>
+    waitForTurn(async () => {
       const held = await lockObject(key)
-      if (held && leaseEnd(held.text) <= Date.now()) {
-        const taken = await objects.replace(key, leaseFromNow(), held.etag)
-        if (taken) return holding(key, taken)
-      }
-      if (Date.now() > giveUp) throw new ServerError('Another change has held the studio for a minute: try again.', 503)
-      await pause(RETRY_MS + Math.random() * RETRY_MS)
-    }
-  }
+      if (!held || leaseEnd(held.text) > Date.now()) return undefined
+      const taken = await objects.replace(key, leaseFromNow(), held.etag)
+      return taken ? holding(key, taken) : undefined
+    })
 }
