@@ -29,6 +29,8 @@ export function moduleStore(storage: Storage, store: Store, name: string, access
     saveTheme: store.saveTheme,
     saveLayouts: store.saveLayouts,
     saveIcons: store.saveIcons,
+    images: store.images,
+    addImage: store.addImage,
     newHistoryStep: store.newHistoryStep,
     settings: async () => (await store.settings())[name] as unknown,
     library: (id: string) => jsonFiles(within(storage, moduleLibraryFolder(id, name))),

@@ -22,7 +22,8 @@ export const USAGE = `Usage:
   curlytail-ai mcp --app https://app.example.com/curlytail [--studio https://studio.example.com] [--allow-live]
       The kit of the app installed there, as an MCP server on stdio for Claude Code, Claude Desktop or an editor:
       describe_kit, list_samples, validate_widget and edit_widget, checked as the studio checks them. With --studio,
-      its libraries too: list_libraries, list_drafts, save_draft, publish (drafts, layouts and look together, on
+      its libraries too: list_libraries, list_drafts, save_draft, read_theme, save_theme, list_layouts, save_layout,
+      add_image, preview_widget (a picture of a widget as drawn), publish (drafts, layouts and look together, on
       Preview), signed in as serve's builds are, and make_live with --allow-live. It asks no AI.
 
   curlytail-ai schema --app https://app.example.com/curlytail

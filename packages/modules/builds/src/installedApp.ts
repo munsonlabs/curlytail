@@ -1,6 +1,7 @@
 import type { AppJson, LoadedApp, StudioEntry } from './types/index'
 
 export const STUDIO_ENTRY = 'studio/index.js'
+export const STUDIO_STYLESHEET = 'studio/style.css'
 
 export const baseOf = (address: string, appJson: AppJson) => new URL(appJson.base ?? '', `${address}/`).href
 

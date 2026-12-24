@@ -20,8 +20,8 @@ async function call(tools: readonly McpTool[], { name, arguments: args = {} }: R
   const tool = tools.find((each) => each.name === name)
   if (!tool) throw new RpcError(ERRORS.params, `No tool ${String(name)}`)
   try {
-    const { text, isError } = asText(await tool.run(args as Record<string, unknown>))
-    return { content: [{ type: 'text', text }], ...(isError && { isError }) }
+    const { text, isError, images = [] } = asText(await tool.run(args as Record<string, unknown>))
+    return { content: [{ type: 'text', text }, ...images.map((image) => ({ type: 'image', ...image }))], ...(isError && { isError }) }
   } catch (error) {
     return { content: [{ type: 'text', text: (error as Error).message }], isError: true }
   }

@@ -9,6 +9,7 @@ redirect or the browser's own requests.
 | --------------------------------- | ------------------------------------------------------------------------------------------ |
 | `readSite(url, signal, onStep)`   | The whole read: where the page ended up, its outline, its CSS summed up, and pictures      |
 | `lookAtSite(url, signal, onStep)` | The page in Playwright's Chromium, where it's installed: `{ url, outline, shots }`         |
+| `pictureOfMarkup(html, width)`    | A page of its own markup drawn in that browser, its body's first element as a PNG          |
 | `pageCss(url, signal)`            | The page and all its CSS, with `fonts`, the font files that CSS brings                     |
 | `summariseCss(html, css)`         | Its most used colours, fonts, radii and custom properties, its `theme-color` and dark mode |
 | `fontFaces(css, base)`            | The `@font-face`s of some CSS, each `{ family, weight, style, url, ending }`               |

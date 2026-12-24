@@ -1,3 +1,3 @@
 // What an agent reads once, as it connects, of the kit's and the studio's tools: `curlytail-ai mcp`'s, and the API's.
 export const AGENT_INSTRUCTIONS =
-  "Curlytail widgets are JSON drawn by an app's kit. Read describe_kit first; check a widget with validate_widget and change one with edit_widget. With a studio: list_drafts, save_draft, then publish (to Preview), and make_live where it's allowed."
+  "Curlytail widgets are JSON drawn by an app's kit. Read describe_kit first; check a widget with validate_widget and change one with edit_widget. With a studio: list_drafts, save_draft, then publish (to Preview), and make_live where it's allowed. Building from a design: save_theme its colour, type and spacing variables as the kit's tokens (read_theme first), add_image each picture and use the address it answers, save_layout a whole page (list_layouts first), and where preview_widget is offered, compare its picture with the frame and edit until they match."

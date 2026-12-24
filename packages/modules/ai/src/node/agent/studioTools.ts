@@ -1,16 +1,39 @@
 import type { Definition, Kit } from '@curlytail/core'
 import { hasErrors, validateDefinition } from '@curlytail/core/editing'
-import type { AgentTool, BuildStudio } from '../../types/index'
+import type { Image } from '@curlytail/sdk/api'
+import type { AgentTool, BuildStudio, DrawWidget, ImageUpload, PublicBytes } from '../../types/index'
 import { libraryKit } from '../libraryKit'
+import { imageTool } from './imageTool'
 import { json, listed, refused } from './kitTools'
+import { listLayouts, saveLayout } from './layoutTools'
+import { readTheme, saveTheme } from './lookTools'
+import { previewTool } from './previewTool'
 
-// A studio's tools for an agent: its libraries, a library's drafts, a valid widget saved to them, and a release.
+// A studio's tools for an agent: its libraries, a library's drafts, look, layouts and images, each saved only when it's
+// valid, a widget pictured, and a release.
 
 const LIBRARY = { type: 'string', description: "The library's id." }
 
 // `extensionBlocks` where the kit lacks the library's extensions' blocks (`curlytail-ai`): the API's kit has them.
-export type ToolsStudio = Pick<BuildStudio, 'libraries' | 'drafts' | 'saveDrafts' | 'publish' | 'makeLive'> &
-  Partial<Pick<BuildStudio, 'extensionBlocks'>>
+export type ToolsStudio = Pick<
+  BuildStudio,
+  'libraries' | 'drafts' | 'saveDrafts' | 'theme' | 'saveTheme' | 'layouts' | 'saveLayouts' | 'publish' | 'makeLive'
+> &
+  Partial<Pick<BuildStudio, 'extensionBlocks'>> & {
+    // The library's images once this one's kept, newest first, each at its whole address.
+    addImage(library: string, image: ImageUpload): Promise<readonly Image[]>
+  }
+
+export interface StudioToolsOptions {
+  kit?: Kit
+  studio: ToolsStudio
+  live?: boolean
+  // An image given by its address is read with it, from a public address only.
+  publicBytes: PublicBytes
+  // Where there's a browser to draw a widget in (`curlytail-ai`), `preview_widget` draws with it, with these samples.
+  draw?: DrawWidget
+  samples?: readonly unknown[]
+}
 
 function saveDraft(kit: Kit, studio: ToolsStudio): AgentTool {
   return {
@@ -46,7 +69,16 @@ export function listLibraries(studio: Pick<ToolsStudio, 'libraries'>): AgentTool
   }
 }
 
-export function studioTools({ kit, studio, live = false }: { kit?: Kit; studio: ToolsStudio; live?: boolean }): AgentTool[] {
+// What only a kit can check, and draw: a widget, a look and a layout saved, and a widget pictured where it can be.
+const keptWithKit = (kit: Kit, { studio, draw, samples = [] }: StudioToolsOptions): AgentTool[] => [
+  saveDraft(kit, studio),
+  saveTheme(kit, studio),
+  saveLayout(kit, studio),
+  ...(draw ? [previewTool(kit, studio, draw, samples)] : []),
+]
+
+export function studioTools(options: StudioToolsOptions): AgentTool[] {
+  const { kit, studio, live = false, publicBytes } = options
   const tools: AgentTool[] = [
     listLibraries(studio),
     {
@@ -55,7 +87,10 @@ export function studioTools({ kit, studio, live = false }: { kit?: Kit; studio: 
       inputSchema: { type: 'object', properties: { library: LIBRARY }, required: ['library'] },
       run: async ({ library }) => json(await studio.drafts(String(library))),
     },
-    ...(kit ? [saveDraft(kit, studio)] : []),
+    readTheme(studio),
+    listLayouts(studio),
+    imageTool(studio, publicBytes),
+    ...(kit ? keptWithKit(kit, options) : []),
     {
       name: 'publish',
       description:

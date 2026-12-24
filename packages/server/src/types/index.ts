@@ -97,7 +97,8 @@ export type OwnStore = (context: AskedIn) => ModuleStore
 
 // What a module's MCP tools are made with: its route's context, with the request's role in the library `/mcp/<library>`
 // names (else across the studio).
-export type ModuleToolContext = ModuleRouteContext & { role?: Role }
+// `origin` is the API's, as the request reached it: a whole address a tool answers is under it.
+export type ModuleToolContext = ModuleRouteContext & { role?: Role; origin: string }
 
 // A module's tools for an agent connected to `/mcp`, made for each request as the person it names; and what the agent
 // reads of them as it connects.

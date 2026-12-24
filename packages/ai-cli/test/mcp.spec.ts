@@ -13,6 +13,12 @@ const tools: Tool[] = [
   },
   { name: 'refuse', description: 'Says no.', inputSchema: { type: 'object' }, run: () => ({ text: 'Not like that', isError: true }) },
   {
+    name: 'picture',
+    description: 'Shows it.',
+    inputSchema: { type: 'object' },
+    run: () => ({ text: 'A dot', images: [{ data: 'iVBORw==', mimeType: 'image/png' }] }),
+  },
+  {
     name: 'break',
     description: 'Breaks.',
     inputSchema: { type: 'object' },
@@ -53,7 +59,7 @@ describe('an MCP server on stdio', () => {
       result: { protocolVersion: '2025-03-26', serverInfo: { name: 'test', version: '1.0.0' }, instructions: 'Shout first.' },
     })
     expect(pong).toEqual({ jsonrpc: '2.0', id: 2, result: {} })
-    expect(listed.result.tools.map((tool: Tool) => tool.name)).toEqual(['shout', 'refuse', 'break'])
+    expect(listed.result.tools.map((tool: Tool) => tool.name)).toEqual(['shout', 'refuse', 'picture', 'break'])
     expect(listed.result.tools[0]).not.toHaveProperty('run')
   })
 
@@ -71,6 +77,16 @@ describe('an MCP server on stdio', () => {
     expect(shouted?.result).toEqual({ content: [{ type: 'text', text: 'HELLO' }] })
     expect(refused?.result).toEqual({ content: [{ type: 'text', text: 'Not like that' }], isError: true })
     expect(broke?.result).toEqual({ content: [{ type: 'text', text: 'It broke' }], isError: true })
+  })
+
+  it('answers a tool’s pictures after its text, as MCP’s image content', async () => {
+    const [pictured] = await talk([{ id: 1, method: 'tools/call', params: { name: 'picture' } }])
+    expect(pictured?.result).toEqual({
+      content: [
+        { type: 'text', text: 'A dot' },
+        { type: 'image', data: 'iVBORw==', mimeType: 'image/png' },
+      ],
+    })
   })
 
   it('answers a tool or a method it hasn’t got, and a line that isn’t JSON, with the protocol’s errors', async () => {

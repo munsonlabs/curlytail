@@ -3,7 +3,7 @@ export type OnStep = (step: string) => void
 
 /** A picture of a page, as a model takes one. */
 export interface Shot {
-  mediaType: 'image/jpeg'
+  mediaType: 'image/jpeg' | 'image/png'
   /** The picture's bytes, in base64. */
   data: string
 }

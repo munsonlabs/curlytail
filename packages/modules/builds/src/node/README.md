@@ -8,6 +8,8 @@ library with no page open (the Curlytail AI's builds, its `eval` and its MCP ser
 | `loadAppInNode.ts` | `loadAppInNode(address, { cache })`: the app installed at an address, or why not in a sentence |
 | `index.ts`         | The entry, with `buildsClient`, `editedApp` and `withEditedAt` too                             |
 
+- The app it answers has its `stylesheet`'s whole address where the install has `studio/style.css`, for a widget
+  drawn with its kit in a browser.
 - `loadAppInNode.ts` keeps a version's studio scripts in `cache`, and runs them once a version with this process's Vue and
   Curlytail. A version's files never change, so they're fetched once a process.
 - The default `cache` is a folder of this process's own, made new in the temp folder (`curlytail-apps-…`, only this

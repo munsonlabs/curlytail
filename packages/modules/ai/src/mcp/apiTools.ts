@@ -1,9 +1,11 @@
-import type { Definition } from '@curlytail/core'
+import type { Definition, TokenValues } from '@curlytail/core'
 import { isComponent, manifestKit } from '@curlytail/core/definitions'
-import { type Role, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
+import { type DraftedKind, type Image, type Role, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
 import type { ModuleServices } from '@curlytail/sdk/server'
 import { kitTools } from '../node/agent/kitTools'
 import { type ToolsStudio, listLibraries, studioTools } from '../node/agent/studioTools'
+import { publicFetching } from '../site/public/fetch'
+import { assertPublicName } from '../site/public/named'
 import type { AgentTool, AiToolContext } from '../types/index'
 
 // The kit's tools and the studio's for an agent connected to the API's `/mcp`, as `curlytail-ai mcp` gives them on a
@@ -39,24 +41,51 @@ function studioFor(modules: ModuleServices, context: AiToolContext, connected: s
     if (!releases) throw new Error(NO_RELEASES)
     return releases
   }
-  // The drafts' revision when they were read, so drafts saved from them are refused (a 409) where the studio saved
-  // others since, rather than writing over them.
-  let readAt: number | undefined
+  // Each kind's revision when it was read, so what's saved from it is refused (a 409) where the studio saved since,
+  // rather than writing over that.
+  const readAt: Partial<Record<DraftedKind, number>> = {}
+  const reading = async (library: string, kind: DraftedKind) => {
+    here(library)
+    readAt[kind] = (await context.store.revisions(library))[kind]
+  }
+  const wholeAddresses = (images: Image[]) => images.map((image) => ({ ...image, url: `${context.origin}${image.url}` }))
   return {
     libraries: librariesSeenBy(modules, context),
     drafts: async (library) => {
-      here(library)
-      readAt = (await context.store.revisions(library)).drafts
+      await reading(library, 'drafts')
       return context.store.drafts(library)
     },
     saveDrafts: async (library, widgets) => {
       atLeast('editor', library)
-      return context.store.saveDrafts(library, widgets, readAt)
+      return context.store.saveDrafts(library, widgets, readAt.drafts)
+    },
+    theme: async (library) => {
+      await reading(library, 'theme')
+      return (await context.store.theme(library)) as TokenValues
+    },
+    saveTheme: async (library, vars) => {
+      atLeast('editor', library)
+      return context.store.saveTheme(library, vars, readAt.theme)
+    },
+    layouts: async (library) => {
+      await reading(library, 'layouts')
+      return (await context.store.layouts(library)) ?? null
+    },
+    saveLayouts: async (library, layouts) => {
+      atLeast('editor', library)
+      return context.store.saveLayouts(library, layouts, readAt.layouts)
+    },
+    addImage: async (library, image) => {
+      atLeast('editor', library)
+      return wholeAddresses(await context.store.addImage(library, image))
     },
     publish: async (library, note) => releasing(library).publish(context, library, note),
     makeLive: async (library, release) => releasing(library).makeLive(context, library, release),
   }
 }
+
+// An image given by its address is read as a Worker reads a site: from a public address, by its name alone.
+const { publicBytes } = publicFetching(assertPublicName)
 
 export async function apiTools(context: AiToolContext, modules: ModuleServices): Promise<AgentTool[]> {
   const library = context.params.library
@@ -64,8 +93,8 @@ export async function apiTools(context: AiToolContext, modules: ModuleServices):
   const kit = await kitOf(modules, context, library)
   const studio = studioFor(modules, context, library)
   const live = roleAtLeast(context.role, 'publisher')
-  if (!kit) return studioTools({ studio, live })
+  if (!kit) return studioTools({ studio, live, publicBytes })
   const componentsOf = async (named: string) => ((await studio.drafts(named)) as Definition[]).filter(isComponent)
   const samples = (await context.store.samples(library)).list ?? []
-  return [...kitTools({ kit, samples, componentsOf }), ...studioTools({ kit, studio, live })]
+  return [...kitTools({ kit, samples, componentsOf }), ...studioTools({ kit, studio, live, publicBytes })]
 }

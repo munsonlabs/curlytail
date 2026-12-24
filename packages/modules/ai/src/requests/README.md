@@ -8,6 +8,7 @@ studio's prompt and a build with no studio open ask alike.
 | `asking.ts`       | `askUntilItFits`, the one loop that asks until an answer fits; `askingLabel`, what a try says                  |
 | `editSchema.ts`   | `createEditSchema(kit, components)` and `createWidgetsSchema(kit, components)`, the schemas a model answers in |
 | `guide.ts`        | `checkedGuide`, the app's examples for the AI's rules (`ai.guide`), each checked to be text                    |
+| `look.ts`         | `lookProblems`, a look's names that aren't the kit's tokens and values that would load something               |
 | `sizes.ts`        | `pixelsOf`, a size in pixels, read against the kit and an answer's look, tokens followed                       |
 | `narrow.ts`       | `narrowAdvice`, a widget that leaves its text too little room at 280px                                         |
 | `spacing.ts`      | `spacingAdvice`, pieces with no room between them or around them                                               |

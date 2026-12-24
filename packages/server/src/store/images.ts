@@ -1,11 +1,9 @@
-import { IMAGE_FORMATS, type Image, type KeptImage, PATHS, fill, imageName } from '@curlytail/sdk/api'
+import { IMAGE_FORMATS, type Image, type KeptImage, MOST_IMAGE_BYTES, PATHS, fill, imageName } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import type { JsonFiles } from './json'
 import { libraryFile, publishedFile } from './places'
 import { acceptUpload, notForWebview, startsWith } from './uploads'
 
-// Logos and artwork, not a photo library.
-const MOST_IMAGE_BYTES = 5 * 1024 * 1024
 const MOST_IMAGES = 200
 
 const IMAGE_FILE = /^[a-z0-9][a-z0-9-]{0,60}\.[a-z0-9]{7}\.(?:png|jpe?g|gif|webp|avif|svg)$/

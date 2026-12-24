@@ -14,8 +14,8 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | `pages.ts`     | `pageAt`: an app's page at a library and channel, or the drafts                                 |
 | `preview.ts`   | What the studio and a framed page say to each other                                             |
 | `fonts.ts`     | A library's own fonts: a face guessed from a file's name, checked, and their stylesheet         |
-| `images.ts`    | A library's own images: the kinds kept, and an image's name                                     |
-| `files.ts`     | `fileEnding`, how a file's name ends, and `bytesAsBase64`, a file's bytes as base64             |
+| `images.ts`    | A library's own images: the kinds kept, the most bytes one has, and an image's name             |
+| `files.ts`     | `fileEnding`, `bytesAsBase64`, and `keptFileName`, the name an upload is kept under             |
 | `drafted.ts`   | `DRAFTED_KINDS`, what a library keeps a revision of: its drafts, look and layouts               |
 
 ## Changing it

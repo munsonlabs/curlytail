@@ -22,12 +22,12 @@ async function readMessages(request: Request): Promise<McpMessage | McpMessage[]
   }
 }
 
-async function toolsFor(modules: readonly ServerModule[], services: ModuleServices, context: RouteContext): Promise<McpTool[]> {
+async function toolsFor(modules: readonly ServerModule[], services: ModuleServices, context: RouteContext, origin: string): Promise<McpTool[]> {
   const role = await roleHere(context)
   const made: McpTool[] = []
   for (const { name, mcp } of modules) {
     const store = moduleStore(context.storage, context.store, name, context.access)
-    made.push(...((await mcp?.tools({ ...context, role, store }, services)) ?? []))
+    made.push(...((await mcp?.tools({ ...context, role, store, origin }, services)) ?? []))
   }
   return made
 }
@@ -41,7 +41,7 @@ export function mcpRoutes(router: Router, modules: readonly ServerModule[], serv
     if (read === undefined) return json(notJson(), 400)
     // Only listing or calling a tool needs them: connecting answers without reaching a library's app.
     const needsTools = [read].flat().some((message) => message?.method?.startsWith('tools/'))
-    const tools = needsTools ? await toolsFor(offering, services, context) : []
+    const tools = needsTools ? await toolsFor(offering, services, context, new URL(request.url).origin) : []
     const server = createMcpServer({ ...SERVER, instructions, tools })
     const answered = Array.isArray(read) ? (await Promise.all(read.map(server.respond))).filter(Boolean) : await server.respond(read)
     // Only notifications: there's nothing to answer them with.

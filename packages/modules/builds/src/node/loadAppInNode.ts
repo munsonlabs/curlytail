@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
-import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry } from '../installedApp'
+import { STUDIO_ENTRY, STUDIO_STYLESHEET, appFrom, baseOf, noStudioEntry } from '../installedApp'
 import { OPTIONAL_ENTRIES } from '../optionalEntries'
 import type { AppJson, NodeApp, OrProblem, StudioEntry } from '../types/index'
 
@@ -91,5 +91,6 @@ export async function loadAppInNode(address: string, { cache }: { cache?: string
     loaded.delete(folder)
     return entry
   }
-  return { app: appFrom(entry.entry, appJson, at) }
+  const stylesheet = appJson.files.includes(STUDIO_STYLESHEET) ? `${base}${STUDIO_STYLESHEET}` : undefined
+  return { app: { ...appFrom(entry.entry, appJson, at), ...(stylesheet && { stylesheet }) } }
 }

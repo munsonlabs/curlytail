@@ -1,5 +1,11 @@
-/** What a tool answers: text, or `{ text, isError }` for what the agent must put right. */
-export type McpAnswer = string | { text: string; isError?: boolean }
+/** A picture a tool answers with, as MCP sends one: its bytes in base64, and its type (`image/png`). */
+export interface McpImage {
+  data: string
+  mimeType: string
+}
+
+/** What a tool answers: text, or `{ text, isError }` for what the agent must put right, with `images` after the text. */
+export type McpAnswer = string | { text: string; isError?: boolean; images?: readonly McpImage[] }
 
 /** A tool an agent calls: what it's called, what it does, what it takes, and what runs it. */
 export interface McpTool {

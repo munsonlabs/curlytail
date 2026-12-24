@@ -1,6 +1,6 @@
 import { isRecord } from '@curlytail/core/definitions'
-import { admit, isComponent, kitTokens, matchDefinition, shadowedWidgets, validateDefinition } from '@curlytail/core/editing'
-import type { Definition, Kit, TokenValues } from '@curlytail/core'
+import { admit, isComponent, matchDefinition, shadowedWidgets, validateDefinition } from '@curlytail/core/editing'
+import type { Definition, Kit } from '@curlytail/core'
 import { describeKit, formatProblem, iconAdvice } from '@curlytail/sdk/checks'
 import { spreadOf, summariseFeed } from '../feed'
 import { sameSite, siteIn } from '@curlytail/sdk/addresses'
@@ -8,6 +8,7 @@ import type { Checked, NewWidgetsAsked, NewWidgetsChecked, NewWidgetsPassed, Sam
 import { coverageAdvice, kindField, repetitionAdvice, splitAdvice } from './coverage'
 import { createWidgetsSchema } from './editSchema'
 import { checkedGuide } from './guide'
+import { lookProblems } from './look'
 import { narrowAdvice } from './narrow'
 import { spacingAdvice } from './spacing'
 
@@ -89,13 +90,6 @@ export function newWidgetsRequest(asked: NewWidgetsAsked) {
   }
 }
 
-function lookProblems(kit: Kit, theme: TokenValues = {}) {
-  const names = new Set(kitTokens(kit).map((token) => `--w-${token.name}`))
-  return Object.keys(theme)
-    .filter((key) => !names.has(key))
-    .map((key) => `"theme": ${key} isn't one of the kit's tokens`)
-}
-
 // The samples that came back that are new: one the app has already, just as it is, adds nothing.
 function newSamples(samples: readonly unknown[], added: readonly unknown[], sampleKey: SampleKey) {
   const held = new Map(samples.map((sample) => [sampleKey(sample), JSON.stringify(sample)]))
@@ -170,7 +164,7 @@ export function checkNewWidgets(checked: NewWidgetsChecked, { widgets: given, sa
   // Components in the same answer count: widgets in it can use them.
   const context: WidgetContext = { kit, library: [...widgets, ...list], drawable: [...samples, ...added] }
   const problems = [
-    ...lookProblems(kit, theme),
+    ...lookProblems(kit, theme).map((problem) => `"theme": ${problem}`),
     ...sampleProblems(samples, added, sampleKey),
     ...idProblems(list, widgets),
     ...orderProblems(list, context.library),

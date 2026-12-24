@@ -86,16 +86,17 @@ async function openPage(browser: Browser, url: string, watch: (page: Page) => vo
 
 /**
  * What `use(browser)` answers, in a browser opened for it and closed after: nothing where there's no browser (Playwright
- * not installed, or its browser not downloaded), or it couldn't do it (an abort is still thrown). `url` must be public.
+ * not installed, or its browser not downloaded), or it couldn't do it (an abort is still thrown). `url`, the page it
+ * opens where it opens one, must be public.
  */
 async function inBrowser<Answer>(
-  url: string,
+  url: string | undefined,
   signal: AbortSignal | undefined,
   use: (browser: Browser) => Promise<Answer>,
 ): Promise<Answer | undefined> {
   const chromium = await chromiumIfInstalled()
   if (!chromium) return undefined
-  await assertPublic(new URL(url))
+  if (url) await assertPublic(new URL(url))
   const launched = await launchKeptPublic(chromium)
   if (!launched) return undefined
   const { browser, close } = launched
@@ -151,5 +152,20 @@ export function loadInBrowser(url: string, signal?: AbortSignal): Promise<PageAn
     )
     const sheets = (await Promise.all(loading)).filter((sheet) => sheet !== undefined)
     return { page: { url: new URL(page.url()), text: await page.content() }, sheets }
+  })
+}
+
+/**
+ * A picture of the first element in a page's body, as a PNG, the page made of `html` and drawn `width` wide: what it
+ * loads, its pictures and fonts, comes only from public addresses. Nothing where there's no browser, or it wouldn't draw.
+ */
+export function pictureOfMarkup(html: string, width: number, signal?: AbortSignal): Promise<Shot | undefined> {
+  return inBrowser(undefined, signal, async (browser) => {
+    const context = await browser.newContext({ viewport: { width, height: WIDE.height }, serviceWorkers: 'block' })
+    const page = await context.newPage()
+    await page.setContent(html, { waitUntil: 'load', timeout: LOAD_MS })
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    const picture = await page.locator('body > :first-child').screenshot({ type: 'png' })
+    return { mediaType: 'image/png', data: picture.toString('base64') }
   })
 }

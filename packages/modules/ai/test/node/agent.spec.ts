@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import type { BlockSpec, Definition } from '@curlytail/core'
-import { type AgentTool, type BuildStudio, kitTools, studioTools } from '@curlytail/ai/node'
+import { type AgentTool, type ToolsStudio, type WidgetDrawing, kitTools, studioTools } from '@curlytail/ai/node'
+import { keptFileName } from '@curlytail/sdk/api'
 import { kit, ofType } from '../fixtures'
 
 const seat: Definition = {
@@ -85,18 +86,32 @@ describe('a kit’s tools for an agent', () => {
   })
 })
 
+// A public address's bytes, as the reader answers: only https://example.com/'s are there.
+const publicBytes = async (href: string) => {
+  if (!href.startsWith('https://example.com/')) throw new Error(`${href} answered 404`)
+  return { url: new URL(href), bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) }
+}
+
 describe('a studio’s tools for an agent', () => {
   const kept: Record<string, unknown> = {}
   const studio = {
     libraries: async () => [{ id: 'sport' }],
     drafts: async () => [badge],
     saveDrafts: async (library: string, widgets: unknown[]) => (kept[library] = widgets),
+    theme: async () => ({ '--w-text': '#111111' }),
+    saveTheme: async (_library: string, vars: unknown) => (kept.theme = vars),
+    layouts: async () => null,
+    saveLayouts: async (_library: string, layouts: unknown) => (kept.layouts = layouts),
+    addImage: async (_library: string, { name, data }: { name: string; data: string }) => {
+      const file = keptFileName(name, Buffer.from(data, 'base64'), 'image')
+      return [{ file, name, size: 4, url: `https://studio.example.com/published/sport/images/${file}` }]
+    },
     publish: async (library: string, note: string) =>
       library === 'sport' ? ((kept.published = note), { number: 4 }) : { problem: 'its webview misses a part' },
     makeLive: async (_library: string, release: number) => (kept.live = release),
     extensionBlocks,
-  } as unknown as BuildStudio
-  const tools = studioTools({ kit, studio, live: true })
+  } as unknown as ToolsStudio
+  const tools = studioTools({ kit, studio, live: true, publicBytes })
 
   it('save a widget to the drafts when it’s valid with the library’s components, and nothing when it isn’t', async () => {
     expect(await named(tools, 'save_draft').run({ library: 'sport', widget: badged })).toBe("Saved badged to sport's drafts.")
@@ -121,6 +136,83 @@ describe('a studio’s tools for an agent', () => {
   })
 
   it('leave make_live out unless it’s allowed, as what’s live is what readers see', () => {
-    expect(studioTools({ kit, studio }).map((tool) => tool.name)).toEqual(['list_libraries', 'list_drafts', 'save_draft', 'publish'])
+    expect(studioTools({ kit, studio, publicBytes }).map((tool) => tool.name)).toEqual([
+      'list_libraries',
+      'list_drafts',
+      'read_theme',
+      'list_layouts',
+      'add_image',
+      'save_draft',
+      'save_theme',
+      'save_layout',
+      'publish',
+    ])
+  })
+
+  it('set a design’s variables as the kit’s tokens over the library’s look, null putting one back to the kit’s', async () => {
+    const saved = await named(tools, 'save_theme').run({ library: 'sport', vars: { accent: '#0f766e', '--w-text': null, 'thumb-width': '120px' } })
+    expect(saved).toBe("Saved 3 tokens to sport's look.")
+    expect(kept.theme).toEqual({ '--w-accent': '#0f766e', '--w-thumb-width': '120px' })
+  })
+
+  it('refuse a look with a name the kit hasn’t got or a value that loads something, saving none of it', async () => {
+    kept.theme = undefined
+    const refused = await named(tools, 'save_theme').run({ library: 'sport', vars: { '--w-glow': '#fff', accent: 'url(https://example.com/a.png)' } })
+    expect(refused).toEqual({
+      text: "Not saved:\n--w-glow isn't one of the kit's tokens\n--w-accent: \"url(https://example.com/a.png)\" isn't a value a token takes, a CSS value that loads nothing",
+      isError: true,
+    })
+    expect(kept.theme).toBeUndefined()
+  })
+
+  it('save a layout beside the library’s others when it’s valid with its widgets, and refuse one that isn’t', async () => {
+    const front = { version: 1, id: 'front', kind: 'layout', name: 'Front', columns: 12, sections: [{ slots: [{ id: 'lead', widget: 'badge' }] }] }
+    expect(await named(tools, 'save_layout').run({ library: 'sport', layout: front })).toBe('Saved layout front to sport.')
+    expect(kept.layouts).toEqual([front])
+    const refused = await named(tools, 'save_layout').run({
+      library: 'sport',
+      layout: { ...front, sections: [{ slots: [{ id: 'lead', widget: 'nope' }] }] },
+    })
+    expect(refused).toMatchObject({ isError: true, text: expect.stringMatching(/^Not saved: it isn't valid\nSlot "lead": .*nope/) })
+    expect(await named(tools, 'save_layout').run({ library: 'sport', layout: { ...front, id: undefined } })).toEqual({
+      text: 'Not saved: a layout needs an id, a short name such as "home".',
+      isError: true,
+    })
+  })
+
+  it('keep an image given as bytes or by its public address, and refuse one of no kind kept, or at no public https address', async () => {
+    const add = named(tools, 'add_image')
+    expect(await add.run({ library: 'sport', name: 'crest', type: 'image/png', data: 'iVBORw==' })).toMatch(
+      /^Kept crest.png in sport's images. A widget draws it from https:\/\/studio.example.com\/published\/sport\/images\/crest\.\w{7}\.png$/,
+    )
+    expect(await add.run({ library: 'sport', url: 'https://example.com/badges/crest.png' })).toMatch(/^Kept crest.png in sport's images/)
+    expect(await add.run({ library: 'sport', name: 'crest.bmp', data: 'iVBORw==' })).toMatchObject({
+      isError: true,
+      text: expect.stringContaining('crest.bmp'),
+    })
+    expect(await add.run({ library: 'sport', name: 'crest.png', data: 'not base64!' })).toMatchObject({
+      isError: true,
+      text: expect.stringContaining('base64'),
+    })
+    expect(await add.run({ library: 'sport', url: 'https://example.org/crest.png' })).toEqual({
+      text: "Not kept: https://example.org/crest.png couldn't be read: https://example.org/crest.png answered 404",
+      isError: true,
+    })
+  })
+
+  it('picture a widget, where there’s something to draw it with, with the library’s look and the first sample its match takes', async () => {
+    const drawn: WidgetDrawing[] = []
+    const draw = async (drawing: WidgetDrawing) => (drawn.push(drawing), { mediaType: 'image/png', data: 'iVBORw==' })
+    const samples = [{ type: 'rally' }, { type: 'seat', name: 'Leeds' }]
+    const preview = named(studioTools({ kit, studio, publicBytes, draw, samples }), 'preview_widget')
+    expect(await preview.run({ library: 'sport', widget: seat, width: 360 })).toEqual({
+      text: 'seat, drawn 360px wide.',
+      images: [{ data: 'iVBORw==', mimeType: 'image/png' }],
+    })
+    expect(drawn).toEqual([{ widget: seat, components: [badge], vars: { '--w-text': '#111111' }, sample: samples[1], width: 360 }])
+    expect(await preview.run({ library: 'sport', widget: { ...seat, match: ofType('vote') } })).toMatchObject({
+      isError: true,
+      text: expect.stringContaining('give a sample'),
+    })
   })
 })

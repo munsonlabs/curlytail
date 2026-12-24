@@ -1,11 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { createEditSchema } from '@curlytail/ai/requests'
-import { AGENT_INSTRUCTIONS, type AgentTool, type WidgetFiles, kitTools, studioTools } from '@curlytail/ai/node'
+import { AGENT_INSTRUCTIONS, type AgentTool, type WidgetFiles, kitTools, publicBytes, studioTools } from '@curlytail/ai/node'
 import { type NodeApp, loadAppInNode } from '@curlytail/builds/node'
 import type { Definition } from '@curlytail/core'
 import { isComponent } from '@curlytail/core/editing'
 import { serverHeaders } from '@curlytail/sdk/login'
 import pkg from '../package.json' with { type: 'json' }
+import { widgetDrawer } from './drawing'
 import { serveMcp } from './mcp'
 import { buildStudio } from './studioClient'
 
@@ -21,13 +22,15 @@ export async function appOfOption(address: string | undefined): Promise<{ app: N
 }
 
 // The kit's tools, and the studio's beside them when one's named, signed in as this machine: make_live only with `live`.
+// A widget is pictured here, in the browser a site is read with.
 export function agentTools(app: NodeApp, studioAddress?: string, live = false): AgentTool[] {
   const studio = studioAddress && buildStudio({ base: studioAddress, headers: () => serverHeaders() }, app)
   const componentsOf = studio ? async (library: string) => ((await studio.drafts(library)) as Definition[]).filter(isComponent) : undefined
   const extensionBlocks = studio ? studio.extensionBlocks : undefined
+  const draw = widgetDrawer(app)
   return [
     ...kitTools({ kit: app.kit, samples: app.samples, componentsOf, extensionBlocks, files: machineFiles }),
-    ...(studio ? studioTools({ kit: app.kit, studio, live }) : []),
+    ...(studio ? studioTools({ kit: app.kit, studio, live, publicBytes, draw, samples: app.samples }) : []),
   ]
 }
 

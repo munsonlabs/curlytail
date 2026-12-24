@@ -1,5 +1,5 @@
 import type { BlockSpec, Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
-import type { FeedAddress, KeptSamples, Role } from '@curlytail/sdk/api'
+import type { FeedAddress, Image, KeptSamples, Revisions, Role } from '@curlytail/sdk/api'
 import type { Attempt } from '../requests/asking'
 
 // The app's examples for the AI's rules, by name (`{ bindPath: 'story.title' }`): its `ai.guide`.
@@ -166,17 +166,44 @@ export interface AiStore {
   oneAtATime<Args extends unknown[], Result>(change: (...args: Args) => Promise<Result>): (...args: Args) => Promise<Result>
 }
 
-// What the server part's tools for an agent read: a library's drafts and samples, kept as the studio keeps them; the
-// library `/mcp/<library>` names, and the person's role in it.
+// What the server part's tools for an agent read: a library's drafts, look, layouts, images and samples, kept as the
+// studio keeps them; the library `/mcp/<library>` names, the person's role in it, and the API's own origin.
 export interface AiToolContext extends AiRouteContext {
   params: Record<string, string>
   role?: Role
+  origin: string
   store: AiStore & {
     drafts(id: string): Promise<unknown[]>
-    revisions(id: string): Promise<{ drafts: number }>
+    theme(id: string): Promise<Record<string, unknown>>
+    layouts(id: string): Promise<unknown[] | null | undefined>
+    revisions(id: string): Promise<Revisions>
     saveDrafts(id: string, widgets: unknown[], revision?: number): Promise<unknown>
+    saveTheme(id: string, vars: Record<string, unknown>, revision?: number): Promise<unknown>
+    saveLayouts(id: string, layouts: unknown[], revision?: number): Promise<unknown>
+    addImage(id: string, image: ImageUpload): Promise<Image[]>
     samples(id: string): Promise<KeptSamples>
   }
+}
+
+// A public address's bytes, no more than `most`: Node's reader on a machine, a Worker's on the API.
+export type PublicBytes = (href: string, signal: AbortSignal | undefined, most: number) => Promise<{ bytes: Uint8Array }>
+
+// A widget as a library draws it: its own definition, the library's components and look, an item to draw, and how wide.
+export interface WidgetDrawing {
+  widget: Definition
+  components: readonly Definition[]
+  vars: TokenValues
+  sample: unknown
+  width: number
+}
+
+// A picture of a widget drawn, where there's a browser to draw it in; nothing where there isn't.
+export type DrawWidget = (drawing: WidgetDrawing) => Promise<Picture | undefined>
+
+// An image as an upload sends it: its name, ending in its kind (`logo.png`), and its bytes in base64.
+export interface ImageUpload {
+  name: string
+  data: string
 }
 
 // The little of a route's context the server part reads: the API's settings, with its key; who asked, and what they

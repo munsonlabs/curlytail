@@ -191,9 +191,11 @@ export interface InstalledPages {
   webviewPages: Record<string, string>
 }
 
-// An app loaded in Node with no studio page open, its webviews with it for a release.
+// An app loaded in Node with no studio page open, its webviews with it for a release, and its stylesheet's whole address
+// where it has one, for a widget drawn with its kit.
 export interface NodeApp extends LoadedApp {
   webviews?: AppWebview[]
+  stylesheet?: string
 }
 
 export interface BuildsAppService extends AppContract {

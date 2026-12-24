@@ -1,13 +1,11 @@
 import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
-import { STUDIO_ENTRY, appFrom, baseOf, noStudioEntry, webviewPagesOf } from '../installedApp'
+import { STUDIO_ENTRY, STUDIO_STYLESHEET, appFrom, baseOf, noStudioEntry, webviewPagesOf } from '../installedApp'
 import { OPTIONAL_ENTRIES } from '../optionalEntries'
 import { previewAt } from '../previewPage'
 import type { AppJson, InstalledPages, LoadedApp, OrProblem, StudioEntry } from '../types/index'
 import { addStylesheet } from './addStylesheet'
 import { importEntry } from './importEntry'
-
-const STYLESHEET = 'studio/style.css'
 
 // Fresh each time, never the browser's copy: a new build of the app is what's installed now.
 export async function readInstalled(address: string): Promise<OrProblem<{ appJson: AppJson }>> {
@@ -28,7 +26,7 @@ const isEntry = (entry: unknown): entry is StudioEntry => typeof (entry as Studi
 async function loadEntry(base: string, appJson: AppJson): Promise<OrProblem<{ entry: StudioEntry }>> {
   shareModules(OPTIONAL_ENTRIES)
   try {
-    if (appJson.files.includes(STYLESHEET)) await addStylesheet(`${base}${STYLESHEET}`)
+    if (appJson.files.includes(STUDIO_STYLESHEET)) await addStylesheet(`${base}${STUDIO_STYLESHEET}`)
     const { default: entry } = await importEntry(`${base}${STUDIO_ENTRY}`)
     if (!isEntry(entry)) return { problem: `${base}${STUDIO_ENTRY} has no kit: its default export is defineApp({ id, kit, … }).` }
     return { entry }

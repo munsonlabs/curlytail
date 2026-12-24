@@ -94,6 +94,28 @@ function studio(onRead?: (key: string) => Promise<void>) {
 
 const tokenFor = (email: string, role: string) => issuer.sign({ aud: API, email, email_verified: true, role })
 
+// A PNG of one pixel, as base64.
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+const front = { version: 1, id: 'front', kind: 'layout', name: 'Front', columns: 12, sections: [{ slots: [{ id: 'lead' }] }] }
+
+// News, its app installed at APP, shared with a publisher, an editor and a viewer: each one's token.
+async function sharedNews(api: ReturnType<typeof studio>) {
+  const [publisher, editor, viewer] = await Promise.all([
+    tokenFor('pat@example.com', 'publisher'),
+    tokenFor('ed@example.com', 'editor'),
+    tokenFor('vi@example.com', 'viewer'),
+  ])
+  await api.send(publisher, 'POST', '/api/libraries', { id: 'news', name: 'News' })
+  const shares = [
+    { who: 'pat@example.com', role: 'publisher' },
+    { who: 'ed@example.com', role: 'editor' },
+    { who: 'vi@example.com', role: 'viewer' },
+  ]
+  await api.send(publisher, 'PUT', '/api/libraries/news/access', { access: { shares } })
+  await api.send(publisher, 'PUT', '/api/builds/libraries/news', { apps: [{ name: 'Production', address: APP }] })
+  return { publisher, editor, viewer }
+}
+
 describe('an agent on the API’s /mcp, signed in with the provider', () => {
   it('edits a widget, saves it to a library’s drafts and publishes it, as the person its token names', async () => {
     const api = studio()
@@ -108,7 +130,12 @@ describe('an agent on the API’s /mcp, signed in with the provider', () => {
       'edit_widget',
       'list_libraries',
       'list_drafts',
+      'read_theme',
+      'list_layouts',
+      'add_image',
       'save_draft',
+      'save_theme',
+      'save_layout',
       'publish',
       'make_live',
     ])
@@ -179,5 +206,85 @@ describe('an agent on the API’s /mcp, signed in with the provider', () => {
     })
     const kept = JSON.parse((await api.call(publisher, '/mcp/news', 'list_drafts', { library: 'news' })).text) as Definition[]
     expect(kept.map((widget) => widget.id)).toEqual(['theirs'])
+  })
+
+  it('builds from a design as an editor: the look set as the kit’s tokens, a page saved as a layout, a picture kept', async () => {
+    const api = studio()
+    const { editor } = await sharedNews(api)
+    expect(await api.call(editor, '/mcp/news', 'save_theme', { library: 'news', vars: { accent: '#0f766e' } })).toEqual({
+      text: "Saved 1 token to news's look.",
+      isError: false,
+    })
+    expect(JSON.parse((await api.call(editor, '/mcp/news', 'read_theme', { library: 'news' })).text)).toEqual({ '--w-accent': '#0f766e' })
+    expect(await api.call(editor, '/mcp/news', 'save_layout', { library: 'news', layout: front })).toEqual({
+      text: 'Saved layout front to news.',
+      isError: false,
+    })
+    expect(JSON.parse((await api.call(editor, '/mcp/news', 'list_layouts', { library: 'news' })).text)).toEqual([front])
+    expect((await api.call(editor, '/mcp/news', 'add_image', { library: 'news', name: 'crest.png', data: PIXEL })).text).toMatch(
+      /^Kept crest.png in news's images. A widget draws it from https:\/\/api.example.com\/published\/news\/images\/crest\.\w{7}\.png$/,
+    )
+  })
+
+  it('refuses a look, a layout or a picture that isn’t right, saying why in a sentence', async () => {
+    const api = studio()
+    const { editor } = await sharedNews(api)
+    expect(await api.call(editor, '/mcp/news', 'save_theme', { library: 'news', vars: { '--w-glow': '#fff' } })).toEqual({
+      text: "Not saved:\n--w-glow isn't one of the kit's tokens",
+      isError: true,
+    })
+    expect(await api.call(editor, '/mcp/news', 'save_layout', { library: 'news', layout: { ...front, columns: 40 } })).toEqual({
+      text: "Not saved: it isn't valid\nColumns must be a whole number from 1 to 24",
+      isError: true,
+    })
+    expect(await api.call(editor, '/mcp/news', 'add_image', { library: 'news', name: 'crest.png', data: btoa('not a png') })).toEqual({
+      text: 'Not kept: crest.png isn’t a png image: its bytes don’t start as one’s do.',
+      isError: true,
+    })
+    expect(await api.call(editor, '/mcp/news', 'add_image', { library: 'news', url: 'https://localhost/crest.png' })).toMatchObject({
+      text: expect.stringMatching(/^Not kept: https:\/\/localhost\/crest.png couldn't be read/),
+      isError: true,
+    })
+  })
+
+  it('lets a viewer read the look and the layouts, but tells them who can change them or keep a picture', async () => {
+    const api = studio()
+    const { viewer } = await sharedNews(api)
+    expect((await api.call(viewer, '/mcp/news', 'read_theme', { library: 'news' })).isError).toBe(false)
+    expect((await api.call(viewer, '/mcp/news', 'list_layouts', { library: 'news' })).isError).toBe(false)
+    const refusal = 'Only an editor or a publisher can do this: you’re a viewer of news.'
+    expect(await api.call(viewer, '/mcp/news', 'save_theme', { library: 'news', vars: { accent: '#0f766e' } })).toEqual({
+      text: refusal,
+      isError: true,
+    })
+    expect(await api.call(viewer, '/mcp/news', 'save_layout', { library: 'news', layout: front })).toEqual({ text: refusal, isError: true })
+    expect(await api.call(viewer, '/mcp/news', 'add_image', { library: 'news', name: 'crest.png', data: PIXEL })).toEqual({
+      text: `Not kept: ${refusal}`,
+      isError: true,
+    })
+  })
+
+  it('never offers preview_widget, as the API has no browser to draw in', async () => {
+    const api = studio()
+    const { publisher } = await sharedNews(api)
+    expect(await api.tools(publisher, '/mcp/news')).not.toContain('preview_widget')
+  })
+
+  it('refuses to save over a look the studio saved since the agent read it', async () => {
+    const publisher = await tokenFor('pat@example.com', 'publisher')
+    let studioSaves = false
+    const api = studio(async (key) => {
+      if (!studioSaves || !key.endsWith('/theme.json')) return
+      studioSaves = false
+      await api.send(publisher, 'PUT', '/api/libraries/news/theme', { vars: { '--w-accent': '#b91c1c' }, revision: 0 })
+    })
+    await api.send(publisher, 'POST', '/api/libraries', { id: 'news', name: 'News' })
+    await api.send(publisher, 'PUT', '/api/builds/libraries/news', { apps: [{ name: 'Production', address: APP }] })
+    studioSaves = true
+    expect(await api.call(publisher, '/mcp/news', 'save_theme', { library: 'news', vars: { accent: '#0f766e' } })).toEqual({
+      text: expect.stringMatching(/^Someone changed this library's look since you opened it/),
+      isError: true,
+    })
+    expect(JSON.parse((await api.call(publisher, '/mcp/news', 'read_theme', { library: 'news' })).text)).toEqual({ '--w-accent': '#b91c1c' })
   })
 })
