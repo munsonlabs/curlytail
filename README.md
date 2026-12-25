@@ -81,7 +81,7 @@ A package's own README says what it holds and how its parts work together.
   shipkit's `importFromSource`, and a plugin through its dev server (`ssrLoadModule`).
 - **Tests.** `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit. They read
   every other package from source, through the `workspace-source` condition in their `exports`, which shipkit's
-  configs resolve first (`packages/shipkit`), so nothing is built first.
+  configs resolve first, so nothing is built first.
 - **A test waits for state, not time**: on the thing itself (`expect.element(…)`, `expect.poll`, `vi.waitFor`), never
   a sleep. The one exception is a test showing something doesn't happen: it may wait a short, fixed time, since no
   state can show an absence.
