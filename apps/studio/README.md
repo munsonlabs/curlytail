@@ -30,6 +30,8 @@ npm run test:loop    # the whole loop in Chromium: a widget edited, published an
   is the API's too (`studio-app/modules`), so a module left out is gone from the pages and the server alike.
 - The page only ever asks its API, so it moves to any static host as it is. The host must answer an address it has no
   file for with `index.html`, for the studio's router.
+- Its build names each chunk in an import map in `index.html`, so a change renames only the chunks it changed, not
+  every chunk that imports them, and a visitor keeps the rest.
 - `public/_headers` says why its policy keeps other sites from framing the studio but leaves its scripts open.
 - The API's address and the sign-in are read from `/studio.json` as the page starts, so one build is any studio. A
   build never takes `studio.json` in by itself: the deploy makes it from the API's settings and puts it in the build.

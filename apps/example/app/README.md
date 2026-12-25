@@ -40,5 +40,7 @@ npm test          # the page with a studio answered in memory, read to its end; 
   and never keeps `app.json`. Any address may load the install, such as the studio's.
 - The studio entry is built without Vue and Curlytail: each import asks the page for its own copy
   (`@curlytail/core/shared`), as a second Vue on one page would draw nothing. The element's build carries both.
+- Its pages name each chunk in an import map, so a change renames only the chunks it changed. The install under
+  `/curlytail/` is built apart and needs none, so any page can load it.
 - `embed.html` loads `/curlytail/element.js`, which reads `app.json` and defines the elements from the version it names.
 - `vp build --config apps/example/app/vite.config.ts` from the root builds the same (shipkit's `vueConfig`).

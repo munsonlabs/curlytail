@@ -27,7 +27,11 @@ export default {
     }),
     sampleFeed({ stories: samples, editions }),
   ],
-  build: { ...base.build, rollupOptions: { ...base.build?.rollupOptions, input: { index: page('index.html'), embed: page('embed.html') } } },
+  build: {
+    ...base.build,
+    chunkImportMap: true,
+    rollupOptions: { ...base.build?.rollupOptions, input: { index: page('index.html'), embed: page('embed.html') } },
+  },
   // Room for a test's waits on a busy machine (`test/app.spec.ts`'s `drawn`), past Vitest's 5s.
   test: { ...base.test, testTimeout: 15_000 },
 }

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import vue from '@vitejs/plugin-vue'
 import { chromium } from 'playwright'
-import { sourceResolve } from '@munsonlabs/shipkit/vite/shared'
+import { WORKSPACE_SOURCE } from '@munsonlabs/shipkit/vite/shared'
 import { runnerImport } from 'vite'
 import { median } from './measures.ts'
 import { startSite } from './site.ts'
@@ -70,7 +70,8 @@ const { module } = await runnerImport<typeof import('./studio.ts')>(here('./stud
   configFile: false,
   logLevel: 'silent',
   plugins: [withoutStyles, vue()],
-  ...sourceResolve(),
+  // The runner resolves in an environment of its own, which reads none of a config's top-level conditions.
+  environments: { inline: { resolve: { conditions: [WORKSPACE_SOURCE, 'node', 'import'] } } },
 })
 const studio = await module.startStudio()
 const site = await startSite(here('../app/dist'), studio.address)

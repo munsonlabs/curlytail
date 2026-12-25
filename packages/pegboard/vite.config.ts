@@ -143,8 +143,13 @@ export default {
   test: {
     ...baseTest,
     // Shipkit finds `test/browser/` from the working directory: run from the repo's root, there's one project.
+    // Only the happy-dom specs run in a VM context: the browser specs time out in one.
     projects: baseTest.projects?.flatMap((project: any) =>
-      project.test.name !== 'browser' ? [project] : WITH_SCREENSHOTS ? [screenshotSpecs(project)] : [browserSpecs(project)],
+      project.test.name !== 'browser'
+        ? [{ ...project, test: { ...project.test, pool: 'vmThreads' } }]
+        : WITH_SCREENSHOTS
+          ? [screenshotSpecs(project)]
+          : [browserSpecs(project)],
     ),
     // The playground's demos, which the accessibility spec mounts, import pegboard by its name: its source, here.
     alias: [

@@ -1,6 +1,6 @@
 import { curlytailLibrary } from '../vite.lib.ts'
 
-export default curlytailLibrary({
+const config = curlytailLibrary({
   index: 'src/index.ts',
   editing: 'src/editing.ts',
   definitions: 'src/definitions.ts',
@@ -15,3 +15,8 @@ export default curlytailLibrary({
   element: 'src/element/index.ts',
   shared: 'src/shared.ts',
 })
+
+// Only the happy-dom specs run in a VM context: the browser specs time out in one.
+const unitInAVm = (project: any) => (project.test.name === 'unit' ? { ...project, test: { ...project.test, pool: 'vmThreads' } } : project)
+
+export default { ...config, test: { ...config.test, projects: config.test.projects?.map(unitInAVm) } }
