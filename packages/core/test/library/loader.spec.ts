@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { LibraryError, Widget, createKit, createLibraryLoader } from '@curlytail/core'
 import type { Definition, Publication } from '@curlytail/core'
@@ -40,6 +40,19 @@ describe('createLibraryLoader', () => {
     expect(library.index.value?.widgets.map((entry) => entry.id)).toEqual(['card', 'offer'])
     expect(library.definitions.value).toEqual([])
     expect(asked).toEqual(['index.json'])
+  })
+
+  it('warms the widgets some items need once the page is idle, each once, and none an item matches no widget of', async () => {
+    const { library, asked } = loaderOf(withoutBundle(createPublication(kit, [card, offer, long])).files)
+    await library.warm([{ kind: 'product' }, { kind: 'product' }, { kind: 'offer' }, { kind: 'unknown' }])
+    expect(library.definitions.value.map((definition) => definition.id)).toEqual(['card', 'offer'])
+    expect(asked.filter((file) => file !== 'index.json')).toHaveLength(2)
+  })
+
+  it('warms every widget the index lists when given no items', async () => {
+    const { library } = loaderOf(withoutBundle(createPublication(kit, [card, offer])).files)
+    await library.warm()
+    expect(library.definitions.value.map((definition) => definition.id)).toEqual(['card', 'offer'])
   })
 
   it('picks a widget for some data from the index’s match alone', async () => {
@@ -214,8 +227,11 @@ describe('a library’s bundle', () => {
   it('checks each widget from it as one from its own file, skipping one that fails and saying why', async () => {
     const { index, files } = createPublication(kit, [card, broken])
     expect(index.checked).toBeUndefined()
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const { library, asked } = loaderOf(files)
     expect(await Promise.all([library.load('card'), library.load('broken')])).toEqual([card, undefined])
+    expect(warned.mock.calls).toEqual([[expect.stringContaining(`${INDEX_URL} wasn't checked with this kit`)]])
+    warned.mockRestore()
     expect(library.skipped.value).toEqual([{ id: 'broken', problems: [{ nodeId: 'x', message: 'Unknown block "Hologram"' }] }])
     expect(asked).toEqual(['index.json', index.bundle!.file])
   })

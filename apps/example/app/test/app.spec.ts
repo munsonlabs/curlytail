@@ -175,11 +175,11 @@ describe('the page, read to its end', () => {
     expect(shown(page)).toHaveLength(PAGE_SIZE)
     Screen.endIsNear()
     await settled()
-    expect([pages.asked, bridge.loadingMore, page.find('[aria-label="Loading stories"] .story-skeleton').exists()]).toEqual([[2], true, true])
+    expect([pages.asked, bridge.loadingMore, page.find('[aria-label="Loading more stories"] .story-skeleton').exists()]).toEqual([[2], true, true])
     Screen.endIsNear(false)
     pages.answer()
     await drawn(() => expect(shown(page)).toContain(pageOf(2)[0]!.id))
-    expect(page.find('[aria-label="Loading stories"]').exists()).toBe(false)
+    expect(page.find('[aria-label="Loading more stories"]').exists()).toBe(false)
   })
 
   it('goes on asking while the end stays near, a page at a time, and stops cleanly at the last', async () => {

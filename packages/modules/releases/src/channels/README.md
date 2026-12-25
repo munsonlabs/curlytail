@@ -14,5 +14,6 @@ The `./channels` entry (`index.ts`): what an app's page draws what's published w
 
 - `drafts.ts` takes each edit as it's posted, and gives the drafts in a published library's loader's shape.
 - `installed.ts` reads which library and studio a page reads from the install beside it (`installedSettings`,
-  `studioAsked`). `driftOf` says when what's live was made for another build.
+  `studioAsked`). `driftOf` says when what's live was made for another build. The install's `app.json` is read once
+  for each address (`readInstall`), so a page can start reading it before it knows its library.
 - `useWebview` reads its parts on a channel or the drafts, and provides them to `<WebviewPart>` and `<WebviewLayout>`.

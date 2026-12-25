@@ -23,6 +23,8 @@ export default defineConfig({
         dependsOn: ['@curlytail/studio#build', '@curlytail/sdk#build'],
         cache: false,
       },
+      // The built app on a slow phone, reading a library live on a studio on this machine (bench/).
+      bench: { command: 'node bench/bench.ts', cache: false },
     },
   },
 })

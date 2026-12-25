@@ -49,6 +49,8 @@ export type IndexCache = Pick<Storage, 'getItem' | 'setItem'>
 
 export interface LibraryLoaderOptions {
   fetch?: FetchFile
+  // Each refresh drawn at once, even where it's on screen, as an editor's preview wants.
+  drawsChangesAtOnce?: boolean
   loadExtension?: (folder: string) => Promise<unknown>
   cache?: IndexCache
 }
@@ -66,6 +68,8 @@ export interface LibraryLoader {
   pick(data: unknown, options?: PickOptions): string | undefined
   load(id: string): Promise<Definition | undefined>
   loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined>
+  warm(items?: readonly unknown[]): Promise<void>
+  heightFor(id: string, width: number): number | undefined
   loadLayouts(): Promise<readonly LayoutDefinition[]>
   refresh(): Promise<boolean>
 }

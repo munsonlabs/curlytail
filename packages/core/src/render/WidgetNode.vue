@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, onErrorCaptured, ref, shallowRef, watch } from 'vue'
+import { computed, getCurrentInstance, inject, onErrorCaptured, provide, ref, shallowRef, watch } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import { injectComponent } from '../components/context'
 import { SLOT_TYPE } from '../components/componentSpec'
@@ -13,6 +13,7 @@ import { drewSomething } from './drawn'
 import { stoppedDrawing } from './failures'
 import { createHandle } from './handle'
 import { useRenderer } from './renderer'
+import { answersRead, SKELETON, waitingValue } from './skeleton'
 
 defineOptions({ name: 'CurlytailWidgetNode' })
 // `host`: the attrs of the use a component's root is drawn for.
@@ -21,7 +22,13 @@ const { nested: inNestedWidget, kit, readValue, run, scope, clickHandler, eventH
 const read = (path: string): unknown => readValue(path, props.locals)
 
 const block = computed(() => kit().blocks[props.node.type])
-const shown = computed(() => !hasTest(props.node.if) || ifHolds(props.node.if, read))
+
+// While an answer it reads is out, drawn in its own shape with nothing of it seen, and so is everything inside it.
+const around = inject(SKELETON, undefined)
+const skeleton = computed(() => !!around?.value || answersRead(props.node).some((name) => read(`fetch.${name}.loading`) === true))
+provide(SKELETON, skeleton)
+
+const shown = computed(() => skeleton.value || !hasTest(props.node.if) || ifHolds(props.node.if, read))
 
 // `null`, not `undefined`, when neither has a value: Vue would fill `undefined` with the block's own default.
 const boundValue = (name: string, path: string): unknown => read(path) ?? props.node.props?.[name] ?? null
@@ -37,7 +44,8 @@ const handle = computed(() => {
 
 const drawnProps = computed(() => {
   const drawn: Record<string, unknown> = { ...specDefaults.value, ...props.node.props }
-  for (const [name, path] of Object.entries(props.node.bind ?? {})) drawn[name] = boundValue(name, path)
+  for (const [name, path] of Object.entries(props.node.bind ?? {}))
+    drawn[name] = skeleton.value ? waitingValue(block.value?.props[name], props.node.props?.[name]) : boundValue(name, path)
   if (handle.value) drawn.curlytail = handle.value
   return drawn
 })
@@ -59,12 +67,18 @@ const ids = computed(() => {
 const states = computed(() => stateStyles(props.node))
 // Nothing at all when there's nothing, so a plain node's element has no empty class or style.
 const orNothing = <T>(list: T[]): T[] | undefined => (list.length ? list : undefined)
-const classes = computed(() => orNothing([...states.value.classes, props.host?.class].filter(Boolean)))
+// Only what draws something stands in as a skeleton: a container's are its children's. Once its answer is in, it eases
+// in rather than popping.
+const waits = computed(() => skeleton.value && !block.value?.container)
+const answered = ref(false)
+watch(waits, (now, before) => before && !now && (answered.value = true))
+const look = computed(() => [waits.value && 'w-skeleton', answered.value && 'w-answered'])
+const classes = computed(() => orNothing([...states.value.classes, props.host?.class, ...look.value].filter(Boolean)))
 const own = computed(() => ({ ...nodeStyle(props.node, (test) => ifHolds(test, read), read), ...states.value.vars }))
 const style = computed(() => orNothing([Object.keys(own.value).length ? own.value : undefined, props.host?.style].filter(Boolean)))
 
 // A component's root runs its own click, failing that its use's.
-const onClick = computed(() => clickHandler(props.node, props.locals) ?? props.host?.onClick)
+const onClick = computed(() => (skeleton.value ? undefined : (clickHandler(props.node, props.locals) ?? props.host?.onClick)))
 // A tapped block that isn't a control of its own (a card, a picture) is made one, so the keyboard reaches it too.
 const keyboardTap = computed(() => {
   const tap = onClick.value
@@ -76,7 +90,7 @@ const keyboardTap = computed(() => {
   }
   return { tabindex: 0, role: 'button', onKeydown }
 })
-const onEvents = computed(() => (block.value ? eventHandlers(props.node, props.locals, block.value) : {}))
+const onEvents = computed(() => (block.value && !skeleton.value ? eventHandlers(props.node, props.locals, block.value) : {}))
 
 // An inner Repeat's item goes over an outer one's: `item` is always what the nearest list is of.
 const itemLocals = (item: unknown, index: number, count: number): Locals => ({ ...props.locals, item, repeat: repeatPosition(index, count) })
@@ -133,7 +147,7 @@ const PlaceholderView = (given: { of: Placeholder }) => placeholder()?.(given.of
     :is="block.component"
     v-if="block && shown && !failure"
     ref="drawn"
-    v-bind="{ ...drawnProps, ...ids, ...keyboardTap }"
+    v-bind="{ ...drawnProps, ...ids, ...keyboardTap, ...(waits && { 'aria-hidden': 'true' }) }"
     :class="classes"
     :style="style"
     :onClick="onClick"

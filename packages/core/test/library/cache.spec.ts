@@ -60,6 +60,34 @@ const firstVisit = async (cache: IndexCache, files: Publication['files']) => {
 
 const textOf = (definitions: readonly Definition[]) => definitions.map((definition) => definition.root.props?.text)
 
+describe('a library loader’s heights', () => {
+  it('keeps each widget’s height for each width it’s drawn at, to the nearest 50px, for the next visit too', async () => {
+    const cache = storeOf()
+    const files = createPublication(kit, [card('Old')]).files
+    const first = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(files).fetch, cache })
+    first.kit.value.library!.drew!('card', 362, 180.4)
+    first.kit.value.library!.drew!('card', 0, 99)
+    expect([first.heightFor('card', 370), first.heightFor('card', 300), first.heightFor('offer', 362)]).toEqual([180, undefined, undefined])
+    await vi.waitFor(() => expect(cache.saved.has(`curlytail-heights:${INDEX_URL}`)).toBe(true))
+    const next = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(files).fetch, cache })
+    expect(next.heightFor('card', 340)).toBe(180)
+  })
+
+  it('keeps them for the visit alone when the store refuses them', () => {
+    const refusing: IndexCache = {
+      getItem: () => {
+        throw new Error('refused')
+      },
+      setItem: () => {
+        throw new Error('refused')
+      },
+    }
+    const library = createLibraryLoader(kit, INDEX_URL, { fetch: serverOf(createPublication(kit, []).files).fetch, cache: refusing })
+    library.kit.value.library!.drew!('card', 400, 120)
+    expect(library.heightFor('card', 400)).toBe(120)
+  })
+})
+
 describe('a library loader with a cache', () => {
   it('draws a second visit from the last index before the server answers, then takes the newer one', async () => {
     const cache = storeOf()

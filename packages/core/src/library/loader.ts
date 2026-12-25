@@ -20,8 +20,10 @@ import type {
 } from '../types'
 import { entryLoader } from './entryLoader'
 import { hasVars } from './format'
+import { rememberedHeights } from './heights'
 import { indexSource } from './indexSource'
 import { layoutLoader } from './layoutLoader'
+import { whenIdle } from './whenIdle'
 
 const NO_VARS: TokenValues = Object.freeze({})
 
@@ -45,6 +47,7 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
   const layoutSource = layoutLoader(base, readJson)
   const index = shallowRef<LibraryIndex>()
   const error = shallowRef<Error>()
+  const { heightFor, drew } = rememberedHeights(base, options.cache)
 
   // Only a library that names extensions loads what adds them, and its widgets are checked against the kit they make.
   let extendedFor: readonly string[] = []
@@ -99,6 +102,15 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
     return definition
   }
 
+  // Once the page is idle, so a first screen comes first.
+  async function warm(items?: readonly unknown[]): Promise<void> {
+    const read = await ready
+    await whenIdle()
+    const listed = (index.value ?? read).widgets.map((entry) => entry.id)
+    const wanted = new Set(items ? items.map((item) => pick(item)).filter((id): id is string => id !== undefined) : listed)
+    await Promise.allSettled([...wanted].map(load))
+  }
+
   async function loadLayouts(): Promise<readonly LayoutDefinition[]> {
     const read = await ready
     return layoutSource.loadLayouts(index.value ?? read)
@@ -111,8 +123,8 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
   }
 
   // A <Widget> given this kit draws the widget the index picks for an item, loading it as it draws, and one a Widget
-  // block names.
-  const library = { pick, load, loadFor }
+  // block names. A refresh changes one on screen only once it's left it, unless the loader draws changes at once.
+  const library = { pick, load, loadFor, drew, holdsWhileSeen: !options.drawsChangesAtOnce }
   const themedKit = computed(() => ({ ...withIcons(withVars(extended.value, vars.value), index.value?.icons), library }))
 
   // The widgets drawn now are loaded from the next index before it takes over, so nothing goes blank as it does.
@@ -141,5 +153,22 @@ export function createLibraryLoader(kit: Kit, indexUrl: string | URL, options: L
       .catch((why: Error) => (error.value = why))
 
   const { layouts } = layoutSource
-  return { index, error, skipped, failed, definitions, layouts, vars, kit: themedKit, ready, pick, load, loadFor, loadLayouts, refresh }
+  return {
+    index,
+    error,
+    skipped,
+    failed,
+    definitions,
+    layouts,
+    vars,
+    kit: themedKit,
+    ready,
+    pick,
+    load,
+    loadFor,
+    warm,
+    heightFor,
+    loadLayouts,
+    refresh,
+  }
 }

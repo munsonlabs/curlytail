@@ -1,5 +1,9 @@
+<script setup lang="ts">
+defineProps<{ height?: number }>()
+</script>
+
 <template>
-  <div class="story-skeleton" aria-hidden="true">
+  <div class="story-skeleton" aria-hidden="true" data-skeleton :style="height ? { minHeight: `${height}px` } : undefined">
     <span class="story-skeleton-line is-short"></span>
     <span class="story-skeleton-line"></span>
     <span class="story-skeleton-line is-long"></span>

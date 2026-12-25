@@ -12,3 +12,4 @@ test-results/
 .claude/worktrees/
 .dev.vars
 .vitest/
+apps/example/bench/results/

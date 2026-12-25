@@ -8,7 +8,7 @@ import StorySkeleton from './StorySkeleton.vue'
 
 const props = defineProps<{ story: Story; index: number; bridge: Bridge; library: PageLibrary; widget?: string; variant?: string }>()
 
-const { kit, definitions, load, loadFor } = props.library
+const { kit, definitions, load, loadFor, pick, heightFor } = props.library
 const pinned = computed(() => (props.widget ? definitions.value.find((one) => one.id === props.widget) : undefined))
 
 // Its widget fetched once it's a screen or so from being seen, those on the first screen at once; one that didn't
@@ -26,12 +26,20 @@ onMounted(() => {
   if (!stop) void loadWidget()
 })
 onBeforeUnmount(() => stop?.())
+
+// One whose widget is in already is drawn at once, never through a skeleton.
+const wanted = computed(() => props.widget ?? pick(props.story))
+const drawable = computed(() => loaded.value || definitions.value.some((one) => one.id === wanted.value))
+
+const width = ref(0)
+onMounted(() => (width.value = root.value!.clientWidth))
+const skeletonHeight = computed(() => (wanted.value && width.value ? heightFor(wanted.value, width.value) : undefined))
 </script>
 
 <template>
   <div ref="root" class="story-widget" :data-story="story.id">
     <Widget
-      v-if="loaded"
+      v-if="drawable"
       :kit="kit"
       :definition="pinned"
       :definitions="definitions"
@@ -47,7 +55,7 @@ onBeforeUnmount(() => stop?.())
         </article>
       </template>
     </Widget>
-    <StorySkeleton v-else />
+    <StorySkeleton v-else :height="skeletonHeight" />
   </div>
 </template>
 

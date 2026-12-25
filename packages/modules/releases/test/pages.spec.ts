@@ -6,7 +6,15 @@ import { createPublication } from '@curlytail/core/editing'
 import { createClient } from '@curlytail/sdk/client'
 import { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
 import { releasesClient } from '@curlytail/releases/client'
-import { WebviewPart, createChannelLoader, driftOf, listenForPicking, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
+import {
+  WebviewPart,
+  createChannelLoader,
+  driftOf,
+  listenForPicking,
+  readInstall,
+  useInstalledLibrary,
+  useWebview,
+} from '@curlytail/releases/channels'
 import { ADDRESS as APP, card, front, kit, studioOverApp } from './fixtures/studio'
 
 afterEach(() => {
@@ -60,6 +68,17 @@ describe('the installed library', () => {
     expect(globalThis.curlytailApp?.studio).toBe('https://studio.example.com/')
     expect((await page.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Live now' })
     expect(page.definitions.value.map((definition) => definition.id)).toEqual(['card'])
+  })
+
+  it('reads the install once when the page starts reading it before it knows its library', async () => {
+    await studioAndInstall()
+    const asked = vi.fn(globalThis.fetch)
+    vi.stubGlobal('fetch', asked)
+    const early = readInstall(APP)
+    const page = inScope(() => useInstalledLibrary(kit, { install: APP, library: () => 'news' }))
+    await page.ready
+    expect((await early).studio).toBe('https://studio.example.com/')
+    expect(asked.mock.calls.filter(([url]) => url.toString() === `${APP}/app.json`)).toHaveLength(1)
   })
 
   it('draws a release with one broken widget, every widget built on its components but that one', async () => {

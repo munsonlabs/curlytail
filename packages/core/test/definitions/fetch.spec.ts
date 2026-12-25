@@ -109,6 +109,59 @@ describe('a widget fetching', () => {
     expect(kit.fetch).toHaveBeenCalledWith('https://api.example.com/scores?team=Leeds%20United')
   })
 
+  it('draws what reads its answer as a skeleton of its own shape while it’s out, a list as a few rows, nothing tappable', async () => {
+    const kit = answering(() => ({ home: { name: 'Leeds' }, goals: [{ by: 'Ayling' }] }))
+    const list: Definition = {
+      ...scores,
+      root: {
+        ...scores.root,
+        children: [
+          ...scores.root.children!,
+          {
+            id: 'goals',
+            type: 'Repeat',
+            bind: { items: 'fetch.scores.data.goals' },
+            children: [{ id: 'by', type: 'Text', bind: { text: 'item.by' } }],
+          },
+          { id: 'badge', type: 'Text', props: { text: 'Live' }, on: { click: 'app.open' } },
+        ],
+      },
+    }
+    const wrapper = mount(Widget, { props: { kit, definition: list, data: match } })
+    const waiting = wrapper.findAll('.w-skeleton')
+    expect(waiting.map((node) => node.attributes('data-node-id') ?? node.attributes('data-nested-node-id'))).toEqual(['home', 'by', 'by', 'by'])
+    expect(waiting.every((node) => node.attributes('aria-hidden') === 'true' && node.text().trim() !== '')).toBe(true)
+    expect([text(wrapper, 'waiting').exists(), text(wrapper, 'oops').exists(), text(wrapper, 'badge').classes('w-skeleton')]).toEqual([
+      true,
+      false,
+      false,
+    ])
+    await flushPromises()
+    expect([wrapper.findAll('.w-skeleton').length, text(wrapper, 'home').text(), wrapper.findAll('[data-node-id="by"]').length]).toEqual([
+      0,
+      'Leeds',
+      1,
+    ])
+  })
+
+  it('eases in what its answer fills once it lands, and nothing that never waited', async () => {
+    const kit = answering(() => ({ home: { name: 'Leeds' } }))
+    const wrapper = mount(Widget, { props: { kit, definition: scores, data: match } })
+    await flushPromises()
+    expect([text(wrapper, 'home').classes('w-answered'), text(wrapper, 'oops').exists()]).toEqual([true, false])
+  })
+
+  it('draws a whole widget as a skeleton when asked, before its data, telling no view', async () => {
+    const track = vi.fn()
+    const kit = createKit({ track })
+    const card: Definition = { version: 2, id: 'card', root: { id: 'title', type: 'Text', bind: { text: 'story.headline' } } }
+    const wrapper = mount(Widget, { props: { kit, definition: card, skeleton: true } })
+    expect([wrapper.get('.w-root').attributes('aria-busy'), wrapper.get('.w-root').attributes('data-skeleton')]).toEqual(['true', 'true'])
+    expect(text(wrapper, 'title').classes('w-skeleton')).toBe(true)
+    await flushPromises()
+    expect(track).not.toHaveBeenCalled()
+  })
+
   it('stops saying it’s loading when its URL goes away before the answer comes', async () => {
     const kit = createKit({ fetch: vi.fn(() => new Promise<never>(() => {})) })
     const bound = { ...scores, fetch: { scores: { bind: { url: 'entry.endpoint' } } } }

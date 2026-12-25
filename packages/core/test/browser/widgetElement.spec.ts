@@ -57,6 +57,14 @@ describe('<curlytail-widget>', () => {
     await expect.poll(() => element.shadowRoot?.textContent).toContain('Two for one')
   })
 
+  it('stands a skeleton in while its widget loads, and leaves nothing when no widget takes its data', async () => {
+    const element = inPage<WidgetElement>('<curlytail-widget library="shop"></curlytail-widget>')
+    element.data = { kind: 'nothing-draws-this' }
+    await expect.poll(() => element.shadowRoot?.querySelector('[data-skeleton] .w-skeleton')).toBeTruthy()
+    await expect.poll(() => element.shadowRoot?.querySelector('[data-skeleton]')).toBeNull()
+    expect(rootOf(element)).toBeNull()
+  })
+
   it('draws the widget its data matches when it names none, again when its data changes', async () => {
     const element = inPage<WidgetElement>('<curlytail-widget library="shop"></curlytail-widget>')
     element.data = kettle

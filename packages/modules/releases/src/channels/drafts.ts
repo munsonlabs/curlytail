@@ -68,7 +68,8 @@ export function createDraftsLoader(kit: Kit, { library, webview, studio, signal 
     return url.pathname.endsWith(`/${drafted!.layoutsFile}`) ? found(drafted!.layouts) : NOT_FOUND
   }
 
-  const loader = createLibraryLoader(kit, indexUrl, { fetch: answer })
+  // A preview draws each edit as it's made, on screen or not.
+  const loader = createLibraryLoader(kit, indexUrl, { fetch: answer, drawsChangesAtOnce: true })
   // One at a time, so the last edit is the one drawn however long an earlier one takes; one that fails leaves the last.
   let taking: Promise<unknown> = Promise.resolve()
 

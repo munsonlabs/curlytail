@@ -81,8 +81,12 @@ export function entryLoader({ kit, base, readJson }: EntryLoaderOptions) {
     return { check, kit: check.checkingKit(kit(), read) }
   }
 
+  // Said once for each index, as checking costs every reader's device the checker and the time it takes.
   function checkingFor(index: LibraryIndex): Promise<Checking> {
-    if (!checkings.has(index)) checkings.set(index, readChecking(index))
+    if (!checkings.has(index)) {
+      console.warn(`Curlytail: ${base.href} wasn't checked with this kit, so its widgets are checked as they load.`)
+      checkings.set(index, readChecking(index))
+    }
     return checkings.get(index)!
   }
 

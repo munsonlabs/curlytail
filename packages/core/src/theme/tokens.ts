@@ -66,6 +66,8 @@ export const tokens: readonly Token[] = [
   token('link', varOf('accent')),
   token('image-radius', varOf('radius')),
   token('image-bg', varOf('surface')),
+  token('skeleton', `color-mix(in srgb, ${varOf('text')} 10%, transparent)`, 'What waits for an answer, in its own shape'),
+  token('arrive-duration', '160ms', 'How long what an answer fills takes to ease in: 0s for none'),
   token('button-radius', varOf('radius-full')),
   token('button-padding', `${varOf('space-1')} ${varOf('space-3')}`),
   token('button-icon-size', '1.15em', 'A button’s icon, against its words: 1em is as tall as them'),

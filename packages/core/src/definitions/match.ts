@@ -30,6 +30,14 @@ const pathOf = (test: Test): string | undefined =>
 
 export const hasTest = (test: Test | undefined): test is Test => test != null && test !== ''
 
+export function testPaths(test: Test | undefined): string[] {
+  if (!hasTest(test)) return []
+  if (isAny(test)) return test.any.flatMap(testPaths)
+  if (isAll(test)) return test.all.flatMap(testPaths)
+  const path = pathOf(test)
+  return path === undefined ? [] : [withoutNot(path)]
+}
+
 export function ifHolds(test: Test, read: ValueReader): boolean {
   if (isAny(test)) return test.any.some((one) => ifHolds(one, read))
   if (isAll(test)) return test.all.every((one) => ifHolds(one, read))

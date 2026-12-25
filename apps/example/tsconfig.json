@@ -4,6 +4,6 @@
     "customConditions": ["curlytail-source"],
     "types": ["node"]
   },
-  "include": ["scripts/**/*.ts", "test/**/*.ts", "*.ts"],
+  "include": ["scripts/**/*.ts", "test/**/*.ts", "bench/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist", "deploy", "apps", "packages"]
 }

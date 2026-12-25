@@ -63,6 +63,8 @@
   --w-link: var(--w-accent);
   --w-image-radius: var(--w-radius);
   --w-image-bg: var(--w-surface);
+  --w-skeleton: color-mix(in srgb, var(--w-text) 10%, transparent);
+  --w-arrive-duration: 160ms;
   --w-button-radius: var(--w-radius-full);
   --w-button-padding: var(--w-space-1) var(--w-space-3);
   --w-button-icon-size: 1.15em;
@@ -105,6 +107,42 @@
   font-family: var(--w-font);
   font-size: var(--w-body-size);
   line-height: var(--w-body-line-height);
+}
+
+/* A block waiting for an answer, drawn in its own shape and size with nothing of it seen (render/skeleton.ts). */
+.w-skeleton {
+  border-radius: var(--w-radius-sm);
+  background: var(--w-skeleton);
+  color: transparent;
+  animation: w-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.w-skeleton * {
+  visibility: hidden;
+}
+
+/* A block whose answer has come in eases in rather than popping. A widget's own first draw doesn't wait on it. */
+.w-answered {
+  animation: w-arrive var(--w-arrive-duration) ease-out;
+}
+
+@keyframes w-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes w-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-skeleton,
+  .w-answered {
+    animation: none;
+  }
 }
 
 /* A node's width and height take in its padding and border, so a size a widget gives is the size it draws. */

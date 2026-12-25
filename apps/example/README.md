@@ -11,6 +11,7 @@ in it. Running it: [Run a studio](https://curlytail-docs.pages.dev/guide/getting
 | `newsroom/`    | `example-newsroom`, the app's pages for its editors, holding the whole studio and the editor alone    |
 | `extensions/`  | Four kit extensions, two drawn from their props and two working with the app they're drawn in         |
 | `test/`        | The pipeline's tests, against studios and sites on this machine                                       |
+| `bench/`       | How fast its widgets arrive and how much they move, on a slow phone                                   |
 | `scripts/`     | Its pipeline: build, pack, check against each environment's studio, deploy, and the check to switch   |
 | `dev.ts`       | `npm run dev:example`: every dev server, signed in through the newsroom's stand-in provider           |
 | `aliases.ts`   | `exampleAliases`: every package its configs and tests read from source, the repo's and its own        |
@@ -20,6 +21,7 @@ in it. Running it: [Run a studio](https://curlytail-docs.pages.dev/guide/getting
 ```bash
 npm run dev:example       # from the repo's root: the studio on 5197, its API on 5198, the app on 5320, the newsroom on 5330
 npm run pipeline:example  # from the repo's root: the pipeline's steps, uploading nothing (scripts/)
+npm run bench:example     # from the repo's root: the built app on a slow phone, the median of 5 readers (bench/)
 npx vp test               # here: the pipeline against studios and sites on this machine (test/)
 ```
 

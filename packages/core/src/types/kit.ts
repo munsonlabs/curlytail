@@ -118,6 +118,9 @@ export interface KitOptions extends KitAdditions, KitHooks {
 }
 
 export interface WidgetLoader {
+  // A refresh changes a widget only once it's off screen; a preview's loader draws each change at once.
+  holdsWhileSeen?: boolean
+  drew?(id: string, width: number, height: number): void
   pick(data: unknown, options?: PickOptions): string | undefined
   load(id: string): Promise<Definition | undefined>
   loadFor(data: unknown, options?: PickOptions): Promise<Definition | undefined>

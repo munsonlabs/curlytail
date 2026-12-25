@@ -17,6 +17,7 @@
     "dev:docs": "vp run docs-app#dev",
     "dev:oidc": "node apps/studio/oidc/devOidc.ts",
     "pipeline:example": "vp run example#pipeline",
+    "bench:example": "vp run example#bench",
     "build": "vp run -r build",
     "checks": "node buildtools/checks/studioPackage.ts && node buildtools/checks/agnostic.ts && node buildtools/checks/modules.ts && node buildtools/checks/readmes.ts",
     "checks:built": "node buildtools/checks/size.ts packages/core packages/pegboard && node buildtools/checks/stylesheet.ts && node buildtools/checks/bareApp.ts && node buildtools/checks/outsideApp.ts && node buildtools/checks/packages.ts",

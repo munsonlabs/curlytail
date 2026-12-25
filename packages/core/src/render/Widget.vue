@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, onBeforeUpdate, onErrorCaptured, ref, shallowRef, toRef, watch, watchEffect } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUpdate, onErrorCaptured, provide, ref, shallowRef, toRef, watch, watchEffect } from 'vue'
 import { withComponents } from '../components/withComponents'
 import { provideComponent } from '../components/context'
 import { matchDefinition } from '../definitions/match'
@@ -13,8 +13,11 @@ import { widgetVars } from '../theme/tokens'
 import type { Slot } from 'vue'
 import type { Definition, Kit, Placeholder, SchemePreference } from '../types'
 import { stoppedDrawing } from './failures'
+import { heldWhileSeen } from './heldWhileSeen'
 import { drawsHere, injectNesting, MAX_DEPTH, provideNesting } from './nesting'
 import { createRenderer, NO_LOCALS, provideRenderer } from './renderer'
+import { reportHeight } from './reportHeight'
+import { SKELETON } from './skeleton'
 import { trackViews } from './trackViews'
 import { useWidth } from './useWidth'
 import WidgetNode from './WidgetNode.vue'
@@ -32,6 +35,7 @@ const props = withDefaults(
     theme?: string
     scheme?: SchemePreference
     eager?: boolean
+    skeleton?: boolean
   }>(),
   {
     kit: undefined,
@@ -44,10 +48,17 @@ const props = withDefaults(
     theme: undefined,
     scheme: 'auto',
     eager: false,
+    skeleton: false,
   },
 )
 const emit = defineEmits<{ variant: [id: string] }>()
 const slots = defineSlots<{ fallback?(props: { data: unknown }): unknown; placeholder?(props: Placeholder): unknown }>()
+
+// Drawn whole in its own shape with nothing of it seen, for an app that knows the widget before its data; and so is a
+// widget drawn inside one.
+const aroundSkeleton = inject(SKELETON, undefined)
+const skeleton = computed(() => props.skeleton || !!aroundSkeleton?.value)
+provide(SKELETON, skeleton)
 
 const providedKit = injectKit()
 const providedContext = injectContext()
@@ -79,6 +90,14 @@ const definition = computed(() => {
   return found && drawsHere(found.id, parent) ? readDefinition(kit.value, found).definition : undefined
 })
 
+const element = ref<HTMLElement>()
+// A library's refresh changes what's drawn only off screen, unless its loader draws each change at once (a preview's).
+const drawn = heldWhileSeen(
+  () => definition.value,
+  element,
+  () => !!givenKit.value.library?.holdsWhileSeen,
+)
+
 // A library loader's kit loads the widget its data matches the first time it's drawn, never one drawn around it.
 watchEffect(() => {
   const library = givenKit.value.library
@@ -90,7 +109,7 @@ const data = toRef(() => props.data)
 const index = toRef(() => props.index)
 const context = () => props.context ?? providedContext
 // Only read while a definition is drawn: with none there's no element to view and no node to tap.
-const widget = () => definition.value?.id ?? ''
+const widget = () => drawn.value?.id ?? ''
 
 const device = usePreferredScheme()
 const scheme = computed(() => resolveScheme(props.scheme, device.value))
@@ -110,8 +129,8 @@ const renderer = createRenderer({
   index,
   context,
   widget,
-  fetches: () => definition.value?.fetch,
-  state: () => definition.value?.state,
+  fetches: () => drawn.value?.fetch,
+  state: () => drawn.value?.state,
   placeholder: () => placeholder.value as Slot<Placeholder> | undefined,
   eager: () => props.eager || !!parent?.eager,
 })
@@ -125,21 +144,20 @@ onErrorCaptured((error, instance, info) => {
   return false
 })
 
-const element = ref<HTMLElement>()
 const width = useWidth(element)
 
 // Pinned, one id or one of each group's; those the widget hasn't got left out, so an app can pin one name across widgets
 // that may lack it, and none left falling back to the rules.
 const active = computed(() => {
-  const drawn = definition.value
-  if (!drawn || props.variant === BASE_VARIANT) return BASE_VARIANT
-  const pinned = variantIds(props.variant).filter((id) => findVariant(drawn, id))
+  const shown = drawn.value
+  if (!shown || props.variant === BASE_VARIANT) return BASE_VARIANT
+  const pinned = variantIds(props.variant).filter((id) => findVariant(shown, id))
   if (pinned.length) return pinned.join(' ')
-  return matchVariant(drawn, { width: width.value, scheme: scheme.value, readValue: renderer.readValue }) ?? BASE_VARIANT
+  return matchVariant(shown, { width: width.value, scheme: scheme.value, readValue: renderer.readValue }) ?? BASE_VARIANT
 })
 watch(active, (id) => emit('variant', id), { immediate: true })
 
-const resolved = computed(() => definition.value && applyVariant(definition.value, active.value))
+const resolved = computed(() => drawn.value && applyVariant(drawn.value, active.value))
 
 const theme = computed(() => themeForScheme(kit.value, props.theme, scheme.value))
 // Last wins: the kit's own tokens' defaults and its theme, then the widget's vars, which applyVariant put the variant's over.
@@ -151,7 +169,7 @@ provideNesting({
   component: getCurrentInstance()!.type,
   depth: parent ? parent.depth + 1 : 0,
   get ancestors() {
-    return [...(parent?.ancestors ?? []), ...(definition.value ? [definition.value.id] : [])]
+    return [...(parent?.ancestors ?? []), ...(drawn.value ? [drawn.value.id] : [])]
   },
   get kit() {
     return givenKit.value
@@ -176,9 +194,12 @@ provideNesting({
   },
 })
 
+// Only the outermost's height is a whole item's, and a skeleton's is a guess.
+if (outermost) reportHeight(element, () => (skeleton.value ? undefined : givenKit.value.library?.drew), widget)
+
 if (outermost)
   trackViews({
-    element,
+    element: computed(() => (skeleton.value ? undefined : element.value)),
     kit: () => kit.value,
     view: () => ({ type: 'view', widget: widget(), data: data.value, index: index.value, context: context() }),
   })
@@ -193,6 +214,8 @@ if (outermost)
     :data-variant="active"
     :data-theme="theme.id"
     :data-scheme="scheme"
+    :data-skeleton="skeleton || undefined"
+    :aria-busy="skeleton || undefined"
     :style="look"
   >
     <WidgetNode :node="resolved.root" :locals="NO_LOCALS" />

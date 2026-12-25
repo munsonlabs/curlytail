@@ -44,7 +44,11 @@ const indexOf = (story: unknown) => props.bridge.stories.indexOf(story as Story)
       </div>
     </template>
 
-    <div v-if="!ready || bridge.loadingMore" class="timeline-column" aria-busy="true" aria-label="Loading stories">
+    <!-- Two columns, never one moved: the first stands where the timeline will be, the next appears below it. -->
+    <div v-if="!ready" key="first" class="timeline-column" aria-busy="true" aria-label="Loading stories">
+      <StorySkeleton v-for="each in 3" :key="each" />
+    </div>
+    <div v-else-if="drawing && bridge.loadingMore" key="more" class="timeline-column" aria-busy="true" aria-label="Loading more stories">
       <StorySkeleton v-for="each in 2" :key="each" />
     </div>
     <p v-if="bridge.stalled" class="timeline-end" role="status">

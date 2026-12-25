@@ -17,13 +17,6 @@
         "children": [
           { "id": "kicker", "type": "Kicker", "bind": { "text": "story.headline" }, "style": { "margin-bottom": "6px" } },
           {
-            "id": "waiting",
-            "type": "Text",
-            "if": "fetch.tides.loading",
-            "props": { "variant": "body", "text": "Asking the lighthouse keeper…" },
-            "style": { "color": "var(--w-muted)", "line-height": "var(--w-body-leading)" }
-          },
-          {
             "id": "high",
             "type": "Text",
             "if": "fetch.tides.data.high",

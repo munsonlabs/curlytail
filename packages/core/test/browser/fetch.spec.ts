@@ -37,4 +37,31 @@ describe('a widget fetching, in a browser', () => {
     const failed = await render(Widget, { props: { kit: failing, definition: scores('https://api.example.com/down') } })
     await expect.element(failed.getByText('No scores')).toBeVisible()
   })
+
+  it('keeps its size as the answer lands, what reads it drawn in its own shape while it’s out', async () => {
+    let answer!: (json: unknown) => void
+    const fetch = () => new Promise<never>((resolve) => (answer = (json) => resolve({ ok: true, status: 200, json: async () => json } as never)))
+    const story: Definition = {
+      version: 2,
+      id: 'story',
+      fetch: { story: { url: 'https://api.example.com/story' } },
+      root: {
+        id: 'root',
+        type: 'Stack',
+        props: { gap: '8px' },
+        children: [
+          { id: 'headline', type: 'Text', props: { variant: 'title' }, bind: { text: 'fetch.story.data.headline' } },
+          { id: 'picture', type: 'Image', bind: { src: 'fetch.story.data.picture' } },
+          { id: 'by', type: 'Text', props: { variant: 'caption', prefix: 'By ' }, bind: { text: 'fetch.story.data.by' } },
+        ],
+      },
+    }
+    const screen = await render(Widget, { props: { kit: createKit({ fetch }), definition: story } })
+    const root = () => screen.container.querySelector<HTMLElement>('.w-root')!
+    await expect.poll(() => root().querySelectorAll('.w-skeleton').length).toBe(3)
+    const waiting = root().getBoundingClientRect().height
+    answer({ headline: 'Ferry back on time', picture: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', by: 'Desk' })
+    await expect.element(screen.getByText('Ferry back on time')).toBeVisible()
+    expect([root().querySelectorAll('.w-skeleton').length, root().getBoundingClientRect().height]).toEqual([0, waiting])
+  })
 })

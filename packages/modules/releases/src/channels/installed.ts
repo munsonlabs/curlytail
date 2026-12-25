@@ -31,6 +31,21 @@ export async function installAt(address: string): Promise<InstalledAppJson> {
   return (await answer.json()) as InstalledAppJson
 }
 
+const reading = new Map<string, Promise<InstalledAppJson>>()
+
+// One read at a time for each address, so a page can start it before it knows its library and the reader waits for it.
+export function readInstall(address: string): Promise<InstalledAppJson> {
+  const at = new URL(address.replace(/\/?$/, '/'), globalThis.location?.href).href
+  let read = reading.get(at)
+  if (!read) {
+    read = installAt(at)
+      .then((app) => (globalThis.curlytailApp = app))
+      .finally(() => reading.delete(at))
+    reading.set(at, read)
+  }
+  return read
+}
+
 // Another studio, named on the page's address (`?published=`), is taken only in a development build: a built page
 // reads from the one its install names, so no link can point a publisher's page at someone else's studio.
 export function studioAsked(search: string, development = !!import.meta.env?.DEV): string | undefined {
@@ -62,7 +77,7 @@ export async function installedSettings({
   fallback,
   development,
 }: InstalledOptions = {}): Promise<InstalledWhere> {
-  if (install && !installedApp()) globalThis.curlytailApp = await installAt(install)
+  if (install && !installedApp()) await readInstall(install)
   const asked = new URLSearchParams(search)
   const trying = asked.has('preview')
   const tried = (name: string) => (trying && asked.get(name)) || undefined
@@ -141,6 +156,7 @@ export function useInstalledLibrary(kit: Kit, options?: InstalledOptions) {
     failed,
     load: async (id: string) => (await loading).load(id),
     loadFor: async (data: unknown) => (await loading).loadFor(data),
+    warm: async (items?: readonly unknown[]) => (await loading).warm(items),
     loadLayouts: async () => (await loading).loadLayouts(),
   }
 }

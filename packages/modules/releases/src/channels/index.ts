@@ -7,6 +7,7 @@ export {
   driftOf,
   installedApp,
   installedSettings,
+  readInstall,
   useInstalledLibrary,
 } from './installed'
 export { type WebviewOptions, type WebviewPage, type WebviewPageAtOptions, useWebview, webviewPageAt } from './webview'
