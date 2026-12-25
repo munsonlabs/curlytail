@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import vue from '@vitejs/plugin-vue'
 import { chromium } from 'playwright'
+import { sourceResolve } from '@munsonlabs/shipkit/vite/shared'
 import { runnerImport } from 'vite'
-import { exampleAliases } from '../aliases.ts'
 import { median } from './measures.ts'
 import { startSite } from './site.ts'
 import type { Network } from './visit.ts'
@@ -70,7 +70,7 @@ const { module } = await runnerImport<typeof import('./studio.ts')>(here('./stud
   configFile: false,
   logLevel: 'silent',
   plugins: [withoutStyles, vue()],
-  resolve: { alias: exampleAliases },
+  ...sourceResolve(),
 })
 const studio = await module.startStudio()
 const site = await startSite(here('../app/dist'), studio.address)

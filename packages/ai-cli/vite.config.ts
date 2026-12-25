@@ -1,5 +1,4 @@
-import base from '@munsonlabs/shipkit/vite/vue.config'
-import { escapeForRegExp, packagesFromSource } from '../../packages/vite.source.ts'
+import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
 import pkg from './package.json' with { type: 'json' }
 
 // Curlytail's packages not on npm yet, carried inside the bundle from their own builds: one Curlytail, which an app's
@@ -19,14 +18,16 @@ const CARRIED = [
 // reading a site's pictures, and the video player, which a kit only draws with).
 const ON_NPM = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)]
 
+const base = vueConfig()
+
+const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const named = (names: string[]) => names.map((name) => new RegExp(`^${escapeForRegExp(name)}(/|$)`))
 
 // Its tests, and the command run from source in the repo (`bin/curlytail-ai.js`), read every package from source; the
 // bundle reads each carried package's build.
 export default {
   ...base,
-  resolve: { alias: packagesFromSource },
-  test: { ...base.test, environment: 'node', alias: packagesFromSource },
+  test: { ...base.test, environment: 'node' },
   // Its bundle carries each carried package's build, so those are built first.
   run: { tasks: { build: { command: 'vp pack', dependsOn: CARRIED.map((name) => `${name}#build`) } } },
   pack: {

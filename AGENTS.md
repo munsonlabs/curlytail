@@ -10,12 +10,12 @@ Curlytail is being built from nothing by its creator, ticket by ticket, to under
 
 ## Where things are
 
-| Folder              | What it is                                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), `pegboard`, the UI kit, and `ai-cli`, the AI's command |
-| `packages/modules/` | Each feature a studio can leave out, a package each                                                                              |
-| `apps/`             | What's deployed: the studio, its API, `apps/docs`, the docs site, and `apps/example`, the example app                            |
-| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README                     |
+| Folder              | What it is                                                                                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/`         | The foundation (`core`, `sdk`, `editor`), the hosts (`server`, `studio`), `pegboard`, the UI kit, `ai-cli`, the AI's command, and `shipkit`, the repo's Vite and TypeScript configs |
+| `packages/modules/` | Each feature a studio can leave out, a package each                                                                                                                                 |
+| `apps/`             | What's deployed: the studio, its API, `apps/docs`, the docs site, and `apps/example`, the example app                                                                               |
+| `buildtools/`       | The repo's own scripts: its checks, publishing, deploying and brand marks, a folder each, each with a README                                                                        |
 
 What's next is [the project board](https://github.com/orgs/munsonlabs/projects/1). `buildtools/checks/modules.md` is
 the map `buildtools/checks/modules.ts` writes. The brand's marks are in `buildtools/brand/marks/`.
@@ -52,7 +52,8 @@ npm run checks                # the studio package's entries, that packages name
 npx vp run verify             # everything CI runs, each step cached on what it reads
 ```
 
-A package's tests read every other package from source (`packages/vite.source.ts`), so nothing is built first.
+A package's tests read every other package from source (its `workspace-source` entries, through shipkit's configs),
+so nothing is built first.
 
 ## Rules
 

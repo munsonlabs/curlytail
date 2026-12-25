@@ -6,7 +6,7 @@ import { type Exported, manifestOf, publicPackages, report } from '../script.ts'
 // Each file an entry names but its source, which only the repo reads.
 function filesNamed(exported: Exported): string[] {
   if (typeof exported === 'string') return [exported.replace(/^\.\//, '')]
-  return Object.entries(exported).flatMap(([condition, inner]) => (condition === 'curlytail-source' ? [] : filesNamed(inner)))
+  return Object.entries(exported).flatMap(([condition, inner]) => (condition === 'workspace-source' ? [] : filesNamed(inner)))
 }
 
 function packedFiles(folder: string): string[] {

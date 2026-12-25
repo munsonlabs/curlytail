@@ -2,7 +2,6 @@ import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build } from 'vite'
-import type { Alias } from 'vite'
 import { elementConfig } from './elementBuild'
 import { ELEMENT_SCRIPT } from './elementScript'
 import { type Kits, kitOf } from './kitOf'
@@ -10,13 +9,14 @@ import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
 import { type PagesAt, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, readBuild, type WrittenAppJson, writeAppJson } from './writeAppJson'
+import type { Resolving } from './resolving'
 
 export interface InstallBuild {
   root: string
   entry: string
   element?: string
   webviews?: Record<string, string>
-  alias: Alias[]
+  resolving: Resolving
   // The site's build, and where the install and the webviews' pages are in it.
   site: string
   places: PagesAt
@@ -34,15 +34,15 @@ export async function writeKits(folder: string, { kit, webviews }: Kits): Promis
 }
 
 // Built apart, then put in a folder named for its version, so a new build never changes one a page still has open.
-export async function buildInstall({ root, entry, element, webviews = {}, alias, site, places, app }: InstallBuild): Promise<WrittenAppJson> {
+export async function buildInstall({ root, entry, element, webviews = {}, resolving, site, places, app }: InstallBuild): Promise<WrittenAppJson> {
   const install = join(site, places.at)
-  const kits = await kitOf({ root, entry, alias })
+  const kits = await kitOf({ root, entry, resolving })
   const missing = missingWebview(webviews, kits.webviews)
   if (missing) throw new Error(missing)
   const work = await mkdtemp(join(tmpdir(), 'curlytail-build-'))
   try {
-    const shared = await readShared(root, alias)
-    await build(studioEntryConfig({ root, entry, alias, outDir: join(work, 'studio'), mode: 'production' }, shared))
+    const shared = await readShared(root, resolving)
+    await build(studioEntryConfig({ root, entry, resolving, outDir: join(work, 'studio'), mode: 'production' }, shared))
     // A page in the install is opened three folders inside it, `<at><version>/webviews/<id>/`, its kit beside it; one at
     // `webviewsAt` is the site's, its kit left in the version for the studio.
     for (const [webview, page] of Object.entries(webviews)) {
@@ -50,7 +50,7 @@ export async function buildInstall({ root, entry, element, webviews = {}, alias,
       await build(webviewConfig({ page: join(root, page), outDir, install: installFrom(webview, '../../../', places), mode: 'production' }))
     }
     await writeKits(work, kits)
-    if (element) await build(elementConfig({ root, module: element, alias, outDir: join(work, 'element') }))
+    if (element) await build(elementConfig({ root, module: element, resolving, outDir: join(work, 'element') }))
     const { files, version } = await readBuild(work)
     await cp(work, join(install, version), { recursive: true })
     if (element) await writeFile(join(install, 'element.js'), ELEMENT_SCRIPT)

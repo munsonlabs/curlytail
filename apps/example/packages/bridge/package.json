@@ -6,7 +6,7 @@
   "type": "module",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts"
+      "workspace-source": "./src/index.ts"
     }
   },
   "scripts": {

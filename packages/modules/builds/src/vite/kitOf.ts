@@ -1,7 +1,8 @@
 import vue from '@vitejs/plugin-vue'
 import { createServer } from 'vite'
-import type { Alias, Plugin } from 'vite'
+import type { Plugin } from 'vite'
 import type { KitManifest } from '@curlytail/core'
+import type { Resolving } from './resolving'
 
 const READ_KIT = 'virtual:curlytail-kit'
 
@@ -26,14 +27,15 @@ export interface Kits {
   webviews: Record<string, KitManifest>
 }
 
-export async function kitOf({ root, entry, alias }: { root: string; entry: string; alias: Alias[] }): Promise<Kits> {
+export async function kitOf({ root, entry, resolving }: { root: string; entry: string; resolving: Resolving }): Promise<Kits> {
   const server = await createServer({
     configFile: false,
     root,
     logLevel: 'silent',
     appType: 'custom',
     plugins: [vue(), readingKit(entry)],
-    resolve: { alias },
+    resolve: { alias: resolving.alias, conditions: resolving.conditions },
+    ssr: { resolve: { conditions: resolving.serverConditions } },
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })

@@ -1,4 +1,4 @@
 import vue from '@vitejs/plugin-vue'
-import { packagesFromSource } from '../../../../vite.source.ts'
+import { sourceResolve } from '@munsonlabs/shipkit/vite/shared'
 
-export default { plugins: [vue()], resolve: { alias: packagesFromSource } }
+export default { plugins: [vue()], ...sourceResolve() }

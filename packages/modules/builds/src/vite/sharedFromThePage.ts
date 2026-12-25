@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { defaultClientConditions, defaultServerConditions } from 'vite'
 import type { Alias, AliasOptions, Plugin } from 'vite'
 import { lookupsOnThePage } from './lookupsOnThePage'
 import { type Shared, readShared } from './readShared'
@@ -20,7 +21,11 @@ export function sharedFromThePage(): Plugin {
     enforce: 'pre',
     async config(config) {
       const alias = aliasList(config.resolve?.alias)
-      shared = await readShared(resolve(config.root ?? '.'), alias.filter(resolvesInNode))
+      shared = await readShared(resolve(config.root ?? '.'), {
+        alias: alias.filter(resolvesInNode),
+        conditions: config.resolve?.conditions ?? [...defaultClientConditions],
+        serverConditions: config.ssr?.resolve?.conditions ?? [...defaultServerConditions],
+      })
       // An alias that ran a shared module from source would take it before this could leave it out.
       const sharedAlias = aliasFor(shared)
       config.resolve = { ...config.resolve, alias: alias.filter((each) => !sharedAlias(each)) }

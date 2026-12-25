@@ -3,11 +3,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { build, createLogger, createServer, runnerImport } from 'vite'
+import { build, createLogger, createServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { curlytail, sharedFromThePage, type CurlytailOptions } from '@curlytail/builds/vite'
 import { shareModules } from '@curlytail/core/shared'
-import { packagesFromSource } from '../../../vite.source.ts'
+import { importFromSource, sourceResolve } from '@munsonlabs/shipkit/vite/shared'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/app/', import.meta.url))
 // Inside the repo, as an app's folder is, so its packages resolve as they would for it.
@@ -34,7 +34,7 @@ function anApp() {
   return root
 }
 
-const config = (root: string) => ({ root, configFile: false as const, logLevel: 'silent' as const, resolve: { alias: packagesFromSource } })
+const config = (root: string) => ({ root, configFile: false as const, logLevel: 'silent' as const, ...sourceResolve() })
 
 const SHARING = `import { createKit } from '@curlytail/core'
 import { clone, notInCore } from '@curlytail/core/editing'
@@ -274,7 +274,7 @@ describe('the curlytail() plugin', () => {
 
   it('builds the install when its config was loaded through a Vite runner that’s closed before the build', async () => {
     const root = anApp()
-    const { module } = await runnerImport<{ curlytail: typeof curlytail }>('@curlytail/builds/vite', config(root))
+    const module = await importFromSource<{ curlytail: typeof curlytail }>('@curlytail/builds/vite')
     await build({
       ...config(root),
       plugins: [module.curlytail({ id: 'news', entry: './studio.ts' })],
@@ -303,7 +303,7 @@ describe('the curlytail() plugin', () => {
 })
 
 describe('a build a Curlytail page loads, with sharedFromThePage()', () => {
-  it('leaves Vue and Curlytail out, asking the page for each, even where an alias would run one from source', async () => {
+  it('leaves Vue and Curlytail out, asking the page for each, even where its config reads one from source', async () => {
     const root = anApp()
     writeFileSync(
       join(root, 'extension.ts'),

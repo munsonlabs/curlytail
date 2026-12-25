@@ -1,16 +1,16 @@
 import { defineConfig } from 'vite-plus'
 import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
-import { exampleAliases } from './aliases.ts'
 
 const base = vueConfig(import.meta.url)
 
 // `vp run <task>` here, or `npm run dev:example` and `npm run pipeline:example` from the repo's root.
 export default defineConfig({
   plugins: base.plugins,
+  resolve: base.resolve,
+  ssr: base.ssr,
   test: {
     ...base.test,
     include: ['test/**/*.spec.ts'],
-    alias: exampleAliases,
   },
   run: {
     tasks: {

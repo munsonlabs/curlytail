@@ -14,7 +14,6 @@ in it. Running it: [Run a studio](https://curlytail-docs.pages.dev/guide/getting
 | `bench/`       | How fast its widgets arrive and how much they move, on a slow phone                                   |
 | `scripts/`     | Its pipeline: build, pack, check against each environment's studio, deploy, and the check to switch   |
 | `dev.ts`       | `npm run dev:example`: every dev server, signed in through the newsroom's stand-in provider           |
-| `aliases.ts`   | `exampleAliases`: every package its configs and tests read from source, the repo's and its own        |
 
 ## Running it
 
@@ -35,7 +34,7 @@ To see the whole example in the studio:
 
 - It names no real product, publisher or person, and `buildtools/checks/agnostic.ts` covers its folder and packages.
 - It imports only what an app outside the repo can: `@curlytail/studio`'s entries and its peers
-  (`buildtools/checks/modules.ts`). A config reads an entry from source with `importFromSource` (`packages/vite.source.ts`).
+  (`buildtools/checks/modules.ts`). A config reads an entry from source with shipkit's `importFromSource`.
 - The bridge is the app's and knows nothing of Curlytail. The kit fits the app, never the other way round.
 - The widgets' context is the bridge as it is: a tap opens or saves through it, the guard asks it whether the reader
   subscribes, and every view and tap goes through it to the app's analytics.

@@ -8,10 +8,10 @@ const at = (path) => fileURLToPath(new URL(path, import.meta.url))
 
 async function fromSource() {
   const { createServer } = await import('vite')
-  const { packagesFromSource } = await import(pathToFileURL(at('../../vite.source.ts')).href)
+  const { sourceResolve } = await import('@munsonlabs/shipkit/vite/shared')
   const vite = await createServer({
     configFile: at('../vite.config.ts'),
-    resolve: { alias: packagesFromSource },
+    ...sourceResolve(),
     logLevel: 'silent',
     appType: 'custom',
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },

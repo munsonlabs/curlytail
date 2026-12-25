@@ -1,8 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
-import { importFromSource, packagesFromSource } from '../../../../packages/vite.source.ts'
-import { exampleAliases } from '../../aliases.ts'
+import { importFromSource } from '@munsonlabs/shipkit/vite/shared'
 
 const base = vueConfig(import.meta.url)
 
@@ -16,11 +15,9 @@ const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 export default {
   ...base,
   plugins: [vue({ customElement: true }), { ...sharedFromThePage(), apply: 'build' as const }],
-  resolve: { alias: packagesFromSource },
   build: {
     outDir: folder('dist'),
     emptyOutDir: true,
     lib: { entry: folder('src/index.ts'), formats: ['es' as const], fileName: () => 'chart.js' },
   },
-  test: { ...base.test, alias: exampleAliases },
 }

@@ -10,7 +10,7 @@ import type { TestProject } from 'vite-plus/test/node'
 import { curlytail } from '@curlytail/builds/vite'
 import { createKit } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
-import { packagesFromSource } from '../../../../vite.source.ts'
+import { sourceResolve } from '@munsonlabs/shipkit/vite/shared'
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -55,7 +55,7 @@ export default async function setup(project: TestProject) {
     root,
     configFile: false,
     logLevel: 'silent',
-    resolve: { alias: packagesFromSource },
+    ...sourceResolve(),
     plugins: [curlytail({ id: 'news', entry: './studio.ts', element: true, devStudio: site })],
     build: { outDir: 'dist', lib: { entry: './label.ts', formats: ['es'] } },
   })

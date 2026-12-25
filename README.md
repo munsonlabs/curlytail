@@ -78,10 +78,10 @@ A package's own README says what it holds and how its parts work together.
 - An app's config is shipkit's `vueConfig(import.meta.url)`: its folders come from the config's own, so it builds the
   same run from anywhere (`vp build --config apps/example/app/vite.config.ts` from the root).
 - Node reads a config's own imports from each package's build, so a config reads a package's entry from source with
-  `importFromSource` (`packages/vite.source.ts`), and a plugin through its dev server (`ssrLoadModule`).
+  shipkit's `importFromSource`, and a plugin through its dev server (`ssrLoadModule`).
 - **Tests.** `test/**/*.spec.ts` run in happy-dom, and `test/browser/*.spec.ts` in real Chromium and WebKit. They read
-  every other package from source, through the `curlytail-source` entries in their `exports`
-  (`packages/vite.source.ts`; the example's own packages through `sourceAliasesIn`), so nothing is built first.
+  every other package from source, through the `workspace-source` condition in their `exports`, which shipkit's
+  configs resolve first (`packages/shipkit`), so nothing is built first.
 - **A test waits for state, not time**: on the thing itself (`expect.element(…)`, `expect.poll`, `vi.waitFor`), never
   a sleep. The one exception is a test showing something doesn't happen: it may wait a short, fixed time, since no
   state can show an absence.

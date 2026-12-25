@@ -2,8 +2,9 @@
 // Nothing in `packages/` names where an app is served, or an example: that's the app's to give, as an option. `node buildtools/checks/agnostic.ts`
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { escapeForRegExp } from '../../packages/vite.source.ts'
 import { manifestOf, report, workspaceFolders } from '../script.ts'
+
+const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 
 const EXAMPLE = 'apps/example'
 

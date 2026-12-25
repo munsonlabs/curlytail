@@ -21,37 +21,37 @@
   "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts",
+      "workspace-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
     "./drag": {
-      "curlytail-source": "./src/features/drag/index.ts",
+      "workspace-source": "./src/features/drag/index.ts",
       "import": "./dist/drag.mjs",
       "types": "./dist/drag.d.mts"
     },
     "./docks": {
-      "curlytail-source": "./src/features/docks/index.ts",
+      "workspace-source": "./src/features/docks/index.ts",
       "import": "./dist/docks.mjs",
       "types": "./dist/docks.d.mts"
     },
     "./tour": {
-      "curlytail-source": "./src/features/tour/index.ts",
+      "workspace-source": "./src/features/tour/index.ts",
       "import": "./dist/tour.mjs",
       "types": "./dist/tour.d.mts"
     },
     "./devices": {
-      "curlytail-source": "./src/features/devices/index.ts",
+      "workspace-source": "./src/features/devices/index.ts",
       "import": "./dist/devices.mjs",
       "types": "./dist/devices.d.mts"
     },
     "./tree": {
-      "curlytail-source": "./src/features/tree/index.ts",
+      "workspace-source": "./src/features/tree/index.ts",
       "import": "./dist/tree.mjs",
       "types": "./dist/tree.d.mts"
     },
     "./json": {
-      "curlytail-source": "./src/features/json/index.ts",
+      "workspace-source": "./src/features/json/index.ts",
       "import": "./dist/json.mjs",
       "types": "./dist/json.d.mts"
     },

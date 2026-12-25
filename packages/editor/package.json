@@ -8,12 +8,12 @@
   "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts",
+      "workspace-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
     "./host": {
-      "curlytail-source": "./src/host/index.ts",
+      "workspace-source": "./src/host/index.ts",
       "import": "./dist/host.mjs",
       "types": "./dist/host.d.mts"
     }

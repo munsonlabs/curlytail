@@ -156,11 +156,9 @@ const RELATIVE_IMPORT = /(?:\bfrom|\bimport\(?)\s*['"](\.{1,2}\/[^'"?]+)/g
 
 // What a relative import may reach outside its own workspace, each the repo's own and never published.
 const RELATIVE_REACH: Record<string, string> = {
-  'packages/vite.source.ts': 'the aliases a config or a test reads every package from source by',
   'packages/vite.lib.ts': "every package's build, the same for each",
   'buildtools/': "the repo's own scripts: the loop tests' dev servers, a deploy's (tested beside the app it deploys) and the brand's marks",
   'packages/ai-cli/src/vite.ts': "the AI in the API's dev server, loading modules that aren't published from source",
-  'apps/example/aliases.ts': "the example's own packages read from source by its configs, as the repo's are",
 }
 
 const mayReach = (target: string) => Object.keys(RELATIVE_REACH).some((path) => target === path || (path.endsWith('/') && target.startsWith(path)))

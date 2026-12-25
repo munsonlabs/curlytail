@@ -4,7 +4,6 @@ import type { Plugin } from 'vite-plus'
 import type { ServerModule } from '@curlytail/studio/server'
 import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
 import { curlytailAiPlugin } from '../../packages/ai-cli/src/vite.ts'
-import { serverPackagesFromSource } from '../../packages/vite.source.ts'
 
 // The studio's page on this machine, unless told otherwise.
 const DEV_STUDIO = 'http://localhost:5197'
@@ -43,6 +42,4 @@ export default mergeConfig(vueConfig(import.meta.url), {
   appType: 'custom',
   // Vite's dev server answers a page on this machine with CORS itself, the AI's routes' too (`server.cors`).
   plugins: [curlytailAiPlugin(), apiServer(process.env.STUDIO_DATA || fileURLToPath(new URL('./server/data', import.meta.url)))],
-  resolve: { alias: serverPackagesFromSource },
-  test: { alias: serverPackagesFromSource },
 })

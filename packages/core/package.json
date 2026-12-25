@@ -15,72 +15,72 @@
   "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts",
+      "workspace-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
     "./editing": {
-      "curlytail-source": "./src/editing.ts",
+      "workspace-source": "./src/editing.ts",
       "import": "./dist/editing.mjs",
       "types": "./dist/editing.d.mts"
     },
     "./definitions": {
-      "curlytail-source": "./src/definitions.ts",
+      "workspace-source": "./src/definitions.ts",
       "import": "./dist/definitions.mjs",
       "types": "./dist/definitions.d.mts"
     },
     "./layout": {
-      "curlytail-source": "./src/layout.ts",
+      "workspace-source": "./src/layout.ts",
       "import": "./dist/layout.mjs",
       "types": "./dist/layout.d.mts"
     },
     "./icon": {
-      "curlytail-source": "./src/blocks/icon/index.ts",
+      "workspace-source": "./src/blocks/icon/index.ts",
       "import": "./dist/icon.mjs",
       "types": "./dist/icon.d.mts"
     },
     "./extensions": {
-      "curlytail-source": "./src/extensions/index.ts",
+      "workspace-source": "./src/extensions/index.ts",
       "import": "./dist/extensions.mjs",
       "types": "./dist/extensions.d.mts"
     },
     "./video": {
-      "curlytail-source": "./src/blocks/video/index.ts",
+      "workspace-source": "./src/blocks/video/index.ts",
       "import": "./dist/video.mjs",
       "types": "./dist/video.d.mts"
     },
     "./embeds": {
-      "curlytail-source": "./src/blocks/embeds/index.ts",
+      "workspace-source": "./src/blocks/embeds/index.ts",
       "import": "./dist/embeds.mjs",
       "types": "./dist/embeds.d.mts"
     },
     "./forms": {
-      "curlytail-source": "./src/blocks/forms/index.ts",
+      "workspace-source": "./src/blocks/forms/index.ts",
       "import": "./dist/forms.mjs",
       "types": "./dist/forms.d.mts"
     },
     "./carousel": {
-      "curlytail-source": "./src/blocks/carousel/index.ts",
+      "workspace-source": "./src/blocks/carousel/index.ts",
       "import": "./dist/carousel.mjs",
       "types": "./dist/carousel.d.mts"
     },
     "./starter": {
-      "curlytail-source": "./src/starter/index.ts",
+      "workspace-source": "./src/starter/index.ts",
       "import": "./dist/starter.mjs",
       "types": "./dist/starter.d.mts"
     },
     "./element": {
-      "curlytail-source": "./src/element/index.ts",
+      "workspace-source": "./src/element/index.ts",
       "import": "./dist/element.mjs",
       "types": "./dist/element.d.mts"
     },
     "./shared": {
-      "curlytail-source": "./src/shared.ts",
+      "workspace-source": "./src/shared.ts",
       "import": "./dist/shared.mjs",
       "types": "./dist/shared.d.mts"
     },
     "./style.css": {
-      "curlytail-source": "./src/theme/styles.css",
+      "workspace-source": "./src/theme/styles.css",
       "style": "./dist/style.css",
       "default": "./dist/style.css"
     }

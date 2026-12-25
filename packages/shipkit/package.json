@@ -1,0 +1,22 @@
+{
+  "name": "@munsonlabs/shipkit",
+  "version": "0.2.0",
+  "private": true,
+  "description": "The repo's Vite and TypeScript configs: Vue packages and apps built, tested and linted one way, each workspace package read from its source.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./vite/vue.config": "./src/vite/vue.config.ts",
+    "./vite/shared": "./src/vite/shared/index.ts",
+    "./tsconfig/*": "./src/tsconfig/*.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^6.0.6"
+  },
+  "peerDependencies": {
+    "vite-plus": "*"
+  }
+}

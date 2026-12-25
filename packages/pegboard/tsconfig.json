@@ -1,7 +1,6 @@
 {
   "extends": "@munsonlabs/shipkit/tsconfig/lib",
   "compilerOptions": {
-    "customConditions": ["curlytail-source"],
     "paths": { "@/*": ["./src/*"] }
   },
   "include": [

@@ -7,22 +7,22 @@
   "type": "module",
   "exports": {
     "./requests": {
-      "curlytail-source": "./src/requests/index.ts",
+      "workspace-source": "./src/requests/index.ts",
       "import": "./dist/requests.mjs",
       "types": "./dist/requests.d.mts"
     },
     "./node": {
-      "curlytail-source": "./src/node/index.ts",
+      "workspace-source": "./src/node/index.ts",
       "import": "./dist/node.mjs",
       "types": "./dist/node.d.mts"
     },
     "./server": {
-      "curlytail-source": "./src/server.ts",
+      "workspace-source": "./src/server.ts",
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
     },
     "./studio": {
-      "curlytail-source": "./src/studio.ts",
+      "workspace-source": "./src/studio.ts",
       "import": "./dist/studio.mjs",
       "types": "./dist/studio.d.mts"
     }

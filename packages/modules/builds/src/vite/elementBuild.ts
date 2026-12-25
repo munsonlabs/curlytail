@@ -1,5 +1,6 @@
 import vue from '@vitejs/plugin-vue'
-import type { Alias, InlineConfig, Plugin } from 'vite'
+import type { InlineConfig, Plugin } from 'vite'
+import type { Resolving } from './resolving'
 
 const ELEMENT_ENTRY = 'virtual:curlytail-element'
 // The app's build reads it from the package the app installs, which carries this module.
@@ -22,7 +23,17 @@ function elementEntry(module: string): Plugin {
 }
 
 // `element/build.js` and `build.css`: Vue and Curlytail are in it, as the page around it may have neither.
-export function elementConfig({ root, module, alias, outDir }: { root: string; module: string; alias: Alias[]; outDir: string }): InlineConfig {
+export function elementConfig({
+  root,
+  module,
+  resolving,
+  outDir,
+}: {
+  root: string
+  module: string
+  resolving: Resolving
+  outDir: string
+}): InlineConfig {
   return {
     configFile: false,
     root,
@@ -30,7 +41,7 @@ export function elementConfig({ root, module, alias, outDir }: { root: string; m
     logLevel: 'warn',
     publicDir: false,
     plugins: [vue(), elementEntry(module)],
-    resolve: { alias },
+    resolve: { alias: resolving.alias, conditions: resolving.conditions },
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     build: {
       outDir,

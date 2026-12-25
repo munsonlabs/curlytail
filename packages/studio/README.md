@@ -24,7 +24,8 @@ Its entries, the one list of modules its page and its API share, and every name 
   every package of the repo's but its peers (`vue`, core, the sdk, pegboard), each from its source, its types too, and
   leaves what's on npm to the app. Each chunk imports its own styles. Only `dist/` ships.
 - A module's entry is its studio part by default, and its server part under the `node` and `worker` conditions. In the
-  repo, `packages/vite.source.ts` reads it the same way, `serverPackagesFromSource` for an API.
+  repo, Vite reads it the same way by its `workspace-source` condition: the studio half in a page, the server half in
+  the API.
 - `npm run checks` holds its entries, what it ships and its peers (`buildtools/checks/studioPackage.ts`). After a build,
   `buildtools/checks/outsideApp.ts` installs it packed into an app outside the repo and runs its page and its API.
 - The router names no module's page. Each change of page is a view transition (pegboard's `transitionPages`): the

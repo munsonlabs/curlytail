@@ -8,42 +8,42 @@
   "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts",
+      "workspace-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
     "./app": {
-      "curlytail-source": "./src/app.ts",
+      "workspace-source": "./src/app.ts",
       "import": "./dist/app.mjs",
       "types": "./dist/app.d.mts"
     },
     "./element": {
-      "curlytail-source": "./src/element/index.ts",
+      "workspace-source": "./src/element/index.ts",
       "import": "./dist/element.mjs",
       "types": "./dist/element.d.mts"
     },
     "./deploy": {
-      "curlytail-source": "./src/deploy/index.ts",
+      "workspace-source": "./src/deploy/index.ts",
       "import": "./dist/deploy.mjs",
       "types": "./dist/deploy.d.mts"
     },
     "./node": {
-      "curlytail-source": "./src/node/index.ts",
+      "workspace-source": "./src/node/index.ts",
       "import": "./dist/node.mjs",
       "types": "./dist/node.d.mts"
     },
     "./server": {
-      "curlytail-source": "./src/server.ts",
+      "workspace-source": "./src/server.ts",
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
     },
     "./studio": {
-      "curlytail-source": "./src/studio.ts",
+      "workspace-source": "./src/studio.ts",
       "import": "./dist/studio.mjs",
       "types": "./dist/studio.d.mts"
     },
     "./vite": {
-      "curlytail-source": "./src/vite/index.ts",
+      "workspace-source": "./src/vite/index.ts",
       "import": "./dist/vite.mjs",
       "types": "./dist/vite.d.mts"
     }

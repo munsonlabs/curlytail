@@ -22,22 +22,26 @@ const SINGLE = ['.', './editor', './module', './server', './server/node', ...APP
 /** `./bundle/modules/ai/studio.ts` is built to `./dist/modules/ai/studio.mjs`, its types beside it. */
 function singleProblems(entry: string, exported: Exported): string[] {
   if (typeof exported === 'string') return [`${entry} names no source`]
-  const source = exported['curlytail-source']
+  const source = exported['workspace-source']
   if (typeof source !== 'string' || !existsSync(join(STUDIO, source))) return [`${entry}'s source, ${JSON.stringify(source)}, isn't there`]
   const built = `./dist/${source.replace(/^\.\/(src|bundle)\/|\.ts$/g, '')}`
-  const expected = { 'curlytail-source': source, import: `${built}.mjs`, types: `${built}.d.mts` }
+  const expected = { 'workspace-source': source, import: `${built}.mjs`, types: `${built}.d.mts` }
   return JSON.stringify(exported) === JSON.stringify(expected) ? [] : [`${entry} should be ${JSON.stringify(expected)}`]
 }
 
-/** On a server (Node, a Worker) the module's server half; anywhere else, a page, its studio half. */
+/**
+ * In a Worker the module's server half, a Worker's bundler setting `browser` too; in a browser its studio half, before
+ * `node`, so a test drawing a page in Node reads it; in Node its server half; anywhere else its studio half.
+ */
 function halvedProblems(entry: string, exported: Exported): string[] {
   const folder = entry === './modules' ? './bundle/modules' : `./bundle${entry.slice(1)}`
-  const half = (name: string) => ({ 'curlytail-source': `${folder}/${name}.ts` })
-  if (typeof exported === 'string' || Object.keys(exported).join() !== 'node,worker,default') return [`${entry} has node, worker and default halves`]
-  const halves = { node: half('server'), worker: half('server'), default: half('studio') }
-  return Object.entries(halves).flatMap(([condition, { 'curlytail-source': source }]) => {
+  const half = (name: string) => ({ 'workspace-source': `${folder}/${name}.ts` })
+  if (typeof exported === 'string' || Object.keys(exported).join() !== 'worker,browser,node,default')
+    return [`${entry} has worker, browser, node and default halves`]
+  const halves = { worker: half('server'), browser: half('studio'), node: half('server'), default: half('studio') }
+  return Object.entries(halves).flatMap(([condition, { 'workspace-source': source }]) => {
     const inner = exported[condition]
-    if (typeof inner === 'string' || inner['curlytail-source'] !== source) return [`${entry}'s ${condition} half is ${source}`]
+    if (typeof inner === 'string' || inner['workspace-source'] !== source) return [`${entry}'s ${condition} half is ${source}`]
     return singleProblems(`${entry}'s ${condition} half`, inner)
   })
 }

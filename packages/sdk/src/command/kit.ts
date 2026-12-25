@@ -20,7 +20,7 @@ export interface LoadedKit {
 const KIT_PLACES = ['src/kit.ts', 'src/kit/index.ts', 'src/studio.ts', 'src/kit.js', 'src/kit/index.js', 'src/studio.js']
 
 // A package's own conditions first, so a kit's package in a workspace is read from its source.
-const ENTRY_CONDITIONS = ['curlytail-source', 'source', 'import', 'default']
+const ENTRY_CONDITIONS = ['workspace-source', 'source', 'import', 'default']
 
 type Exported = string | null | { [condition: string]: Exported }
 

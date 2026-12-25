@@ -8,12 +8,12 @@
   "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts",
+      "workspace-source": "./src/index.ts",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
     "./studio": {
-      "curlytail-source": "./src/studio.ts",
+      "workspace-source": "./src/studio.ts",
       "import": "./dist/studio.mjs",
       "types": "./dist/studio.d.mts"
     }

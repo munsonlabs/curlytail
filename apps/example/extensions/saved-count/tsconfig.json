@@ -1,7 +1,6 @@
 {
   "extends": "@munsonlabs/shipkit/tsconfig/lib",
   "compilerOptions": {
-    "customConditions": ["curlytail-source"],
     "allowJs": true
   },
   "include": ["test/**/*.ts", "*.ts", "*.js"],

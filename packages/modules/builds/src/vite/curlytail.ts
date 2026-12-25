@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { defaultServerConditions } from 'vite'
 import type { Plugin, ResolvedConfig } from 'vite'
 import { isLocalStudio } from '../localStudio'
 import type { CurlytailOptions } from '../types/index'
@@ -21,7 +22,11 @@ export function curlytail(options: CurlytailOptions): Plugin {
   const pathOf = (path: string) => resolve(config.root, path)
   const entry = () => pathOf(options.entry)
   const element = () => (options.element === true ? entry() : options.element ? pathOf(options.element) : undefined)
-  const alias = () => config.resolve.alias.filter(resolvesInNode)
+  const resolving = () => ({
+    alias: config.resolve.alias.filter(resolvesInNode),
+    conditions: config.resolve.conditions,
+    serverConditions: config.ssr.resolve?.conditions ?? [...defaultServerConditions],
+  })
 
   return {
     name: 'curlytail',
@@ -44,7 +49,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
         entry: entry(),
         element: element(),
         webviews: options.webviews,
-        alias: alias(),
+        resolving: resolving(),
         folder,
         places,
         app,
@@ -73,7 +78,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
           entry: entry(),
           element: element(),
           webviews: options.webviews,
-          alias: alias(),
+          resolving: resolving(),
           site: pathOf(config.build.outDir),
           places,
           app: { ...app, label },

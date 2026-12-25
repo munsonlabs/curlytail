@@ -18,47 +18,47 @@
   "type": "module",
   "exports": {
     "./api": {
-      "curlytail-source": "./src/api/index.ts",
+      "workspace-source": "./src/api/index.ts",
       "import": "./dist/api.mjs",
       "types": "./dist/api.d.mts"
     },
     "./server": {
-      "curlytail-source": "./src/server/index.ts",
+      "workspace-source": "./src/server/index.ts",
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
     },
     "./client": {
-      "curlytail-source": "./src/client/index.ts",
+      "workspace-source": "./src/client/index.ts",
       "import": "./dist/client.mjs",
       "types": "./dist/client.d.mts"
     },
     "./login": {
-      "curlytail-source": "./src/login/index.ts",
+      "workspace-source": "./src/login/index.ts",
       "import": "./dist/login.mjs",
       "types": "./dist/login.d.mts"
     },
     "./checks": {
-      "curlytail-source": "./src/checks/index.ts",
+      "workspace-source": "./src/checks/index.ts",
       "import": "./dist/checks.mjs",
       "types": "./dist/checks.d.mts"
     },
     "./addresses": {
-      "curlytail-source": "./src/addresses/index.ts",
+      "workspace-source": "./src/addresses/index.ts",
       "import": "./dist/addresses.mjs",
       "types": "./dist/addresses.d.mts"
     },
     "./oidc": {
-      "curlytail-source": "./src/oidc/index.ts",
+      "workspace-source": "./src/oidc/index.ts",
       "import": "./dist/oidc.mjs",
       "types": "./dist/oidc.d.mts"
     },
     "./oidc/standin": {
-      "curlytail-source": "./src/oidc/standin.ts",
+      "workspace-source": "./src/oidc/standin.ts",
       "import": "./dist/oidc/standin.mjs",
       "types": "./dist/oidc/standin.d.mts"
     },
     "./command": {
-      "curlytail-source": "./src/command/index.ts",
+      "workspace-source": "./src/command/index.ts",
       "import": "./dist/command.mjs",
       "types": "./dist/command.d.mts"
     }

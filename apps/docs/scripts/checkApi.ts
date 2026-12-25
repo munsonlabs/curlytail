@@ -23,7 +23,7 @@ interface Entry {
 }
 
 interface Conditions {
-  'curlytail-source'?: string
+  'workspace-source'?: string
   default?: Conditions
 }
 
@@ -31,7 +31,7 @@ interface Conditions {
 function entriesOf(folder: string): Entry[] {
   const { name, exports } = JSON.parse(readFileSync(`${repo}${folder}/package.json`, 'utf8'))
   return Object.entries<Conditions>(exports).flatMap(([path, conditions]) => {
-    const source = conditions['curlytail-source'] ?? conditions.default?.['curlytail-source']
+    const source = conditions['workspace-source'] ?? conditions.default?.['workspace-source']
     if (!source?.endsWith('.ts')) return []
     return [{ name: path === '.' ? name : `${name}${path.slice(1)}`, file: resolve(repo, folder, source) }]
   })
@@ -45,7 +45,7 @@ const program = ts.createProgram(
     noEmit: true,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
-    customConditions: ['curlytail-source'],
+    customConditions: ['workspace-source'],
     skipLibCheck: true,
   },
 )

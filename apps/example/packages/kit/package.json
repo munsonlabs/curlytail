@@ -6,16 +6,16 @@
   "type": "module",
   "exports": {
     ".": {
-      "curlytail-source": "./src/index.ts"
+      "workspace-source": "./src/index.ts"
     },
     "./studio": {
-      "curlytail-source": "./src/studio.ts"
+      "workspace-source": "./src/studio.ts"
     },
     "./story-page": {
-      "curlytail-source": "./src/story-page/index.ts"
+      "workspace-source": "./src/story-page/index.ts"
     },
     "./samples": {
-      "curlytail-source": "./src/samples.ts"
+      "workspace-source": "./src/samples.ts"
     }
   },
   "scripts": {

@@ -7,17 +7,17 @@
   "type": "module",
   "exports": {
     "./server": {
-      "curlytail-source": "./src/server.ts",
+      "workspace-source": "./src/server.ts",
       "import": "./dist/server.mjs",
       "types": "./dist/server.d.mts"
     },
     "./client": {
-      "curlytail-source": "./src/client.ts",
+      "workspace-source": "./src/client.ts",
       "import": "./dist/client.mjs",
       "types": "./dist/client.d.mts"
     },
     "./studio": {
-      "curlytail-source": "./src/studio.ts",
+      "workspace-source": "./src/studio.ts",
       "import": "./dist/studio.mjs",
       "types": "./dist/studio.d.mts"
     }

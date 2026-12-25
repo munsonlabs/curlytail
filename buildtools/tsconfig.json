@@ -12,5 +12,5 @@
     "lib": ["esnext", "dom"],
     "types": ["node"]
   },
-  "include": ["./**/*.ts", "../packages/vite.lib.ts", "../packages/vite.source.ts"]
+  "include": ["./**/*.ts", "../packages/vite.lib.ts"]
 }

@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build } from 'vite'
-import type { Alias, InlineConfig } from 'vite'
+import type { InlineConfig } from 'vite'
 import { writeKits } from './buildInstall'
 import { elementConfig } from './elementBuild'
 import { ELEMENT_SCRIPT } from './elementScript'
@@ -10,13 +10,14 @@ import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
 import { type PagesAt, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, writeAppJson } from './writeAppJson'
+import type { Resolving } from './resolving'
 
 export interface DevInstall {
   root: string
   entry: string
   element?: string
   webviews?: Record<string, string>
-  alias: Alias[]
+  resolving: Resolving
   folder: string
   places: PagesAt
   app: AppJsonFields
@@ -59,7 +60,7 @@ export async function devInstall({
   entry,
   element,
   webviews = {},
-  alias,
+  resolving,
   folder,
   places,
   app,
@@ -68,11 +69,11 @@ export async function devInstall({
 }: DevInstall): Promise<{ close(): Promise<void> }> {
   await rm(folder, { recursive: true, force: true })
   await mkdir(folder, { recursive: true })
-  const shared = await readShared(root, alias)
+  const shared = await readShared(root, resolving)
   const parts: Part[] = [
     {
       what: 'the studio entry',
-      config: studioEntryConfig({ root, entry, alias, outDir: join(folder, 'studio'), mode: 'development' }, shared),
+      config: studioEntryConfig({ root, entry, resolving, outDir: join(folder, 'studio'), mode: 'development' }, shared),
       readsKits: true,
     },
     ...Object.entries(webviews).map(([webview, page]) => ({
@@ -85,7 +86,7 @@ export async function devInstall({
         mode: 'development',
       }),
     })),
-    ...(element ? [{ what: 'the element', config: elementConfig({ root, module: element, alias, outDir: join(folder, 'element') }) }] : []),
+    ...(element ? [{ what: 'the element', config: elementConfig({ root, module: element, resolving, outDir: join(folder, 'element') }) }] : []),
   ]
   if (element) await writeFile(join(folder, 'element.js'), ELEMENT_SCRIPT)
 
@@ -94,7 +95,7 @@ export async function devInstall({
   const written = (part: Part) =>
     (writing = writing.then(async () => {
       try {
-        if (part.readsKits || !kits) kits = await kitOf({ root, entry, alias })
+        if (part.readsKits || !kits) kits = await kitOf({ root, entry, resolving })
         const missing = missingWebview(webviews, kits.webviews)
         if (missing) warn(missing)
         await writeKits(folder, kits)
