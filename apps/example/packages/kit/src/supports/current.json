@@ -119,48 +119,6 @@
         }
       }
     },
-    "Carousel": {
-      "type": "Carousel",
-      "container": true,
-      "clickable": true,
-      "props": {
-        "itemWidth": {
-          "type": "string",
-          "default": "var(--w-carousel-item-width)"
-        },
-        "gap": {
-          "type": "string",
-          "default": "var(--w-carousel-gap)"
-        },
-        "snap": {
-          "type": "boolean",
-          "default": true
-        },
-        "arrows": {
-          "type": "boolean",
-          "default": false
-        },
-        "dots": {
-          "type": "boolean",
-          "default": false,
-          "accepts": [
-            "boolean"
-          ]
-        },
-        "arrowsAt": {
-          "type": "enum",
-          "options": [
-            "auto",
-            "row",
-            "bar"
-          ],
-          "default": "auto",
-          "accepts": [
-            "string"
-          ]
-        }
-      }
-    },
     "Repeat": {
       "type": "Repeat",
       "container": true,
@@ -1135,6 +1093,48 @@
         "loop": {
           "type": "boolean",
           "default": false
+        }
+      }
+    },
+    "Carousel": {
+      "type": "Carousel",
+      "container": true,
+      "clickable": true,
+      "props": {
+        "itemWidth": {
+          "type": "string",
+          "default": "var(--w-carousel-item-width)"
+        },
+        "gap": {
+          "type": "string",
+          "default": "var(--w-carousel-gap)"
+        },
+        "snap": {
+          "type": "boolean",
+          "default": true
+        },
+        "arrows": {
+          "type": "boolean",
+          "default": false
+        },
+        "dots": {
+          "type": "boolean",
+          "default": false,
+          "accepts": [
+            "boolean"
+          ]
+        },
+        "arrowsAt": {
+          "type": "enum",
+          "options": [
+            "auto",
+            "row",
+            "bar"
+          ],
+          "default": "auto",
+          "accepts": [
+            "string"
+          ]
         }
       }
     },

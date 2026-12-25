@@ -4,8 +4,9 @@ import { userEvent } from 'vite-plus/test/browser'
 import { h } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
 import type { TreeNode } from '@curlytail/core'
+import { carouselBlock } from '@curlytail/core/carousel'
 
-const kit = createKit()
+const kit = createKit({ blocks: [carouselBlock] })
 
 const tile = (id: string): TreeNode => ({
   id,
@@ -48,7 +49,7 @@ describe('the built-in containers, in a browser', () => {
       },
     }
     const app = { id: 'app', fields: { items: { type: 'list' as const } }, setup: () => ({ items: ['a', 'b', 'c'] }) }
-    const screen = await render(Widget, { props: { kit: createKit({ sources: [app] }), definition } })
+    const screen = await render(Widget, { props: { kit: createKit({ sources: [app], blocks: [carouselBlock] }), definition } })
     const lefts = [...screen.container.querySelectorAll('.w-text')].map((text) => text.getBoundingClientRect().left)
     expect(new Set(lefts).size).toBe(3)
   })
@@ -90,7 +91,7 @@ describe('the built-in containers, in a browser', () => {
         children: [{ id: 'each', type: 'Repeat', bind: { items: 'app.items' }, children: [{ id: 'name', type: 'Text', bind: { text: 'item' } }] }],
       },
     }
-    const screen = await render(Widget, { props: { kit: createKit({ sources: [app] }), definition } })
+    const screen = await render(Widget, { props: { kit: createKit({ sources: [app], blocks: [carouselBlock] }), definition } })
     await expect.poll(() => screen.getByRole('button', { name: /^Slide/ }).elements().length).toBe(3)
   })
 })

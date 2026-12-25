@@ -13,7 +13,6 @@ describe('the built-in blocks', () => {
       'Box',
       'Card',
       'Grid',
-      'Carousel',
       'Repeat',
       'Text',
       'Time',

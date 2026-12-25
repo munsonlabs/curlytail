@@ -22,7 +22,7 @@ import { computed, useTemplateRef } from 'vue'
 import CarouselArrows from './CarouselArrows.vue'
 import CarouselDots from './CarouselDots.vue'
 import { carouselControls } from './carousel'
-import { blockProps } from './shared'
+import { blockProps } from '../builtin/shared'
 import { useCarousel } from './useCarousel'
 
 defineOptions({ name: 'CurlytailCarousel' })

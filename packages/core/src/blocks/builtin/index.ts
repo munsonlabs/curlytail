@@ -4,7 +4,6 @@ import Badge, { spec as badgeSpec } from './Badge.vue'
 import Box, { spec as boxSpec } from './Box.vue'
 import Button, { spec as buttonSpec } from './Button.vue'
 import Card, { spec as cardSpec } from './Card.vue'
-import Carousel, { spec as carouselSpec } from './Carousel.vue'
 import Divider, { spec as dividerSpec } from './Divider.vue'
 import Grid, { spec as gridSpec } from './Grid.vue'
 import Image, { spec as imageSpec } from './Image.vue'
@@ -24,7 +23,6 @@ export const builtinBlocks: Record<string, Block> = {
   Box: { ...boxSpec, component: Box },
   Card: { ...cardSpec, component: Card },
   Grid: { ...gridSpec, component: Grid },
-  Carousel: { ...carouselSpec, component: Carousel },
   Repeat: { ...repeatSpec, component: Repeat },
   Text: { ...textSpec, component: Text },
   Time: { ...timeSpec, component: Time },

@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { createKit, tokens } from '@curlytail/core'
 import { createHtmlBlock, createIframeBlock, createTweetBlock } from '@curlytail/core/embeds'
+import { carouselBlock } from '@curlytail/core/carousel'
 import { searchBlock } from '@curlytail/core/forms'
 import { iconButtonBlock } from '@curlytail/core/icon'
 import { videoBlock } from '@curlytail/core/video'
@@ -66,15 +67,16 @@ describe('the tokens a block of a library’s own relies on', () => {
 })
 
 describe('a block’s own tokens', () => {
-  const kit = createKit({ blocks: [iconButtonBlock] })
+  const kit = createKit({ blocks: [iconButtonBlock, carouselBlock] })
 
   it('are those named for it, each one its own CSS reads, and those its spec gives', () => {
     expect(blockTokens(kit, 'Card')).toEqual(['card-bg', 'card-padding', 'card-radius', 'card-shadow', 'card-border', 'card-footer-border'])
     expect(blockTokens(kit, 'IconButton')).toEqual(['icon-button-size', 'icon-button-icon-size', 'icon-button-color', 'icon-button-ring'])
     for (const type of ['Avatar', 'Badge', 'Box', 'Button', 'Card', 'Carousel', 'Image', 'Progress']) {
-      const css = readdirSync(resolve(source, 'blocks/builtin'))
+      const folder = type === 'Carousel' ? 'blocks/carousel' : 'blocks/builtin'
+      const css = readdirSync(resolve(source, folder))
         .filter((file) => file.startsWith(type))
-        .map((file) => read(`blocks/builtin/${file}`))
+        .map((file) => read(`${folder}/${file}`))
         .join('\n')
       expect(
         blockTokens(kit, type).filter((name) => !readTokens(css).includes(name)),

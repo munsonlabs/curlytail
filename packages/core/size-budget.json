@@ -1,10 +1,11 @@
 {
-  "index.mjs": 26.3,
+  "index.mjs": 25.0,
   "layout.mjs": 16.1,
   "element.mjs": 21.6,
   "icon.mjs": 6,
   "video.mjs": 1.5,
   "embeds.mjs": 3,
   "forms.mjs": 1.9,
+  "carousel.mjs": 2.5,
   "style.css": 4.2
 }

@@ -13,6 +13,7 @@ const SHARED_LOADERS: Record<Exclude<SharedModule, OptionalModule>, () => Promis
   '@curlytail/core/extensions': () => import('@curlytail/core/extensions'),
   '@curlytail/core/embeds': () => import('@curlytail/core/embeds'),
   '@curlytail/core/forms': () => import('@curlytail/core/forms'),
+  '@curlytail/core/carousel': () => import('@curlytail/core/carousel'),
   '@curlytail/core/starter': () => import('@curlytail/core/starter'),
   '@curlytail/core/element': () => import('@curlytail/core/element'),
 }

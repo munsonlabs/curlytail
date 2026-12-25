@@ -2,10 +2,12 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { TreeNode } from '@curlytail/core'
+import { carouselBlock } from '@curlytail/core/carousel'
 // Which slide is nearest and which arrows show, as numbers: geometry a browser's layout would only blur.
-import { carouselControls, nearestSlide } from '../../src/blocks/builtin/carousel'
+import { carouselControls, nearestSlide } from '../../src/blocks/carousel/carousel'
 
-const draw = (root: TreeNode) => mount(Widget, { props: { kit: createKit(), definition: { version: 2, id: 'test', root } } })
+const kit = createKit({ blocks: [carouselBlock] })
+const draw = (root: TreeNode) => mount(Widget, { props: { kit, definition: { version: 2, id: 'test', root } } })
 const text = (id: string, words: string): TreeNode => ({ id, type: 'Text', props: { text: words } })
 
 describe('the Grid block', () => {

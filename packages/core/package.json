@@ -59,6 +59,11 @@
       "import": "./dist/forms.mjs",
       "types": "./dist/forms.d.mts"
     },
+    "./carousel": {
+      "curlytail-source": "./src/blocks/carousel/index.ts",
+      "import": "./dist/carousel.mjs",
+      "types": "./dist/carousel.d.mts"
+    },
     "./starter": {
       "curlytail-source": "./src/starter/index.ts",
       "import": "./dist/starter.mjs",
