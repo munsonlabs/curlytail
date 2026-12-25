@@ -2,23 +2,24 @@
 
 How a widget is drawn.
 
-| File               | What it does                                                                |
-| ------------------ | --------------------------------------------------------------------------- |
-| `Widget.vue`       | `<Widget>`: a definition drawn, in its variant, scheme and theme            |
-| `WidgetNode.vue`   | One node, drawn with the kit's block of its type                            |
-| `renderer.ts`      | The widget's renderer: the kit, values read by path, state, taps and events |
-| `useWidth.ts`      | A root element's width, measured by a `ResizeObserver`                      |
-| `nesting.ts`       | What a Widget block inside a widget draws with                              |
-| `fetching.ts`      | `fetchesIn`: a widget's fetches, read under `fetch`                         |
-| `fetchAnswer.ts`   | The JSON at a URL, through the kit's `fetch` and reader, with no Vue        |
-| `trackViews.ts`    | Telling the `track` once the outermost widget is half on screen             |
-| `handle.ts`        | `createHandle`: the widget's handle, for a block made with anything         |
-| `failures.ts`      | `stoppedDrawing`: a block that throws stops only itself                     |
-| `drawn.ts`         | `drewSomething`: whether a node drew anything, for an editor's placeholder  |
-| `keyedItems.ts`    | `keyedItems`: a Repeat's or a cell's items keyed by id, else by place       |
-| `skeleton.ts`      | What a node waiting for a fetch's answer draws: its own shape, nothing seen |
-| `heldWhileSeen.ts` | A refresh's copy of a widget, taken only once the widget is off screen      |
-| `reportHeight.ts`  | The outermost widget's drawn size, told to its library for its skeletons    |
+| File               | What it does                                                                  |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `Widget.vue`       | `<Widget>`: the three parts below joined up, and the tree drawn               |
+| `chosenWidget.ts`  | Which widget it draws: given, or picked by its data, loaded, read and held    |
+| `widgetLook.ts`    | How it looks: its scheme, the variant that holds, its theme and CSS variables |
+| `widgetReports.ts` | What the outermost tells the app: seen once, and each size it draws at        |
+| `WidgetNode.vue`   | One node, drawn with the kit's block of its type                              |
+| `renderer.ts`      | The widget's renderer: the kit, values read by path, state, taps and events   |
+| `useWidth.ts`      | A root element's width, measured by a `ResizeObserver`                        |
+| `nesting.ts`       | What a Widget block inside a widget draws with                                |
+| `fetching.ts`      | `fetchesIn`: a widget's fetches, read under `fetch`                           |
+| `fetchAnswer.ts`   | The JSON at a URL, through the kit's `fetch` and reader, with no Vue          |
+| `handle.ts`        | `createHandle`: the widget's handle, for a block made with anything           |
+| `failures.ts`      | `stoppedDrawing`: a block that throws stops only itself                       |
+| `drawn.ts`         | `drewSomething`: whether a node drew anything, for an editor's placeholder    |
+| `keyedItems.ts`    | `keyedItems`: a Repeat's or a cell's items keyed by id, else by place         |
+| `skeleton.ts`      | What a node waiting for a fetch's answer draws: its own shape, nothing seen   |
+| `heldWhileSeen.ts` | A refresh's copy of a widget, taken only once the widget is off screen        |
 
 ## Changing it
 
@@ -35,7 +36,7 @@ How a widget is drawn.
   then it runs. The click goes no further, so a Save inside a tappable card only saves. A tapped block that isn't a
   `control` (a card, a picture) is given `role="button"`, a place in the tab order, and Enter and Space.
 - **A refresh** (a library loader's) changes a widget on screen only once it's left the screen or the page is hidden
-  (`heldWhileSeen.ts`), unless the loader draws changes at once (`holdsWhileSeen`). Whether it's on screen is measured
+  (`heldWhileSeen.ts`, from `chosenWidget.ts`), unless the loader draws changes at once (`holdsWhileSeen`). Whether it's on screen is measured
   as the change comes; an observer then says when it leaves.
 - **A widget inside a widget** (`nesting.ts`) is handed `<Widget>` itself, as the block importing it would be a cycle.
   One already drawn around it, or deeper than `MAX_DEPTH` (4), draws nothing. Only the outermost is tracked as a view.

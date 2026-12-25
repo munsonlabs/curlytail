@@ -2,14 +2,14 @@ import { watch } from 'vue'
 import type { Ref } from 'vue'
 import type { Kit, ViewEvent } from '../types'
 
-interface ViewTracking {
+interface Reporting {
   element: Readonly<Ref<HTMLElement | undefined>>
   kit: () => Kit
   view: () => ViewEvent
 }
 
-// Told once per widget id, when half of it is on screen; no observer at all for a kit without a track.
-export function trackViews({ element, kit, view }: ViewTracking): void {
+// Only the outermost's: a widget inside another is part of that one's view and size.
+export function reportWidget({ element, kit, view }: Reporting): void {
   let viewed: string | undefined
   watch(
     [element, () => view().widget, () => kit().track],
@@ -26,6 +26,20 @@ export function trackViews({ element, kit, view }: ViewTracking): void {
       )
       visibility.observe(drawn)
       onCleanup(() => visibility.disconnect())
+    },
+    { immediate: true, flush: 'post' },
+  )
+
+  watch(
+    [element, () => kit().library?.drew],
+    ([drawn, drew], _before, onCleanup) => {
+      if (!drawn || !drew || typeof ResizeObserver === 'undefined') return
+      const sizes = new ResizeObserver(([entry]) => {
+        const box = entry?.borderBoxSize?.[0]
+        if (box) drew(view().widget, box.inlineSize, box.blockSize)
+      })
+      sizes.observe(drawn)
+      onCleanup(() => sizes.disconnect())
     },
     { immediate: true, flush: 'post' },
   )

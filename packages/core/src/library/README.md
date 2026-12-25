@@ -43,7 +43,7 @@ them all, each loaded only when some data needs it. Nothing here draws. For a us
 - `refresh()` loads the widgets drawn now from the new index before taking it, so nothing goes blank. A widget on
   screen takes it once it's off screen (`render/heldWhileSeen.ts`), unless the loader is a preview's
   (`drawsChangesAtOnce`).
-- **A drawn widget tells its library its height** at its width (`render/reportHeight.ts`), kept to the nearest 50px
+- **A drawn widget tells its library its height** at its width (`render/widgetReports.ts`), kept to the nearest 50px
   under `curlytail-heights:` in the same `cache` as the index. `heightFor(id, width)` answers it for a skeleton.
 - `warm(items)` waits for the page to be idle, then asks for every widget the items pick at once, or every widget the
   index lists with none given, so a page's first screen comes first and a widget scrolled to is in before it's seen.
