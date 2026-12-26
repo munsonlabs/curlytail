@@ -43,7 +43,7 @@
   },
   "peerDependencies": {
     "@munsonlabs/video-player": "^0.3.6",
-    "playwright": "*"
+    "playwright": "^1.40.0"
   },
   "peerDependenciesMeta": {
     "@munsonlabs/video-player": {
