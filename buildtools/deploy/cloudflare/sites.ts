@@ -1,9 +1,9 @@
 // The static sites on Pages: each built, deployed and checked from outside, and a branch's previews pruned.
 import { cross, done, step, stop, tick } from '../../script.ts'
-import { type ChosenSite, buildSite, callsTheApi, chosenSites } from '../sites.ts'
+import { type ChosenSite, buildSite, chosenSites } from '../sites.ts'
 import { type Call, type Login, PERMISSION, cloudflareApi, readLogin } from './client.ts'
 import { addressOf, deletePreviews, deployToPages, ensureProject } from './pages.ts'
-import { apiForSites } from './workers.ts'
+import { sitesApi } from './which.ts'
 
 async function checkAnswers(name: string, address: string | undefined): Promise<void> {
   const answer = address ? await fetch(address).catch(() => undefined) : undefined
@@ -21,7 +21,7 @@ async function deploySite(call: Call, login: Login, site: ChosenSite, branch: st
   const liveAddress = await ensureProject(call, site.project)
 
   step(`${site.name}: building`)
-  await buildSite(site, () => apiForSites(call, branch))
+  await buildSite(site, async () => sitesApi({ branch }))
 
   step(`${site.name}: deploying as ${branch === 'main' ? 'the live site' : `${branch}'s preview`}`)
   deployToPages(login, { folder: site.folder, output: site.output, project: site.project, branch })
@@ -33,7 +33,7 @@ async function deploySite(call: Call, login: Login, site: ChosenSite, branch: st
 
 export async function deploySites({ site, branch }: { site?: string; branch: string }): Promise<void> {
   const sites = chosenSites(site)
-  const login = readLogin(sites.some(callsTheApi) ? [PERMISSION.pages, PERMISSION.workersRead] : [PERMISSION.pages])
+  const login = readLogin([PERMISSION.pages])
   const call = cloudflareApi(login)
   try {
     const deployed: string[] = []

@@ -6,13 +6,13 @@ import { paint, stop } from '../script.ts'
 import { deployApi, pruneApi } from './cloudflare/api.ts'
 import { deploySites, pruneSites } from './cloudflare/sites.ts'
 import { deployStudio, pruneStudio } from './cloudflare/studio.ts'
+import { deployAddresses } from './cloudflare/which.ts'
 
 /** Each `[names, when they're needed]`, for the help. */
 const SETTINGS = [
   ['CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID', 'every command'],
   ['OIDC_ISSUER, OIDC_AUDIENCE', 'api and studio: the provider people sign in with, and the API its tokens are for'],
   ['OIDC_CLIENT_ID', 'studio: the page’s client of that provider; api too, for tokens that carry no audience'],
-  ['API_ADDRESS', 'api, studio and sites, optional: the live API’s own domain, in place of its workers.dev address'],
   ['OIDC_ALLOW_EMAILS, OIDC_ALLOW_DOMAINS, OIDC_ALLOW_GROUPS, OIDC_ALLOW_CLIENTS', 'api, optional: who of the provider’s may in'],
   ['OIDC_ROLE_CLAIM, OIDC_ADMINS', 'api, optional: the claim each one’s role is in, and who’s an admin whatever it says'],
   ['OIDC_*', 'api, optional: every other OIDC_ setting the server reads, OIDC_EMAIL_CLAIM among them'],
@@ -49,6 +49,7 @@ const help = (): string =>
       ['studio', "the studio, its page calling the branch's API"],
       ['studio --branch feat/x', "that branch's preview studio, calling that branch's API"],
       ['sites', 'every static site'],
+      ['addresses --branch feat/x', "where that branch's API, studio and app answer, from cloudflare/addresses.ts"],
       ['sites pegboard --branch main', 'one site, as a branch'],
       ['prune --branch feat/x', "a branch's previews: its API (and what it published), its studio and its sites; never what's live"],
       ['prune api --branch feat/x', 'only its API (or prune studio, or prune sites, only those)'],
@@ -58,7 +59,10 @@ const help = (): string =>
       ['-h, --help', 'this'],
     ]),
     section('From the environment, for Cloudflare', SETTINGS),
-    paint('dim', 'The static sites are listed in buildtools/deploy/sites.ts.'),
+    paint(
+      'dim',
+      'Where the API, studio and app answer is in buildtools/deploy/cloudflare/addresses.ts; the static sites are in\nbuildtools/deploy/sites.ts.',
+    ),
   ].join('\n\n')
 
 function currentBranch(): string {
@@ -73,6 +77,10 @@ const COMMANDS: Record<string, Command> = {
   api: (_, { branch }) => deployApi({ branch: branch ?? currentBranch() }),
   studio: (_, { branch }) => deployStudio({ branch: branch ?? currentBranch() }),
   sites: ([site], { branch }) => deploySites({ site, branch: branch ?? currentBranch() }),
+  addresses: async (_, { branch }) => {
+    const addresses = deployAddresses({ branch: branch ?? currentBranch() })
+    console.log(`STUDIO_API=${addresses.api}\nSTUDIO_ORIGINS=${addresses.studio}\nSTUDIO_FOLDER=${addresses.folder}\nSTUDIO_APP=${addresses.app}`)
+  },
   prune: async ([which, site], { branch }) => {
     if (which && !['api', 'studio', 'sites'].includes(which)) stop(`prune takes api, studio or sites, not "${which}".`)
     if (branch === 'main') stop("main is what's live: prune only takes down another branch's previews.")

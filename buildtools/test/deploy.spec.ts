@@ -6,10 +6,19 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
 import { addressOf, deletePreviews, previewsOf } from '../deploy/cloudflare/pages.ts'
-import { apiVars, branchSlug, studioAddressOf, studioBuildEnv, studioPackagesBuild, whichApi, whichStudio } from '../deploy/cloudflare/which.ts'
+import {
+  apiVars,
+  branchSlug,
+  deployAddresses,
+  sitesApi,
+  studioBuildEnv,
+  studioPackagesBuild,
+  whichApi,
+  whichStudio,
+} from '../deploy/cloudflare/which.ts'
+import { LIVE, PREVIEW } from '../deploy/cloudflare/addresses.ts'
 import { SITES, SITES_API, buildSite } from '../deploy/sites.ts'
-import { type StudioJson, studioJsonFrom, writeStudioJson } from '../deploy/cloudflare/studioJson.ts'
-import { apiForSites, liveApiAddress } from '../deploy/cloudflare/workers.ts'
+import { type StudioJson, studioJsonFrom, writeStudioJson } from '../deploy/studioJson.ts'
 
 const CLI = fileURLToPath(new URL('../deploy/cli.ts', import.meta.url))
 const NAMED_COLOURS_ONLY = fileURLToPath(new URL('./namedColoursOnly.ts', import.meta.url))
@@ -44,9 +53,9 @@ describe('the deploy command', () => {
 
   it('names every permission the token needs for the command it stops, and none it doesn’t', () => {
     const needs = {
-      api: ['Workers R2 Storage · Edit', 'Cloudflare Pages · Edit', 'Workers Scripts · Edit'],
-      studio: ['Cloudflare Pages · Edit', 'Workers Scripts · Read'],
-      'sites app': ['Cloudflare Pages · Edit', 'Workers Scripts · Read'],
+      api: ['Workers R2 Storage · Edit', 'Workers Scripts · Edit'],
+      studio: ['Cloudflare Pages · Edit'],
+      'sites app': ['Cloudflare Pages · Edit'],
       'sites pegboard': ['Cloudflare Pages · Edit'],
     }
     for (const [command, permissions] of Object.entries(needs)) {
@@ -107,16 +116,14 @@ describe('which studio a deploy is for', () => {
 })
 
 describe('which API a deploy is for', () => {
-  it('is the live API’s Worker on the live bucket, answering the live studio', () => {
+  it('is the live API’s Worker on the live bucket', () => {
     const api = whichApi()
     expect([api.worker, api.bucket, api.folder]).toEqual(['curlytail-api', 'curlytail-studio', ''])
-    expect(studioAddressOf(api, 'curlytail.pages.dev')).toBe('https://curlytail.pages.dev')
   })
 
-  it('is a Worker of a branch’s own on the previews bucket, in a folder and answering a studio named as Pages names its alias', () => {
+  it('is a Worker of a branch’s own on the previews bucket, in a folder named as Pages names its alias', () => {
     const api = whichApi({ branch: 'feat/Dark.Mode' })
     expect([api.worker, api.bucket, api.folder]).toEqual(['curlytail-api-feat-dark-mode', 'curlytail-studio-previews', 'feat-dark-mode'])
-    expect(studioAddressOf(api, 'curlytail.pages.dev')).toBe('https://feat-dark-mode.curlytail.pages.dev')
     expect(branchSlug('fix/a-very-long-branch-name-indeed-it-is')).toBe('fix-a-very-long-branch-name')
   })
 
@@ -163,8 +170,10 @@ describe('the static sites’ deploy', () => {
     expect(new Set(sites.map((site) => site.project)).size).toBe(sites.length)
   })
 
-  it('builds the studio opening the example app’s install first, with nothing of its API or sign-in, which are its studio.json’s', () => {
-    expect(studioBuildEnv()).toEqual({ VITE_APP_ADDRESS: 'https://curlytail-app.pages.dev/curlytail' })
+  it('builds the studio opening the branch’s own app, with nothing of its API or sign-in, which are its studio.json’s', () => {
+    expect(studioBuildEnv({ app: 'https://feat-x.app.example.com/curlytail' })).toEqual({
+      VITE_APP_ADDRESS: 'https://feat-x.app.example.com/curlytail',
+    })
   })
 
   it('builds a site in its folder with its env over the environment, the address of the API the sites call where it names it', async () => {
@@ -224,50 +233,64 @@ describe('the static sites’ deploy', () => {
   })
 })
 
+describe('where a deploy’s API, studio and app answer', () => {
+  it('is main’s at the live addresses, its data the live folder', () => {
+    expect(deployAddresses({ branch: 'main' })).toEqual({ ...LIVE, folder: '' })
+    expect(deployAddresses()).toEqual({ ...LIVE, folder: '' })
+  })
+
+  it('is a branch’s at the preview addresses, {branch} its name as Pages names its alias, as its Worker and folder are', () => {
+    const branch = 'feat/Dark.Mode'
+    const addresses = deployAddresses({ branch })
+    expect(addresses).toEqual({
+      api: PREVIEW.api.replace('{branch}', 'feat-dark-mode'),
+      studio: PREVIEW.studio.replace('{branch}', 'feat-dark-mode'),
+      app: PREVIEW.app.replace('{branch}', 'feat-dark-mode'),
+      folder: 'feat-dark-mode',
+    })
+    expect(addresses.api).toContain(`//${whichApi({ branch }).worker}.`)
+    expect(addresses.studio).toContain(`//feat-dark-mode.${whichStudio({ branch }).project}.`)
+  })
+
+  it('names a branch’s own API in its sites when studio previews are on, and the live one when they’re off and for main', () => {
+    expect(sitesApi({ branch: 'feat/x' }, { DEPLOY_PREVIEWS: 'true' })).toBe(deployAddresses({ branch: 'feat/x' }).api)
+    expect(sitesApi({ branch: 'main' }, { DEPLOY_PREVIEWS: 'true' })).toBe(LIVE.api)
+    expect(sitesApi({ branch: 'feat/x' }, {})).toBe(LIVE.api)
+  })
+
+  it('is printed by vp run deploy addresses, one a line', () => {
+    const { status, printed } = deploy(['addresses', '--branch', 'feat/x'])
+    const { api, studio, app } = deployAddresses({ branch: 'feat/x' })
+    expect(status).toBe(0)
+    expect(printed).toBe(`STUDIO_API=${api}\nSTUDIO_ORIGINS=${studio}\nSTUDIO_FOLDER=feat-x\nSTUDIO_APP=${app}\n`)
+  })
+})
+
 describe('the studio’s studio.json, as the deploy writes it from its API’s settings', () => {
-  const API_ADDRESS = 'https://api.example.com'
-  const ENV = { OIDC_ISSUER: ' https://auth.example.com ', OIDC_CLIENT_ID: 'studio', OIDC_AUDIENCE: 'https://api.example.com/api' }
-  const OIDC = { issuer: 'https://auth.example.com', clientId: 'studio', audience: 'https://api.example.com/api' }
+  const API = 'https://api.example.com'
+  const ENV = { OIDC_ISSUER: ' https://auth.example.com ', OIDC_CLIENT_ID: 'studio', OIDC_AUDIENCE: 'https://api.example.com' }
+  const OIDC = { issuer: 'https://auth.example.com', clientId: 'studio', audience: 'https://api.example.com' }
 
   it('holds the API’s address, and its provider, client and audience', () => {
-    expect(studioJsonFrom(API_ADDRESS, ENV)).toEqual({ api: API_ADDRESS, oidc: OIDC })
+    expect(studioJsonFrom(API, ENV)).toEqual({ api: API, oidc: OIDC })
   })
 
   it('leaves the audience out for a provider whose tokens carry none, as the API then checks the client', () => {
-    expect(studioJsonFrom(API_ADDRESS, { ...ENV, OIDC_AUDIENCE: '' })).toEqual({
-      api: API_ADDRESS,
-      oidc: { issuer: 'https://auth.example.com', clientId: 'studio' },
-    })
+    expect(studioJsonFrom(API, { ...ENV, OIDC_AUDIENCE: '' })).toEqual({ api: API, oidc: { issuer: 'https://auth.example.com', clientId: 'studio' } })
   })
 
   it('refuses with no provider or client, so the studio never deploys with nobody to sign in', () => {
     for (const env of [{}, { ...ENV, OIDC_ISSUER: '' }, { ...ENV, OIDC_CLIENT_ID: ' ' }])
-      expect(studioJsonFrom(API_ADDRESS, env)).toEqual(expect.stringContaining('never deploys with nobody to sign in'))
+      expect(studioJsonFrom(API, env)).toEqual(expect.stringContaining('never deploys with nobody to sign in'))
   })
 
-  it('writes the file into the build, a preview’s naming its own API', () => {
+  it('writes the file into the build', () => {
     const folder = mkdtempSync(join(tmpdir(), 'studio-build-'))
-    const preview = 'https://curlytail-api-feat-x.example.workers.dev'
     try {
-      writeStudioJson(studioJsonFrom(preview, ENV) as StudioJson, folder)
-      expect(JSON.parse(readFileSync(join(folder, 'studio.json'), 'utf8'))).toEqual({ api: preview, oidc: OIDC })
+      writeStudioJson(studioJsonFrom(API, ENV) as StudioJson, folder)
+      expect(JSON.parse(readFileSync(join(folder, 'studio.json'), 'utf8'))).toEqual({ api: API, oidc: OIDC })
     } finally {
       rmSync(folder, { recursive: true, force: true })
     }
-  })
-
-  it('takes the live API at API_ADDRESS, a domain of its own, else at its workers.dev address', async () => {
-    const call = async () => ({ subdomain: 'example' })
-    expect(await liveApiAddress(call, 'curlytail-api', { API_ADDRESS: 'https://api.example.com/' })).toBe('https://api.example.com')
-    expect(await liveApiAddress(call, 'curlytail-api', {})).toBe('https://curlytail-api.example.workers.dev')
-  })
-
-  it('names a branch’s own API in its sites when studio previews are on, and the live one when they’re off and for main', async () => {
-    const call = async () => ({ subdomain: 'example' })
-    const on = { DEPLOY_PREVIEWS: 'true', API_ADDRESS: 'https://api.example.com' }
-    expect(await apiForSites(call, 'feat/Dark.Mode', on)).toBe('https://curlytail-api-feat-dark-mode.example.workers.dev')
-    expect(await apiForSites(call, 'main', on)).toBe('https://api.example.com')
-    expect(await apiForSites(call, 'feat/x', { API_ADDRESS: 'https://api.example.com' })).toBe('https://api.example.com')
-    expect(await apiForSites(call, 'feat/x', {})).toBe('https://curlytail-api.example.workers.dev')
   })
 })

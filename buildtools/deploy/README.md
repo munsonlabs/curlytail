@@ -14,29 +14,31 @@ preview. `prune` always names its branch, and never takes `main`.
 | `vp run deploy studio`                         | Builds the branch's studio calling its API, deploys it to Pages, and checks it.     |
 | `vp run deploy studio --branch feat/x`         | The same for that branch's preview studio, calling that branch's API.               |
 | `vp run deploy sites [site]`                   | Builds and deploys each static site in `sites.ts`, or the one named.                |
+| `vp run deploy addresses --branch feat/x`      | Prints where that branch's API, studio and app answer, and its data folder.         |
 | `vp run deploy prune --branch feat/x`          | Deletes everything a branch deployed. Never what's live.                            |
 | `vp run deploy prune api`, `studio` or `sites` | Only the one.                                                                       |
 
-| File          | What's in it                                                                      |
-| ------------- | --------------------------------------------------------------------------------- |
-| `cli.ts`      | The command: reads what follows `vp run deploy`, says how it's used, and runs it. |
-| `sites.ts`    | The static sites, for any provider.                                               |
-| `cloudflare/` | The API as a Worker, the studio and the sites on Pages.                           |
+| File            | What's in it                                                                      |
+| --------------- | --------------------------------------------------------------------------------- |
+| `cli.ts`        | The command: reads what follows `vp run deploy`, says how it's used, and runs it. |
+| `sites.ts`      | The static sites, for any provider.                                               |
+| `studioJson.ts` | The studio's `studio.json`, from the API's sign-in settings, for any provider.    |
+| `cloudflare/`   | The API as a Worker, the studio and the sites on Pages.                           |
 
 In `cloudflare/`:
 
-| File            | What's in it                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| `api.ts`        | Deploying the API (`apps/api`) as a Worker, and pruning a branch's.                          |
-| `studio.ts`     | Deploying the studio's page to Pages, and pruning a branch's previews.                       |
-| `sites.ts`      | Deploying the static sites to Pages, checking each answers, and pruning a branch's previews. |
-| `pages.ts`      | Pages for the studio and the sites: a project, deploying, a branch's previews.               |
-| `which.ts`      | Which studio and API a command is for, and what each is deployed with.                       |
-| `studioJson.ts` | The studio's `studio.json`, made from the API's sign-in settings and written into the build. |
-| `workers.ts`    | Workers for the API: its address, deploying it, its secrets, deleting a branch's.            |
-| `client.ts`     | Cloudflare's API for one account, its login read from the environment, and the bucket.       |
-| `r2.ts`         | The previews bucket's files, through R2's API.                                               |
-| `checks.ts`     | The checks from outside, once something's deployed.                                          |
+| File           | What's in it                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `api.ts`       | Deploying the API (`apps/api`) as a Worker, and pruning a branch's.                              |
+| `studio.ts`    | Deploying the studio's page to Pages, and pruning a branch's previews.                           |
+| `sites.ts`     | Deploying the static sites to Pages, checking each answers, and pruning a branch's previews.     |
+| `pages.ts`     | Pages for the studio and the sites: a project, deploying, a branch's previews.                   |
+| `which.ts`     | Which studio and API a command is for, and where each answers, from the environment.             |
+| `addresses.ts` | Where the live API, studio and example app answer, and a branch's preview of each, as constants. |
+| `workers.ts`   | Workers for the API: its address, deploying it, its secrets, deleting a branch's.                |
+| `client.ts`    | Cloudflare's API for one account, its login read from the environment, and the bucket.           |
+| `r2.ts`        | The previews bucket's files, through R2's API.                                                   |
+| `checks.ts`    | The checks from outside, once something's deployed.                                              |
 
 ## Changing it
 
@@ -50,8 +52,10 @@ In `cloudflare/`:
   log and the dashboard show. A Worker keeps its secrets from one deploy to the next, so with none set it's deleted.
 - The key is never in a build's environment: the API's builds run without it, and Deploy studio unsets it before the
   studio's page is built.
-- The API deploys first, told the studio's address for CORS. The studio's `studio.json` is made from the API's address
-  and sign-in settings, so the two never differ, and refused with no provider and client.
+- Every address is a constant in `cloudflare/addresses.ts`, none of it secret, never asked of Cloudflare: main's, and a
+  branch's preview's with `{branch}` filled in as Pages names its alias (`deployAddresses`).
+- The API is told the studio's address for CORS. The studio's `studio.json` is written by `studioJson.ts`
+  from the same settings, so the two never differ, and refused with no provider and client.
 - A branch's preview is a pair: a Worker of its own (`curlytail-api-<branch>`) on the previews bucket, in a folder named
   as Pages names the branch's alias (`studios/<alias>/`), and the studio's Pages preview at that alias, calling it.
 - Pruning deletes what the branch's API published, then its Worker, then its previews. It takes only the previews
@@ -77,7 +81,7 @@ deploy only from `main`.
 The app's `env` sets `STUDIO` to `SITES_API`, filled in with the address of the API this deploy's sites call. Its
 install's `app.json` names it, so the app and its story page read what's live there.
 
-- For `main`, it's the live API: `API_ADDRESS`, else its workers.dev address.
+- For `main`, it's the live API.
 - For a branch, it's the branch's own API when studio previews are on (`DEPLOY_PREVIEWS` is `true`), else the live one.
   So a branch's preview is its studio, API and sites together, on its own data.
 - The Branch workflow deploys a branch's sites after its studio and API, so that API is there first.

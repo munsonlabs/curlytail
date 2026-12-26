@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { manifestOf } from '../../script.ts'
-import { SITES } from '../sites.ts'
+import { type DeployAddresses, branchSlug, deployAddresses } from './addresses.ts'
 
 export const STUDIO_FOLDER_ON_DISK = fileURLToPath(new URL('../../../apps/studio', import.meta.url))
 export const API_FOLDER_ON_DISK = fileURLToPath(new URL('../../../apps/api', import.meta.url))
@@ -17,14 +17,6 @@ export const STUDIO = { project: 'curlytail', output: 'dist', bucket: 'curlytail
 
 /** The live API's Worker; a branch's is named for its branch beside it. */
 export const API = { worker: 'curlytail-api' }
-
-/** A branch as Pages names its previews' alias: lower case, a dash for any run of other characters, 28 at most. */
-export const branchSlug = (branch: string): string =>
-  branch
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 28)
-    .replace(/^-+|-+$/g, '')
 
 /** The live studio (`main`, Pages' production), or `branch`'s preview, each with its bucket. */
 export function whichStudio({ branch }: { branch?: string } = {}) {
@@ -44,9 +36,13 @@ export function whichApi({ branch }: { branch?: string } = {}) {
   return { ...studio, worker: studio.isLive ? API.worker : `${API.worker}-${folder}`, folder }
 }
 
-/** Where the studio a deploy is for answers: the live address, or the branch's alias under it. */
-export const studioAddressOf = (api: { isLive: boolean; folder: string }, liveAddress: string): string =>
-  `https://${api.isLive ? liveAddress : `${api.folder}.${liveAddress}`}`
+type Environment = Record<string, string | undefined>
+
+/** The API a branch's sites call: its own with studio previews on (`DEPLOY_PREVIEWS`), else, and for main, the live one. */
+export function sitesApi({ branch }: { branch: string }, env: Environment = process.env): string {
+  const ownApi = branch !== 'main' && env.DEPLOY_PREVIEWS?.trim() === 'true'
+  return deployAddresses({ branch: ownApi ? branch : 'main' }).api
+}
 
 /** The server's sign-in settings (`oidcFromEnv()`, `@curlytail/server`), each the API's when it's set here. */
 const SERVER_SIGN_IN = [
@@ -68,13 +64,13 @@ const SERVER_SIGN_IN = [
 /** The AI module's settings of the API's: the tokens each person may spend a day on its own AI. */
 export const AI_SETTINGS = ['AI_DAILY_LIMIT']
 
-type Environment = Record<string, string | undefined>
-
 /** The API's settings: its studio's address for CORS, a preview's folder, its sign-in and its AI's, each that's set here. */
 export function apiVars(api: { folder: string }, studioAddress: string, env: Environment = process.env): Record<string, string> {
   const signIn = [...SERVER_SIGN_IN, ...AI_SETTINGS].filter((name) => env[name]?.trim()).map((name) => [name, env[name]!.trim()])
   return { STUDIO_ORIGINS: studioAddress, ...(api.folder && { STUDIO_FOLDER: api.folder }), ...Object.fromEntries(signIn) }
 }
 
-/** The page's: the app built in for a library naming none. Its API and sign-in are its `studio.json`'s. */
-export const studioBuildEnv = (): Record<string, string> => ({ VITE_APP_ADDRESS: `https://${SITES.app.project}.pages.dev/curlytail` })
+/** The page's: the app a library naming none is made with, the branch's own. Its API and sign-in are its `studio.json`'s. */
+export const studioBuildEnv = ({ app }: Pick<DeployAddresses, 'app'>): Record<string, string> => ({ VITE_APP_ADDRESS: app })
+
+export { branchSlug, deployAddresses, type DeployAddresses }

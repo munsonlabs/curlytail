@@ -15,7 +15,6 @@ export interface Login {
 export const PERMISSION = {
   pages: 'Cloudflare Pages · Edit',
   workers: 'Workers Scripts · Edit',
-  workersRead: 'Workers Scripts · Read',
   r2: 'Workers R2 Storage · Edit',
 }
 

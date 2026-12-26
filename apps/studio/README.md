@@ -34,11 +34,12 @@ npm run test:loop    # the whole loop in Chromium: a widget edited, published an
   every chunk that imports them, and a visitor keeps the rest.
 - `public/_headers` says why its policy keeps other sites from framing the studio but leaves its scripts open.
 - The API's address and the sign-in are read from `/studio.json` as the page starts, so one build is any studio. A
-  build never takes `studio.json` in by itself: the deploy makes it from the API's settings and puts it in the build.
+  build never takes `studio.json` in by itself: the deploy writes it and puts it in the build.
 - `devStudioJson.ts` names the API at `STUDIO_API` (else 5198), and the provider when `dev:example` or `dev:oidc` sets
   `STUDIO_OIDC_ISSUER`, `STUDIO_OIDC_CLIENT_ID` and `STUDIO_OIDC_AUDIENCE`.
-- A library naming no app is edited with `VITE_APP_ADDRESS`'s, empty in dev. The deploy sets it to the live example
-  app's install, and `dev:example` starts the API with `CURLYTAIL_APP` so a new library offers the example app's.
+- A library naming no app is edited with `VITE_APP_ADDRESS`'s, empty in dev. The deploy sets it to the branch's own
+  example app's install (`buildtools/deploy/cloudflare/addresses.ts`), and `dev:example` starts the API with
+  `CURLYTAIL_APP` so a new library offers the example app's.
 - The icons the studio names are built in by the packages that name them. Any other is fetched from `lucide-static`,
   and nothing from Iconify.
 
@@ -48,8 +49,8 @@ The live studio deploys from the repo's root on `main` with `vp run deploy api`,
 branch, the same commands deploy that branch's preview. [`buildtools/deploy`](../../buildtools/deploy) says what each
 step does.
 
-The studio's `studio.json` is made from the API's settings: its address, and `OIDC_ISSUER`, `OIDC_CLIENT_ID` and
-`OIDC_AUDIENCE`. Without an issuer and a client, it stops, as it never deploys a studio nobody signs in to.
+Every setting comes from the environment, and where each part answers from `buildtools/deploy/cloudflare/addresses.ts`.
+The studio's `studio.json` names the API and the API's sign-in: without an issuer and a client, the deploy stops.
 
 | Needs                                                  | What it is                                                                   |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
@@ -57,7 +58,6 @@ The studio's `studio.json` is made from the API's settings: its address, and `OI
 | `CLOUDFLARE_ACCOUNT_ID`                                | On the dashboard's home page                                                 |
 | `OIDC_ISSUER`, `OIDC_AUDIENCE`                         | The provider people sign in with, and the API its tokens are asked for       |
 | `OIDC_CLIENT_ID`                                       | The studio page's client of that provider                                    |
-| `API_ADDRESS`                                          | Optional: the live API's own domain, in place of its workers.dev address     |
 | `OIDC_ALLOW_EMAILS`, `_DOMAINS`, `_GROUPS`, `_CLIENTS` | The API's, optional: who of the provider's may come in                       |
 | `CURLYTAIL_CLIENT_ID`, `CURLYTAIL_CLIENT_SECRET`       | The API's, optional: the deploy's own client of the provider, for its check  |
 | `ANTHROPIC_API_KEY`                                    | The API's, optional: a secret, so it answers the AI itself on the Claude API |
@@ -68,13 +68,13 @@ The studio's `studio.json` is made from the API's settings: its address, and `OI
 | `OIDC_TRUST_UNVERIFIED_EMAIL`                          | The API's, optional: `true` trusts an email a token doesn't say was verified |
 
 - With no `OIDC_AUDIENCE`, for a provider whose tokens carry none, the API checks a token's client is `OIDC_CLIENT_ID`.
-  With `API_ADDRESS` set, `studio.json`'s `api` is it.
 - `OIDC_ALLOW_EMAILS` and `OIDC_ADMINS` are secrets, so a public repo's logs don't show them. With no allow list,
   anyone the provider signs in is let in; with no role claim and no admins, everyone let in is an admin.
 - The deploy's own client publishes in its check, so allow it with `OIDC_ALLOW_CLIENTS` and, with roles, make it a
   publisher.
-- **A branch's preview** is its Pages preview (`feat-dark-mode.curlytail.pages.dev`), calling that branch's own API on
-  the previews bucket. The provider's client takes `*.curlytail.pages.dev` as a redirect.
+- **A branch's preview** is its Pages preview, calling that branch's own API on the previews bucket and opening its own
+  example app. The provider's client takes `*.curlytail.pages.dev` as a redirect. `vp run deploy addresses --branch
+  feat/x` prints where a branch's parts answer.
 - **From GitHub**, Deploy studio runs both in the `studio` environment, so a deploy can wait for approval. Its
   secrets are the Cloudflare ones, the deploy's client and the AI's key, and the `OIDC_*` settings are variables.
 - The live studio deploys only from `main`: run by hand from another branch, Deploy studio stops unless it's given

@@ -55,6 +55,5 @@ the API asks for a token and the deploy's own client gets in and publishes.
 - Its settings are `STUDIO_ORIGINS`, each of the studio's sign-in settings that's set (`apps/studio`'s README), and
   `AI_DAILY_LIMIT` when it's set. `ANTHROPIC_API_KEY` goes as a secret when it's set; when it's not, the deploy deletes
   the one the Worker kept.
-- Its address is `https://curlytail-api.<subdomain>.workers.dev`, or the domain `API_ADDRESS` names.
-- The token needs **Workers Scripts** Edit, **Workers R2 Storage** Edit and **Cloudflare Pages** Edit, as it makes the
-  studio's Pages project too. The account needs R2 turned on once.
+- Its address, and a branch's, are in `buildtools/deploy/cloudflare/addresses.ts`: never asked of Cloudflare.
+- The token needs **Workers Scripts** Edit and **Workers R2 Storage** Edit. The account needs R2 turned on once.

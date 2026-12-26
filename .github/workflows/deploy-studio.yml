@@ -55,10 +55,9 @@ jobs:
           STUDIO_BRANCH: ${{ inputs.branch }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # The live API's own domain, if it has one; the OIDC provider its tokens come from, what they're for, and who
-          # may in. The studio's page signs in with the same provider and audience, as the client OIDC_CLIENT_ID: its
-          # studio.json is made from them.
-          API_ADDRESS: ${{ vars.API_ADDRESS }}
+          # The OIDC provider its tokens come from, what they're for, and who may in. The studio's page signs in with the
+          # same provider and audience, as the client OIDC_CLIENT_ID: its studio.json is made from them. Where each part
+          # answers is buildtools/deploy/cloudflare/addresses.ts.
           OIDC_ISSUER: ${{ vars.OIDC_ISSUER }}
           OIDC_AUDIENCE: ${{ vars.OIDC_AUDIENCE }}
           OIDC_CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}

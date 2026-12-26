@@ -30,7 +30,12 @@ export async function untilThePageAnswers(studioUrl: string): Promise<void> {
 
 /** The API asks for a bearer token, signed out; what's published answers anyone. */
 export async function checkLocked(apiUrl: string): Promise<void> {
-  const api = await fetch(`${apiUrl}/api/libraries`, { redirect: 'manual' })
+  // A new Worker's edge can still answer 404 for a moment after its health check got through.
+  const api = await retry(
+    () => fetch(`${apiUrl}/api/libraries`, { redirect: 'manual' }),
+    (answer) => answer.status !== 404,
+    { tries: 12, wait: 5000 },
+  )
   const locked = api.status === 401 && /^bearer/i.test(api.headers.get('www-authenticate') ?? '')
   console.log(`  /api/libraries: ${locked ? `asks to sign in ${tick()}` : `answered ${api.status} ${cross()}`}`)
   const published = await fetch(`${apiUrl}/published/`, { redirect: 'manual' })
