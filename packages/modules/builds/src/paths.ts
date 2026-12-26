@@ -1,4 +1,4 @@
-import { fill } from '@curlytail/sdk/api'
+import { fillPath } from '@curlytail/sdk/api'
 
 export const MODULE_NAME = 'builds'
 
@@ -12,5 +12,5 @@ export const BUILDS_PATHS = {
 
 export const buildsPaths = {
   libraries: () => BUILDS_PATHS.libraries,
-  library: (id: string) => fill(BUILDS_PATHS.library, { library: id }),
+  library: (id: string) => fillPath(BUILDS_PATHS.library, { library: id }),
 }

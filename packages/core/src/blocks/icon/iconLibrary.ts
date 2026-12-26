@@ -1,6 +1,6 @@
 import { getIcon, register, unregister } from '@munsonlabs/sigil'
 import { hashText } from '../../library/format'
-import type { IconSet, Kit, KitIconSet } from '../../types'
+import type { IconSet, Kit, IconSource } from '../../types'
 import { cleanSvg } from './cleanSvg'
 import { iconSource } from './sets'
 
@@ -20,7 +20,7 @@ async function fetchedSvg(url: string): Promise<string> {
   return cleaned(await response.text(), url)
 }
 
-async function iconSvg(icon: string, set: IconSet, source: KitIconSet | undefined): Promise<string> {
+async function iconSvg(icon: string, set: IconSet, source: IconSource | undefined): Promise<string> {
   const own = set.custom?.[icon]
   if (own) return cleaned(own, `The icon "${icon}"`)
   const theirs = set.map?.[icon] ?? source?.map?.[icon] ?? icon
@@ -42,7 +42,7 @@ const kitNumber = (sets: object): number => {
 const registered: string[] = []
 const KEPT = 20
 
-function registerOnce(name: string, set: IconSet, source: KitIconSet | undefined): void {
+function registerOnce(name: string, set: IconSet, source: IconSource | undefined): void {
   if (registered.includes(name)) return
   void register(name, { resolver: (icon) => iconSvg(icon, set, source), ...(source?.transform && { mutator: source.transform }) })
   registered.push(name)

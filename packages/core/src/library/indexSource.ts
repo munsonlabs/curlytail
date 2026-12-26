@@ -25,7 +25,7 @@ function asIndex(value: unknown): LibraryIndex {
 
 export function indexSource(base: URL, fetchFile: FetchFile, { cache }: IndexSourceOptions = {}) {
   async function readJson(url: URL, init?: RequestInit): Promise<unknown> {
-    const response = await fetchFile(url, init)
+    const response = await fetchFile(url.href, init)
     if (!response.ok) throw new LibraryError(`${url.pathname} answered ${response.status}`)
     return response.json()
   }

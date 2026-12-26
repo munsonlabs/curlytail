@@ -52,7 +52,7 @@ describe('a channel loader', () => {
     const { releases } = await studioAndInstall()
     await releases.publish('news', { widgets: [card('Tried first')] })
     await releases.deploy('news', 'preview', 2)
-    const fetchFile = (url: URL) => fetch(url)
+    const fetchFile = (address: string) => fetch(address)
     const live = createChannelLoader(kit, { library: 'news', base: 'https://studio.example.com/', fetch: fetchFile })
     const preview = createChannelLoader(kit, { library: 'news', channel: 'preview', base: 'https://studio.example.com', fetch: fetchFile })
     expect((await live.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Live now' })

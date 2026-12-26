@@ -9,7 +9,7 @@ describe('components, in a browser', () => {
     const screen = await render(Widget, { props: { kit, definitions: [header, actionButton, card], data: product } })
     const head = screen.container.querySelector<HTMLElement>('[data-node-id="head"]')!
     expect(getComputedStyle(head).display).toBe('flex')
-    expect(head.innerText.split('\n').filter(Boolean)).toEqual(['Featured', 'Teapot', '£24'])
+    expect(head.innerText.split('\n').filter(Boolean)).toEqual(['DefinitionOf', 'Teapot', '£24'])
     await screen.getByRole('button', { name: 'Buy' }).click()
     expect(shop.add).toHaveBeenCalledWith(product.related)
   })

@@ -63,7 +63,7 @@ export function createMcpServer({ name, version, instructions, tools }: McpServe
     try {
       message = JSON.parse(line) as McpMessage
     } catch {
-      return JSON.stringify(notJson())
+      return JSON.stringify(notJsonError())
     }
     const answered = await respond(message)
     return answered && JSON.stringify(answered)
@@ -73,4 +73,4 @@ export function createMcpServer({ name, version, instructions, tools }: McpServe
 }
 
 /** The answer to a message that isn't JSON: there's no id to answer it by. */
-export const notJson = (): McpMessage => ({ jsonrpc: '2.0', id: null, error: { code: ERRORS.parse, message: 'Not JSON' } })
+export const notJsonError = (): McpMessage => ({ jsonrpc: '2.0', id: null, error: { code: ERRORS.parse, message: 'Not JSON' } })

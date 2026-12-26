@@ -72,7 +72,7 @@ describe('a channel', () => {
     expect(index.bundle.file).toMatch(/^versions\/1\/library\.[a-z0-9]+\.json$/)
     expect(index.widgets[0]).not.toHaveProperty('definition')
     const asked: string[] = []
-    const fetch = (url: URL) => (asked.push(url.pathname), studio.fetchPublished(url))
+    const fetch = (address: string) => (asked.push(new URL(address).pathname), studio.fetchPublished(address))
     const loader = createLibraryLoader(kit, 'https://studio.example.com/published/news/index.json', { fetch })
     expect((await loader.load('card'))?.root.children?.[0]?.props).toEqual({ text: 'Release 1' })
     expect(asked).toEqual(['/published/news/index.json', `/published/news/${index.bundle.file}`])

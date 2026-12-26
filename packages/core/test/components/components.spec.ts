@@ -19,7 +19,7 @@ describe('a component', () => {
   it('draws for each use with the props it gave, set or bound, which its nodes read as props', () => {
     const { wrapper } = drawn()
     const head = wrapper.get('[data-node-id="head"]')
-    expect(head.get('[data-nested-node-id="kicker"]').text()).toBe('Featured')
+    expect(head.get('[data-nested-node-id="kicker"]').text()).toBe('DefinitionOf')
     expect(head.get('[data-nested-node-id="title"]').text()).toBe('Teapot')
   })
 

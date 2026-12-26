@@ -21,7 +21,7 @@ import { publishedRoutes } from './routes/published'
 import { settingsRoutes } from './routes/settings'
 import { uploadedRoutes } from './routes/uploaded'
 import { type Store, createStore } from './store/index'
-import type { Auth, Handler, Host, RouteContext, ServerModule, SignedIn, Storage } from './types/index'
+import type { Auth, Handler, ServerHost, RouteContext, ServerModule, SignedIn, Storage } from './types/index'
 
 const TEN_MB = 10 * 1024 * 1024
 
@@ -61,7 +61,7 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
   mcpRoutes(router, mounted, services)
   protectedResourceRoutes(router, auth)
 
-  async function answer(request: Request, path: string, host: Host): Promise<Response> {
+  async function answer(request: Request, path: string, host: ServerHost): Promise<Response> {
     if (request.method === 'OPTIONS') return answerPreflight(request, path, originsIn(origins, host.env ?? {}))
     const admitted = isOpenPath(path) ? undefined : await auth(request, host.env ?? {})
     if (admitted === false) return refused(auth, request, host.env ?? {})
@@ -70,7 +70,7 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
     return read ? answerRoute(read, path, host, admitted) : tooLarge(bodyLimit)
   }
 
-  async function answerRoute(request: Request, path: string, host: Host, admitted?: true | SignedIn): Promise<Response> {
+  async function answerRoute(request: Request, path: string, host: ServerHost, admitted?: true | SignedIn): Promise<Response> {
     const route = router.find(request.method, path)
     if (!route) return notHere(request, path)
     const person = admitted === true ? undefined : admitted?.person
@@ -86,7 +86,7 @@ export function createHandler({ auth, origins = [], modules = [], bodyLimit = TE
     return route.answer(request, context)
   }
 
-  async function fetch(request: Request, host: Host): Promise<Response | undefined> {
+  async function fetch(request: Request, host: ServerHost): Promise<Response | undefined> {
     const path = new URL(request.url).pathname
     if (!isServerPath(path)) return undefined
     const response = await answer(request, path, host).catch(answerError)

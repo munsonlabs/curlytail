@@ -1,4 +1,4 @@
-import { fill } from '@curlytail/sdk/api'
+import { fillPath } from '@curlytail/sdk/api'
 
 export const MODULE_NAME = 'extensions'
 
@@ -13,10 +13,10 @@ export const EXTENSIONS_PATHS = {
 } as const
 
 export const extensionPaths = {
-  extensions: (library: string) => fill(EXTENSIONS_PATHS.extensions, { library }),
-  fetch: (library: string) => fill(EXTENSIONS_PATHS.fetch, { library }),
-  extension: (library: string, id: string) => fill(EXTENSIONS_PATHS.extension, { library, id }),
-  blocks: (library: string, id: string) => fill(EXTENSIONS_PATHS.blocks, { library, id }),
+  extensions: (library: string) => fillPath(EXTENSIONS_PATHS.extensions, { library }),
+  fetch: (library: string) => fillPath(EXTENSIONS_PATHS.fetch, { library }),
+  extension: (library: string, id: string) => fillPath(EXTENSIONS_PATHS.extension, { library, id }),
+  blocks: (library: string, id: string) => fillPath(EXTENSIONS_PATHS.blocks, { library, id }),
 }
 
 // A kept copy as a release names it: its folder, beside what the library publishes.

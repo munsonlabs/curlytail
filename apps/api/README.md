@@ -14,7 +14,7 @@ Cloudflare Worker of its own over an R2 bucket. An API of your own:
 | ---------------- | ----------------------------------------------------------------------------------- |
 | `src/worker.ts`  | The Worker: `cloudflareWorker({ modules })` (`@curlytail/studio/server`)            |
 | `wrangler.json`  | The Worker as wrangler deploys it: `curlytail-api` on the `curlytail-studio` bucket |
-| `vite.config.ts` | On this machine: the server in Vite's dev server (`curlytailServer`, from source)   |
+| `vite.config.ts` | On this machine: the server in Vite's dev server (`viteDevApi`, from source)        |
 
 ```bash
 npm run dev          # the API on 5198, over files in server/data/, the studio on 5197 allowed to call it

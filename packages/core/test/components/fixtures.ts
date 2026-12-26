@@ -56,7 +56,7 @@ export const card: Definition = {
       {
         id: 'head',
         type: 'section-header',
-        props: { kicker: 'Featured' },
+        props: { kicker: 'DefinitionOf' },
         bind: { title: 'product.title' },
         children: [{ id: 'price', type: 'Text', bind: { text: 'product.price' } }],
       },

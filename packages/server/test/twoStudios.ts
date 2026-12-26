@@ -1,5 +1,6 @@
 import { vi } from 'vite-plus/test'
-import { type Client, bytesAsBase64, createClient } from '@curlytail/sdk/client'
+import { bytesAsBase64 } from '@curlytail/sdk/api'
+import { type Client, createClient } from '@curlytail/sdk/client'
 import { createHandler, memoryStorage } from '../src/index'
 import { tokenAuth } from './tokenAuth'
 

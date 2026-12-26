@@ -46,8 +46,8 @@ function serverOf(files: Publication['files'], { slowIndex = false } = {}) {
   let answer: () => void = () => {}
   const indexAnswered = new Promise<void>((resolve) => (answer = resolve))
   const served = servedFiles(files)
-  const fetch = vi.fn(async (url: URL) => {
-    if (slowIndex && url.pathname === '/lib/index.json') await indexAnswered
+  const fetch = vi.fn(async (url: string) => {
+    if (slowIndex && new URL(url).pathname === '/lib/index.json') await indexAnswered
     return served.fetch(url)
   })
   return { fetch, answer, files }
@@ -203,7 +203,7 @@ describe('an index that isn’t stamped', () => {
     const server = serverOf(withoutBundle(createPublication(kit, [badged, broken, badge])).files)
     const library = createLibraryLoader(kit, INDEX_URL, { fetch: server.fetch })
     await Promise.all([library.load('badged'), library.load('badge')])
-    expect(server.fetch.mock.calls.map(([url]) => url.pathname.replace(/^\/lib\//, '').split('.')[0])).toEqual([
+    expect(server.fetch.mock.calls.map(([url]) => new URL(url).pathname.replace(/^\/lib\//, '').split('.')[0])).toEqual([
       'index',
       'widgets/badge',
       'widgets/badged',

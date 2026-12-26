@@ -1,4 +1,4 @@
-export { API_BASE, CHANNEL_FILES, PATHS, PUBLISHED_BASE, apiPaths, channelFile, fill, type Channel } from './api'
+export { API_BASE, CHANNEL_FILES, PATHS, PUBLISHED_BASE, apiPaths, channelFile, fillPath, type Channel } from './api'
 export { DRAFTED_KINDS } from './drafted'
 export { bytesAsBase64, fileEnding, keptFileName } from './files'
 export { FONT_FORMATS, type Face, faceFromFileName, faceProblem, fontFamilies, fontsCss } from './fonts'

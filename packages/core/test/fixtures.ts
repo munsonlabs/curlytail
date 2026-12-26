@@ -34,8 +34,8 @@ export function withoutBundle({ index, files }: Publication): Publication {
 // A made-up server holding a publication's files under `prefix`, saying what it was asked for.
 export function servedFiles(files: Publication['files'], { prefix = '/lib/' } = {}) {
   const asked: string[] = []
-  const fetch = vi.fn(async (url: URL) => {
-    const name = url.pathname.slice(prefix.length)
+  const fetch = vi.fn(async (url: string) => {
+    const name = new URL(url).pathname.slice(prefix.length)
     asked.push(name)
     const text = files[name]
     return { ok: text !== undefined, status: text === undefined ? 404 : 200, json: async () => JSON.parse(text!) }

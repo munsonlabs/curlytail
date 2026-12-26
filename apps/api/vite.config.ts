@@ -18,7 +18,7 @@ function apiServer(folder: string): Plugin {
     // Not under the tests (mode `test`), whose Vite inlines every package, the Claude API's SDK's own CommonJS ones too.
     apply: (_config, { command, mode }) => command === 'serve' && mode !== 'test',
     async configureServer(server) {
-      const { curlytailServer } = (await server.ssrLoadModule('@curlytail/studio/server/node')) as typeof import('@curlytail/studio/server/node')
+      const { viteDevApi } = (await server.ssrLoadModule('@curlytail/studio/server/node')) as typeof import('@curlytail/studio/server/node')
       const { oidcFromEnv } = (await server.ssrLoadModule('@curlytail/studio/server')) as typeof import('@curlytail/studio/server')
       const listed = (await server.ssrLoadModule('studio-app/modules')) as { modules: ServerModule[] }
       const { buildsServer } = (await server.ssrLoadModule(
@@ -33,7 +33,7 @@ function apiServer(folder: string): Plugin {
       }
       const modules = listed.modules.map((module) => onThisMachine[module.name] ?? module)
       const auth = process.env.OIDC_ISSUER ? oidcFromEnv() : undefined
-      curlytailServer({ folder, modules, auth, origins: studioOrigins() }).configureServer(server)
+      viteDevApi({ folder, modules, auth, origins: studioOrigins() }).configureServer(server)
     },
   }
 }

@@ -125,7 +125,7 @@ describe('everything that reads a widget reads it brought up', () => {
 
   it('the loader loads it brought up', async () => {
     const { files } = createPublication(kit, [written])
-    const fetch: FetchFile = async (url) => ({ ok: true, status: 200, json: async () => JSON.parse(files[url.pathname.slice(1)]!) })
+    const fetch: FetchFile = async (url) => ({ ok: true, status: 200, json: async () => JSON.parse(files[new URL(url).pathname.slice(1)]!) })
     const library = createLibraryLoader(kit, 'https://example.com/index.json', { fetch })
     const loaded = await library.load('tag')
     expect(loaded?.root.children?.[0]?.props).toEqual({ label: 'New' })

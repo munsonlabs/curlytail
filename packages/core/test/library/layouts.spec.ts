@@ -50,8 +50,8 @@ describe('a library’s layouts', () => {
     let answerOld: () => void = () => {}
     const oldAnswered = new Promise<void>((resolve) => (answerOld = resolve))
     const server = servedFiles(served)
-    const fetch = vi.fn(async (url: URL) => {
-      if (url.pathname === '/lib/old.json') await oldAnswered
+    const fetch = vi.fn(async (url: string) => {
+      if (new URL(url).pathname === '/lib/old.json') await oldAnswered
       return server.fetch(url)
     })
     const library = createLibraryLoader(kit, INDEX_URL, { fetch })

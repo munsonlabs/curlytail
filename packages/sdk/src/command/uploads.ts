@@ -1,7 +1,7 @@
-import { PATHS, fill } from '../api/api'
+import { PATHS, fillPath } from '../api/api'
 import type { Face } from '../api/fonts'
 import type { Client } from '../client/client'
-import { bytesAsBase64 } from '../client/upload'
+import { bytesAsBase64 } from '../api/files'
 
 interface UploadedImage {
   name: string
@@ -35,7 +35,7 @@ export async function readUploads(client: Client, library: string): Promise<Uplo
   for (const { name, file, url } of await client.images(library)) images.push({ name, file, bytes: await read(url) })
   const { url, faces = [] } = await client.fonts(library)
   const fonts: UploadedFont[] = []
-  for (const face of faces) fonts.push({ ...face, bytes: await read(fill(PATHS.publishedFont, { library, file: face.file })) })
+  for (const face of faces) fonts.push({ ...face, bytes: await read(fillPath(PATHS.publishedFont, { library, file: face.file })) })
   return { images, fonts: { ...(url && { url }), faces: fonts } }
 }
 

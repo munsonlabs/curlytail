@@ -1,8 +1,8 @@
-import type { ComposableSource, SetupSource, SourceSetup } from '../types'
+import type { ComposableSource, SetupSource, SetupArgs } from '../types'
 
 // Getters, so the composable reads the widget's refs each time it asks, and its computeds follow the item.
 export function composableSource({ use, as = 'item', ...source }: ComposableSource): SetupSource {
-  const setup = ({ data, index, context }: SourceSetup) =>
+  const setup = ({ data, index, context }: SetupArgs) =>
     use(
       {
         get [as]() {

@@ -40,4 +40,4 @@ export type Feature =
   | { id: string; kind: 'definition'; describe: string; usedBy: (definition: Definition) => boolean }
   | { id: string; kind: 'layout'; describe: string; usedBy: (layout: LayoutDefinition) => boolean }
 
-export type Featured<Kind extends FeatureKind> = Kind extends 'layout' ? LayoutDefinition : Definition
+export type DefinitionOf<Kind extends FeatureKind> = Kind extends 'layout' ? LayoutDefinition : Definition

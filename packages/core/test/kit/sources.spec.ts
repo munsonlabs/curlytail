@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { computed, defineComponent, h, isReadonly, nextTick, ref, watch } from 'vue'
 import { Widget, createKit, defineSource, provideKit } from '@curlytail/core'
-import type { Definition, SourceSetup, TreeNode } from '@curlytail/core'
+import type { Definition, SetupArgs, TreeNode } from '@curlytail/core'
 import type { VNode } from 'vue'
 
 interface Story {
@@ -74,7 +74,7 @@ describe('a kit’s sources', () => {
   })
 
   it('are given data and index as read-only refs, and the context as it was when they set up', async () => {
-    let given: SourceSetup | undefined
+    let given: SetupArgs | undefined
     const kit = createKit({ sources: [{ id: 'app', setup: (setup) => ((given = setup), setup.context) }] })
     const index = ref(2)
     const context = ref({ reader: 'Ada' })

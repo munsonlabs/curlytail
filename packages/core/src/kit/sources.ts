@@ -1,12 +1,12 @@
 import { effectScope } from 'vue'
 import type { EffectScope } from 'vue'
 import { parsePath, readPath } from '../definitions/paths'
-import type { SetupSource, SourceSetup, ValueReader } from '../types'
+import type { SetupSource, SetupArgs, ValueReader } from '../types'
 
 export type SourceReader = (id: string) => unknown
 
 // Each set up the first time it's read, once, inside `scope`, so its computeds and watchers stop with it.
-export function sourcesIn(scope: EffectScope, specOf: (id: string) => SetupSource | undefined, setupWith: () => SourceSetup): SourceReader {
+export function sourcesIn(scope: EffectScope, specOf: (id: string) => SetupSource | undefined, setupWith: () => SetupArgs): SourceReader {
   const made = new Map<string, unknown>()
   return (id) => {
     if (!made.has(id)) {

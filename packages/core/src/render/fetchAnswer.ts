@@ -1,4 +1,4 @@
-import type { FetchAnswerOptions, Kit, KitFetch, Reader } from '../types'
+import type { FetchAnswerOptions, Kit, FetchFile, Reader } from '../types'
 
 // The cards of one page asking for one URL within this many milliseconds share one request.
 const SHARED_FOR = 2_000
@@ -9,9 +9,9 @@ interface Shared {
 }
 
 // By the fetch that asked, the kit's own or the browser's, so two apps on one page never share an answer.
-const sharedAnswers = new WeakMap<KitFetch, Map<string, Shared>>()
+const sharedAnswers = new WeakMap<FetchFile, Map<string, Shared>>()
 
-function answersOf(fetchFile: KitFetch): Map<string, Shared> {
+function answersOf(fetchFile: FetchFile): Map<string, Shared> {
   let answers = sharedAnswers.get(fetchFile)
   if (!answers) sharedAnswers.set(fetchFile, (answers = new Map()))
   return answers
@@ -23,7 +23,7 @@ function forgetOld(answers: Map<string, Shared>) {
   for (const [key, shared] of answers) if (now - shared.at >= SHARED_FOR) answers.delete(key)
 }
 
-function fetchJson(fetchFile: KitFetch, url: string, headers: Record<string, string> | undefined): Promise<unknown> {
+function fetchJson(fetchFile: FetchFile, url: string, headers: Record<string, string> | undefined): Promise<unknown> {
   const answers = answersOf(fetchFile)
   forgetOld(answers)
   const key = headers ? `${url} ${JSON.stringify(headers)}` : url

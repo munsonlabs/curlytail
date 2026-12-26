@@ -73,10 +73,10 @@ describe('a kit’s tools for an agent', () => {
     const folder = mkdtempSync(join(tmpdir(), 'curlytail-agent-'))
     const edit = named(tools, 'edit_widget')
     const edits = [{ op: 'set', node: 'name', path: 'props.lines', value: 2 }]
-    const notJson = join(folder, '.bashrc')
-    writeFileSync(notJson, JSON.stringify(seat))
-    expect(await edit.run({ path: notJson, edits })).toEqual({
-      text: `${notJson} isn't a widget's file: only a .json file is written.`,
+    const notJsonError = join(folder, '.bashrc')
+    writeFileSync(notJsonError, JSON.stringify(seat))
+    expect(await edit.run({ path: notJsonError, edits })).toEqual({
+      text: `${notJsonError} isn't a widget's file: only a .json file is written.`,
       isError: true,
     })
     const path = join(folder, 'seat.json')

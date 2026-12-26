@@ -1,6 +1,6 @@
 import type { Kit } from '@curlytail/core'
 import { defineLayoutElement, defineWidgetElement } from '@curlytail/core/element'
-import { apiPaths, CHANNEL_FILES, channelFile, fill, PATHS, type Channel } from '@curlytail/sdk/api'
+import { apiPaths, CHANNEL_FILES, channelFile, fillPath, PATHS, type Channel } from '@curlytail/sdk/api'
 
 export interface ElementApp {
   kit: Kit
@@ -22,7 +22,7 @@ const indexAt =
   ({ library, channel }: { library: string; channel: string }): string =>
     `${withoutSlash(studio)}${apiPaths.published(`${library}/${channelFile(isChannel(channel) ? channel : 'live')}`)}`
 
-const fontsAt = (studio: string) => (library: string) => `${withoutSlash(studio)}${fill(PATHS.publishedFontsCss, { library })}`
+const fontsAt = (studio: string) => (library: string) => `${withoutSlash(studio)}${fillPath(PATHS.publishedFontsCss, { library })}`
 
 export function defineInstallElement(app: ElementApp, { studio, stylesheet }: Install): void {
   const options = { kit: app.kit, context: app.context, indexFor: indexAt(studio), fontsFor: fontsAt(studio), stylesheet }

@@ -14,7 +14,7 @@ export type {
   Auth,
   Env,
   Handler,
-  Host,
+  ServerHost,
   ModuleMcp,
   ModuleRouteAnswer,
   ModuleRouteContext,

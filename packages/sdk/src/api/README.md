@@ -5,7 +5,7 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 
 | File           | What it is                                                                                      |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| `api.ts`       | `PATHS`, every path the server answers, with `fill`, `apiPaths` and channels' files             |
+| `api.ts`       | `PATHS`, every path the server answers, with `fillPath`, `apiPaths` and channels' files         |
 | `routes.ts`    | `SERVER_ROUTES`, each route the server registers, as data; `routeFor`                           |
 | `matchPath.ts` | `matchPath(pattern, path)`: a path's `:name` parts and `*` rest, or nothing when it doesn't fit |
 | `roles.ts`     | `ROLES`, a viewer, an editor and a publisher, and how they compare                              |

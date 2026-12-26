@@ -48,16 +48,16 @@ export const PATHS = {
   protectedResourceOf: '/.well-known/oauth-protected-resource/*',
 } as const
 
-export function fill(path: string, params: Record<string, string>): string {
+export function fillPath(path: string, params: Record<string, string>): string {
   return path.replace(/:(\w+)/g, (_, name: string) => {
-    if (params[name] === undefined) throw new Error(`[curlytail] fill("${path}") was given no ${name}.`)
+    if (params[name] === undefined) throw new Error(`[curlytail] fillPath("${path}") was given no ${name}.`)
     return encodeURIComponent(params[name])
   })
 }
 
-const ofLibrary = (path: string) => (library: string) => fill(path, { library })
-const ofFile = (path: string) => (library: string, file: string) => fill(path, { library, file })
-const ofSnapshot = (path: string) => (library: string, snapshot: string) => fill(path, { library, snapshot })
+const ofLibrary = (path: string) => (library: string) => fillPath(path, { library })
+const ofFile = (path: string) => (library: string, file: string) => fillPath(path, { library, file })
+const ofSnapshot = (path: string) => (library: string, snapshot: string) => fillPath(path, { library, snapshot })
 
 // A published file's name is a path of its own (`stories/widgets/card.k3x9a.json`), so it's left as it is.
 const underBase = (path: string) => (file: string) => path.replace('*', file)

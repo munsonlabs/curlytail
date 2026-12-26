@@ -8,7 +8,7 @@ import { gunzipSync } from 'node:zlib'
 import { createServer as createViteServer } from 'vite-plus'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { createHandler, localOnly } from '../src/index'
-import { curlytailServer, fileStorage, toNodeMiddleware } from '../src/node/index'
+import { viteDevApi, fileStorage, toNodeMiddleware } from '../src/node/index'
 import type { ServerModule } from '../src/types/index'
 
 interface Answer {
@@ -177,7 +177,7 @@ describe('the server in Vite’s dev server', () => {
       root: folder,
       configFile: false,
       logLevel: 'silent',
-      plugins: [curlytailServer({ folder: join(folder, 'data'), modules })],
+      plugins: [viteDevApi({ folder: join(folder, 'data'), modules })],
       // Vite's own host check let through, so any refusal is the server's.
       server: { port: 0, host: '127.0.0.1', allowedHosts: true, hmr: false, watch: null },
       optimizeDeps: { noDiscovery: true },

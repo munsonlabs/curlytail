@@ -90,13 +90,13 @@ describe('an MCP server on stdio', () => {
   })
 
   it('answers a tool or a method it hasn’t got, and a line that isn’t JSON, with the protocol’s errors', async () => {
-    const [noTool, noMethod, notJson] = await talk([
+    const [noTool, noMethod, notJsonError] = await talk([
       { id: 1, method: 'tools/call', params: { name: 'whisper' } },
       { id: 2, method: 'resources/list' },
       'not json',
     ])
     expect(noTool?.error).toEqual({ code: -32602, message: 'No tool whisper' })
     expect(noMethod?.error).toEqual({ code: -32601, message: 'No method resources/list' })
-    expect(notJson).toEqual({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Not JSON' } })
+    expect(notJsonError).toEqual({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Not JSON' } })
   })
 })

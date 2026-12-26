@@ -61,11 +61,11 @@ export function createDraftsLoader(kit: Kit, { library, webview, studio, signal 
   const posted = new Promise<void>((resolve) => (firstPost = resolve))
   const indexUrl = new URL(`/drafts/${encodeURIComponent(drafts)}/index.json`, here)
 
-  async function answer(url: URL): Promise<FetchedFile> {
+  async function answer(address: string): Promise<FetchedFile> {
     if (!framed) throw new Error('a library’s drafts are drawn only on a page the studio frames')
     await posted
-    if (url.href === indexUrl.href) return found(drafted!.index)
-    return url.pathname.endsWith(`/${drafted!.layoutsFile}`) ? found(drafted!.layouts) : NOT_FOUND
+    if (address === indexUrl.href) return found(drafted!.index)
+    return new URL(address).pathname.endsWith(`/${drafted!.layoutsFile}`) ? found(drafted!.layouts) : NOT_FOUND
   }
 
   // A preview draws each edit as it's made, on screen or not.

@@ -1,4 +1,4 @@
-import { IMAGE_FORMATS, type Image, type KeptImage, MOST_IMAGE_BYTES, PATHS, fill, imageName } from '@curlytail/sdk/api'
+import { IMAGE_FORMATS, type Image, type KeptImage, MOST_IMAGE_BYTES, PATHS, fillPath, imageName } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import type { JsonFiles } from './json'
 import { libraryFile, publishedFile } from './places'
@@ -36,7 +36,7 @@ export function imageStore({ storage, readJson, writeJson }: JsonFiles) {
   const kept = (id: string) => readJson<KeptImage[]>(record(id), [])
 
   const images = async (id: string): Promise<Image[]> =>
-    (await kept(id)).map((image) => ({ ...image, url: fill(PATHS.publishedImage, { library: id, file: image.file }) }))
+    (await kept(id)).map((image) => ({ ...image, url: fillPath(PATHS.publishedImage, { library: id, file: image.file }) }))
 
   async function addImage(id: string, sent: unknown): Promise<Image[]> {
     notForWebview(id, 'images')

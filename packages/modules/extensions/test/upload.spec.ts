@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { zipExtension } from '@curlytail/core/extensions'
-import { bytesAsBase64 } from '@curlytail/sdk/client'
+import { bytesAsBase64 } from '@curlytail/sdk/api'
 import { extensionsClient } from '@curlytail/extensions/client'
 
 const encoder = new TextEncoder()

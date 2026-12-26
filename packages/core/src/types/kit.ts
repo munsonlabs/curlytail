@@ -26,7 +26,7 @@ export interface ValueInScope {
   open?: boolean
 }
 
-export interface SourceSetup<Data = unknown> {
+export interface SetupArgs<Data = unknown> {
   data: Readonly<Ref<Data>>
   index: Readonly<Ref<number>>
   context: unknown
@@ -46,7 +46,7 @@ interface SourceBase {
 }
 
 export interface SetupSource<Data = unknown> extends SourceBase {
-  setup(setup: SourceSetup<Data>): unknown
+  setup(setup: SetupArgs<Data>): unknown
 }
 
 export interface ComposableSource extends SourceBase {
@@ -112,9 +112,9 @@ export interface KitOptions extends KitAdditions, KitHooks {
   themes?: Theme[]
   tokens?: Token[]
   readers?: Record<string, Reader>
-  fetch?: KitFetch
+  fetch?: FetchFile
   icons?: IconSet
-  iconSets?: Record<string, KitIconSet>
+  iconSets?: Record<string, IconSource>
 }
 
 export interface WidgetLoader {
@@ -137,9 +137,9 @@ export interface Kit extends KitHooks {
   themes: Theme[]
   tokens: Token[]
   readers: Record<string, Reader>
-  fetch?: KitFetch
+  fetch?: FetchFile
   icons?: IconSet
-  iconSets: Record<string, KitIconSet>
+  iconSets: Record<string, IconSource>
   library?: WidgetLoader
 }
 
@@ -149,7 +149,7 @@ export interface IconSet {
   map?: Record<string, string>
 }
 
-export interface KitIconSet {
+export interface IconSource {
   label?: string
   url: (name: string) => string
   map?: Record<string, string>
@@ -162,15 +162,13 @@ export interface FetchAnswerOptions {
   data?: unknown
 }
 
-export type KitFetch = (url: string, init?: RequestInit) => Promise<FetchedFile>
-
 export interface FetchedFile {
   ok: boolean
   status: number
   json(): Promise<unknown>
 }
 
-export type FetchFile = (url: URL, init?: RequestInit) => Promise<FetchedFile>
+export type FetchFile = (url: string, init?: RequestInit) => Promise<FetchedFile>
 
 export interface ReaderAsked {
   url: string

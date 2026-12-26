@@ -12,7 +12,7 @@ export interface DevServerPlugin {
   configureServer(server: { middlewares: { use(middleware: NodeMiddleware): unknown } }): void
 }
 
-export function curlytailServer({
+export function viteDevApi({
   folder,
   auth = localOnly,
   origins,

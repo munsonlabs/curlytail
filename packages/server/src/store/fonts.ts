@@ -1,4 +1,4 @@
-import { FONT_FORMATS, type Face, type Fonts, PATHS, faceFromFileName, faceProblem, fill, fontsCss } from '@curlytail/sdk/api'
+import { FONT_FORMATS, type Face, type Fonts, PATHS, faceFromFileName, faceProblem, fillPath, fontsCss } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import { isObject } from '../problems/values'
 import type { JsonFiles } from './json'
@@ -53,7 +53,7 @@ export function fontStore({ storage, readJson, writeJson }: JsonFiles) {
 
   async function fonts(id: string): Promise<Fonts> {
     const { url, faces } = await kept(id)
-    return { ...(url && { url }), ...(faces.length && { faces, css: fill(PATHS.publishedFontsCss, { library: id }) }) }
+    return { ...(url && { url }), ...(faces.length && { faces, css: fillPath(PATHS.publishedFontsCss, { library: id }) }) }
   }
 
   // The stylesheet is made again with every change, and goes with the last face.

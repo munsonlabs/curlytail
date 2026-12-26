@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { bytesAsBase64, fileAsBase64 } from '@curlytail/sdk/client'
+import { bytesAsBase64 } from '@curlytail/sdk/api'
+import { fileAsBase64 } from '@curlytail/sdk/client'
 
 describe('a file, read to upload', () => {
   it('is its bytes as base64, however many there are', async () => {

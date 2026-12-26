@@ -48,7 +48,7 @@ export interface Auth {
 }
 
 /** What a host gives the handler for each request. */
-export interface Host {
+export interface ServerHost {
   storage: Storage
   env?: Env
   // A Worker's `ctx.waitUntil`: what a route hands it keeps running once whoever asked has gone, where a Worker would
@@ -65,7 +65,7 @@ export interface Route {
 
 // `rest` is what a path ending in `*` matched, `params` each `:name` in it, decoded; `person`, who's signed in, for a
 // route that records who did something; `access`, what they may do, for any route behind the sign-in.
-export interface RouteContext extends Host {
+export interface RouteContext extends ServerHost {
   rest: string
   params: Record<string, string>
   store: Store
@@ -76,7 +76,7 @@ export interface RouteContext extends Host {
 export type RouteAnswer = (request: Request, context: RouteContext) => Promise<Response>
 
 export interface Handler {
-  fetch(request: Request, host: Host): Promise<Response | undefined>
+  fetch(request: Request, host: ServerHost): Promise<Response | undefined>
   routes(): Route[]
 }
 

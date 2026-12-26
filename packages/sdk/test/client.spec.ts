@@ -133,12 +133,12 @@ describe('saving drafts', () => {
   it('says when an address answers with something that isn’t JSON, as a static host does with its page, and reads nothing as {}', async () => {
     vi.stubGlobal('fetch', async () => new Response('<!doctype html><html></html>', { status: 200 }))
     const client = createClient({ base: 'https://studio.example.com' })
-    const notJson = (path: string) => ({
+    const notJsonError = (path: string) => ({
       status: 200,
       message: `https://studio.example.com${path} answered 200 with something that isn't JSON: is it the studio's API?`,
     })
-    await expect(client.libraries()).rejects.toMatchObject(notJson('/api/libraries'))
-    await expect(client.requests.readPublished('/published/news/index.json')).rejects.toMatchObject(notJson('/published/news/index.json'))
+    await expect(client.libraries()).rejects.toMatchObject(notJsonError('/api/libraries'))
+    await expect(client.requests.readPublished('/published/news/index.json')).rejects.toMatchObject(notJsonError('/published/news/index.json'))
     vi.stubGlobal('fetch', async () => new Response(null, { status: 200 }))
     expect(await client.requests.api('DELETE', '/api/libraries/news')).toEqual({})
   })

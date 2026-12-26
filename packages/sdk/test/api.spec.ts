@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { PATHS, apiPaths, channelFile, fill, ownerOf, partOf } from '@curlytail/sdk/api'
+import { PATHS, apiPaths, channelFile, fillPath, ownerOf, partOf } from '@curlytail/sdk/api'
 
 describe('the server’s paths', () => {
-  it('fill each part a path names, encoded, so an id with a space or a slash can’t break it', () => {
-    expect(fill(PATHS.drafts, { library: 'news' })).toBe('/api/libraries/news/drafts')
-    expect(fill(PATHS.drafts, { library: 'daily news/../x' })).toBe('/api/libraries/daily%20news%2F..%2Fx/drafts')
+  it('fills in each part a path names, encoded, so an id with a space or a slash can’t break it', () => {
+    expect(fillPath(PATHS.drafts, { library: 'news' })).toBe('/api/libraries/news/drafts')
+    expect(fillPath(PATHS.drafts, { library: 'daily news/../x' })).toBe('/api/libraries/daily%20news%2F..%2Fx/drafts')
     expect(apiPaths.restoreHistory('news', '1765000000000')).toBe('/api/libraries/news/history/1765000000000/restore')
   })
 
   it('say which part a path was given none of, rather than filling in undefined', () => {
-    expect(() => fill(PATHS.image, { library: 'news' })).toThrow('[curlytail] fill("/api/libraries/:library/images/:file") was given no file.')
+    expect(() => fillPath(PATHS.image, { library: 'news' })).toThrow(
+      '[curlytail] fillPath("/api/libraries/:library/images/:file") was given no file.',
+    )
   })
 
   it('leave a published file’s name as a path of its own', () => {

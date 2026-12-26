@@ -8,7 +8,7 @@ import { type Setting, settingIn } from '../auth/setting'
 import { isPublishedPath } from '../paths'
 import { createHandler } from '../handler'
 import { inFolder } from '../storage/folder'
-import type { Auth, Env, Host, ServerModule, Storage } from '../types/index'
+import type { Auth, Env, ServerHost, ServerModule, Storage } from '../types/index'
 import { r2Storage } from './r2'
 
 export { r2Storage, type R2Bucket } from './r2'
@@ -53,7 +53,7 @@ export function cloudflareWorker({
   bodyLimit,
 }: CloudflareOptions = {}) {
   const handle = createHandler({ auth, origins, modules, bodyLimit })
-  async function answer(request: Request, env: Env, waitUntil?: Host['waitUntil']) {
+  async function answer(request: Request, env: Env, waitUntil?: ServerHost['waitUntil']) {
     return (await handle.fetch(request, { storage: studioStorage(env, bucket, folder), env, waitUntil })) ?? notTheServers()
   }
   return {

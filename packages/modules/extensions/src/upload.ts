@@ -1,5 +1,6 @@
 import { isModuleAddress, unzipExtension } from '@curlytail/core/extensions'
-import { bytesAsBase64, type Requests } from '@curlytail/sdk/client'
+import { bytesAsBase64 } from '@curlytail/sdk/api'
+import type { Requests } from '@curlytail/sdk/client'
 import { ServerError } from '@curlytail/sdk/server'
 import { extensionPaths } from './paths'
 import type { LibraryExtension } from './types/index'

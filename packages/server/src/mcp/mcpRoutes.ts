@@ -1,4 +1,4 @@
-import { type McpMessage, type McpTool, createMcpServer, notJson } from '@curlytail/sdk/mcp'
+import { type McpMessage, type McpTool, createMcpServer, notJsonError } from '@curlytail/sdk/mcp'
 import { knownLibrary } from '@curlytail/sdk/server'
 import { roleHere } from '../access/check'
 import { json } from '../answers'
@@ -38,7 +38,7 @@ export function mcpRoutes(router: Router, modules: readonly ServerModule[], serv
 
   async function answer(request: Request, context: RouteContext): Promise<Response> {
     const read = await readMessages(request)
-    if (read === undefined) return json(notJson(), 400)
+    if (read === undefined) return json(notJsonError(), 400)
     // Only listing or calling a tool needs them: connecting answers without reaching a library's app.
     const needsTools = [read].flat().some((message) => message?.method?.startsWith('tools/'))
     const tools = needsTools ? await toolsFor(offering, services, context, new URL(request.url).origin) : []
