@@ -13,6 +13,7 @@ export { darkTheme, defineTheme, lightTheme } from './theme/themes'
 export { lightDark } from './theme/lightDark'
 export { sanitizeHtml } from './blocks/builtin/sanitizeHtml'
 export { createLibraryLoader } from './library/loader'
+export { pageStorage } from './library/pageStorage'
 export { LibraryError } from './library/format'
 export type {
   ActionBinding,

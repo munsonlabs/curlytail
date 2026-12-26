@@ -1,8 +1,9 @@
 import { page } from 'vite-plus/test/browser'
 import { afterEach, beforeAll, describe, expect, it } from 'vite-plus/test'
 import type { LayoutDefinition, TrackEvent } from '@curlytail/core'
+import { createPublication } from '@curlytail/core/editing'
 import { defineLayoutElement } from '@curlytail/core/element'
-import { indexFor, inPage, kit, serve, shop, STYLESHEET } from './fixtures/published/library'
+import { indexFor, inPage, kit, productCard, serve, shop, STYLESHEET } from './fixtures/published/library'
 
 type LayoutElement = HTMLElement & { items?: unknown[] }
 
@@ -32,6 +33,7 @@ beforeAll(() => {
 afterEach(() => {
   document.body.replaceChildren()
   shop.open.mockClear()
+  localStorage.clear()
 })
 
 describe('<curlytail-layout>', () => {
@@ -43,6 +45,16 @@ describe('<curlytail-layout>', () => {
     await expect.poll(() => element.shadowRoot?.textContent).toContain('Mug')
     expect(element.shadowRoot!.querySelector('.w-layout')!.getAttribute('part')).toBe('layout')
     expect(['lead', 'left', 'right'].map((slot) => cell(element, slot)!.textContent)).toEqual(['Teapot', 'Kettle', 'Mug'])
+  })
+
+  it('lays out by the server’s index once it comes, though the one kept from an earlier visit had no layouts', async () => {
+    const { index } = createPublication(kit, [productCard])
+    localStorage.setItem(`curlytail-index:${indexFor({ library: 'shop', channel: 'live' })}`, JSON.stringify({ savedAt: Date.now(), index }))
+    defineLayoutElement({ kit: { ...kit }, indexFor, stylesheet: STYLESHEET, tag: 'kept-layout' })
+    const element = inPage<LayoutElement>('<kept-layout library="shop" layout="front"></kept-layout>', '1200px')
+    element.items = products
+    await expect.poll(() => element.shadowRoot?.textContent).toContain('Mug')
+    expect(element.shadowRoot!.querySelector('[part="problem"]')).toBeNull()
   })
 
   it('lays out to its own width, not the window’s', async () => {

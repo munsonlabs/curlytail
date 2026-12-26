@@ -15,6 +15,7 @@ them all, each loaded only when some data needs it. Nothing here draws. For a us
 | `layoutLoader.ts` | A library's layouts, read only once something asks                                                        |
 | `heights.ts`      | Each widget's height as it last drew at each width, kept beside the index for a skeleton                  |
 | `whenIdle.ts`     | `whenIdle()`: once the page has nothing better to do                                                      |
+| `pageStorage.ts`  | `pageStorage`: the page's `localStorage` as a loader's cache, or nothing where it has none or refuses it  |
 | `loader.ts`       | `createLibraryLoader(kit, indexUrl, options)`: a published library, loaded as needed                      |
 
 ## Changing it

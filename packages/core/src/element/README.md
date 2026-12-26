@@ -28,7 +28,9 @@ published library on a page built with any tools or none. For a user:
   again as its data changes doesn't look through the page's links.
 - A library loader is made the first time it's asked for, and shared by every element of either kind after.
 - **While its widget loads**, `<curlytail-widget>` draws a skeleton as tall as that widget last drew at its width
-  (`heightFor`), 6rem the first time, so the page round it doesn't move. One that can't load draws nothing.
+  (`heightFor`), 6rem the first time, so the page round it doesn't move. Heights are kept in the page's storage
+  (`pageStorage`), so they outlast a reload. One that can't load draws nothing.
 - `curlytail-action` is cancelable and leaves the shadow root. A layout the library hasn't got is said in a sentence
   (`part="problem"`), never drawn.
+- The index kept from the last visit draws first, and gives way to the server's as it comes, a layout included.
 - They're checked in real browsers by `test/browser/widgetElement.spec.ts` and `layoutElement.spec.ts`.

@@ -28,6 +28,7 @@ describe('the main entry', () => {
         'extendKit',
         'lightDark',
         'lightTheme',
+        'pageStorage',
         'provideKit',
         'sanitizeHtml',
         'tokens',

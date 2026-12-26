@@ -1,5 +1,6 @@
 import { computed, shallowRef, watch } from 'vue'
-import type { IndexCache, Kit, LibraryLoader } from '@curlytail/core'
+import { pageStorage } from '@curlytail/core'
+import type { Kit, LibraryLoader } from '@curlytail/core'
 import type { Channel } from '@curlytail/sdk/api'
 import { createChannelLoader } from './loaders'
 
@@ -107,24 +108,6 @@ export function driftOf(install: InstalledAppJson | undefined, index: { build?: 
 function sayDrift(found: Omit<Drift, 'library'> | undefined, library: string) {
   if (found) console.warn(`Curlytail: what's live of ${library} was made for app version ${found.made}; ${found.installed} is installed here.`)
   globalThis.dispatchEvent?.(new CustomEvent<Drift | null>('curlytail:drift', { detail: found ? { ...found, library } : null }))
-}
-
-// The last visit's index, for a page opened again to draw at once; nothing where the page has no storage, or refuses it.
-const pageStorage: IndexCache = {
-  getItem: (key) => {
-    try {
-      return globalThis.localStorage?.getItem(key) ?? null
-    } catch {
-      return null
-    }
-  },
-  setItem: (key, text) => {
-    try {
-      globalThis.localStorage?.setItem(key, text)
-    } catch {
-      // A full or refused storage only means the next visit waits for the server.
-    }
-  },
 }
 
 // The library a page draws with, from the studio its install names. Until it's known which, there's the kit as it is.

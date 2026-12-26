@@ -2,7 +2,7 @@ import { page } from 'vite-plus/test/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
 import type { TrackEvent } from '@curlytail/core'
 import { defineWidgetElement } from '@curlytail/core/element'
-import { indexFor, inPage, kit, serve, shop, STYLESHEET } from './fixtures/published/library'
+import { indexFor, inPage, kit, PUBLISHED, serve, shop, STYLESHEET } from './fixtures/published/library'
 
 type WidgetElement = HTMLElement & { data?: unknown; context?: unknown }
 
@@ -16,6 +16,7 @@ beforeAll(() => {
   defineWidgetElement({ kit, indexFor, stylesheet: STYLESHEET })
 })
 afterEach(() => {
+  localStorage.clear()
   document.body.replaceChildren()
   document.head.querySelectorAll('style[data-test], link[rel="stylesheet"]').forEach((element) => element.remove())
   shop.open.mockClear()
@@ -63,6 +64,19 @@ describe('<curlytail-widget>', () => {
     await expect.poll(() => element.shadowRoot?.querySelector('[data-skeleton] .w-skeleton')).toBeTruthy()
     await expect.poll(() => element.shadowRoot?.querySelector('[data-skeleton]')).toBeNull()
     expect(rootOf(element)).toBeNull()
+  })
+
+  it('stands its skeleton as tall as the widget drew at that width on an earlier visit', async () => {
+    const kept = `curlytail-heights:${PUBLISHED}/slow/index.json`
+    localStorage.setItem(kept, JSON.stringify({ 'product-card': { 400: 222 } }))
+    const served = globalThis.fetch
+    vi.stubGlobal('fetch', (url: string | URL) => (String(url).includes('/slow/') ? new Promise(() => {}) : served(url)))
+    try {
+      const element = inPage<WidgetElement>('<curlytail-widget library="slow" widget="product-card"></curlytail-widget>', '400px')
+      await expect.poll(() => element.shadowRoot?.querySelector<HTMLElement>('.w-skeleton')?.style.height).toBe('222px')
+    } finally {
+      vi.stubGlobal('fetch', served)
+    }
   })
 
   it('draws the widget its data matches when it names none, again when its data changes', async () => {
