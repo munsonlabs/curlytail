@@ -20,10 +20,10 @@ In the docs: [Core](https://curlytail-docs.pages.dev/core/getting-started/introd
 | `./layout`        | `<Layout>` and what places a page's items                                         |
 | `./icon`          | The Icon and IconButton blocks, drawn by `@munsonlabs/sigil`                      |
 | `./video`         | The Video block, drawn by `@munsonlabs/video-player`                              |
-| `./embeds`        | A page, inline HTML and a post on X, each made by a kit                           |
+| `./embeds`        | A page and inline HTML, each made by a kit                                        |
 | `./forms`         | A search box                                                                      |
-| `./starter`       | JSON components of Curlytail's own blocks any kit can start from                  |
-| `./extensions`    | Finding, checking and zipping a kit extension, with nothing of Vue                |
+| `./carousel`      | The Carousel block, a row of slides that scrolls sideways                         |
+| `./extensions`    | What a kit extension is and where it lives, with nothing of Vue                   |
 | `./element`       | `<curlytail-widget>` and `<curlytail-layout>` for a page with no Vue              |
 | `./shared`        | What a host shares with code built without Vue and Curlytail                      |
 | `./style.css`     | Every token's default and every block's CSS, imported once by an app              |

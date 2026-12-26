@@ -1,7 +1,6 @@
-import type { Block, HtmlBlockOptions, IframeBlockOptions, TweetBlockOptions } from '../../types'
+import type { Block, HtmlBlockOptions, IframeBlockOptions } from '../../types'
 import Html, { spec as htmlSpec } from './Html.vue'
 import Iframe, { spec as iframeSpec } from './Iframe.vue'
-import Tweet, { spec as tweetSpec } from './Tweet.vue'
 import { withKitProps } from './kitProps'
 
 function addScriptTag(src: string): Promise<void> {
@@ -17,5 +16,3 @@ export const createIframeBlock = ({ heightEvent = 'curlytail:iframe-height' }: I
 
 export const createHtmlBlock = ({ allowScripts = false, loadScript = addScriptTag }: HtmlBlockOptions = {}): Block =>
   withKitProps(htmlSpec, Html, { kitAllowsScripts: allowScripts, loadScript })
-
-export const createTweetBlock = ({ embed }: TweetBlockOptions = {}): Block => withKitProps(tweetSpec, Tweet, { embed })

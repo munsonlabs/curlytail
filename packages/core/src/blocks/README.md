@@ -2,16 +2,16 @@
 
 The pieces widgets are built from. For a user: [Blocks](https://curlytail-docs.pages.dev/core/concepts/blocks).
 
-| Folder or file | What it holds                                                                     |
-| -------------- | --------------------------------------------------------------------------------- |
-| `builtin/`     | The blocks every kit has, one SFC each                                            |
-| `icon/`        | `@curlytail/core/icon`: `Icon` and `IconButton`, drawn by sigil                   |
-| `video/`       | `@curlytail/core/video`: a video whose player loads the first time one draws      |
-| `embeds/`      | `@curlytail/core/embeds`: a page, inline HTML and a post on X, each made by a kit |
-| `forms/`       | `@curlytail/core/forms`: a search box emitting its query                          |
-| `carousel/`    | `@curlytail/core/carousel`: a row of slides that scrolls sideways                 |
-| `region/`      | `createRegionBlock`: a spot on an app's page that editors fill                    |
-| `purify.ts`    | DOMPurify, loaded apart the first time something has markup to clean              |
+| Folder or file | What it holds                                                                |
+| -------------- | ---------------------------------------------------------------------------- |
+| `builtin/`     | The blocks every kit has, one SFC each                                       |
+| `icon/`        | `@curlytail/core/icon`: `Icon` and `IconButton`, drawn by sigil              |
+| `video/`       | `@curlytail/core/video`: a video whose player loads the first time one draws |
+| `embeds/`      | `@curlytail/core/embeds`: a page and inline HTML, each made by a kit         |
+| `forms/`       | `@curlytail/core/forms`: a search box emitting its query                     |
+| `carousel/`    | `@curlytail/core/carousel`: a row of slides that scrolls sideways            |
+| `region/`      | `createRegionBlock`: a spot on an app's page that editors fill               |
+| `purify.ts`    | DOMPurify, loaded apart the first time something has markup to clean         |
 
 ## Changing it
 

@@ -10,6 +10,4 @@ export {
   MAX_EXTENSION_BYTES,
   MOST_EXTENSIONS,
 } from './addresses'
-export { bundleProblem } from './bundle'
-export { unzipExtension, zipExtension } from './zip'
-export type { BundleFound, ExtensionBundle, ExtensionFiles, ExtensionManifest } from '../types'
+export type { ExtensionManifest } from '../types'

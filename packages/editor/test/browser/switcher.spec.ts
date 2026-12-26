@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { starterComponents } from '@curlytail/core/starter'
 import { card, kit, quote, samples } from '../fixtures'
 import { mountEditor } from './mountEditor'
 
@@ -14,7 +13,14 @@ const byline: Definition = {
   root: { id: 'by', type: 'Text', props: { text: 'By a reporter' } },
 }
 const withByline: Definition = { ...card, root: { ...card.root, children: [...(card.root.children ?? []), { id: 'credit', type: 'byline' }] } }
-const metaRow = starterComponents.find((component) => component.id === 'meta-row')!
+const metaRow: Definition = {
+  version: 2,
+  kind: 'component',
+  id: 'meta-row',
+  name: 'Meta row',
+  props: {},
+  root: { id: 'row', type: 'Stack', props: { direction: 'row' } },
+}
 
 const groupLabels = () =>
   [...document.querySelectorAll('.identity-bar-palette [data-slot="label"]')]
@@ -27,11 +33,11 @@ const suffixOf = (name: string) =>
     .querySelector('[data-slot="itemLabelSuffix"]')?.textContent
 
 describe('the widget switcher, in a browser', () => {
-  it('groups the widgets, their components and the starter ones, saying how much each component is used', async () => {
+  it('groups the widgets and their components, saying how much each component is used', async () => {
     await mountEditor({ kit, widgets: [withByline, quote, byline, metaRow], samples })
     await page.getByRole('button', { name: 'Widgets' }).click()
     await expect.element(page.getByRole('option', { name: /Byline/ })).toBeVisible()
-    expect(groupLabels()).toEqual(['Widgets · 2', 'Components · 1', 'Starter components · 1'])
+    expect(groupLabels()).toEqual(['Widgets · 2', 'Components · 2'])
     expect(suffixOf('Byline')).toBe('used by 1')
     expect(suffixOf('Meta row')).toBe('unused')
   })

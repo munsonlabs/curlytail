@@ -66,6 +66,11 @@
       "workspace-source": "./src/command/index.ts",
       "import": "./dist/command.mjs",
       "types": "./dist/command.d.mts"
+    },
+    "./extensions": {
+      "workspace-source": "./src/extensions/index.ts",
+      "import": "./dist/extensions.mjs",
+      "types": "./dist/extensions.d.mts"
     }
   },
   "publishConfig": {
@@ -79,6 +84,7 @@
   },
   "dependencies": {
     "@curlytail/core": "^0.0.0",
+    "fflate": "^0.8.2",
     "jose": "^6.2.19"
   },
   "devDependencies": {

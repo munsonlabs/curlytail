@@ -18,7 +18,7 @@ In the docs: [Extensions](https://curlytail-docs.pages.dev/studio-package/the-st
 | `./client` | `extensionsClient(client)`, over the studio's client: every route, and the folders a release names                |
 
 Loading an extension into a kit is core's (`withExtensions` in `@curlytail/core/editing`), as an app does it too.
-Finding, checking and zipping one is `@curlytail/core/extensions`'.
+Finding and loading one is `@curlytail/core/extensions`', and zipping and checking one `@curlytail/sdk/extensions`'.
 
 ## Its routes
 
@@ -37,7 +37,7 @@ Finding, checking and zipping one is `@curlytail/core/extensions`'.
   `extensions/<name>.<fingerprint>/`, with an `extension.json`, so the same build is the same copy. One taken off or
   replaced stays while a release names it, and goes once none does.
 - **The server checks again.** A zip is unzipped in the page and sent as its files, but anything can send them, so
-  the server checks them with core's `bundleProblem`. At most `MOST_EXTENSIONS` are kept a library.
+  the server checks them with the sdk's `bundleProblem`. At most `MOST_EXTENSIONS` are kept a library.
 - **Fetching is guarded.** `/fetch` takes https, or http on this machine while one's being made. It never fetches a
   private host as written or through a redirect (`@curlytail/sdk/addresses`), unless the module is made with
   `onThisMachine`, never by the address a request names. It takes at most `MAX_EXTENSION_BYTES`, within 15 seconds.

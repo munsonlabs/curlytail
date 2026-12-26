@@ -3,7 +3,7 @@
 What a new library starts with, as JSON. `index.ts` lists them in order, and the first whose `match` holds draws a
 story.
 
-Curlytail's starter components and the kit's own (`../components`) go last. A component is published in
+The kit's components (`../components`) go last. A component is published in
 the same library and never matched: a widget uses it as a block whose type is its id. But a published index lists it
 without a match, which a reader's page would take as holding for any story.
 

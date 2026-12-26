@@ -5,7 +5,7 @@ The bars floating round the canvas, each an `EditorPill`, and how they fold.
 | File                | What it is                                                                      |
 | ------------------- | ------------------------------------------------------------------------------- |
 | `IdentityBar.vue`   | Top left: the widget's name, opening the list of widgets and components         |
-| `widgetGroups.ts`   | That list's groups: the widgets, the library's components and the starter ones  |
+| `widgetGroups.ts`   | That list's groups: the widgets and the library's components                    |
 | `ViewportBar.vue`   | Top middle: the width, and light or dark                                        |
 | `viewportMenu.ts`   | The width and light or dark as submenus of ⋯, for a phone                       |
 | `ToolBar.vue`       | Top right: Simple or Full, undo and redo, the issues, the page's theme, and ⋯   |

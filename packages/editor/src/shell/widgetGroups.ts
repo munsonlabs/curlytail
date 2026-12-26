@@ -1,6 +1,5 @@
 import type { Definition } from '@curlytail/core'
 import { isComponent } from '@curlytail/core/editing'
-import { starterComponents } from '@curlytail/core/starter'
 import { usedBy } from '../component/componentEdit'
 import { matchSummary } from '../match/describeMatch'
 
@@ -11,7 +10,7 @@ export interface ListedWidget {
 }
 
 export interface WidgetGroup {
-  id: 'widgets' | 'components' | 'starter'
+  id: 'widgets' | 'components'
   label: string
   items: ListedWidget[]
 }
@@ -21,7 +20,6 @@ interface ListedWith {
   shadowed: ReadonlyMap<string, Definition>
 }
 
-const STARTER = new Set(starterComponents.map((component) => component.id))
 const named = (widgets: readonly Definition[]) => new Intl.ListFormat('en').format(widgets.map((widget) => widget.name ?? widget.id))
 
 function listedWidget(widget: Definition, { kept, shadowed }: ListedWith): ListedWidget {
@@ -38,12 +36,10 @@ function listedComponent(component: Definition, widgets: readonly Definition[]):
 
 export function widgetGroups(widgets: readonly Definition[], listedWith: ListedWith): WidgetGroup[] {
   const plain = widgets.filter((widget) => !isComponent(widget))
-  const own = widgets.filter((widget) => isComponent(widget) && !STARTER.has(widget.id))
-  const starter = widgets.filter((widget) => isComponent(widget) && STARTER.has(widget.id))
+  const components = widgets.filter(isComponent)
   const groups: WidgetGroup[] = [
     { id: 'widgets', label: `Widgets · ${plain.length}`, items: plain.map((widget) => listedWidget(widget, listedWith)) },
-    { id: 'components', label: `Components · ${own.length}`, items: own.map((component) => listedComponent(component, widgets)) },
-    { id: 'starter', label: `Starter components · ${starter.length}`, items: starter.map((component) => listedComponent(component, widgets)) },
+    { id: 'components', label: `Components · ${components.length}`, items: components.map((component) => listedComponent(component, widgets)) },
   ]
   return groups.filter((group) => group.items.length)
 }

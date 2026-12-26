@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@curlytail/core": "*",
+    "@curlytail/sdk": "*",
     "@curlytail/studio": "*",
     "@munsonlabs/shipkit": "*",
     "@vitejs/plugin-vue": "6.0.11",

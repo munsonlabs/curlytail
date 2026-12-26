@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { strToU8, zipSync } from 'fflate'
-import { bundleProblem, unzipExtension, zipExtension } from '@curlytail/core/extensions'
-import { extensionBundle } from '../../src/extensions/bundle'
-import type { BundleFound, ExtensionFiles } from '@curlytail/core/extensions'
+import { bundleProblem, unzipExtension, zipExtension } from '@curlytail/sdk/extensions'
+import type { BundleFound, ExtensionFiles } from '@curlytail/sdk/extensions'
+import { extensionBundle } from '../src/extensions/bundle'
 
 vi.mock('vue', () => {
-  throw new Error('The extensions entry imported Vue')
+  throw new Error('The sdk’s extensions entry imported Vue')
 })
 
 const bytesOf = (files: Record<string, string | Uint8Array>): ExtensionFiles =>

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { withModules } from '@curlytail/core/editing'
-import { unzipExtension, zipExtension } from '@curlytail/core/extensions'
+import { unzipExtension, zipExtension } from '@curlytail/sdk/extensions'
 import { exampleKit } from 'example-kit'
 import extension, { pathOf } from '../chart-element.js'
 

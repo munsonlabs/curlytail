@@ -1,6 +1,19 @@
-import { isRecord } from '../definitions/isRecord'
-import type { BundleFound, ExtensionFiles, ExtensionManifest } from '../types'
-import { EXTENSION_MANIFEST, extensionFileType, isExtensionPath, manifestOf, MAX_EXTENSION_BYTES, MOST_EXTENSION_FILES } from './addresses'
+import { isRecord } from '@curlytail/core/definitions'
+import { EXTENSION_MANIFEST, extensionFileType, manifestOf, MAX_EXTENSION_BYTES } from '@curlytail/core/extensions'
+import type { ExtensionManifest } from '@curlytail/core/extensions'
+
+export const MOST_EXTENSION_FILES = 200
+
+// Each file's path, and its bytes.
+export type ExtensionFiles = Record<string, Uint8Array>
+
+export interface ExtensionBundle {
+  files: ExtensionFiles
+  manifest: ExtensionManifest
+  size: number
+}
+
+export type BundleFound = { bundle: ExtensionBundle; problem?: undefined } | { bundle?: undefined; problem: string }
 
 export const EXTENSION_TOO_BIG = `An extension is at most ${MAX_EXTENSION_BYTES / 1024 / 1024} MB unpacked: a few blocks, not an app`
 export const EXTENSION_TOO_MANY = `An extension has at most ${MOST_EXTENSION_FILES} files`
@@ -89,7 +102,7 @@ export function bundleProblem(files: unknown, manifest: unknown): string | undef
   if (!isRecord(files)) return 'Expected its files, { path: bytes }'
   const paths = Object.keys(files)
   if (!paths.length) return 'There are no files in it'
-  const odd = paths.find((path) => !isExtensionPath(path) || !extensionFileType(path) || path === EXTENSION_MANIFEST)
+  const odd = paths.find((path) => !extensionFileType(path) || path === EXTENSION_MANIFEST)
   if (odd) return `${odd} isn't a file an extension can have`
   if (Object.values(files).some((bytes) => !(bytes instanceof Uint8Array))) return 'Expected its files, { path: bytes }'
   const problem = sizeProblem(files as ExtensionFiles)

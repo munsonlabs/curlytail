@@ -1,4 +1,4 @@
-import { zipExtension } from '@curlytail/core/extensions'
+import { zipExtension } from '@curlytail/sdk/extensions'
 import { download } from '@curlytail/pegboard'
 
 // One web component in one file of plain JavaScript, with a README on how it's made: edit it, zip it, drop it back.

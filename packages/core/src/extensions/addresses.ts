@@ -5,8 +5,6 @@ export const MOST_EXTENSIONS = 8
 
 export const MAX_EXTENSION_BYTES = 5 * 1024 * 1024
 
-export const MOST_EXTENSION_FILES = 200
-
 export const EXTENSION_MANIFEST = 'extension.json'
 
 // A kept copy's folder: what it's called, then a fingerprint of what's in it (`chart.4f2a91c0d3ab`).
@@ -35,7 +33,7 @@ const EXTENSION_FILE_TYPES: Readonly<Record<string, string>> = {
   otf: 'font/otf',
 }
 
-export const isExtensionPath = (path: unknown): path is string => typeof path === 'string' && EXTENSION_PATH.test(path)
+const isExtensionPath = (path: unknown): path is string => typeof path === 'string' && EXTENSION_PATH.test(path)
 
 export const extensionFileType = (path: unknown): string | undefined =>
   isExtensionPath(path) ? EXTENSION_FILE_TYPES[path.split('.').pop()!.toLowerCase()] : undefined

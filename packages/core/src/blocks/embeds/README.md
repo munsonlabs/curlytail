@@ -1,16 +1,15 @@
 # core/src/blocks/embeds
 
-What a widget embeds, `@curlytail/core/embeds`: a page, inline HTML and a post on X. For a user:
+What a widget embeds, `@curlytail/core/embeds`: a page and inline HTML. For a user:
 [Entries](https://curlytail-docs.pages.dev/core/features/entries#optional-blocks).
 
 | File             | What it does                                                                       |
 | ---------------- | ---------------------------------------------------------------------------------- |
-| `index.ts`       | The entry: `createIframeBlock`, `createHtmlBlock` and `createTweetBlock`           |
+| `index.ts`       | The entry: `createIframeBlock` and `createHtmlBlock`                               |
 | `kitProps.ts`    | `withKitProps(spec, component, kitProps)`: the block, with the kit's props winning |
 | `Iframe.vue`     | A page at an http or https address, at its `height`                                |
 | `Html.vue`       | Inline HTML, always cleaned                                                        |
 | `prepareHtml.ts` | `prepareHtml(raw)`: the HTML cleaned, and the https scripts it carried             |
-| `Tweet.vue`      | A post on X by its `id`, drawn by the kit's `embed`                                |
 
 ## Changing it
 

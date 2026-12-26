@@ -25,6 +25,5 @@ Each folder is one part of drawing a widget, with its own README.
 | `theme/`       | How widgets look: the tokens blocks read, their defaults, and themes                         |
 | `layouts/`     | Layouts: a page of items on a grid of sections and slots, and which items go where           |
 | `extensions/`  | Kit extensions: blocks a library brings, built apart from the app                            |
-| `starter/`     | JSON components any kit can start from, the `./starter` entry                                |
 | `element/`     | `<curlytail-widget>` and `<curlytail-layout>`, custom elements for any page                  |
 | `library/`     | Publishing and loading a library of widgets                                                  |

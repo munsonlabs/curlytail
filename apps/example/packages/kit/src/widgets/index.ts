@@ -1,5 +1,4 @@
 import type { Definition } from '@curlytail/core'
-import { starterComponents } from '@curlytail/core/starter'
 import { components } from '../components'
 import advert from './advert.json'
 import articleCard from './article-card.json'
@@ -61,6 +60,5 @@ export const widgets = [
     socialPost,
     advert,
   ] as Definition[]),
-  ...starterComponents,
   ...components,
 ]

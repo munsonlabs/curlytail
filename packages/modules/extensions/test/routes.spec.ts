@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { zipExtension } from '@curlytail/core/extensions'
+import { zipExtension } from '@curlytail/sdk/extensions'
 import { routeFor } from '@curlytail/sdk/api'
 import { createHandler } from '@curlytail/server'
 import { extensionsClient } from '@curlytail/extensions/client'

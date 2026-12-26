@@ -64,11 +64,6 @@
       "import": "./dist/carousel.mjs",
       "types": "./dist/carousel.d.mts"
     },
-    "./starter": {
-      "workspace-source": "./src/starter/index.ts",
-      "import": "./dist/starter.mjs",
-      "types": "./dist/starter.d.mts"
-    },
     "./element": {
       "workspace-source": "./src/element/index.ts",
       "import": "./dist/element.mjs",
@@ -95,8 +90,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "dompurify": "^3.5.1",
-    "fflate": "^0.8.2"
+    "dompurify": "^3.5.1"
   },
   "devDependencies": {
     "@munsonlabs/shipkit": "*",

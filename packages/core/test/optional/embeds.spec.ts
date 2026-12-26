@@ -1,10 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { nextTick, reactive } from 'vue'
-import type { Ref } from 'vue'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick } from 'vue'
+import { describe, expect, it } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { Block, Definition, TreeNode } from '@curlytail/core'
-import { createIframeBlock, createTweetBlock } from '@curlytail/core/embeds'
+import { createIframeBlock } from '@curlytail/core/embeds'
 import { validateDefinition } from '@curlytail/core/editing'
 
 const draw = (block: Block, root: TreeNode) => {
@@ -63,33 +62,6 @@ describe('the Iframe block', () => {
     window.dispatchEvent(new MessageEvent('message', { data: { event: 'widget:height', height: 100 }, source }))
     await nextTick()
     expect(wrapper.get('iframe').attributes('style')).toContain('height: 320px')
-    wrapper.unmount()
-  })
-})
-
-describe('the Tweet block', () => {
-  it('links to the post till the app’s embed draws it, in the widget’s scheme', () => {
-    const plain = draw(createTweetBlock(), { id: 'post', type: 'Tweet', props: { id: '20' } })
-    expect(plain.get('a').attributes('href')).toBe('https://x.com/i/status/20')
-    plain.unmount()
-    const stop = vi.fn()
-    const embed = vi.fn(() => stop)
-    const drawn = draw(createTweetBlock({ embed }), { id: 'post', type: 'Tweet', props: { id: '20' } })
-    expect(drawn.find('a').exists()).toBe(false)
-    expect(embed).toHaveBeenCalledWith(expect.any(HTMLElement), { id: '20', theme: 'light' })
-    drawn.unmount()
-    expect(stop).toHaveBeenCalled()
-  })
-  it('draws a post whose id comes after it’s drawn, as one bound to data that hasn’t come yet', async () => {
-    const embed = vi.fn(() => () => {})
-    const sources = [{ id: 'post', fields: { id: { type: 'string' as const } }, setup: ({ data }: { data: Ref<unknown> }) => data.value }]
-    const kit = createKit({ blocks: [createTweetBlock({ embed })], sources })
-    const definition: Definition = { version: 2, id: 'embed', root: { id: 'post', type: 'Tweet', bind: { id: 'post.id' } } }
-    const data = reactive({ id: '' })
-    const wrapper = mount(Widget, { props: { kit, definition, data }, attachTo: document.body })
-    data.id = '20'
-    await nextTick()
-    expect(embed).toHaveBeenCalledWith(expect.any(HTMLElement), { id: '20', theme: 'light' })
     wrapper.unmount()
   })
 })

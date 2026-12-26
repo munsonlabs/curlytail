@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
-import { zipExtension } from '@curlytail/core/extensions'
+import { zipExtension } from '@curlytail/sdk/extensions'
 import { defineModule } from '@curlytail/editor/host'
 import extensions from '@curlytail/extensions/studio'
 import inspector from '@curlytail/inspector/studio'

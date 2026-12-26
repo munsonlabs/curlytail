@@ -1,4 +1,4 @@
-import { zipExtension } from '@curlytail/core/extensions'
+import { zipExtension } from '@curlytail/sdk/extensions'
 import { AI_BLOCKS, aiBlocksFiles, blockName } from '../../requests/newBlock'
 
 export interface ListedExtension {

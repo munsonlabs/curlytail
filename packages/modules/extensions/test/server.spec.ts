@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test'
-import { zipExtension } from '@curlytail/core/extensions'
+import { zipExtension } from '@curlytail/sdk/extensions'
 import extensions from '@curlytail/extensions/server'
 import { createHandler } from '@curlytail/server'
 import { bundle, publication, studioWith } from './fixtures'

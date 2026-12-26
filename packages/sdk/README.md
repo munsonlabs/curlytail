@@ -21,11 +21,13 @@ Curlytail without a screen: the server's paths and answers, its client, checking
 | `./oidc/standin` | An OIDC issuer in memory, for tests and a dev server                                     |
 | `./mcp`          | An MCP server's answers to an agent, tools only, on stdio or over HTTP                   |
 | `./command`      | The `curlytail` command as a function, and `importLibraries`                             |
+| `./extensions`   | A kit extension zipped for uploading, and one sent to be kept checked                    |
 
 ## Changing it
 
 It's part of the foundation, so it knows the server's own paths, never a module's.
 
+- `./extensions` imports core's `./extensions` and `./definitions`, and `fflate`, never Vue.
 - Nothing in `./api`, `./server`, `./login`, `./oidc` or `./addresses` imports anything but each other and `jose`, on
   web standards alone. So a browser, Node or a Worker runs them alike. `./server` names core's types, with
   `import type`, which is gone as it runs.

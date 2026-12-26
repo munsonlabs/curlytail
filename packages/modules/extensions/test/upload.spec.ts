@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { zipExtension } from '@curlytail/core/extensions'
+import { zipExtension } from '@curlytail/sdk/extensions'
 import { bytesAsBase64 } from '@curlytail/sdk/api'
 import { extensionsClient } from '@curlytail/extensions/client'
 

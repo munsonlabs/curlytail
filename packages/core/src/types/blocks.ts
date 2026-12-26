@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { ComponentPropType, TreeNode } from './widget'
-import type { FieldType, Scheme, Token } from './kit'
+import type { FieldType, Token } from './kit'
 
 export interface PropSpec {
   type: ComponentPropType
@@ -49,12 +49,6 @@ export interface IframeBlockOptions {
 export interface HtmlBlockOptions {
   allowScripts?: boolean
   loadScript?: (src: string) => Promise<unknown> | void
-}
-
-export type EmbedTweet = (element: HTMLElement, tweet: { id: string; theme: Scheme }) => (() => void) | void
-
-export interface TweetBlockOptions {
-  embed?: EmbedTweet
 }
 
 export interface SearchQuery {

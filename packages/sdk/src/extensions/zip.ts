@@ -1,8 +1,7 @@
 import { strToU8, unzipSync, zipSync } from 'fflate'
 import type { UnzipFileInfo } from 'fflate'
-import type { BundleFound, ExtensionFiles } from '../types'
-import { MAX_EXTENSION_BYTES, MOST_EXTENSION_FILES } from './addresses'
-import { EXTENSION_TOO_BIG, EXTENSION_TOO_MANY, extensionBundle } from './bundle'
+import { MAX_EXTENSION_BYTES } from '@curlytail/core/extensions'
+import { type BundleFound, EXTENSION_TOO_BIG, EXTENSION_TOO_MANY, type ExtensionFiles, extensionBundle, MOST_EXTENSION_FILES } from './bundle'
 
 // A Mac's resource forks, and dotfiles: what a zip carries that isn't the build.
 const LEFT_OUT = /(^|\/)(__MACOSX|\.)/

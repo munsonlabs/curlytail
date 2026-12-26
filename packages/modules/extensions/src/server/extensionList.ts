@@ -1,13 +1,6 @@
 import type { BlockSpec } from '@curlytail/core'
-import {
-  bundleProblem,
-  EXTENSION_MANIFEST,
-  extensionFileType,
-  extensionName,
-  isExtensionId,
-  manifestOf,
-  MOST_EXTENSIONS,
-} from '@curlytail/core/extensions'
+import { EXTENSION_MANIFEST, extensionFileType, extensionName, isExtensionId, manifestOf, MOST_EXTENSIONS } from '@curlytail/core/extensions'
+import { bundleProblem } from '@curlytail/sdk/extensions'
 import { ownerOf } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import type { DevLink, ExtensionsStore, KeptExtension, KeptManifest, LibraryExtension, SentBundle } from '../types/index'

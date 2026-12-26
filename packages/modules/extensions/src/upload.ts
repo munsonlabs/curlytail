@@ -1,4 +1,5 @@
-import { isModuleAddress, unzipExtension } from '@curlytail/core/extensions'
+import { isModuleAddress } from '@curlytail/core/extensions'
+import { unzipExtension } from '@curlytail/sdk/extensions'
 import { bytesAsBase64 } from '@curlytail/sdk/api'
 import type { Requests } from '@curlytail/sdk/client'
 import { ServerError } from '@curlytail/sdk/server'

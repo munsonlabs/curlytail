@@ -25,7 +25,6 @@ describe('sharing the page’s modules', () => {
       '@curlytail/core/embeds',
       '@curlytail/core/forms',
       '@curlytail/core/carousel',
-      '@curlytail/core/starter',
       '@curlytail/core/element',
     ])
   })

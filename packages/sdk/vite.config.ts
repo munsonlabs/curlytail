@@ -11,4 +11,5 @@ export default curlytailLibrary({
   'oidc/standin': 'src/oidc/standin.ts',
   mcp: 'src/mcp/index.ts',
   command: 'src/command/index.ts',
+  extensions: 'src/extensions/index.ts',
 })
