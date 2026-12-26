@@ -111,8 +111,35 @@ describe('the curlytail command', { timeout: 30_000 }, () => {
     writeFileSync(at('bad.json'), '{ nope')
     expect((await curlytail(['validate', at('bad.json')])).output).toContain("bad.json isn't JSON")
     expect(await curlytail(['validate', at('missing.json')])).toEqual({ exitCode: 1, output: `There's no file at ${at('missing.json')}.` })
-    expect((await curlytail(['describ'])).exitCode).toBe(1)
-    expect((await curlytail([])).output).toContain('Usage: curlytail')
+    const unknown = await curlytail(['describ'])
+    expect(unknown.exitCode).toBe(1)
+    expect(unknown.output).toMatch(/^There's no command "describ"\.\n/)
+  })
+
+  it('says every command, and one command alone after it, plain unless asked for colour', async () => {
+    for (const asked of [[], ['help'], ['--help'], ['-h']]) {
+      const { exitCode, output } = await curlytail(asked)
+      expect(exitCode).toBe(0)
+      expect(output).toContain('validate <file>…')
+      expect(output).toContain('backup <studio> <folder>')
+      expect(output).toContain('CURLYTAIL_TOKEN')
+    }
+    const backup = await curlytail(['backup', '--help'])
+    expect(backup.exitCode).toBe(0)
+    expect(backup.output).toMatch(/^curlytail backup <studio> <folder>\n/)
+    expect(backup.output).toContain('CURLYTAIL_OIDC_ISSUER')
+    expect(backup.output).not.toContain('CURLYTAIL_FROM_')
+    expect(backup.output).not.toContain('describe')
+    expect(await curlytail(['help', 'backup'])).toEqual(backup)
+    const validate = await curlytail(['validate', '-h'])
+    expect(validate.output).toContain('--kit <file>')
+    expect(validate.output).not.toContain('CURLYTAIL_')
+    expect((await curlytail(['import', '--help'])).output).toContain('CURLYTAIL_FROM_…')
+
+    expect((await curlytail([])).output).not.toContain('\u001b[')
+    const said: string[] = []
+    await run(['--help'], { out: (line) => said.push(line), colour: true })
+    expect(said.join('\n')).toContain('\u001b[')
   })
 
   it('sends a studio’s token only over https, or over plain http to this machine', async () => {
