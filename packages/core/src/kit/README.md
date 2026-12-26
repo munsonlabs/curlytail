@@ -39,6 +39,7 @@ What an app plugs in: a kit of sources, blocks, themes, tokens and hooks, checke
 - **A context source** (`open`) is the only kind a page with no item reads, so an item's source is never set up with
   none. A path it doesn't declare still reads, and validation warns of it.
 - **The manifest** (`kitManifest.ts`) is what an app's build keeps: its blocks' specs, sources' fields, tokens, readers,
-  the format it reads and the features it knows. It leaves out themes. `kitStamp` changes once any of it does.
+  the format it reads and the features it knows. It leaves out themes. `kitStamp` changes once any of it does, though
+  not when the blocks are only added in another order.
 - A release is checked against a manifest of each build installed (`manifestProblems.ts`, `buildProblems.ts`), never the
   kit in the studio: readers have the app they installed, which may lack a block, a prop or a reader.

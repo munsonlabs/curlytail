@@ -236,6 +236,16 @@ describe('a library’s bundle', () => {
     expect(asked).toEqual(['index.json', index.bundle!.file])
   })
 
+  it('takes an index checked against a kit with the same blocks added in another order as checked', async () => {
+    const { files } = createPublication(kit, [card])
+    const reordered = { ...kit, blocks: Object.fromEntries(Object.entries(kit.blocks).reverse()) }
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const library = createLibraryLoader(reordered, INDEX_URL, { fetch: servedFiles(files).fetch })
+    expect(await library.load('card')).toEqual(card)
+    expect(warned).not.toHaveBeenCalled()
+    warned.mockRestore()
+  })
+
   it('skips a widget in it that isn’t one under an index checked against this very kit, as no check ran on it', async () => {
     const { index, files } = createPublication(kit, [card])
     expect(index.checked).toBeDefined()

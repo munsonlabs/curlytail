@@ -1,3 +1,4 @@
+import { isRecord } from '../definitions/isRecord'
 import { clone } from '../definitions/tree'
 import { FORMATS } from '../formats'
 import { hashText } from '../library/format'
@@ -22,9 +23,21 @@ export function kitManifest(kit: Kit): KitManifest {
 
 const stamps = new WeakMap<Kit, string>()
 
+// Keys in one order, so a kit adding its blocks in another order is the same kit.
+const inKeyOrder = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? value.map(inKeyOrder)
+    : isRecord(value)
+      ? Object.fromEntries(
+          Object.keys(value)
+            .sort()
+            .map((key) => [key, inKeyOrder(value[key])]),
+        )
+      : value
+
 // The same for the same blocks, props, sources, tokens, readers and formats, and different once any changes.
 export function kitStamp(kit: Kit): string {
   let stamp = stamps.get(kit)
-  if (!stamp) stamps.set(kit, (stamp = hashText(JSON.stringify(kitManifest(kit)))))
+  if (!stamp) stamps.set(kit, (stamp = hashText(JSON.stringify(inKeyOrder(kitManifest(kit))))))
   return stamp
 }
