@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
-import { Widget, builtinBlocks, createKit } from '@curlytail/core'
+import { Widget, createKit } from '@curlytail/core'
 import type { Kit, TreeNode } from '@curlytail/core'
 import { iconBlock } from '@curlytail/core/icon'
+import { builtinBlocks } from '../../src/blocks/builtin'
 
 const draw = (root: TreeNode, kit: Kit = createKit()) => mount(Widget, { props: { kit, definition: { version: 2, id: 'test', root } } })
 

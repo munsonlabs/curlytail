@@ -1,7 +1,6 @@
 import './theme/styles.css'
 
 export { default as Widget } from './render/Widget.vue'
-export { builtinBlocks } from './blocks/builtin'
 export { default as NestedWidget } from './blocks/builtin/NestedWidget.vue'
 export { createRegionBlock } from './blocks/region'
 export { createKit, extendKit } from './kit/createKit'
@@ -17,9 +16,6 @@ export { pageStorage } from './library/pageStorage'
 export { LibraryError } from './library/format'
 export type {
   ActionBinding,
-  AdmitOptions,
-  Admitted,
-  AdmittedLayout,
   ActionEvent,
   Block,
   BlockEvent,
@@ -28,7 +24,6 @@ export type {
   BlockSpec,
   Breakpoint,
   ByBreakpoint,
-  BuildProblem,
   BuiltApp,
   ComponentProp,
   ComposableSource,
@@ -39,7 +34,6 @@ export type {
   ElementOptions,
   ExtendedKit,
   ExtensionFailure,
-  ExtensionsOptions,
   FailureEvent,
   Featured,
   FetchAnswerOptions,
@@ -58,25 +52,21 @@ export type {
   IndexEntry,
   ItemReader,
   Kit,
-  KitAdditions,
-  KitChange,
   KitFetch,
   KitIconSet,
+  KitAdditions,
   KitManifest,
   KitOptions,
-  LayoutCheckOptions,
   LayoutDefinition,
   LayoutProblem,
   LayoutSection,
   LayoutSlot,
-  LayoutTemplateMerge,
   LayoutVariant,
   LibraryIndex,
   LibraryLoader,
   LibraryLoaderOptions,
   LibraryOptions,
   LookOrigin,
-  MappedDefinition,
   NodeOverride,
   PickOptions,
   Placeholder,
@@ -113,7 +103,6 @@ export type {
   TemplateChange,
   TemplateClash,
   TemplateComparison,
-  TemplateMerge,
   TemplateOrigin,
   TemplateSide,
   TemplateUpdate,
@@ -127,8 +116,6 @@ export type {
   TrackEvent,
   TreeNode,
   TweetBlockOptions,
-  UpdatedDrafts,
-  UpdateOptions,
   ValueInScope,
   ValueReader,
   ValueType,

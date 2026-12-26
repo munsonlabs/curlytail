@@ -16,7 +16,6 @@ describe('the main entry', () => {
         'LibraryError',
         'NestedWidget',
         'Widget',
-        'builtinBlocks',
         'createKit',
         'createLibraryLoader',
         'createRegionBlock',
@@ -70,7 +69,7 @@ describe('the optional entries', () => {
     expect(Object.keys(forms)).toEqual(['searchBlock'])
     expect(Object.keys(starter)).toEqual(['starterComponents'])
     for (const entry of [video, embeds, forms, starter]) expect(Object.keys(entry).filter((name) => name in app || name in editing)).toEqual([])
-    for (const type of ['Video', 'Iframe', 'Html', 'Tweet', 'Search']) expect(app.builtinBlocks).not.toHaveProperty(type)
+    for (const type of ['Video', 'Iframe', 'Html', 'Tweet', 'Search']) expect(app.createKit().blocks).not.toHaveProperty(type)
   })
 })
 

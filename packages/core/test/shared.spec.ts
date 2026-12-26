@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import * as vue from 'vue'
 import * as app from '@curlytail/core'
 import * as editing from '@curlytail/core/editing'
-import { OPTIONAL_MODULES, SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
+import { SHARED_KEY, SHARED_MODULES, shareModules } from '@curlytail/core/shared'
+import { OPTIONAL_MODULES } from '../src/sharedModules'
 import manifest from '../package.json'
 
 type Page = typeof globalThis & { [SHARED_KEY]?: { load(id: string): Promise<object> } }

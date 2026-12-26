@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
-import { Widget, builtinBlocks, createKit } from '@curlytail/core'
+import { Widget, createKit } from '@curlytail/core'
 import type { SlotRule, TreeNode } from '@curlytail/core'
 import { slotAccepts, slotHasRoom, slotNames } from '@curlytail/core/editing'
+import { builtinBlocks } from '../../src/blocks/builtin'
 
 const kit = createKit({ sources: [{ id: 'story', setup: ({ data }) => data.value }] })
 const text = (id: string, words: string, slot?: string): TreeNode => ({ id, type: 'Text', slot, props: { text: words } })

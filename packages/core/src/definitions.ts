@@ -1,7 +1,6 @@
 export { matchDefinition } from './definitions/match'
 export { isComponent } from './components/componentSpec'
 export { upgradeDefinition } from './formats/definitionFormat'
-export { upgradeLayout } from './formats/layoutFormat'
 export { buildProblems } from './kit/buildProblems'
 export { FORMATS } from './formats'
 export { withRequires } from './formats/features'

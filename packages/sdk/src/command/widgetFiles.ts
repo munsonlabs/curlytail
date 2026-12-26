@@ -1,7 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { admit, hasErrors } from '@curlytail/core/editing'
-import type { Admitted, Definition, Kit } from '@curlytail/core'
+import type { Definition, Kit } from '@curlytail/core'
+import type { Admitted } from '@curlytail/core/editing'
 import { Mistyped } from './mistyped'
 
 interface WidgetFile {

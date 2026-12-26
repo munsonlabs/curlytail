@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
-import { Widget, builtinBlocks, createKit, extendKit, provideKit } from '@curlytail/core'
+import { Widget, createKit, extendKit, provideKit } from '@curlytail/core'
 import type { Block, Definition, Kit } from '@curlytail/core'
+import { builtinBlocks } from '../../src/blocks/builtin'
 
 const badge = (text: string): Block => ({
   type: 'Sticker',

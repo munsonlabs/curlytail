@@ -4,12 +4,12 @@ import {
   extensionFileType,
   extensionName,
   extensionsOf,
-  isExtension,
   isExtensionAddress,
   isExtensionId,
   isModuleAddress,
   manifestOf,
 } from '@curlytail/core/extensions'
+import { isExtension } from '../../src/extensions/addresses'
 
 const CHART = 'https://blocks.example.com/chart/'
 

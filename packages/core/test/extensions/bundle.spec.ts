@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { strToU8, zipSync } from 'fflate'
-import { bundleProblem, extensionBundle, unzipExtension, zipExtension } from '@curlytail/core/extensions'
+import { bundleProblem, unzipExtension, zipExtension } from '@curlytail/core/extensions'
+import { extensionBundle } from '../../src/extensions/bundle'
 import type { BundleFound, ExtensionFiles } from '@curlytail/core/extensions'
 
 vi.mock('vue', () => {

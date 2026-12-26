@@ -1,7 +1,7 @@
 import { OPTIONAL_MODULES, type OptionalModule, SHARED_KEY, type SharedModule } from './sharedModules'
 import { offerOptional, optionalLoader } from './sharedOptional'
 
-export { OPTIONAL_MODULES, SHARED_KEY, SHARED_MODULES } from './sharedModules'
+export { SHARED_KEY, SHARED_MODULES } from './sharedModules'
 
 // A second Vue or a second Curlytail on a page draws nothing: components and what they provide belong to the copy that made them.
 const SHARED_LOADERS: Record<Exclude<SharedModule, OptionalModule>, () => Promise<object>> = {

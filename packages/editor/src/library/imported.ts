@@ -1,4 +1,5 @@
-import type { Admitted, Definition, Kit } from '@curlytail/core'
+import type { Definition, Kit } from '@curlytail/core'
+import type { Admitted } from '@curlytail/core/editing'
 import { admit } from '@curlytail/core/editing'
 
 export interface Imported {

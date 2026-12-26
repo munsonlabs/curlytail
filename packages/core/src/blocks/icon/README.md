@@ -6,7 +6,7 @@ user: [Entries](https://curlytail-docs.pages.dev/core/features/entries#optional-
 
 | File             | What it does                                                                       |
 | ---------------- | ---------------------------------------------------------------------------------- |
-| `index.ts`       | The entry: the two blocks, `withIcons`, `WIDGET_ICONS`, and what an editor needs   |
+| `index.ts`       | The entry: the two blocks, `withIcons`, and what an editor needs                   |
 | `Icon.vue`       | An icon by `name`, drawn by sigil, at its `size` and `color`                       |
 | `IconButton.vue` | An icon to tap in a ring, named by its `label`                                     |
 | `sets.ts`        | `ICON_SETS`, the pinned sets, and `iconSource(base, kit)`, where a base's SVGs are |

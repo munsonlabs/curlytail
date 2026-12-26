@@ -49,3 +49,16 @@ export { compareWithTemplate, mergeWithTemplate } from './definitions/template/t
 export { retiredUses } from './definitions/retired'
 export { compareLayoutWithTemplate, mergeLayoutWithTemplate } from './layouts/templateMerge'
 export { isTokenClash, kitLook, lookOrigin, lookUpdates, updateLook } from './theme/lookUpdates'
+export type {
+  AdmitOptions,
+  Admitted,
+  AdmittedLayout,
+  BuildProblem,
+  ExtensionsOptions,
+  KitChange,
+  LayoutCheckOptions,
+  LayoutTemplateMerge,
+  TemplateMerge,
+  UpdatedDrafts,
+  UpdateOptions,
+} from './types'

@@ -3,7 +3,8 @@ import { render } from 'vitest-browser-vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { Widget, createKit } from '@curlytail/core'
 import type { KitOptions } from '@curlytail/core'
-import { WIDGET_ICONS, iconBlock, iconButtonBlock, withIcons } from '@curlytail/core/icon'
+import { iconBlock, iconButtonBlock, withIcons } from '@curlytail/core/icon'
+import { WIDGET_ICONS } from '../../src/blocks/icon/iconLibrary'
 
 afterEach(() => vi.unstubAllGlobals())
 
