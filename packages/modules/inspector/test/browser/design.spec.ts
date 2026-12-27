@@ -32,6 +32,19 @@ describe('Design, in a browser', () => {
       await expect.element(page.getByRole('menuitem', { name: item })).toBeVisible()
   })
 
+  it('closes from the × on its own head, with or without something selected', async () => {
+    await mountInspector()
+    const design = () => document.querySelector('[data-dock-floating="design"], [data-tour="panel-design"]')
+    await page.getByRole('button', { name: 'Design', exact: true }).click()
+    await expect.poll(design).toBeTruthy()
+    await page.getByRole('button', { name: 'Close Design' }).click()
+    await expect.poll(design).toBeNull()
+    await select('summary')
+    await expect.poll(design).toBeTruthy()
+    await page.getByRole('button', { name: 'Close Design' }).click()
+    await expect.poll(design).toBeNull()
+  })
+
   it('opens with the selected element’s sections, a prop switching between fixed and bound, each change applied', async () => {
     const mounted = await mountInspector()
     await select('summary')

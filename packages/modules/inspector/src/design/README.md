@@ -4,7 +4,7 @@ The Design tab of the right panel (`D`), in place of the editor's Props (`replac
 
 - It floats by what's selected and opens as an element is (`plugin.ts`'s `setup`).
 - It has no dock head (`head: false`). Its own, `DesignHead.vue`, shows what's selected, or the widget; it docks the
-  tab, floats it again, and drags it as a dock head would.
+  tab, floats it again, closes it with its ×, and drags it as a dock head would.
 - Every change goes through the editor's `apply`, as a new definition the model made, so undo and the JSON follow.
 
 | File                                        | What it is                                                                               |
