@@ -9,8 +9,8 @@ import { type OnBuildStep, build } from './build'
 // Builds a studio asks for with no page open: each answers at once with a job, then runs in the background.
 
 export interface BuilderOptions<App extends BuildApp> {
-  // The studio's address, or a function answering it once it's known (a dev server's own).
-  studio: string | (() => string | undefined)
+  // The studio's address.
+  studio: string
   // The app installed at an address, loaded here.
   load: (address: string) => Promise<OrProblem<{ app: App }>>
   // The studio as a build reads it and saves to it, signed in with `headers`.
@@ -18,7 +18,7 @@ export interface BuilderOptions<App extends BuildApp> {
   // What it saves with when the request brings no login: this machine's own.
   headers?: SentHeaders
   tools?: Partial<AiTools>
-  // Reads a feed on this machine too: only for a builder on this machine, whose studio is too (a dev server's).
+  // Reads a feed on this machine too: only for a builder whose studio and apps run here, as whoever runs it says.
   onThisMachine?: boolean
   log?: (line: string) => void
 }
@@ -32,23 +32,22 @@ const MOST_RUNNING = 3
 const libraryOf = ({ library }: Partial<BuildRequest>) =>
   typeof library === 'string' ? { id: library } : library && typeof library.id === 'string' ? library : undefined
 
-function refusal(request: Partial<BuildRequest>, studio: string | undefined): string | undefined {
+function refusal(request: Partial<BuildRequest>): string | undefined {
   if (typeof request.prompt !== 'string' || !request.prompt.trim()) return 'Say what to build: "prompt".'
   if (!libraryOf(request)?.id.trim()) return 'Name the library to build: "library", its id, or { "id", "name" }.'
   if (request.samples !== undefined && !Array.isArray(request.samples)) return '"samples" is a list of the app’s data to build for.'
   if (request.app !== undefined && (typeof request.app !== 'string' || !/^https?:\/\//.test(request.app.trim())))
     return '"app" is the address the library’s app is installed at, its app.json’s folder.'
-  if (!studio) return 'This AI knows no studio to build for.'
   return undefined
 }
 
 export function createBuilder<App extends BuildApp>({ studio, load, studioFor, headers = {}, tools, onThisMachine, log }: BuilderOptions<App>) {
   const jobs = new Map<string, BuildJob>()
   const using = { ...defaultTools, ...tools }
-  const studioNow = () => (typeof studio === 'function' ? studio() : studio)?.replace(/\/+$/, '')
+  const base = studio.replace(/\/+$/, '')
 
   // The app is found and loaded before anything's saved, so a build that can't start leaves no library behind.
-  async function run(request: BuildRequest, base: string, saving: SentHeaders, step: OnBuildStep): Promise<OrProblem<Built>> {
+  async function run(request: BuildRequest, saving: SentHeaders, step: OnBuildStep): Promise<OrProblem<Built>> {
     const library = libraryOf(request)!
     const client = studioFor({ base, headers: saving })
     const isNew = !(await client.libraries()).some((each) => each.id === library.id)
@@ -69,8 +68,7 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
   }
 
   function start({ login, ...request }: BuildRequest): OrProblem<{ job: BuildJob }> {
-    const base = studioNow()
-    const problem = refusal(request, base)
+    const problem = refusal(request)
     if (problem) return { problem }
     if ([...jobs.values()].filter((each) => each.status === 'running').length >= MOST_RUNNING)
       return { problem: `This AI is running ${MOST_RUNNING} builds already: ask again once one’s done.` }
@@ -86,7 +84,7 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
       Object.assign(job, { status: 'failed', error })
       log?.(`✗ ${job.library} didn't build: ${error}`)
     }
-    run(request, base!, saving, step)
+    run(request, saving, step)
       .then(
         (made) => {
           if (made.problem !== undefined) return fail(made.problem)

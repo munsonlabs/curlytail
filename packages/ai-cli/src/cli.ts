@@ -66,6 +66,7 @@ const SERVE_OPTIONS = {
   studio: { type: 'string' },
   app: { type: 'string', multiple: true },
   port: { type: 'string', default: '4317' },
+  'on-this-machine': { type: 'boolean' },
   tunnel: { type: 'boolean' },
   ai: { type: 'string' },
   model: { type: 'string' },
@@ -83,9 +84,12 @@ async function serve(
   const apps = (values.app ?? []).map(appOf)
   if (studio && !apps.length)
     throw new Mistyped('A build runs its app’s code on this machine: name each app it may load, --app https://app.example.com/curlytail.')
+  const onThisMachine = values['on-this-machine']
+  if (onThisMachine && values.tunnel)
+    throw new Mistyped('--on-this-machine lets a build read feeds on this machine, so it never runs with --tunnel, open to the internet.')
   const port = portOf(values.port)
   const token = keptToken(env)
-  const served = await serveAi({ port, token, origins, studio, apps, log: out, tools }).catch((error: NodeJS.ErrnoException) => {
+  const served = await serveAi({ port, token, origins, studio, apps, onThisMachine, log: out, tools }).catch((error: NodeJS.ErrnoException) => {
     throw error.code === 'EADDRINUSE' ? new Mistyped(`Port ${port} is taken: stop what's on it, or pick another with --port.`) : error
   })
   let code = 0
@@ -114,7 +118,7 @@ async function serve(
 
 Paste both into the studio's Settings → AI. It answers only ${origins.join(' and ')}, and only while this runs.${
     studio
-      ? `\nIt builds libraries for ${studio} too: /api/ai/build there, naming this AI ("ai": { "url", "token" }), with only the apps at ${apps.join(' and ')}.`
+      ? `\nIt builds libraries for ${studio} too: /api/ai/build there, naming this AI ("ai": { "url", "token" }), with only the apps at ${apps.join(' and ')}${onThisMachine ? ', reading feeds on this machine too' : ''}.`
       : ''
   }${open ? '\nIt’s reachable from the internet through a Cloudflare quick tunnel, a new address each run: keep the token to yourself.' : ''}
 

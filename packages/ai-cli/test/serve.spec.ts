@@ -103,6 +103,22 @@ describe('curlytail-ai serve', () => {
     )
   })
 
+  it('builds for a studio and its app on this machine, reading their feeds here too, as dev servers run them', async () => {
+    const studio = await emptyStudio()
+    const served = await serving([
+      '--origin',
+      'http://localhost:5197',
+      '--studio',
+      studio,
+      '--app',
+      'http://localhost:5320/curlytail',
+      '--on-this-machine',
+    ])
+    expect(served.said.join('\n')).toContain('with only the apps at http://localhost:5320/curlytail, reading feeds on this machine too.')
+    expect((await call(served, '/api/ping', { origin: 'http://localhost:5197' })).status).toBe(200)
+    expect((await call(served, '/api/ping', { origin: studio })).status).toBe(200)
+  })
+
   it('prints the tunnel’s public address, and stops, saying why, when the tunnel drops', async () => {
     let drop: (code: number | null) => void = () => {}
     let closed = false
@@ -128,6 +144,7 @@ describe('curlytail-ai serve', () => {
     expect(await typed(['--origin', STUDIO, '--ai', 'gpt'])).toBe(1)
     expect(await typed(['--studio', STUDIO])).toBe(1)
     expect(await typed(['--studio', STUDIO, '--app', 'app.example.com'])).toBe(1)
+    expect(await typed(['--studio', STUDIO, '--app', 'https://app.example.com/curlytail', '--on-this-machine', '--tunnel'])).toBe(1)
     expect(await run(['serve', '--origin', STUDIO], { err: (line) => said.push(line), env: { CURLYTAIL_AI_TOKEN: 'short' } })).toBe(1)
     expect(said).toEqual([
       'Name the studio whose pages it answers: --origin https://studio.example.com. It answers no other site.',
@@ -136,6 +153,7 @@ describe('curlytail-ai serve', () => {
       "--ai is claude or codex: gpt isn't one.",
       'A build runs its app’s code on this machine: name each app it may load, --app https://app.example.com/curlytail.',
       "--app is where an app is installed, http or https: app.example.com isn't one.",
+      '--on-this-machine lets a build read feeds on this machine, so it never runs with --tunnel, open to the internet.',
       "CURLYTAIL_AI_TOKEN is at least 24 characters, so it can't be guessed: make a longer one.",
     ])
   })

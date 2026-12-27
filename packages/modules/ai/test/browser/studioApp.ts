@@ -18,8 +18,11 @@ export const card = (): Definition => ({
 // settles; a path it hasn't got isn't there.
 export type Answers = Record<string, (body: Record<string, unknown>) => unknown>
 
+// The AI's own path for one its API answers itself (`/api/change` for `/api/ai/change`).
+const callOf = (path: string) => path.replace(/^\/api\/ai\//, '/api/')
+
 // The studio's server, as the studio asks it, over one library kept in memory, "news", and the AI's routes `answers`
-// has: with none, the studio's server runs no AI. Its API's own (`/api/ai/…`) answer with no ping, as a deployed one does.
+// has, answered by its API itself (`/api/ai/…`) as a hosted one is: with none, it answers no AI.
 export function serve(answers: Answers = {}) {
   const news = {
     drafts: [card()],
@@ -31,8 +34,9 @@ export function serve(answers: Answers = {}) {
   }
   const listed = [{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', widgets: 1 }]
   const answer = (method: string, path: string, body: Record<string, unknown>): unknown => {
-    if (path === '/api/ping') return Object.keys(answers).some((each) => !each.startsWith('/api/ai/')) ? { ok: true, ai: 'claude' } : undefined
-    if (answers[path]) return (news.asked.push(path), answers[path](body))
+    if (path === '/api/ai/hosted' && !answers[path]) return Object.keys(answers).length ? { hosted: true } : undefined
+    const answering = answers[path] ?? (path.startsWith('/api/ai/') ? answers[callOf(path)] : undefined)
+    if (answering) return (news.asked.push(path), answering(body))
     if (path === '/api/settings') return { settings: {} }
     if (path === '/api/libraries') return { libraries: listed }
     if (path === '/api/libraries/summary')

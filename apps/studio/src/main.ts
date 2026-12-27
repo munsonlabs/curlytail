@@ -1,12 +1,32 @@
 import '@curlytail/pegboard/style.css'
 import { addLucideIcons, lucideFromCdn } from '@curlytail/pegboard'
 import { createStudioApp, readStudioConfig, type SignedIn, type SignInOptions, signIn } from '@curlytail/studio'
+import { type AiStudioOptions, aiStudio } from '@curlytail/studio/modules/ai'
 import { builtInApp, buildsStudio } from '@curlytail/studio/modules/builds'
 import { modules } from './modules'
 
 addLucideIcons(lucideFromCdn('0.469.0'))
 
-const pages = modules.map((module) => (module.name === 'builds' ? buildsStudio({ followInstalls: import.meta.env.DEV }) : module))
+type LocalAi = AiStudioOptions['localAi']
+
+// On this machine, builds follows each new install, and the AI connects to the Curlytail AI running beside it.
+const pagesWith = (localAi: LocalAi) =>
+  modules.map((module) =>
+    module.name === 'builds'
+      ? buildsStudio({ followInstalls: import.meta.env.DEV })
+      : module.name === 'ai' && localAi
+        ? aiStudio({ localAi })
+        : module,
+  )
+
+// Only the dev server names it (`devStudioJson.ts`), so a build never asks, and never holds its token.
+async function localAiOnThisMachine(): Promise<LocalAi> {
+  if (!import.meta.env.DEV) return undefined
+  const named: LocalAi | null = await fetch('/local-ai.json')
+    .then((answer) => answer.json())
+    .catch(() => null)
+  return named ?? undefined
+}
 
 function showProblem(problem: string) {
   console.error(problem)
@@ -35,6 +55,7 @@ async function start() {
   const signedIn = config.oidc ? await signInOrSay(config.oidc) : undefined
   if (signedIn?.problem) return showProblem(signedIn.problem)
   const app = builtInApp(import.meta.env.VITE_APP_ADDRESS)
+  const pages = pagesWith(await localAiOnThisMachine())
   createStudioApp({ modules: pages, app, server: config.api, session: signedIn?.session }).mount('#studio')
 }
 

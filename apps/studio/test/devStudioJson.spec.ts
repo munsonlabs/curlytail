@@ -34,6 +34,13 @@ describe('the studio’s config on this machine', () => {
     })
   })
 
+  it('names the Curlytail AI dev:example runs beside it at its own address, apart from studio.json, and none unless told', () => {
+    const env = { CURLYTAIL_AI_URL: 'http://127.0.0.1:4317', CURLYTAIL_AI_TOKEN: 'a-token-made-for-this-run-alone' }
+    expect(ask('/local-ai.json', env).body).toEqual({ url: 'http://127.0.0.1:4317', token: 'a-token-made-for-this-run-alone' })
+    expect(ask('/studio.json', env).body).toEqual({ api: 'http://localhost:5198' })
+    expect(ask('/local-ai.json').body).toBeNull()
+  })
+
   it('leaves every other address to the dev server', () => {
     expect(ask('/libraries/news').passedOn).toBe(true)
   })

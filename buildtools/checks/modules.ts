@@ -158,7 +158,6 @@ const RELATIVE_IMPORT = /(?:\bfrom|\bimport\(?)\s*['"](\.{1,2}\/[^'"?]+)/g
 const RELATIVE_REACH: Record<string, string> = {
   'packages/vite.lib.ts': "every package's build, the same for each",
   'buildtools/': "the repo's own scripts: the loop tests' dev servers, a deploy's (tested beside the app it deploys) and the brand's marks",
-  'packages/ai-cli/src/vite.ts': "the AI in the API's dev server, loading modules that aren't published from source",
 }
 
 const mayReach = (target: string) => Object.keys(RELATIVE_REACH).some((path) => target === path || (path.endsWith('/') && target.startsWith(path)))

@@ -24,20 +24,22 @@ export interface ServeOptions {
   studio?: string
   // The apps a build may load, as their code runs here: any other a library names is refused.
   apps?: string[]
+  // A build reads feeds on this machine too, for a studio and its apps all running here.
+  onThisMachine?: boolean
   log: Log
   tools?: Partial<AiTools>
 }
 
 // The AI's routes on this machine for a studio hosted elsewhere (the AI module's `serveLocal`): on 127.0.0.1 only, the
 // token on every request, only the sites given. Its ping says its version, the AI it asks and its routes.
-export function serveAi({ port, token, origins, studio, apps = [], log, tools }: ServeOptions): Promise<LocalServer> {
+export function serveAi({ port, token, origins, studio, apps = [], onThisMachine, log, tools }: ServeOptions): Promise<LocalServer> {
   const say = timed(log)
   const load = async (address: string) =>
     apps.includes(address)
       ? loadAppInNode(address)
       : { problem: `This AI loads only the apps it was started with (--app), and ${address} isn't one.` }
   const routes = studio
-    ? buildRoutes(createBuilder({ studio, load, studioFor: buildStudio, headers: () => serverHeaders(), tools, log: say }))
+    ? buildRoutes(createBuilder({ studio, load, studioFor: buildStudio, headers: () => serverHeaders(), tools, onThisMachine, log: say }))
     : undefined
   let reached = false
   const ping = () => {

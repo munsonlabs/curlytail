@@ -13,7 +13,8 @@ host and no other module.
   - new widgets: `NewWidgetsAsked`, `WidgetsAnswer`, `NewWidgetsChecked` and `NewWidgetsPassed`;
   - a layout: `NewLayoutAsked`, `LayoutAnswer`, `NewLayoutChecked` and `SlotChanges`;
   - a block: `BlockAsked`, `BlockChecking`, `BlockRequest`, `BlockAnswer`, `BlockTried` and `MadeBlock`.
-- **In the studio:** an AI's call (`AiCall`, `CallOptions`) and a connection (`AiAddress`, `ConnectionStatus`).
+- **In the studio:** an AI's call (`AiCall`, `CallOptions`), a connection (`AiAddress`, `ConnectionStatus`), and the
+  studio part's options (`AiStudioOptions`).
 - **A build with no studio page open:** what it loads (`BuildApp`), reads and saves (`BuildStudio`), is asked
   (`BuildRequest`), says (`BuildStep`, `BuildPhase`) and makes (`Built`, `BuildJob`).
 - **An agent's tool** (`AgentTool`) and what it answers (`AgentAnswer`).

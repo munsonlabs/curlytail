@@ -1,5 +1,3 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import { getRequestListener } from '@hono/node-server'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { streamAnswer, wantsProgress } from '../stream'
@@ -55,14 +53,4 @@ export function jsonRoutes(handlers: JsonHandlers, { maxBodyBytes = 1024 * 1024,
     app.on(['GET', 'PUT', 'DELETE', 'PATCH'], path, (c) => c.body(null, 405))
   }
   return app
-}
-
-/**
- * The same routes as Node middleware, `(req, res, next)`: in Vite's dev server, or any server that
- * serves other things too. Anything that isn't one of its paths goes to `next`.
- */
-export function jsonMiddleware(handlers: JsonHandlers, options?: JsonRoutesOptions) {
-  const listen = getRequestListener(jsonRoutes(handlers, options).fetch)
-  return (req: IncomingMessage, res: ServerResponse, next: () => void) =>
-    Object.hasOwn(handlers, new URL(req.url ?? '/', 'http://localhost').pathname) ? listen(req, res) : next()
 }

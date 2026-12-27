@@ -1,4 +1,4 @@
-export { type AiRoutesOptions, createAiApp, createAiMiddleware, routeNames } from './routes'
+export { type AiRoutesOptions, createAiApp, routeNames } from './routes'
 export { AIS, type AiId, type Ask, type Job, MODELS, chooseAi, currentAi, modelFor } from './models'
 export type { AiTools } from './tools'
 export { type Log, timed } from './activity'

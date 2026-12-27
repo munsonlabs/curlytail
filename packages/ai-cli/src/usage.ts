@@ -1,5 +1,5 @@
 export const USAGE = `Usage:
-  curlytail-ai serve --origin https://studio.example.com [--studio https://studio.example.com --app <address>…] [--port 4317] [--tunnel] [--ai claude|codex] [--model …]
+  curlytail-ai serve --origin https://studio.example.com [--studio https://studio.example.com --app <address>… [--on-this-machine]] [--port 4317] [--tunnel] [--ai claude|codex] [--model …]
       Runs the Curlytail AI on this machine, on your own Claude Code login, for a studio hosted elsewhere: paste the
       address and token it prints into the studio's Settings → AI. It listens on 127.0.0.1 only, wants its token on
       every request, and answers only the studio's pages (--origin). CURLYTAIL_AI_TOKEN keeps one token between runs,
@@ -10,7 +10,8 @@ export const USAGE = `Usage:
       asked, else as this machine: a client of the studio's provider (CURLYTAIL_OIDC_ISSUER, CURLYTAIL_CLIENT_ID,
       CURLYTAIL_CLIENT_SECRET and CURLYTAIL_OIDC_AUDIENCE), or a token it has, CURLYTAIL_TOKEN. A build runs its app's
       code on this machine, so it loads only the apps named by --app, once for each: any editor of a library can change
-      its app's address.
+      its app's address. A build reads only public feeds, unless --on-this-machine says the studio and its apps run
+      here too, as dev servers; it never goes with --tunnel.
 
       --tunnel makes it reachable from the internet through a Cloudflare quick tunnel and prints that address: no
       account, a new address each run, cloudflared if it's installed, else Cloudflare's through npx. If the tunnel

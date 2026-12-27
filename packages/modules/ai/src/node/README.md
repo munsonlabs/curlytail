@@ -10,7 +10,7 @@ NDJSON, it answers `{ progress }` lines, then `{ answer }` or `{ error }`.
 
 | File               | What it is                                                                                                      |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `routes.ts`        | `aiRoutes({ routes, log, tools })`, every route at its path; `createAiApp`, `createAiMiddleware`, `routeNames`  |
+| `routes.ts`        | `aiRoutes({ routes, log, tools })`, every route at its path; `createAiApp` and `routeNames`                     |
 | `answers.ts`       | `ANSWERS`: what answers each call, needing no Node, for these routes and the API's own (`../hosted/`)           |
 | `models.ts`        | `AIS`, the AIs that answer; `MODELS`, the model each job is asked of; `currentAi` and `modelFor`, no Node       |
 | `askers.ts`        | `askAi`: Claude Code or Codex on this machine's login, as `currentAi` says                                      |
@@ -35,7 +35,7 @@ NDJSON, it answers `{ progress }` lines, then `{ answer }` or `{ error }`.
 | `libraryKit.ts`    | `libraryKit`: the kit a build and an agent check a library's widgets against, its extensions' blocks added      |
 | `activity.ts`      | A line for each request in the terminal: what it asks for, each step, how it ended                              |
 
-- Each route is at its path in `CALLS`. The middleware also answers `GET /api/ping` with the AI it asks.
+- Each route is at its path in `CALLS`. `serveLocal` answers `GET /api/ping` beside them, for a connection's check.
 - `MODELS` has one line a job: the model, and how hard it thinks. `CURLYTAIL_AI` picks the AI, Codex's models left to
   its own default. `CURLYTAIL_AI_MODEL` overrides the model for every job, each keeping its effort. `modelFor` names
   the job too, for an asker that counts.

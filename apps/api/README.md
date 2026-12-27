@@ -30,8 +30,7 @@ npm test             # the Worker, and pruning a branch's API
   condition, and in its tsconfig, each `@curlytail/studio/modules/<name>` is that module's server part.
 - It imports only `@curlytail/studio`'s entries and its peers, as an app outside would. CORS is `STUDIO_ORIGINS`, and
   its bucket `LIBRARIES`.
-- Its `vite.config.ts` is the exception, for this machine alone: it reads every package from source, and adds the
-  Curlytail AI's dev routes from `packages/ai-cli/src/vite.ts`, which no package exports.
+- Its `vite.config.ts` is the exception, for this machine alone: it reads every package from source.
 - On this machine, addressed as `localhost` or `127.0.0.1`, it needs no login: `npm run cloudflare` sets
   `LET_IN_THIS_MACHINE`, which the deployed Worker never has. With `OIDC_ISSUER` and `OIDC_AUDIENCE`
   set, as `dev:example` and `dev:oidc` set them, it lets in only that provider's tokens.
@@ -40,7 +39,8 @@ npm test             # the Worker, and pruning a branch's API
 - `AI_DAILY_LIMIT` is the tokens each person may spend a day on it, a whole number; unset, no limit. Set wrong, the AI
   answers nothing until it's put right.
 - In dev it keeps its libraries in `server/data/` (git ignores it), or the folder `STUDIO_DATA` names. Builds
-  offers `CURLYTAIL_APP` as a new library's app, and the Curlytail AI runs on the login of whoever runs it.
+  offers `CURLYTAIL_APP` as a new library's app. `npm run dev:example` runs `curlytail-ai serve` beside it, the AI the
+  dev studio connects to.
 - In dev, builds and extensions read addresses on this machine (`onThisMachine`). The Worker, under
   `npm run cloudflare` too, reads only public ones.
 - `wrangler.preview.json` is a branch's Worker, `curlytail-api-<branch>` on `curlytail-studio-previews`, its files in

@@ -1,7 +1,7 @@
 # ai/src/node/building
 
-Building a whole library with no studio page open, as the page builds one. `POST /api/build` (or a dev server's
-`/api/ai/build`) answers at once with a job, and the build runs behind it. Its steps are kept to be asked about
+Building a whole library with no studio page open, as the page builds one. `POST /api/build` answers at once with a
+job, and the build runs behind it. Its steps are kept to be asked about
 (`/api/build/status`).
 
 | File          | What it is                                                                                                |
@@ -18,7 +18,7 @@ Building a whole library with no studio page open, as the page builds one. `POST
 - A build is for the samples sent, else the feeds (the request's, else the library's, leaving out one that's down),
   else the kit's samples.
 - A feed is read through `tools.site.publicBytes`, as a site is: only from a public address, for ten seconds at most,
-  and left out when it's over 5 MB. With `onThisMachine` (the dev server's builder, `eval`) a feed here is read too.
+  and left out when it's over 5 MB. With `onThisMachine` (`serve --on-this-machine`, `eval`) a feed here is read too.
 - Its host hands it what it can't name: `load`, the app installed at an address (`loadAppInNode`), and `studioFor`, the
   studio as a build reads and saves it, made of the modules' clients.
 

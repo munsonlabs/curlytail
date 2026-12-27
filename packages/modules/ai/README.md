@@ -11,12 +11,12 @@ The AI, a module of the studio: widgets, layouts, a site's look and a library's 
 In the docs: [The AI](https://curlytail-docs.pages.dev/studio-package/the-studio/ai), and
 [the `curlytail-ai` command](https://curlytail-docs.pages.dev/ai/getting-started/introduction) that runs it.
 
-| Entry        | What it is                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------------- |
-| `./requests` | What the AI is asked and what its answers are held to, with no Vue and no Node                 |
-| `./studio`   | Its studio part (`defineModule`): the prompt, Match a website, the ask boxes and Settings → AI |
-| `./server`   | Its server part: the AI on the Claude API where the API holds a key, safe in a Worker          |
-| `./node`     | The AI's routes in Node, a library built with no page open, and an agent's tools               |
+| Entry        | What it is                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `./requests` | What the AI is asked and what its answers are held to, with no Vue and no Node               |
+| `./studio`   | Its studio part (`aiStudio()`): the prompt, Match a website, the ask boxes and Settings → AI |
+| `./server`   | Its server part: the AI on the Claude API where the API holds a key, safe in a Worker        |
+| `./node`     | The AI's routes in Node, a library built with no page open, and an agent's tools             |
 
 ## Changing it
 

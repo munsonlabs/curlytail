@@ -40,16 +40,14 @@ const submit = () => connect(url.value.trim(), token.value.trim())
     <div class="ai-settings">
       <StatusRow
         title="This studio’s own"
-        :color="ai.ownStatus.value === 'on' || ai.ownStatus.value === 'hosted' ? 'success' : 'neutral'"
+        :color="ai.ownStatus.value === 'hosted' ? 'success' : 'neutral'"
         :badge="ai.ownStatus.value === 'hosted' ? 'Hosted' : undefined"
         :note="
-          ai.ownStatus.value === 'on'
-            ? 'Its server answers, on the login of whoever runs it.'
-            : ai.ownStatus.value === 'hosted'
-              ? `Its API answers, on the Claude API with a key only it holds. ${todaySaid}`
-              : ai.ownStatus.value === 'checking'
-                ? 'Asking…'
-                : 'Its server runs no AI: connect one on your machine.'
+          ai.ownStatus.value === 'hosted'
+            ? `Its API answers, on the Claude API with a key only it holds. ${todaySaid}`
+            : ai.ownStatus.value === 'checking'
+              ? 'Asking…'
+              : 'Its server runs no AI: connect one on your machine.'
         "
       />
       <StatusRow v-if="state.status === 'on'" title="Yours" badge="In use" :detail="state.url" note="Keep it running while you work." color="success">

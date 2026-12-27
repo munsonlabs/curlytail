@@ -17,6 +17,8 @@ it for a library naming none, and mounts it. It imports `@curlytail/studio`'s en
    what to check.
 4. The studio calls the API it names. When `VITE_APP_ADDRESS` is set, the app built in is the one there (`builtInApp`,
    `@curlytail/studio/modules/builds`). On this machine, builds follows each new install (`followInstalls`).
+5. On this machine, the AI connects to the Curlytail AI the dev server names at `/local-ai.json`, if any (`aiStudio`'s
+   `localAi`). A build never asks for it.
 
 **`modules.ts`** imports each from `@curlytail/studio/modules/<name>`, which is its studio part on the page and its
 server part in the API. It lists:

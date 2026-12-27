@@ -1,20 +1,9 @@
 // @vitest-environment node
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
-import {
-  type AskProgress,
-  askClaude,
-  type JsonHandlers,
-  jsonMiddleware,
-  jsonRoutes,
-  type LocalServer,
-  sameToken,
-  serveLocal,
-} from '../../src/own-login'
+import { type AskProgress, askClaude, type JsonHandlers, jsonRoutes, type LocalServer, sameToken, serveLocal } from '../../src/own-login'
 import { type ClaudeEvent, createProgress } from '../../src/own-login/claude/claudeStream'
 import { lineReader } from '../../src/own-login/lines'
 
@@ -124,19 +113,6 @@ describe('reading the stream', () => {
       { stage: 'writing', written: '{"wid' },
       { stage: 'writing', written: '{"widgets":[' },
     ])
-  })
-})
-
-describe('jsonMiddleware', () => {
-  it('answers its own paths and passes the rest on', async () => {
-    const middleware = jsonMiddleware(handlers)
-    const server = createServer((req, res) => middleware(req, res, () => res.end('next')))
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-    const at = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
-    expect(await (await fetch(`${at}/elsewhere`)).text()).toBe('next')
-    const echoed = await fetch(`${at}/api/echo`, { method: 'POST', body: '[1]', headers: { 'content-type': 'application/json' } })
-    expect(await echoed.json()).toEqual({ echoed: [1] })
-    server.close()
   })
 })
 

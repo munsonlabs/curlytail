@@ -238,9 +238,6 @@ describe('building a library with no studio page open', () => {
     expect(builder.start({ library: 'sport' } as never).problem).toBe('Say what to build: "prompt".')
     expect(builder.start({ prompt: 'Seats' } as never).problem).toMatch(/"library"/)
     expect(builder.start({ prompt: 'Seats', library: 'sport', app: 'ftp://app.example.com' }).problem).toMatch(/"app"/)
-    expect(createBuilder({ studio: () => undefined, load: loadsTheKit, studioFor }).start({ prompt: 'Seats', library: 'sport' }).problem).toBe(
-      'This AI knows no studio to build for.',
-    )
     expect(builder.status({ job: 'not-one' }).problem).toMatch(/^No build not-one/)
   })
 

@@ -21,9 +21,9 @@ const sendTo =
       headers: { ...(token && { Authorization: `Bearer ${token}` }), ...(init.headers as Record<string, string>) },
     })
 
-// An AI's routes: a Curlytail AI at `url` with its token, the studio's own server (`url` its server's, no token), or
-// the studio's API answering them itself. Each call asks to hear how it's getting on, so a long one is heard all the
-// way and never left waiting quietly for a minute; one that can't say answers all at once.
+// An AI's routes: a Curlytail AI at `url` with its token, or the studio's API answering them itself. Each call asks to
+// hear how it's getting on, so a long one is heard all the way and never left waiting quietly for a minute; one that
+// can't say answers all at once.
 export function createAiClient({ url = '', token, send = sendTo(url, token), paths = CALLS }: AiClientOptions) {
   async function call(path: string, body?: unknown, { signal, onProgress }: CallOptions = {}) {
     const response = await send(path, {

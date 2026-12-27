@@ -22,14 +22,8 @@ Its commands and options, connecting it, building and its MCP server are in the 
   its `evaluate`. What the AI asks and checks is the module's, not this command's.
 - What keeps `serve` the studio's alone (127.0.0.1 only, its token on every request, only the `--origin` given) is
   held by `test/serve.spec.ts`. Its token is never an argument, where the shell's history would show it.
-- A build runs its app's studio entry here, so `serve` loads only the apps named by `--app`, and the dev server's AI
-  only apps on this machine.
-
-## In the API's dev server
-
-`curlytailAiPlugin()` (`src/vite.ts`) is the same AI in `apps/api`'s dev server, for the studio calling it. It serves
-its routes, and builds there for `/api/ai/build`, only for this machine. Node runs a Vite config's imports as they are,
-so it imports only Node's, and loads the rest through the dev server at its first request.
+- A build runs its app's studio entry here, so `serve` loads only the apps named by `--app`. It reads only public
+  feeds, unless whoever runs it says `--on-this-machine`, which never goes with `--tunnel`.
 
 ## Published as one bundle
 

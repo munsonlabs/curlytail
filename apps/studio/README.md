@@ -14,7 +14,7 @@ The studio as it's deployed: [`@curlytail/studio`](../../packages/studio)'s `cre
 | -------------------- | --------------------------------------------------------------------------------------- |
 | `index.html`, `src/` | The studio's page (`src/README.md`)                                                     |
 | `vite.config.ts`     | The page's dev server and build, the packages read from source, each module's page half |
-| `devStudioJson.ts`   | `/studio.json` on this machine, from the dev server's environment                       |
+| `devStudioJson.ts`   | `/studio.json` on this machine, and `/local-ai.json`, the AI beside it, from its env    |
 | `public/_headers`    | What Pages sends: no site may frame a page, and `/studio.json` is `no-cache`            |
 | `oidc/`              | `npm run dev:oidc`: the example's loop signing in through a stand-in OIDC provider      |
 
@@ -37,6 +37,8 @@ npm run test:loop    # the whole loop in Chromium: a widget edited, published an
   build never takes `studio.json` in by itself: the deploy writes it and puts it in the build.
 - `devStudioJson.ts` names the API at `STUDIO_API` (else 5198), and the provider when `dev:example` or `dev:oidc` sets
   `STUDIO_OIDC_ISSUER`, `STUDIO_OIDC_CLIENT_ID` and `STUDIO_OIDC_AUDIENCE`.
+- Its `/local-ai.json` is the `curlytail-ai serve` that `dev:example` runs, `CURLYTAIL_AI_URL` and `CURLYTAIL_AI_TOKEN`.
+  The token is apart from `studio.json`, which holds no secret, and only the dev server answers it.
 - A library naming no app is edited with `VITE_APP_ADDRESS`'s, empty in dev. The deploy sets it to the branch's own
   example app's install (`buildtools/deploy/cloudflare/addresses.ts`), and `dev:example` starts the API with
   `CURLYTAIL_APP` so a new library offers the example app's.

@@ -9,7 +9,6 @@ Claude Code, or OpenAI's Codex, on your own login, for a web page to use. It nee
 | `askClaude({ system, content, schema, model, effort, onProgress }, signal)` | Asks `claude -p`, and resolves its answer checked against `schema`       |
 | `askCodex({ system, content, schema, model, effort, onProgress }, signal)`  | `askClaude`'s twin on `codex exec`, on your ChatGPT login                |
 | `jsonRoutes(handlers, { maxBodyBytes, label })`                             | A Hono app of routes, each a JSON POST to a handler's JSON answer        |
-| `jsonMiddleware(handlers, options)`                                         | The same as Node middleware, `(req, res, next)`                          |
 | `serveLocal({ app, port, token, origins, ping })`                           | Serves `app` on 127.0.0.1 only, behind a token                           |
 | `sameToken(given, token)`                                                   | Compares tokens in the same time however much matches                    |
 | `openTunnel(url, { timeout, onStop, onFetch })`                             | Makes `serveLocal`'s address reachable through a Cloudflare quick tunnel |

@@ -260,6 +260,11 @@ export interface AiAddress {
 
 export type ConnectionStatus = 'off' | 'saved' | 'checking' | 'on' | 'error'
 
+export interface AiStudioOptions {
+  // The Curlytail AI running beside a studio on this machine, connected to unless this browser has another of its own.
+  localAi?: AiAddress
+}
+
 // An app as a build loads it where it's installed: its kit, its samples and how it reads a feed, and its version.
 export interface BuildApp {
   kit: Kit

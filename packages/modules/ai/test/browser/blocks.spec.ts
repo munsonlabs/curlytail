@@ -31,8 +31,8 @@ function memoryStorage() {
   }
 }
 
-// The studio's own server in the page, with the extensions module, and the AI's routes answered by `answers`; with a
-// `role`, "news" shared with everyone, and whoever the page signs in as that role across the studio.
+// The studio's own server in the page, with the extensions module, and its API answering the AI itself (`/api/ai/…`)
+// by `answers`; with a `role`, "news" shared with everyone, and whoever the page signs in as that role across the studio.
 async function studioWith(answers: Record<string, () => unknown>, role?: Role) {
   const storage = memoryStorage()
   let signedIn: true | { person: string; role: Role } = true
@@ -40,7 +40,7 @@ async function studioWith(answers: Record<string, () => unknown>, role?: Role) {
   const real = globalThis.fetch
   vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
     const asked = new URL(url instanceof Request ? url.url : url, location.href)
-    if (asked.pathname === '/api/ping') return Response.json({ ok: true })
+    if (asked.pathname === '/api/ai/hosted') return Response.json({ hosted: true })
     if (answers[asked.pathname]) return Response.json(answers[asked.pathname]!())
     if (!asked.pathname.startsWith('/api/') && !asked.pathname.startsWith('/published/')) return real(url, init)
     return (await handler.fetch(new Request(asked, init), { storage })) ?? new Response('Not here', { status: 404 })
@@ -75,7 +75,7 @@ afterEach(() => {
 describe('a new block, asked for on the Extensions page, in a browser', () => {
   it('draws in a sandboxed frame before Keep adds it to the library’s AI blocks extension', async () => {
     const blocks = vi.fn(() => ({ name: 'Dial', code: CODE, note: 'A dial filling to its value.' }))
-    const studio = await studioWith({ '/api/blocks': blocks })
+    const studio = await studioWith({ '/api/ai/blocks': blocks })
     unmount = studio.unmount
     await page.getByRole('textbox', { name: 'What to ask for' }).fill('A dial')
     await page.getByRole('button', { name: /^Generate/ }).click()
@@ -94,7 +94,7 @@ describe('a new block, asked for on the Extensions page, in a browser', () => {
 
 describe('a new block, for a viewer', () => {
   it('is off, the ask saying who can, with nothing to start from', async () => {
-    const studio = await studioWith({ '/api/blocks': () => ({}) }, 'viewer')
+    const studio = await studioWith({ '/api/ai/blocks': () => ({}) }, 'viewer')
     unmount = studio.unmount
     const field = page.getByRole('textbox', { name: 'What to ask for' })
     await expect.element(field).toBeDisabled()

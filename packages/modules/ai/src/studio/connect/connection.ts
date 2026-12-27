@@ -17,7 +17,7 @@ const state = reactive({
 })
 const notAnswering = () => `Your AI at ${state.url} isn’t answering. Is it still running?`
 
-// A request that finds the machine gone says so, and marks it, so the next goes to the studio's own AI if it has one.
+// A request that finds the machine gone says so, and marks it, so the next goes to the API's own AI if it has one.
 function guarded(call: AiCall): AiCall {
   return (request, options) =>
     call(request, options).catch((error: unknown) => {
@@ -52,6 +52,12 @@ export function useAiConnection() {
     }
   }
 
+  // The AI beside a studio on this machine is connected to unless this browser has another. One kept at its address is
+  // connected to again, as its token is new each run.
+  async function connectLocal({ url, token }: AiAddress) {
+    if (state.status === 'off' || (state.url === url && state.token !== token)) await connect(url, token)
+  }
+
   function disconnect() {
     Object.assign(state, { url: '', token: '', status: 'off', error: '' })
     kept.value = null
@@ -66,5 +72,5 @@ export function useAiConnection() {
     Object.assign(state, answered ? { status: 'on' } : { status: 'error', error: notAnswering() })
   }
 
-  return { state, calls, connect, disconnect, check }
+  return { state, calls, connect, connectLocal, disconnect, check }
 }
