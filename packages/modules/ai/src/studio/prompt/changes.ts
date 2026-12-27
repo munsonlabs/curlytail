@@ -28,12 +28,15 @@ export function compareDefinitions(before: Definition, after: Definition): Widge
   }
 }
 
-// A change said in a line: `1 added, 2 changed, 1 removed (summary)`.
+// A count of nodes and up to four of their ids, so a build that adds dozens is still a line: `2 changed (title, summary)`.
+const counted = (ids: string[], done: string) => `${ids.length} ${done} (${ids.slice(0, 4).join(', ')}${ids.length > 4 ? ', …' : ''})`
+
+// A change said in a line: `1 added (badge), 2 changed (title, summary), 1 removed (image)`.
 export function changesSaid({ added, changed, removed, widget }: WidgetChanges): string {
   const said = [
-    added.length && `${added.length} added`,
-    changed.length && `${changed.length} changed`,
-    removed.length && `${removed.length} removed (${removed.join(', ')})`,
+    added.length && counted(added, 'added'),
+    changed.length && counted(changed, 'changed'),
+    removed.length && counted(removed, 'removed'),
     widget && 'widget settings changed',
   ].filter(Boolean)
   return said.length ? `${said.join(', ')}.` : 'Nothing changed.'

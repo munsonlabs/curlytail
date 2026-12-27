@@ -205,6 +205,23 @@ describe('the AI’s ask boxes, in a browser', () => {
     await expect.element(page.getByRole('button', { name: 'Ask AI' })).toBeVisible()
   })
 
+  it('stands a busy card in at the end of the overview’s while new widgets are made, gone once they land', async () => {
+    let letGo = () => {}
+    const held = new Promise(
+      (resolve) => (letGo = () => resolve({ widgets: [quote()], samples: [{ id: 'q1', type: 'quote', title: 'Words matter' }] })),
+    )
+    serve({ '/api/widgets': () => held })
+    unmount = mountStudio('/libraries/news')
+    await page.getByRole('textbox', { name: 'What to ask for' }).fill('A quote card')
+    await page.getByRole('button', { name: /^Generate/ }).click()
+    const making = page.getByText('Making a widget…')
+    await expect.element(making).toBeVisible()
+    expect(making.element().closest('[aria-busy="true"]')).toBeTruthy()
+    letGo()
+    await expect.element(page.getByText('Not kept yet')).toBeVisible()
+    await expect.element(making).not.toBeInTheDocument()
+  })
+
   it('gives a prompt that didn’t go back to the box it was asked in, to change and send again', async () => {
     serve({ '/api/widgets': () => ({ widgets: [{ id: 'card', version: 2, root: { id: 'root', type: 'Nowhere' } }] }) })
     unmount = mountStudio('/libraries/news')

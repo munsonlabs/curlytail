@@ -130,6 +130,29 @@ describe('PromptField', () => {
     expect(prompt.find('.ai-ring').exists()).toBe(true)
   })
 
+  it('takes images pasted or dropped on it when it takes them, leaving text and other files to paste as ever', async () => {
+    const picture = new File(['png'], 'design.png', { type: 'image/png' })
+    const notes = new File(['words'], 'notes.txt', { type: 'text/plain' })
+    const prompt = mountField({ takesImages: true })
+    await prompt.find('form').trigger('paste', { clipboardData: { files: [picture, notes] } })
+    await prompt.find('form').trigger('drop', { dataTransfer: { files: [notes] } })
+    await prompt.find('form').trigger('drop', { dataTransfer: { files: [picture] } })
+    expect(prompt.emitted('images')).toEqual([[[picture]], [[picture]]])
+    const plain = mountField()
+    await plain.find('form').trigger('paste', { clipboardData: { files: [picture] } })
+    const running = mountField({ takesImages: true, running: true })
+    await running.find('form').trigger('drop', { dataTransfer: { files: [picture] } })
+    expect([plain.emitted('images'), running.emitted('images')]).toEqual([undefined, undefined])
+  })
+
+  it('dashes its edge while files are dragged over it, when it takes images', async () => {
+    const prompt = mountField({ takesImages: true })
+    await prompt.find('form').trigger('dragover', { dataTransfer: { types: ['Files'] } })
+    expect(prompt.find('form').attributes('data-dropping')).toBe('true')
+    await prompt.find('form').trigger('dragleave')
+    expect(prompt.find('form').attributes('data-dropping')).toBeUndefined()
+  })
+
   it('focuses its field when asked', async () => {
     const prompt = mountField()
     await prompt.vm.focus()

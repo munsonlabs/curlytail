@@ -17,12 +17,13 @@ What's asked is saved to a library's drafts, so each box is there only for whoev
 | `HomeAsk.vue`         | `home-ask`: what to make and in which library, sent to that library's overview to make (`?ask=`)                 |
 | `DraftAsk.vue`        | `draft-card`: the editor opened on a card's widget with the prompt open; a mark on one the AI made, waiting      |
 | `SampleAsk.vue`       | `draft-card-empty`: Generate a sample, its steps beside it, on a widget's card with no sample                    |
+| `MakingCard.vue`      | `drafts-end`: a busy card after the overview's last while its ask box makes new widgets                          |
 | `LibraryAsk.vue`      | `library-ask`: new widgets, described or from a website, added to the drafts with their samples                  |
 | `NewLayoutAsk.vue`    | `layouts-ask`: a new layout, described or like a site's front page; locked with `cantChange`                     |
 | `LayoutAsk.vue`       | `layout-top`: Ask AI in the layout editor (⌘J), changing the open layout                                         |
 | `BlockAsk.vue`        | `extensions-ask`: a new block, written as a web component, tried and kept or discarded; locked with `cantChange` |
 | `AskCard.vue`         | pegboard's `PromptField` as a card, with the studio's paw walking behind it (`MarkTrail`)                        |
-| `AskThread.vue`       | The one thread wherever the AI is asked: each run's steps and time, then Keep, Discard and Try another           |
+| `AskThread.vue`       | The one thread wherever the AI is asked: each run's steps and time, Keep, Discard, Try another and follow-ups    |
 | `LeaveChoice.vue`     | Leaving a page with an answer waiting: Keep and leave, Discard and leave, or Stay                                |
 | `starters.ts`         | What to start from (widgets, layouts, blocks), and what's typed as it's asked                                    |
 | `libraryForAi.ts`     | A library as the AI's asked about it: its kit with its components, its samples and feeds, its widgets            |

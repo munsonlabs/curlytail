@@ -89,6 +89,13 @@
   margin-block-start: 0.125rem;
 }
 
+/* An image dragged over a field that takes one. */
+:where(.prompt-field[data-dropping]) :where(.prompt-field-edge) {
+  outline: 1.5px dashed var(--editor-ai);
+  outline-offset: 0.25rem;
+  border-radius: 0.5625rem;
+}
+
 :where(.prompt-field[data-single]) {
   --prompt-field-lines: 1;
 }

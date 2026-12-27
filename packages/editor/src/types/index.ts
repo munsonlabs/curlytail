@@ -40,9 +40,10 @@ export interface PluginPartWith {
   menu?: (editor: Editor) => BaseMenuItem
 }
 
-// The widgets a plugin marks in the widget list, and a line it says under the list.
+// The widgets a plugin marks in the widget list, what it says beside each, and a line it says under the list.
 export interface WidgetMarks {
   marked: readonly string[]
+  label?: string
   note?: string
 }
 
@@ -97,6 +98,12 @@ export interface EditorSetup {
 }
 
 export type Edit = Definition | ((draft: Definition) => void)
+
+// `record: false` makes no undo step; `tell: false` draws the edit without telling the app, so it isn't saved.
+export interface ApplyOptions {
+  record?: boolean
+  tell?: boolean
+}
 
 export type Pointer = 'select' | 'try'
 
@@ -177,7 +184,7 @@ export interface Editor {
   resetDocks(): void
   select(id: string | undefined): void
   selectNode(id: string | undefined): void
-  apply(edit: Edit, options?: { record?: boolean }): void
+  apply(edit: Edit, options?: ApplyOptions): void
   edit(text: string): void
   undo(): void
   redo(): void

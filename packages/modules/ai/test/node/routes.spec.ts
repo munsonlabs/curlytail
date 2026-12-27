@@ -75,6 +75,20 @@ describe('the AI’s routes, a stand-in answering for the model', () => {
     expect(JSON.stringify(asked[1]!.content)).toContain('- Unknown node \\"nme\\"')
   })
 
+  it('ask a follow-up with the turn before as context, the widget as it is now still what to change', async () => {
+    const { ask, asked } = standIn(() => ({ edits: [], note: 'Bigger' }))
+    const turnBefore = { prompt: 'Two lines at most', answer: 'Two lines. 1 changed (name).' }
+    await post(
+      createAiApp({ tools: { ask } }),
+      '/api/change',
+      changeRequest({ prompt: 'Make it bigger', kind: 'tweak', kit, definition: seat, variant: 'base', turnBefore }),
+    )
+    const [said] = (asked[0]!.content as { type: string; text?: string }[]).flatMap((block) => (block.text ? [block.text] : []))
+    expect(said).toMatch(
+      /<widget>\n\{"version":2,"id":"seat"[\s\S]*<turn_before>\nAsked: Two lines at most\nAnswered: Two lines\. 1 changed \(name\)\.\n<\/turn_before>[\s\S]*<request>\nMake it bigger\n<\/request>/,
+    )
+  })
+
   it('ask a layout of the library’s widgets, and answer one the kit and the library pass', async () => {
     const front = {
       version: 1,

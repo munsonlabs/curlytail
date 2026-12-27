@@ -41,6 +41,13 @@ describe('an editor’s state', () => {
     expect(state.widgets[1]).toBe(quote)
   })
 
+  it('draws an edit it isn’t to tell the app of, with nothing to undo and nothing saved', () => {
+    const emit = vi.fn()
+    const state = createEditor({ kit, widgets: [card, quote], selectedId: 'card' }, { emit })
+    state.apply({ ...card, name: 'Only drawn' }, { tell: false })
+    expect([state.selected?.name, state.canUndo, emit.mock.calls]).toEqual(['Only drawn', false, []])
+  })
+
   it('applies the next widget whole, following its id when it has a new one', () => {
     const state = editor()
     state.apply({ ...card, id: 'renamed' })

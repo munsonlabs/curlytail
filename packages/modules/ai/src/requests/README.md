@@ -27,6 +27,8 @@ studio's prompt and a build with no studio open ask alike.
   the last try, and says how many tries an answer took.
 - **The schemas** are JSON Schemas with only the kit's blocks, props and paths. A `set` edit names one of `NODE_FIELDS`
   or `WIDGET_FIELDS`, which `createEditSchema` allows too.
+- **A follow-up** to a change carries the turn before (`turnBefore`: what was asked, what the answer did). It's said to
+  the model as context only: the widget sent is still what it changes.
 - **`applyEdits`** applies a model's edits, or a quick command's, in order to a copy. If one can't apply, nothing is.
 - **Advice** is worked out from definitions, not drawn. It's said once, and it's never a refusal. Spacing counts
   components too, as chips and flags are what's most often drawn tight.

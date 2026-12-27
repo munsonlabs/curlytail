@@ -345,8 +345,12 @@ const reload = () => {
               <ModuleParts place="draft-card-empty" :library="library" :definition="definition" :drafts="drafts" />
             </template>
           </DraftCard>
+          <ModuleParts v-if="group.id === 'widgets'" place="drafts-end" :library="library" />
         </CardGrid>
       </section>
+      <CardGrid v-if="!groups.some((group) => group.id === 'widgets') && host.partsAt('drafts-end').length">
+        <ModuleParts place="drafts-end" :library="library" />
+      </CardGrid>
       <BaseEmpty
         v-if="!drafts.length"
         variant="none"

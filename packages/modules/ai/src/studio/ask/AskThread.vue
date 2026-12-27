@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 import { useHost } from '@curlytail/editor/host'
 import { BaseButton, BaseCaption, EditorSegmented, PromptThread } from '@curlytail/pegboard'
+import { type Refinement, refinementsFor } from '../prompt/refinements'
 import { type RunEntry, promptShown, runLabel, waitingRun } from '../prompt/runLog'
 
 // What's been asked wherever the AI is asked, and how each went, step by step: Keep, Discard and Try another on what's
-// waiting, and, for what the kit couldn't draw, asking for it as a block on the Extensions page, where the studio has one.
+// waiting, a follow-up in a click on the latest answer, and, for what the kit couldn't draw, asking for it as a block on
+// the Extensions page, where the studio has one.
 const props = defineProps<{
   generated: {
     history: readonly RunEntry[]
@@ -17,6 +19,8 @@ const props = defineProps<{
     // A change drawn before or after, flipped while it waits.
     showing?: 'before' | 'after'
     flip?: () => void
+    // Where a follow-up can build on the answer: asks one of its refinements.
+    refine?: (refinement: Refinement) => unknown
   }
   library?: string
   // In the editor's prompt, under its field, rather than in a card.
@@ -27,6 +31,12 @@ const host = useHost()
 
 const entries = computed(() => props.generated.history.map((entry) => ({ ...entry, prompt: promptShown(entry.prompt), label: runLabel(entry) })))
 const waiting = computed(() => waitingRun(props.generated.history))
+const refinements = (entry: RunEntry) => (props.generated.refine ? refinementsFor(entry, props.generated.history) : [])
+const DECIDED = {
+  kept: { icon: 'i-lucide-check', text: 'Kept' },
+  discarded: { icon: 'i-lucide-undo-2', text: 'Discarded' },
+  replaced: { icon: 'i-lucide-corner-left-down', text: 'Changed again below' },
+}
 const SHOWING = [
   { value: 'before', label: 'Before' },
   { value: 'after', label: 'After' },
@@ -71,11 +81,20 @@ const buildBlock = (block: string) => host.go({ name: 'extensions', params: { li
           />
         </div>
       </template>
-      <BaseCaption
-        v-else-if="entry.decision"
-        :icon="entry.decision === 'kept' ? 'i-lucide-check' : 'i-lucide-undo-2'"
-        :text="entry.decision === 'kept' ? 'Kept' : 'Discarded'"
-      />
+      <BaseCaption v-else-if="entry.decision" v-bind="DECIDED[entry.decision]" />
+      <div v-if="refinements(entry).length" class="ask-thread-row" role="group" aria-label="Follow up">
+        <BaseButton
+          v-for="refinement in refinements(entry)"
+          :key="refinement.label"
+          :label="refinement.label"
+          :icon="refinement.icon"
+          size="xs"
+          color="neutral"
+          variant="soft"
+          :disabled="generated.keeping"
+          @click="generated.refine!(refinement)"
+        />
+      </div>
     </template>
   </PromptThread>
 </template>

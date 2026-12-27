@@ -20,9 +20,10 @@ import AskThread from '../ask/AskThread.vue'
 import { WIDGET_STARTERS, appStarters } from '../ask/starters'
 import { aiOf } from '../service'
 import { QUICK_COMMANDS } from './quickCommands'
-import { type RunEntry, waitingRun } from './runLog'
+import type { Refinement } from './refinements'
+import { type RunEntry, threadFor, waitingRun } from './runLog'
+import { type AttachedPicture, PICTURE_TYPES, readPicture } from './attachedPicture'
 import type { NewWidgets } from './useNewWidgets'
-import type { Picture } from '../../types/index'
 import type { WidgetChange } from './useWidgetChange'
 
 type Asker = UnwrapNestedRefs<WidgetChange> | UnwrapNestedRefs<NewWidgets>
@@ -49,7 +50,7 @@ const ai = aiOf(editor)
 
 const text = ref(props.draft ?? '')
 if (props.draft) emit('draft-used')
-const picture = ref<Picture & { url: string }>()
+const picture = ref<AttachedPicture>()
 const field = useTemplateRef<{ focus(): Promise<void> }>('field')
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
@@ -73,7 +74,7 @@ const canAsk = computed(() => props.asker.canGenerate)
 const placeholder = computed(() => {
   if (making.value) return 'Describe the widgets to add, or name a website to base them on…'
   return canAsk.value
-    ? 'Describe a change, or attach a design to copy…'
+    ? 'Describe a change, or paste or drop a design to copy…'
     : `Quick commands: ${QUICK_COMMANDS.map((command) => command.example).join(', ')}`
 })
 const newWidgets = computed(() => (appStarters(props.app) ?? WIDGET_STARTERS).slice(0, 4).map(({ icon, prompt }) => ({ icon, text: prompt })))
@@ -90,17 +91,17 @@ const suggestions = computed(() =>
       : QUICK_COMMANDS.slice(0, 4).map((command) => ({ icon: 'i-lucide-terminal', text: command.example })),
 )
 
-function attach(event: Event) {
+// Only a change takes a picture: new widgets are asked from words or a website.
+const takesPicture = computed(() => canAsk.value && !making.value)
+watch(takesPicture, (takes) => !takes && (picture.value = undefined))
+async function attach(files: readonly File[]) {
+  const file = files[0]
+  if (file) picture.value = (await readPicture(file)) ?? picture.value
+}
+function attachChosen(event: Event) {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
+  void attach([...(input.files ?? [])])
   input.value = ''
-  if (!file) return
-  const reader = new FileReader()
-  reader.onload = () => {
-    const url = String(reader.result)
-    picture.value = { url, mediaType: file.type, data: url.slice(url.indexOf(',') + 1) }
-  }
-  reader.readAsDataURL(file)
 }
 
 // The element picked on the canvas, unless it's the widget itself or it's been left out.
@@ -152,11 +153,14 @@ async function tryAnother(entry: RunEntry) {
   await props.asker.tryAnother?.(entry)
 }
 
+// A follow-up on the change just made, which the request carries as the turn before.
+const refine = (refinement: Refinement) => props.asker.run(refinement.prompt)
+
 const reviewerOf = (entry: RunEntry): Reviewer => props.reviewers?.[entry.mode] ?? props.asker
 const waiting = computed(() => waitingRun(props.asker.history))
 const current = computed(() => (making.value ? 'widgets' : 'change'))
 const thread = reactive({
-  history: computed(() => props.asker.history),
+  history: computed(() => threadFor(props.asker.history, editor.selectedId)),
   keeping: computed(() => !!waiting.value && reviewerOf(waiting.value).keeping),
   keep: (entry: RunEntry) => reviewerOf(entry).keep(),
   discard: (entry: RunEntry) => reviewerOf(entry).discard(),
@@ -164,6 +168,7 @@ const thread = reactive({
   flip: () => waiting.value && reviewerOf(waiting.value).flip?.(),
   // Asked again only by the asker open, for what it made.
   tryAnother: computed(() => (props.asker.canGenerate && waiting.value?.mode === current.value ? tryAnother : undefined)),
+  refine: computed(() => (props.asker.canGenerate && current.value === 'change' ? refine : undefined)),
 })
 </script>
 
@@ -180,10 +185,12 @@ const thread = reactive({
       :disabled="!!waiting"
       :locked="asker.running"
       :running="asker.running"
+      :takes-images="takesPicture"
       autofocus
       @send="send"
       @stop="asker.stop"
       @keydown="onKeydown"
+      @images="attach"
     >
       <template #head>
         <div class="prompt-bar-head">
@@ -214,9 +221,9 @@ const thread = reactive({
             <BaseBadge :label="`#${element}`" icon="i-lucide-mouse-pointer-2" color="primary" variant="soft" />
             <EditorIconButton icon="i-lucide-x" :label="`Leave #${element} out`" @click="leftOut = element" />
           </span>
-          <template v-if="canAsk && !making">
-            <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="prompt-bar-file" @change="attach" />
-            <BaseTooltip text="Attach a screenshot or design to copy">
+          <template v-if="takesPicture">
+            <input ref="fileInput" type="file" :accept="PICTURE_TYPES.join()" class="prompt-bar-file" @change="attachChosen" />
+            <BaseTooltip text="Attach, paste or drop a screenshot or design to copy">
               <EditorIconButton icon="i-lucide-paperclip" label="Attach a design" :disabled="asker.running" @click="fileInput?.click()" />
             </BaseTooltip>
           </template>

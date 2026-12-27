@@ -19,6 +19,7 @@ const emit = defineEmits<{
   send: [text: string]
   stop: []
   keydown: [event: KeyboardEvent]
+  images: [files: File[]]
 }>()
 const text = defineModel<string>({ default: '' })
 const labels = useLabels()
@@ -36,6 +37,23 @@ function send() {
   if (!canSend.value) return
   emit('send', text.value.trim())
   if (!props.keep) text.value = ''
+}
+
+// Images pasted or dropped on it go to the parent, where it takes them; anything else is pasted or dropped as ever.
+const takingImages = computed(() => props.takesImages && !props.locked && !props.running)
+const imagesIn = (transfer: DataTransfer | null) => [...(transfer?.files ?? [])].filter((file) => file.type.startsWith('image/'))
+const dropping = ref(false)
+function take(event: ClipboardEvent | DragEvent, transfer: DataTransfer | null) {
+  dropping.value = false
+  const images = takingImages.value ? imagesIn(transfer) : []
+  if (!images.length) return
+  event.preventDefault()
+  emit('images', images)
+}
+function onDragOver(event: DragEvent) {
+  if (!takingImages.value || !event.dataTransfer?.types.includes('Files')) return
+  event.preventDefault()
+  dropping.value = true
 }
 
 // The parent hears each key first (a list of its own to move through, Escape to close), and one it handles isn't sent.
@@ -76,7 +94,12 @@ function onKeydown(event: KeyboardEvent) {
     :class="['prompt-field', ui?.root]"
     :data-variant="variant"
     :data-single="single || undefined"
+    :data-dropping="dropping || undefined"
     @submit.prevent="send"
+    @paste="take($event, $event.clipboardData)"
+    @dragover="onDragOver"
+    @dragleave="dropping = false"
+    @drop="take($event, $event.dataTransfer)"
   >
     <slot name="head" />
     <component :is="inline ? AiRing : 'div'" data-slot="edge" :class="['prompt-field-edge', ui?.edge]">

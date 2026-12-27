@@ -14,6 +14,8 @@ export const docs: ComponentDocs = {
     disabled: "Nothing can be sent (there's nowhere to send it yet); the field can still be typed in.",
     locked: "The field can't be typed in, while what was sent runs, say.",
     keep: "Keeps what's typed once it's sent, for the parent to clear (or give back, if it didn't go).",
+    takesImages:
+      'Images pasted (⌘V) or dropped on it are emitted as `images`, not pasted as text, its edge dashed while one is dragged over it. Not while `locked` or `running`.',
     autofocus: "Focused when it's drawn.",
     loading:
       'Standing in while what asks is still loading: its own card, as tall as it will be (its lines, its foot, its button), a bar where each goes and nothing to type in, busy to a screen reader. `variant` and `single` shape it as they will the field.',
@@ -25,6 +27,12 @@ export const docs: ComponentDocs = {
   },
   models: {
     modelValue: "What's typed.",
+  },
+  events: {
+    send: "What's typed, trimmed, sent with the button or ⌘↵.",
+    stop: 'Stop, pressed while it runs.',
+    keydown: 'Each key, heard before the field sends: one the parent handles (`preventDefault`) isn’t sent.',
+    images: 'The image files pasted or dropped on it, with `takesImages`.',
   },
   usage: `<script setup lang="ts">
 import { ref } from 'vue'

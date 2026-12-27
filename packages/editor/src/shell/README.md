@@ -21,7 +21,8 @@ The bars floating round the canvas, each an `EditorPill`, and how they fold.
   the window.
 - The plugins' parts go in fixed places: `toolbarStart` after undo, `toolbar` last, `bottomBar` first in the bottom bar.
 - Each panel's button is marked `data-tour="panel-button-<id>"`, which the tour points at.
-- The widget list marks what each plugin's `widgetMarks` names, and says its `note` under the list.
+- The widget list marks what each plugin's `widgetMarks` names, saying its `label` beside each, and its `note` under
+  the list.
 
 **Folding.** The editor's `compact` is how far the top folds to fit the window. Pegboard's `useFitLevel` raises it a
 step at a time, until no two bars meet, none runs off the window, and none is squeezed:

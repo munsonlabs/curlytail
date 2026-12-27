@@ -9,6 +9,7 @@ export interface PromptFieldProps {
   disabled?: boolean
   locked?: boolean
   keep?: boolean
+  takesImages?: boolean
   autofocus?: boolean
   loading?: boolean
   ui?: {

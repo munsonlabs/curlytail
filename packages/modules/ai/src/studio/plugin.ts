@@ -17,7 +17,8 @@ export function aiPlugin(ai: AiService, { library, workspace }: PluginContext) {
     provides: { ai },
     setup: () => void ai.checkOwn(),
     top: [AskButton],
-    overlays: [{ component: AiPrompt, props: { workspace, keepFonts: (fonts: FontUpload[]) => ai.keepFonts(library, fonts) } }],
+    overlays: [{ component: AiPrompt, props: { library, workspace, keepFonts: (fonts: FontUpload[]) => ai.keepFonts(library, fonts) } }],
+    widgetMarks: () => ({ marked: ai.waitingWidgets[library] ?? [], label: 'Not kept yet' }),
     themeTools: [{ component: MatchSite, show: () => !!ai.call('extractTheme') }],
     shortcuts: [{ label: 'The AI', items: [{ keys: ['meta', 'j'], label: 'Ask AI about this widget' }] }],
     tour: () => [
@@ -25,7 +26,7 @@ export function aiPlugin(ai: AiService, { library, workspace }: PluginContext) {
         target: tourTarget('prompt'),
         side: 'bottom',
         title: 'Describe a change',
-        body: 'Say what to change, or paste a design to copy, then Generate: quick commands land at once, anything else goes to the AI, checked against your kit. Then Keep it, Discard it or Try another.',
+        body: 'Say what to change, or paste or drop in a design to copy, then Generate: quick commands land at once, anything else goes to the AI, checked against your kit. Then Keep it, Discard it or Try another.',
         tips: ['“title 2 lines”, “hide summary” and “accent #b91c1c” need no AI', 'Right-click an element to ask about it'],
       },
     ],

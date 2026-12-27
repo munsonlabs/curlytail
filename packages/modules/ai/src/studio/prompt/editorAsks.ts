@@ -10,12 +10,13 @@ import { useNewWidgets } from './useNewWidgets'
 import { useWidgetChange } from './useWidgetChange'
 
 interface EditorAsksOptions {
+  library: string
   workspace?: LibraryWorkspace
   keepFonts: (fonts: FontUpload[]) => Promise<void>
 }
 
 // Everything asked in one editor, in one thread: a change to the open widget, new widgets, and a website's look.
-export function createEditorAsks(editor: Editor, ai: AiService, { workspace, keepFonts }: EditorAsksOptions) {
+export function createEditorAsks(editor: Editor, ai: AiService, { library, workspace, keepFonts }: EditorAsksOptions) {
   const log = createRunLog()
   // Its own edits while an answer waits (flipping a change to before and after) get past its guard.
   let own = false
@@ -59,6 +60,12 @@ export function createEditorAsks(editor: Editor, ai: AiService, { workspace, kee
     () => newWidgets.review,
     (waiting) => waiting?.widgets[0] && editor.select(waiting.widgets[0]),
   )
+  // Marked in the widget list while they wait (the plugin's `widgetMarks`).
+  watch(
+    () => newWidgets.review?.widgets,
+    (ids) => (ai.waitingWidgets[library] = ids ?? []),
+  )
+  onScopeDispose(() => delete ai.waitingWidgets[library])
   const siteLook = reactive(useSiteLook({ editor, call: () => ai.call('extractTheme'), keepFonts, log }))
 
   // While an answer waits, the editor's edits wait for Keep or Discard, the prompt opening to say so. Other widgets can

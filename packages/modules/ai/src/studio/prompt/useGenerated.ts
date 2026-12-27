@@ -140,7 +140,10 @@ export function useGenerated<Waiting>({ call, log, putBack, save, rerun }: Gener
       const before = waitingRun(log.entries)
       const fields = await options.accept(asked.passed, asked.answer)
       // A new answer waiting takes the place of the one before it, as a block asked again does.
-      if (fields.waiting && before) delete before.waiting
+      if (fields.waiting && before) {
+        delete before.waiting
+        before.decision = 'replaced'
+      }
       result.value = { ok: true, note: asked.answer.note }
       run.finish('done', { note: asked.answer.note, ...fields })
       return true

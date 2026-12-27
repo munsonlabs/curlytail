@@ -85,7 +85,15 @@ watch(
   () => newWidgets.review?.widgets,
   (ids) => (ai.waitingWidgets[props.library] = ids ?? []),
 )
-onBeforeUnmount(() => delete ai.waitingWidgets[props.library])
+// A card stands in for them at the end of the overview's while they're made.
+watch(
+  () => newWidgets.running,
+  (making) => (making ? ai.makingWidgetsIn.add(props.library) : ai.makingWidgetsIn.delete(props.library)),
+)
+onBeforeUnmount(() => {
+  delete ai.waitingWidgets[props.library]
+  ai.makingWidgetsIn.delete(props.library)
+})
 const stop = () => (layoutAsk.running ? layoutAsk.stop() : newWidgets.stop())
 
 const MODES = [

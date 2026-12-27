@@ -13,11 +13,14 @@ export interface RunEntry extends PromptThreadEntry {
   mode: 'change' | 'widgets' | 'layout' | 'layout-change' | 'block' | 'sample' | 'look'
   // What it was about: the widget's, the layout's or the website's name.
   about?: string
+  // The widget a change was to, by id: the editor's thread is the open widget's.
+  widget?: string
   steps: PromptThreadStep[]
   // What it made waits to be kept or discarded.
   waiting?: true
   missing?: MissingBlock[]
-  decision?: 'kept' | 'discarded'
+  // Kept, discarded, or replaced by an answer asked for on top of it before either.
+  decision?: 'kept' | 'discarded' | 'replaced'
   // Said beside what's waiting when something was tried before it was kept or discarded.
   nudge?: string
 }
@@ -37,6 +40,10 @@ export const runLabel = ({ mode, about, label }: RunEntry) =>
 
 // The latest change waiting for a decision, kept or discarded.
 export const waitingRun = (entries: readonly RunEntry[]) => entries.findLast((entry) => entry.status === 'done' && entry.waiting && !entry.decision)
+
+// What the editor's thread shows with a widget open: what was asked about it, and what wasn't about any one widget.
+export const threadFor = (entries: readonly RunEntry[], widget: string | undefined) =>
+  entries.filter((entry) => entry.widget === undefined || entry.widget === widget)
 
 const ANOTHER_TAKE = '\n\n(Another take: different from the one just discarded.)'
 

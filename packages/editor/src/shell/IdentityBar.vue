@@ -12,7 +12,8 @@ const open = ref(false)
 const search = ref('')
 const nameOf = (widget?: Definition) => (widget ? (widget.name ?? widget.id) : 'No widget')
 const marks = computed(() => editor.fromPlugins('widgetMarks'))
-const marked = computed(() => new Set(marks.value.flatMap((each) => each.marked)))
+// Each widget a plugin marks, with what the plugin says beside it, if anything.
+const marked = computed(() => new Map(marks.value.flatMap(({ marked, label }) => marked.map((id) => [id, label] as const))))
 const notes = computed(() => marks.value.flatMap((each) => (each.note ? [each.note] : [])))
 
 function pick(id: string) {
@@ -27,7 +28,7 @@ const groups = computed((): BasePaletteGroup[] =>
     items: group.items.map(({ widget, suffix, icon }) => ({
       id: widget.id,
       label: nameOf(widget),
-      suffix,
+      suffix: marked.value.get(widget.id) ?? suffix,
       icon,
       active: widget.id === editor.selectedId,
       ...(marked.value.has(widget.id) && { chip: { color: 'primary' as const } }),

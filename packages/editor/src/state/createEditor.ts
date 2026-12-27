@@ -11,7 +11,7 @@ import { useReader } from '../canvas/useReader'
 import type { JsonEditorExposed } from '@curlytail/pegboard/json'
 import { widgetProblem } from '../json/widgetProblem'
 import type { EditorMode } from '../shell/editorModes'
-import type { Edit, EditKind, Pointer, Editor, EditorPanel, EditorProps, EditorSetup, EditorState, VariantChoice } from '../types'
+import type { ApplyOptions, Edit, EditKind, Pointer, Editor, EditorPanel, EditorProps, EditorSetup, EditorState, VariantChoice } from '../types'
 import { usePlugins } from '../plugins/usePlugins'
 import { useIssues } from './useIssues'
 import { useLook } from './useLook'
@@ -119,11 +119,14 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     },
   )
 
-  // A drag's moves after its first are `{ record: false }`, so the drag is one undo step.
-  function apply(edit: Edit, options?: { record?: boolean }) {
+  // A drag's moves after its first are `{ record: false }`, so the drag is one undo step. `{ tell: false }` only draws
+  // it: the app isn't told, so nothing's saved, as a plugin shows a change it hasn't kept.
+  function apply(edit: Edit, { record, tell = true }: ApplyOptions = {}) {
     const current = selected.value
     if (!current) throw new Error('[curlytail] There’s no widget open to edit: select one first.')
-    editable.apply(typeof edit === 'function' ? edited(current, edit) : edit, options)
+    const next = typeof edit === 'function' ? edited(current, edit) : edit
+    if (tell) editable.apply(next, { record })
+    else widgets.value = widgets.value.map((widget) => (widget.id === current.id ? next : widget))
   }
 
   const plugins = usePlugins(

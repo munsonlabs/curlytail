@@ -28,6 +28,7 @@ export { useLayouts } from './sync/useLayouts'
 export { changedTemplate, isTemplatedWidget, missingFromTemplate, templateStatus, templateUpdates } from './page/template'
 export type { Rule, RulePath } from './match/conditions'
 export type {
+  ApplyOptions,
   DraftStatus,
   Edit,
   Editor,

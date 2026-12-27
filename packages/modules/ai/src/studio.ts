@@ -14,6 +14,7 @@ export default defineModule({
     'library-ask': () => import('./studio/ask/LibraryAsk.vue'),
     'draft-card': () => import('./studio/ask/DraftAsk.vue'),
     'draft-card-empty': () => import('./studio/ask/SampleAsk.vue'),
+    'drafts-end': () => import('./studio/ask/MakingCard.vue'),
     'layouts-ask': () => import('./studio/ask/NewLayoutAsk.vue'),
     'layout-top': () => import('./studio/ask/LayoutAsk.vue'),
     'extensions-ask': () => import('./studio/ask/BlockAsk.vue'),

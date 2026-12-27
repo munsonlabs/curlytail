@@ -19,11 +19,12 @@ drawn.
 - `answering`, whether anything does;
 - `hostedToday`, where the person stands today with the API's own AI, as `/api/ai/hosted` last said;
 - `bar`, whether the prompt is open and the text it opens with; `ask(draft)` opens it and `close()` closes it;
-- `waitingWidgets`, new widgets waiting to be kept, by library, which the overview's cards mark;
+- `waitingWidgets`, new widgets waiting to be kept, by library, which the overview's cards and the widget list mark;
+- `makingWidgetsIn`, the libraries whose ask box is making new widgets, for `MakingCard` to stand in for them;
 - the app's `guide`, and `keepFonts`.
 
 **`plugin.ts`** puts Ask AI top centre and the prompt as an overlay. Match a website is in the Theme tab while something
-can answer it. It adds ⌘J to the shortcuts sheet and a step to the tour. It gives other plugins the `ai` service, which
+can answer it. New widgets waiting are Not kept yet in the widget list (`widgetMarks`). It adds ⌘J to the shortcuts sheet and a step to the tour. It gives other plugins the `ai` service, which
 the inspector's Ask the AI reaches.
 
 **`ask/`** has a box on Home, a library's overview, its Layouts page, the layout editor and its Extensions page.

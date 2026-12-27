@@ -11,6 +11,12 @@ export interface Picture {
   data: string
 }
 
+// The turn before a follow-up ("make it bigger"), for the model to read it by: what was asked, and what the answer did.
+export interface TurnBefore {
+  prompt: string
+  answer: string
+}
+
 // What a check says of an answer: it passed, with what it made of it, or why it won't do, or what would make it better.
 export type Checked<Passed> = { passed: Passed } | { problems: string[]; advice?: true }
 

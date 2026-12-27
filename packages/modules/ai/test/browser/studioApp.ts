@@ -14,7 +14,8 @@ export const card = (): Definition => ({
   root: { id: 'root', type: 'Stack', children: [{ id: 'title', type: 'Text', props: { text: 'Harbour reopens' } }] },
 })
 
-// What the AI answers, by its path (`/api/change`), as a stand-in for a model; a path it hasn't got isn't there.
+// What the AI answers, by its path (`/api/change`), as a stand-in for a model, or a promise of it, answered when it
+// settles; a path it hasn't got isn't there.
 export type Answers = Record<string, (body: Record<string, unknown>) => unknown>
 
 // The studio's server, as the studio asks it, over one library kept in memory, "news", and the AI's routes `answers`
@@ -54,7 +55,7 @@ export function serve(answers: Answers = {}) {
   vi.stubGlobal('fetch', async (url: string | URL, init: RequestInit = {}) => {
     const address = new URL(String(url), location.origin)
     if (address.origin !== location.origin) return new Response('Gone', { status: 404 })
-    const answered = answer(init.method ?? 'GET', address.pathname, typeof init.body === 'string' ? JSON.parse(init.body) : {})
+    const answered = await answer(init.method ?? 'GET', address.pathname, typeof init.body === 'string' ? JSON.parse(init.body) : {})
     return answered === undefined ? Response.json({ error: 'No such thing.' }, { status: 404 }) : Response.json(answered)
   })
   return news

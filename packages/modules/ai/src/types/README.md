@@ -6,6 +6,7 @@ host and no other module.
 - **The app's guide:** its examples for the AI's rules (`AiGuide`).
 - **A library's score** for some data (`LibraryScore`).
 - **A picture** as a model takes one (`Picture`): base64, and what kind it is.
+- **The turn before** a follow-up (`TurnBefore`): what was asked, and what the answer did.
 - **What a check says of an answer** (`Checked`): `{ passed }`, or why it won't do, `{ problems }`, or what would make it
   better, `{ problems, advice: true }`.
 - **What each kind of answer is asked for with, answers in and is held to:**
