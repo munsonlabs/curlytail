@@ -16,7 +16,11 @@ describe('a widget’s height, in a browser', () => {
     const screen = await render(Widget, { props: { kit, definition: card }, container: document.body.appendChild(document.createElement('div')) })
     await expect.element(screen.getByText('Ferry back on time')).toBeVisible()
     const root = screen.container.querySelector<HTMLElement>('.w-root')!.getBoundingClientRect()
-    await expect.poll(() => drew.mock.lastCall).toEqual(['card', root.width, root.height])
+    await expect.poll(() => drew.mock.lastCall?.[0]).toBe('card')
+    // A size observer and getBoundingClientRect can round a fraction of a pixel apart, as screens and fonts differ.
+    const [, width, height] = drew.mock.lastCall!
+    expect(width).toBeCloseTo(root.width, 1)
+    expect(height).toBeCloseTo(root.height, 1)
   })
 
   it('isn’t told while the widget is drawn as a skeleton', async () => {
