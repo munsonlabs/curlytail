@@ -14,6 +14,7 @@ app, built to a static page of HTML for every address. It reads pegboard from it
 | `content/`          | The pages, as Markdown: the home page, then a folder for the guide and each package, a tab each |
 | `markdown/`         | Reading `content/` as the site is built: each page a Vue component, and the site's map          |
 | `src/`              | The site as a Vue app: pegboard's docs layout around each page, its home page's parts           |
+| `diagrams/`         | `curlytail.excalidraw`, how Curlytail fits and flows: open it in excalidraw.com to read or edit |
 | `scripts/build.ts`  | The build: the app, then every page drawn as HTML, and the sitemaps, `llms.txt` and raw pages   |
 | `scripts/`          | Beside it: the brand marks served, the files beside the pages, and the checks below             |
 | `public/landing/`   | The home page's one picture: the sample recipe's photo                                          |
