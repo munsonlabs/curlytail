@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Definition, LayoutDefinition, TokenValues } from '@curlytail/core'
 import { useLayouts } from '@curlytail/editor'
@@ -7,12 +7,13 @@ import { useHost } from '@curlytail/editor/host'
 import { BaseCheckbox, BaseTooltip, EditorSegmented, PromptStarters, SiteIcon, useNotify } from '@curlytail/pegboard'
 import { typedSite } from '@curlytail/sdk/addresses'
 import { layoutFrom } from '../../requests/newLayout'
-import { createRunLog } from '../prompt/runLog'
+import { type RunEntry, createRunLog } from '../prompt/runLog'
 import { useLayoutAsk } from '../prompt/useLayoutAsk'
 import { useNewWidgets } from '../prompt/useNewWidgets'
 import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
+import LeaveChoice from './LeaveChoice.vue'
 import { libraryForAi } from './libraryForAi'
 import { WIDGET_STARTERS, appStarters, type Starter, widgetsPrompt } from './starters'
 
@@ -63,21 +64,28 @@ const layoutAsk = reactive(
   }),
 )
 let builtFromSite: string | undefined
+// What's waiting is kept, discarded or asked for again by the asker that made it.
+const askerOf = (entry: RunEntry) => (entry.mode === 'layout' ? layoutAsk : newWidgets)
 const reviewer = reactive({
   history: computed(() => newWidgets.history),
-  keep() {
-    if (layoutAsk.review) layoutAsk.keep()
-    else newWidgets.keep()
+  async keep(entry: RunEntry) {
+    await askerOf(entry).keep()
     if (builtFromSite && hasLayouts) void layoutAsk.run(layoutFrom(builtFromSite))
     builtFromSite = undefined
   },
-  discard() {
-    if (layoutAsk.review) layoutAsk.discard()
-    else newWidgets.discard()
+  discard(entry: RunEntry) {
+    askerOf(entry).discard()
     builtFromSite = undefined
   },
+  tryAnother: (entry: RunEntry) => askerOf(entry).tryAnother?.(entry),
 })
 const running = computed(() => newWidgets.running || layoutAsk.running)
+// Marked on their cards while they wait.
+watch(
+  () => newWidgets.review?.widgets,
+  (ids) => (ai.waitingWidgets[props.library] = ids ?? []),
+)
+onBeforeUnmount(() => delete ai.waitingWidgets[props.library])
 const stop = () => (layoutAsk.running ? layoutAsk.stop() : newWidgets.stop())
 
 const MODES = [
@@ -106,10 +114,9 @@ function start(starter: Starter) {
 
 function ask(typed: string) {
   const prompt = mode.value === 'website' ? (typedSite(typed) ? widgetsPrompt(typed) : undefined) : typed.trim()
-  if (!prompt) return
+  if (!prompt) return false
   builtFromSite = mode.value === 'website' ? typedSite(typed) : undefined
-  text.value = ''
-  void newWidgets.run(prompt, { cover: coverKit.value ? 'kit' : undefined })
+  return newWidgets.run(prompt, { cover: coverKit.value ? 'kit' : undefined })
 }
 
 // Sent here asking (`?ask=`, from home): asked at once, and the address forgets it, so a reload doesn't ask again.
@@ -118,7 +125,9 @@ const asked = typeof route.query.ask === 'string' ? route.query.ask.trim() : ''
 if (asked) {
   void useRouter().replace({ query: { ...route.query, ask: undefined } })
   mode.value = typedSite(asked) ? 'website' : 'describe'
-  void ai.checkOwn().then(() => ask(asked))
+  void ai.checkOwn().then(async () => {
+    if (!(await ask(asked))) text.value = asked
+  })
 }
 </script>
 
@@ -129,9 +138,9 @@ if (asked) {
       v-model:text="text"
       :placeholder="placeholder"
       :single="mode === 'website'"
-      :action="mode === 'website' ? 'Build from it' : 'Make it'"
       :running="running"
-      @ask="ask"
+      :waiting="!!newWidgets.review || !!layoutAsk.review"
+      :send="ask"
       @stop="stop"
     >
       <template v-if="mode === 'website'" #lead><SiteIcon :url="site" /></template>
@@ -142,6 +151,7 @@ if (asked) {
       <template v-if="newWidgets.history.length" #answer><AskThread :generated="reviewer" :library="props.library" /></template>
     </AskCard>
     <PromptStarters v-if="!newWidgets.history.length" :items="starters" :columns="4" @pick="start($event as Starter)" />
+    <LeaveChoice :asks="[newWidgets, layoutAsk]" />
   </section>
 </template>
 

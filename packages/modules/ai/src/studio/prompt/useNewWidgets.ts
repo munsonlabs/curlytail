@@ -1,4 +1,4 @@
-import { type Ref, toRaw, watch } from 'vue'
+import { type Ref, toRaw } from 'vue'
 import type { Definition, Kit, TokenValues } from '@curlytail/core'
 import { iconNamesFor } from '@curlytail/sdk/checks'
 import { siteIn, siteName } from '@curlytail/sdk/addresses'
@@ -32,7 +32,6 @@ interface Waiting {
   widgets: string[]
   samplesBefore?: readonly unknown[]
   lookBefore?: TokenValues
-  library: Definition[]
 }
 
 // New widgets from one prompt: whole widgets, each held to the kit and the library and asked again until they fit, added
@@ -45,16 +44,11 @@ export function useNewWidgets(options: NewWidgetsOptions) {
     if (waiting.lookBefore) look.setVars(waiting.lookBefore)
     if (waiting.samplesBefore) setSamples(waiting.samplesBefore)
   }
-  const generated = useGenerated<Waiting>({ call, log, putBack })
+  const generated = useGenerated<Waiting>({ call, log, putBack, rerun: (prompt) => run(prompt) })
   const { review } = generated
 
-  // Any other change to the library keeps them.
-  watch(widgets, (list) => {
-    if (review.value && toRaw(list) !== review.value.library) generated.keep()
-  })
-
-  async function run(prompt: string, { cover }: { cover?: 'kit' } = {}) {
-    if (!prompt.trim() || generated.running.value) return
+  async function run(prompt: string, { cover }: { cover?: 'kit' } = {}): Promise<boolean> {
+    if (!prompt.trim() || generated.running.value) return false
     const logged = log.start({ mode: 'widgets', prompt })
     const site = siteIn(prompt)
     const lookNow = look.vars()
@@ -71,7 +65,7 @@ export function useNewWidgets(options: NewWidgetsOptions) {
     // Read while the model answers, not before: an answer checked before it's here is advised of no icons.
     let iconNames: Set<string> | undefined
     void iconNamesFor(kit()).then((names) => (iconNames = names))
-    await generated.ask<WidgetsAnswer & { missing?: unknown }, NewWidgetsPassed>(logged, {
+    return generated.ask<WidgetsAnswer & { missing?: unknown }, NewWidgetsPassed>(logged, {
       noAi: 'No AI is connected to ask for new widgets.',
       firstStep: 'Asking for new widgets',
       detail: () => (site ? `reading ${siteName(site)} first` : 'a build: the larger model'),
@@ -106,7 +100,6 @@ export function useNewWidgets(options: NewWidgetsOptions) {
         if (tokens.length) look.setVars({ ...lookNow, ...theme })
         review.value = {
           widgets: next.map((widget) => widget.id),
-          library,
           ...(samplesChanged && { samplesBefore: samplesNow }),
           ...(tokens.length && { lookBefore: lookNow }),
         }

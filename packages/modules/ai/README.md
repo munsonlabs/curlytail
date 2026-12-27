@@ -22,6 +22,8 @@ In the docs: [The AI](https://curlytail-docs.pages.dev/studio-package/the-studio
 
 - **One loop asks.** `askUntilItFits` is used by the studio's prompt, a headless build and `eval` alike, so an answer
   gets the same tries and checks wherever it's asked for: up to `MAX_ATTEMPTS`, each told what was wrong with the last.
+- **Every place in the studio asks alike,** through `useGenerated`, shown in `AskThread`: its steps, Stop, then Keep,
+  Discard or Try another. The buttons are Generate, Stop, Keep, Discard and Try another wherever it's asked.
 - **The schema narrows, the checks decide.** The schema (`createEditSchema`, `createWidgetsSchema`) lists only the
   kit's blocks and props, and binds only to its sources and `item`, `repeat`, `state` and `props`. It can't hold a
   component made in the same answer, a slot's rules or a prop's value, so the kit's own checks run on every answer.

@@ -11,7 +11,7 @@ host and no other module.
 - **What each kind of answer is asked for with, answers in and is held to:**
   - new widgets: `NewWidgetsAsked`, `WidgetsAnswer`, `NewWidgetsChecked` and `NewWidgetsPassed`;
   - a layout: `NewLayoutAsked`, `LayoutAnswer`, `NewLayoutChecked` and `SlotChanges`;
-  - a block: `AskingForBlock`, `BlockRequest`, `BlockAnswer`, `BlockTried` and `MadeBlock`.
+  - a block: `BlockAsked`, `BlockChecking`, `BlockRequest`, `BlockAnswer`, `BlockTried` and `MadeBlock`.
 - **In the studio:** an AI's call (`AiCall`, `CallOptions`) and a connection (`AiAddress`, `ConnectionStatus`).
 - **A build with no studio page open:** what it loads (`BuildApp`), reads and saves (`BuildStudio`), is asked
   (`BuildRequest`), says (`BuildStep`, `BuildPhase`) and makes (`Built`, `BuildJob`).

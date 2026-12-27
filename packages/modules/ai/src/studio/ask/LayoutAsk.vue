@@ -8,6 +8,7 @@ import { useLayoutAsk } from '../prompt/useLayoutAsk'
 import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
+import LeaveChoice from './LeaveChoice.vue'
 import { libraryForAi } from './libraryForAi'
 
 // Ask AI in the layout editor, as the widget editor has it: top centre, ⌘J opening what to change ("make the lead full
@@ -40,10 +41,6 @@ const canMake = computed(() => !!ai.call('generateLayout'))
 const open = ref(false)
 const text = ref('')
 useShortcuts([{ keys: ['meta', 'j'], run: () => (open.value = !open.value), whileTyping: true, when: () => canMake.value }])
-function ask(typed: string) {
-  text.value = ''
-  void changing.run(typed)
-}
 </script>
 
 <template>
@@ -69,10 +66,10 @@ function ask(typed: string) {
         <AskCard
           v-model:text="text"
           placeholder="Make the lead full width on phones, or fill the Tech section with tech stories"
-          action="Change it"
           :trail="false"
           :running="changing.running"
-          @ask="ask"
+          :waiting="!!changing.review"
+          :send="changing.run"
           @stop="changing.stop"
         >
           <template v-if="changing.history.length" #answer><AskThread :generated="changing" /></template>
@@ -80,6 +77,7 @@ function ask(typed: string) {
       </div>
     </template>
   </BasePopover>
+  <LeaveChoice :asks="[changing]" />
 </template>
 
 <style scoped>

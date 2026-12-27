@@ -100,6 +100,9 @@ export type Edit = Definition | ((draft: Definition) => void)
 
 export type Pointer = 'select' | 'try'
 
+// What an edit is, as a guard is asked about it: another widget opened, or any change to the widgets, samples or look.
+export type EditKind = 'open' | 'change'
+
 export type VariantChoice = 'auto' | 'base' | 'follow' | (string & {})
 
 export type Docks = ReturnType<typeof useDocks>
@@ -136,6 +139,8 @@ export interface Editor {
   mode: EditorMode
   readonly simple: boolean
   canvas: HTMLElement | undefined
+  // How far down the canvas an overlay covers it, in px (a plugin's prompt, say): the frames are drawn below it.
+  coveredTop: number
   variant: VariantChoice
   readonly pinned: string | undefined
   readonly samples: readonly unknown[]
@@ -187,6 +192,8 @@ export interface Editor {
   togglePanel(id: string): void
   showInJson(id: string): Promise<void>
   setTried(widget: string, name: string, paths: AnswerPath[]): void
+  // Asked before each edit, which it refuses by answering false (a plugin's answer waiting to be kept); answers how to stop.
+  guardEdits(guard: (edit: EditKind) => boolean): () => void
   valuesAt(kit: Kit, definition: Definition, nodeId: string): ValueInScope[]
 }
 

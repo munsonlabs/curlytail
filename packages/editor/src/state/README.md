@@ -15,6 +15,8 @@ through `emit` as its `v-model`s. `provideEditor` shares an editor with the part
 
 - **Editing.** The open widget is a document of pegboard's (`useEditableDocument`, from `@curlytail/pegboard/json`).
   `apply` takes the next widget, or a function given a copy (`clone`) to change.
+- **Guarded.** Each edit a part or plugin makes (`apply`, `edit`, undo, the look, the list, the samples, `select`) asks
+  the guards a plugin gave with `guardEdits` first, and isn't made if one refuses.
 - **JSON typed.** `edit` takes JSON typed, and applies it whenever it parses and is a widget. When it isn't,
   `json/widgetProblem.ts` says why, in `parseError`. A burst of typing is one undo step. `text` follows the widget,
   except while it's being typed.

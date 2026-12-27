@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Kit, TokenValues } from '@curlytail/core'
 import { readLibraryLook } from '@curlytail/editor'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseCaption, BaseInput, PromptStarters, PromptThread } from '@curlytail/pegboard'
-import { askForBlock } from '../../requests/index'
-import type { MadeBlock } from '../../types/index'
+import { BaseButton, BaseCaption, BaseInput, PromptStarters } from '@curlytail/pegboard'
+import { blockRequest, checkBlock } from '../../requests/index'
+import type { BlockAnswer, MadeBlock } from '../../types/index'
 import { createRunLog } from '../prompt/runLog'
+import { useGenerated } from '../prompt/useGenerated'
 import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
+import AskThread from './AskThread.vue'
+import LeaveChoice from './LeaveChoice.vue'
 import BlockTrialFrame from './BlockTrialFrame.vue'
 import { type ListedExtension, keepAiBlock } from './aiBlocks'
 import { tryBlock } from './blockTrial'
@@ -27,68 +30,45 @@ const ai = aiOf(host)
 
 const text = ref('')
 const change = ref('')
-const asked = ref(false)
 const log = createRunLog()
-const run = computed(() => log.entries.at(-1))
-const made = ref<MadeBlock>()
-const keeping = ref(false)
-let controller: AbortController | undefined
-// A block asked for on a page that's gone is no one's: the model stops.
-onBeforeUnmount(() => controller?.abort())
+// A block is shown before it's kept: Keep adds it to the library's AI blocks, and Discard has nothing to put back.
+const making = reactive(
+  useGenerated<MadeBlock>({
+    call: () => ai.call('generateBlock'),
+    log,
+    putBack: () => {},
+    save: (made) => keepAiBlock({ extensions: props.extensions, add: props.add, made }),
+  }),
+)
 const vars = ref<TokenValues>({})
 void readLibraryLook(host.client, props.library).then((look) => (vars.value = look.vars))
-const running = computed(() => run.value?.status === 'running')
 
-async function ask(prompt: string, block?: MadeBlock) {
-  const generate = ai.call('generateBlock')
-  if (!generate || running.value) return
-  asked.value = true
-  made.value = undefined
-  controller = new AbortController()
+function ask(prompt: string, block?: MadeBlock) {
+  if (making.running) return false
   const logged = log.start({ mode: 'block', prompt, label: block ? 'Changing the block' : 'A new block' })
-  try {
-    made.value = await askForBlock({
-      generate,
-      tryIt: (code) => tryBlock(code, { vars: vars.value }),
-      prompt,
-      block,
-      taken: Object.keys(props.kit.blocks),
-      onStep: (step) => logged.step(step),
-      signal: controller.signal,
-    })
-    logged.finish('done', { note: made.value.note ?? 'It draws.' })
-  } catch (error) {
-    const stopped = controller.signal.aborted
-    logged.finish(stopped ? 'stopped' : 'failed', { note: stopped ? 'Stopped.' : (error as Error).message })
-  }
+  const taken = Object.keys(props.kit.blocks)
+  return making.ask<BlockAnswer, MadeBlock>(logged, {
+    noAi: 'No AI is connected to ask for a block.',
+    firstStep: block ? 'Changing the block' : 'Writing the block',
+    request: (attempt) => blockRequest({ prompt, block, taken, attempt }),
+    check: (answer) => checkBlock(answer, { tryIt: (code) => tryBlock(code, { vars: vars.value }), taken, onTrying: () => logged.step('Trying it') }),
+    accept: (made) => {
+      making.review = made
+      return { waiting: true, note: made.note ?? 'It draws.' }
+    },
+  })
 }
 
-function askAgain() {
+async function askAgain() {
   const how = change.value.trim()
-  if (!how || !made.value) return
+  if (!how || !making.review) return
   change.value = ''
-  void ask(how, made.value)
+  if (!(await ask(how, making.review))) change.value = how
 }
 
-async function keep() {
-  if (!made.value) return
-  keeping.value = true
-  try {
-    await keepAiBlock({ extensions: props.extensions, add: props.add, made: made.value })
-    made.value = undefined
-  } catch (error) {
-    if (run.value) run.value.note = (error as Error).message
-  } finally {
-    keeping.value = false
-  }
+async function start(starter: Starter) {
+  if (!(await ask(starter.prompt))) text.value = starter.prompt
 }
-
-function askTyped(prompt: string) {
-  text.value = ''
-  void ask(prompt)
-}
-
-const start = (starter: Starter) => askTyped(starter.prompt)
 
 // Sent here to build what new widgets couldn't draw (`?ask=`): asked at once, and the address forgets it.
 const route = useRoute()
@@ -98,8 +78,7 @@ onMounted(async () => {
   if (!sent || props.cantChange) return
   void router.replace({ query: { ...route.query, ask: undefined } })
   await ai.checkOwn()
-  if (ai.call('generateBlock')) void ask(sent)
-  else text.value = sent
+  if (!ai.call('generateBlock') || !(await ask(sent))) text.value = sent
 })
 </script>
 
@@ -108,38 +87,41 @@ onMounted(async () => {
     <AskCard
       v-model:text="text"
       :placeholder="cantChange ?? `A block for ${host.libraryName(library)}’s widgets to draw: “A turnout gauge, a ring filling to the turnout”`"
-      :disabled="keeping"
+      :disabled="making.keeping"
       :locked="!!cantChange"
-      :running="running"
-      @ask="askTyped"
-      @stop="controller?.abort()"
+      :running="making.running"
+      :waiting="!!making.review"
+      :send="ask"
+      @stop="making.stop"
     >
-      <template v-if="run" #answer>
-        <PromptThread :entries="[run]" class="block-ask-thread" />
-        <section v-if="made && !running" class="block-ask-made">
-          <BlockTrialFrame :code="made.code" :vars="vars" />
-          <BaseCaption :text="`${String(made.block.label ?? made.block.type)} · ${String(made.block.type)}`" />
-          <form class="block-ask-actions" @submit.prevent="askAgain">
-            <BaseInput
-              v-model="change"
-              size="sm"
-              placeholder="What to change: a thicker ring, a label under it…"
-              aria-label="What to change"
-              class="block-ask-change"
-            />
-            <BaseButton type="submit" label="Ask again" size="sm" color="neutral" variant="ghost" :disabled="!change.trim()" />
-            <BaseButton label="Discard" size="sm" color="neutral" variant="ghost" @click="made = undefined" />
-            <BaseButton label="Keep" icon="i-lucide-check" size="sm" color="neutral" :loading="keeping" @click="keep" />
-          </form>
-        </section>
+      <template v-if="making.history.length" #answer>
+        <AskThread :generated="making">
+          <template #waiting>
+            <section v-if="making.review" class="block-ask-made">
+              <BlockTrialFrame :code="making.review.code" :vars="vars" />
+              <BaseCaption :text="`${String(making.review.block.label ?? making.review.block.type)} · ${String(making.review.block.type)}`" />
+              <form class="block-ask-again" @submit.prevent="askAgain">
+                <BaseInput
+                  v-model="change"
+                  size="sm"
+                  placeholder="What to change: a thicker ring, a label under it…"
+                  aria-label="What to change"
+                  class="block-ask-change"
+                />
+                <BaseButton type="submit" label="Ask again" size="sm" color="neutral" variant="soft" :disabled="!change.trim() || making.keeping" />
+              </form>
+            </section>
+          </template>
+        </AskThread>
       </template>
     </AskCard>
     <PromptStarters
-      v-if="!cantChange && !asked && ai.answering.value !== 'no'"
+      v-if="!cantChange && !making.history.length && ai.answering.value !== 'no'"
       :items="BLOCK_STARTERS"
       :columns="3"
       @pick="start($event as Starter)"
     />
+    <LeaveChoice :asks="[making]" />
   </div>
 </template>
 
@@ -153,15 +135,11 @@ onMounted(async () => {
   gap: 1.25rem;
   margin-inline: auto;
 }
-.block-ask-thread {
-  margin-top: 0.75rem;
-  padding-inline: 0;
-}
 .block-ask-made {
   display: grid;
   gap: 0.75rem;
 }
-.block-ask-actions {
+.block-ask-again {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

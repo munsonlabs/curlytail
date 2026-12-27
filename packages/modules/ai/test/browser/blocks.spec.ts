@@ -78,7 +78,7 @@ describe('a new block, asked for on the Extensions page, in a browser', () => {
     const studio = await studioWith({ '/api/blocks': blocks })
     unmount = studio.unmount
     await page.getByRole('textbox', { name: 'What to ask for' }).fill('A dial')
-    await page.getByRole('button', { name: /^Make it/ }).click()
+    await page.getByRole('button', { name: /^Generate/ }).click()
     await expect.element(page.getByText('A dial filling to its value.')).toBeVisible()
     const frame = page.getByTitle('The block, drawn as it defaults')
     await expect.element(frame).toBeVisible()

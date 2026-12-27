@@ -46,6 +46,8 @@ export function aiService(host: Host) {
   )
 
   const bar = reactive({ open: false, draft: '' })
+  // New widgets waiting to be kept, by library, for its overview's cards to mark.
+  const waitingWidgets = reactive<Record<string, readonly string[]>>({})
 
   return {
     connection,
@@ -59,6 +61,7 @@ export function aiService(host: Host) {
     call,
     answering,
     bar,
+    waitingWidgets,
     // The app's examples for the AI's rules (its `ai.guide`), for the open library's app.
     get guide() {
       return checkedGuide((host.appOf(host.openLibrary()) as { ai?: { guide?: unknown } } | undefined)?.ai?.guide)

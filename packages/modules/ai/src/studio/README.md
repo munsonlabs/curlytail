@@ -19,6 +19,7 @@ drawn.
 - `answering`, whether anything does;
 - `hostedToday`, where the person stands today with the API's own AI, as `/api/ai/hosted` last said;
 - `bar`, whether the prompt is open and the text it opens with; `ask(draft)` opens it and `close()` closes it;
+- `waitingWidgets`, new widgets waiting to be kept, by library, which the overview's cards mark;
 - the app's `guide`, and `keepFonts`.
 
 **`plugin.ts`** puts Ask AI top centre and the prompt as an overlay. Match a website is in the Theme tab while something

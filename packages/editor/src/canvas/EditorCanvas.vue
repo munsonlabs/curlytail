@@ -29,12 +29,15 @@ const reserved = computed(() => {
 
 // Room round the frames, on screen whatever the zoom: under the top bars, over the bottom one, and clear of the docks.
 const ROOM = { top: 80, bottom: 112, side: 32 }
+// Under an overlay covering the top (`coveredTop`), the frames sit from the top, this far below it, not centred under it.
+const UNDER_COVER = 16
 const contentStyle = computed(() => {
   const onScreen = (px: number) => `${px / editor.scale}px`
   return {
     zoom: editor.scale,
     '--canvas-scale': editor.scale,
-    paddingTop: onScreen(ROOM.top),
+    ...(editor.coveredTop > 0 && { marginTop: 0 }),
+    paddingTop: onScreen(Math.max(ROOM.top, editor.coveredTop + UNDER_COVER)),
     paddingBottom: onScreen(ROOM.bottom),
     paddingInlineStart: onScreen(ROOM.side + reserved.value.start),
     paddingInlineEnd: onScreen(ROOM.side + reserved.value.end),
@@ -78,6 +81,18 @@ function fitAcross(view: HTMLElement) {
   const across = (view.clientWidth - reserved.value.start - reserved.value.end - MARGIN * 2) / (editor.width + MARGIN)
   if (view.clientWidth < PHONE && across < 1) editor.zoom = Math.max(0.25, Math.floor(across * 20) / 20)
 }
+// Scrolled down under an overlay as it opens or grows: back up, so the top of the frames shows below it.
+watch(
+  () => editor.coveredTop,
+  async (covered) => {
+    await nextTick()
+    const view = canvas.value
+    const drawn = frames.value?.getBoundingClientRect()
+    if (!view || !drawn) return
+    const under = covered + UNDER_COVER - (drawn.top - view.getBoundingClientRect().top)
+    if (covered && under > 0) view.scrollBy({ top: -under })
+  },
+)
 onMounted(() => {
   editor.canvas = canvas.value ?? undefined
   if (canvas.value) fitAcross(canvas.value)

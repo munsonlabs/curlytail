@@ -11,7 +11,7 @@ import { useReader } from '../canvas/useReader'
 import type { JsonEditorExposed } from '@curlytail/pegboard/json'
 import { widgetProblem } from '../json/widgetProblem'
 import type { EditorMode } from '../shell/editorModes'
-import type { Edit, Pointer, Editor, EditorPanel, EditorProps, EditorSetup, EditorState, VariantChoice } from '../types'
+import type { Edit, EditKind, Pointer, Editor, EditorPanel, EditorProps, EditorSetup, EditorState, VariantChoice } from '../types'
 import { usePlugins } from '../plugins/usePlugins'
 import { useIssues } from './useIssues'
 import { useLook } from './useLook'
@@ -157,13 +157,39 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
 
   const { issues, shadowed } = useIssues(() => look.lookKit.value, widgets, selected)
 
+  // A plugin's guards are asked before each edit made through the editor, never before the app's own changes.
+  const guards = new Set<(edit: EditKind) => boolean>()
+  function guardEdits(guard: (edit: EditKind) => boolean) {
+    guards.add(guard)
+    return () => void guards.delete(guard)
+  }
+  const guarded =
+    <Args extends unknown[]>(kind: EditKind, run: (...args: Args) => void) =>
+    (...args: Args) => {
+      if ([...guards].every((guard) => guard(kind))) run(...args)
+    }
+  const list = useWidgetList({ widgets, selectedId, setWidgets, select })
+  const edits = {
+    setVars: guarded('change', look.setVars),
+    setIcons: guarded('change', look.setIcons),
+    select: guarded('open', select),
+    apply: guarded('change', apply),
+    edit: guarded('change', editable.edit),
+    undo: guarded('change', editable.undo),
+    redo: guarded('change', editable.redo),
+    setWidgets: guarded('change', setWidgets),
+    setSamples: guarded('change', setSamples),
+    moveWidget: guarded('change', list.moveWidget),
+    removeWidget: guarded('change', list.removeWidget),
+    addWidget: guarded('change', list.addWidget),
+    importWidgets: guarded('change', list.importWidgets),
+  }
+
   const editor: EditorState = reactive({
     props: computed(() => props),
     kit: look.lookKit,
     vars: look.vars,
-    setVars: look.setVars,
     icons: look.icons,
-    setIcons: look.setIcons,
     themeScope: look.themeScope,
     widgets,
     selectedId,
@@ -175,6 +201,7 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     mode,
     simple,
     canvas,
+    coveredTop: 0,
     variant,
     following,
     drawnIds,
@@ -206,15 +233,9 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     tour: undefined,
     ...plugins,
     resetDocks: docks.resetDocks,
-    select,
     selectNode: (id: string | undefined) => (node.value = id),
-    apply,
-    edit: editable.edit,
-    undo: editable.undo,
-    redo: editable.redo,
-    setWidgets,
-    setSamples,
-    ...useWidgetList({ widgets, selectedId, setWidgets, select }),
+    ...edits,
+    guardEdits,
     ...useTried(),
     shown: docks.shown,
     showPanel: docks.showPanel,

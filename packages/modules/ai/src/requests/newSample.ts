@@ -3,8 +3,8 @@ import { isComponent, matchDefinition } from '@curlytail/core/editing'
 import type { Definition, Kit } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
 import { spreadOf } from '../feed'
-import type { AiCall, AiGuide, Checked, SampleKey } from '../types/index'
-import { type Attempt, askUntilItFits } from './asking'
+import type { AiGuide, Checked, SampleKey } from '../types/index'
+import type { Attempt } from './asking'
 import { checkedGuide } from './guide'
 
 // Asking for a sample for a widget that has none, and holding what comes back to the library's order.
@@ -57,15 +57,4 @@ export function checkSample({ definition, widgets, samples, sampleKey }: NewSamp
         : `No widget draws it: it needs what "${definition.id}"'s match takes.`,
     ],
   }
-}
-
-// A sample the widget draws, from `generate` (the AI's `/api/sample`), asked again with what was wrong until one is.
-export async function askForSample(generate: AiCall, asked: NewSampleAsked, { signal }: { signal?: AbortSignal } = {}): Promise<unknown> {
-  const result = await askUntilItFits<SampleAnswer, unknown>({
-    firstStep: 'Writing a sample',
-    ask: (attempt) => generate(sampleRequest({ ...asked, attempt }), { signal }),
-    check: (answer) => checkSample(asked, answer),
-  })
-  if ('problems' in result) throw new Error(`The AI couldn't make a sample this widget draws. ${result.problems[0]}`)
-  return result.passed
 }

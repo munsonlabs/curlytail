@@ -30,12 +30,12 @@ function start(starter: Starter) {
   text.value = starter.prompt
   card.value?.focus()
 }
-const ask = (question: string) => host.go({ name: 'overview', params: { library: askIn.value! }, query: { ask: question } })
+const ask = (question: string) => void host.go({ name: 'overview', params: { library: askIn.value! }, query: { ask: question } })
 </script>
 
 <template>
   <section v-if="libraries.length" class="home-ask">
-    <AskCard ref="card" v-model:text="text" placeholder="Describe a widget to make" :disabled="!askIn" @ask="ask">
+    <AskCard ref="card" v-model:text="text" placeholder="Describe a widget to make" :disabled="!askIn" :send="ask">
       <BaseSelect
         v-model="askIn"
         :items="items"

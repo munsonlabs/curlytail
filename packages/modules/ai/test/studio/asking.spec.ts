@@ -62,4 +62,25 @@ describe('asking the AI from a page', () => {
     expect(apply).not.toHaveBeenCalled()
     expect(log.entries[0]!.status).toBe('stopped')
   })
+
+  it('flips a change waiting to before and after, with no step to undo, marks what it changed, and keeps it as answered', async () => {
+    const story = widget('story', 'story', [{ id: 'title', type: 'Text', props: { text: 'Harbour reopens' } }])
+    const open = ref<Definition | undefined>(story)
+    const recorded: (boolean | undefined)[] = []
+    const apply = (next: Definition, options?: { record?: boolean }) => {
+      recorded.push(options?.record)
+      open.value = next
+    }
+    const log = createRunLog()
+    const change = effectScope().run(() =>
+      useWidgetChange({ kit: () => kit, definition: open, variant: ref(''), apply, call: () => async () => ({ edits: twoLines }), log }),
+    )!
+    await change.run('Let the title run to two lines')
+    const answered = open.value
+    expect(change.review.value?.marked).toEqual(['title'])
+    change.flip()
+    expect([open.value, change.showing.value]).toEqual([story, 'before'])
+    await change.keep()
+    expect([open.value, change.review.value, recorded]).toEqual([answered, undefined, [undefined, false, false]])
+  })
 })

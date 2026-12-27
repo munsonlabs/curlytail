@@ -15,8 +15,8 @@ studio's prompt and a build with no studio open ask alike.
 | `coverage.ts`     | `kindField`, `coverageAdvice`, `repetitionAdvice`, `splitAdvice` and `scoreLibrary`                            |
 | `newWidgets.ts`   | `newWidgetsRequest`, new widgets asked for; `basedOn` a site; `samplesToBuildFor`; `checkNewWidgets`           |
 | `newLayout.ts`    | `newLayoutRequest` and `layoutFrom`; `checkNewLayout` and `checkChangedLayout`; `emptySlots`, `slotChanges`    |
-| `newSample.ts`    | `sampleRequest` and `checkSample`; `askForSample`, a sample for a widget with none, asked until one fits       |
-| `newBlock.ts`     | `askForBlock`, a block asked for until one works; `aiBlocksFiles`, a library's AI blocks as one extension      |
+| `newSample.ts`    | `sampleRequest` and `checkSample`: a sample for a widget with none, and what it's held to                      |
+| `newBlock.ts`     | `blockRequest` and `checkBlock`, a block asked for and tried; `aiBlocksFiles`, the AI blocks as one extension  |
 | `widgetChange.ts` | `changeRequest`, edits to the open widget asked for, a tweak of the quick model or a build of the larger one   |
 | `edits.ts`        | `applyEdits(definition, edits)`, a model's edits applied all or nothing; the fields a `set` takes              |
 | `nodes.ts`        | `nodesOf`, every node in a tree                                                                                |

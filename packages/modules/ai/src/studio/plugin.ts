@@ -1,6 +1,7 @@
 import { definePlugin, lazy } from '@curlytail/editor'
 import type { PluginContext } from '@curlytail/editor/host'
 import { tourTarget } from '@curlytail/pegboard/tour'
+import type { FontUpload } from '@curlytail/sdk/client'
 import type { AiService } from './service'
 
 // Its parts load with the editor, not the studio.
@@ -16,21 +17,15 @@ export function aiPlugin(ai: AiService, { library, workspace }: PluginContext) {
     provides: { ai },
     setup: () => void ai.checkOwn(),
     top: [AskButton],
-    overlays: [{ component: AiPrompt, props: { workspace } }],
-    themeTools: [
-      {
-        component: MatchSite,
-        props: () => ({ extractTheme: ai.call('extractTheme'), keepFonts: (fonts: never[]) => ai.keepFonts(library, fonts) }),
-        show: () => !!ai.call('extractTheme'),
-      },
-    ],
+    overlays: [{ component: AiPrompt, props: { workspace, keepFonts: (fonts: FontUpload[]) => ai.keepFonts(library, fonts) } }],
+    themeTools: [{ component: MatchSite, show: () => !!ai.call('extractTheme') }],
     shortcuts: [{ label: 'The AI', items: [{ keys: ['meta', 'j'], label: 'Ask AI about this widget' }] }],
     tour: () => [
       {
         target: tourTarget('prompt'),
         side: 'bottom',
         title: 'Describe a change',
-        body: 'Say what to change, or paste a design to copy: quick commands land at once, anything else goes to the AI, and its edits are checked against your kit before you keep them.',
+        body: 'Say what to change, or paste a design to copy, then Generate: quick commands land at once, anything else goes to the AI, checked against your kit. Then Keep it, Discard it or Try another.',
         tips: ['“title 2 lines”, “hide summary” and “accent #b91c1c” need no AI', 'Right-click an element to ask about it'],
       },
     ],

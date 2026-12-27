@@ -1,7 +1,6 @@
 import { isRecord } from '@curlytail/core/definitions'
 import { STABLE_TOKENS } from '@curlytail/core/editing'
-import type { AskingForBlock, BlockAnswer, MadeBlock } from '../types/index'
-import { askUntilItFits } from './asking'
+import type { BlockAnswer, BlockAsked, BlockChecking, BlockRequest, Checked, MadeBlock } from '../types/index'
 
 // A block asked for in words: a web component in one file of plain JavaScript, kept only once it works.
 
@@ -65,26 +64,22 @@ export const blockName = (value: string | undefined) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 40) || 'block'
 
-// Asks for a block until one works: its code held to a web component's rules, then tried, what trying it found held to
-// the block's spec. Throws saying why when none would do.
-export async function askForBlock({ generate, tryIt, prompt, block, taken = [], onStep = () => {}, signal }: AskingForBlock): Promise<MadeBlock> {
-  const base = { prompt, taken, tokens: STABLE_TOKENS, group: AI_BLOCK_GROUP, ...(block && { block: { code: block.code } }) }
-  const result = await askUntilItFits<BlockAnswer, Record<string, unknown>>({
-    firstStep: block ? 'Changing the block' : 'Writing the block',
-    ask: (attempt) => generate({ ...base, ...(attempt && { attempt }) }, { signal }),
-    check: async (answer) => {
-      const codeProblems = blockCodeProblems(answer?.code)
-      if (codeProblems.length) return { problems: codeProblems }
-      onStep('Trying it')
-      const tried = await tryIt(answer.code!)
-      const problems = [...(tried.problems ?? []), ...blockSpecProblems(tried.blocks, taken)]
-      return problems.length ? { problems } : { passed: (tried.blocks as Record<string, unknown>[])[0]! }
-    },
-    onStep,
-  })
-  if ('problems' in result) throw new Error(`No block it wrote worked: ${result.problems.join('; ')}`)
-  const { name, code, note } = result.answer
-  return { name: blockName(name), code: code!, ...(note && { note }), block: result.passed }
+// The request for a block, or for a change to one (`block`, sent on every try), with what was wrong with the last try.
+export function blockRequest({ prompt, block, taken, attempt }: BlockAsked): BlockRequest {
+  return { prompt, taken, tokens: STABLE_TOKENS, group: AI_BLOCK_GROUP, ...(block && { block: { code: block.code } }), ...(attempt && { attempt }) }
+}
+
+// A block's answer held to a web component's rules as text, then tried (`tryIt`, said first with `onTrying`), what
+// trying it found held to the block's spec.
+export async function checkBlock(answer: BlockAnswer, { tryIt, taken, onTrying = () => {} }: BlockChecking): Promise<Checked<MadeBlock>> {
+  const codeProblems = blockCodeProblems(answer?.code)
+  if (codeProblems.length) return { problems: codeProblems }
+  onTrying()
+  const tried = await tryIt(answer.code!)
+  const problems = [...(tried.problems ?? []), ...blockSpecProblems(tried.blocks, taken)]
+  if (problems.length) return { problems }
+  const block = (tried.blocks as Record<string, unknown>[])[0]!
+  return { passed: { name: blockName(answer.name), code: answer.code!, ...(answer.note && { note: answer.note }), block } }
 }
 
 // A library's AI blocks extension, from its blocks: each in a file of its own, an `index.js` adding them all, and a

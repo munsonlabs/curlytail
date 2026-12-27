@@ -49,17 +49,17 @@ export function useLayoutAsk(options: AddingLayout | ChangingLayout) {
     if ('apply' in options) options.apply(waiting)
     else options.setLayouts(layouts().filter((each) => each.id !== waiting.id))
   }
-  const generated = useGenerated<LayoutDefinition>({ call, log, putBack })
+  const generated = useGenerated<LayoutDefinition>({ call, log, putBack, rerun: (prompt) => run(prompt) })
   const { review } = generated
 
-  async function run(prompt: string) {
-    if (!prompt.trim() || generated.running.value) return
+  async function run(prompt: string): Promise<boolean> {
+    if (!prompt.trim() || generated.running.value) return false
     const before = 'layout' in options ? clone(toRaw(options.layout())) : undefined
     const logged = log.start({ mode: before ? 'layout-change' : 'layout', prompt, ...(before && { about: before.name ?? before.id }) })
     // A change is laid out beside the library's other layouts, not itself.
     const others = () => toRaw(layouts()).filter((each) => each.id !== before?.id)
     const site = siteIn(prompt)
-    await generated.ask<LayoutAnswer, { layout: LayoutDefinition }>(logged, {
+    return generated.ask<LayoutAnswer, { layout: LayoutDefinition }>(logged, {
       noAi: 'No AI is connected to ask for a layout.',
       firstStep: before ? 'Asking for the change' : 'Asking for a layout',
       detail: () => (site ? `reading ${siteName(site)} first` : ''),

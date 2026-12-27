@@ -1,24 +1,42 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
 import { useHost } from '@curlytail/editor/host'
-import { BaseButton, BaseTooltip, MarkTrail, PromptField } from '@curlytail/pegboard'
+import { BaseButton, BaseCaption, BaseTooltip, MarkTrail, PromptField } from '@curlytail/pegboard'
 import { aiOf } from '../service'
 
 // With no AI to ask, its foot says where to connect one: as tall either way, so nothing moves once it knows which.
-withDefaults(
-  defineProps<{ placeholder: string; action?: string; running?: boolean; single?: boolean; disabled?: boolean; locked?: boolean; trail?: boolean }>(),
+const props = withDefaults(
+  defineProps<{
+    placeholder: string
+    // Asks what's typed, saying whether it went: one that didn't is given back to change.
+    send: (text: string) => Promise<boolean | void> | boolean | void
+    action?: string
+    running?: boolean
+    single?: boolean
+    disabled?: boolean
+    locked?: boolean
+    // An answer waits to be kept or discarded: nothing more is asked till it is.
+    waiting?: boolean
+    trail?: boolean
+  }>(),
   {
-    action: 'Make it',
+    action: 'Generate',
     trail: true,
   },
 )
-const emit = defineEmits<{ ask: [text: string]; stop: [] }>()
+const emit = defineEmits<{ stop: [] }>()
 const text = defineModel<string>('text', { default: '' })
 const host = useHost()
 const ai = aiOf(host)
 const paw = host.branding.paw
 const field = useTemplateRef<{ focus(): Promise<void> }>('field')
 onMounted(() => void ai.checkOwn())
+
+async function ask(typed: string) {
+  text.value = ''
+  const went = await props.send(typed)
+  if (went === false && !text.value) text.value = typed
+}
 
 defineExpose({ focus: () => field.value?.focus() })
 </script>
@@ -35,12 +53,13 @@ defineExpose({ focus: () => field.value?.focus() })
       :action="action"
       :single="single"
       :running="running"
-      :disabled="disabled || ai.answering.value === 'no'"
+      :disabled="disabled || waiting || ai.answering.value === 'no'"
       :locked="locked"
-      @send="emit('ask', $event)"
+      @send="ask"
       @stop="emit('stop')"
     >
       <template v-if="$slots.lead" #lead><slot name="lead" /></template>
+      <template v-if="waiting" #below><BaseCaption text="Keep or discard what’s waiting below to ask again." class="ask-card-waiting" /></template>
       <template #foot>
         <slot />
         <BaseTooltip v-if="ai.answering.value === 'no'" text="No AI is connected to ask: connect one in Settings">
@@ -79,6 +98,9 @@ defineExpose({ focus: () => field.value?.focus() })
   width: 100%;
   max-width: 40rem;
   container-type: inline-size;
+}
+.ask-card-waiting {
+  padding-inline: 0.75rem;
 }
 .ask-card-none {
   display: flex;

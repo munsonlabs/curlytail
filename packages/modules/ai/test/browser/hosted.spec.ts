@@ -25,7 +25,7 @@ describe('the AI answered by the studio’s API itself, in a browser', () => {
     const news = serve({ '/api/ai/hosted': () => ({ hosted: true, today: { used: 0, resetsAt: inFiveHours() } }), '/api/ai/widgets': widgets })
     unmount = mountStudio('/libraries/news')
     await page.getByRole('textbox', { name: 'What to ask for' }).fill('A quote card')
-    await page.getByRole('button', { name: /^Make it/ }).click()
+    await page.getByRole('button', { name: /^Generate/ }).click()
     await expect.element(page.getByText('A quote card.')).toBeVisible()
     expect(news.asked).toContain('/api/ai/widgets')
   })

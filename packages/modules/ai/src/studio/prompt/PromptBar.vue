@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type UnwrapNestedRefs, computed, ref, useTemplateRef, watch } from 'vue'
+import { type UnwrapNestedRefs, computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import type { TreeNode } from '@curlytail/core'
 import { useEditor } from '@curlytail/editor'
 import type { HostApp } from '@curlytail/editor/host'
@@ -14,24 +14,31 @@ import {
   EditorSurface,
   PromptField,
   PromptSuggestions,
-  PromptThread,
 } from '@curlytail/pegboard'
 import { nodesOf } from '../../requests/nodes'
+import AskThread from '../ask/AskThread.vue'
 import { WIDGET_STARTERS, appStarters } from '../ask/starters'
 import { aiOf } from '../service'
 import { QUICK_COMMANDS } from './quickCommands'
-import { type RunEntry, anotherTake, promptShown, runLabel, waitingRun } from './runLog'
+import { type RunEntry, waitingRun } from './runLog'
 import type { NewWidgets } from './useNewWidgets'
 import type { Picture } from '../../types/index'
 import type { WidgetChange } from './useWidgetChange'
 
 type Asker = UnwrapNestedRefs<WidgetChange> | UnwrapNestedRefs<NewWidgets>
+interface Reviewer {
+  keep(): void
+  discard(): void
+  keeping: boolean
+  showing?: 'before' | 'after'
+  flip?: () => void
+}
 const props = defineProps<{
   asker: Asker
   draft?: string
   switchable?: boolean
-  // What's waiting is kept or discarded by the asker that made it, by the run's mode.
-  reviewers?: Partial<Record<RunEntry['mode'], Asker>>
+  // What's waiting is kept or discarded by the asker that made it, by the run's mode: a website's look too.
+  reviewers?: Partial<Record<RunEntry['mode'], Reviewer>>
   // The library's app, whose own ideas for new widgets (`ai.suggestions`) come first.
   app?: HostApp
 }>()
@@ -46,11 +53,20 @@ const picture = ref<Picture & { url: string }>()
 const field = useTemplateRef<{ focus(): Promise<void> }>('field')
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
-// Typing a new request keeps the change waiting, as any other edit would.
-watch(text, (typed) => {
-  if (!typed) return
-  props.asker.result = undefined
-  props.asker.keep()
+// The canvas draws the widget below the prompt, not under it, however tall its thread grows.
+const surface = useTemplateRef<{ $el: HTMLElement }>('surface')
+let covering: ResizeObserver | undefined
+onMounted(() => {
+  const element = surface.value?.$el
+  if (!element) return
+  covering = new ResizeObserver(
+    () => (editor.coveredTop = element.getBoundingClientRect().bottom - (editor.canvas?.getBoundingClientRect().top ?? 0)),
+  )
+  covering.observe(element)
+})
+onBeforeUnmount(() => {
+  covering?.disconnect()
+  editor.coveredTop = 0
 })
 
 const canAsk = computed(() => props.asker.canGenerate)
@@ -132,19 +148,27 @@ async function send() {
 }
 
 async function tryAnother(entry: RunEntry) {
-  props.asker.discard()
   text.value = ''
-  await props.asker.run(anotherTake(entry.prompt))
+  await props.asker.tryAnother?.(entry)
 }
 
-const entries = computed(() => props.asker.history.map((entry) => ({ ...entry, prompt: promptShown(entry.prompt), label: runLabel(entry) })))
+const reviewerOf = (entry: RunEntry): Reviewer => props.reviewers?.[entry.mode] ?? props.asker
 const waiting = computed(() => waitingRun(props.asker.history))
-const reviewerOf = (entry: RunEntry) => props.reviewers?.[entry.mode] ?? props.asker
 const current = computed(() => (making.value ? 'widgets' : 'change'))
+const thread = reactive({
+  history: computed(() => props.asker.history),
+  keeping: computed(() => !!waiting.value && reviewerOf(waiting.value).keeping),
+  keep: (entry: RunEntry) => reviewerOf(entry).keep(),
+  discard: (entry: RunEntry) => reviewerOf(entry).discard(),
+  showing: computed(() => waiting.value && reviewerOf(waiting.value).showing),
+  flip: () => waiting.value && reviewerOf(waiting.value).flip?.(),
+  // Asked again only by the asker open, for what it made.
+  tryAnother: computed(() => (props.asker.canGenerate && waiting.value?.mode === current.value ? tryAnother : undefined)),
+})
 </script>
 
 <template>
-  <EditorSurface data-tour="prompt" data-morph class="prompt-bar" float>
+  <EditorSurface ref="surface" data-tour="prompt" data-morph class="prompt-bar" float>
     <PromptField
       ref="field"
       v-model="text"
@@ -152,7 +176,8 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
       keep
       label="Prompt"
       :placeholder="placeholder"
-      :action="making ? 'Make them' : 'Generate'"
+      action="Generate"
+      :disabled="!!waiting"
       :locked="asker.running"
       :running="asker.running"
       autofocus
@@ -218,6 +243,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
             @click="name(id)"
           />
         </div>
+        <BaseCaption v-else-if="waiting" text="Keep or discard what’s waiting below to ask again." class="prompt-bar-waiting" />
         <PromptSuggestions v-else-if="!text && !asker.running" :items="suggestions" align="start" @pick="text = $event" />
         <p v-if="ai.answering.value === 'no'" class="prompt-bar-none">
           <BaseCaption text="No AI is connected: quick commands work, anything else needs one." />
@@ -229,30 +255,7 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
       </template>
     </PromptField>
 
-    <PromptThread v-if="entries.length" :entries="entries" class="prompt-bar-thread">
-      <template #entry="{ entry }">
-        <div v-if="waiting?.id === entry.id" class="prompt-bar-actions">
-          <BaseButton label="Keep" size="sm" color="neutral" @click="reviewerOf(entry).keep()" />
-          <BaseButton label="Discard" size="sm" color="neutral" variant="ghost" @click="reviewerOf(entry).discard()" />
-          <BaseButton
-            v-if="asker.canGenerate && entry.mode === current"
-            label="Try another"
-            icon="i-lucide-refresh-cw"
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            class="prompt-bar-another"
-            @click="tryAnother(entry)"
-          />
-        </div>
-        <p v-else-if="entry.decision" class="prompt-bar-decision">
-          <BaseCaption
-            :icon="entry.decision === 'kept' ? 'i-lucide-check' : 'i-lucide-undo-2'"
-            :text="entry.decision === 'kept' ? 'Kept' : 'Discarded'"
-          />
-        </p>
-      </template>
-    </PromptThread>
+    <AskThread v-if="thread.history.length" :generated="thread" in-bar />
   </EditorSurface>
 </template>
 
@@ -293,15 +296,13 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
 .prompt-bar-chips,
 .prompt-bar-element,
 .prompt-bar-mentions,
-.prompt-bar-none,
-.prompt-bar-actions {
+.prompt-bar-none {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
 }
-.prompt-bar-none,
-.prompt-bar-actions {
+.prompt-bar-none {
   gap: 0.5rem;
 }
 .prompt-bar-file {
@@ -318,11 +319,5 @@ const current = computed(() => (making.value ? 'widgets' : 'change'))
   display: flex;
   align-items: center;
   gap: 0.3125rem;
-}
-.prompt-bar-thread {
-  border-top: 1px solid var(--editor-border);
-}
-.prompt-bar-another {
-  margin-inline-start: auto;
 }
 </style>

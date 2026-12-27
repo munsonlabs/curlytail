@@ -9,6 +9,7 @@ import { useLayoutAsk } from '../prompt/useLayoutAsk'
 import { aiOf } from '../service'
 import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
+import LeaveChoice from './LeaveChoice.vue'
 import { libraryForAi } from './libraryForAi'
 import { LAYOUT_STARTERS, type Starter, layoutPrompt } from './starters'
 
@@ -42,9 +43,7 @@ function start(starter: Starter) {
 }
 function ask(typed: string) {
   const prompt = layoutPrompt(typed)
-  if (!prompt) return
-  text.value = ''
-  void making.run(prompt)
+  return prompt ? making.run(prompt) : false
 }
 </script>
 
@@ -54,16 +53,17 @@ function ask(typed: string) {
       ref="card"
       v-model:text="text"
       :placeholder="cantChange ?? `A layout for ${host.libraryName(library)}: “The top story big, then three across”, or a site’s address`"
-      :action="site ? 'Lay it out like it' : 'Lay it out'"
       :locked="!!cantChange"
       :running="making.running"
-      @ask="ask"
+      :waiting="!!making.review"
+      :send="ask"
       @stop="making.stop"
     >
       <template v-if="site" #lead><SiteIcon :url="site" /></template>
       <template v-if="making.history.length" #answer><AskThread :generated="making" /></template>
     </AskCard>
     <PromptStarters v-if="!cantChange && !making.history.length" :items="LAYOUT_STARTERS" :columns="3" @pick="start($event as Starter)" />
+    <LeaveChoice :asks="[making]" />
   </div>
 </template>
 

@@ -8,26 +8,32 @@ export interface MissingBlock {
 }
 
 export interface RunEntry extends PromptThreadEntry {
-  // What it asked for: a change to the open widget, new widgets, a new layout, a change to the open layout, or a block.
-  mode: 'change' | 'widgets' | 'layout' | 'layout-change' | 'block'
-  // What it was about: the widget's or the layout's name.
+  // What it asked for: a change to the open widget, new widgets, a new layout, a change to the open layout, a block, a
+  // widget's sample, or a website's look.
+  mode: 'change' | 'widgets' | 'layout' | 'layout-change' | 'block' | 'sample' | 'look'
+  // What it was about: the widget's, the layout's or the website's name.
   about?: string
   steps: PromptThreadStep[]
   // What it made waits to be kept or discarded.
   waiting?: true
   missing?: MissingBlock[]
   decision?: 'kept' | 'discarded'
+  // Said beside what's waiting when something was tried before it was kept or discarded.
+  nudge?: string
 }
 
-// What a thread says a run was.
-export const runLabel = ({ mode, about }: RunEntry) =>
-  ({
+// What a thread says a run was, unless the run says it itself.
+export const runLabel = ({ mode, about, label }: RunEntry) =>
+  label ??
+  {
     change: `Changing ${about ?? 'this widget'}`,
     widgets: 'New widgets',
     layout: 'A layout',
     'layout-change': `Changing ${about ?? 'this layout'}`,
     block: 'A block',
-  })[mode]
+    sample: `A sample for ${about ?? 'this widget'}`,
+    look: `The look of ${about ?? 'a website'}`,
+  }[mode]
 
 // The latest change waiting for a decision, kept or discarded.
 export const waitingRun = (entries: readonly RunEntry[]) => entries.findLast((entry) => entry.status === 'done' && entry.waiting && !entry.decision)

@@ -1,74 +1,44 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import type { TokenValues } from '@curlytail/core'
+import { computed, ref } from 'vue'
 import { useEditor } from '@curlytail/editor'
 import { BaseButton, BaseCaption, BaseInput } from '@curlytail/pegboard'
-import type { FontUpload } from '@curlytail/sdk/client'
-import type { AiCall } from '../../types/index'
-import { SITE_TOKENS, siteAddress } from './siteTokens'
+import AskThread from '../ask/AskThread.vue'
+import { editorAsksOf } from '../prompt/editorAsks'
 
-// Match a website, in the Theme tab: a site's colours, fonts and corners as the kit's tokens, onto whichever theme the
-// tab is on (every widget's, or this one's), and the site's own font files kept with the library.
-const props = defineProps<{ extractTheme: AiCall; keepFonts: (fonts: FontUpload[]) => Promise<void> }>()
+// Match a website, in the Theme tab, asked as everything in the editor is: its steps, Stop, then Keep or Discard. The
+// prompt keeps it, so it's still there with the tab closed, and in the prompt's thread too.
 const editor = useEditor()
+const asks = editorAsksOf(editor)
+const siteLook = computed(() => asks.value?.siteLook)
+const waiting = computed(() => !!asks.value?.waiting.value)
+const looks = computed(() => siteLook.value && { ...siteLook.value, history: siteLook.value.history.filter((entry) => entry.mode === 'look') })
 
 const typed = ref('')
-const reading = ref(false)
-const said = ref<{ ok: boolean; note: string }>()
-
-function setLook(vars: TokenValues) {
-  if (editor.themeScope === 'library') return editor.setVars({ ...editor.vars, ...vars })
-  editor.apply((draft) => void (draft.vars = { ...draft.vars, ...vars }))
-}
-
-// The look is set whether or not its fonts can be kept.
-async function fontsKept(fonts: FontUpload[]) {
-  if (!fonts.length) return ''
-  try {
-    await props.keepFonts(fonts)
-    return fonts.length === 1 ? 'Copied its font file.' : `Copied its ${fonts.length} font files.`
-  } catch (error) {
-    return `Its fonts weren’t copied: ${(error as Error).message}`
-  }
-}
-
 async function match() {
-  if (!typed.value.trim() || reading.value) return
-  reading.value = true
-  said.value = undefined
-  try {
-    const request = { url: siteAddress(typed.value), tokens: SITE_TOKENS }
-    const answer = (await props.extractTheme(request, { signal: AbortSignal.timeout(90_000) })) as {
-      vars: TokenValues
-      note?: string
-      fonts?: FontUpload[]
-    }
-    setLook(answer.vars)
-    const fonts = await fontsKept(answer.fonts ?? [])
-    said.value = { ok: true, note: [answer.note || `Set ${Object.keys(answer.vars).length} tokens.`, fonts].filter(Boolean).join(' ') }
-  } catch (error) {
-    said.value = { ok: false, note: (error as Error).message }
-  } finally {
-    reading.value = false
-  }
+  const asked = typed.value
+  if (!asked.trim() || !siteLook.value || waiting.value) return
+  typed.value = ''
+  if (!(await siteLook.value.run(asked)) && !typed.value) typed.value = asked
 }
 </script>
 
 <template>
-  <form class="match-site" @submit.prevent="match">
-    <div class="match-site-row">
+  <div class="match-site">
+    <form class="match-site-row" @submit.prevent="match">
       <BaseInput
         v-model="typed"
         size="sm"
         class="match-site-input"
         placeholder="Match a website: example.com"
         aria-label="Website to match"
-        :disabled="reading"
+        :disabled="siteLook?.running"
       />
-      <BaseButton type="submit" label="Match" size="sm" icon="i-lucide-globe" :loading="reading" :disabled="!typed.trim()" />
-    </div>
-    <BaseCaption v-if="said" :text="said.note" role="status" :class="!said.ok && 'match-site-failed'" />
-  </form>
+      <BaseButton v-if="siteLook?.running" label="Stop" icon="i-lucide-square" size="sm" color="neutral" variant="soft" @click="siteLook.stop" />
+      <BaseButton v-else type="submit" label="Generate" size="sm" icon="i-lucide-globe" :disabled="!typed.trim() || !siteLook || waiting" />
+    </form>
+    <BaseCaption v-if="waiting && !looks?.history.length" text="Keep or discard what’s waiting in Ask AI to match a website." />
+    <AskThread v-if="looks?.history.length" :generated="looks" class="match-site-thread" />
+  </div>
 </template>
 
 <style scoped>
@@ -84,7 +54,8 @@ async function match() {
 .match-site-input {
   flex: 1;
 }
-.match-site-failed {
-  color: var(--editor-error);
+.match-site-thread {
+  max-height: 16rem;
+  margin-top: 0.25rem;
 }
 </style>

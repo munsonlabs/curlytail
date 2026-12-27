@@ -1,4 +1,4 @@
-import { type Ref, toRaw, watch } from 'vue'
+import { type Ref, ref, watch } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
 import { hasErrors, validateDefinition } from '@curlytail/core/editing'
 import { formatProblem } from '@curlytail/sdk/checks'
@@ -15,7 +15,7 @@ export interface WidgetChangeOptions {
   definition: Ref<Definition | undefined>
   variant: Ref<string>
   // The editor's own, so an answer is one step to undo, as a person's edit is.
-  apply: (next: Definition) => void
+  apply: (next: Definition, options?: { record?: boolean }) => void
   call: () => AiCall | undefined
   log: RunLog
   guide?: () => AiGuide | undefined
@@ -24,17 +24,35 @@ export interface WidgetChangeOptions {
 // An empty widget, or near enough: making it is a build, not a tweak.
 const isEmpty = (definition: Definition) => !definition.root.children?.length
 
-// Changing the open widget: a quick command when the prompt is one, else the AI, each answer held to the kit and asked
-// again until it fits. What it changed is applied at once and waits to be kept or discarded.
-export function useWidgetChange({ kit, definition, variant, apply, call, log, guide }: WidgetChangeOptions) {
-  const putBack = ({ before }: { before: Definition }) => apply(before)
-  const generated = useGenerated<{ before: Definition; after: Definition }>({ call, log, putBack })
-  const { result, review, keep } = generated
+// What's waiting: the widget before and after, and the nodes the change added or changed, to mark on the canvas.
+interface Waiting {
+  before: Definition
+  after: Definition
+  marked: string[]
+}
 
-  // Any other change (an edit, an undo) keeps the one being reviewed. Raw, as the editor hands back its own reactive copy.
-  watch(definition, (value) => {
-    if (review.value && toRaw(value) !== review.value.after) keep()
-  })
+// Changing the open widget: a quick command when the prompt is one, else the AI, each answer held to the kit and asked
+// again until it fits. What it changed is applied at once and waits to be kept or discarded, flipped to before and
+// after in the meantime (`showing`, `flip`), drawn without being a step to undo.
+export function useWidgetChange({ kit, definition, variant, apply, call, log, guide }: WidgetChangeOptions) {
+  const showing = ref<'before' | 'after'>('after')
+  function putBack({ before }: Waiting) {
+    if (showing.value === 'after') apply(before)
+    showing.value = 'after'
+  }
+  const generated = useGenerated<Waiting>({ call, log, putBack, rerun: (prompt) => run(prompt) })
+  const { result, review } = generated
+
+  function flip() {
+    if (!review.value) return
+    showing.value = showing.value === 'after' ? 'before' : 'after'
+    apply(review.value[showing.value], { record: false })
+  }
+  // Kept as it was answered, whichever it showed.
+  async function keep() {
+    if (showing.value === 'before') flip()
+    await generated.keep()
+  }
 
   function check(edits: unknown): { passed: Definition } | { problems: string[] } {
     const widget = definition.value!
@@ -55,11 +73,12 @@ export function useWidgetChange({ kit, definition, variant, apply, call, log, gu
     result.value = 'passed' in checked ? { ok: true, note: 'Done, without asking the AI.' } : { ok: false, note: checked.problems.join('\n') }
     if (!result.value.ok) run.fail(result.value.note)
     run.finish(result.value.ok ? 'done' : 'failed', { note: result.value.note })
+    return result.value.ok
   }
 
-  async function run(prompt: string, { image }: { image?: Picture } = {}) {
+  async function run(prompt: string, { image }: { image?: Picture } = {}): Promise<boolean> {
     const widget = definition.value
-    if (!prompt.trim() || generated.running.value || !widget) return
+    if (!prompt.trim() || generated.running.value || !widget) return false
     const on = variant.value
     const logged = log.start({ mode: 'change', prompt, about: widget.name ?? widget.id, image: !!image })
     const command = image ? undefined : quickCommandFor(prompt, { definition: widget, kit: kit(), variant: on })
@@ -71,7 +90,7 @@ export function useWidgetChange({ kit, definition, variant, apply, call, log, gu
       (id) => id !== widget.id && generated.stop(),
       { flush: 'sync' },
     )
-    await generated.ask<{ edits?: unknown; note?: string }, Definition>(logged, {
+    const went = await generated.ask<{ edits?: unknown; note?: string }, Definition>(logged, {
       noAi: 'That isn’t a quick command, and no AI is connected to ask.',
       firstStep: 'Asking the AI',
       detail: () => (kind === 'build' ? 'a build: the larger model' : 'a tweak: the quick model'),
@@ -87,14 +106,15 @@ export function useWidgetChange({ kit, definition, variant, apply, call, log, gu
         // An answer that changes nothing has nothing to keep or discard.
         if (JSON.stringify(before) === JSON.stringify(next)) return { summary: changesSaid(changes) }
         apply(next)
-        review.value = { before, after: next }
+        review.value = { before, after: next, marked: [...changes.added, ...changes.changed] }
         return { waiting: true, summary: changesSaid(changes) }
       },
     })
     stopOnAnother()
+    return went
   }
 
-  return { ...generated, run }
+  return { ...generated, keep, showing, flip, run }
 }
 
 export type WidgetChange = ReturnType<typeof useWidgetChange>

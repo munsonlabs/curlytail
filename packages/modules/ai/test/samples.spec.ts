@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
-import { askForSample, checkSample, sampleRequest } from '@curlytail/ai/requests'
+import { describe, expect, it } from 'vite-plus/test'
+import { checkSample, sampleRequest } from '@curlytail/ai/requests'
 import { kit, text, widget } from './fixtures'
 
 const seats = widget('seats', 'seat', [text('name', 'seat.name')])
@@ -35,18 +35,9 @@ describe('a sample the AI makes for a widget with none', () => {
     })
   })
 
-  it('is asked again with what was wrong, and given up on in a sentence when no try draws it', async () => {
-    const generate = vi
-      .fn()
-      .mockResolvedValueOnce({ sample: { id: 's1', type: 'gain' } })
-      .mockResolvedValueOnce({ sample: { id: 'g1', type: 'gain' } })
-    expect(await askForSample(generate, asked)).toEqual({ id: 'g1', type: 'gain' })
-    expect(generate.mock.calls[1]![0].attempt).toEqual({
-      answer: { sample: { id: 's1', type: 'gain' } },
-      problems: ['Another sample has the id "s1": give it a new one.'],
-    })
-    const wrong = vi.fn().mockResolvedValue({ sample: { id: 'x', type: 'loss' } })
-    await expect(askForSample(wrong, asked)).rejects.toThrow(`The AI couldn't make a sample this widget draws. No widget draws it`)
-    expect(wrong).toHaveBeenCalledTimes(3)
+  it('is asked again with the answer that didn’t fit and what was wrong with it', () => {
+    const attempt = { answer: { sample: { id: 's1', type: 'gain' } }, problems: ['Another sample has the id "s1": give it a new one.'] }
+    expect(sampleRequest(asked)).not.toHaveProperty('attempt')
+    expect(sampleRequest({ ...asked, attempt }).attempt).toEqual(attempt)
   })
 })

@@ -123,6 +123,23 @@ describe('an editor’s list of widgets', () => {
   })
 })
 
+describe('an editor’s guards', () => {
+  it('asks each before an edit, making none it refuses, till it stops guarding', () => {
+    const state = editor()
+    const asked: string[] = []
+    const stop = state.guardEdits((edit) => (asked.push(edit), edit === 'open'))
+    state.apply({ ...card, name: 'Refused' })
+    state.setWidgets([card])
+    state.undo()
+    state.select('quote')
+    expect([state.selected, ids(state.widgets)]).toEqual([quote, ['card', 'quote']])
+    expect(asked).toEqual(['change', 'change', 'change', 'open'])
+    stop()
+    state.apply({ ...quote, name: 'Made' })
+    expect(state.selected?.name).toBe('Made')
+  })
+})
+
 describe('an editor’s issues', () => {
   it('says what’s wrong with the open widget as it changes', () => {
     const state = editor()

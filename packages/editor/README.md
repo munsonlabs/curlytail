@@ -22,6 +22,8 @@ and every name in [The editor](https://curlytail-docs.pages.dev/studio-package/a
 
 - **One state.** Every part reads the one state. It changes the widget only through `apply`, or the JSON through
   `edit`. Undo and redo follow both, and the widgets the editor was given are never changed.
+- **Guards.** A plugin's `guardEdits` is asked before each edit made through the editor (`open` another widget, or any
+  `change`), never before the app's own. The AI's guard holds edits while its answer waits to be kept.
 - **`./host` holds nothing of the editor,** so a module's services can import it alone.
 - **What a plugin may rely on** is `useEditor()`, listed in the docs' Embedding page. Changing one of those names breaks
   every plugin, so it's a change of the editor's API, not a refactor.

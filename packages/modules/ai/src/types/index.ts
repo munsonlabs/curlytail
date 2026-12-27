@@ -137,16 +137,19 @@ export interface BlockRequest {
   attempt?: { answer: { code?: string }; problems: string[] }
 }
 
-export interface AskingForBlock {
-  generate: (request: BlockRequest, options: { signal?: AbortSignal }) => Promise<BlockAnswer>
-  tryIt: (code: string) => Promise<BlockTried>
+// What a block is asked for with: what to make, or how to change `block`; the kit's block types already; the last try.
+export interface BlockAsked {
   prompt: string
-  // A block to change, with `prompt` saying how.
   block?: { code: string }
-  // The kit's block types already.
-  taken?: string[]
-  onStep?: (step: string) => void
-  signal?: AbortSignal
+  taken: string[]
+  attempt?: BlockRequest['attempt']
+}
+
+// What a block's answer is checked with: trying its file, the kit's block types already, and saying it's tried.
+export interface BlockChecking {
+  tryIt: (code: string) => Promise<BlockTried>
+  taken: readonly string[]
+  onTrying?: () => void
 }
 
 // A block that worked: its name as its file is called, its code, a note, and its spec as trying it found it.
