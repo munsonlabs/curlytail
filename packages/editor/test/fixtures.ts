@@ -39,6 +39,7 @@ export const samples = [{ type: 'quote' }, { type: 'article', title: 'Rail strik
 export type Reader = {
   subscriber: boolean
   read(id: string): void
+  answer?(): string
 }
 const app = (context: unknown) => context as Reader
 export const track = vi.fn()
@@ -46,9 +47,10 @@ export const readerKit = createKit({
   sources: [
     {
       id: 'reader',
-      fields: { subscriber: { type: 'boolean' }, read: { type: 'action' } },
+      fields: { subscriber: { type: 'boolean' }, read: { type: 'action' }, answer: { type: 'string' } },
       setup: ({ data, context }) => ({
         subscriber: computed(() => app(context).subscriber),
+        answer: computed(() => app(context).answer?.() ?? 'No answer'),
         read: () => app(context).read((data.value as { id: string }).id),
       }),
     },
@@ -59,6 +61,14 @@ export const readerKit = createKit({
 export const story: Definition = {
   version: 2,
   id: 'story',
-  root: { id: 'card', type: 'Card', on: { click: 'reader.read' }, children: [{ id: 'words', type: 'Text', props: { text: 'For everyone' } }] },
+  root: {
+    id: 'card',
+    type: 'Card',
+    on: { click: 'reader.read' },
+    children: [
+      { id: 'words', type: 'Text', props: { text: 'For everyone' } },
+      { id: 'answer', type: 'Text', bind: { text: 'reader.answer' } },
+    ],
+  },
   variants: [{ id: 'subscribers', when: { if: 'reader.subscriber' }, overrides: { words: { props: { text: 'For subscribers' } } } }],
 }

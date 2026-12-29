@@ -11,8 +11,11 @@ export function logCalls<Target extends object>(target: Target, onCall: (name: s
       if (typeof key !== 'string') return value
       const name = path ? `${path}.${key}` : key
       if (typeof value !== 'function' && !holdsFunctions(value)) return value
-      if (!made.has(name))
-        made.set(name, typeof value === 'function' ? (((...args: unknown[]) => onCall(name, args)) as Callable) : logCalls(value, onCall, name))
+      // A logged call answers nothing: the app isn't there to answer it.
+      const logged: Callable = (...args) => {
+        onCall(name, args)
+      }
+      if (!made.has(name)) made.set(name, typeof value === 'function' ? logged : logCalls(value, onCall, name))
       return made.get(name)
     },
   })

@@ -3,25 +3,25 @@
 `EditorCanvas.vue` is the editor's `canvas`. It's the whole window under the panels and bars, the one dotted stage,
 and the one that scrolls. The open widget is drawn on it with `<Widget>`, as an app does.
 
-| File                 | What it is                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------- |
-| `EditorCanvas.vue`   | The canvas: the open widget in its frames, zoomed and panned, a click trying it or picking a node |
-| `usePreview.ts`      | Part of the state: the samples, the width, the scheme, what the frames show, and the zoom         |
-| `previewFrames.ts`   | The frames, each named: one, or one for each sample, edge case, width, scheme or variant          |
-| `edgeCases.ts`       | A sample bent as real data is: words three times as long, fields missing, lists empty             |
-| `FrameEdges.vue`     | The focused frame's width handles, beside each edge                                               |
-| `resizedWidth.ts`    | A dragged width in whole pixels, snapped onto a size's edge or a preset                           |
-| `variantWidth.ts`    | The width a pinned variant draws at                                                               |
-| `options.ts`         | The canvas's widths, its schemes (Page, Light, Dark) and its frame modes                          |
-| `describeSample.ts`  | A sample's name on its frame: its title, name or id, else its place                               |
-| `sampleFromMatch.ts` | A sample a widget's match takes, made from its tests                                              |
-| `useReader.ts`       | Part of the state: who's reading, and the log of what widgets asked of the app                    |
-| `logCalls.ts`        | A view of the context whose functions are reported by name with what they're given, never run     |
-| `ContextPopover.vue` | Who's reading, “What the preview's reader is…”: the context's values, to change                   |
-| `readTyped.ts`       | A value typed into it, as `true`, `false`, a number or the words                                  |
-| `ActionsPopover.vue` | The log of what widgets asked of the app, newest first, in pegboard's `BarPopover`                |
-| `pickedNode.ts`      | The node a click landed on, and the widget it's in; `nodeSelector`, a node as drawn               |
-| `placeholderNote.ts` | Why a block on the canvas drew nothing, in words                                                  |
+| File                 | What it is                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `EditorCanvas.vue`   | The canvas: the open widget in its frames, zoomed and panned, a click trying it or picking a node                |
+| `usePreview.ts`      | Part of the state: the samples, the width, the scheme, what the frames show, and the zoom                        |
+| `previewFrames.ts`   | The frames, each named: one, or one for each sample, edge case, width, scheme or variant                         |
+| `edgeCases.ts`       | A sample bent as real data is: words three times as long, fields missing, lists empty                            |
+| `FrameEdges.vue`     | The focused frame's width handles, beside each edge                                                              |
+| `resizedWidth.ts`    | A dragged width in whole pixels, snapped onto a size's edge or a preset                                          |
+| `variantWidth.ts`    | The width a pinned variant draws at                                                                              |
+| `options.ts`         | The canvas's widths, its schemes (Page, Light, Dark) and its frame modes                                         |
+| `describeSample.ts`  | A sample's name on its frame: its title, name or id, else its place                                              |
+| `sampleFromMatch.ts` | A sample a widget's match takes, made from its tests                                                             |
+| `useReader.ts`       | Part of the state: who's reading, and the log of what widgets asked of the app                                   |
+| `logCalls.ts`        | A view of the context whose functions are reported by name with what they're given, never run, answering nothing |
+| `ContextPopover.vue` | Who's reading, “What the preview's reader is…”: the context's values, to change                                  |
+| `readTyped.ts`       | A value typed into it, as `true`, `false`, a number or the words                                                 |
+| `ActionsPopover.vue` | The log of what widgets asked of the app, newest first, in pegboard's `BarPopover`                               |
+| `pickedNode.ts`      | The node a click landed on, and the widget it's in; `nodeSelector`, a node as drawn                              |
+| `placeholderNote.ts` | Why a block on the canvas drew nothing, in words                                                                 |
 
 ## Changing it
 

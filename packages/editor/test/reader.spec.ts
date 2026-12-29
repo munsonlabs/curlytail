@@ -42,6 +42,12 @@ describe('the actions a widget asks of the app', () => {
     wrapper.unmount()
   })
 
+  it('answer nothing on the canvas, as the app isn’t there to answer', () => {
+    const wrapper = mountEditor({ subscriber: true, read: vi.fn(), answer: () => 'From the app' })
+    expect(wrapper.get('[data-frame-focused] [data-node-id="answer"]').text()).toBe('No answer')
+    wrapper.unmount()
+  })
+
   it('say how to make some while there are none: Try, with its key, then a tap', async () => {
     const wrapper = mountEditor({ subscriber: true, read: vi.fn() })
     await wrapper.get('.actions-popover-button').trigger('click')
