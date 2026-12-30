@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { defineBlock, extendKit } from '@curlytail/core'
+import { createRegionBlock, defineBlock, extendKit } from '@curlytail/core'
 import { drawn, kit, mountInspector, rowOf, story } from './mountInspector'
 
 const childIds = (widgets: readonly Definition[], id: string) => {
@@ -103,6 +103,17 @@ describe('Insert, in a browser', () => {
     await page.getByRole('button', { name: 'Teaser' }).click()
     await expect.poll(() => mounted.widgets[0]!.root.children!.find((child) => child.type === 'Widget')?.props).toEqual({ widget: 'teaser' })
     await expect.poll(() => document.querySelector('[data-frame-focused] [data-widget="teaser"]')?.textContent).toBe('Rail strike called off')
+  })
+
+  it('shows a spot nobody filled on the canvas, and drops a block dragged onto it inside', async () => {
+    const widget = story()
+    widget.root.children!.push({ id: 'spot', type: 'Spot', children: [] })
+    const spotted = extendKit(kit, { blocks: [createRegionBlock({ type: 'Spot', accepts: ['Divider'] })] })
+    const mounted = await mountInspector([widget], { kit: spotted })
+    await openInsert()
+    await expect.poll(() => drawn('spot')?.getBoundingClientRect().height ?? 0).toBeGreaterThan(0)
+    await userEvent.dragAndDrop(page.getByRole('button', { name: 'Divider' }), page.elementLocator(drawn('spot')), { steps: 10 })
+    await expect.poll(() => childIds(mounted.widgets, 'spot')).toEqual(['divider'])
   })
 
   it('drops a block dragged onto the canvas where the box shows, inside a container', async () => {

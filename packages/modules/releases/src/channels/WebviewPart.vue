@@ -15,5 +15,6 @@ const webview = injectWebview()
     :data="data"
     :index="index"
     :context="webview.context"
+    :data-part="name"
   />
 </template>

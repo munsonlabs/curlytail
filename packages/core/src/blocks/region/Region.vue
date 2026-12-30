@@ -17,8 +17,9 @@ defineOptions({ name: 'CurlytailRegion' })
 const props = defineProps(blockProps(spec))
 </script>
 
+<!-- Empty, it's still drawn, taking no room: a page the studio frames on its drafts shows it as a place to drop. -->
 <template>
-  <div v-if="$slots.default" class="w-region" :style="{ gap: props.gap }">
+  <div class="w-region" :class="{ 'is-empty': !$slots.default }" :style="{ gap: props.gap }">
     <slot />
   </div>
 </template>
@@ -28,5 +29,9 @@ const props = defineProps(blockProps(spec))
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+.w-region.is-empty {
+  display: none;
 }
 </style>

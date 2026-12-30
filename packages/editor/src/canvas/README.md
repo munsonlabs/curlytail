@@ -1,7 +1,8 @@
 # editor/src/canvas
 
 `EditorCanvas.vue` is the editor's `canvas`. It's the whole window under the panels and bars, the one dotted stage,
-and the one that scrolls. The open widget is drawn on it with `<Widget>`, as an app does.
+and the one that scrolls. The open widget is drawn on it with `<Widget>`, as an app does, but for a region nobody
+filled, which it shows as a dashed place to drop where a reader sees nothing.
 
 | File                 | What it is                                                                                                       |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- |

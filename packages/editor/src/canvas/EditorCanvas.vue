@@ -272,6 +272,14 @@ const pickedLabel = computed(() =>
   cursor: pointer;
 }
 
+/* A region nobody filled, which a reader never sees, shown as a place to drop a block. */
+.editor-canvas :deep(.w-region.is-empty) {
+  display: flex;
+  min-height: 3rem;
+  border: 1px dashed color-mix(in oklab, var(--editor-primary) 50%, transparent);
+  border-radius: 0.375rem;
+}
+
 .editor-canvas[data-space] {
   cursor: grab;
 }

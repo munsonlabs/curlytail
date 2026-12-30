@@ -2,7 +2,7 @@ import { shallowRef } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
-import { createKit, type Definition } from '@curlytail/core'
+import { createKit, createRegionBlock, type Definition } from '@curlytail/core'
 import { type StudioModule, defineModule } from '@curlytail/editor/host'
 import { createHandler } from '@curlytail/server'
 import type { Role } from '@curlytail/sdk/api'
@@ -11,7 +11,7 @@ import { createStudioApp } from '@curlytail/studio'
 import inspector from '@curlytail/inspector/studio'
 import webviews from '@curlytail/webviews/studio'
 
-const kit = createKit({ id: 'reels' })
+const kit = createKit({ id: 'reels', blocks: [createRegionBlock({ type: 'Spot', accepts: ['Text', 'Divider'] })] })
 const card: Definition = { version: 2, id: 'card', name: 'Card', root: { id: 'body', type: 'Text', props: { text: 'Card' } } }
 const overlay: Definition = { version: 2, id: 'clip-overlay', name: 'Overlay', root: { id: 'title', type: 'Text', props: { text: 'Tide turns' } } }
 const reels = { id: 'reels', name: 'Reels', kit, widgets: [card, overlay], samples: [{ clip: {} }], parts: { overlay: 'clip-overlay' } }
@@ -167,6 +167,31 @@ describe('webviews in the studio, in a browser', () => {
           ?.root.children?.map((node) => node.type),
       )
       .toEqual(['Text', 'Divider'])
+  })
+
+  it('outlines each part on the page’s drafts, shows a spot nobody filled, and drops a block dragged onto it inside', async () => {
+    const spot: Definition = { ...overlay, root: { id: 'spot', type: 'Spot', children: [] } }
+    const studio = await studioAt('/edit/gazette.reels/card', { modules: [inspector] })
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, spot])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const frame = page.getByTitle('The page')
+    const drawn = () => (frame.element() as HTMLIFrameElement).contentDocument?.querySelector<HTMLElement>('[data-node-id="spot"]')
+    await expect.poll(() => drawn()?.getBoundingClientRect().height ?? 0).toBeGreaterThan(0)
+    const part = drawn()!.closest<HTMLElement>('[data-part]')!
+    expect([part.dataset.part, part.ownerDocument.defaultView!.getComputedStyle(part).outlineStyle]).toEqual(['overlay', 'dashed'])
+    await page.elementLocator(document.querySelector('[data-panel-button="insert"]')!).click()
+    const scale = frame.element().getBoundingClientRect().width / (frame.element() as HTMLElement).offsetWidth
+    const box = drawn()!.getBoundingClientRect()
+    const targetPosition = { x: (box.left + box.width / 2) * scale, y: (box.top + box.height / 2) * scale }
+    await userEvent.dragAndDrop(page.getByRole('button', { name: 'Divider' }), frame, { targetPosition, steps: 10 })
+    await expect
+      .poll(async () =>
+        ((await studio.client.drafts('gazette.reels')) as Definition[])
+          .find((each) => each.id === 'clip-overlay')
+          ?.root.children?.map((node) => node.type),
+      )
+      .toEqual(['Divider'])
   })
 
   it('opens the page in the Page panel at the address Settings keeps for it, for an app that installs none', async () => {

@@ -196,6 +196,18 @@ describe('a page the studio frames', () => {
     stop()
   })
 
+  it('outlines each part and shows its empty regions on its drafts, as places to drop, and never on a release', () => {
+    framedBy()
+    const root = document.documentElement
+    const onDrafts = listenForPicking('news.player', { drafts: true })
+    expect(root.classList.contains('curlytail-drafting')).toBe(true)
+    onDrafts()
+    expect(root.classList.contains('curlytail-drafting')).toBe(false)
+    const onLive = listenForPicking('news.player')
+    expect(root.classList.contains('curlytail-drafting')).toBe(false)
+    onLive()
+  })
+
   it('asks for its pointer once it listens, as that may be after its frame said it', () => {
     const { posted } = framedBy()
     const stop = listenForPicking('news.player')
@@ -242,6 +254,7 @@ describe('a webview', () => {
     })
     const page = mount(Page)
     await vi.waitFor(() => expect(page.text()).toContain('The header'))
+    expect(page.get('[data-widget="card"]').attributes('data-part')).toBe('header')
     page.unmount()
   })
 

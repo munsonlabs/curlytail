@@ -2,7 +2,18 @@ import { PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY, POINT_ANSWER, POINT_MESSA
 
 const PICKING = 'curlytail-picking'
 
+const DRAFTING = 'curlytail-drafting'
+
 const PICKING_STYLE = `.${PICKING} [data-node-id]:hover { outline: 2px solid #3b82f6; outline-offset: -2px; cursor: pointer; }`
+
+// On the drafts, each part is outlined, named as it's pointed at, and a region nobody filled, which a reader never
+// sees, shows as a place to drop a block.
+const DRAFTING_STYLE = [
+  `.${DRAFTING} [data-part] { position: relative; outline: 1px dashed #3b82f6; outline-offset: -1px; }`,
+  `.${DRAFTING} [data-part]:hover { outline: 2px solid #3b82f6; outline-offset: -2px; }`,
+  `.${DRAFTING} [data-part]:hover::after { content: attr(data-part); position: absolute; top: 0; left: 0; z-index: 1; padding: 1px 6px; border-radius: 0 0 4px 0; background: #3b82f6; color: #fff; font: 500 11px/1.4 system-ui, sans-serif; pointer-events: none; }`,
+  `.${DRAFTING} .w-region.is-empty { display: flex; min-height: 3rem; border: 1px dashed #3b82f680; border-radius: 0.375rem; background: #3b82f60d; }`,
+].join('\n')
 
 export interface Picked {
   widget: string
@@ -26,14 +37,15 @@ function pointAt(x: number, y: number): Omit<PointAnswer, 'library' | 'ask'> {
 }
 
 // A page the studio frames, told its pointer mode: on `select`, a click doesn't act but says what it landed on, so the
-// studio opens that widget with it picked. Asked what's at a point, as a block is dragged over it, it says. Only the page
-// framing it is heard, and only for `library`.
-export function listenForPicking(library: string): () => void {
+// studio opens that widget with it picked. Asked what's at a point, as a block is dragged over it, it says. On its
+// `drafts`, each part is outlined and named, and its empty regions show, to drop into. Only the page framing it is heard, and only for `library`.
+export function listenForPicking(library: string, { drafts = false }: { drafts?: boolean } = {}): () => void {
   const parent = globalThis.parent
   if (!parent || parent === globalThis.window) return () => {}
   const root = document.documentElement
-  const style = Object.assign(document.createElement('style'), { textContent: PICKING_STYLE })
+  const style = Object.assign(document.createElement('style'), { textContent: `${PICKING_STYLE}\n${DRAFTING_STYLE}` })
   document.head.append(style)
+  root.classList.toggle(DRAFTING, drafts)
 
   function heard(event: MessageEvent) {
     if (event.source !== parent || event.data?.library !== library) return
@@ -59,7 +71,7 @@ export function listenForPicking(library: string): () => void {
   return () => {
     removeEventListener('message', heard)
     removeEventListener('click', clicked, true)
-    root.classList.remove(PICKING)
+    root.classList.remove(PICKING, DRAFTING)
     style.remove()
   }
 }

@@ -87,7 +87,7 @@ export function useWebview(
   const ready = ref(!shown)
   const failed = ref(!shown)
   if (shown) {
-    onScopeDispose(listenForPicking(`${shown}.${webview}`))
+    onScopeDispose(listenForPicking(`${shown}.${webview}`, { drafts: asked.get('channel') === 'drafts' }))
     const leaving = new AbortController()
     onScopeDispose(() => leaving.abort())
     const widgetIds = Object.values(parts).filter((part): part is string => !isLayoutPart(part))

@@ -22,12 +22,10 @@ describe('a region', () => {
     expect(drawn.findAll('.w-text').map((each) => each.text())).toEqual(['Hello', 'There'])
   })
 
-  it('draws nothing at all when it’s empty', () => {
-    expect(
-      mount(Widget, { props: { kit, definition: filled([]) } })
-        .find('[data-node-id="spot"]')
-        .exists(),
-    ).toBe(false)
+  it('draws nothing to see when it’s empty, there for a page on its drafts to show as a place to drop', () => {
+    const empty = mount(Widget, { props: { kit, definition: filled([]) } }).get('[data-node-id="spot"]')
+    expect(empty.classes()).toEqual(['w-region', 'is-empty'])
+    expect(empty.element.children).toHaveLength(0)
   })
 
   it('refuses a block it doesn’t accept, and one beyond its max', () => {
