@@ -35,7 +35,7 @@
     "happy-dom": "21.0.4",
     "pkg-pr-new": "0.0.96",
     "typescript": "6.0.3",
-    "vite-plus": "1.10.0",
+    "vite-plus": "1.12.0",
     "vue-tsc": "3.3.14",
     "yaml": "2.9.1"
   },
@@ -43,7 +43,7 @@
     "@munsonlabs/shipkit": "$@munsonlabs/shipkit",
     "cross-spawn": "7.1.2",
     "playwright": "1.62.1",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vitest": "5.1.2",
     "vue": "3.5.42",
     "ws": "8.23.0"

@@ -2,8 +2,8 @@ import { vueConfig } from '@munsonlabs/shipkit/vite/vue.config'
 
 const base = vueConfig()
 
-// Shipkit's pack options; never a list of them here.
-const basePack = Array.isArray(base.pack) ? {} : (base.pack ?? {})
+// Shipkit's pack options, as an object: never a list of them, nor a function making them, here.
+const basePack = base.pack && typeof base.pack === 'object' && !Array.isArray(base.pack) ? base.pack : {}
 
 /** Each entry to `dist/` as `.mjs`, Vue and the repo's packages left for the app, its tests reading packages from source. */
 export function curlytailLibrary(entry: Record<string, string>, { neverBundle = [] }: { neverBundle?: (string | RegExp)[] } = {}) {
