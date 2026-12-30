@@ -4,6 +4,7 @@ const base = vueConfig()
 
 // Shipkit's pack options, as an object: never a list of them, nor a function making them, here.
 const basePack = base.pack && typeof base.pack === 'object' && !Array.isArray(base.pack) ? base.pack : {}
+const baseOutput = typeof basePack.outputOptions === 'object' ? basePack.outputOptions : {}
 
 /** Each entry to `dist/` as `.mjs`, Vue and the repo's packages left for the app, its tests reading packages from source. */
 export function curlytailLibrary(entry: Record<string, string>, { neverBundle = [] }: { neverBundle?: (string | RegExp)[] } = {}) {
@@ -16,6 +17,8 @@ export function curlytailLibrary(entry: Record<string, string>, { neverBundle = 
       ...basePack,
       entry,
       deps: { ...basePack.deps, neverBundle: ['vue', /^@curlytail\//, /^@munsonlabs\//, ...neverBundle] },
+      // Chunks name what they share in a letter, as before vite-plus 1.12's pack stopped: no declaration file augments a module.
+      outputOptions: { ...baseOutput, minifyInternalExports: true },
     },
   }
 }

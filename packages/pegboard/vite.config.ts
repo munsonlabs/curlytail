@@ -172,5 +172,7 @@ export default {
     deps: { ...basePack.deps, neverBundle: ['vue', /^@munsonlabs\//, /^@vueuse\//, /^@atlaskit\//, /^@codemirror\//, /^@lezer\//] },
     // The parts' own styles, imported by the entries that draw them, as their source's are: an app imports only style.css.
     css: { ...basePack.css, fileName: 'parts.css', inject: true },
+    // Chunks name what they share in a letter, as before vite-plus 1.12's pack stopped: no declaration file augments a module.
+    outputOptions: { ...basePack.outputOptions, minifyInternalExports: true },
   },
 }
