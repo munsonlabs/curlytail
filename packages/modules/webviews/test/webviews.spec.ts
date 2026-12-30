@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { ref, shallowRef } from 'vue'
-import { createKit, type Definition } from '@curlytail/core'
+import { createKit, type Definition, type LayoutDefinition } from '@curlytail/core'
 import type { Host, PluginContext } from '@curlytail/editor/host'
 import type { PageChannel } from '@curlytail/sdk/api'
 import { missingParts, webviewLibrary } from '@curlytail/webviews/client'
@@ -112,6 +112,32 @@ describe('a library’s webviews', () => {
     expect(missingParts(reels, [], [])).toEqual(['clip-overlay', 'groups'])
     expect(await hostWith([reels]).releaseParts('gazette')).toEqual({
       problem: 'Reels draws groups, which its drafts haven’t got: put it back before publishing.',
+    })
+  })
+
+  it('laid out by a layout of their parts, keep the widgets its slots pin, and won’t go without one', async () => {
+    const card: Definition = { ...overlay, id: 'clip-card', name: 'Card' }
+    const page: LayoutDefinition = {
+      version: 1,
+      id: 'page',
+      name: 'Page',
+      sections: [
+        {
+          id: 'top',
+          slots: [
+            { id: 'head', widget: 'clip-overlay' },
+            { id: 'side', widget: 'clip-card' },
+          ],
+        },
+      ],
+    }
+    const laidOut: AppWebview = { ...reels, widgets: [overlay, card], layouts: [page], parts: { page: { layout: 'page' } } }
+    expect(hostWith([laidOut]).workspaceFor('gazette.reels')!.keptParts).toEqual({ 'clip-overlay': 'page', 'clip-card': 'page' })
+    expect(missingParts(laidOut, [overlay, card], [page])).toEqual([])
+    expect(missingParts(laidOut, [overlay], [page])).toEqual(['clip-card'])
+    const lost = hostWith([laidOut], { client: { drafts: async () => [overlay], layouts: async () => [page], theme: async () => ({}) } })
+    expect(await lost.releaseParts('gazette')).toEqual({
+      problem: 'Reels draws clip-card, which its drafts haven’t got: put it back before publishing.',
     })
   })
 

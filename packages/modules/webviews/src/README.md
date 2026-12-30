@@ -12,4 +12,5 @@ service. `client.ts` is the `./client` entry: what a release takes of each webvi
 | `types/`       | A webview as an app declares it and as a library has it, and what a release takes of each  |
 
 **`parts.ts`** has `webviewLibrary`, a webview's library; `savedDrafts`, its drafts as saved; `missingParts`, the parts
-they lack; `keptPartsOf`, those it keeps; and `webviewParts`, what a release takes of each.
+they lack; `keptPartsOf`, those it keeps; and `webviewParts`, what a release takes of each. A layout part counts the
+widgets its slots pin among them, so a page laid out by its parts is never missing one.
