@@ -5,7 +5,7 @@ import BaseButton from '../BaseButton/BaseButton.vue'
 import BaseDialogHeading from '../BaseDialogHeading/BaseDialogHeading.vue'
 import { closeOnlyFrom } from '../../../utils/dismiss'
 import { useLabels } from '../../../composables/useLabels'
-import { usePortalTarget } from '../../../composables/usePortalTarget'
+import { providePortalTarget, usePortalTarget } from '../../../composables/usePortalTarget'
 import type { BaseSlideoverProps } from './scripts/BaseSlideover.types'
 
 const props = withDefaults(defineProps<BaseSlideoverProps>(), {
@@ -31,6 +31,9 @@ const slots = defineSlots<{
 }>()
 
 const portalTarget = usePortalTarget()
+// Opened somewhere else (`to`, a side a panel's pinned to), what opens from it (a menu, a popover) opens there too: back
+// in the page beside it, it would be clipped by the page's box.
+providePortalTarget(computed(() => props.to ?? portalTarget.value ?? null))
 const labels = useLabels()
 const dismissal = computed(() => closeOnlyFrom(props.dismissible, () => emit('close:prevent')))
 const titled = computed(() => !!(props.title || slots.title))
@@ -43,7 +46,7 @@ const headed = computed(() => !!(slots.header || titled.value || described.value
     <DialogTrigger v-if="slots.default" as-child>
       <slot :open="isOpen" />
     </DialogTrigger>
-    <DialogPortal :to="portalTarget" :disabled="!portal">
+    <DialogPortal :to="to ?? portalTarget" :disabled="!portal">
       <DialogOverlay v-if="overlay" data-slot="overlay" :data-transition="transition || undefined" :class="['base-slideover-overlay', ui?.overlay]" />
       <DialogContent
         v-bind="content"

@@ -141,7 +141,7 @@ export const CATALOGUE = [
       entry(
         'base-feedback',
         'Toasts and empty states',
-        'BaseToaster, useToaster, BaseAlert, BaseEmpty, BaseApp, useLabels, usePortalTarget',
+        'BaseToaster, useToaster, BaseAlert, BaseEmpty, BaseApp, useLabels, usePortalTarget, usePins, usePageRoom',
         'Toasts from anywhere (`useNotify`’s), shown by the toaster `BaseApp` draws; a note that stands out from the page; and what a place says with nothing in it.',
         'base/BaseFeedbackDemo',
       ),

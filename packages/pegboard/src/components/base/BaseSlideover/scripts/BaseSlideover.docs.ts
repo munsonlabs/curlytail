@@ -13,6 +13,7 @@ export const docs: ComponentDocs = {
     overlay: 'Dims the page behind it.',
     close: 'A × in its head.',
     dismissible: 'Closes on Escape or a click outside it. When it doesn’t, `close:prevent` says one was tried.',
+    to: 'Where it opens, in place of `BaseApp`’s portals: a side a panel’s pinned to (`usePins().target(side)`). What opens from it, a menu or a popover, opens there too.',
     modal: 'Keeps the page behind it from being used. One that isn’t sits beside the work.',
     portal: 'Drawn over everything, at the end of `BaseApp` (of the page, outside one).',
     ui: 'Classes for its parts: `overlay`, `content`, `container`, `header`, `wrapper` (its title and description), `title`, `description`, `actions`, `close`, `body`, `footer`.',

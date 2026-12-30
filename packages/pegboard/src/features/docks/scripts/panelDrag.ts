@@ -29,7 +29,7 @@ export function dropZones(state: Docks, { rightToLeft = false }: { rightToLeft?:
     const groups = [...document.querySelectorAll(`[data-dock-group^="${side}:"]`)]
     if (!groups.length) {
       const width = docks.widths[side] * remPx()
-      const left = sideAsDrawn(side, rightToLeft) === 'right' ? window.innerWidth - EDGE - width : EDGE
+      const left = sideAsDrawn(side, rightToLeft) === 'right' ? docks.room.right - EDGE - width : docks.room.left + EDGE
       zones.push({ rect: { left, top: TOP, width, height: bottom - TOP }, to: { side, at: 0 } })
       continue
     }

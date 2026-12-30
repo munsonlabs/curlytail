@@ -39,6 +39,8 @@ Inside `BaseApp`, everything gets:
 - **The words the parts say**, in English unless you give your own: `<BaseApp :labels="{ close: 'Fermer' }">`.
 - **The portal**: menus, popovers and dialogs open at its end, inside the reset. Give it to your own overlays with
   `usePortalTarget`.
+- **Its sides**: a panel pinned to one (`usePins`, as `DevicePanel`'s pin does) takes its width there, and the page is
+  squeezed into the rest. `usePageRoom()` is the room left, which the docks and a phone's sheets fit themselves to.
 
 ## 3. A first part
 
@@ -115,7 +117,7 @@ menu:
 
 <!-- example: Phones.vue -->
 
-`useNarrowScreen()` tells you when the screen is a phone's, for your own layout to change too.
+`useNarrowScreen()` tells you when the page is a phone's, a pinned panel narrowing it too, for your own layout to change.
 
 ## 8. TypeScript
 

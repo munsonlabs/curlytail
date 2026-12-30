@@ -42,7 +42,8 @@ const docks = useDocks({
 
 Or, for an editor's usual layout, `<DockLayout :docks="docks" />` draws all of it at once: each side under the top bar,
 the sheet on a phone, and the drop zones. Each panel is its `component`, or what the `#panel` slot draws. Each side
-grows out of the button marked `data-panel-button` with that panel's id.
+grows out of the button whose `data-panel-button` names that panel: one id, or several, space-separated, for a menu of
+them.
 
 A panel is `{ id, side?, group?, float?, open?, width?, fit?, weight? }`:
 
@@ -88,15 +89,17 @@ start is on the left. Right to left (`BaseApp`'s `dir`), everything's mirrored, 
 
 - `panels` (the open ones, by id), `docks` (where each is), `groupsOn(side)`, `openOn` and `floatingOpen`;
 - `showPanel`, `togglePanel`, `movePanel` and `resetDocks`;
-- `sideWidth`, `panelWidth` and `resizeSide` (a side is never wider than 45% of the window);
+- `sideWidth`, `panelWidth` and `resizeSide` (a side is never wider than 45% of the page's room);
 - `groupWeight`, `groupSized` (whether its gap was dragged) and `setGroupWeights` (how a side's height is shared);
-- `inset` (what each side takes), `lastToggled`, `panelDrag`, and `widths`, the sides' widths it was given.
+- `inset` (what each side takes), `lastToggled`, `panelDrag`, `widths`, the sides' widths it was given, and `room`,
+  the page's (`usePageRoom()`), which a panel pinned beside it narrows.
 
 When the open sides would leave the canvas less than `canvasMin` px, they're `overlaid`: they float over it, and
 `inset` is nothing. Then, opening a panel on one side closes the other's. When both are open with too little room, as it starts or as the window
 shrinks, the side opened last stays (the start, before any is opened).
 
-On a screen narrower than `sheetBelow` px (640), a phone's, `sheet` is true and no side is drawn. `sheetPanel` is the
+On a page narrower than `sheetBelow` px (640), a phone's or one a pinned panel has squeezed, `sheet` is true and no side
+is drawn. `sheetPanel` is the
 one panel `showPanel` and `togglePanel` put in `DockSheet`. `shown(id)` says whether a panel's showing, there or beside
 the canvas, and `closeSheet()` closes it. The layout for a wider screen is left as it was.
 
@@ -131,8 +134,8 @@ docked one by what's selected.
 
 - each side's `DockSide` under the top bar (`--dock-layout-top`, 3.75rem), `--dock-layout-edge` (0.75rem) from the
   edges, its groups `DockGroup`s;
-- each side growing out of the button marked `data-panel-button` with the id of the panel opened last on it, and
-  shrinking back into it (`spawnFrom`, `returnTo`);
+- each side growing out of the button whose `data-panel-button` names the panel opened last on it, and shrinking back
+  into it (`spawnFrom`, `returnTo`);
 - the `DockSheet` on a phone;
 - the `DockDropZones`, with a dragged panel's icon and label following the pointer.
 

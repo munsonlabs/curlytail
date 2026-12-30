@@ -5,10 +5,12 @@ import { defineComponent, h, ref } from 'vue'
 import BaseApp from '@/components/base/BaseApp/BaseApp.vue'
 import BaseDropdownMenu from '@/components/base/BaseDropdownMenu/BaseDropdownMenu.vue'
 import BasePopover from '@/components/base/BasePopover/BasePopover.vue'
+import BaseSlideover from '@/components/base/BaseSlideover/BaseSlideover.vue'
 import BaseSpinner from '@/components/base/BaseSpinner/BaseSpinner.vue'
 import BaseSplitPanes from '@/components/base/BaseSplitPanes/BaseSplitPanes.vue'
 import ThemeButton from '@/components/shell/ThemeButton/ThemeButton.vue'
 import { useLabels } from '@/composables/useLabels'
+import { usePins } from '@/composables/usePins'
 import { usePageScheme } from '@/composables/usePageScheme'
 import { useShortcuts } from '@/composables/useShortcuts'
 import { useToaster } from '@/composables/useToaster'
@@ -225,5 +227,50 @@ describe('BaseApp', () => {
   it('draws its own blue without an accent, or with one that isn’t a colour', async () => {
     await render({ render: () => h(BaseApp, { accent: 'teal' }, () => h('p', { class: 'blue', style: 'color: var(--editor-primary)' }, 'Blue')) })
     expect(getComputedStyle(document.querySelector('.blue')!).color).toBe('rgb(36, 74, 238)')
+  })
+
+  it('squeezes the page beside a panel pinned to a side, its fixed parts placed in what’s left, the panel in the side', async () => {
+    const Pinned = defineComponent(() => {
+      const pins = usePins()!
+      const held = ref(false)
+      const hold = () => {
+        pins.hold('end', () => 300)
+        held.value = true
+      }
+      return () => [
+        h('button', { onClick: hold }, 'Pin'),
+        h('div', { class: 'fixed-at-the-right', style: 'position: fixed; top: 0; right: 0; width: 10px; height: 10px' }),
+        held.value ? h('p', 'Held') : null,
+      ]
+    })
+    await mountInApp(() => h(Pinned))
+    const fixed = () => document.querySelector('.fixed-at-the-right')!.getBoundingClientRect().right
+    expect(fixed()).toBe(window.innerWidth)
+    await page.getByRole('button', { name: 'Pin' }).click()
+    await expect.element(page.getByText('Held')).toBeInTheDocument()
+    await expect.poll(fixed).toBe(window.innerWidth - 300)
+    expect(document.querySelector('.editor-app-pin[data-side="end"]')!.getBoundingClientRect().width).toBe(300)
+  })
+
+  it('opens a menu in a panel pinned to a side there, not in the squeezed page, which would clip it', async () => {
+    const Pinned = defineComponent(() => {
+      const pins = usePins()!
+      pins.hold('end', () => 300)
+      return () =>
+        h(
+          BaseSlideover,
+          { open: true, to: pins.target('end'), modal: false, overlay: false, transition: false, title: 'Pinned' },
+          {
+            body: () => h(BaseDropdownMenu, { items: [{ label: 'Zoom to fit' }] }, () => h('button', 'Zoom')),
+          },
+        )
+    })
+    await mountInApp(() => h(Pinned))
+    await expect.element(page.getByRole('dialog', { name: 'Pinned' })).toBeVisible()
+    await expect.poll(() => document.querySelector('.editor-app-pin[data-side="end"] .base-slideover')?.getAttribute('data-state')).toBe('open')
+    await page.getByRole('button', { name: 'Zoom' }).click()
+    const item = page.getByRole('menuitem', { name: 'Zoom to fit' })
+    await expect.element(item).toBeVisible()
+    expect(item.element().closest('.editor-app-pin[data-side="end"]')).toBeTruthy()
   })
 })

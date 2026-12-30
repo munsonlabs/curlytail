@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import BaseButton from '../../../../components/base/BaseButton/BaseButton.vue'
 import BaseIcon from '../../../../components/base/BaseIcon/BaseIcon.vue'
 import BaseSeparator from '../../../../components/base/BaseSeparator/BaseSeparator.vue'
@@ -13,6 +13,8 @@ import EditorSegmented from '../../../../components/fields/EditorSegmented/Edito
 import EditorPill from '../../../../components/shell/EditorPill/EditorPill.vue'
 import { fillLabel, useLabels } from '../../../../composables/useLabels'
 import { useFitLevel } from '../../../../composables/useFitLevel'
+import { type PinSide, usePins } from '../../../../composables/usePins'
+import { useStored } from '../../../../composables/useStored'
 import type { DeviceId, DevicePlatform } from '../../../../types/devices'
 import { DEVICES } from '../../scripts/devices'
 import { DEVICE_PLATFORMS, DEVICE_ZOOMS, useDeviceChoice } from '../../scripts/useDeviceChoice'
@@ -70,6 +72,18 @@ const screen = computed<DevicePanelScreen>(() => ({
   onScale: (next) => (scale.value = next),
 }))
 
+const pins = usePins()
+const pinned = useStored<PinSide | null>(`${props.storageKey}-pinned`, null)
+const pinTarget = computed(() => (pins && pinned.value ? pins.target(pinned.value) : null))
+watchEffect((onCleanup) => {
+  const side = pinned.value
+  if (pins && side && open.value) onCleanup(pins.hold(side, () => width.value))
+})
+onMounted(() => pins && pinned.value && (open.value = true))
+watch(open, (now) => now || (pinned.value = null))
+const togglePin = () => (pinned.value = pinned.value ? null : 'end')
+const otherSide = () => (pinned.value = pinned.value === 'end' ? 'start' : 'end')
+
 const stage = useTemplateRef<HTMLElement>('stage')
 const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, selector: '[data-device-bar]' })
 </script>
@@ -80,14 +94,18 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
     :title="title"
     :description="`${lead}, on ${onWhat}.`"
     inset
-    :modal="modal"
-    :overlay="modal"
-    :dismissible="modal"
+    :side="pinned ?? 'end'"
+    :to="pinTarget"
+    :modal="modal && !pinned"
+    :overlay="modal && !pinned"
+    :dismissible="modal && !pinned"
     :transition="false"
     :content="{ style: { width: `${width}px` } }"
     :ui="{
       overlay: 'device-panel-overlay',
-      content: ['device-panel editor-bar editor-float', dragged !== undefined && 'device-panel--dragged'].filter(Boolean).join(' '),
+      content: ['device-panel editor-bar', pinned ? 'device-panel--pinned' : 'editor-float', dragged !== undefined && 'device-panel--dragged']
+        .filter(Boolean)
+        .join(' '),
     }"
   >
     <template #content="{ close }">
@@ -101,6 +119,29 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
           <slot name="head" />
         </div>
         <EditorPill class="device-panel-close">
+          <template v-if="pins">
+            <BaseTooltip v-if="pinned" :text="labels.devicePanelOtherSide">
+              <BaseButton
+                icon="i-lucide-arrow-left-right"
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                :aria-label="labels.devicePanelOtherSide"
+                @click="otherSide"
+              />
+            </BaseTooltip>
+            <BaseTooltip :text="pinned ? labels.devicePanelUnpin : labels.devicePanelPin">
+              <BaseButton
+                :icon="pinned ? 'i-lucide-pin-off' : 'i-lucide-pin'"
+                size="sm"
+                color="neutral"
+                :variant="pinned ? 'soft' : 'ghost'"
+                :aria-label="pinned ? labels.devicePanelUnpin : labels.devicePanelPin"
+                :aria-pressed="!!pinned"
+                @click="togglePin"
+              />
+            </BaseTooltip>
+          </template>
           <BaseButton icon="i-lucide-x" size="sm" color="neutral" variant="ghost" :aria-label="labels.close" @click="close" />
         </EditorPill>
 
@@ -158,9 +199,10 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
       <BaseTooltip :text="labels.devicePanelHandleHint" :content="{ side: 'left' }">
         <WidthHandle
           :width="width"
+          :side="pinned === 'start' ? 'right' : 'left'"
           :label="labels.devicePanelHandle"
           :value-text="onWhat"
-          class="device-panel-handle"
+          :class="['device-panel-handle', pinned === 'start' && 'device-panel-handle--right', pinned && 'device-panel-handle--pinned']"
           @update:width="resize"
           @release="release"
           @step="step"
@@ -245,16 +287,49 @@ const { level: folded } = useFitLevel({ levels: 1, root: () => stage.value, sele
   left: -0.875rem;
   transform: translateY(-50%);
 }
+.device-panel-handle--right {
+  right: -0.875rem;
+  left: auto;
+}
+/* Pinned, on the hairline where it meets the page, half each side of it: the edge that's dragged. */
+.device-panel-handle--pinned {
+  left: -0.1875rem;
+}
+.device-panel-handle--right.device-panel-handle--pinned {
+  right: -0.1875rem;
+  left: auto;
+}
 </style>
 
 <style>
 /* The panel and its menu's rows are drawn outside this component, in the page's portal. */
 .device-panel {
   inset-block: 0.75rem;
-  right: 0.75rem;
+  inset-inline: auto 0.75rem;
   max-width: none;
   border-radius: var(--editor-radius-surface);
   transition: width 0.5s cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+.device-panel[data-side='start'] {
+  inset-inline: 0.75rem auto;
+}
+/* Pinned, it's part of the page rather than over it: flush to its side, square, a step into the stage, a hairline where
+   it meets the page. */
+.device-panel.device-panel--pinned {
+  inset-block: 0;
+  inset-inline: auto 0;
+  border-radius: 0;
+  border-inline-start: 1px solid var(--editor-border-strong);
+  box-shadow: none;
+}
+.device-panel.device-panel--pinned[data-side='start'] {
+  inset-inline: 0 auto;
+  border-inline-start: none;
+  border-inline-end: 1px solid var(--editor-border-strong);
+}
+.device-panel--pinned .device-panel-stage {
+  border-radius: 0;
+  background-color: color-mix(in oklab, var(--editor-stage), var(--editor-text) 4%);
 }
 .device-panel--dragged {
   transition: none;

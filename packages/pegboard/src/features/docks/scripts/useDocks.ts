@@ -1,6 +1,6 @@
 import { computed, reactive, ref, toValue, watch } from 'vue'
-import { useWindowSize } from '@vueuse/core'
 import { NARROW_BELOW } from '../../../composables/useNarrowScreen'
+import { usePageRoom } from '../../../composables/usePageRoom'
 import { useStored as stored } from '../../../composables/useStored'
 import { remPx } from '../../../utils/remPx'
 import { locate, movePanel as withPanelMoved, reconcileDocks, SIDES } from './layout'
@@ -34,10 +34,9 @@ export function useDocks({
     docks.value[side].map((ids, index) => ({ index, ids, panels: panelsOf(ids), active: byId(ids.find((id) => panels[id])) }))
   const panelsOn = (side: DockSideName) => panelsOf(docks.value[side].flat())
   const openOn = (side: DockSideName) => panelsOn(side).find((panel) => panels[panel.id])
-  // Infinity with no window (a test, the server).
-  const { width: windowWidth } = useWindowSize()
-  /** Whether the screen's a phone's, so panels come up one at a time in a sheet rather than beside the canvas. */
-  const sheet = computed(() => windowWidth.value < sheetBelow)
+  const room = usePageRoom()
+  /** Whether the page is a phone's, so panels come up one at a time in a sheet rather than beside the canvas. */
+  const sheet = computed(() => room.value.width < sheetBelow)
   const floatingOpen = computed(() => (sheet.value ? [] : panelsOf(docks.value.floating.filter((id) => panels[id]))))
   const isFloating = (id: string) => docks.value.floating.includes(id)
   const sideOf = (id: string) => {
@@ -55,15 +54,15 @@ export function useDocks({
       .map((panel) => parseFloat(panel.width ?? `${widths[side]}rem`))
     return rems.length ? Math.max(...rems) : widths[side]
   }
-  // Never more than 45% of the window, however wide it was made or its panels ask to be.
-  const widest = () => (windowWidth.value * 0.45) / remPx()
+  // Never more than 45% of the page's room, however wide it was made or its panels ask to be.
+  const widest = () => (room.value.width * 0.45) / remPx()
   const sideWidth = (side: DockSideName) => `${Math.min(sideWidths.value?.[side] ?? naturalWidth(side), widest())}rem`
   /** A panel's width: its side's, or its own when it floats. */
   const panelWidth = (panel: DockPanel) => (isFloating(panel.id) ? (panel.width ?? `${widths.start}rem`) : sideWidth(sideOf(panel.id) ?? 'start'))
-  /** Sets a side's width from pixels dragged, kept between 14rem and the lesser of 40rem and 45% of the window; `null` puts the panels' own back. */
+  /** Sets a side's width from pixels dragged, kept between 14rem and the lesser of 40rem and 45% of the page's room; `null` puts the panels' own back. */
   function resizeSide(side: DockSideName, px: number | null) {
     const rem = remPx()
-    const max = Math.min(40, (window.innerWidth * 0.45) / rem)
+    const max = Math.min(40, (room.value.width * 0.45) / rem)
     const width = px === null ? null : Math.round(Math.min(max, Math.max(14, px / rem)) * 100) / 100
     sideWidths.value = { ...sideWidths.value, [side]: width }
   }
@@ -87,7 +86,7 @@ export function useDocks({
   /** Whether the open sides float over what's between them, there being less than `canvasMin` left beside them. */
   const overlaid = computed(() => {
     const px = SIDES.reduce((sum, side) => sum + parseFloat(taken.value[side]) * remPx(), 0)
-    return px > 0 && windowWidth.value - px < canvasMin
+    return px > 0 && room.value.width - px < canvasMin
   })
   const inset = computed(() => (overlaid.value || sheet.value ? { start: '0rem', end: '0rem' } : taken.value))
 
@@ -181,6 +180,7 @@ export function useDocks({
     panelDrag,
     resetDocks,
     widths,
+    room,
   }
 }
 
@@ -193,7 +193,7 @@ export const docs: ScriptDocs = {
       'As the drag starts, `dropZones` measures the groups on screen (`data-dock-group`) and makes the targets. Each group’s own box adds a tab. A 28px band above, between and below groups splits the side. A side with nothing open takes the panel whole.',
       'Letting go over a zone calls `movePanel` with where it says. `DockDropZones` only draws the zones and a ghost of the panel while you drag.',
       'A floating panel (`DockFloating`) re-measures what it’s beside every frame and sits next to it, clear of the docks and the window’s edges.',
-      'A side is never wider than 45% of the window. With too little room between the sides (`canvasMin`), they float over it (`overlaid`), and opening one closes the other. Below `sheetBelow`, a phone’s width, `DockSheet` shows one panel at a time instead, and `shown(id)` says which.',
+      'A side is never wider than 45% of the page’s room (`usePageRoom`). With too little room between the sides (`canvasMin`), they float over it (`overlaid`), and opening one closes the other. Below `sheetBelow`, a phone’s width, `DockSheet` shows one panel at a time instead, and `shown(id)` says which.',
     ],
     tryIt: 'Drag a panel by its head to another side, a tab or a split.',
     usage: `<script setup lang="ts">

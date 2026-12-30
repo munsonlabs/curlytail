@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { mount } from '@vue/test-utils'
 import { h, ref } from 'vue'
+import BaseApp from '@/components/base/BaseApp/BaseApp.vue'
 import { DeviceFrame, DevicePanel, IosAppChrome, MaterialAppChrome, WidthHandle } from '@/features/devices'
 
 const page = { default: '<iframe class="the-page" />' }
@@ -117,5 +118,43 @@ describe('DevicePanel', () => {
     expect(document.body.textContent).toContain('What readers get, on a tablet.')
     panel.unmount()
     localStorage.clear()
+  })
+
+  it('pins beside the page in a BaseApp, holding its side, remembered till it’s unpinned, and has no pin outside one', async () => {
+    const open = ref(true)
+    const app = mount(
+      () =>
+        h(BaseApp, null, () =>
+          h(
+            DevicePanel,
+            {
+              open: open.value,
+              title: 'The front page',
+              lead: 'What readers get',
+              storageKey: 'test-pin',
+              'onUpdate:open': (now: boolean) => (open.value = now),
+            },
+            { default: () => h('p', { class: 'screen' }, 'On the device') },
+          ),
+        ),
+      { attachTo: document.body },
+    )
+    const pin = () => document.querySelector<HTMLButtonElement>('[aria-label="Pin it beside the page"], [aria-label="Unpin it"]')
+    await vi.waitFor(() => expect(pin()).toBeTruthy())
+    pin()!.click()
+    await vi.waitFor(() => expect(document.querySelector('.editor-app-pin[data-side="end"] .screen')).toBeTruthy())
+    expect(document.querySelector('.editor-app')!.classList.contains('editor-app-pinned')).toBe(true)
+    expect(localStorage.getItem('test-pin-pinned')).toBe(JSON.stringify('end'))
+    pin()!.click()
+    await vi.waitFor(() => expect(document.querySelector('.editor-app')!.classList.contains('editor-app-pinned')).toBe(false))
+    app.unmount()
+    localStorage.clear()
+    const bare = mount(DevicePanel, {
+      props: { open: true, title: 'The front page', lead: 'What readers get', storageKey: 'test-pin' },
+      attachTo: document.body,
+    })
+    await vi.waitFor(() => expect(document.body.textContent).toContain('The front page'))
+    expect(pin()).toBeNull()
+    bare.unmount()
   })
 })

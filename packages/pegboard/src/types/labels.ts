@@ -89,6 +89,9 @@ export interface Labels {
   devicePanelChoices: string
   devicePanelHandle: string
   devicePanelHandleHint: string
+  devicePanelPin: string
+  devicePanelUnpin: string
+  devicePanelOtherSide: string
   dockAddAsTab: string
   /** `{panel}` is the panel’s label, here and in the docks’ others. */
   dockClosePanel: string

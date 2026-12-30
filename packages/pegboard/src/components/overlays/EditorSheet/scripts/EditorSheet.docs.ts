@@ -16,7 +16,7 @@ export const docs: ComponentDocs = {
     'It’s a `BaseDrawer` (vaul’s), from the bottom, with a handle: dragging it down far enough closes it, as Escape does.',
     'One that `expands` has two snap points, the drawer’s own: 60% of the screen, where it opens, and 95%. It’s drawn the screen’s height and slid down to where it’s reached; let go, it settles at the nearest, or closes below the first.',
     'In front (`modal`), it dims the page and a tap outside closes it. Beside it, there’s no dimming, and using the page leaves it up: it cancels the drawer’s `interactOutside`.',
-    '`useNarrowScreen` is a media query, under 640px (`NARROW_BELOW`), that changes as the screen does. `EditorModal` asks it, and draws itself as a sheet with the same form and buttons, drawn once with VueUse’s `createReusableTemplate`.',
+    '`useNarrowScreen` is whether the page is under 640px (`NARROW_BELOW`), its room as `usePageRoom` gives it, changing as the window or a pinned panel does. `EditorModal` asks it, and draws itself as a sheet with the same form and buttons, drawn once with VueUse’s `createReusableTemplate`.',
     '`useDocks` asks the same, and on a phone draws no sides: `DockSheet` shows one panel at a time, the one last opened, and the layout for a wider screen is left as it was.',
   ],
   tryIt: 'Open each sheet. Drag one down by its handle to close it.',

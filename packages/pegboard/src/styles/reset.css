@@ -7,6 +7,8 @@
  */
 @layer base {
   .editor-app,
+  .editor-app-body,
+  .editor-app-pin,
   .editor-app-portals {
     display: contents;
   }
@@ -112,6 +114,28 @@
 }
 .editor-app-contained.dark {
   color-scheme: dark;
+}
+/* A panel pinned to a side takes its room, and the page is squeezed into the rest: what's fixed in it placed against it. */
+.editor-app.editor-app-pinned {
+  display: flex;
+  position: fixed;
+  inset: 0;
+}
+.editor-app-pinned > .editor-app-body {
+  display: block;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  contain: layout;
+  container-type: size;
+  --editor-app-height: 100cqh;
+}
+.editor-app-pinned > .editor-app-pin {
+  display: block;
+  flex: none;
+  height: 100%;
 }
 /* The page's scheme as `usePageScheme` puts it on `<html>`: the browser's scrollbars and overscroll are drawn in it too. */
 :root.light {

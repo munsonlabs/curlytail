@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BasePopover, EditorSheet, useNarrowScreen } from '@curlytail/pegboard'
+import { BasePopover, EditorSheet, useNarrowScreen, usePageRoom } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
 import SlotFields from './SlotFields.vue'
 import { slotCell } from './slotBox'
@@ -30,10 +30,11 @@ const open = computed({
 const close = () => (editor.selected = undefined)
 // Beside the slot where there's room, else under it: never flipped over the panels at its start.
 const POPOVER_WIDTH = 340
+const room = usePageRoom()
 const side = computed(() => {
   void reference.value
   const right = reference.value?.getBoundingClientRect().right ?? 0
-  return right + POPOVER_WIDTH < window.innerWidth ? 'right' : 'bottom'
+  return right + POPOVER_WIDTH < room.value.right ? 'right' : 'bottom'
 })
 </script>
 

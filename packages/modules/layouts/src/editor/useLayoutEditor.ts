@@ -3,7 +3,7 @@ import type { Breakpoint, Definition, Kit, LayoutDefinition, SchemePreference } 
 import { SCREENS } from '@curlytail/core/layout'
 import { clone, validateLayout } from '@curlytail/core/editing'
 import { useEditableDocument } from '@curlytail/pegboard/json'
-import { NARROW_BELOW, undoControls, usePageScheme, useStored } from '@curlytail/pegboard'
+import { undoControls, useNarrowScreen, usePageScheme, useStored } from '@curlytail/pegboard'
 import type { BaseMenuItem } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import type { DockPanel } from '@curlytail/pegboard/docks'
@@ -58,7 +58,7 @@ export function createLayoutEditor(props: LayoutEditorProps, { write, panels }: 
   }
 
   // On a phone, a phone's page to start: a desktop's would be drawn too small to edit.
-  const breakpoint = ref<Breakpoint>(window.innerWidth < NARROW_BELOW ? 'sm' : 'lg')
+  const breakpoint = ref<Breakpoint>(useNarrowScreen().value ? 'sm' : 'lg')
   const width = computed(() => WIDTHS.find((each) => each.value === breakpoint.value)!.width)
   const scheme = ref<SchemePreference>('auto')
   const pageScheme = usePageScheme()

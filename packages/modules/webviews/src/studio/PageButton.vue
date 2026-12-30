@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import type { PageChannel } from '@curlytail/sdk/api'
 import { useEditor } from '@curlytail/editor'
 import type { PageLook } from '@curlytail/editor/host'
@@ -26,10 +26,9 @@ const drafts = computed(() => look.value && pageDrafts(page.library, editor.widg
 const channels = computed(() => PAGE_CHANNELS.filter((each) => page.channels()[each.value]))
 const channel = ref<PageChannel>('drafts')
 
-function show() {
-  open.value = !open.value
-  if (open.value && !look.value) void page.pageLook().then((read) => (look.value = read))
-}
+// Read as it first opens, by the button or as a pinned panel comes back by itself.
+watch(open, (now) => now && !look.value && void page.pageLook().then((read) => (look.value = read)))
+const show = () => (open.value = !open.value)
 
 async function pick({ widget, node }: { widget: string; node: string }) {
   if (!editor.widgets.some((each) => each.id === widget)) return
