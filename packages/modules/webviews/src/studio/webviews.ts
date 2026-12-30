@@ -1,5 +1,5 @@
-import { ref } from 'vue'
-import type { TokenValues } from '@curlytail/core'
+import { type Ref, ref } from 'vue'
+import type { LayoutDefinition, TokenValues } from '@curlytail/core'
 import { type Host, type LibraryWorkspace, type PageLook, type WebviewParts, madeOnce } from '@curlytail/editor/host'
 import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
 import { keptPartsOf, savedDrafts, webviewLibrary, webviewParts } from '../parts'
@@ -28,7 +28,7 @@ const tried = (page: string) => `${page}${page.includes('?') ? '&' : '?'}preview
 export const pageOf = (webview: Pick<Webview, 'page' | 'owner'>, channel: PageChannel = 'live') =>
   webview.page ? pageAt(tried(webview.page), webview.owner, channel) : undefined
 
-function workspaceOf(host: Host, webview: Webview): Partial<LibraryWorkspace> {
+function workspaceOf(host: Host, webview: Webview, kept: Ref<Record<string, string>>): Partial<LibraryWorkspace> {
   const { owner } = webview
   const kitted = host.kitFor(owner, webview.kit)
   const ownerLook = ref<TokenValues>({})
@@ -45,7 +45,9 @@ function workspaceOf(host: Host, webview: Webview): Partial<LibraryWorkspace> {
     ownerLook,
     readOwnerLook: async () => void (ownerLook.value = (await host.client.theme(owner).catch(() => ({}))) as TokenValues),
     title: webview.name ?? webview.id,
-    keptParts: keptPartsOf(webview, webview.layouts),
+    get keptParts() {
+      return kept.value
+    },
     page: {
       get url() {
         return pageOf(webview)
@@ -85,10 +87,20 @@ export function webviewsService(host: Host) {
     return part && list(part.owner).find((webview) => webview.id === part.part)
   }
 
+  // The widgets its page draws by name, kept: by the app's layouts till the drafts' are read (`readKeptParts`).
+  const keptOf = (webview: Webview) => once(`kept ${webview.library}`, () => ref(keptPartsOf(webview, webview.layouts)))
+
   // Made again for another build of its app, as its kit and parts come with the build.
   function workspaceFor(id: string) {
     const webview = webviewOf(id)
-    return webview && once(`${id} ${host.appOf(webview.owner)?.version ?? ''}`, () => workspaceOf(host, webview))
+    return webview && once(`${id} ${host.appOf(webview.owner)?.version ?? ''}`, () => workspaceOf(host, webview, keptOf(webview)))
+  }
+
+  // What's kept by its drafts' layouts, as a release reads them, so a widget a layout's been given since is kept too.
+  async function readKeptParts(id: string) {
+    const webview = webviewOf(id)
+    const layouts = webview && (await host.client.layouts(webview.library).catch(() => null))
+    if (webview && Array.isArray(layouts)) keptOf(webview).value = keptPartsOf(webview, layouts as LayoutDefinition[])
   }
 
   // Its library's kept extensions, by address, where a module keeps them: a dev link is only the studio's, as no release names it.
@@ -128,7 +140,7 @@ export function webviewsService(host: Host) {
     }))
   }
 
-  return { list, webviewOf, workspaceFor, pageLookOf, releaseParts, addressRows }
+  return { list, webviewOf, workspaceFor, readKeptParts, pageLookOf, releaseParts, addressRows }
 }
 
 export type WebviewsService = ReturnType<typeof webviewsService>

@@ -30,8 +30,8 @@ It has no server part: a webview's library is kept and released with its library
   `?channel=drafts`.
 - A click on the page with Select opens the widget it lands on (the releases module's `listenToStudio`, on the
   page's side).
-- **Kept parts.** The widgets its page draws by name can't be deleted in the editor (`keptParts`), and a release
-  whose webview would miss one is refused.
+- **Kept parts.** The widgets its page draws by name can't be deleted or renamed in the editor (`keptParts`), a layout
+  part's by its drafts' layout, read as the editor opens. A release whose webview would miss one is refused.
 
 **`webviews`, the service**, is how the releases module and the host reach it:
 

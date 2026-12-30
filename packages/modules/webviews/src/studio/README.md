@@ -13,9 +13,11 @@
 | `webviewPage.ts`      | `webviewPage(page)`, the editor's plugin on a webview's library                              |
 | `PageButton.vue`      | The editor's Page button, popping the page out beside the editor in pegboard's `DevicePanel` |
 
-**`webviews.ts`.** The service has `list`, `webviewOf`, `workspaceFor`, `pageLookOf`, `releaseParts` and `addressRows`.
+**`webviews.ts`.** The service has `list`, `webviewOf`, `workspaceFor`, `readKeptParts`, `pageLookOf`, `releaseParts`
+and `addressRows`.
 
 - `list` gives each page where the install has it, else Settings' address for it (`addressName`).
+- `readKeptParts` keeps a layout part's widgets by its drafts' layout, as a release reads it: the editor's plugin asks.
 - `releaseParts` is `webviewParts`, from `../parts.ts`.
 - `addressRows` is Settings' row for each webview.
 - `pageOf` gives a page on a channel, and `pageDrafts` what it's posted on the drafts.

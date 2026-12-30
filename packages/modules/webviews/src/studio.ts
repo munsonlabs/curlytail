@@ -31,6 +31,8 @@ export default defineModule({
   workspaceFor: (host, library) => webviewsOf(host).workspaceFor(library),
   addressRows: (host) => webviewsOf(host).addressRows(),
   plugin: (host) => {
+    // Each time the editor opens a webview's library: a layout may have been given widgets since.
+    void webviewsOf(host).readKeptParts(host.library)
     const webview = webviewsOf(host).webviewOf(host.library)
     if (!webview?.page) return undefined
     return webviewPage({
