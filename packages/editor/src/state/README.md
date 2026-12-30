@@ -35,7 +35,7 @@ through `emit` as its `v-model`s. `provideEditor` shares an editor with the part
   `togglePanel` are theirs. `showInJson` opens the JSON and selects a node's id in it, waiting for its editor to load.
 
 **`useIssues.ts`** puts a warning first when an earlier widget takes all the same data (`shadowedWidgets`), so the open
-one is never picked.
+one is never picked. A webview's parts (`kept`) are left out: its page draws each by name.
 
 **`useModel.ts`.** A change shows at once and is told to the app. What the app passes later replaces it, without being
 told back.

@@ -167,6 +167,14 @@ describe('an editor’s issues', () => {
     expect(state.shadowed.get('card')?.id).toBe('anything')
     expect(state.issues).toEqual([expect.objectContaining({ severity: 'warning', message: expect.stringContaining('Never picked: “anything”') })])
   })
+
+  it('warns of no webview part as never picked, nor of a widget behind one, as a page draws its parts by name', () => {
+    const header: Definition = { ...anything, id: 'header' }
+    const body: Definition = { ...anything, id: 'body' }
+    const state = createEditor({ kit, widgets: [header, body, card], selectedId: 'body', kept: { header: 'header', body: 'body' } })
+    expect(state.issues).toEqual([])
+    expect([state.shadowed.get('body'), state.shadowed.get('card')]).toEqual([undefined, undefined])
+  })
 })
 
 describe('an editor’s JSON', () => {

@@ -158,7 +158,12 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     ;(await jsonOpened()).reveal(id)
   }
 
-  const { issues, shadowed } = useIssues(() => look.lookKit.value, widgets, selected)
+  const { issues, shadowed } = useIssues(
+    () => look.lookKit.value,
+    widgets,
+    selected,
+    () => props.kept ?? {},
+  )
 
   // A plugin's guards are asked before each edit made through the editor, never before the app's own changes.
   const guards = new Set<(edit: EditKind) => boolean>()

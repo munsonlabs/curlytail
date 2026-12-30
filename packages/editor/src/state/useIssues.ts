@@ -8,8 +8,14 @@ const neverPicked = (by: Definition): Problem => ({
   message: `Never picked: “${by.name ?? by.id}” comes first and takes all the same data. Add a condition, or move this one earlier.`,
 })
 
-export function useIssues(kit: () => Kit, widgets: Ref<readonly Definition[]>, selected: Ref<Definition | undefined>) {
-  const shadowed = computed(() => shadowedWidgets(widgets.value))
+// A webview's parts (`kept`) are drawn by name, never matched to data: none is never picked, nor stands in another's way.
+export function useIssues(
+  kit: () => Kit,
+  widgets: Ref<readonly Definition[]>,
+  selected: Ref<Definition | undefined>,
+  kept: () => Record<string, string> = () => ({}),
+) {
+  const shadowed = computed(() => shadowedWidgets(widgets.value.filter((widget) => !kept()[widget.id])))
   const issues = computed((): Problem[] => {
     if (!selected.value) return []
     const by = shadowed.value.get(selected.value.id)
