@@ -36,6 +36,8 @@ export default {
     format: ['es' as const],
     dts: false,
     deps: { alwaysBundle: named(CARRIED), neverBundle: named(ON_NPM) },
+    // Not the tsconfig's resolving, whose `workspace-source` condition would carry each package's source in place of its build.
+    tsconfig: false,
     outputOptions: { chunkFileNames: 'chunks/[name]-[hash].mjs' },
     // Core's stylesheet, read as text where a widget's drawn (`src/drawing.ts`): no module of the bundle carries it.
     copy: [{ from: '../core/dist/style.css', to: 'dist' }],
