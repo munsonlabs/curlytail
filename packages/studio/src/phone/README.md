@@ -3,13 +3,12 @@
 The app on a phone, from the header: the phone button and the panel it opens. It shows the app's page on a library
 (the host's `phoneFor(library)`), or the studio's own page with none open, as a reader gets it.
 
-| File                | What it is                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| `PhoneButton.vue`   | The phone button (`folded`: only the panel, opened from the header's ⋯ through `v-model:open`) |
-| `PhonePanel.vue`    | The panel, in pegboard's `BaseSlideover`, with the page in `PhonePreview`                      |
-| `PhonePreview.vue`  | An app's page in pegboard's `DeviceFrame`, inside iOS's or Material's chrome                   |
-| `usePageChoice.ts`  | Which release, samples feed and app the page is of, and its address                            |
-| `usePhoneDevice.ts` | The device, platform, 3D and zoom, and the panel's width                                       |
+| File               | What it is                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `PhoneButton.vue`  | The phone button (`folded`: only the panel, opened from the header's ⋯ through `v-model:open`) |
+| `PhonePanel.vue`   | The panel, pegboard's `DevicePanel`, with the page in `PhonePreview` and its feed and app      |
+| `PhonePreview.vue` | An app's page in pegboard's `DeviceFrame`, inside iOS's or Material's chrome                   |
+| `usePageChoice.ts` | Which release, samples feed and app the page is of, and its address                            |
 
 ## Changing it
 

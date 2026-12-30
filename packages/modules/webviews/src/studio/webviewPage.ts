@@ -1,20 +1,11 @@
-import { definePlugin, lazy } from '@curlytail/editor'
+import { definePlugin } from '@curlytail/editor'
 import type { WebviewPageContract } from '@curlytail/editor/host'
+import PageButton from './PageButton.vue'
 
-// In the editor on a webview's library whose app installs its page: the Page panel (P), the page itself, whole.
+// In the editor on a webview's library whose app installs its page: the page itself, whole, popped out from the toolbar.
 export const webviewPage = (page: WebviewPageContract) =>
   definePlugin({
     name: 'webview-page',
-    panels: [
-      {
-        id: 'page',
-        label: 'Page',
-        icon: 'i-lucide-app-window',
-        side: 'end',
-        key: 'p',
-        width: '22rem',
-        component: lazy(() => import('./PagePanel.vue')),
-      },
-    ],
+    toolbar: [{ component: PageButton }],
     provides: { webviewPage: page },
   })

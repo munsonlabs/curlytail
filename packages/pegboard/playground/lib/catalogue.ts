@@ -1001,7 +1001,7 @@ export const CATALOGUE = [
         '@curlytail/pegboard/devices',
         'A page on a phone or a tablet, on its side, iOS or Android, tilted and spun.',
         'features/devices/DevicesDemo',
-        { full: true, api: ['DeviceFrame', 'IosAppChrome', 'MaterialAppChrome', 'WidthHandle', 'useFitScale'] },
+        { full: true, api: ['DeviceFrame', 'DevicePanel', 'IosAppChrome', 'MaterialAppChrome', 'WidthHandle', 'useDeviceChoice', 'useFitScale'] },
       ),
       entry(
         'tour',

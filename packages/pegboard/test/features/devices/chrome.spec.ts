@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { mount } from '@vue/test-utils'
-import { DeviceFrame, IosAppChrome, MaterialAppChrome, WidthHandle } from '@/features/devices'
+import { h, ref } from 'vue'
+import { DeviceFrame, DevicePanel, IosAppChrome, MaterialAppChrome, WidthHandle } from '@/features/devices'
 
 const page = { default: '<iframe class="the-page" />' }
 
@@ -73,6 +74,16 @@ describe('WidthHandle', () => {
 })
 
 describe('DeviceFrame', () => {
+  it('spins in as it first comes out, and again when asked', async () => {
+    const spin = ref(0)
+    const frame = mount(() => h(DeviceFrame, { spin: spin.value }))
+    expect(frame.find('.device-frame').attributes('data-arriving')).toBe('true')
+    await frame.find('.device-frame-body').trigger('animationend')
+    expect(frame.find('.device-frame').attributes('data-arriving')).toBeUndefined()
+    spin.value = 1
+    await vi.waitFor(() => expect(frame.find('.device-frame').attributes('data-arriving')).toBe('true'))
+  })
+
   it('keeps its clock to the minute while it’s drawn, and stops once it’s gone', async () => {
     vi.useFakeTimers()
     try {
@@ -91,5 +102,20 @@ describe('DeviceFrame', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('DevicePanel', () => {
+  it('draws what’s on the device with the device picked, remembered under its key, and says what it is on', async () => {
+    localStorage.setItem('test-panel-device', JSON.stringify('tablet'))
+    const panel = mount(DevicePanel, {
+      props: { open: true, title: 'The front page', lead: 'What readers get', storageKey: 'test-panel' },
+      slots: { default: '<template #default="screen"><p class="screen">{{ screen.device }} {{ screen.platform }}</p></template>' },
+      attachTo: document.body,
+    })
+    await vi.waitFor(() => expect(document.querySelector('.screen')?.textContent).toBe('tablet ios'))
+    expect(document.body.textContent).toContain('What readers get, on a tablet.')
+    panel.unmount()
+    localStorage.clear()
   })
 })

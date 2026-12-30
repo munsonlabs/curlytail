@@ -1,11 +1,11 @@
 import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
 import type { TokenFont } from '@curlytail/pegboard'
 import type { DropPosition } from '@curlytail/pegboard/drag'
-
-export type { DropPosition }
 import type { Channel, PageChannel } from '@curlytail/sdk/api'
 import type { HostApp, LibraryImagesOf } from './host'
 import type { Editor } from './index'
+
+export type { DropPosition }
 
 // A module never imports another: it asks for a service by its name, which `StudioServices` ties to its contract.
 
@@ -115,6 +115,7 @@ export interface PageLook {
 /** `webviewPage`: the webview open in the editor, its page on each channel, and what that page draws with. */
 export interface WebviewPageContract {
   library: string
+  title: string
   at(channel: PageChannel): string | undefined
   channels(): Partial<Record<PageChannel, boolean>>
   pageLook(): Promise<PageLook | undefined>

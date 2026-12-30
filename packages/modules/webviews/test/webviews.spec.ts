@@ -56,7 +56,7 @@ interface PagePlugin {
   provides: { webviewPage: { at(channel?: PageChannel): string | undefined } }
 }
 
-// Where the editor's Page panel opens a webview's library on `channel`, as the module's plugin gives it.
+// Where the editor's popped-out page opens a webview's library on `channel`, as the module's plugin gives it.
 function pageAt(webviews: WebviewsService, library: string, channel?: PageChannel) {
   const plugin = webviewsModule.plugin!({ library, service: () => webviews } as unknown as PluginContext) as PagePlugin | undefined
   return plugin?.provides.webviewPage.at(channel)

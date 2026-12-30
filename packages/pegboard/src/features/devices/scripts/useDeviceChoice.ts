@@ -1,24 +1,26 @@
 import { computed, onScopeDispose, ref } from 'vue'
-import { useStored } from '@curlytail/pegboard'
-import { DEVICES, type DeviceId, type DevicePlatform, deviceFor, deviceOf, roomFor } from '@curlytail/pegboard/devices'
+import { useStored } from '../../../composables/useStored'
+import type { DeviceId, DevicePlatform } from '../../../types/devices'
+import { DEVICES, deviceFor, deviceOf, roomFor } from './devices'
 
-export const PLATFORMS: { value: DevicePlatform; label: string }[] = [
+export const DEVICE_PLATFORMS: { value: DevicePlatform; label: string }[] = [
   { value: 'ios', label: 'iOS' },
   { value: 'android', label: 'Android' },
 ]
-export const ZOOMS = [0.5, 0.75, 1]
-// The panel keeps this much of the window either side.
+export const DEVICE_ZOOMS = [0.5, 0.75, 1]
+// A panel keeps this much of the window either side.
 const MARGIN = 24
 
-// Remembered in this browser: how someone likes to look at the app’s page, not anything a library keeps.
-export function usePhoneDevice() {
-  const deviceId = useStored<DeviceId>('curlytail-phone-device', 'phone')
-  const platform = useStored<DevicePlatform>('curlytail-phone-platform', 'ios')
-  const tilted = useStored('curlytail-phone-3d', true)
-  const zoom = useStored<'fit' | number>('curlytail-phone-zoom', 'fit')
-
+/**
+ * The device someone looks at a page on, remembered in this browser under `key`: which, its platform, turned in 3D,
+ * zoom, and the width of a panel it's in, dragged or as the device needs.
+ */
+export function useDeviceChoice(key: string) {
+  const deviceId = useStored<DeviceId>(`${key}-device`, 'phone')
+  const platform = useStored<DevicePlatform>(`${key}-platform`, 'ios')
+  const tilted = useStored(`${key}-3d`, true)
+  const zoom = useStored<'fit' | number>(`${key}-zoom`, 'fit')
   const device = computed(() => deviceOf(deviceId.value))
-  const onWhat = computed(() => (platform.value === 'android' ? `an Android ${device.value.label}` : `a ${device.value.label}`))
 
   const windowWidth = ref(window.innerWidth)
   const measure = () => (windowWidth.value = window.innerWidth)
@@ -38,5 +40,5 @@ export function usePhoneDevice() {
     if (next) deviceId.value = next.id
   }
 
-  return { deviceId, device, platform, tilted, zoom, onWhat, width, dragged, resize, release, step }
+  return { deviceId, device, platform, tilted, zoom, width, dragged, resize, release, step }
 }

@@ -28,6 +28,20 @@ const keptBadge = defineModule({
   kitFor: (_host, _library, kit) => ({ kit: shallowRef(kit), extensionsRead: Promise.resolve() }),
 })
 
+// The device spins in as it's popped out, and fits its room again as a panel beside it opens: it's pointed at once it
+// holds still.
+async function settled(element: Element) {
+  let last = ''
+  await expect
+    .poll(() => {
+      const now = JSON.stringify(element.getBoundingClientRect())
+      const still = now === last
+      last = now
+      return still
+    })
+    .toBe(true)
+}
+
 function memoryStorage() {
   const files = new Map<string, string>()
   return {
@@ -128,7 +142,7 @@ describe('webviews in the studio, in a browser', () => {
     expect((await studio.client.drafts('gazette.reels')).map((widget) => (widget as Definition).id)).toEqual(['clip-overlay'])
   })
 
-  it('previews the page in the editor’s Page panel from the install, tried on the drafts, and a widget picked there opens', async () => {
+  it('previews the page popped out of the editor from the install, tried on the drafts, and a widget picked there opens', async () => {
     const studio = await studioAt('/edit/gazette.reels/card')
     unmount = studio.unmount
     await studio.client.saveDrafts('gazette.reels', [card, overlay])
@@ -139,6 +153,7 @@ describe('webviews in the studio, in a browser', () => {
     // Picking is on once the page has asked and been told, a round trip a test, unlike a person, can click before.
     const picking = () => (frame.element() as HTMLIFrameElement).contentDocument?.documentElement.classList.contains('curlytail-picking')
     await expect.poll(picking).toBe(true)
+    await settled(frame.element())
     await page.frameLocator(frame).getByText('Tide turns').click()
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
   })
@@ -153,6 +168,7 @@ describe('webviews in the studio, in a browser', () => {
     const title = page.frameLocator(frame).getByText('Tide turns')
     await expect.element(title).toBeVisible()
     await page.elementLocator(document.querySelector('[data-panel-button="insert"]')!).click()
+    await settled(frame.element())
     // Low on the title, in the page's scaled pixels: the divider goes after it.
     const shown = frame.element().getBoundingClientRect()
     const scale = shown.width / (frame.element() as HTMLElement).offsetWidth
@@ -181,6 +197,7 @@ describe('webviews in the studio, in a browser', () => {
     const part = drawn()!.closest<HTMLElement>('[data-part]')!
     expect([part.dataset.part, part.ownerDocument.defaultView!.getComputedStyle(part).outlineStyle]).toEqual(['overlay', 'dashed'])
     await page.elementLocator(document.querySelector('[data-panel-button="insert"]')!).click()
+    await settled(frame.element())
     const scale = frame.element().getBoundingClientRect().width / (frame.element() as HTMLElement).offsetWidth
     const box = drawn()!.getBoundingClientRect()
     const targetPosition = { x: (box.left + box.width / 2) * scale, y: (box.top + box.height / 2) * scale }
@@ -227,12 +244,14 @@ describe('webviews in the studio, in a browser', () => {
       ((await studio.client.drafts('gazette.reels')) as Definition[]).find((each) => each.id === id)?.root.children?.map((child) => child.id)
     await expect.poll(() => childrenOf('clip-overlay')).toEqual(['note'])
     expect(await childrenOf('clip-extra')).toEqual([])
+    // Popped out, the page sits over the editor's toolbar: it's closed to undo there.
+    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
     await page.getByRole('button', { name: 'Undo', exact: true }).click()
     await expect.poll(() => childrenOf('clip-extra')).toEqual(['note'])
     expect(await childrenOf('clip-overlay')).toEqual([])
   })
 
-  it('opens the page in the Page panel at the address Settings keeps for it, for an app that installs none', async () => {
+  it('pops the page out at the address Settings keeps for it, for an app that installs none', async () => {
     const studio = await studioAt('/settings', { pages: {} })
     unmount = studio.unmount
     const reelsAddress = page.getByRole('textbox', { name: 'Reels' })
@@ -247,7 +266,7 @@ describe('webviews in the studio, in a browser', () => {
     expect(frame.element().getAttribute('src')).toBe(`${PAGE}?preview=&library=gazette&channel=drafts`)
   })
 
-  it('redraws the page in the Page panel as a part of it is edited, before anything is published', async () => {
+  it('redraws the popped-out page as a part of it is edited, before anything is published', async () => {
     const studio = await studioAt('/edit/gazette.reels/clip-overlay')
     unmount = studio.unmount
     await studio.client.saveDrafts('gazette.reels', [card, overlay])

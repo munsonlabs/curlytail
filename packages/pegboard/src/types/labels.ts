@@ -73,6 +73,22 @@ export interface Labels {
   copyFailed: string
   /** `{device}` is its kind, as `DEVICES` names it. */
   deviceFrameLabel: string
+  devicePanelDevice: string
+  devicePanelPlatform: string
+  /** `{device}` is its kind, as `DEVICES` names it. */
+  devicePanelOn: string
+  devicePanelFlat: string
+  devicePanelTurned: string
+  devicePanelTurn: string
+  devicePanelSpin: string
+  devicePanelZoom: string
+  devicePanelFit: string
+  devicePanelReload: string
+  devicePanelOpen: string
+  devicePanelOpenInTab: string
+  devicePanelChoices: string
+  devicePanelHandle: string
+  devicePanelHandleHint: string
   dockAddAsTab: string
   /** `{panel}` is the panel’s label, here and in the docks’ others. */
   dockClosePanel: string
