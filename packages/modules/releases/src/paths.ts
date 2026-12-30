@@ -26,5 +26,5 @@ export const releasePaths = {
   rollback: (library: string, widget: string) => fillPath(RELEASES_PATHS.rollback, { library, widget }),
   // What apps load: a channel's index, and a file a library published.
   published: (library: string, file: string) => apiPaths.published(`${library}/${file}`),
-  channelIndex: (library: string, channel: Channel) => releasePaths.published(library, channelFile(channel)),
+  channelIndex: (library: string, channel: Channel, webview?: string) => releasePaths.published(library, channelFile(channel, webview)),
 }

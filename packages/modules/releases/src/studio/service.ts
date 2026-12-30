@@ -45,6 +45,7 @@ export function releasesService(host: Host) {
         layouts: [] as LayoutDefinition[],
         vars: {},
         icons: {},
+        webviews: {},
         release: undefined,
         async read() {
           const [now] = await Promise.all([client.onChannel(library, channel), refreshPublished(library).catch(() => undefined)])

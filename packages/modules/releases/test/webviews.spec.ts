@@ -31,6 +31,7 @@ describe('a library’s webviews, released with it', () => {
       widgets: [{ id: 'quote', file: expect.stringMatching(/^versions\/1\/webviews\/player\/widgets\//) }],
       bundle: { file: expect.stringMatching(/^versions\/1\/webviews\/player\/library\./) },
     })
+    expect((await releases.onChannel('news', 'preview')).webviews.player?.map((widget) => widget.id)).toEqual(['quote'])
     const page = createChannelLoader(kit, { library: 'news', channel: 'preview', webview: 'player', base: 'https://studio.example.com' })
     expect((await page.load('quote'))?.name).toBe('Pull quote')
 

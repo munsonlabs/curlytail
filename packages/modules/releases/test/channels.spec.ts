@@ -99,7 +99,7 @@ describe('a channel', () => {
     await releases.deploy('news', 'live', 1)
     expect(channelIndex(studio).layouts).toMatch(/^versions\/1\/layouts\.[a-z0-9]+\.json$/)
     expect((await releases.onChannel('news', 'live')).layouts.map((layout) => layout.id)).toEqual(['front'])
-    expect(await releases.onChannel('sport', 'live')).toEqual({ widgets: [], layouts: [], vars: {}, icons: {} })
+    expect(await releases.onChannel('sport', 'live')).toEqual({ widgets: [], layouts: [], vars: {}, icons: {}, webviews: {} })
   })
 
   it('refuses a release there isn’t, or a channel, in a sentence', async () => {

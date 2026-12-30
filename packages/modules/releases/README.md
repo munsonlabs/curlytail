@@ -52,6 +52,8 @@ as `@curlytail/studio/channels`.
 - A release carries each webview, `versions/<n>/webviews/<id>/`, written before the library's index and checked against
   that webview's `kit.json`.
 - On a channel each gets its own index (`index.<webview>.json`). A webview the release hasn't got is taken off it.
+- A webview's drafts count as the library's do: changed since a channel, the Drafts card names the webviews and Publish
+  is on (`usePublishState` reads them through the webviews service, and `onChannel` each webview's index).
 - On `?channel=drafts`, a webview's page draws the drafts the studio framing it posts (`postDrafts`), heard only from
   its parent and for its own library. They come as a published index would have them, never with a dev link.
 - Any site can frame the page, so the drafts name only the kept extensions under its studio's

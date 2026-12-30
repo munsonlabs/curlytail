@@ -11,12 +11,13 @@ export function liveStatus(live: readonly Definition[], draft: Definition): Live
 export const notLiveAsDrafted = (live: readonly Definition[], drafts: readonly Definition[]) =>
   drafts.filter((draft) => liveStatus(live, draft).label !== 'Live')
 
-export type Part = 'layouts' | 'theme' | 'icons' | 'app'
+export type Part = 'layouts' | 'theme' | 'icons' | 'webviews' | 'app'
 
 const PARTS: Record<Part, { name: string; pill: string; icon: string }> = {
   layouts: { name: 'the layouts', pill: 'Layouts changed', icon: 'i-lucide-layout-panel-left' },
   theme: { name: 'the theme', pill: 'Theme changed', icon: 'i-lucide-palette' },
   icons: { name: 'the icons', pill: 'Icons changed', icon: 'i-lucide-smile' },
+  webviews: { name: 'the webviews', pill: 'Webviews changed', icon: 'i-lucide-app-window' },
   app: { name: 'the app’s new version', pill: 'App changed', icon: 'i-lucide-package' },
 }
 
@@ -62,17 +63,33 @@ export interface LiveLook {
   vars: TokenValues
   icons: IconSet | Record<string, never>
   layouts: readonly LayoutDefinition[]
+  webviews?: Record<string, readonly Definition[]>
 }
+
+// Whether a webview's drafts aren't what a channel has of it: a widget changed, added or gone.
+const differs = (released: readonly Definition[], drafted: readonly Definition[]) =>
+  notLiveAsDrafted(released, drafted).length > 0 || released.length !== drafted.length
+
+// Whether any of a library's webviews has drafts that aren't what a channel has of it.
+export const webviewsChangedSince = (released: Record<string, readonly Definition[]> = {}, drafted: Record<string, readonly Definition[]>) =>
+  Object.entries(drafted).some(([id, widgets]) => differs(released[id] ?? [], widgets))
 
 // `app`: another build installed than the one what's live was made for is a reason to publish again, for it.
 export function changedParts(
   live: LiveLook,
-  drafted: { vars?: object; icons?: object; layouts?: readonly LayoutDefinition[]; app?: { edited?: string; made?: string } },
+  drafted: {
+    vars?: object
+    icons?: object
+    layouts?: readonly LayoutDefinition[]
+    webviews?: Record<string, readonly Definition[]>
+    app?: { edited?: string; made?: string }
+  },
 ): ChangedParts {
   return {
     theme: themeChangedSince(live.vars, drafted.vars),
     icons: iconsChangedSince(live.icons, drafted.icons),
     ...(drafted.layouts && { layouts: layoutsChangedSince(live.layouts, drafted.layouts) }),
+    ...(drafted.webviews && { webviews: webviewsChangedSince(live.webviews, drafted.webviews) }),
     ...(drafted.app?.made && drafted.app.edited && { app: drafted.app.made !== drafted.app.edited }),
   }
 }
@@ -80,7 +97,13 @@ export function changedParts(
 // Whether the drafts are what's on a channel: its widgets, look, icons and layouts.
 export function draftsAre(
   channel: LiveLook & { widgets: readonly Definition[] },
-  drafted: { widgets: readonly Definition[]; vars?: object; icons?: object; layouts?: readonly LayoutDefinition[] },
+  drafted: {
+    widgets: readonly Definition[]
+    vars?: object
+    icons?: object
+    layouts?: readonly LayoutDefinition[]
+    webviews?: Record<string, readonly Definition[]>
+  },
 ): boolean {
   const parts = changedParts(channel, drafted)
   return (

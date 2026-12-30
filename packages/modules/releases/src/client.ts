@@ -24,13 +24,14 @@ export interface ToPublish {
   webviews?: Record<string, WebviewToPublish>
 }
 
-// What's on a channel, as an app gets it; empty when nothing's there.
+// What's on a channel, as an app gets it, with each of its webviews' widgets by id; empty when nothing's there.
 export interface OnChannelNow {
   release?: number
   widgets: Definition[]
   layouts: LayoutDefinition[]
   vars: TokenValues
   icons: IconSet | Record<string, never>
+  webviews: Record<string, Definition[]>
 }
 
 // A release made the drafts again. Undo puts back the widgets, look, layouts and icons it replaced, but not the
@@ -96,13 +97,26 @@ export function releasesClient(client: Client, { kit, build, extensions }: Relea
     return new Map(Object.entries(widgets).map(([file, widget]) => [folder + file, widget]))
   }
 
+  async function widgetsOf(library: string, index: ChannelIndex): Promise<Definition[]> {
+    const inBundle = await bundled(library, index)
+    return Promise.all(index.widgets.map(async (entry) => inBundle.get(entry.file) ?? read<Definition>(library, entry.file)))
+  }
+
+  // A webview's widgets on a channel, from its own index; none where it can't be read.
+  async function webviewOnChannel(library: string, channel: Channel, webview: string): Promise<Definition[]> {
+    const index = await readPublished<ChannelIndex>(releasePaths.channelIndex(library, channel, webview)).catch(() => undefined)
+    return index ? widgetsOf(library, index) : []
+  }
+
   async function onChannel(library: string, channel: Channel): Promise<OnChannelNow> {
     const index = await readPublished<ChannelIndex>(releasePaths.channelIndex(library, channel)).catch(() => undefined)
-    if (!index) return { widgets: [], layouts: [], vars: {}, icons: {} }
-    const inBundle = await bundled(library, index)
-    const widgets = await Promise.all(index.widgets.map(async (entry) => inBundle.get(entry.file) ?? read<Definition>(library, entry.file)))
-    const layouts = index.layouts ? await read<LayoutDefinition[]>(library, index.layouts) : []
-    return { release: index.release, widgets, layouts, vars: index.vars ?? {}, icons: index.icons ?? {} }
+    if (!index) return { widgets: [], layouts: [], vars: {}, icons: {}, webviews: {} }
+    const [widgets, layouts, webviews] = await Promise.all([
+      widgetsOf(library, index),
+      index.layouts ? read<LayoutDefinition[]>(library, index.layouts) : [],
+      Promise.all((index.webviews ?? []).map(async (id) => [id, await webviewOnChannel(library, channel, id)] as const)),
+    ])
+    return { release: index.release, widgets, layouts, vars: index.vars ?? {}, icons: index.icons ?? {}, webviews: Object.fromEntries(webviews) }
   }
 
   async function putBack<Answer>(path: string, library: string, body?: unknown): Promise<Answer> {

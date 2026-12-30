@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
+import { defineModule } from '@curlytail/editor/host'
 import releases from '@curlytail/releases/studio'
 import { buildsServer } from '@curlytail/builds/server'
-import { ADDRESS, appSite, card, extensionsWith, front, quote, withoutQuote } from '../fixtures/studio'
+import { ADDRESS, appSite, card, extensionsWith, front, kit, quote, withoutQuote } from '../fixtures/studio'
 import { mountStudio, serve } from './studioApp'
 
 let unmount: (() => void) | undefined
@@ -179,6 +180,28 @@ describe('releases in the studio, in a browser', () => {
     unmount = mountStudio('/libraries/news', [releases])
     await expect.element(page.getByText('Release 2, on Preview, is the drafts as they are.')).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  })
+
+  it('counts a webview’s drafts against what’s on Preview, offering to publish once only the webview has changed', async () => {
+    const server = await serve({ widgets: [card(), quote] })
+    await server.releases.publish('news', { widgets: [card(), quote], layouts: [], webviews: { player: { kit, widgets: [quote] } } })
+    await server.releases.deploy('news', 'live', 1)
+    await server.releases.deploy('news', 'preview', 1)
+    // The webviews module as the releases module asks it: each webview's drafts, as a release would take them.
+    let drafted = [quote]
+    const webviews = defineModule({
+      name: 'webviews',
+      provides: () => ({ webviews: { releaseParts: async () => ({ parts: { player: { kit, widgets: drafted } } }) } }),
+    })
+    unmount = mountStudio('/libraries/news', [releases, webviews])
+    await expect.element(page.getByText('Release 1, on Preview, is the drafts as they are.')).toBeVisible()
+    unmount()
+
+    drafted = [{ ...quote, root: { ...quote.root, props: { text: 'So it went' } } }]
+    unmount = mountStudio('/libraries/news', [releases, webviews])
+    await expect.element(page.getByText('Ready to publish')).toBeVisible()
+    await expect.element(page.getByText('The webviews: the widgets are what’s live.')).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Publish' })).toBeEnabled()
   })
 
   it('shows an editor Publish and Make it live off on the overview, saying who can', async () => {

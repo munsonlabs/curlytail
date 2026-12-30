@@ -22,7 +22,7 @@ const { publishing, publish } = usePublish({
 
 const open = ref(false)
 const drafted = ref<{ widgets: Definition[]; vars: TokenValues; icons: IconSet; layouts: LayoutDefinition[] }>()
-const { live, preview, since, parts, publishedAs } = usePublishState(releases, props.library, () => drafted.value)
+const { live, preview, since, parts, publishedAs, readWebviews } = usePublishState(releases, props.library, () => drafted.value)
 
 async function readChanges() {
   await props.beforePublish?.()
@@ -34,6 +34,7 @@ async function readChanges() {
     releases.draftedLayouts(props.library),
     live.read(),
     preview.read(),
+    readWebviews(),
   ])
   drafted.value = { widgets, vars, icons, layouts } as typeof drafted.value
 }

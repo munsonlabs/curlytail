@@ -20,7 +20,7 @@ const { publishing, publish } = usePublish({ releases: props.releases, client: h
 
 const open = ref(false)
 const layouts = ref<LayoutDefinition[]>()
-const { live, preview, since, parts, publishedAs } = usePublishState(props.releases, props.library, () => ({
+const { live, preview, since, parts, publishedAs, readWebviews } = usePublishState(props.releases, props.library, () => ({
   widgets: editor.widgets,
   vars: editor.vars,
   icons: editor.icons,
@@ -31,6 +31,7 @@ watch(open, async (opened) => {
   if (!opened) return
   void live.read().catch(() => undefined)
   void preview.read().catch(() => undefined)
+  void readWebviews().catch(() => undefined)
   try {
     layouts.value = await props.releases.draftedLayouts(props.library)
   } catch (error) {
