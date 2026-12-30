@@ -9,15 +9,18 @@ export { LIBRARY_ID, type Part, type WebviewPartName, isLayoutPart, ownerOf, par
 export {
   DRAFTS_MESSAGE,
   DRAFTS_READY,
+  MOVE_MESSAGE,
   PICK_MESSAGE,
   POINTER_MESSAGE,
   POINTER_READY,
   POINT_ANSWER,
   POINT_MESSAGE,
   type DraftsMessage,
+  type MoveMessage,
   type PageChannel,
   type PointAnswer,
   type PointAsked,
+  type PointedAt,
   postDrafts,
 } from './preview'
 export { ROLES, type Role, highestRole, isRole, roleAtLeast, roleRefusal } from './roles'

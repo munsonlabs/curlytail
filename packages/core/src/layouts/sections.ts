@@ -1,10 +1,18 @@
 import { isStyleValue } from '../definitions/styles'
-import type { Band, Breakpoint, LayoutDefinition, LayoutSection, LayoutSlot, Placement, StyleValues } from '../types'
+import type { Band, Breakpoint, LayoutDefinition, LayoutSection, LayoutSlot, Placement, SlotOverride, StyleValues } from '../types'
 import { atBreakpoint } from './screens'
 
 export const sectionsOf = (layout: Pick<LayoutDefinition, 'sections'>): LayoutSection[] => layout.sections ?? []
 
 export const allSlots = (layout: Pick<LayoutDefinition, 'sections'>): LayoutSlot[] => sectionsOf(layout).flatMap((section) => section.slots)
+
+// The widgets a slot names: the one it pins, and those its fill picks between. Read loosely, as a file's may be anything.
+export function widgetsOfSlot(slot: Pick<SlotOverride, 'widget' | 'fill'>): string[] {
+  const filled = Array.isArray(slot.fill?.widgets) ? slot.fill.widgets.map((entry) => entry?.widget) : []
+  return [slot.widget, ...filled].filter((id): id is string => typeof id === 'string' && !!id)
+}
+
+export const widgetsNamedIn = (layout: Pick<LayoutDefinition, 'sections'>): string[] => [...new Set(allSlots(layout).flatMap(widgetsOfSlot))]
 
 export const BAND_PROPERTIES = ['background', 'color', 'padding', 'border-radius'] as const
 

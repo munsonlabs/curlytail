@@ -135,6 +135,8 @@ describe('a library’s webviews', () => {
     expect(hostWith([laidOut]).workspaceFor('gazette.reels')!.keptParts).toEqual({ 'clip-overlay': 'page', 'clip-card': 'page' })
     expect(missingParts(laidOut, [overlay, card], [page])).toEqual([])
     expect(missingParts(laidOut, [overlay], [page])).toEqual(['clip-card'])
+    const filling: LayoutDefinition = { ...page, sections: [{ id: 'top', slots: [{ id: 'head', fill: { widgets: [{ widget: 'clip-card' }] } }] }] }
+    expect(missingParts(laidOut, [overlay], [filling])).toEqual(['clip-card'])
     const lost = hostWith([laidOut], { client: { drafts: async () => [overlay], layouts: async () => [page], theme: async () => ({}) } })
     expect(await lost.releaseParts('gazette')).toEqual({
       problem: 'Reels draws clip-card, which its drafts haven’t got: put it back before publishing.',

@@ -194,6 +194,44 @@ describe('webviews in the studio, in a browser', () => {
       .toEqual(['Divider'])
   })
 
+  it('moves a block dragged on the page’s drafts from one part into another, one undo putting it back in both', async () => {
+    const spot: Definition = { ...overlay, root: { id: 'spot', type: 'Spot', children: [] } }
+    const extra: Definition = {
+      version: 2,
+      id: 'clip-extra',
+      root: { id: 'extra', type: 'Spot', children: [{ id: 'note', type: 'Text', props: { text: 'New this week' } }] },
+    }
+    const studio = await studioAt('/edit/gazette.reels/card', { modules: [inspector] })
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, spot, extra])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const shown = () => (page.getByTitle('The page').element() as HTMLIFrameElement).contentDocument
+    const node = (id: string) => shown()?.querySelector<HTMLElement>(`[data-node-id="${id}"]`)
+    await expect.poll(() => (node('note') && node('spot')?.getBoundingClientRect().height) || 0).toBeGreaterThan(0)
+    await expect.poll(() => shown()?.documentElement.classList.contains('curlytail-picking')).toBe(true)
+    const middle = (element: HTMLElement) => {
+      const box = element.getBoundingClientRect()
+      return { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
+    }
+    const pointer = (type: string, target: HTMLElement, at: { clientX: number; clientY: number }) =>
+      target.dispatchEvent(
+        new (shown()!.defaultView!.PointerEvent)(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, ...at }),
+      )
+    const from = middle(node('note')!)
+    const to = middle(node('spot')!)
+    pointer('pointerdown', node('note')!, from)
+    pointer('pointermove', node('note')!, { clientX: from.clientX + 10, clientY: from.clientY })
+    pointer('pointermove', node('note')!, to)
+    pointer('pointerup', node('note')!, to)
+    const childrenOf = async (id: string) =>
+      ((await studio.client.drafts('gazette.reels')) as Definition[]).find((each) => each.id === id)?.root.children?.map((child) => child.id)
+    await expect.poll(() => childrenOf('clip-overlay')).toEqual(['note'])
+    expect(await childrenOf('clip-extra')).toEqual([])
+    await page.getByRole('button', { name: 'Undo', exact: true }).click()
+    await expect.poll(() => childrenOf('clip-extra')).toEqual(['note'])
+    expect(await childrenOf('clip-overlay')).toEqual([])
+  })
+
   it('opens the page in the Page panel at the address Settings keeps for it, for an app that installs none', async () => {
     const studio = await studioAt('/settings', { pages: {} })
     unmount = studio.unmount

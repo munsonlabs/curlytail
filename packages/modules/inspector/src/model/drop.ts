@@ -2,9 +2,9 @@ import type { Definition, Kit } from '@curlytail/core'
 import { findNode, parentOf } from '@curlytail/core/editing'
 import { withSuggestedBindings } from './bindings'
 import { fitsAt } from './fits'
-import { addNode, isInside, moveNode, newNode, placeFor } from './nodes'
+import { addNode, isInside, moveNode, newNode, placeAt, placeFor } from './nodes'
 import { childrenIn, reorderInVariant } from './order'
-import type { DraggedItem, Edited, FieldHints, Position } from '../types'
+import type { DraggedItem, Edited, FieldHints, DropPosition } from '../types'
 
 // `at` is how far down `to` the pointer is, 0 to 1. A container's middle half takes it inside, the root anywhere; with a
 // variant pinned, only a sibling's before or after, where it reorders.
@@ -15,7 +15,7 @@ function dropPosition(
   from: string | undefined,
   to: string,
   at: number,
-): Position | undefined {
+): DropPosition | undefined {
   if (from && (to === from || isInside(definition.root, from, to))) return undefined
   const root = definition.root.id
   if (variant) {
@@ -34,7 +34,7 @@ export function dropped(
   variant: string | undefined,
   from: string,
   to: string,
-  position: Position,
+  position: DropPosition,
   slot?: string,
 ): Definition {
   if (position === 'inside') return moveNode(definition, from, to, undefined, slot)
@@ -53,19 +53,14 @@ export function inserted(
   definition: Definition,
   type: string,
   to: string,
-  position: Position,
+  position: DropPosition,
   props?: Record<string, unknown>,
   slot?: string,
   fieldHints?: FieldHints,
 ): Edited {
   const node = newNode(kit, definition, type, props)
-  const placed = (next: Definition): Edited => ({ definition: withSuggestedBindings(kit, next, node.id, fieldHints), id: node.id })
-  if (position === 'inside') return placed(addNode(definition, to, slot ? { ...node, slot } : node))
-  const parent = parentOf(definition.root, to)
-  if (!parent) return { definition, id: to }
-  const index = parent.children!.findIndex((child) => child.id === to) + (position === 'after' ? 1 : 0)
-  const besideSlot = findNode(definition.root, to)?.slot
-  return placed(addNode(definition, parent.id, besideSlot ? { ...node, slot: besideSlot } : node, index))
+  const next = placeAt(definition, position === 'inside' && slot ? { ...node, slot } : node, to, position)
+  return next ? { definition: withSuggestedBindings(kit, next, node.id, fieldHints), id: node.id } : { definition, id: to }
 }
 
 const itemType = (definition: Definition, item: DraggedItem): string | undefined =>
@@ -79,7 +74,7 @@ export function itemPosition(
   item: DraggedItem,
   to: string,
   at: number,
-): Position | undefined {
+): DropPosition | undefined {
   if (item.block && variant) return undefined
   if (!item.block && !item.node) return undefined
   const position = dropPosition(kit, definition, variant, item.node, to, at)
@@ -96,7 +91,7 @@ export function dropItem(
   variant: string | undefined,
   item: DraggedItem,
   to: string,
-  position: Position,
+  position: DropPosition,
   slot?: string,
   fieldHints?: FieldHints,
 ): Edited {

@@ -28,7 +28,7 @@ It has no server part: a webview's library is kept and released with its library
   come in its library's look under its own, with its layouts and the library's kept extensions, so a widget using an
   extension's block draws as it will once published. The page's side is the releases module's `useWebview` on
   `?channel=drafts`.
-- A click on the page with Select opens the widget it lands on (the releases module's `listenForPicking`, on the
+- A click on the page with Select opens the widget it lands on (the releases module's `listenToStudio`, on the
   page's side).
 - **Kept parts.** The widgets its page draws by name can't be deleted in the editor (`keptParts`), and a release
   whose webview would miss one is refused.

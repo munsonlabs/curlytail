@@ -1,7 +1,7 @@
 import type { Definition, Kit, TreeNode } from '@curlytail/core'
 import { clone, findNode, freeId, parentOf, slug, walk } from '@curlytail/core/editing'
 import { fitsIn } from './fits'
-import type { Edited, Place } from '../types'
+import type { Edited, Place, DropPosition } from '../types'
 
 export function idsIn(node: TreeNode | undefined): Set<string> {
   const ids = new Set<string>()
@@ -11,6 +11,14 @@ export function idsIn(node: TreeNode | undefined): Set<string> {
 
 const freshId = (taken: ReadonlySet<string>, base: string) => freeId(taken, slug(base) || 'node')
 
+// Each id in `node` taken afresh among `taken`, as a duplicate's are, or only those `taken` has, as a node moved in.
+function freeIdsIn(node: TreeNode, taken: Set<string>, { onlyTaken = false } = {}) {
+  walk(node, (each) => {
+    if (!onlyTaken || taken.has(each.id)) each.id = freshId(taken, each.id.replace(/-\d+$/, ''))
+    taken.add(each.id)
+  })
+}
+
 const indexIn = (parent: TreeNode, id: string) => (parent.children ?? []).findIndex((child) => child.id === id)
 
 const withSlot = (node: TreeNode, slot: string | undefined): TreeNode => (slot ? { ...node, slot } : node)
@@ -19,6 +27,14 @@ export function newNode(kit: Kit, definition: Definition, type: string, props?: 
   const node: TreeNode = { id: freshId(idsIn(definition.root), type), type, ...(props && { props: { ...props } }) }
   if (kit.blocks[type]?.container) node.children = []
   return node
+}
+
+// Inside `to`, or beside it in its parent, where it takes that one's slot; nothing where `to` has no parent.
+export function placeAt(definition: Definition, node: TreeNode, to: string, position: DropPosition): Definition | undefined {
+  if (position === 'inside') return addNode(definition, to, node)
+  const parent = parentOf(definition.root, to)
+  if (!parent) return undefined
+  return addNode(definition, parent.id, withSlot(node, findNode(definition.root, to)?.slot), indexIn(parent, to) + (position === 'after' ? 1 : 0))
 }
 
 export function addNode(definition: Definition, parent: string, node: TreeNode, index?: number): Definition {
@@ -84,12 +100,8 @@ export function duplicateNode(definition: Definition, id: string): Edited {
   const parent = parentOf(definition.root, id)
   const original = findNode(definition.root, id)
   if (!parent || !original) return { definition, id }
-  const taken = idsIn(definition.root)
   const twin = clone(original)
-  walk(twin, (node) => {
-    node.id = freshId(taken, node.id.replace(/-\d+$/, ''))
-    taken.add(node.id)
-  })
+  freeIdsIn(twin, idsIn(definition.root))
   return { definition: addNode(definition, parent.id, twin, indexIn(parent, id) + 1), id: twin.id }
 }
 
@@ -119,4 +131,22 @@ export function setSlot(definition: Definition, id: string, slot: string | undef
   if (slot) node.slot = slot
   else delete node.slot
   return next
+}
+
+export interface MovedAcross {
+  from: Definition
+  to: Definition
+  id: string
+}
+
+// A node taken out of one widget and put in another by `target`: its ids made free there, and its variant overrides
+// left behind, as a widget's variants are its own. A widget's root never leaves it.
+export function moveAcross(from: Definition, to: Definition, id: string, target: string, position: DropPosition): MovedAcross | undefined {
+  const moving = findNode(from.root, id)
+  if (!moving || id === from.root.id) return undefined
+  const copy = clone(moving)
+  delete copy.slot
+  freeIdsIn(copy, idsIn(to.root), { onlyTaken: true })
+  const placed = placeAt(to, copy, target, position)
+  return placed && { from: removeNode(from, id), to: placed, id: copy.id }
 }

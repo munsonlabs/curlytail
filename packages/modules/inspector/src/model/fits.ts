@@ -1,6 +1,6 @@
 import type { Definition, Kit } from '@curlytail/core'
 import { findNode, parentOf, slotAccepts, slotHasRoom, slotNames } from '@curlytail/core/editing'
-import type { Position } from '../types'
+import type { DropPosition } from '../types'
 
 function slotsFor(kit: Kit, definition: Definition, id: string): string[] {
   const parent = parentOf(definition.root, id)
@@ -25,7 +25,7 @@ export function fitsIn(kit: Kit, definition: Definition, parent: string, slot: s
   return slotAccepts(spec, slot, type) && slotHasRoom(spec, slot, there.length)
 }
 
-export function fitsAt(kit: Kit, definition: Definition, to: string, position: Position, type: string, moving?: string): boolean {
+export function fitsAt(kit: Kit, definition: Definition, to: string, position: DropPosition, type: string, moving?: string): boolean {
   if (position === 'inside') return fitsIn(kit, definition, to, undefined, type, moving)
   const parent = parentOf(definition.root, to)
   return !!parent && fitsIn(kit, definition, parent.id, findNode(definition.root, to)?.slot, type, moving)

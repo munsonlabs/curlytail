@@ -48,7 +48,12 @@ export const story = (): Definition => ({
 
 export async function mountInspector(
   widgets: Definition[] = [story()],
-  { plugins = [visualEditing()], kit: given = kit, mode }: { plugins?: EditorPlugin[]; kit?: Kit; mode?: EditorMode } = {},
+  {
+    plugins = [visualEditing()],
+    kit: given = kit,
+    mode,
+    kept,
+  }: { plugins?: EditorPlugin[]; kit?: Kit; mode?: EditorMode; kept?: Record<string, string> } = {},
 ) {
   const mounted = { widgets: widgets as readonly Definition[] }
   await render({
@@ -61,6 +66,7 @@ export async function mountInspector(
           tour: false,
           plugins,
           mode,
+          kept,
           'onUpdate:widgets': (next: readonly Definition[]) => (mounted.widgets = next),
         }),
       ),

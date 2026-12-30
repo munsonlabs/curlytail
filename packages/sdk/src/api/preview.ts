@@ -7,6 +7,7 @@ export const PICK_MESSAGE = 'curlytail:pick'
 export const POINTER_READY = 'curlytail:pointer-ready'
 export const POINT_MESSAGE = 'curlytail:point'
 export const POINT_ANSWER = 'curlytail:point-answer'
+export const MOVE_MESSAGE = 'curlytail:move'
 
 // A page the studio frames can be on its drafts: drawn from what the studio posts it, never from a release.
 export type PageChannel = Channel | 'drafts'
@@ -39,6 +40,18 @@ export interface PointAnswer {
   node?: string
   box?: { top: number; left: number; width: number; height: number }
   at?: number
+}
+
+// What's at a point of a framed page: a point answer's widget, node, box and `at`.
+export type PointedAt = Omit<PointAnswer, 'library' | 'ask'>
+
+// Said by a framed page as a block on it is pressed and dragged, in the studio's pointer mode `select`: it `start`s, goes
+// `over` what's under the pointer, and is `drop`ped there, or `cancel`led.
+export interface MoveMessage {
+  library: string
+  phase: 'start' | 'over' | 'drop' | 'cancel'
+  from: { widget: string; node: string }
+  to?: PointedAt
 }
 
 interface Frame {

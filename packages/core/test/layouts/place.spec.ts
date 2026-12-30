@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h, onScopeDispose, shallowRef } from 'vue'
 import { createKit } from '@curlytail/core'
 import type { Definition, FillWidget, ItemReader, LayoutDefinition, LayoutSlot, PlaceOptions } from '@curlytail/core'
-import { allSlots, drawnByFill, placeItems, sectionsOf, suitsVariant, useItemReader, variantRule } from '@curlytail/core/editing'
+import { allSlots, drawnByFill, placeItems, sectionsOf, suitsVariant, useItemReader, variantRule, widgetsNamedIn } from '@curlytail/core/editing'
 import { Layout } from '@curlytail/core/layout'
 
 interface Story {
@@ -42,6 +42,21 @@ describe('placing items', () => {
     expect(placed(layout)).toEqual(['top:ab', 'rest:cde'])
     expect(sectionsOf(layout)).toHaveLength(2)
     expect(allSlots(layout).map((slot) => slot.id)).toEqual(['top', 'rest'])
+  })
+
+  it('names each widget its slots pin, and those their fills pick between, once each', () => {
+    const layout: Sections = {
+      sections: [
+        {
+          slots: [
+            { id: 'lead', widget: 'lead-card' },
+            { id: 'more', fill: { widgets: [{ widget: 'story-card' }, { widget: 'quote-card' }] } },
+          ],
+        },
+        { slots: [{ id: 'rest', widget: 'story-card' }] },
+      ],
+    }
+    expect(widgetsNamedIn(layout)).toEqual(['lead-card', 'story-card', 'quote-card'])
   })
 
   it('takes only the items one of its widgets draws, when it names some, with what its where takes', () => {

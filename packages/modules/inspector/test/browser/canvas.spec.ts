@@ -81,6 +81,21 @@ describe('editing on the canvas, in a browser', () => {
     await expect.poll(() => childIds(mounted.widgets)).toEqual(['box', 'summary', 'stack'])
   })
 
+  it('moves a block to another of a page’s parts from the right-click menu, one undo putting it back in both', async () => {
+    const footer: Definition = { version: 2, id: 'footer', name: 'Footer', root: { id: 'foot', type: 'Stack', children: [] } }
+    const mounted = await mountInspector([story(), footer], { kept: { story: 'header', footer: 'footer' } })
+    await expect.poll(() => drawn('summary')).toBeTruthy()
+    await page.elementLocator(drawn('summary')).click({ button: 'right' })
+    await expect.element(page.getByRole('menuitem', { name: 'Move to story' })).not.toBeInTheDocument()
+    await page.getByRole('menuitem', { name: 'Move to Footer' }).click()
+    const footIds = () => mounted.widgets.find((widget) => widget.id === 'footer')?.root.children?.map((child) => child.id)
+    await expect.poll(footIds).toEqual(['summary'])
+    expect(childIds(mounted.widgets)).toEqual(['title', 'box'])
+    await page.getByRole('button', { name: 'Undo', exact: true }).click()
+    await expect.poll(() => childIds(mounted.widgets)).toEqual(['title', 'box', 'summary'])
+    expect(footIds()).toEqual([])
+  })
+
   it('asks the AI about an element only when a plugin provides the ai service', async () => {
     const asked: string[] = []
     const ai = definePlugin({ name: 'ai', provides: { ai: { ask: (prompt: string) => asked.push(prompt) } } })

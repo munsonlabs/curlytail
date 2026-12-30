@@ -1,4 +1,5 @@
 import type { Definition, LayoutDefinition, TokenValues } from '@curlytail/core'
+import { widgetsNamedIn } from '@curlytail/core/editing'
 import { isLayoutPart } from '@curlytail/sdk/api'
 import type { Client } from '@curlytail/sdk/client'
 import type { WebviewParts, WebviewToPublish } from '@curlytail/editor/host'
@@ -8,33 +9,29 @@ export type DraftsReader = Pick<Client, 'drafts' | 'layouts' | 'theme'>
 
 export const webviewLibrary = (owner: string, webview: Pick<AppWebview, 'id'>) => `${owner}.${webview.id}`
 
-type Laid = { id: string; sections?: readonly { slots?: readonly { widget?: string }[] }[] }
-
-// The widgets a layout pins to its slots, each drawn there whatever the page's items.
-const pinnedIn = (layout: Laid) => [
-  ...new Set((layout.sections ?? []).flatMap((section) => (section.slots ?? []).flatMap((slot) => (slot.widget ? [slot.widget] : [])))),
-]
-
 // The parts a webview's page draws that the drafts haven't got, by id: its page would draw nothing there. A layout part
-// needs the widgets its slots pin as well, so a page laid out by its parts never has a hole.
-export function missingParts(webview: Pick<AppWebview, 'parts'>, widgets: readonly Pick<Definition, 'id'>[], layouts: readonly Laid[] = []) {
+// needs the widgets its slots name as well, so a page laid out by its parts never has a hole.
+export function missingParts(
+  webview: Pick<AppWebview, 'parts'>,
+  widgets: readonly Pick<Definition, 'id'>[],
+  layouts: readonly Pick<LayoutDefinition, 'id' | 'sections'>[] = [],
+) {
   const hasWidget = (id: string) => widgets.some((widget) => widget.id === id)
   return Object.values(webview.parts ?? {}).flatMap((part) => {
     if (!isLayoutPart(part)) return hasWidget(part) ? [] : [part]
     const layout = layouts.find((each) => each.id === part.layout)
-    return layout ? pinnedIn(layout).filter((id) => !hasWidget(id)) : [part.layout]
+    return layout ? widgetsNamedIn(layout).filter((id) => !hasWidget(id)) : [part.layout]
   })
 }
 
 // The widgets its page draws by name, which stay under their ids: `{ <widget>: <part> }`. A layout part is the layout
-// editor's, and keeps the widgets its slots pin, as its page draws them by it.
-export function keptPartsOf(webview: Pick<AppWebview, 'parts' | 'layouts'>) {
-  const layouts = (webview.layouts ?? []) as Laid[]
+// editor's, and keeps the widgets its slots name, as its page draws them by it.
+export function keptPartsOf(webview: Pick<AppWebview, 'parts'>, layouts: readonly Pick<LayoutDefinition, 'id' | 'sections'>[] = []) {
   return Object.fromEntries(
     Object.entries(webview.parts ?? {}).flatMap(([name, part]) => {
       if (!isLayoutPart(part)) return [[part, name]]
       const layout = layouts.find((each) => each.id === part.layout)
-      return layout ? pinnedIn(layout).map((widget) => [widget, name]) : []
+      return layout ? widgetsNamedIn(layout).map((widget) => [widget, name]) : []
     }),
   )
 }

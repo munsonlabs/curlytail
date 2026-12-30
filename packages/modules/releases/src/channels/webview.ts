@@ -4,7 +4,7 @@ import { type WebviewPartName, isLayoutPart } from '@curlytail/sdk/api'
 import { createDraftsLoader } from './drafts'
 import { type InstalledAppJson, installAt, installedApp, studioAsked } from './installed'
 import { createChannelLoader } from './loaders'
-import { listenForPicking } from './picking'
+import { listenToStudio } from './listenToStudio'
 
 export interface WebviewOptions {
   webview: string
@@ -87,7 +87,7 @@ export function useWebview(
   const ready = ref(!shown)
   const failed = ref(!shown)
   if (shown) {
-    onScopeDispose(listenForPicking(`${shown}.${webview}`, { drafts: asked.get('channel') === 'drafts' }))
+    onScopeDispose(listenToStudio(`${shown}.${webview}`, { drafts: asked.get('channel') === 'drafts' }))
     const leaving = new AbortController()
     onScopeDispose(() => leaving.abort())
     const widgetIds = Object.values(parts).filter((part): part is string => !isLayoutPart(part))

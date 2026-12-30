@@ -4,17 +4,18 @@ import { defineComponent, effectScope, h, nextTick } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
 import { createClient } from '@curlytail/sdk/client'
-import { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY, POINT_ANSWER, POINT_MESSAGE } from '@curlytail/sdk/api'
-import { releasesClient } from '@curlytail/releases/client'
 import {
-  WebviewPart,
-  createChannelLoader,
-  driftOf,
-  listenForPicking,
-  readInstall,
-  useInstalledLibrary,
-  useWebview,
-} from '@curlytail/releases/channels'
+  DRAFTS_MESSAGE,
+  DRAFTS_READY,
+  MOVE_MESSAGE,
+  PICK_MESSAGE,
+  POINTER_MESSAGE,
+  POINTER_READY,
+  POINT_ANSWER,
+  POINT_MESSAGE,
+} from '@curlytail/sdk/api'
+import { releasesClient } from '@curlytail/releases/client'
+import { WebviewPart, createChannelLoader, driftOf, listenToStudio, readInstall, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
 import { ADDRESS as APP, card, front, kit, studioOverApp } from './fixtures/studio'
 
 afterEach(() => {
@@ -153,7 +154,7 @@ describe('a page the studio frames', () => {
 
   it('with the pointer on select, doesn’t act on a click but posts what it landed on', () => {
     const { posted, tell } = framedBy()
-    const stop = listenForPicking('news.player')
+    const stop = listenToStudio('news.player')
     const { save, outside } = drawnWidget()
     const acted = vi.fn()
     save.addEventListener('click', acted)
@@ -173,7 +174,7 @@ describe('a page the studio frames', () => {
 
   it('says what’s at a point, as a block is dragged over it, whatever its pointer: the node, its box and how far down', () => {
     const { posted, tell } = framedBy()
-    const stop = listenForPicking('news.player')
+    const stop = listenToStudio('news.player')
     const { save, outside } = drawnWidget()
     vi.spyOn(save, 'getBoundingClientRect').mockReturnValue({ top: 100, left: 20, width: 200, height: 40 } as DOMRect)
     const at = vi.spyOn(document, 'elementFromPoint')
@@ -196,35 +197,89 @@ describe('a page the studio frames', () => {
     stop()
   })
 
+  it('on its drafts, tells the studio of a block pressed and dragged, where it’s over and dropped, and doesn’t pick it too', () => {
+    const { posted, tell } = framedBy()
+    const stop = listenToStudio('news.player', { drafts: true })
+    const { save, outside } = drawnWidget()
+    tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'select' })
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(outside)
+    const pointer = (type: string, x: number, target: Element = save) =>
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: x, clientY: 10 }))
+    pointer('pointerdown', 10)
+    pointer('pointermove', 12)
+    expect(posted).toHaveLength(1)
+    pointer('pointermove', 40)
+    expect(save.classList.contains('curlytail-moving')).toBe(true)
+    pointer('pointerup', 40)
+    save.click()
+    const from = { widget: 'card', node: 'save' }
+    expect(posted.slice(1)).toEqual([
+      { type: MOVE_MESSAGE, library: 'news.player', phase: 'start', from },
+      { type: MOVE_MESSAGE, library: 'news.player', phase: 'over', from, to: {} },
+      { type: MOVE_MESSAGE, library: 'news.player', phase: 'drop', from, to: {} },
+    ])
+    expect(save.classList.contains('curlytail-moving')).toBe(false)
+    save.click()
+    expect(posted.at(-1)).toEqual({ type: PICK_MESSAGE, library: 'news.player', widget: 'card', node: 'save' })
+    stop()
+  })
+
+  it('picks with the next click after a move let go off any block, and cancels a move on Escape or a release outside it', () => {
+    const { posted, tell } = framedBy()
+    const stop = listenToStudio('news.player', { drafts: true })
+    const { save, outside } = drawnWidget()
+    tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'select' })
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(outside)
+    const pointer = (type: string, x: number, buttons = 1) =>
+      save.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, buttons, clientX: x, clientY: 10 }))
+    const phases = () =>
+      posted.flatMap((message) => ((message as { type: string }).type === MOVE_MESSAGE ? [(message as { phase: string }).phase] : []))
+    pointer('pointerdown', 10)
+    pointer('pointermove', 40)
+    pointer('pointerup', 40)
+    outside.click()
+    save.click()
+    expect(posted.at(-1)).toEqual({ type: PICK_MESSAGE, library: 'news.player', widget: 'card', node: 'save' })
+    pointer('pointerdown', 10)
+    pointer('pointermove', 40)
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    pointer('pointerdown', 10)
+    pointer('pointermove', 40)
+    pointer('pointermove', 50, 0)
+    expect(phases()).toEqual(['start', 'over', 'drop', 'start', 'over', 'cancel', 'start', 'over', 'cancel'])
+    expect(save.classList.contains('curlytail-moving')).toBe(false)
+    stop()
+  })
+
   it('outlines each part and shows its empty regions on its drafts, as places to drop, and never on a release', () => {
     framedBy()
     const root = document.documentElement
-    const onDrafts = listenForPicking('news.player', { drafts: true })
+    const onDrafts = listenToStudio('news.player', { drafts: true })
     expect(root.classList.contains('curlytail-drafting')).toBe(true)
     onDrafts()
     expect(root.classList.contains('curlytail-drafting')).toBe(false)
-    const onLive = listenForPicking('news.player')
+    const onLive = listenToStudio('news.player')
     expect(root.classList.contains('curlytail-drafting')).toBe(false)
     onLive()
   })
 
   it('asks for its pointer once it listens, as that may be after its frame said it', () => {
     const { posted } = framedBy()
-    const stop = listenForPicking('news.player')
+    const stop = listenToStudio('news.player')
     expect(posted).toEqual([{ type: POINTER_READY, library: 'news.player' }])
     stop()
   })
 
   it('hears only its own library, and nothing when it isn’t framed', () => {
     const { posted, tell } = framedBy()
-    const stop = listenForPicking('news.player')
+    const stop = listenToStudio('news.player')
     const { save } = drawnWidget()
     tell({ type: POINTER_MESSAGE, library: 'sport.player', mode: 'select' })
     save.click()
     expect(posted).toEqual([{ type: POINTER_READY, library: 'news.player' }])
     stop()
     vi.unstubAllGlobals()
-    expect(listenForPicking('news.player')).toBeTypeOf('function')
+    expect(listenToStudio('news.player')).toBeTypeOf('function')
   })
 })
 

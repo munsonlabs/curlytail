@@ -16,6 +16,7 @@ or a Widget block's use for a node inside it.
 - Every node of the open widget but its root is draggable (pegboard's `useDraggables`). It fades while it's dragged,
   and `CanvasDrop` takes it.
 - A right-click opens pegboard's `ContextMenu` with `useSelectedNode`'s menu: Ask the AI (only when a plugin provides
-  the `ai` service), its edits, Copy as JSON, Show in the JSON, and delete or hide.
+  the `ai` service), its edits, **Move to** each of a webview's other parts that would take it, Copy as JSON, Show in
+  the JSON, and delete or hide.
 - The keys are ⌘D, ⌘↑ and ⌘↓, ⌫ or Delete (hiding, in a variant) and Escape, in `canvasKeys.ts`. The `?` list's
   Editing group is made from the same list, so it names each key the canvas hears.

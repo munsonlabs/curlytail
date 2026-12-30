@@ -45,7 +45,7 @@ function workspaceOf(host: Host, webview: Webview): Partial<LibraryWorkspace> {
     ownerLook,
     readOwnerLook: async () => void (ownerLook.value = (await host.client.theme(owner).catch(() => ({}))) as TokenValues),
     title: webview.name ?? webview.id,
-    keptParts: keptPartsOf(webview),
+    keptParts: keptPartsOf(webview, webview.layouts),
     page: {
       get url() {
         return pageOf(webview)

@@ -6,7 +6,7 @@ export type NodeField = 'props' | 'bind' | 'on' | 'bindStyle' | StyleField
 
 export type Field = NodeField | 'if' | 'styleWhen'
 
-export type Position = 'before' | 'after' | 'inside'
+export type { DropPosition } from '@curlytail/pegboard/drag'
 
 export interface Edited {
   definition: Definition

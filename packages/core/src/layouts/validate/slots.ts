@@ -1,4 +1,5 @@
 import { matchProblems } from '../../definitions/validate/conditions'
+import { widgetsOfSlot } from '../sections'
 import type { LayoutSlot, SlotOverride } from '../../types'
 import { BREAKPOINTS } from '../screens'
 
@@ -37,8 +38,9 @@ function fillProblems(fill: SlotOverride['fill']): string[] {
 
 function widgetProblems(slot: SlotOverride, widgets: ReadonlySet<string> | undefined): string[] {
   if (!widgets) return []
-  const named = [slot.widget, ...(Array.isArray(slot.fill?.widgets) ? slot.fill.widgets.map((entry) => entry?.widget) : [])]
-  return named.filter((id): id is string => typeof id === 'string' && !!id && !widgets.has(id)).map((id) => `Unknown widget "${id}"`)
+  return widgetsOfSlot(slot)
+    .filter((id) => !widgets.has(id))
+    .map((id) => `Unknown widget "${id}"`)
 }
 
 export const slotProblems = (slot: SlotOverride | LayoutSlot, columns: number, widgets?: ReadonlySet<string>): string[] => [

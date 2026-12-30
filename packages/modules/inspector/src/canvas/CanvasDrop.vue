@@ -3,11 +3,11 @@ import { DropIndicator, indicatorFor, useAutoScroll, useDropTarget } from '@curl
 import type { DropAt, DropIndicatorShape } from '@curlytail/pegboard/drag'
 import { dropEffect, dropItem, itemPosition } from '../model/drop'
 import { useEditing } from '../editing/useEditing'
-import type { DraggedItem, Position } from '../types'
+import type { DraggedItem, DropPosition } from '../types'
 
 interface Landing {
   to: string
-  position: Position
+  position: DropPosition
   indicator: DropIndicatorShape
 }
 

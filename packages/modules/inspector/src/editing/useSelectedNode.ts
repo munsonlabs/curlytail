@@ -8,6 +8,7 @@ import { fitsIn, slotChoices } from '../model/fits'
 import { addBeside, duplicateNode, removeNode, setSlot, wrapInStack } from '../model/nodes'
 import { canOutdent, indentNode, indentTarget, moveBy, outdentNode } from '../model/order'
 import { designPanelItems } from '../design/designMenu'
+import { blockDrop } from './blockDrop'
 import { slotLabel } from '../design/fieldLabels'
 import { useEditing } from './useEditing'
 
@@ -44,6 +45,22 @@ export function useSelectedNode() {
   const selectContainer = () => parent.value && editor.selectNode(parent.value.id)
   const canIndent = computed(() => editsStructure.value && !!indentTarget(kit.value, definition()!, node.value!.id))
   const canMoveOut = computed(() => editsStructure.value && canOutdent(definition()!, node.value!.id))
+
+  // The page's other parts whose root would take it, as a webview's are: it moves to the end of one, one step to undo.
+  // Named by their widgets, as a layout part's widgets all have its one part name.
+  const partItems = computed((): BaseMenuItem[] => {
+    const moving = node.value
+    if (!moving || !editsStructure.value) return []
+    const from = { widget: editor.selectedId!, node: moving.id }
+    return Object.keys(editor.kept)
+      .flatMap((id) => editor.widgets.find((each) => each.id === id && id !== editor.selectedId) ?? [])
+      .filter((widget) => fitsIn(kit.value, widget, widget.root.id, undefined, moving.type))
+      .map((widget) => ({
+        label: `Move to ${widget.name ?? widget.id}`,
+        icon: 'i-lucide-move-right',
+        onSelect: () => void blockDrop.drop(editor, widget.id, { from }, widget.root.id, 'inside'),
+      }))
+  })
 
   const ai = computed(() => editor.service('ai'))
   const copy = useCopy()
@@ -104,6 +121,7 @@ export function useSelectedNode() {
       { label: 'Move down', icon: 'i-lucide-arrow-down', kbds: ['meta', 'arrowdown'], disabled: isRoot.value, onSelect: () => move(1) },
       { label: 'Select its container', icon: 'i-lucide-arrow-up-left', disabled: !parent.value, onSelect: selectContainer },
     ],
+    partItems.value,
     [
       { label: 'Copy as JSON', icon: 'i-lucide-clipboard', onSelect: copyJson },
       // The JSON is Full's: Simple has no panel to show it in.

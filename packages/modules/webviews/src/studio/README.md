@@ -24,7 +24,8 @@ Try again, never Start.
 
 **`WebviewPreview.vue`** shows the page on the drafts, posting them as they change, or on a channel. In `select`, what a
 click lands on is picked. Given `drop`, a block dragged over the drafts meets a cover over the frame: the page is asked
-what's under the pointer (`POINT_MESSAGE`), and the answer marked with pegboard's `DropIndicator` and dropped there.
+what's under the pointer (`POINT_MESSAGE`), and the answer marked with pegboard's `DropIndicator` and dropped there. A
+block dragged on the page itself, as it says (`MOVE_MESSAGE`), is marked and dropped the same way, and moves.
 
 **`webviewPage.ts`** gives the Page panel, and `webviewPage`, the service the panel reads.
 

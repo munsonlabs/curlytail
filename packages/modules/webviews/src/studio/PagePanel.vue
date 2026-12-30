@@ -7,7 +7,7 @@ import WebviewPreview, { type PageDrop } from './WebviewPreview.vue'
 
 // The webview being edited, its whole page, on these drafts as they're edited: with the pointer on select, a click on
 // it opens the widget it lands on. Where visual editing gives `blockDrop`, a block from Insert drops onto it, into the
-// widget under the pointer.
+// widget under the pointer, and a block on it dragged moves, into another part too.
 const editor = useEditor()
 const page = editor.service('webviewPage')!
 const blockDrop = editor.service('blockDrop')
