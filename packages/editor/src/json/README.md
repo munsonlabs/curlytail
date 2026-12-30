@@ -7,7 +7,7 @@ The open widget as JSON, and what's wrong with it.
 | `JsonPanel.vue`    | The JSON panel: the open widget as JSON to type into, with its issues under it     |
 | `IssuesButton.vue` | The toolbar's count of issues, coloured by the worst, opening their list           |
 | `listedIssues.ts`  | Issues as `IssueList` lists them, each at `#nodeId`, and the node one picked is at |
-| `widgetProblem.ts` | Why JSON typed isn't a widget, or takes another widget's id                        |
+| `widgetProblem.ts` | Why JSON typed isn't a widget, takes another widget's id, or renames a page's part |
 
 **`JsonPanel.vue`** shows the widget in pegboard's `JsonEditor` (`@curlytail/pegboard/json`, CodeMirror, loaded with
 the first JSON shown), filling its panel. Its issues are underlined at their nodes.

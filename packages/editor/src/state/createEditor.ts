@@ -95,7 +95,7 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
       selectedId.value = next.id
       emit('update:selectedId', next.id)
     },
-    check: (typed) => widgetProblem(typed, widgets.value, selectedId.value),
+    check: (typed) => widgetProblem(typed, widgets.value, selectedId.value, props.kept),
   })
 
   function select(id: string | undefined) {

@@ -199,6 +199,15 @@ describe('an editor’s JSON', () => {
     expect(state.parseError).toBe('Another widget is “quote”')
     expect(state.selected).toBe(card)
   })
+
+  it('keeps a webview part’s id, as its page asks for it by that id, while the rest of it changes', () => {
+    const state = createEditor({ kit, widgets: [card], selectedId: 'card', kept: { card: 'body' } })
+    state.edit(JSON.stringify({ ...card, id: 'story-body' }))
+    expect(state.parseError).toBe('It’s the page’s body: the page asks for “card”, so its id stays')
+    expect(state.selected).toBe(card)
+    state.edit(JSON.stringify({ ...card, name: 'Body' }))
+    expect([state.selected?.id, state.selected?.name, state.parseError]).toEqual(['card', 'Body', ''])
+  })
 })
 
 describe('an editor’s variant', () => {
