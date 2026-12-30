@@ -8,6 +8,7 @@ in it. Running it: [Run a studio](https://curlytail-docs.pages.dev/guide/getting
 | `packages/`    | `example-bridge`, the app's bridge to its native side, and `example-kit`, its Curlytail kit             |
 | `app/`         | `example-app`, the deployed demo: one timeline of the bridge's stories, with the app's install beside   |
 | `story-page/`  | `example-story-page`, a webview: one story read whole, built into the install by `app/`                 |
+| `clips/`       | `example-clips`, a webview: short videos swiped through, built into the install by `app/`               |
 | `newsroom/`    | `example-newsroom`, the app's pages for its editors, holding the whole studio and the editor alone      |
 | `extensions/`  | Four kit extensions, two drawn from their props and two working with the app they're drawn in           |
 | `test/`        | The pipeline's tests, against studios and sites on this machine                                         |
@@ -28,7 +29,7 @@ To see the whole example in the studio:
 
 1. Make a **New library** called **Example**, its app `http://localhost:5320/curlytail`. It starts with the app's
    widgets, layouts and look. The app draws `example` when the bridge names no publication.
-2. Under **Webviews**, **Start** the story page. Then **Publish** and **Make it live**, and reload the app.
+2. Under **Webviews**, **Start** the story page and the clips. Then **Publish** and **Make it live**, and reload the app.
 
 ## Changing it
 

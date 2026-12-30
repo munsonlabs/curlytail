@@ -20,7 +20,7 @@ It's never served on its own. The example app's `curlytail()` plugin builds it i
   with its bridge's stories.
 - **In a browser**, the app's page opens it there (`webviewPageAt`). Its pretend native side reads the same sample feed, a page
   at a time, until it has the story.
-- **Framed by the studio** (a webview's overview, or the editor's Page panel), it draws the drafts the studio posts it
+- **Framed by the studio** (a webview's overview, or the editor's Page pop-out), it draws the drafts the studio posts it
   as they're edited (`?channel=drafts`).
 
 For an app with a native bridge, this is the point. iOS and Android give the bridge only to pages on the publisher's

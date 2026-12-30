@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "clip-above-info",
+  "name": "Above the info",
+  "description": "A spot over a clip's info, empty till an editor fills it",
+  "fixedColors": true,
+  "vars": {
+    "--w-bg": "#0e0f13",
+    "--w-text": "#ffffff",
+    "--w-padding": "0px",
+    "--w-radius": "0px",
+    "--w-shadow": "none"
+  },
+  "root": { "id": "spot", "type": "ClipArea", "children": [] }
+}

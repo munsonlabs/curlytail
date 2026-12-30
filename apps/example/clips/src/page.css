@@ -1,0 +1,11 @@
+/* Black behind every clip, light or dark, as a clip's picture fills the screen. */
+html {
+  color-scheme: dark;
+  background: #000;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  overscroll-behavior: none;
+}

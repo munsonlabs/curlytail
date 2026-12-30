@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "id": "clip-extra",
+  "name": "Extras",
+  "description": "In a clip's top corner: its section and the sound's switch",
+  "fixedColors": true,
+  "vars": {
+    "--w-bg": "#0e0f13",
+    "--w-text": "#ffffff",
+    "--w-padding": "var(--w-space-2)",
+    "--w-radius": "0px",
+    "--w-shadow": "none",
+    "--w-icon-button-size": "36px",
+    "--w-icon-button-icon-size": "20px",
+    "--w-icon-button-color": "#ffffff",
+    "--w-icon-button-ring": "rgb(255 255 255 / 0.35)"
+  },
+  "root": {
+    "id": "extra",
+    "type": "ClipArea",
+    "props": { "gap": "var(--w-space-2)" },
+    "style": { "flex-direction": "row", "align-items": "center" },
+    "children": [
+      { "id": "section", "type": "Badge", "if": "story.section", "props": { "tone": "neutral" }, "bind": { "text": "story.section" } },
+      {
+        "id": "mute",
+        "type": "IconButton",
+        "props": { "name": "volume-2", "activeName": "volume-x", "label": "Mute", "activeLabel": "Unmute" },
+        "bind": { "active": "clip.muted" },
+        "on": { "click": "clip.toggleMute" }
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import { defineApp } from '@curlytail/studio/app'
 import { developmentBridge, putOnPage } from 'example-bridge'
 import type { Story } from 'example-bridge'
 import { editions, exampleKit, layouts, samples, widgets } from './index'
+import { clipsParts, clipsSamples, clipsWidgets, withClips } from './clips'
 import { storyPageLayouts, storyPageParts, storyPageSamples, storyPageWidgets, withStoryPage } from './story-page'
 
 export default defineApp({
@@ -26,6 +27,17 @@ export default defineApp({
       layouts: storyPageLayouts,
       parts: storyPageParts,
       samples: storyPageSamples,
+      context: developmentBridge({ stories: samples }),
+    },
+    {
+      id: 'clips',
+      name: 'Clips',
+      description: 'Short videos a reader swipes through, a rail down the right, what each is at its foot, extras up top',
+      icon: 'i-lucide-clapperboard',
+      kit: withClips(exampleKit),
+      widgets: clipsWidgets,
+      parts: clipsParts,
+      samples: clipsSamples,
       context: developmentBridge({ stories: samples }),
     },
   ],

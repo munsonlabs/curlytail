@@ -19,6 +19,7 @@
 | `samples.ts`    | Made-up stories of every kind, from a made-up waterfront city, and `editions`                        |
 | `studio.ts`     | The kit's studio entry, built by the example app into its install                                    |
 | `story-page/`   | The story page's kit, `./story-page`                                                                 |
+| `clips/`        | The clips' kit, `./clips`                                                                            |
 | `supports/`     | What each kit can draw, written down                                                                 |
 | `types/`        | `.vue` imports read as blocks                                                                        |
 

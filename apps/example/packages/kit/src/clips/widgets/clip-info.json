@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "id": "clip-info",
+  "name": "Info",
+  "description": "At a clip's foot: who made it and Follow, what it is, and what plays under it",
+  "fixedColors": true,
+  "vars": {
+    "--w-bg": "#0e0f13",
+    "--w-text": "#ffffff",
+    "--w-muted": "rgb(255 255 255 / 0.75)",
+    "--w-border": "rgb(255 255 255 / 0.6)",
+    "--w-padding": "var(--w-space-3)",
+    "--w-radius": "0px",
+    "--w-shadow": "none"
+  },
+  "root": {
+    "id": "info",
+    "type": "ClipArea",
+    "props": { "gap": "var(--w-space-2)" },
+    "children": [
+      {
+        "id": "maker",
+        "type": "Stack",
+        "if": "story.byline",
+        "props": { "direction": "row", "align": "center", "gap": "var(--w-space-2)" },
+        "children": [
+          { "id": "avatar", "type": "Avatar", "props": { "size": "sm" }, "bind": { "name": "story.byline" } },
+          { "id": "byline", "type": "Text", "style": { "font-weight": "600" }, "bind": { "text": "story.byline" } },
+          {
+            "id": "follow",
+            "type": "Button",
+            "props": { "label": "Follow", "activeLabel": "Following", "variant": "outline" },
+            "bind": { "active": "clip.following" },
+            "on": { "click": "clip.toggleFollow" }
+          }
+        ]
+      },
+      { "id": "caption", "type": "Text", "bind": { "text": "story.headline" } },
+      {
+        "id": "sound",
+        "type": "Stack",
+        "props": { "direction": "row", "align": "center", "gap": "var(--w-space-1)" },
+        "style": { "color": "var(--w-muted)" },
+        "children": [
+          { "id": "sound-icon", "type": "Icon", "props": { "name": "music", "size": "14px" } },
+          { "id": "sound-name", "type": "Text", "props": { "variant": "caption" }, "bind": { "text": "clip.sound" } }
+        ]
+      }
+    ]
+  }
+}

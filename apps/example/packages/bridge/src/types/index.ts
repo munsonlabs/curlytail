@@ -115,6 +115,10 @@ export interface Story {
   controls?: boolean
   video?: string
   duration?: string
+  // A clip's likes and comments, and what plays under it.
+  likes?: number
+  comments?: number
+  sound?: string
   embed?: string
   embedHeight?: string
   params?: Record<string, string | string[]>

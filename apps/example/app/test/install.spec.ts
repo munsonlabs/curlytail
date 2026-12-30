@@ -47,7 +47,7 @@ describe('the example app’s build', () => {
       name: 'Example',
       version: expect.stringMatching(/^[0-9a-f]{12}$/),
       base: `${version}/`,
-      webviews: { 'story-page': `${version}/webviews/story-page/` },
+      webviews: { 'story-page': `${version}/webviews/story-page/`, clips: `${version}/webviews/clips/` },
       preview: '/?preview&library={library}',
     })
     expect(files).toEqual(filesUnder(join(dist, 'curlytail', base)).sort())
@@ -58,6 +58,8 @@ describe('the example app’s build', () => {
         'studio/style.css',
         'webviews/story-page/index.html',
         'webviews/story-page/kit.json',
+        'webviews/clips/index.html',
+        'webviews/clips/kit.json',
         'element/build.js',
         'element/build.css',
       ]),
@@ -66,6 +68,7 @@ describe('the example app’s build', () => {
       expect.arrayContaining(['Kicker', 'SectionLabel', 'AdSlot', 'Icon', 'IconButton', 'Video', 'Iframe', 'Html']),
     )
     expect(Object.keys(JSON.parse(installed('webviews/story-page/kit.json')).blocks)).toContain('PageSpot')
+    expect(Object.keys(JSON.parse(installed('webviews/clips/kit.json')).blocks)).toContain('ClipArea')
   })
 
   it('builds the story page into the install, its files from its own folder, told its install is three folders up', () => {

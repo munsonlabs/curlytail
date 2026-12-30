@@ -3,12 +3,13 @@
 The example app's Curlytail kit, on the app's own bridge: what its widgets read, run and draw with, and the widgets,
 components and layouts a new library starts with, as JSON.
 
-| Entry          | What it is                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------- |
-| `.`            | `exampleKit`, `widgets` (with the library's components), `layouts`, `samples` and `editions` |
-| `./studio`     | The studio entry: `defineApp` with the kit, its samples, widgets, layouts and the story page |
-| `./story-page` | The story page's kit: `withStoryPage(kit)`, its widgets, parts, samples and layouts          |
-| `./samples`    | `samples` and `editions` alone, with nothing that draws, for the app's config to serve       |
+| Entry          | What it is                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `.`            | `exampleKit`, `widgets` (with the library's components), `layouts`, `samples` and `editions`   |
+| `./studio`     | The studio entry: `defineApp` with the kit, its samples, widgets, layouts and its two webviews |
+| `./story-page` | The story page's kit: `withStoryPage(kit)`, its widgets, parts, samples and layouts            |
+| `./clips`      | The clips' kit: `withClips(kit)`, its widgets, parts and samples                               |
+| `./samples`    | `samples` and `editions` alone, with nothing that draws, for the app's config to serve         |
 
 How a kit is made: [Kits and sources](https://curlytail-docs.pages.dev/core/concepts/kits-and-sources).
 

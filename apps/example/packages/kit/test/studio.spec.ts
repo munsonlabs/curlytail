@@ -20,10 +20,12 @@ describe('the kit’s studio entry', () => {
     expect(globalThis.exampleBridge).toBe(app.context)
   })
 
-  it('has one webview, the story page, with its own kit, widgets, layouts and parts', () => {
+  it('has two webviews, the story page and the clips, each with its own kit, widgets and parts', () => {
     expect(app.webviews!.map((webview) => [webview.id, Object.keys(webview.parts!)])).toEqual([
       ['story-page', ['header', 'body', 'aboveRelated', 'related', 'relatedCard']],
+      ['clips', ['rail', 'info', 'aboveInfo', 'extra']],
     ])
+    expect(Object.keys(app.webviews![1]!.kit.sources)).toContain('clip')
     expect(Object.keys(app.webviews![0]!.kit.sources)).toContain('page')
   })
 })
