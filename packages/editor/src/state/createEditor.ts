@@ -86,7 +86,9 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     emit('update:widgets', list)
   }
 
-  const editable = useEditableDocument<Definition | undefined>({
+  const replaced = (list: readonly Definition[], others: readonly Definition[]) =>
+    list.map((widget) => others.find((other) => other.id === widget.id) ?? widget)
+  const editable = useEditableDocument<Definition | undefined, readonly Definition[]>({
     current: () => selected.value,
     write(next) {
       if (!next) return
@@ -96,6 +98,8 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
       emit('update:selectedId', next.id)
     },
     check: (typed) => widgetProblem(typed, widgets.value, selectedId.value, props.kept),
+    // Only drawn: the open widget's write, which follows, tells the app of them all at once.
+    putAside: (others) => (widgets.value = replaced(widgets.value, others)),
   })
 
   function select(id: string | undefined) {
@@ -121,12 +125,19 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
 
   // A drag's moves after its first are `{ record: false }`, so the drag is one undo step. `{ tell: false }` only draws
   // it: the app isn't told, so nothing's saved, as a plugin shows a change it hasn't kept.
-  function apply(edit: Edit, { record, tell = true }: ApplyOptions = {}) {
+  function apply(edit: Edit, { record, tell = true, alongside = [] }: ApplyOptions = {}) {
     const current = selected.value
     if (!current) throw new Error('[curlytail] There’s no widget open to edit: select one first.')
+    if (alongside.some((other) => other.id === current.id))
+      throw new Error('[curlytail] The open widget is the change itself: `alongside` is only for the others it rewrites.')
     const next = typeof edit === 'function' ? edited(current, edit) : edit
-    if (tell) editable.apply(next, { record })
-    else widgets.value = widgets.value.map((widget) => (widget.id === current.id ? next : widget))
+    if (!tell) widgets.value = replaced(widgets.value, [next, ...alongside])
+    else if (!alongside.length) editable.apply(next, { record })
+    else {
+      const before = alongside.flatMap((other) => widgets.value.find((widget) => widget.id === other.id) ?? [])
+      widgets.value = replaced(widgets.value, alongside)
+      editable.apply(next, { record, aside: { before, after: alongside } })
+    }
   }
 
   const plugins = usePlugins(

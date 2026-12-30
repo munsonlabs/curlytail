@@ -4,14 +4,14 @@ A JSON editor in CodeMirror, its issues underlined at the object they're about, 
 ways with one undo. How to use it: [JSON editor, in depth](https://curlytail-pegboard.pages.dev/#/json-guide), in the
 playground.
 
-| File                                            | What it is                                                                    |
-| ----------------------------------------------- | ----------------------------------------------------------------------------- |
-| `index.ts`                                      | The entry                                                                     |
-| `components/JsonEditor/`                        | The editor: highlighted, folded by its brackets, with its own undo            |
-| `components/JsonEditor/scripts/editorTheme.ts`  | Its colours, the JSON's and the editor's around it                            |
-| `components/JsonEditor/scripts/locateInJson.ts` | Where an object's `"id": …` is in the text, for an issue and `reveal(id)`     |
-| `scripts/useEditableDocument.ts`                | One document edited by an app's controls and by typing, with undo across both |
-| `scripts/documentHistory.ts`                    | The undo it keeps, over whole documents, a burst recorded once                |
+| File                                            | What it is                                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `index.ts`                                      | The entry                                                                                      |
+| `components/JsonEditor/`                        | The editor: highlighted, folded by its brackets, with its own undo                             |
+| `components/JsonEditor/scripts/editorTheme.ts`  | Its colours, the JSON's and the editor's around it                                             |
+| `components/JsonEditor/scripts/locateInJson.ts` | Where an object's `"id": …` is in the text, for an issue and `reveal(id)`                      |
+| `scripts/useEditableDocument.ts`                | One document edited by an app's controls and by typing, with undo across both                  |
+| `scripts/documentHistory.ts`                    | The undo it keeps, over whole documents, a burst recorded once, with what a step changed aside |
 
 Its types are in `src/types/json.ts`, each taking the document's type (`JsonDocument`, `unknown`, when it isn't given).
 

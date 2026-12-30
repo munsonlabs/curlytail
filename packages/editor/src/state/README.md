@@ -15,6 +15,8 @@ through `emit` as its `v-model`s. `provideEditor` shares an editor with the part
 
 - **Editing.** The open widget is a document of pegboard's (`useEditableDocument`, from `@curlytail/pegboard/json`).
   `apply` takes the next widget, or a function given a copy (`clone`) to change.
+- **Across widgets.** `apply(next, { alongside })` rewrites other widgets with the open one, as a block moved from
+  another, and one undo puts them all back: pegboard's history keeps them as the step's `aside`.
 - **Drawn, not told.** `apply(next, { tell: false })` draws a widget with no undo step and doesn't tell the app, so
   it isn't saved: a plugin flipping a change it hasn't kept to before and after.
 - **Guarded.** Each edit a part or plugin makes (`apply`, `edit`, undo, the look, the list, the samples, `select`) asks

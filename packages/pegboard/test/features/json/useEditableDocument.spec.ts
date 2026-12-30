@@ -23,6 +23,24 @@ describe('useEditableDocument', () => {
     expect(JSON.parse(text.value).title).toBe('Two')
   })
 
+  it('puts back what else a change changed as it’s undone, and changes it again as it’s redone', () => {
+    const other = shallowRef<Card>({ id: 'other', title: 'Before' })
+    const doc = shallowRef<Card>({ id: 'card', title: 'One' })
+    const { apply, undo, redo } = useEditableDocument<Card, Card>({
+      current: () => doc.value,
+      write: (next) => (doc.value = next),
+      putAside: (value) => (other.value = value),
+    })
+    const after = { id: 'other', title: 'After' }
+    const before = other.value
+    other.value = after
+    apply({ id: 'card', title: 'Two' }, { aside: { before, after } })
+    undo()
+    expect([doc.value.title, other.value.title]).toEqual(['One', 'Before'])
+    redo()
+    expect([doc.value.title, other.value.title]).toEqual(['Two', 'After'])
+  })
+
   it('undoes and redoes what the controls applied', () => {
     const { doc, apply, undo, redo } = setup()
     apply({ id: 'card', title: 'Two' })

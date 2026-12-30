@@ -68,6 +68,23 @@ describe('an editor’s state', () => {
     expect(state.canRedo).toBe(false)
   })
 
+  it('undoes a change to the open widget and others it rewrote as one step, and redoes it', () => {
+    const emit = vi.fn()
+    const state = createEditor({ kit, widgets: [card, quote] }, { emit })
+    state.apply({ ...card, name: 'With the block' }, { alongside: [{ ...quote, name: 'Without it' }] })
+    expect(emit).toHaveBeenLastCalledWith('update:widgets', [
+      { ...card, name: 'With the block' },
+      { ...quote, name: 'Without it' },
+    ])
+    emit.mockClear()
+    state.undo()
+    expect(state.widgets).toEqual([card, quote])
+    expect(emit.mock.calls.filter(([name]) => name === 'update:widgets')).toEqual([['update:widgets', [card, quote]]])
+    state.redo()
+    expect(state.widgets.map((widget) => widget.name)).toEqual(['With the block', 'Without it'])
+    expect(() => state.apply(card, { alongside: [card] })).toThrow('[curlytail]')
+  })
+
   it('tells the app each list of widgets, and samples a part adds', () => {
     const emit = vi.fn()
     const state = createEditor({ kit, widgets: [card, quote] }, { emit })

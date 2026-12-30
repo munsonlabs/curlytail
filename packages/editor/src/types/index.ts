@@ -103,6 +103,8 @@ export type Edit = Definition | ((draft: Definition) => void)
 export interface ApplyOptions {
   record?: boolean
   tell?: boolean
+  // Other widgets the change rewrites too, as a block moved from one to the open one: one undo puts them all back.
+  alongside?: readonly Definition[]
 }
 
 export type Pointer = 'select' | 'try'

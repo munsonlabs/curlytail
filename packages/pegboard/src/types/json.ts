@@ -46,40 +46,56 @@ export interface JsonLocation {
   line: number
 }
 
+/** What else a step changed beside the document (another document, say), before and after it. */
+export interface AsideChange<Aside = unknown> {
+  before: Aside
+  after: Aside
+}
+
+/** One step of a history: the document as it was, and what else the step changed. */
+export interface HistoryStep<Document = JsonDocument, Aside = unknown> {
+  document: Document
+  aside?: AsideChange<Aside>
+}
+
 /** Undo over whole documents: `useEditableDocument`'s, across its controls and typing. */
-export interface DocumentHistory<Document = JsonDocument> {
-  /** `burst` for part of one (typing), recorded at most once per `settle`. */
-  record: (before: Document, options?: { burst?: boolean }) => void
-  /** The document before `current`, or `undefined` when there's nothing to undo. */
-  undo: (current: Document) => Document | undefined
-  /** The document after `current`, or `undefined` when there's nothing to redo. */
-  redo: (current: Document) => Document | undefined
+export interface DocumentHistory<Document = JsonDocument, Aside = unknown> {
+  /** `burst` for part of one (typing), recorded at most once per `settle`; `aside`, what else the step changes. */
+  record: (before: Document, options?: { burst?: boolean; aside?: AsideChange<Aside> }) => void
+  /** The step before `current`, or `undefined` when there's nothing to undo. */
+  undo: (current: Document) => HistoryStep<Document, Aside> | undefined
+  /** The step after `current`, or `undefined` when there's nothing to redo. */
+  redo: (current: Document) => HistoryStep<Document, Aside> | undefined
   clear: () => void
   canUndo: ComputedRef<boolean>
   canRedo: ComputedRef<boolean>
 }
 
-export interface UseEditableDocumentOptions<Document = JsonDocument> {
+export interface UseEditableDocumentOptions<Document = JsonDocument, Aside = unknown> {
   /** The document as it is now. */
   current: () => Document
   /** Puts a new document in its place (an emit, say). Edits never change one in place. */
   write: (next: Document) => void
   /** Why a parsed document can't be taken (`'Another widget is "x"'`), or nothing. */
   check?: (next: Document) => string | undefined
+  /** Puts back what else a change changed (`apply`'s `aside`), its before as it's undone and its after as it's redone. */
+  putAside?: (value: Aside) => void
 }
 
-export interface ApplyOptions {
+export interface ApplyOptions<Aside = unknown> {
   /** `false` for a change that isn't its own undo step (a drag's later moves). */
   record?: boolean
+  /** What else this change changes, before and after: one undo puts it back with the document. */
+  aside?: AsideChange<Aside>
 }
 
-export interface EditableDocument<Document = JsonDocument> {
-  history: DocumentHistory<Document>
+export interface EditableDocument<Document = JsonDocument, Aside = unknown> {
+  history: DocumentHistory<Document, Aside>
   /** The document as JSON, as typed while it's being typed. */
   text: Ref<string>
   /** Why the typed text wasn't taken, or `''`. */
   parseError: Ref<string>
-  apply: (next: Document, options?: ApplyOptions) => void
+  apply: (next: Document, options?: ApplyOptions<Aside>) => void
   undo: () => void
   redo: () => void
   edit: (text: string) => void

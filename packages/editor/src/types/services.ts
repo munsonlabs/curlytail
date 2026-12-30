@@ -1,5 +1,8 @@
 import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/core'
 import type { TokenFont } from '@curlytail/pegboard'
+import type { DropPosition } from '@curlytail/pegboard/drag'
+
+export type { DropPosition }
 import type { Channel, PageChannel } from '@curlytail/sdk/api'
 import type { HostApp, LibraryImagesOf } from './host'
 import type { Editor } from './index'
@@ -86,20 +89,15 @@ export interface FontsContract {
   families(): TokenFont[]
 }
 
-/** A block dragged in from Insert: a kit's or the library's, with the props it starts with. */
-export interface DraggedBlock {
-  block: string
-  props?: Record<string, unknown>
-}
-
-/** Where a dropped block goes by a node: before it, after it, or inside it. */
-export type DropPosition = 'before' | 'after' | 'inside'
+/** A block dragged onto a widget: from Insert, a kit's or the library's with the props it starts with, or `from` a node of
+ * one of the library's widgets, which moves. */
+export type DraggedBlock = { block: string; props?: Record<string, unknown> } | { from: { widget: string; node: string } }
 
 /** `blockDrop`: a block dropped into one of the library's widgets the editor may not have open, as onto a webview's page. */
 export interface BlockDropContract {
   /** Where `dragged` would go by `node` of `widget`, `at` how far down the node it is, 0 to 1; none where it can't go. */
   positionAt(editor: Editor, widget: string, dragged: DraggedBlock, node: string, at: number): DropPosition | undefined
-  /** Drops it there: the widget opened, the block added as one undoable change and selected. */
+  /** Drops it there: the widget opened, the block added (or moved, from another widget too) as one undoable change and selected. */
   drop(editor: Editor, widget: string, dragged: DraggedBlock, node: string, position: DropPosition): Promise<void>
 }
 

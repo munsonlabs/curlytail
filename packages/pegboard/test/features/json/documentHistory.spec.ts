@@ -8,10 +8,10 @@ describe('documentHistory', () => {
     const history = documentHistory()
     history.record({ v: 1 })
     history.record({ v: 2 })
-    expect(history.undo({ v: 3 })).toEqual({ v: 2 })
-    expect(history.undo({ v: 2 })).toEqual({ v: 1 })
+    expect(history.undo({ v: 3 })?.document).toEqual({ v: 2 })
+    expect(history.undo({ v: 2 })?.document).toEqual({ v: 1 })
     expect(history.undo({ v: 1 })).toBeUndefined()
-    expect(history.redo({ v: 1 })).toEqual({ v: 2 })
+    expect(history.redo({ v: 1 })?.document).toEqual({ v: 2 })
     history.record({ v: 2 })
     expect(history.canRedo.value).toBe(false)
   })
@@ -24,7 +24,7 @@ describe('documentHistory', () => {
     history.record({ v: 'ab' }, { burst: true })
     vi.advanceTimersByTime(300)
     history.record({ v: 'abc' }, { burst: true })
-    expect(history.undo({ v: 'abcd' })).toEqual({ v: 'a' })
+    expect(history.undo({ v: 'abcd' })?.document).toEqual({ v: 'a' })
     expect(history.canUndo.value).toBe(false)
     vi.advanceTimersByTime(1000)
     history.record({ v: 'x' }, { burst: true })
@@ -34,7 +34,7 @@ describe('documentHistory', () => {
   it('keeps the last hundred steps', () => {
     const history = documentHistory<{ v: number }>()
     for (let v = 1; v <= 101; v++) history.record({ v })
-    const undone = Array.from({ length: 101 }, () => history.undo({ v: 0 })?.v)
+    const undone = Array.from({ length: 101 }, () => history.undo({ v: 0 })?.document.v)
     expect([undone[0], undone[99], undone[100]]).toEqual([101, 2, undefined])
   })
 
@@ -43,6 +43,6 @@ describe('documentHistory', () => {
     const value = { v: 1 }
     history.record(value)
     value.v = 99
-    expect(history.undo({ v: 2 })).toEqual({ v: 1 })
+    expect(history.undo({ v: 2 })?.document).toEqual({ v: 1 })
   })
 })

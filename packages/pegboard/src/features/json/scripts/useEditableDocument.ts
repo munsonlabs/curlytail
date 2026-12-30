@@ -1,5 +1,5 @@
 import { nextTick, ref, watch } from 'vue'
-import type { ApplyOptions, EditableDocument, JsonDocument, UseEditableDocumentOptions } from '../../../types/json'
+import type { ApplyOptions, EditableDocument, HistoryStep, JsonDocument, UseEditableDocumentOptions } from '../../../types/json'
 import { documentHistory } from './documentHistory'
 
 /**
@@ -10,12 +10,13 @@ import { documentHistory } from './documentHistory'
  *
  * `text` follows the document, except while it's being typed, so the cursor stays where it is.
  */
-export function useEditableDocument<Document = JsonDocument>({
+export function useEditableDocument<Document = JsonDocument, Aside = unknown>({
   current,
   write,
   check = () => undefined,
-}: UseEditableDocumentOptions<Document>): EditableDocument<Document> {
-  const history = documentHistory<Document>()
+  putAside = () => {},
+}: UseEditableDocumentOptions<Document, Aside>): EditableDocument<Document, Aside> {
+  const history = documentHistory<Document, Aside>()
   const text = ref('')
   const parseError = ref('')
   let typing = false
@@ -31,18 +32,17 @@ export function useEditableDocument<Document = JsonDocument>({
   )
 
   /** A change from the editor's controls: one undo step, unless `record: false` (a drag's later moves). */
-  function apply(next: Document, { record = true }: ApplyOptions = {}) {
-    if (record && current()) history.record(current())
+  function apply(next: Document, { record = true, aside }: ApplyOptions<Aside> = {}) {
+    if (record && current()) history.record(current(), { aside })
     write(next)
   }
-  function undo() {
-    const previous = history.undo(current())
-    if (previous) apply(previous, { record: false })
+  function back(step: HistoryStep<Document, Aside> | undefined, side: 'before' | 'after') {
+    if (!step) return
+    if (step.aside) putAside(step.aside[side])
+    write(step.document)
   }
-  function redo() {
-    const following = history.redo(current())
-    if (following) apply(following, { record: false })
-  }
+  const undo = () => back(history.undo(current()), 'before')
+  const redo = () => back(history.redo(current()), 'after')
 
   /** The JSON as typed: taken when it parses and passes `check`; a burst of typing is one undo step. */
   function edit(typed: string) {
