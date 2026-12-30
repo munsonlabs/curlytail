@@ -3,12 +3,18 @@ import { computed, nextTick, shallowRef } from 'vue'
 import { useEditor } from '@curlytail/editor'
 import type { PageLook } from '@curlytail/editor/host'
 import { pageDrafts } from './webviews'
-import WebviewPreview from './WebviewPreview.vue'
+import WebviewPreview, { type PageDrop } from './WebviewPreview.vue'
 
 // The webview being edited, its whole page, on these drafts as they're edited: with the pointer on select, a click on
-// it opens the widget it lands on.
+// it opens the widget it lands on. Where visual editing gives `blockDrop`, a block from Insert drops onto it, into the
+// widget under the pointer.
 const editor = useEditor()
 const page = editor.service('webviewPage')!
+const blockDrop = editor.service('blockDrop')
+const drop: PageDrop | undefined = blockDrop && {
+  positionAt: (widget, dragged, node, at) => blockDrop.positionAt(editor, widget, dragged, node, at),
+  drop: (widget, dragged, node, position) => void blockDrop.drop(editor, widget, dragged, node, position),
+}
 const look = shallowRef<PageLook>()
 void page.pageLook().then((read) => (look.value = read))
 const drafts = computed(() => look.value && pageDrafts(page.library, editor.widgets, editor.vars, look.value))
@@ -30,6 +36,7 @@ async function open({ widget, node }: { widget: string; node: string }) {
       :drafts="drafts"
       :titled="false"
       :pointer="editor.pointer"
+      :drop="drop"
       @pick="open"
     />
   </div>

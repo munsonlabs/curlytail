@@ -5,6 +5,8 @@ export const DRAFTS_READY = 'curlytail:drafts-ready'
 export const POINTER_MESSAGE = 'curlytail:pointer'
 export const PICK_MESSAGE = 'curlytail:pick'
 export const POINTER_READY = 'curlytail:pointer-ready'
+export const POINT_MESSAGE = 'curlytail:point'
+export const POINT_ANSWER = 'curlytail:point-answer'
 
 // A page the studio frames can be on its drafts: drawn from what the studio posts it, never from a release.
 export type PageChannel = Channel | 'drafts'
@@ -17,6 +19,26 @@ export interface DraftsMessage {
   layouts?: unknown[]
   // The kept extensions a release would name, by address, so the page draws their blocks as it will once published.
   extensions?: string[]
+}
+
+// Asked of a page the studio frames, as a block is dragged over it: what's at this point, in the page's own pixels.
+// `ask` counts up, so an answer to an older question is told apart.
+export interface PointAsked {
+  library: string
+  ask: number
+  x: number
+  y: number
+}
+
+// What's there: the widget and its node, the node's box in the page's pixels, and how far down it the point is, 0 to
+// 1. None of those where the point is on no widget.
+export interface PointAnswer {
+  library: string
+  ask: number
+  widget?: string
+  node?: string
+  box?: { top: number; left: number; width: number; height: number }
+  at?: number
 }
 
 interface Frame {

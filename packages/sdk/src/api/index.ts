@@ -12,8 +12,12 @@ export {
   PICK_MESSAGE,
   POINTER_MESSAGE,
   POINTER_READY,
+  POINT_ANSWER,
+  POINT_MESSAGE,
   type DraftsMessage,
   type PageChannel,
+  type PointAnswer,
+  type PointAsked,
   postDrafts,
 } from './preview'
 export { ROLES, type Role, highestRole, isRole, roleAtLeast, roleRefusal } from './roles'

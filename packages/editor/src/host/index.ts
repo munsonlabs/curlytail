@@ -28,6 +28,9 @@ export type {
 export type {
   AiContract,
   AppContract,
+  BlockDropContract,
+  DraggedBlock,
+  DropPosition,
   ExtensionsContract,
   FieldHints,
   FontsContract,

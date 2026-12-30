@@ -8,6 +8,7 @@ import { createHandler } from '@curlytail/server'
 import type { Role } from '@curlytail/sdk/api'
 import { createClient } from '@curlytail/sdk/client'
 import { createStudioApp } from '@curlytail/studio'
+import inspector from '@curlytail/inspector/studio'
 import webviews from '@curlytail/webviews/studio'
 
 const kit = createKit({ id: 'reels' })
@@ -140,6 +141,32 @@ describe('webviews in the studio, in a browser', () => {
     await expect.poll(picking).toBe(true)
     await page.frameLocator(frame).getByText('Tide turns').click()
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
+  })
+
+  it('drops a block dragged from Insert onto the page into the part under the pointer, opening it with the block picked', async () => {
+    const stacked: Definition = { ...overlay, root: { id: 'clip', type: 'Stack', children: [overlay.root] } }
+    const studio = await studioAt('/edit/gazette.reels/card', { modules: [inspector] })
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, stacked])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const frame = page.getByTitle('The page')
+    const title = page.frameLocator(frame).getByText('Tide turns')
+    await expect.element(title).toBeVisible()
+    await page.elementLocator(document.querySelector('[data-panel-button="insert"]')!).click()
+    // Low on the title, in the page's scaled pixels: the divider goes after it.
+    const shown = frame.element().getBoundingClientRect()
+    const scale = shown.width / (frame.element() as HTMLElement).offsetWidth
+    const box = title.element().getBoundingClientRect()
+    const targetPosition = { x: (box.left + box.width / 2) * scale, y: (box.top + box.height * 0.8) * scale }
+    await userEvent.dragAndDrop(page.getByRole('button', { name: 'Divider' }), frame, { targetPosition, steps: 10 })
+    await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
+    await expect
+      .poll(async () =>
+        ((await studio.client.drafts('gazette.reels')) as Definition[])
+          .find((each) => each.id === 'clip-overlay')
+          ?.root.children?.map((node) => node.type),
+      )
+      .toEqual(['Text', 'Divider'])
   })
 
   it('opens the page in the Page panel at the address Settings keeps for it, for an app that installs none', async () => {

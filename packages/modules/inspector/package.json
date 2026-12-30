@@ -43,6 +43,7 @@
       "fieldHints"
     ],
     "provides": [
+      "blockDrop",
       "fieldHints"
     ]
   }

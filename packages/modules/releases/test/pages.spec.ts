@@ -4,7 +4,7 @@ import { defineComponent, effectScope, h, nextTick } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
 import { createClient } from '@curlytail/sdk/client'
-import { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY } from '@curlytail/sdk/api'
+import { DRAFTS_MESSAGE, DRAFTS_READY, PICK_MESSAGE, POINTER_MESSAGE, POINTER_READY, POINT_ANSWER, POINT_MESSAGE } from '@curlytail/sdk/api'
 import { releasesClient } from '@curlytail/releases/client'
 import {
   WebviewPart,
@@ -168,6 +168,31 @@ describe('a page the studio frames', () => {
     tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'interact' })
     save.click()
     expect(acted).toHaveBeenCalledOnce()
+    stop()
+  })
+
+  it('says what’s at a point, as a block is dragged over it, whatever its pointer: the node, its box and how far down', () => {
+    const { posted, tell } = framedBy()
+    const stop = listenForPicking('news.player')
+    const { save, outside } = drawnWidget()
+    vi.spyOn(save, 'getBoundingClientRect').mockReturnValue({ top: 100, left: 20, width: 200, height: 40 } as DOMRect)
+    const at = vi.spyOn(document, 'elementFromPoint')
+    at.mockReturnValueOnce(save)
+    tell({ type: POINT_MESSAGE, library: 'news.player', ask: 1, x: 50, y: 130 })
+    at.mockReturnValueOnce(outside)
+    tell({ type: POINT_MESSAGE, library: 'news.player', ask: 2, x: 50, y: 400 })
+    expect(posted.slice(1)).toEqual([
+      {
+        type: POINT_ANSWER,
+        library: 'news.player',
+        ask: 1,
+        widget: 'card',
+        node: 'save',
+        box: { top: 100, left: 20, width: 200, height: 40 },
+        at: 0.75,
+      },
+      { type: POINT_ANSWER, library: 'news.player', ask: 2 },
+    ])
     stop()
   })
 

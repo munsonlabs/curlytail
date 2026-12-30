@@ -12,6 +12,9 @@ What every part of the inspector shares.
 
 **`useAddBlock()`** adds a block by what's selected (`insertBlock`), or says in a toast that it doesn't go there.
 
+**`blockDrop.ts`** is the `blockDrop` service: where a dragged block would go by a node of any of the library's widgets,
+and dropping it there, the widget opened and the block selected. The Page panel drops onto a webview's page with it.
+
 **`useSelectedNode()`** is the node selected and everything that can be done to it: duplicate, wrap, move, delete, hide
 in a variant, in and out of a container, its slot, Ask the AI when a plugin provides `ai`, copy it as JSON, and show it
 in the JSON. These come as actions, and as the menus that offer them:

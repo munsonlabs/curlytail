@@ -2,6 +2,7 @@ import type { Definition, Kit, LayoutDefinition, TokenValues } from '@curlytail/
 import type { TokenFont } from '@curlytail/pegboard'
 import type { Channel, PageChannel } from '@curlytail/sdk/api'
 import type { HostApp, LibraryImagesOf } from './host'
+import type { Editor } from './index'
 
 // A module never imports another: it asks for a service by its name, which `StudioServices` ties to its contract.
 
@@ -12,6 +13,7 @@ export type ServiceOf = <Name extends keyof StudioServices>(name: Name) => Studi
 export interface StudioServices {
   ai: AiContract
   app: AppContract
+  blockDrop: BlockDropContract
   extensions: ExtensionsContract
   fieldHints: FieldHints
   fonts: FontsContract
@@ -82,6 +84,23 @@ export interface AiContract {
 /** `fonts`, the editor's: the families a theme's font tokens offer. */
 export interface FontsContract {
   families(): TokenFont[]
+}
+
+/** A block dragged in from Insert: a kit's or the library's, with the props it starts with. */
+export interface DraggedBlock {
+  block: string
+  props?: Record<string, unknown>
+}
+
+/** Where a dropped block goes by a node: before it, after it, or inside it. */
+export type DropPosition = 'before' | 'after' | 'inside'
+
+/** `blockDrop`: a block dropped into one of the library's widgets the editor may not have open, as onto a webview's page. */
+export interface BlockDropContract {
+  /** Where `dragged` would go by `node` of `widget`, `at` how far down the node it is, 0 to 1; none where it can't go. */
+  positionAt(editor: Editor, widget: string, dragged: DraggedBlock, node: string, at: number): DropPosition | undefined
+  /** Drops it there: the widget opened, the block added as one undoable change and selected. */
+  drop(editor: Editor, widget: string, dragged: DraggedBlock, node: string, position: DropPosition): Promise<void>
 }
 
 /** `fieldHints`: by block type and prop, the names of a sample's fields a dropped block binds to first. */

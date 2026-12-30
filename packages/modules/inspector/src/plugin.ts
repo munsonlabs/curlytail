@@ -12,6 +12,7 @@ import './inspectorIcons'
 import { tour } from './tour'
 import { CANVAS_KEYS } from './canvas/canvasKeys'
 import type { FieldHints } from './types'
+import { blockDrop } from './editing/blockDrop'
 
 const CanvasDrop = lazy(() => import('./canvas/CanvasDrop.vue'))
 const CanvasEditing = lazy(() => import('./canvas/CanvasEditing.vue'))
@@ -72,7 +73,7 @@ export interface VisualEditingOptions {
 export function visualEditing({ fieldHints }: VisualEditingOptions = {}): EditorPlugin {
   return definePlugin({
     name: 'inspector',
-    provides: { fieldHints: checkFieldHints(fieldHints) },
+    provides: { fieldHints: checkFieldHints(fieldHints), blockDrop },
     panels: [
       {
         id: 'layers',

@@ -10,7 +10,7 @@ The `./channels` entry (`index.ts`): what an app's page draws what's published w
 | `webview.ts`        | `useWebview`, a webview's page and its parts; `webviewStudio`; `webviewPageAt`            |
 | `WebviewPart.vue`   | One of the page's widget parts, by its name, drawn on its data                            |
 | `WebviewLayout.vue` | One of the page's layout parts, by its name, laying out its items                         |
-| `picking.ts`        | `listenForPicking`, a framed page saying what a click lands on; `pickedAt`                |
+| `picking.ts`        | `listenForPicking`, a framed page saying what a click lands on, or what's at a point      |
 
 - `drafts.ts` takes each edit as it's posted, and gives the drafts in a published library's loader's shape.
 - `installed.ts` reads which library and studio a page reads from the install beside it (`installedSettings`,
