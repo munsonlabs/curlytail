@@ -104,7 +104,11 @@ describe('webviews in the studio, in a browser', () => {
     await expect.element(page.getByText('Not started')).toBeVisible()
     await page.getByRole('button', { name: 'Start Reels' }).click()
     await expect.element(page.getByText('Gazette’s, released with it')).toBeVisible()
-    expect((await studio.client.drafts('gazette.reels')).map((widget) => (widget as Definition).id)).toEqual(['card', 'clip-overlay'])
+    const started = (await studio.client.drafts('gazette.reels')) as Definition[]
+    expect(started.map((widget) => [widget.id, widget.template?.id])).toEqual([
+      ['card', 'card'],
+      ['clip-overlay', 'clip-overlay'],
+    ])
   })
 
   it('says a webview’s drafts couldn’t be read, offering to try again and never to start it over them', async () => {

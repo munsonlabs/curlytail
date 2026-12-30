@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Definition } from '@curlytail/core'
 import { Widget } from '@curlytail/core'
+import { copyFromTemplate } from '@curlytail/core/editing'
 import { AppPage, libraryKit } from '@curlytail/editor'
 import { type ReleasesRead, useHost } from '@curlytail/editor/host'
 import { PATHS } from '@curlytail/sdk/api'
@@ -65,7 +66,8 @@ const actionLabel = (webview: Webview) =>
 const cantStart = (webview: Webview) =>
   started(webview) || unread(webview) ? undefined : host.access.whyNotCall(`PUT ${PATHS.drafts}`, webview.library)
 
-// The first time, it starts from the webview's own widgets and layouts, saved before its library opens.
+// The first time, it starts from the webview's own widgets and layouts, copied as a library copies its app's, so a
+// later build's changes to them are offered as template updates.
 const opening = ref<string>()
 async function open(webview: Webview) {
   if (cantStart(webview)) return
@@ -73,8 +75,8 @@ async function open(webview: Webview) {
   try {
     if (unread(webview)) return await readDrafts(webview)
     if (!started(webview)) {
-      if (webview.layouts?.length) await host.client.saveLayouts(webview.library, webview.layouts)
-      await host.client.saveDrafts(webview.library, webview.widgets ?? [])
+      if (webview.layouts?.length) await host.client.saveLayouts(webview.library, webview.layouts.map(copyFromTemplate))
+      await host.client.saveDrafts(webview.library, (webview.widgets ?? []).map(copyFromTemplate))
     }
     await router.push({ name: 'overview', params: { library: webview.library } })
   } catch (error) {
