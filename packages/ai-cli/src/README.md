@@ -1,15 +1,15 @@
 # packages/ai-cli/src
 
-| File              | What it is                                                                      |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `cli.ts`          | `run(argv, { out, err, tunnel, env, signal })`: the command                     |
-| `usage.ts`        | `USAGE`, how it's used                                                          |
-| `serve.ts`        | `serveAi`: the AI's routes on 127.0.0.1 with a token, for the origins given     |
-| `agent.ts`        | `mcp`, `schema` and `edit`'s parts                                              |
-| `scores.ts`       | `eval`'s lines: a feed's score in words, or why it failed, and the total        |
-| `studioClient.ts` | `buildStudio`: the studio as a build reads it and saves to it                   |
-| `drawing.ts`      | `widgetDrawer(app)`: a widget pictured with the app's kit, for `preview_widget` |
-| `mcp.ts`          | `serveMcp`: the sdk's MCP server (`@curlytail/sdk/mcp`), a line on stdio        |
+| File              | What it is                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| `cli.ts`          | `run(argv, { out, err, tunnel, env, signal })`: the command                         |
+| `usage.ts`        | `USAGE`, how it's used                                                              |
+| `serve.ts`        | `serveAi`: the AI's routes on 127.0.0.1 with a token, for the origins given         |
+| `agent.ts`        | `mcp`, `schema` and `edit`'s parts                                                  |
+| `scores.ts`       | `eval`'s lines: a feed's score in words, or why it failed, and the total            |
+| `studioClient.ts` | `buildStudio`: the studio as a build reads it and saves to it                       |
+| `drawing.ts`      | `widgetDrawer(app)`: a widget pictured with its library's kit, for `preview_widget` |
+| `mcp.ts`          | `serveMcp`: the sdk's MCP server (`@curlytail/sdk/mcp`), a line on stdio            |
 
 **`cli.ts`.** What was typed wrong is said in a sentence, and ends with 1. `serve` resolves its exit code once its
 server stops. `--ai` and `--model` (else `CURLYTAIL_AI`, `CURLYTAIL_AI_MODEL`) are told to the AI module (`chooseAi`),

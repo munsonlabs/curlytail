@@ -197,8 +197,17 @@ export interface AiToolContext extends AiRouteContext {
 // A public address's bytes, no more than `most`: Node's reader on a machine, a Worker's on the API.
 export type PublicBytes = (href: string, signal: AbortSignal | undefined, most: number) => Promise<{ bytes: Uint8Array }>
 
-// A widget as a library draws it: its own definition, the library's components and look, an item to draw, and how wide.
+// A webview's own kit: its library's (`<library>.<webview>`) widgets are drawn and checked with it, not the app's.
+export interface WebviewKit {
+  id: string
+  kit: Kit
+  samples?: readonly unknown[]
+}
+
+// A widget as a library draws it: its library's kit, its own definition, the library's components and look, an item to
+// draw, and how wide.
 export interface WidgetDrawing {
+  kit: Kit
   widget: Definition
   components: readonly Definition[]
   vars: TokenValues

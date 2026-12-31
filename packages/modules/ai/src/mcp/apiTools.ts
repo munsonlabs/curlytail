@@ -1,6 +1,6 @@
 import type { Definition, TokenValues } from '@curlytail/core'
 import { isComponent, manifestKit } from '@curlytail/core/definitions'
-import { type DraftedKind, type Image, type Role, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
+import { type DraftedKind, type Image, type Role, partOf, roleAtLeast, roleRefusal } from '@curlytail/sdk/api'
 import type { ModuleServices } from '@curlytail/sdk/server'
 import { kitTools } from '../node/agent/kitTools'
 import { type ToolsStudio, listLibraries, studioTools } from '../node/agent/studioTools'
@@ -14,13 +14,13 @@ import type { AgentTool, AiToolContext } from '../types/index'
 
 const NO_RELEASES = 'This API runs no releases module, so nothing is published here.'
 
-// The kit the library's app's build says it draws, with the blocks the library's extensions add, as a release checks
-// it: none where it names no app, or its build says nothing.
+// The kit the library's app's build says it draws (a webview's library, the webview's), with the blocks the library's
+// extensions add, as a release checks it: none where it names no app, or its build says nothing.
 async function kitOf(modules: ModuleServices, context: AiToolContext, library: string) {
   const builds = modules.service('builds')
   const app = await builds?.libraryApp(context, library)
   if (!app) return undefined
-  const [manifest, added] = await Promise.all([builds!.kitAt(app), modules.service('extensions')?.blocksOf(context, library)])
+  const [manifest, added] = await Promise.all([builds!.kitAt(app, partOf(library)?.part), modules.service('extensions')?.blocksOf(context, library)])
   return manifest && manifestKit({ ...manifest, blocks: { ...manifest.blocks, ...added } })
 }
 

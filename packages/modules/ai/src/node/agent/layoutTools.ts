@@ -1,6 +1,7 @@
-import type { Definition, Kit, LayoutDefinition, LayoutProblem } from '@curlytail/core'
+import type { Definition, LayoutDefinition, LayoutProblem } from '@curlytail/core'
 import { admitLayout } from '@curlytail/core/editing'
 import type { AgentTool } from '../../types/index'
+import type { KitOf } from '../libraryKit'
 import { json, refused } from './kitTools'
 import type { ToolsStudio } from './studioTools'
 
@@ -22,7 +23,7 @@ const said = (problem: LayoutProblem) => (problem.slot ? `Slot "${problem.slot}"
 const withLayout = (layouts: LayoutDefinition[], layout: LayoutDefinition) =>
   layouts.some((each) => each.id === layout.id) ? layouts.map((each) => (each.id === layout.id ? layout : each)) : [...layouts, layout]
 
-export function saveLayout(kit: Kit, studio: Pick<ToolsStudio, 'drafts' | 'layouts' | 'saveLayouts'>): AgentTool {
+export function saveLayout(kitOf: KitOf, studio: Pick<ToolsStudio, 'drafts' | 'layouts' | 'saveLayouts'>): AgentTool {
   return {
     name: 'save_layout',
     description:
@@ -38,7 +39,7 @@ export function saveLayout(kit: Kit, studio: Pick<ToolsStudio, 'drafts' | 'layou
     run: async (args) => {
       const library = String(args.library)
       const definitions = (await studio.drafts(library)) as Definition[]
-      const { layout, problems } = admitLayout(kit, args.layout, { definitions })
+      const { layout, problems } = admitLayout(await kitOf(library), args.layout, { definitions })
       const errors = problems.filter((problem) => problem.severity !== 'warning')
       if (errors.length) return refused(`Not saved: it isn't valid\n${errors.map(said).join('\n')}`)
       if (typeof layout.id !== 'string' || !layout.id) return refused('Not saved: a layout needs an id, a short name such as "home".')

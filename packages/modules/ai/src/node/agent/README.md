@@ -14,9 +14,12 @@ is `{ name, description, inputSchema, run }` (`AgentTool`) and knows nothing of 
 | `previewTool.ts`  | `preview_widget`: a picture of a widget as the library draws it, where something can draw it                  |
 | `instructions.ts` | `AGENT_INSTRUCTIONS`: what an agent reads as it connects, on a machine or the API                             |
 
+Each tool that takes a library checks it with that library's kit (`kitsOf`): a webview's library (`<library>.<webview>`)
+with its webview's own, from `webviews`, else the app's, with the blocks its extensions add.
+
 **`kitTools`** are:
 
-- `describe_kit` and `list_samples`;
+- `describe_kit`, of the library's kit when it's named, and `list_samples`;
 - `validate_widget`, with the library's components, given or read by its id, and its extensions' blocks;
 - `edit_widget`, all or none, with a `.json` file it read by `path` written back while it's valid. A file is read
   and written through `files`, where there are files: without it, as on the API, no tool takes a `path`.
@@ -24,8 +27,7 @@ is `{ name, description, inputSchema, run }` (`AgentTool`) and knows nothing of 
 **`studioTools`** are, over a studio (`ToolsStudio`) that's a client on a machine and the server's own on the API:
 
 - `list_libraries`, also alone as `listLibraries(studio)`, `list_drafts`, `read_theme` and `list_layouts`;
-- `save_draft`, which saves only a widget valid against the kit, with the library's extensions' blocks where the
-  studio gives them (`libraryKit`);
+- `save_draft`, which saves only a widget valid against the library's kit;
 - `save_theme`, the tokens given over the look, each one of the kit's with a value that loads nothing
   (`requests/look.ts`), and `null` putting one back;
 - `save_layout`, a layout admitted and valid against the kit and the library's widgets (`admitLayout`), in place of

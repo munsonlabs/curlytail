@@ -1,8 +1,9 @@
-import type { Kit, TokenValues } from '@curlytail/core'
+import type { TokenValues } from '@curlytail/core'
 import { tokenVars } from '@curlytail/core/editing'
 import { lookProblems } from '../../requests/look'
 import { plural } from '../../requests/plural'
 import type { AgentTool } from '../../types/index'
+import type { KitOf } from '../libraryKit'
 import { json, refused } from './kitTools'
 import type { ToolsStudio } from './studioTools'
 
@@ -25,7 +26,7 @@ function changedLook(look: TokenValues, given: Record<string, unknown>): TokenVa
   return Object.fromEntries(Object.entries(changed).filter(([, value]) => value !== null)) as TokenValues
 }
 
-export function saveTheme(kit: Kit, studio: Pick<ToolsStudio, 'theme' | 'saveTheme'>): AgentTool {
+export function saveTheme(kitOf: KitOf, studio: Pick<ToolsStudio, 'theme' | 'saveTheme'>): AgentTool {
   return {
     name: 'save_theme',
     description:
@@ -43,7 +44,7 @@ export function saveTheme(kit: Kit, studio: Pick<ToolsStudio, 'theme' | 'saveThe
       if (typeof args.vars !== 'object' || args.vars === null) return refused('Give vars: the tokens to set, by name.')
       const given = tokenVars(args.vars as TokenValues) as Record<string, unknown>
       const set = Object.fromEntries(Object.entries(given).filter(([, value]) => value !== null))
-      const problems = lookProblems(kit, set)
+      const problems = lookProblems(await kitOf(library), set)
       if (problems.length) return refused(`Not saved:\n${problems.join('\n')}`)
       await studio.saveTheme(library, changedLook(await studio.theme(library), given))
       return `Saved ${plural(Object.keys(given).length, 'token')} to ${library}'s look.`

@@ -3,8 +3,8 @@ import { hasErrors, validateDefinition } from '@curlytail/core/editing'
 import { describeKit, formatProblem } from '@curlytail/sdk/checks'
 import { createEditSchema } from '../../requests/editSchema'
 import { applyEdits } from '../../requests/edits'
-import type { AgentAnswer, AgentTool, OrProblem } from '../../types/index'
-import { libraryKit } from '../libraryKit'
+import type { AgentAnswer, AgentTool, OrProblem, WebviewKit } from '../../types/index'
+import { kitsOf, samplesOf } from '../libraryKit'
 
 // A kit's tools for an agent building widgets, none asking an AI or needing Node: a file is reached through `files`.
 
@@ -23,6 +23,8 @@ export interface WidgetFiles {
 
 export interface KitToolsOptions {
   kit: Kit
+  // The app's webviews' own kits: a webview's library is checked and described with its webview's.
+  webviews?: readonly WebviewKit[]
   files?: WidgetFiles
   samples?: readonly unknown[]
   // A library's components, by its id, for checking a widget that uses them: a studio's, read when asked.
@@ -75,32 +77,37 @@ export async function editWidget(kit: Kit, args: Record<string, unknown>, files?
   return `${typeof args.path === 'string' ? `${args.path}: written` : json(definition)}${warned}`
 }
 
-export function kitTools({ kit, samples = [], componentsOf, extensionBlocks, files }: KitToolsOptions): AgentTool[] {
+export function kitTools({ kit, webviews = [], samples = [], componentsOf, extensionBlocks, files }: KitToolsOptions): AgentTool[] {
   const { $defs, ...edits } = createEditSchema(kit)
-  const library = componentsOf && {
-    library: { type: 'string', description: "A library's id: its components and its extensions' blocks are checked with it." },
+  const library = (componentsOf || webviews.length) && {
+    library: {
+      type: 'string',
+      description:
+        "A library's id: its components and its extensions' blocks are checked with it, and a webview's (`<library>.<webview>`) with the webview's own kit.",
+    },
   }
   const path = files && { path: PATH }
   const componentsFrom = async (args: Record<string, unknown>): Promise<Definition[]> => [
     ...((args.components as Definition[] | undefined) ?? []),
     ...(componentsOf && typeof args.library === 'string' ? await componentsOf(args.library) : []),
   ]
-  const kitFrom = (args: Record<string, unknown>) =>
-    extensionBlocks && typeof args.library === 'string' ? libraryKit(kit, extensionBlocks, args.library) : kit
+  const kitOf = kitsOf({ kit, webviews, extensionBlocks })
+  const samplesFor = samplesOf({ samples, webviews })
+  const kitFrom = (args: Record<string, unknown>) => kitOf(typeof args.library === 'string' ? args.library : undefined)
 
   return [
     {
       name: 'describe_kit',
       description:
-        'The kit: its blocks and their props, the data sources widgets read, its themes, tokens and icons. Read it before building or changing a widget.',
-      inputSchema: { type: 'object', properties: {} },
-      run: () => json(describeKit(kit)),
+        "The kit: its blocks and their props, the data sources widgets read, its themes, tokens and icons. Read it before building or changing a widget, with the library's id for a webview's.",
+      inputSchema: { type: 'object', properties: { ...library } },
+      run: async (args) => json(describeKit(await kitFrom(args))),
     },
     {
       name: 'list_samples',
-      description: "The app's sample data: what a widget's `match` takes, and what it draws.",
-      inputSchema: { type: 'object', properties: {} },
-      run: () => json(samples),
+      description: "The app's sample data: what a widget's `match` takes, and what it draws. A webview's library's are the webview's.",
+      inputSchema: { type: 'object', properties: { ...library } },
+      run: (args) => json(samplesFor(typeof args.library === 'string' ? args.library : undefined)),
     },
     {
       name: 'validate_widget',

@@ -7,7 +7,7 @@ import { createHandler, oidc } from '@curlytail/server'
 import { buildsServer } from '@curlytail/builds/server'
 import releases from '@curlytail/releases/server'
 import ai from '@curlytail/ai/server'
-import { kit, ofType } from '../fixtures'
+import { kit, ofType, reelKit } from '../fixtures'
 
 // The library's extensions, as the extensions module's service gives them: a Gauge block of their own.
 const gauge = { type: 'Gauge', label: 'Gauge', props: {} }
@@ -29,11 +29,19 @@ const seat: Definition = {
   root: { id: 'card', type: 'Stack', children: [{ id: 'name', type: 'Text', bind: { text: 'seat.name' } }] },
 }
 
-// The library's app, installed at APP: its app.json, and the kit its build draws.
+// The library's app, installed at APP: its app.json, the kit its build draws, and its reels webview's own.
 async function appSite(url: string) {
   const files: Record<string, unknown> = {
-    'app.json': { format: 1, id: 'votes', name: 'Votes', version: 'a1', base: 'a1/', files: ['studio/index.js', 'studio/kit.json'] },
+    'app.json': {
+      format: 1,
+      id: 'votes',
+      name: 'Votes',
+      version: 'a1',
+      base: 'a1/',
+      files: ['studio/index.js', 'studio/kit.json', 'webviews/reels/kit.json'],
+    },
     'a1/studio/kit.json': kitManifest(kit),
+    'a1/webviews/reels/kit.json': kitManifest(reelKit),
   }
   const file = url.startsWith(`${APP}/`) ? files[url.slice(APP.length + 1)] : undefined
   return file === undefined ? new Response('', { status: 404 }) : Response.json(file)
@@ -161,6 +169,14 @@ describe('an agent on the API’s /mcp, signed in with the provider', () => {
       text: "news's release 1 is live.",
       isError: false,
     })
+  })
+
+  it('checks a webview’s library with the webview’s own kit, as its release is checked', async () => {
+    const api = studio()
+    const { publisher } = await sharedNews(api)
+    const reel = { ...seat, id: 'reel', root: { id: 'caption', type: 'Text', bind: { text: 'reel.caption' } } }
+    expect((await api.call(publisher, '/mcp/news.reels', 'validate_widget', { widget: reel })).isError).toBe(false)
+    expect((await api.call(publisher, '/mcp/news', 'validate_widget', { widget: reel })).isError).toBe(true)
   })
 
   it('holds each tool to the role it needs: an editor saves, but is told who can publish', async () => {

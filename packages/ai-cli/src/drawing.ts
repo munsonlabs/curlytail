@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { type DrawnWith, type WidgetDrawing, drawWidget } from '@curlytail/ai/node'
+import { type WidgetDrawing, drawWidget } from '@curlytail/ai/node'
 import type { NodeApp } from '@curlytail/builds/node'
 
 // Core's stylesheet: copied into the bundle's folder as it's built (vite.config.ts), a folder up from the chunk this
@@ -20,11 +20,11 @@ async function appStylesheet(app: NodeApp): Promise<string> {
   return answer?.ok ? answer.text() : ''
 }
 
-// A widget drawn with the app's kit and both stylesheets, which are read the first time one's drawn.
+// A widget drawn with its library's kit and both stylesheets, which are read the first time one's drawn.
 export function widgetDrawer(app: NodeApp) {
-  let drawnWith: Promise<DrawnWith> | undefined
+  let stylesheets: Promise<string[]> | undefined
   return async (drawing: WidgetDrawing) => {
-    drawnWith ??= Promise.all([coreStylesheet(), appStylesheet(app)]).then((stylesheets) => ({ kit: app.kit, stylesheets }))
-    return drawWidget(await drawnWith, drawing)
+    stylesheets ??= Promise.all([coreStylesheet(), appStylesheet(app)])
+    return drawWidget(await stylesheets, drawing)
   }
 }

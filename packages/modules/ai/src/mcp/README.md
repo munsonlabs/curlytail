@@ -8,7 +8,8 @@ token names. Nothing here needs Node.
 | `apiTools.ts` | `apiTools(context, modules)`: `../node/agent/`'s `kitTools` and `studioTools`, for one library |
 
 - **One library a connection.** `/mcp/<library>` has the kit its app's build says it draws (the `builds` service's
-  `kitAt`), with the blocks its extensions add (`extensions`' `blocksOf`), as a release checks it. Bare `/mcp` has only
+  `kitAt`), or for a webview's library the webview's own, with the blocks its extensions add (`extensions`' `blocksOf`),
+  as a release checks it. Bare `/mcp` has only
   `list_libraries`, to find which to connect to.
 - **The studio** is the person's: the libraries `sharing` lets them see, and the connected one's drafts, kept as the
   studio keeps them. Another library is refused in a sentence naming where to connect.

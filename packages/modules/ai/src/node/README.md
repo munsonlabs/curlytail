@@ -32,7 +32,7 @@ NDJSON, it answers `{ progress }` lines, then `{ answer }` or `{ error }`.
 | `building/`        | A whole library built with no studio page open: `createBuilder`, `buildRoutes` (`building/README.md`)           |
 | `agent/`           | A kit's tools for an agent, and a studio's: `kitTools`, `studioTools` (`agent/README.md`)                       |
 | `drawWidget.ts`    | `drawWidget`: a widget's markup made with this process's Vue and the kit, pictured in the site reader's browser |
-| `libraryKit.ts`    | `libraryKit`: the kit a build and an agent check a library's widgets against, its extensions' blocks added      |
+| `libraryKit.ts`    | `libraryKit`, `kitsOf` and `samplesOf`: a library's kit and samples, a webview's own for its library            |
 | `activity.ts`      | A line for each request in the terminal: what it asks for, each step, how it ended                              |
 
 - Each route is at its path in `CALLS`. `serveLocal` answers `GET /api/ping` beside them, for a connection's check.

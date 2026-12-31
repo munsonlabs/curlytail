@@ -1,8 +1,8 @@
 import type { Definition, Kit } from '@curlytail/core'
 import { hasErrors, validateDefinition } from '@curlytail/core/editing'
 import type { Image } from '@curlytail/sdk/api'
-import type { AgentTool, BuildStudio, DrawWidget, ImageUpload, PublicBytes } from '../../types/index'
-import { libraryKit } from '../libraryKit'
+import type { AgentTool, BuildStudio, DrawWidget, ImageUpload, PublicBytes, WebviewKit } from '../../types/index'
+import { type KitOf, kitsOf, samplesOf } from '../libraryKit'
 import { imageTool } from './imageTool'
 import { json, listed, refused } from './kitTools'
 import { listLayouts, saveLayout } from './layoutTools'
@@ -26,16 +26,19 @@ export type ToolsStudio = Pick<
 
 export interface StudioToolsOptions {
   kit?: Kit
+  // The app's webviews' own kits: a webview's library is checked and drawn with its webview's.
+  webviews?: readonly WebviewKit[]
   studio: ToolsStudio
   live?: boolean
   // An image given by its address is read with it, from a public address only.
   publicBytes: PublicBytes
-  // Where there's a browser to draw a widget in (`curlytail-ai`), `preview_widget` draws with it, with these samples.
+  // Where there's a browser to draw a widget in (`curlytail-ai`), `preview_widget` draws with it, with these samples, a
+  // webview's library with its webview's.
   draw?: DrawWidget
   samples?: readonly unknown[]
 }
 
-function saveDraft(kit: Kit, studio: ToolsStudio): AgentTool {
+function saveDraft(kitOf: KitOf, studio: ToolsStudio): AgentTool {
   return {
     name: 'save_draft',
     description:
@@ -50,8 +53,7 @@ function saveDraft(kit: Kit, studio: ToolsStudio): AgentTool {
       const widget = args.widget as Definition
       const drafts = (await studio.drafts(library)) as Definition[]
       const others = drafts.filter((each) => each.id !== widget.id)
-      const checkedWith = studio.extensionBlocks ? await libraryKit(kit, studio.extensionBlocks, library) : kit
-      const problems = validateDefinition(checkedWith, widget, { definitions: [...others, widget] })
+      const problems = validateDefinition(await kitOf(library), widget, { definitions: [...others, widget] })
       if (hasErrors(problems)) return refused(`Not saved: it isn't valid\n${listed(problems)}`)
       const next = drafts.some((each) => each.id === widget.id) ? drafts.map((each) => (each.id === widget.id ? widget : each)) : [...drafts, widget]
       await studio.saveDrafts(library, next)
@@ -70,12 +72,16 @@ export function listLibraries(studio: Pick<ToolsStudio, 'libraries'>): AgentTool
 }
 
 // What only a kit can check, and draw: a widget, a look and a layout saved, and a widget pictured where it can be.
-const keptWithKit = (kit: Kit, { studio, draw, samples = [] }: StudioToolsOptions): AgentTool[] => [
-  saveDraft(kit, studio),
-  saveTheme(kit, studio),
-  saveLayout(kit, studio),
-  ...(draw ? [previewTool(kit, studio, draw, samples)] : []),
-]
+function keptWithKit(kit: Kit, { studio, webviews, draw, samples = [] }: StudioToolsOptions): AgentTool[] {
+  const kitOf = kitsOf({ kit, webviews, extensionBlocks: studio.extensionBlocks })
+  const samplesFor = samplesOf({ samples, webviews })
+  return [
+    saveDraft(kitOf, studio),
+    saveTheme(kitOf, studio),
+    saveLayout(kitOf, studio),
+    ...(draw ? [previewTool(kitOf, studio, draw, samplesFor)] : []),
+  ]
+}
 
 export function studioTools(options: StudioToolsOptions): AgentTool[] {
   const { kit, studio, live = false, publicBytes } = options

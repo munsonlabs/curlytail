@@ -29,8 +29,8 @@ export function agentTools(app: NodeApp, studioAddress?: string, live = false): 
   const extensionBlocks = studio ? studio.extensionBlocks : undefined
   const draw = widgetDrawer(app)
   return [
-    ...kitTools({ kit: app.kit, samples: app.samples, componentsOf, extensionBlocks, files: machineFiles }),
-    ...(studio ? studioTools({ kit: app.kit, studio, live, publicBytes, draw, samples: app.samples }) : []),
+    ...kitTools({ kit: app.kit, webviews: app.webviews, samples: app.samples, componentsOf, extensionBlocks, files: machineFiles }),
+    ...(studio ? studioTools({ kit: app.kit, webviews: app.webviews, studio, live, publicBytes, draw, samples: app.samples }) : []),
   ]
 }
 

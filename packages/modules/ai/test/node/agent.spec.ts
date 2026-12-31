@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import type { BlockSpec, Definition } from '@curlytail/core'
 import { type AgentTool, type ToolsStudio, type WidgetDrawing, kitTools, studioTools } from '@curlytail/ai/node'
 import { keptFileName } from '@curlytail/sdk/api'
-import { kit, ofType } from '../fixtures'
+import { kit, ofType, reelKit } from '../fixtures'
 
 const seat: Definition = {
   version: 2,
@@ -18,6 +18,8 @@ const seat: Definition = {
 // A component, and a widget drawing it.
 const badge: Definition = { version: 2, id: 'badge', name: 'Badge', kind: 'component', root: { id: 'label', type: 'Text', props: { text: 'Gain' } } }
 const badged: Definition = { ...seat, id: 'badged', root: { id: 'card', type: 'Card', children: [{ id: 'b', type: 'badge' }] } }
+// A widget reading what only a webview's page has.
+const reel: Definition = { ...seat, id: 'reel', root: { id: 'caption', type: 'Text', bind: { text: 'reel.caption' } } }
 // A block a library's extension adds, and a widget drawing it.
 const sparkline: BlockSpec = { type: 'Sparkline', label: 'Sparkline', props: {} }
 const sparked: Definition = { ...seat, id: 'sparked', root: { id: 'card', type: 'Card', children: [{ id: 's', type: 'Sparkline' }] } }
@@ -58,6 +60,27 @@ describe('a kit’s tools for an agent', () => {
     })
     const edits = [{ op: 'set', path: 'name', value: 'Sparked' }]
     expect(await named(tools, 'edit_widget').run({ widget: sparked, library: 'sport', edits })).toEqual(expect.stringContaining('"Sparked"'))
+  })
+
+  it('check and describe a webview’s library with the webview’s own kit, and any other with the app’s', async () => {
+    const withReels = kitTools({ kit, webviews: [{ id: 'reels', kit: reelKit }] })
+    const validate = named(withReels, 'validate_widget')
+    expect(await validate.run({ widget: reel, library: 'sport.reels' })).toEqual({ text: 'ok', isError: false })
+    expect(await validate.run({ widget: reel, library: 'sport' })).toMatchObject({ isError: true, text: expect.stringContaining('reel.caption') })
+    const describe = named(withReels, 'describe_kit')
+    expect(await describe.run({ library: 'sport.reels' })).toEqual(expect.stringContaining('"reel"'))
+    expect(await describe.run({})).not.toEqual(expect.stringContaining('"reel"'))
+  })
+
+  it('list a webview’s library’s samples as the webview’s own, and any other’s as the app’s', async () => {
+    const withReels = kitTools({
+      kit,
+      samples: [{ id: 'a', type: 'seat' }],
+      webviews: [{ id: 'reels', kit: reelKit, samples: [{ id: 'r', caption: 'Quay' }] }],
+    })
+    const list = named(withReels, 'list_samples')
+    expect(JSON.parse((await list.run({ library: 'sport.reels' })) as string)).toEqual([{ id: 'r', caption: 'Quay' }])
+    expect(JSON.parse((await list.run({ library: 'sport' })) as string)).toEqual([{ id: 'a', type: 'seat' }])
   })
 
   it('apply edits all or none, writing a widget’s file back only when it’s still valid', async () => {
@@ -123,6 +146,18 @@ describe('a studio’s tools for an agent', () => {
 
   it('save a widget using a block the library’s extensions add', async () => {
     expect(await named(tools, 'save_draft').run({ library: 'sport', widget: sparked })).toBe("Saved sparked to sport's drafts.")
+  })
+
+  it('save and picture a webview’s part with the webview’s own kit', async () => {
+    const drawn: WidgetDrawing[] = []
+    const draw = async (drawing: WidgetDrawing) => (drawn.push(drawing), { mediaType: 'image/png', data: 'iVBORw==' })
+    const reels = [{ id: 'reels', kit: reelKit, samples: [{ type: 'seat', caption: 'Quay' }] }]
+    const withReels = studioTools({ kit, webviews: reels, studio, publicBytes, draw, samples: [{ type: 'seat' }] })
+    expect(await named(withReels, 'save_draft').run({ library: 'sport.reels', widget: reel })).toBe("Saved reel to sport.reels's drafts.")
+    expect(await named(withReels, 'save_draft').run({ library: 'sport', widget: reel })).toMatchObject({ isError: true })
+    await named(withReels, 'preview_widget').run({ library: 'sport.reels', widget: reel })
+    expect(drawn[0]!.kit.sources.reel).toBeDefined()
+    expect(drawn[0]!.sample).toEqual({ type: 'seat', caption: 'Quay' })
   })
 
   it('publish as the studio does, to Preview, saying why when nothing went, and make a release live', async () => {
@@ -209,7 +244,16 @@ describe('a studio’s tools for an agent', () => {
       text: 'seat, drawn 360px wide.',
       images: [{ data: 'iVBORw==', mimeType: 'image/png' }],
     })
-    expect(drawn).toEqual([{ widget: seat, components: [badge], vars: { '--w-text': '#111111' }, sample: samples[1], width: 360 }])
+    expect(drawn).toEqual([
+      {
+        kit: expect.objectContaining({ id: 'votes' }),
+        widget: seat,
+        components: [badge],
+        vars: { '--w-text': '#111111' },
+        sample: samples[1],
+        width: 360,
+      },
+    ])
     expect(await preview.run({ library: 'sport', widget: { ...seat, match: ofType('vote') } })).toMatchObject({
       isError: true,
       text: expect.stringContaining('give a sample'),
