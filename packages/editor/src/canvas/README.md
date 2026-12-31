@@ -28,8 +28,8 @@ filled, which it shows as a dashed place to drop where a reader sees nothing.
 
 - **Layout.** The frames sit side by side in centred rows as wide as the canvas shows at its zoom. That's at 100% while
   it fits, so fitting and the rows never chase each other.
-- **Covered.** While an overlay covers the canvas's top (`coveredTop`, a plugin's prompt), the frames sit below it, from
-  the top rather than centred, and the canvas scrolls back up to show them as it grows.
+- **Covered.** While a part over the bottom bar covers the canvas (`coveredBottom`, a plugin's prompt), the frames keep
+  clear of it, centred in what's left above it.
 - **Marks.** Each frame is marked `data-frame-focused` and `data-frame-variant`, which other packages read. The variant
   is the one pinned, else the one its rules drew.
 - **Zoom** is pegboard's `useCanvasView`, given to the frames as `--canvas-scale` so a frame's tag stays one size on

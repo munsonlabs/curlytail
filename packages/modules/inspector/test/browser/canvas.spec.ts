@@ -140,7 +140,7 @@ describe('editing on the canvas, in a browser', () => {
 
   it('leaves the studio a JSON editor without it', async () => {
     await mountInspector([story()], { plugins: [] })
-    await expect.element(page.getByRole('button', { name: 'JSON', exact: true }).first()).toBeVisible()
+    await expect.poll(() => !!document.querySelector('[data-tour="panel-json"]')).toBe(true)
     expect(document.querySelector('[data-tree-id]')).toBeNull()
   })
 })

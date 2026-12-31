@@ -5,7 +5,7 @@ import { mountInspector } from './mountInspector'
 const title = () => document.querySelector('.tour-card [data-slot="title"], .tour-card h2, .tour-card strong')?.textContent?.trim()
 
 describe('The tour with the inspector, in a browser', () => {
-  it('shows editing on the canvas, Layers and Select or Try among the studio’s steps, Theme after how it’s drawn', async () => {
+  it('shows editing on the canvas, Layers and Select or Try among the studio’s steps, the Panels menu after how it’s drawn', async () => {
     await mountInspector()
     await page.getByRole('button', { name: 'More' }).click()
     await page.getByRole('menuitem', { name: 'Take the tour' }).click()
@@ -29,7 +29,7 @@ describe('The tour with the inspector, in a browser', () => {
       'Which widget',
       'Width, light and dark',
       'How it’s drawn',
-      'Theme',
+      'Panels',
       'Always valid',
       'Everything from the keyboard',
       'That’s the editor',

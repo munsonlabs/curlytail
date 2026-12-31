@@ -3,7 +3,7 @@ import { page, userEvent } from 'vite-plus/test/browser'
 import { extendKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import { iconBlock } from '@curlytail/core/icon'
-import { kit, mountInspector, rowOf, story } from './mountInspector'
+import { kit, mountInspector, togglePanel, rowOf, story } from './mountInspector'
 
 const nodeIn = (widgets: readonly Definition[], id: string) => {
   const find = (node: Definition['root']): Definition['root'] | undefined => (node.id === id ? node : node.children?.map(find).find(Boolean))
@@ -18,7 +18,7 @@ async function select(id: string) {
 describe('Design, in a browser', () => {
   it('has one head: what’s selected, with + and ⋯, or with nothing selected the widget, its kind and ⋯', async () => {
     await mountInspector([{ ...story(), name: 'Story' }])
-    await page.getByRole('button', { name: 'Design', exact: true }).click()
+    await togglePanel('Design')
     const design = () => document.querySelector<HTMLElement>('[data-dock-floating="design"], [data-tour="panel-design"]')!
     await expect.poll(() => design()?.querySelector('.design-head')?.textContent).toContain('Story')
     expect(design().querySelector('.design-head')!.textContent).toContain('widget')
@@ -35,7 +35,7 @@ describe('Design, in a browser', () => {
   it('closes from the × on its own head, with or without something selected', async () => {
     await mountInspector()
     const design = () => document.querySelector('[data-dock-floating="design"], [data-tour="panel-design"]')
-    await page.getByRole('button', { name: 'Design', exact: true }).click()
+    await togglePanel('Design')
     await expect.poll(design).toBeTruthy()
     await page.getByRole('button', { name: 'Close Design' }).click()
     await expect.poll(design).toBeNull()

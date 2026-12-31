@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import { CurlytailEditor } from '@curlytail/editor'
-import { card, kit, samples } from './fixtures'
+import { card, kit, samples, togglePanel } from './fixtures'
 
 const teaser: Definition = {
   version: 2,
@@ -114,7 +114,7 @@ describe('a widget’s fetches', () => {
 
   it('say why a URL can’t be fetched', async () => {
     const wrapper = mountEditor([fetching('ftp://example.com/feed')], { kit: fetchingKit })
-    await wrapper.get('[data-panel-button="data"]').trigger('click')
+    await togglePanel(wrapper, 'Data')
     expect(row(wrapper).text()).toContain('needs a whole http or https URL')
     expect(row(wrapper).get('.fetch-row-try').attributes('disabled')).toBeDefined()
     wrapper.unmount()
@@ -123,7 +123,7 @@ describe('a widget’s fetches', () => {
   it('say what’s wrong with each in its own row alone', async () => {
     const twoFetches = { ...card, fetch: { feed: { url: 'ftp://example.com/feed' }, scores: { url: 'https://example.com/scores.json' } } }
     const wrapper = mountEditor([twoFetches], { kit: fetchingKit })
-    await wrapper.get('[data-panel-button="data"]').trigger('click')
+    await togglePanel(wrapper, 'Data')
     const rows = wrapper.findAllComponents({ name: 'FetchRow' }).map((each) => each.text().includes('needs a whole http or https URL'))
     expect(rows).toEqual([true, false])
     wrapper.unmount()
@@ -131,7 +131,7 @@ describe('a widget’s fetches', () => {
 
   it('try one live, its answer shown as what can be bound', async () => {
     const wrapper = mountEditor([fetching('https://example.com/feed.json')], { kit: fetchingKit })
-    await wrapper.get('[data-panel-button="data"]').trigger('click')
+    await togglePanel(wrapper, 'Data')
     await row(wrapper).get('.fetch-row-try').trigger('click')
     await flushPromises()
     expect(answering.mock.calls[0]?.[0]).toBe('https://example.com/feed.json')

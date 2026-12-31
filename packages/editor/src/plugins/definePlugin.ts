@@ -6,7 +6,7 @@ const PLUGIN_KEYS: Record<keyof EditorPlugin, true> = {
   name: true,
   panels: true,
   bottomBar: true,
-  top: true,
+  bottom: true,
   toolbarStart: true,
   toolbar: true,
   overlays: true,

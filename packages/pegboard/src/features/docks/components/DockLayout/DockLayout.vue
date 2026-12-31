@@ -13,7 +13,8 @@ const props = defineProps<DockLayoutProps>()
 defineSlots<DockLayoutSlots>()
 
 // A side opening grows out of the button of the panel opened last on it, and shrinks back into it as it closes.
-const buttonOf = (side: DockSideName) => document.querySelector(`[data-panel-button="${props.docks.lastToggled[side]}"]`)?.getBoundingClientRect()
+// A button names the panels it opens, one or several (a menu of them), space-separated.
+const buttonOf = (side: DockSideName) => document.querySelector(`[data-panel-button~="${props.docks.lastToggled[side]}"]`)?.getBoundingClientRect()
 </script>
 
 <template>

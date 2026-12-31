@@ -57,6 +57,11 @@ const workingElements = () => drawnNodes(workingOn.value ? [workingOn.value] : [
 </template>
 
 <style scoped>
+/* Drawn over the bottom bar, where its frames, fixed to what they mark, take no room. */
+.ai-prompt-marked,
+.ai-prompt-working {
+  display: contents;
+}
 /* Quieter than what's picked: what the AI changed, dashed, and where it's working, pulsing, with nothing to measure. */
 .ai-prompt-marked :deep(.selection-frame-outline) {
   outline-style: dashed;

@@ -3,7 +3,7 @@ import { defineComponent, h, isReactive, reactive } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { CurlytailEditor, definePlugin, useEditor } from '@curlytail/editor'
 import type { Editor, EditorPlugin } from '@curlytail/editor'
-import { card, kit, samples } from './fixtures'
+import { card, kit, panelLabels, samples } from './fixtures'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -55,7 +55,7 @@ describe('a plugin in the editor', () => {
     )
     await wrapper.get('.editor-canvas [data-node-id="summary"]').trigger('click')
     expect(wrapper.find('.props-panel').exists()).toBe(false)
-    expect(wrapper.findAll('[data-panel-button]').map((button) => button.attributes('aria-label'))).toContain('Design')
+    expect(await panelLabels(wrapper)).toContain('Design')
     wrapper.unmount()
   })
 

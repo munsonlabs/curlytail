@@ -79,10 +79,16 @@ const shortcuts = computed(() => shortcutSheet(editor))
 editor.tour = useEditorTour(editor, { autoStart: props.tour })
 
 const root = useTemplateRef<HTMLElement>('root')
-useFitLevel({ levels: 10, root: () => root.value, selector: '[data-top-bar]', level: toRef(editor, 'compact') })
+useFitLevel({ levels: 9, root: () => root.value, selector: '[data-top-bar]', level: toRef(editor, 'compact') })
 useFitLevel({ levels: 2, root: () => root.value, selector: '[data-bottom-bar]', level: toRef(editor, 'bottomCompact') })
 
 const docks = editor.docks
+// The bottom bar centred on the canvas the panels leave, as the frames are, a gutter from the window's edge where none is.
+const GUTTER = 12
+const bottomRoom = computed(() => ({
+  insetInlineStart: `${editor.coveredSides.start || GUTTER}px`,
+  insetInlineEnd: `${editor.coveredSides.end || GUTTER}px`,
+}))
 
 const drawn = (selector: string) => editor.canvas?.querySelector(`[data-frame-focused] ${selector}`) ?? undefined
 const pickedElement = () => (editor.node ? drawn(nodeSelector(editor.node)) : undefined) ?? drawn('[data-widget]')
@@ -102,15 +108,15 @@ const pickedElement = () => (editor.node ? drawn(nodeSelector(editor.node)) : un
         <div class="curlytail-editor-panel"><component :is="panel.component" /></div>
       </DockGroup>
     </DockFloating>
-    <div class="curlytail-editor-top" :class="{ 'curlytail-editor-top-packed': editor.compact >= 7 }">
-      <IdentityBar><slot name="leading" :compact="editor.compact >= 6" /></IdentityBar>
+    <div class="curlytail-editor-top" :class="{ 'curlytail-editor-top-packed': editor.compact >= 6 }">
+      <IdentityBar><slot name="leading" :compact="editor.compact >= 5" /></IdentityBar>
       <div class="curlytail-editor-top-middle">
         <ViewportBar />
-        <PluginSlot part="top" />
       </div>
-      <ToolBar><slot name="actions" :compact="editor.compact >= 6" /></ToolBar>
+      <ToolBar><slot name="actions" :compact="editor.compact >= 5" /></ToolBar>
     </div>
-    <div class="curlytail-editor-bottom">
+    <div class="curlytail-editor-bottom" :style="bottomRoom">
+      <PluginSlot part="bottom" />
       <PreviewBar />
     </div>
     <PluginSlot part="overlays" />
@@ -183,7 +189,6 @@ const pickedElement = () => (editor.node ? drawn(nodeSelector(editor.node)) : un
 
 .curlytail-editor-bottom {
   position: absolute;
-  inset-inline: 0;
   bottom: 0.75rem;
   display: flex;
   flex-direction: column;

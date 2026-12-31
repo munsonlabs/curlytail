@@ -1,5 +1,6 @@
 import { h } from 'vue'
 import { expect } from 'vite-plus/test'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { render } from 'vitest-browser-vue'
 import { createKit, defineBlock } from '@curlytail/core'
 import type { Definition, Kit } from '@curlytail/core'
@@ -78,3 +79,19 @@ export async function mountInspector(
 
 export const rowOf = (id: string) => document.querySelector<HTMLElement>(`[data-tree-id="${id}"]`)!
 export const drawn = (id: string) => document.querySelector<HTMLElement>(`[data-frame-focused] [data-node-id="${id}"]`)!
+
+/** A panel opened, or closed, from the Panels menu under the canvas, as a person does. */
+export const togglePanel = async (label: string) => {
+  await page.getByRole('button', { name: 'Panels', exact: true }).click()
+  const item = () =>
+    [...document.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"]')].find(
+      (row) => row.querySelector('[data-slot="itemLabel"]')?.textContent?.trim() === label,
+    )
+  await expect.poll(item).toBeTruthy()
+  await page.elementLocator(item()!).click()
+  await userEvent.keyboard('{Escape}')
+}
+
+/** The panels open in their docks, by id. */
+export const openPanels = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-tour^="panel-"]')].map((panel) => panel.dataset.tour!.slice('panel-'.length))

@@ -3,6 +3,18 @@ import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
 import { FIRST_PAGE, mountStudio, serve } from './studioApp'
 
+// A panel opened, or closed, from the Panels menu under the canvas, as a person does.
+const togglePanel = async (label: string) => {
+  await page.getByRole('button', { name: 'Panels', exact: true }).click()
+  const item = () =>
+    [...document.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"]')].find(
+      (row) => row.querySelector('[data-slot="itemLabel"]')?.textContent?.trim() === label,
+    )
+  await expect.poll(item).toBeTruthy()
+  await page.elementLocator(item()!).click()
+  await userEvent.keyboard('{Escape}')
+}
+
 let unmount: (() => void) | undefined
 afterEach(async () => {
   unmount?.()
@@ -162,16 +174,16 @@ describe('the AI in the editor, in a browser', () => {
     await expect.element(page.getByRole('textbox', { name: 'Prompt' })).not.toBeInTheDocument()
   })
 
-  it('draws the widget below the prompt and its thread, so its frame and label aren’t covered', async () => {
+  it('draws the widget above the prompt and its thread, so its frame and label aren’t covered', async () => {
     await page.viewport(1280, 720)
     serve({ '/api/change': louder })
     unmount = mountStudio('/edit/news/card')
     await expect.element(page.getByText('Harbour reopens').first(), { timeout: FIRST_PAGE }).toBeVisible()
     await ask('A louder title')
     await expect.element(page.getByText('Made the title louder.')).toBeVisible()
-    const frame = () => document.querySelector('[data-frame-focused]')!.getBoundingClientRect().top
-    const prompt = () => document.querySelector('.prompt-bar')!.getBoundingClientRect().bottom
-    await expect.poll(() => frame() - prompt()).toBeGreaterThanOrEqual(0)
+    const frame = () => document.querySelector('[data-frame-focused]')!.getBoundingClientRect().bottom
+    const prompt = () => document.querySelector('.prompt-bar')!.getBoundingClientRect().top
+    await expect.poll(() => prompt() - frame()).toBeGreaterThanOrEqual(0)
   })
 
   it('matches a website’s look from the theme answer, onto the library’s theme, its fonts kept with it, and discards it', async () => {
@@ -183,7 +195,7 @@ describe('the AI in the editor, in a browser', () => {
     }))
     const news = serve({ '/api/theme': theme })
     unmount = mountStudio('/edit/news/card')
-    await page.getByRole('button', { name: 'Theme', exact: true }).click()
+    await togglePanel('Theme')
     await page.getByRole('textbox', { name: 'Website to match' }).fill('example.com')
     await page.getByRole('button', { name: 'Generate' }).click()
     await expect.element(page.getByText('Its green and its serif.')).toBeVisible()

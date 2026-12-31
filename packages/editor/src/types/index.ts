@@ -29,7 +29,7 @@ export interface EditorProps {
   mode?: EditorMode
 }
 
-export type PartName = 'bottomBar' | 'top' | 'toolbarStart' | 'toolbar' | 'overlays' | 'themeTools'
+export type PartName = 'bottomBar' | 'bottom' | 'toolbarStart' | 'toolbar' | 'overlays' | 'themeTools'
 
 export type PluginPart = Component | PluginPartWith
 
@@ -70,6 +70,8 @@ export interface EditorPanel extends DockPanel {
   replaces?: string
   /** `false`: no button in the bottom bar or ⌘K, and no key; it opens itself. */
   button?: boolean
+  /** A button of its own in the bottom bar, for a panel used all the time, rather than a row in its Panels menu. */
+  bar?: boolean
 }
 
 export interface EditorPlugin extends Partial<Record<PartName, PluginPart[]>> {
@@ -153,8 +155,8 @@ export interface Editor {
   mode: EditorMode
   readonly simple: boolean
   canvas: HTMLElement | undefined
-  // How far down the canvas an overlay covers it, in px (a plugin's prompt, say): the frames are drawn below it.
-  coveredTop: number
+  // How far up the canvas a part over the bottom bar covers it, in px (a plugin's prompt, say): the frames clear it.
+  coveredBottom: number
   // By widget id, the widths a page draws it at, named for where (a plugin's, as a webview's page says them): the canvas
   // offers them beside its own.
   drawnWidths: Record<string, DrawnWidth[]>
@@ -179,7 +181,9 @@ export interface Editor {
   readonly issues: Problem[]
   readonly shadowed: ReadonlyMap<string, Definition>
   readonly kept: Record<string, string>
+  // How far the top bars, and the bottom one, have folded to fit: what a plugin's part in either reads to fold with it.
   compact: number
+  bottomCompact: number
   readonly text: string
   readonly parseError: string
   readonly canUndo: boolean
@@ -224,7 +228,8 @@ export interface EditorState extends Editor {
   readonly readerKit: Kit
   readonly actionsLog: LoggedCall[]
   clearActionsLog(): void
-  bottomCompact: number
+  // What the panels cover of the canvas at each side, in px: the frames and the bottom bar are centred on what's left.
+  readonly coveredSides: { start: number; end: number }
   jsonBox: JsonEditorExposed | undefined
 }
 

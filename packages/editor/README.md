@@ -45,6 +45,7 @@ Names shared between packages, which change together:
 
 - the panel ids `props`, `theme`, `icons`, `data` and `json`;
 - the services `fonts` and `images`, each one's contract in `src/types/services.ts`;
-- `data-panel-button`, each panel's button, and `data-tour`, what the tour points at;
+- `data-panel-button`, the panels a button opens, space-separated (the Panels menu's names each in it), and `data-tour`,
+  what the tour points at;
 - `data-node-id`, the node of the widget being edited, which the canvas picks by;
 - `data-frame-focused` and `data-frame-variant`, the frame being edited and the variant each draws.

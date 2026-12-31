@@ -43,7 +43,7 @@ watch(open, async (opened) => {
 <template>
   <PublishPopover
     v-model:open="open"
-    :compact="editor.compact >= 6"
+    :compact="editor.compact >= 5"
     :since="since"
     :parts="parts"
     :published-as="publishedAs"

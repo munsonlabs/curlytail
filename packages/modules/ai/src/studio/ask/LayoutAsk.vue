@@ -11,8 +11,8 @@ import AskThread from './AskThread.vue'
 import LeaveChoice from './LeaveChoice.vue'
 import { libraryForAi } from './libraryForAi'
 
-// Ask AI in the layout editor, as the widget editor has it: top centre, ⌘J opening what to change ("make the lead full
-// width on phones"), the layout changed through the editor's own `apply`, so ⌘Z undoes it, kept or discarded.
+// Ask AI in the layout editor: ⌘J opens what to change ("make the lead full width on phones"), the layout changed through
+// the editor's own `apply`, so ⌘Z undoes it, kept or discarded.
 const props = defineProps<{
   library: string
   layout: LayoutDefinition

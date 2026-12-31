@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import { AppPage, definePlugin, lazy } from '@curlytail/editor'
-import { BaseButton, EditorPill } from '@curlytail/pegboard'
+import { BaseButton } from '@curlytail/pegboard'
 import { defineModule, useHost } from '@curlytail/editor/host'
 import { createStudioApp } from '@curlytail/studio'
 import { fakeAppService } from '../fakeAppService'
@@ -89,12 +89,12 @@ describe('the studio as an app, in a browser', () => {
     serve()
     let arrive = () => {}
     const arrived = new Promise<void>((resolve) => (arrive = resolve))
-    const Ask = defineComponent(() => () => h(EditorPill, { 'data-top-bar': '' }, () => h(BaseButton, { label: 'Ask a friend', size: 'md' })))
+    const Ask = defineComponent(() => () => h(BaseButton, { label: 'Ask a friend' }))
     const asking = defineModule({
       name: 'asking',
-      plugin: () => definePlugin({ name: 'asking', top: [lazy(async () => (await arrived, Ask))] }),
+      plugin: () => definePlugin({ name: 'asking', bottomBar: [lazy(async () => (await arrived, Ask))] }),
     })
-    const watching = watchBoxes('[data-top-bar]')
+    const watching = watchBoxes('[data-top-bar], [data-bottom-bar]')
     unmount = mountStudio('/edit/news/card', { modules: [asking], app: { id: 'stories', kit, samples: [{ id: 'one' }] } })
     await expect.element(page.getByRole('status', { name: 'Opening the library…' })).toBeVisible()
     await new Promise((resolve) => setTimeout(resolve, 100))

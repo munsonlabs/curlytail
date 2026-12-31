@@ -34,7 +34,8 @@ click lands on is picked. Given `drop` (`usePageDrop.ts`):
   (`POINT_MESSAGE`), and the answer marked with pegboard's `DropIndicator` and dropped there.
 - A block dragged on the page itself, as it says (`MOVE_MESSAGE`), is marked and dropped the same way, and moves.
 
-**`webviewPage.ts`** gives the editor's Page button, and `webviewPage`, the service it reads.
+**`webviewPage.ts`** gives the editor's Page button after undo, folding into ⋯ as The page when the toolbar's short of
+room, and `webviewPage`, the service it reads.
 
 **`PageButton.vue`** pops the page out non-modal, so the editor beside it is still worked on. It opens a widget picked
 on the page, and drops a block onto it through the `blockDrop` service, which visual editing (the inspector) gives.

@@ -40,10 +40,11 @@ const bars: GuidedTourStep[] = [
     tips: ['V selects, H tries'],
   },
   {
-    target: tourTarget('panel-button-theme'),
+    target: tourTarget('panels'),
     side: 'top',
-    title: 'Theme',
-    body: 'The kit’s design tokens: colours, type, space and shape, in the Theme panel (T). A widget overrides one there, and every block follows.',
+    title: 'Panels',
+    body: 'Theme, Icons, the JSON and the rest are in one menu. Theme holds the kit’s design tokens: a widget overrides one there, and every block follows.',
+    tips: ['Each has its key: T opens Theme'],
   },
   {
     target: tourTarget('issues'),

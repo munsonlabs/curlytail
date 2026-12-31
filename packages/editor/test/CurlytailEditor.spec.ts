@@ -6,7 +6,7 @@ import { CurlytailEditor } from '@curlytail/editor'
 import { BaseCommandPalette, BaseDropdownMenu, BaseSelect, useToaster } from '@curlytail/pegboard'
 import type { BaseMenuItem, BasePaletteGroup } from '@curlytail/pegboard'
 import { JsonEditor } from '@curlytail/pegboard/json'
-import { card, kit, opened, quote, samples } from './fixtures'
+import { card, kit, opened, panelLabels, quote, samples, togglePanel } from './fixtures'
 
 const mountEditor = () => mount(CurlytailEditor, { props: { kit, widgets: [card, quote], samples }, attachTo: document.body })
 const lastWidgets = (wrapper: ReturnType<typeof mountEditor>) => wrapper.emitted<[Definition[]]>('update:widgets')!.at(-1)![0]
@@ -63,8 +63,8 @@ describe('<CurlytailEditor>', () => {
       'Editor',
       'Canvas',
     ])
-    expect(wrapper.findAll('[data-panel-button]').map((button) => button.attributes('aria-label'))).toEqual(['Theme', 'Icons', 'Data', 'JSON'])
-    await wrapper.get('[data-panel-button="theme"]').trigger('click')
+    expect(await panelLabels(wrapper)).toEqual(['Theme', 'Icons', 'Data', 'JSON'])
+    await togglePanel(wrapper, 'Theme')
     expect(wrapper.find('.theme-tab').exists()).toBe(true)
     wrapper.unmount()
   })
@@ -87,7 +87,7 @@ describe('<CurlytailEditor>', () => {
     const wrapper = mount(CurlytailEditor, { props: { kit, widgets: [], samples, tour: false }, attachTo: document.body })
     expect(wrapper.get('.editor-canvas-empty').text()).toContain('No widget')
     expect(wrapper.get('.editor-canvas-empty').text()).toContain('Start one from the widget menu, top left.')
-    await wrapper.get('[data-panel-button="data"]').trigger('click')
+    await togglePanel(wrapper, 'Data')
     expect(wrapper.get('.fetch-panel').text()).toContain('Open a widget to give it data from a URL.')
     wrapper.unmount()
   })

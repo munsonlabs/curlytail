@@ -6,12 +6,13 @@ import type { IconSet } from '@curlytail/core'
 import { CurlytailEditor } from '@curlytail/editor'
 import { BaseApp } from '@curlytail/pegboard'
 import { card, kit, samples } from '../fixtures'
+import { togglePanel } from './mountEditor'
 
 describe('a library’s icons, in a browser', () => {
   it('cleans a pasted SVG before it’s kept, and draws it as the library’s own', async () => {
     const kept = vi.fn<(icons: IconSet) => void>()
     await render({ render: () => h(BaseApp, null, () => h(CurlytailEditor, { kit, widgets: [card], samples, tour: false, 'onUpdate:icons': kept })) })
-    await page.getByRole('button', { name: 'Icons', exact: true }).first().click()
+    await togglePanel('Icons')
     await userEvent.fill(page.getByRole('textbox', { name: 'A new icon’s name' }), 'spark')
     await page.getByRole('button', { name: 'Add' }).click()
     const pasted = '<svg viewBox="0 0 24 24" onload="alert(1)"><script>alert(2)</script><path d="M2 2h20v20z"/></svg>'
@@ -25,7 +26,7 @@ describe('a library’s icons, in a browser', () => {
 
   it('picks where they come from in a row of choices, saying what each means', async () => {
     await render({ render: () => h(BaseApp, null, () => h(CurlytailEditor, { kit, widgets: [card], samples, tour: false })) })
-    await page.getByRole('button', { name: 'Icons', exact: true }).first().click()
+    await togglePanel('Icons')
     await expect.element(page.getByText('Every widget’s icons come from the app’s own.', { exact: false })).toBeVisible()
     await page.getByRole('radiogroup', { name: 'Where the icons come from' }).getByRole('radio', { name: 'An address' }).click()
     await expect.element(page.getByText('Where each icon’s SVG is', { exact: false })).toBeVisible()
@@ -35,7 +36,7 @@ describe('a library’s icons, in a browser', () => {
 describe('the library’s look, in a browser', () => {
   it('groups its tokens as the reference does: a kind of text’s tokens under Type, the rating’s colour under Colours', async () => {
     await render({ render: () => h(BaseApp, null, () => h(CurlytailEditor, { kit, widgets: [card], samples, tour: false })) })
-    await page.getByRole('button', { name: 'Theme', exact: true }).first().click()
+    await togglePanel('Theme')
     await expect.poll(() => document.querySelectorAll('.tokens-editor-group').length).toBeGreaterThan(1)
     const groupOf = (name: string) =>
       [...document.querySelectorAll('.tokens-editor-group')]

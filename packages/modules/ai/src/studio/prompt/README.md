@@ -7,8 +7,8 @@ does, and adds them to the library with their samples.
 
 | File                 | What it is                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `AskButton.vue`      | Ask AI, top centre, and ⌘J (“Ask for a change to this widget, or for new ones”)                               |
-| `AiPrompt.vue`       | The prompt as the editor's overlay, over the open widget or over the library                                  |
+| `AskButton.vue`      | Ask AI, first in the bottom bar, and ⌘J (“Ask for a change to this widget, or for new ones”)                  |
+| `AiPrompt.vue`       | The prompt, the editor's `bottom` part over its bottom bar, about the open widget or the library              |
 | `editorAsks.ts`      | `useEditorAsks`: all that's asked in one editor, in one thread; `editorAsksOf`, them for its other parts      |
 | `PromptBar.vue`      | pegboard's `PromptField`: what it's about, things to ask, a picture to copy, and `AskThread` under it         |
 | `attachedPicture.ts` | `readPicture`: an image file, chosen, pasted or dropped, read as a picture for the model                      |
@@ -26,7 +26,7 @@ does, and adds them to the library with their samples.
   that didn't is given back.
 - **One editor, one thread.** The prompt makes the editor's asks (`useEditorAsks`), so a change, new widgets and Match
   a website share a log. Match a website finds them with `editorAsksOf`, and what it asked outlives the Theme tab.
-- The prompt says how far it covers the canvas (`coveredTop`), so the widget is drawn below it.
+- The prompt says how far it covers the canvas (`coveredBottom`), so the widget is drawn above it.
 - **Where it's working.** While a change is asked, the node picked (else the widget) pulses on the canvas, a
   `SelectionFrame` as the marks are, still where motion is reduced.
 - **A picture to copy** is attached with the paperclip, pasted or dropped (`PromptField`'s `takesImages`), for a change

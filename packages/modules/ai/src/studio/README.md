@@ -26,8 +26,9 @@ drawn.
 A studio on this machine may name the Curlytail AI running beside it (`aiStudio({ localAi })`), as `apps/studio`'s
 dev server does. The service connects to it as Settings would, unless this browser has another connected.
 
-**`plugin.ts`** puts Ask AI top centre and the prompt as an overlay. Match a website is in the Theme tab while something
-can answer it. New widgets waiting are Not kept yet in the widget list (`widgetMarks`). It adds ⌘J to the shortcuts sheet and a step to the tour. It gives other plugins the `ai` service, which
-the inspector's Ask the AI reaches.
+**`plugin.ts`** puts Ask AI first in the bottom bar and the prompt over it (`bottom`). Match a website is in the Theme
+tab while something can answer it. New widgets waiting are Not kept yet in the widget list (`widgetMarks`). It adds ⌘J
+to the shortcuts sheet and a step to the tour. It gives other plugins the `ai` service, which the inspector's Ask the AI
+reaches.
 
 **`ask/`** has a box on Home, a library's overview, its Layouts page, the layout editor and its Extensions page.

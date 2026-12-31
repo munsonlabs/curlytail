@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
 import { card, kit, quote, samples } from '../fixtures'
-import { mountEditor } from './mountEditor'
+import { mountEditor, panelShown, togglePanel } from './mountEditor'
 
 const outlines = () => [...document.querySelectorAll<HTMLElement>('.selection-frame')]
-const jsonButton = () => document.querySelector<HTMLElement>('[data-panel-button="json"]')
 
 describe('what’s picked on the canvas, in a browser', () => {
   it('is outlined in the focused frame only, named by its block’s label, and not while trying', async () => {
@@ -32,12 +31,12 @@ describe('what’s picked on the canvas, in a browser', () => {
   it('is what an issue picked in the toolbar picks, the JSON left closed', async () => {
     const odd: Definition = { ...card, root: { ...card.root, children: [...card.root.children!, { id: 'odd', type: 'Hologram' }] } }
     await mountEditor({ kit, widgets: [odd], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
-    jsonButton()!.click()
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    await expect.poll(() => panelShown('json')).toBe(true)
+    await togglePanel('JSON')
+    await expect.poll(() => panelShown('json')).toBe(false)
     await page.getByRole('button', { name: '1 error, 0 warnings' }).click()
     await page.getByText(/Unknown block/).click()
     await expect.poll(() => document.querySelector('.props-panel-title')?.textContent).toBe('Hologram · odd')
-    expect(jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    expect(panelShown('json')).toBe(false)
   })
 })

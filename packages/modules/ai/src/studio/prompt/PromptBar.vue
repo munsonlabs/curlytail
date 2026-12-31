@@ -54,20 +54,20 @@ const picture = ref<AttachedPicture>()
 const field = useTemplateRef<{ focus(): Promise<void> }>('field')
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
-// The canvas draws the widget below the prompt, not under it, however tall its thread grows.
+// The canvas keeps the widget above the prompt, not under it, however tall its thread grows.
 const surface = useTemplateRef<{ $el: HTMLElement }>('surface')
 let covering: ResizeObserver | undefined
 onMounted(() => {
   const element = surface.value?.$el
   if (!element) return
   covering = new ResizeObserver(
-    () => (editor.coveredTop = element.getBoundingClientRect().bottom - (editor.canvas?.getBoundingClientRect().top ?? 0)),
+    () => (editor.coveredBottom = (editor.canvas?.getBoundingClientRect().bottom ?? 0) - element.getBoundingClientRect().top),
   )
   covering.observe(element)
 })
 onBeforeUnmount(() => {
   covering?.disconnect()
-  editor.coveredTop = 0
+  editor.coveredBottom = 0
 })
 
 const canAsk = computed(() => props.asker.canGenerate)
@@ -267,15 +267,11 @@ const thread = reactive({
 </template>
 
 <style scoped>
+/* Over the bottom bar, centred with it on the canvas the docks leave, growing up as its thread does. */
 .prompt-bar {
-  position: absolute;
-  top: 3.5rem;
-  left: 50%;
-  z-index: 20;
   display: flex;
-  max-height: calc(100% - 5rem);
-  width: min(28.75rem, 100% - 1.5rem);
-  translate: -50% 0;
+  max-height: calc(var(--editor-app-height) - 9rem);
+  width: min(28.75rem, 100%);
   flex-direction: column;
   overflow: hidden;
 }

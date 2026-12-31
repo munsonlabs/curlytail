@@ -19,21 +19,21 @@ const widthIcon = computed(() => (widths.value.find((each) => each.value === edi
 
 <template>
   <EditorPill
-    v-if="editor.selected && editor.compact < 9"
+    v-if="editor.selected && editor.compact < 8"
     class="viewport-bar"
     data-top-bar
     data-tour="viewport"
     role="toolbar"
     aria-label="Width and light or dark"
   >
-    <EditorChoicesMenu v-if="editor.compact >= 7" :groups="both" label="Width and light or dark" :icon="widthIcon" :text="String(editor.width)" />
+    <EditorChoicesMenu v-if="editor.compact >= 6" :groups="both" label="Width and light or dark" :icon="widthIcon" :text="String(editor.width)" />
     <template v-else>
-      <EditorChoice v-model="width" :items="widths" label="Width" :as="editor.compact >= 3 ? 'menu' : 'buttons'" :text="String(editor.width)" />
-      <BaseTooltip v-if="editor.compact < 3" text="Drag a frame’s edge for any width">
+      <EditorChoice v-model="width" :items="widths" label="Width" :as="editor.compact >= 2 ? 'menu' : 'buttons'" :text="String(editor.width)" />
+      <BaseTooltip v-if="editor.compact < 2" text="Drag a frame’s edge for any width">
         <span class="viewport-bar-width" tabindex="0">{{ editor.width }}</span>
       </BaseTooltip>
       <BaseSeparator orientation="vertical" />
-      <EditorChoice v-model="scheme" :items="schemes" label="Light or dark" :as="editor.compact >= 2 ? 'cycle' : 'buttons'" />
+      <EditorChoice v-model="scheme" :items="schemes" label="Light or dark" :as="editor.compact >= 1 ? 'cycle' : 'buttons'" />
     </template>
   </EditorPill>
 </template>

@@ -6,6 +6,7 @@ import { type Definition, type IconSet, createKit } from '@curlytail/core'
 import { iconBlock } from '@curlytail/core/icon'
 import { CurlytailEditor } from '@curlytail/editor'
 import { BaseApp } from '@curlytail/pegboard'
+import { togglePanel } from './mountEditor'
 
 const kit = createKit({ blocks: [iconBlock] })
 const icon = (name: string) => ({ id: name, type: 'Icon', props: { name } })
@@ -35,7 +36,7 @@ async function openIcons(widgets = [row]) {
         h(CurlytailEditor, { kit, widgets, icons: lucide, tour: false, 'onUpdate:icons': (icons: IconSet) => saved.push(icons) }),
       ),
   })
-  await page.getByRole('button', { name: 'Icons', exact: true }).first().click()
+  await togglePanel('Icons')
   return saved
 }
 

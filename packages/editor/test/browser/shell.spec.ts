@@ -3,10 +3,10 @@ import { page, userEvent } from 'vite-plus/test/browser'
 import { defineComponent, h } from 'vue'
 import { definePlugin, useEditor } from '@curlytail/editor'
 import type { Editor } from '@curlytail/editor'
-import { BaseButton, EditorPill } from '@curlytail/pegboard'
+import { BaseButton } from '@curlytail/pegboard'
 import type { Definition } from '@curlytail/core'
 import { card, kit, quote, samples } from '../fixtures'
-import { mountEditor } from './mountEditor'
+import { mountEditor, panelLabels, panelShown, togglePanel } from './mountEditor'
 
 const topBars = () =>
   [...document.querySelectorAll<HTMLElement>('[data-top-bar]')]
@@ -27,16 +27,14 @@ const offRow = () => {
   if (!problems.length) return ''
   return `${problems.join(', ')}; bars ${bars.map(span).join(', ')}; the top ${span(room)}; compact ${editor?.compact}`
 }
-// A pill of its own beside the width, and a button at the end of the toolbar, its label gone once compact: an app's own.
-const Ask = () => h(EditorPill, { 'data-top-bar': '' }, () => h(BaseButton, { icon: 'i-lucide-sparkles', 'aria-label': 'Ask' }))
+// A button at the end of the toolbar, its label gone once compact: an app's own.
 // The editor the button's drawn in, for offRow to say how far it folded.
 let editor: Editor | undefined
 const Send = defineComponent(() => {
   editor = useEditor()
-  return () => h(BaseButton, { icon: 'i-lucide-send', label: editor!.compact >= 6 ? undefined : 'Send it', 'aria-label': 'Send it' })
+  return () => h(BaseButton, { icon: 'i-lucide-send', label: editor!.compact >= 5 ? undefined : 'Send it', 'aria-label': 'Send it' })
 })
-const crowded = definePlugin({ name: 'crowded', top: [Ask], toolbar: [Send] })
-const jsonButton = () => document.querySelector<HTMLElement>('[data-panel-button="json"]')
+const crowded = definePlugin({ name: 'crowded', toolbar: [Send] })
 
 afterEach(() => page.viewport(1280, 800))
 
@@ -62,19 +60,19 @@ describe('the shell, in a browser', () => {
     }
   })
 
-  it('opens and closes a panel from its button and its key', async () => {
+  it('opens and closes a panel from the Panels menu and its key', async () => {
     await mountEditor({ kit, widgets: [card], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(() => panelShown('json')).toBe(true)
     await userEvent.keyboard('j')
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
-    jsonButton()!.click()
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(() => panelShown('json')).toBe(false)
+    await togglePanel('JSON')
+    await expect.poll(() => panelShown('json')).toBe(true)
   })
 
-  it('draws the canvas over the whole window, its dots the only ones, the frames centred clear of a docked panel', async () => {
+  it('draws the canvas over the whole window, its dots the only ones, the frames and the bottom bar centred clear of a docked panel', async () => {
     await page.viewport(1280, 800)
     const { screen } = await mountEditor({ kit, widgets: [card], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(() => panelShown('json')).toBe(true)
     const dotted = () =>
       [...screen.container.querySelectorAll<HTMLElement>('*')].filter((element) =>
         getComputedStyle(element).backgroundImage.includes('radial-gradient'),
@@ -89,7 +87,7 @@ describe('the shell, in a browser', () => {
     }
     await expect.poll(() => Math.abs(centreOf() - json.left / 2)).toBeLessThan(24)
     const bar = document.querySelector('[data-bottom-bar]')!.getBoundingClientRect()
-    expect(Math.abs(bar.left + bar.width / 2 - 640)).toBeLessThan(2)
+    expect(Math.abs(bar.left + bar.width / 2 - centreOf())).toBeLessThan(24)
   })
 
   it('floats its panels over the canvas when they’d leave it less than 520px, the frames centred on the window', async () => {
@@ -112,14 +110,33 @@ describe('the shell, in a browser', () => {
       .toEqual(['JSON'])
   })
 
+  it('lists the panels taking turns in one dock as one choice, between lines, and the rest each ticked', async () => {
+    await mountEditor({ kit, widgets: [card], samples })
+    await page.getByRole('button', { name: 'Panels', exact: true }).click()
+    const rows = () =>
+      [...document.querySelectorAll('[role="menuitemradio"], [role="menuitemcheckbox"]')].map(
+        (row) => `${row.getAttribute('role') === 'menuitemradio' ? 'one of' : 'ticked'} ${row.querySelector('[data-slot="itemLabel"]')?.textContent}`,
+      )
+    await expect.poll(rows).toEqual(['one of Theme', 'one of Icons', 'one of Data', 'ticked JSON'])
+    await page.getByRole('menuitemradio', { name: /^Data/ }).click()
+    await expect.poll(() => page.getByRole('menuitemradio', { name: /^Data/ }).element().getAttribute('aria-checked')).toBe('true')
+    expect(
+      page
+        .getByRole('menuitemradio', { name: /^Theme/ })
+        .element()
+        .getAttribute('aria-checked'),
+    ).toBe('false')
+    await userEvent.keyboard('{Escape}')
+  })
+
   it('remembers where its panels are, and which are open, in this browser', async () => {
     const first = await mountEditor({ kit, widgets: [card], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
-    jsonButton()!.click()
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    await expect.poll(() => panelShown('json')).toBe(true)
+    await togglePanel('JSON')
+    await expect.poll(() => panelShown('json')).toBe(false)
     await first.screen.unmount()
     await mountEditor({ kit, widgets: [card], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    await expect.poll(() => panelShown('json')).toBe(false)
   })
 
   it('switches between Simple and Full from the toolbar, Simple leaving out when it draws and the JSON, and remembers it', async () => {
@@ -127,7 +144,7 @@ describe('the shell, in a browser', () => {
     await expect.element(page.getByRole('button', { name: 'When it draws' })).toBeVisible()
     await page.getByRole('radio', { name: 'Simple' }).click()
     await expect.poll(() => document.querySelector('.preview-bar-match')).toBeNull()
-    expect(jsonButton()).toBeNull()
+    expect(await panelLabels()).not.toContain('JSON')
     await first.screen.unmount()
     await mountEditor({ kit, widgets: [card], samples })
     await expect.element(page.getByRole('radio', { name: 'Simple' })).toBeChecked()
@@ -170,7 +187,7 @@ describe('the shell, in a browser', () => {
     const select = bar.querySelector<HTMLElement>('[data-tour="pointer"]')!
     expect(select.getAttribute('aria-pressed')).toBe('true')
     expect(select.dataset.variant).toBe('solid')
-    expect(bar.querySelector('[data-tour="panel-button-json"]')).toBeTruthy()
+    expect(bar.querySelector('[data-tour="panels"]')).toBeTruthy()
     await userEvent.keyboard('h')
     await expect.poll(() => select.getAttribute('aria-pressed')).toBe('false')
     await userEvent.hover(page.getByRole('button', { name: 'Zoom' }))
@@ -180,7 +197,7 @@ describe('the shell, in a browser', () => {
   it('centres one frame that fits both ways in what the panels leave, with nothing to scroll, and scrolls to every edge of one zoomed past it', async () => {
     await page.viewport(1280, 800)
     const { screen } = await mountEditor({ kit, widgets: [card], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(() => panelShown('json')).toBe(true)
     const canvas = screen.container.querySelector<HTMLElement>('.editor-canvas')!
     const frame = () => document.querySelector('[data-frame-focused]')!.getBoundingClientRect()
     const json = document.querySelector('[data-dock-side="end"]')!.getBoundingClientRect()
@@ -201,9 +218,9 @@ describe('the shell, in a browser', () => {
   it('moves the frames clear of a card floating beside what’s picked, with no panel docked at the end', async () => {
     await page.viewport(1280, 800)
     await mountEditor({ kit, widgets: [card], samples })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
-    jsonButton()!.click()
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('false')
+    await expect.poll(() => panelShown('json')).toBe(true)
+    await togglePanel('JSON')
+    await expect.poll(() => panelShown('json')).toBe(false)
     document.querySelector<HTMLElement>('[data-frame-focused] [data-node-id="summary"]')!.click()
     const floating = () => document.querySelector('[data-dock-floating="props"]')?.getBoundingClientRect()
     await expect.poll(() => floating()?.width).toBeGreaterThan(0)
@@ -220,8 +237,8 @@ describe('the shell, in a browser', () => {
   it('grows a side out of the button that opens it, and drags a panel as its icon and label', async () => {
     await page.viewport(1280, 800)
     await mountEditor({ kit, widgets: [card], samples }, { transitions: true })
-    await expect.poll(() => jsonButton()?.getAttribute('aria-pressed')).toBe('true')
-    jsonButton()!.click()
+    await expect.poll(() => panelShown('json')).toBe(true)
+    await togglePanel('JSON')
     await expect.poll(() => document.querySelector('[data-dock-side="end"]')).toBeNull()
     const animated: Animation[] = []
     const animate = Element.prototype.animate
@@ -230,7 +247,7 @@ describe('the shell, in a browser', () => {
       if (this.matches('[data-dock-side="end"]')) animated.push(animation)
       return animation
     }
-    jsonButton()!.click()
+    await togglePanel('JSON')
     await expect.poll(() => document.querySelector('[data-dock-side="end"]')).toBeTruthy()
     await expect.poll(() => animated.length).toBeGreaterThan(0)
     Element.prototype.animate = animate

@@ -2,7 +2,7 @@ import { computed, inject, provide, reactive, ref, shallowRef, toRaw, watch } fr
 import type { InjectionKey } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { clone, findNode } from '@curlytail/core/editing'
-import { useNotify, useStored } from '@curlytail/pegboard'
+import { remPx, useNotify, useStored } from '@curlytail/pegboard'
 import { useDocks } from '@curlytail/pegboard/docks'
 import { useEditableDocument } from '@curlytail/pegboard/json'
 import { usePreview } from '../canvas/usePreview'
@@ -150,6 +150,13 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     return all.filter((panel) => !replaced.has(panel.id) && !(simple.value && panel.full))
   }
   const docks = useDocks({ panels: shownPanels, storageKey: 'curlytail-editor', canvasMin: CANVAS_MIN })
+  // A panel floating beside what's picked takes room at the end too, unless one's docked there, which it floats over.
+  const coveredSides = computed(() => {
+    const px = (taken: string) => (parseFloat(taken) ? (parseFloat(taken) + 0.75) * remPx() : 0)
+    const { start, end } = docks.inset.value
+    const floating = docks.openOn('end') || docks.sheet.value ? undefined : docks.floatingOpen.value[0]
+    return { start: px(start), end: px(end) + (floating ? px(docks.panelWidth(floating)) + 12 : 0) }
+  })
 
   function jsonOpened(): Promise<JsonEditorExposed> {
     return new Promise((resolve) => {
@@ -220,7 +227,8 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     mode,
     simple,
     canvas,
-    coveredTop: 0,
+    coveredBottom: 0,
+    coveredSides,
     drawnWidths: {},
     variant,
     following,

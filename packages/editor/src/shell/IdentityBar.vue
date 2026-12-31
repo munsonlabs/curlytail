@@ -114,10 +114,10 @@ const component = computed(() => !!editor.selected && isComponent(editor.selecte
     <BasePopover v-model:open="open" :content="{ align: 'start', sideOffset: 8, collisionPadding: 12 }">
       <BaseButton
         class="identity-bar-name"
-        :class="{ 'identity-bar-name-short': editor.compact >= 6, 'identity-bar-name-shorter': editor.compact >= 8 }"
+        :class="{ 'identity-bar-name-short': editor.compact >= 5, 'identity-bar-name-shorter': editor.compact >= 7 }"
         :label="nameOf(editor.selected)"
-        :icon="component && editor.compact < 8 ? 'i-lucide-puzzle' : undefined"
-        :trailing-icon="editor.compact >= 8 ? undefined : 'i-lucide-chevrons-up-down'"
+        :icon="component && editor.compact < 7 ? 'i-lucide-puzzle' : undefined"
+        :trailing-icon="editor.compact >= 7 ? undefined : 'i-lucide-chevrons-up-down'"
         color="neutral"
         variant="ghost"
         aria-label="Widgets"

@@ -81,13 +81,14 @@ export function visualEditing({ fieldHints }: VisualEditingOptions = {}): Editor
         icon: 'i-lucide-layers',
         side: 'start',
         key: 'l',
+        bar: true,
         fit: true,
         open: true,
         width: '14.5rem',
         component: LayersTab,
         actions: LayersActions,
       },
-      { id: 'insert', label: 'Insert', icon: 'i-lucide-square-plus', side: 'start', key: 'i', component: InsertTab },
+      { id: 'insert', label: 'Insert', icon: 'i-lucide-square-plus', side: 'start', key: 'i', bar: true, component: InsertTab },
       // Beside what's selected, where the eye already is; its head docks it.
       {
         id: 'design',

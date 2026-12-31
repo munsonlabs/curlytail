@@ -15,7 +15,7 @@ export const docs: ComponentDocs = {
     '--dock-layout-edge': 'How far the sides stay from the page’s edges and its foot: 0.75rem.',
   },
   howItWorks: [
-    'A side grows out of the button marked `data-panel-button` with the id of the panel opened last on it (`docks.lastToggled`), and back into it as it closes; with no such button it fades. For a reader who’d rather nothing moved, it fades where it is.',
+    'A side grows out of the button whose `data-panel-button` names the panel opened last on it (`docks.lastToggled`), and back into it as it closes; with no such button it fades. A button opening several, a menu of them, names each, space-separated. For a reader who’d rather nothing moved, it fades where it is.',
     'Each side is placed against the element it’s in: give that `position: relative` (an editor’s root, the whole window). A floating panel (`DockFloating`) is drawn beside it, as it follows what it’s anchored to.',
   ],
   usage: `<script setup lang="ts">

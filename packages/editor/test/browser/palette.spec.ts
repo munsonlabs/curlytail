@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { definePlugin } from '@curlytail/editor'
 import { card, kit, samples } from '../fixtures'
-import { mountEditor } from './mountEditor'
+import { mountEditor, panelShown } from './mountEditor'
 
 const counted = vi.fn()
 const countedOne = vi.fn()
@@ -44,7 +44,7 @@ describe('the palette, the shortcuts and the tour, in a browser', () => {
     await expect.element(page.getByRole('dialog', { name: /New/ })).toBeVisible()
     await userEvent.keyboard('{Escape}')
     await run('theme', /^Theme\s*T?$/)
-    await expect.poll(() => document.querySelector('[data-panel-button="theme"]')?.getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(() => panelShown('theme')).toBe(true)
     await run('variants and rules', 'Variants and rules…')
     await expect.element(page.getByRole('group', { name: 'The variant the canvas draws' })).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Add a variant' })).toBeVisible()

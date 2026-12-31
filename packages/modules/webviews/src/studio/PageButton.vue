@@ -17,7 +17,8 @@ const drop: PageDrop | undefined = blockDrop && {
   positionAt: (widget, dragged, node, at) => blockDrop.positionAt(editor, widget, dragged, node, at),
   drop: (widget, dragged, node, position) => void blockDrop.drop(editor, widget, dragged, node, position),
 }
-const open = ref(false)
+const props = defineProps<{ shown: { open: boolean }; folded?: boolean }>()
+const open = computed({ get: () => props.shown.open, set: (now) => (props.shown.open = now) })
 const look = shallowRef<PageLook>()
 const drafts = computed(() => look.value && pageDrafts(page.library, editor.widgets, editor.vars, look.value))
 const channels = computed(() => PAGE_CHANNELS.filter((each) => page.channels()[each.value]))
@@ -47,7 +48,7 @@ async function pick({ widget, node }: { widget: string; node: string }) {
 </script>
 
 <template>
-  <BaseTooltip text="The page">
+  <BaseTooltip v-if="!folded" text="The page">
     <BaseButton icon="i-lucide-app-window" color="neutral" :variant="open ? 'soft' : 'ghost'" aria-label="Page" :aria-pressed="open" @click="show" />
   </BaseTooltip>
   <DevicePanel
