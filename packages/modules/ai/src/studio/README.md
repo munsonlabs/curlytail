@@ -7,6 +7,7 @@ drawn.
 | -------------- | ------------------------------------------------------------------------------------------------------------ |
 | `service.ts`   | `aiService(host, { localAi })`, the `ai` service: what answers the AI's calls, the prompt's state, the guide |
 | `plugin.ts`    | `aiPlugin(ai, context)`, the editor's plugin: Ask AI, the prompt, and Match a website                        |
+| `libraryAi.ts` | `libraryAi(host, library)`: what a library tells the AI, its app's `ai` with a webview's laid over it        |
 | `ask/`         | The ask boxes at the studio's places, each a part                                                            |
 | `prompt/`      | The prompt: asking about the open widget, checking the answer and applying it; new widgets and layouts       |
 | `match-site/`  | Match a website                                                                                              |
@@ -21,7 +22,7 @@ drawn.
 - `bar`, whether the prompt is open and the text it opens with; `ask(draft)` opens it and `close()` closes it;
 - `waitingWidgets`, new widgets waiting to be kept, by library, which the overview's cards and the widget list mark;
 - `makingWidgetsIn`, the libraries whose ask box is making new widgets, for `MakingCard` to stand in for them;
-- the app's `guide`, and `keepFonts`.
+- the open library's `guide`, `libraryAi(library)` for its words and ideas, and `keepFonts`.
 
 A studio on this machine may name the Curlytail AI running beside it (`aiStudio({ localAi })`), as `apps/studio`'s
 dev server does. The service connects to it as Settings would, unless this browser has another connected.

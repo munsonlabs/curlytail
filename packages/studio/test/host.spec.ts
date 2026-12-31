@@ -142,6 +142,22 @@ describe('createHost', () => {
     expect(host.workspaceFor('news')!.owner).toBeUndefined()
   })
 
+  it('saves the library’s preview files as a webview of it opens on the phone, as the app’s page does', async () => {
+    const previews: string[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const { pathname } = new URL(url)
+      if (pathname === '/api/libraries/news/preview' && init.method === 'PUT') previews.push(pathname)
+      return json(pathname.endsWith('/samples') ? { samples: {} } : { settings: {} })
+    })
+    const reels = { kit, owner: 'news', page: { url: 'https://news.example.com/reels' } }
+    const webviews = defineModule({ name: 'webviews', workspaceFor: (_host, id) => (id === 'news.reels' ? reels : undefined) })
+    const previewFiles = () => ({ 'reels.json': { stories: [] } })
+    const host = createHost({ server: 'https://studio.example.com', modules: [webviews], app: { id: 'stories', kit, previewFiles } })
+    await host.readApp()
+    expect(host.phoneFor('news.reels')!.at()).toBe('https://news.example.com/reels')
+    await vi.waitFor(() => expect(previews).toEqual(['/api/libraries/news/preview']))
+  })
+
   it('edits a library with its own app where a module gives it one, else with the one built in, and says why one didn’t load', async () => {
     serve()
     const own: Record<string, HostApp | null> = { paper: { id: 'paper-app', kit }, loading: null }

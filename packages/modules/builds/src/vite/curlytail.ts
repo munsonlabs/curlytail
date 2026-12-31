@@ -17,7 +17,7 @@ export function curlytail(options: CurlytailOptions): Plugin {
   const places = { at, webviewsAt: options.webviewsAt }
   // The studio its libraries are published from: `STUDIO` where a site's built for its host, else the one you work with.
   const studio = (process.env.STUDIO?.trim() || options.devStudio)?.replace(/\/+$/, '')
-  const app = { id: options.id, name: options.name ?? options.id, preview: options.preview, studio }
+  const app = { id: options.id, name: options.name ?? options.id, preview: options.preview, webviewPreviews: options.webviewPreviews, studio }
   let config: ResolvedConfig
   const pathOf = (path: string) => resolve(config.root, path)
   const entry = () => pathOf(options.entry)

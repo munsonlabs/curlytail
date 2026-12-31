@@ -33,7 +33,7 @@ It has no server part: a webview's library is kept and released with its library
 - **Kept parts.** The widgets its page draws by name can't be deleted or renamed in the editor (`keptParts`), a layout
   part's by its drafts' layout, read as the editor opens. A release whose webview would miss one is refused.
 
-**`webviews`, the service**, is how the releases module and the host reach it:
+**`webviews`, the service**, is how the releases and AI modules and the host reach it:
 
 | Function                | What it gives                                                                      |
 | ----------------------- | ---------------------------------------------------------------------------------- |
@@ -43,3 +43,4 @@ It has no server part: a webview's library is kept and released with its library
 | `addressRows()`         | Settings' row for each webview of any library's app                                |
 | `pageLookOf(id)`        | Its library's look, icons, kept extensions and its layouts, for its page on Drafts |
 | `releaseParts(library)` | Its drafts (else its own widgets) and layouts in its own look, or why it can't go  |
+| `aiOf(library)`         | Its webview's words for the AI, laid over its app's, for a webview's library       |

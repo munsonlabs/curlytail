@@ -7,5 +7,7 @@ export interface DeviceFrameProps {
   label?: string
   zoom?: 'fit' | number
   spin?: number
+  /** Drawn edge to edge, the status bar and island over it, as an app shows a page saying `viewport-fit=cover`. */
+  cover?: boolean
   ui?: { body?: string; screen?: string; status?: string; content?: string }
 }

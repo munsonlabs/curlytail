@@ -26,3 +26,11 @@ export interface Device {
 export interface PlatformDevice extends Device {
   platform: DevicePlatform
 }
+
+/** The room a device's own parts take at each edge of its screen, in CSS pixels: what a page drawn edge to edge keeps clear of. */
+export interface SafeArea {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}

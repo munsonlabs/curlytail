@@ -160,6 +160,16 @@ describe('webviews in the studio, in a browser', () => {
     await expect.element(page.getByRole('button', { name: 'Widgets' })).toHaveTextContent('Overlay')
   })
 
+  it('draws a page drawn edge to edge behind the status bar and island, telling it the device’s safe area', async () => {
+    const studio = await studioAt('/edit/gazette.reels/card')
+    unmount = studio.unmount
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    const frame = page.getByTitle('The page')
+    await expect.poll(() => document.querySelector('.device-frame')?.hasAttribute('data-cover')).toBe(true)
+    const inset = () => (frame.element() as HTMLIFrameElement).contentDocument?.documentElement.style.getPropertyValue('--curlytail-safe-area-top')
+    await expect.poll(inset).toBe('54px')
+  })
+
   it('drops a block dragged from Insert onto the page into the part under the pointer, opening it with the block picked', async () => {
     const stacked: Definition = { ...overlay, root: { id: 'clip', type: 'Stack', children: [overlay.root] } }
     const studio = await studioAt('/edit/gazette.reels/card', { modules: [inspector] })

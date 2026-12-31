@@ -191,7 +191,7 @@ describe('releases in the studio, in a browser', () => {
     let drafted = [quote]
     const webviews = defineModule({
       name: 'webviews',
-      provides: () => ({ webviews: { releaseParts: async () => ({ parts: { player: { kit, widgets: drafted } } }) } }),
+      provides: () => ({ webviews: { releaseParts: async () => ({ parts: { player: { kit, widgets: drafted } } }), aiOf: () => undefined } }),
     })
     unmount = mountStudio('/libraries/news', [releases, webviews])
     await expect.element(page.getByText('Release 1, on Preview, is the drafts as they are.')).toBeVisible()

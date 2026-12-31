@@ -5,6 +5,13 @@ const SITE_PATH = /^\/(?:[\w.-]+\/)*$/
 const PREVIEW = /^(?:\/|\{origin\}|\{studio\}|https?:\/\/)/
 const ADDRESS = /^https?:\/\//
 
+// A query, so it's the webview's own page the studio opens, only asking it for something else.
+const isPreviews = (previews: unknown, webviews: unknown): boolean =>
+  typeof previews === 'object' &&
+  previews !== null &&
+  !Array.isArray(previews) &&
+  Object.entries(previews).every(([webview, query]) => Object.hasOwn(Object(webviews), webview) && typeof query === 'string' && query.startsWith('?'))
+
 const isPages = (webviews: unknown): boolean =>
   typeof webviews === 'object' &&
   webviews !== null &&
@@ -13,7 +20,7 @@ const isPages = (webviews: unknown): boolean =>
 
 export function optionsProblem(options: unknown): string | undefined {
   if (typeof options !== 'object' || options === null) return "give it the app's options: curlytail({ id, entry, … })"
-  const { id, name, entry, webviews, at, webviewsAt, preview, element, devStudio, label } = options as Partial<
+  const { id, name, entry, webviews, webviewPreviews, at, webviewsAt, preview, element, devStudio, label } = options as Partial<
     Record<keyof CurlytailOptions, unknown>
   >
   if (typeof id !== 'string' || !APP_ID.test(id)) return "it needs an id: the app's, in lowercase letters, digits and dashes (stories)"
@@ -21,6 +28,8 @@ export function optionsProblem(options: unknown): string | undefined {
   if (typeof entry !== 'string' || !entry) return "it needs entry: the app's studio entry, a path from its folder (./src/studio.ts)"
   if (webviews !== undefined && !isPages(webviews))
     return "webviews are each webview's page by its id, a folder with a Vite app in it, from the app's folder ({ 'story-page': '../story-page' })"
+  if (webviewPreviews !== undefined && !isPreviews(webviewPreviews, webviews))
+    return "webviewPreviews are the query a webview's page is previewed with, by the id its webviews gives it ({ clips: '?endpoint={studio}/…' })"
   if (at !== undefined && (typeof at !== 'string' || !SITE_PATH.test(at)))
     return "at is the path it's installed at, from the site's root (/curlytail/)"
   if (

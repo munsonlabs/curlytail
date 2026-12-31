@@ -1,15 +1,15 @@
 import { type InjectionKey, type Ref, computed, inject, onScopeDispose, provide, ref, shallowRef } from 'vue'
+import { extendKit } from '@curlytail/core'
 import type { Definition, Kit, LayoutDefinition, LibraryLoader } from '@curlytail/core'
-import { type WebviewPartName, isLayoutPart } from '@curlytail/sdk/api'
+import { type Webview, isLayoutPart } from '@curlytail/sdk/api'
 import { createDraftsLoader } from './drafts'
 import { type InstalledAppJson, installAt, installedApp, studioAsked } from './installed'
 import { createChannelLoader } from './loaders'
 import { listenToStudio } from './listenToStudio'
 
 export interface WebviewOptions {
-  webview: string
+  webview: Webview
   library?: string
-  parts: Record<string, WebviewPartName>
   context?: unknown
   base?: string
   install?: string
@@ -75,12 +75,20 @@ async function loaderFor(kit: Kit, { library, webview, signal, ...where }: Loade
 }
 
 // A webview's page: its parts from the library the address asks for (`?library=`, else `library`), on the channel it
-// asks for (`?channel=preview`, or `drafts` as the studio framing it posts them, else Live), each loaded at once. Framed
-// by the studio, a click can pick what it lands on.
+// asks for (`?channel=preview`, or `drafts` as the studio framing it posts them, else Live), each loaded at once, drawn
+// with the app's kit and what the webview adds, as the studio draws them. Framed by the studio, a click can pick.
 export function useWebview(
-  kit: Kit,
-  { webview, library, parts, context, base = '', install, search = globalThis.location?.search ?? '' }: WebviewOptions,
+  appKit: Kit,
+  {
+    webview: { id: webview, parts, sources, blocks },
+    library,
+    context,
+    base = '',
+    install,
+    search = globalThis.location?.search ?? '',
+  }: WebviewOptions,
 ): WebviewPage {
+  const kit = sources || blocks ? extendKit(appKit, { sources, blocks }) : appKit
   const asked = new URLSearchParams(search)
   const shown = asked.get('library') ?? library
   const loader = shallowRef<LibraryLoader>()

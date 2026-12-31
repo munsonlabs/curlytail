@@ -74,9 +74,17 @@ export interface WebviewToPublish {
 /** Each of a library's webviews as a release takes it, by id, or why one can't go. */
 export type WebviewParts = { parts: Record<string, WebviewToPublish>; problem?: undefined } | { parts?: undefined; problem: string }
 
-/** `webviews`: what a library's webviews send with its release. */
+/** A webview's words for the AI, laid over its app's: its guide's examples, and its ideas, widgets to make and changes. */
+export interface WebviewAi {
+  guide?: Record<string, string>
+  suggestions?: unknown[]
+  changes?: unknown[]
+}
+
+/** `webviews`: what a library's webviews send with its release, and what a webview's library tells the AI. */
 export interface WebviewsContract {
   releaseParts(library: string): Promise<WebviewParts>
+  aiOf(library: string): WebviewAi | undefined
 }
 
 /** `ai`, the editor's: opens the prompt, starting with `draft`. */

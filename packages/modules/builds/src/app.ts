@@ -1,6 +1,8 @@
+import { extendKit } from '@curlytail/core'
+import type { Kit } from '@curlytail/core'
 import { isRecord } from '@curlytail/core/definitions'
 import { APP_ID } from './appId'
-import type { App } from './types/index'
+import type { App, AppWebview, AppWebviewSpec } from './types/index'
 
 export type { App, AppWebview } from './types/index'
 
@@ -21,7 +23,7 @@ const KEYS = [
   'ai',
 ]
 const BRANDING_KEYS = ['name', 'logo', 'paw']
-const WEBVIEW_KEYS = ['id', 'name', 'description', 'icon', 'kit', 'samples', 'widgets', 'layouts', 'parts', 'context']
+const WEBVIEW_KEYS = ['id', 'name', 'description', 'icon', 'sources', 'blocks', 'samples', 'widgets', 'layouts', 'parts', 'context', 'ai']
 const LISTS = ['samples', 'widgets', 'layouts'] as const
 
 const isKit = (kit: unknown) => isRecord(kit) && isRecord(kit.blocks) && isRecord(kit.sources)
@@ -60,10 +62,10 @@ function brandingProblem(branding: unknown): string | undefined {
   return undefined
 }
 
-// Each a whole page the app opens, edited in each library as a library of its own: `{ id, name, kit, widgets, parts }`.
+// Each a whole page the app opens, edited in each library as a library of its own: `{ ...defineWebview(…), name }`.
 // Checked here as the build writes each one's kit. `inspector` and `ai` are each their own module's to check.
 function webviewsProblem(webviews: unknown): string | undefined {
-  if (!Array.isArray(webviews)) return "the app's webviews are a list: [{ id, name, kit, widgets, parts }]"
+  if (!Array.isArray(webviews)) return "the app's webviews are a list: [{ ...defineWebview({ id, parts }), name, widgets }]"
   const ids = new Set<string>()
   for (const webview of webviews as unknown[]) {
     if (!isRecord(webview) || typeof webview.id !== 'string' || !APP_ID.test(webview.id))
@@ -71,17 +73,23 @@ function webviewsProblem(webviews: unknown): string | undefined {
     const unknown = Object.keys(webview).find((key) => !WEBVIEW_KEYS.includes(key))
     if (unknown) return `the ${webview.id} webview has no "${unknown}": it's { ${WEBVIEW_KEYS.join(', ')} }`
     if (ids.has(webview.id)) return `two webviews are called ${webview.id}`
-    if (!isKit(webview.kit)) return `the ${webview.id} webview needs its kit, made with createKit`
-    if (webview.parts !== undefined && !isRecord(webview.parts))
-      return `the ${webview.id} webview's parts are its page's widgets by name: { header: 'story-header' }`
+    const notList = (['sources', 'blocks'] as const).find((key) => webview[key] !== undefined && !Array.isArray(webview[key]))
+    if (notList) return `the ${webview.id} webview's ${notList} are a list, what its page adds to the app's kit`
+    if (!isRecord(webview.parts)) return `the ${webview.id} webview's parts are its page's widgets by name: { header: 'story-header' }`
     ids.add(webview.id)
   }
   return undefined
 }
 
-// It imports nothing but the rule for an app's id, so a studio entry built with it carries these few lines and no more.
-export function defineApp<T extends App>(app: T): T & { name: string } {
+// A webview's page draws with the app's kit and what it adds, as `useWebview` makes it on the page.
+const drawnWith = (kit: Kit, webview: AppWebviewSpec): AppWebview => ({
+  ...webview,
+  kit: webview.sources || webview.blocks ? extendKit(kit, { sources: webview.sources, blocks: webview.blocks }) : kit,
+})
+
+// It imports core, which a studio entry shares with the studio rather than bundling, and the rule for an app's id.
+export function defineApp<T extends App>(app: T): Omit<T, 'webviews'> & { name: string; webviews?: AppWebview[] } {
   const problem = appProblem(app)
   if (problem) throw new Error(`[curlytail] defineApp: ${problem}.`)
-  return { ...app, name: app.name ?? app.id }
+  return { ...app, name: app.name ?? app.id, ...(app.webviews && { webviews: app.webviews.map((webview) => drawnWith(app.kit, webview)) }) }
 }

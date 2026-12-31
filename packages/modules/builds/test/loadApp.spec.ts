@@ -29,13 +29,19 @@ describe('an app, loaded from where it’s installed', () => {
       ...appJson,
       base: 'a1b2c3d4e5f6/',
       label: '5.20.0',
-      webviews: { 'story-page': '../pages/story/' },
+      webviews: { 'story-page': '../pages/story/', other: '../pages/other/' },
+      webviewPreviews: { other: '?feed={studio}/other.json' },
       preview: '/front.html?library={library}&from={studio}',
     })
     entries.set(`${at}/a1b2c3d4e5f6/studio/index.js`, { ...entry, inspector: { fieldHints: {} } })
     const app = await builtInApp(at)!()
     expect(app).toMatchObject({ id: 'sample', name: 'Sample', address: at, version: 'a1b2c3d4e5f6', label: '5.20.0', kit: entry.kit })
-    expect(app).toMatchObject({ webviewPages: { 'story-page': new URL('../pages/story/', `${at}/`).href } })
+    expect(app).toMatchObject({
+      webviewPages: {
+        'story-page': new URL('../pages/story/', `${at}/`).href,
+        other: `${new URL('../pages/other/', `${at}/`).href}?feed={studio}/other.json`,
+      },
+    })
     expect(app.preview).toBe(`${new URL(at).origin}/front.html?library={library}&from={studio}`)
     expect([app.widgets?.map((widget) => widget.id), (app as { inspector?: unknown }).inspector]).toEqual([['quote', 'sample'], { fieldHints: {} }])
   })

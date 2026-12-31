@@ -2,7 +2,7 @@
 import { WebviewLayout, WebviewPart, useWebview } from '@curlytail/studio/channels'
 import type { Bridge } from 'example-bridge'
 import { exampleKit } from 'example-kit'
-import { storyPageParts, withStoryPage } from 'example-kit/story-page'
+import { storyPageWebview } from 'example-kit/story-page'
 import { computed, watchEffect } from 'vue'
 import { relatedTo } from './story'
 
@@ -18,9 +18,8 @@ watchEffect(() => {
 })
 const related = computed(() => (story.value ? relatedTo(story.value, props.bridge.stories) : []))
 
-const { ready, failed, noLibrary } = useWebview(withStoryPage(exampleKit), {
-  webview: 'story-page',
-  parts: storyPageParts,
+const { ready, failed, noLibrary } = useWebview(exampleKit, {
+  webview: storyPageWebview,
   context: props.bridge,
   install: props.install,
   library: props.bridge.publication,

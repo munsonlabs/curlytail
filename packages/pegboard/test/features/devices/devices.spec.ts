@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { DEVICES, deviceFor, deviceOf, onPlatform, outerSize, roomFor } from '@/features/devices/scripts/devices'
+import { DEVICES, deviceFor, deviceOf, onPlatform, outerSize, roomFor, safeAreaOf } from '@/features/devices/scripts/devices'
 
 describe('the devices a page is shown on', () => {
   it('turn as the room widens: a phone, on its side, a tablet, on its side, each from halfway to its own width', () => {
@@ -37,5 +37,12 @@ describe('the devices a page is shown on', () => {
     expect(onPlatform(deviceOf('phone'), 'ios').screen).toEqual(deviceOf('phone').screen)
     // A tablet keeps its size: only its chrome is Android's.
     expect(onPlatform(deviceOf('tablet'), 'android')).toMatchObject({ platform: 'android', screen: deviceOf('tablet').screen })
+  })
+
+  it('keep a page drawn edge to edge clear of the status bar, the island or camera and the home bar, on either side', () => {
+    expect(safeAreaOf(onPlatform(deviceOf('phone'), 'ios'))).toEqual({ top: 54, right: 0, bottom: 34, left: 0 })
+    expect(safeAreaOf(onPlatform(deviceOf('phone-landscape'), 'ios'))).toEqual({ top: 0, right: 52, bottom: 21, left: 52 })
+    expect(safeAreaOf(onPlatform(deviceOf('phone'), 'android'))).toEqual({ top: 38, right: 0, bottom: 24, left: 0 })
+    expect(safeAreaOf(onPlatform(deviceOf('tablet'), 'android'))).toEqual({ top: 32, right: 0, bottom: 20, left: 0 })
   })
 })

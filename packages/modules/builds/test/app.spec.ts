@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { createKit } from '@curlytail/core'
+import { createKit, defineSource } from '@curlytail/core'
 import { defineApp } from '@curlytail/builds/app'
 
 const kit = createKit({ id: 'news' })
@@ -62,14 +62,20 @@ describe('an app, as its studio entry gives it', () => {
     )
   })
 
-  it('takes its webviews, each a whole page with its own kit, and says what’s wrong with one', () => {
-    const page = { id: 'story-page', name: 'Story page', kit, parts: { header: 'story-header' } }
-    expect(defineApp({ id: 'news', kit, webviews: [page] }).webviews).toEqual([page])
+  it('takes its webviews, each drawn with the app’s kit and what it adds, and says what’s wrong with one', () => {
+    const extra = defineSource({ id: 'extra', fields: { note: { type: 'string' } }, setup: () => ({ note: 'Extra' }) })
+    const page = { id: 'story-page', name: 'Story page', sources: [extra], parts: { header: 'story-header' } }
+    const [drawn] = defineApp({ id: 'news', kit, webviews: [page] }).webviews!
+    expect(drawn).toMatchObject(page)
+    expect(Object.keys(drawn!.kit.sources)).toEqual([...Object.keys(kit.sources).filter((id) => id !== 'screen'), 'extra', 'screen'])
+    expect(defineApp({ id: 'news', kit, webviews: [{ id: 'plain', parts: {} }] }).webviews![0]!.kit).toBe(kit)
+    const ai = { guide: { bindPath: 'clip.title' }, changes: [{ id: 'count', title: 'A count', prompt: 'Add a share count' }] }
+    expect(defineApp({ id: 'news', kit, webviews: [{ id: 'plain', parts: {}, ai }] }).webviews![0]!.ai).toBe(ai)
     const wrong = (webviews: unknown) => () => defineApp({ id: 'news', kit, webviews } as never)
     expect(wrong({})).toThrow("the app's webviews are a list")
-    expect(wrong([{ id: 'Story', kit }])).toThrow('each webview needs an id')
-    expect(wrong([{ id: 'page' }])).toThrow('the page webview needs its kit')
-    expect(wrong([{ id: 'page', kit, url: 'https://example.com' }])).toThrow('the page webview has no "url"')
+    expect(wrong([{ id: 'Story', parts: {} }])).toThrow('each webview needs an id')
+    expect(wrong([{ id: 'page', sources: extra, parts: {} }])).toThrow("the page webview's sources are a list")
+    expect(wrong([{ id: 'page', kit, parts: {} }])).toThrow('the page webview has no "kit"')
     expect(wrong([page, page])).toThrow('two webviews are called story-page')
   })
 

@@ -392,3 +392,18 @@
 :where(.device-frame[data-kind='tablet'] .device-frame-home) {
   width: 300px;
 }
+/* Edge to edge (`cover`): the page fills the screen, the status bar over it, as an app shows a page that asked for it.
+   The island, the camera and the status bar are drawings: the pointer goes through them to the page. */
+:where(.device-frame[data-cover] .device-frame-screen) {
+  padding: 0;
+}
+:where(.device-frame[data-cover] :is(.device-frame-island, .device-frame-punch)) {
+  pointer-events: none;
+}
+:where(.device-frame[data-cover] .device-frame-status) {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+}

@@ -42,5 +42,6 @@ export type {
   WebviewPageContract,
   WebviewParts,
   WebviewToPublish,
+  WebviewAi,
   WebviewsContract,
 } from '../types/services'

@@ -1,5 +1,6 @@
 import { computed, reactive, ref } from 'vue'
 import type { Host } from '@curlytail/editor/host'
+import { libraryAi } from './libraryAi'
 import type { FontUpload } from '@curlytail/sdk/client'
 import { morph } from '@curlytail/pegboard'
 import { type CallName, HOSTED_CALLS } from '../calls'
@@ -60,10 +61,12 @@ export function aiService(host: Host, { localAi }: AiStudioOptions = {}) {
     bar,
     waitingWidgets,
     makingWidgetsIn,
-    // The app's examples for the AI's rules (its `ai.guide`), for the open library's app.
+    // The examples for the AI's rules (`ai.guide`) the open library gives: its app's, a webview's over them.
     get guide() {
-      return checkedGuide((host.appOf(host.openLibrary()) as { ai?: { guide?: unknown } } | undefined)?.ai?.guide)
+      return checkedGuide(libraryAi(host, host.openLibrary()).guide)
     },
+    // What a library tells the AI: its guide's examples and its ideas.
+    libraryAi: (library?: string) => libraryAi(host, library),
     // Opens the prompt, growing out of Ask AI, starting with `draft`: `#title: ` to ask about an element.
     ask(draft = '') {
       void checkOwn()

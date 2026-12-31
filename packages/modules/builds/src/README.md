@@ -1,7 +1,7 @@
 # builds/src
 
 Each file at the top is an entry or what one exports. `index.ts` reads an install. `app.ts` is `defineApp`, importing
-nothing but `appId.ts`, as a studio entry carries it. `server.ts` and `studio.ts` are the server's part and the studio's. `vite/` is
+only `appId.ts` and core, which a studio entry shares with the studio rather than carrying it. `server.ts` and `studio.ts` are the server's part and the studio's. `vite/` is
 the `./vite` entry, everything Node.
 
 | File or folder       | What it holds                                                                                       |
@@ -17,7 +17,7 @@ the `./vite` entry, everything Node.
 | `studio.ts`          | `buildsStudio({ followInstalls })`: its parts, its routes and the `app` service; `builtInApp`       |
 | `studio/`            | The studio part's parts: the app loaded, the `app` service, Settings → Apps, pills, `app-missing`   |
 | `server/`            | The server part's parts: each library's apps read and named, the routes, an address read            |
-| `app.ts`             | `defineApp`: an app's studio entry checked, a sentence for its first wrong key                      |
+| `app.ts`             | `defineApp`: an app's studio entry checked, each webview's kit the app's and what it adds           |
 | `appId.ts`           | `APP_ID`, what an app's id and a webview's may be, for `defineApp`, the Vite plugin and `app.json`  |
 | `element/`           | The `./element` entry: `defineInstallElement`                                                       |
 | `node/`              | The `./node` entry: `loadAppInNode`, `buildsClient`, `editedApp` and `withEditedAt`                 |

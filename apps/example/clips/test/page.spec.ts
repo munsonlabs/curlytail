@@ -2,15 +2,16 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createPublication } from '@curlytail/core/editing'
 import { developmentBridge } from 'example-bridge'
-import { exampleKit, samples } from 'example-kit'
-import { clipsWidgets, withClips } from 'example-kit/clips'
+import { samples } from 'example-kit'
+import { clipsWidgets } from 'example-kit/clips'
+import example from 'example-kit/studio'
 import App from '../src/App.vue'
 
 const STUDIO = 'https://studio.example.com'
 
 // The install beside the page naming its studio, and the clips as they're live there for `example`.
 function serve() {
-  const { index, files } = createPublication(withClips(exampleKit), clipsWidgets)
+  const { index, files } = createPublication(example.webviews!.find((webview) => webview.id === 'clips')!.kit, clipsWidgets)
   const live: Record<string, string> = { ...files, 'index.clips.json': JSON.stringify(index) }
   vi.stubGlobal('fetch', async (url: URL | string) => {
     const address = new URL(url, location.href)

@@ -85,6 +85,11 @@ describe('DeviceFrame', () => {
     await vi.waitFor(() => expect(frame.find('.device-frame').attributes('data-arriving')).toBe('true'))
   })
 
+  it('draws a page edge to edge when it covers, the status bar over it, and below the status bar otherwise', () => {
+    expect(mount(DeviceFrame, { props: { cover: true } }).attributes('data-cover')).toBe('true')
+    expect(mount(DeviceFrame).attributes('data-cover')).toBeUndefined()
+  })
+
   it('keeps its clock to the minute while it’s drawn, and stops once it’s gone', async () => {
     vi.useFakeTimers()
     try {

@@ -3,18 +3,19 @@
 A page shown on a phone or a tablet, upright or on its side, on iOS or Android, and a grip to resize the room it's in.
 It's plain UI, and knows nothing of what's on the screen.
 
-| Export                                                        | What it is                                                          |
-| ------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `DEVICES`                                                     | A phone and a tablet, each upright and on its side                  |
-| `deviceOf(id)`, `deviceFor(width, available)`                 | A device by its id, and the one a room `width` wide shows           |
-| `onPlatform(device, platform)`                                | The device on `ios` or `android`                                    |
-| `roomFor(device, available)`, `outerSize(device)`             | How wide a room for it, within what's available, and its whole size |
-| `useFitScale(stage, size, margin)`                            | How much to scale something `size` big to fit the element `stage`   |
-| `<DeviceFrame device platform tilted label zoom spin @scale>` | The device, drawn at its own size, with what's on its screen        |
-| `<WidthHandle v-model:width side label value-text>`           | A grip on an edge that sets a width                                 |
-| `<IosAppChrome wide landscape>`                               | A native app's chrome on iOS, as shapes round the page              |
-| `<MaterialAppChrome navigation>`                              | A native app's chrome on Android, by Material 3's measures          |
-| `FRAME_ALLOW`                                                 | An `<iframe allow>` that lets a framed page reach `localhost`       |
+| Export                                                        | What it is                                                           |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `DEVICES`                                                     | A phone and a tablet, each upright and on its side                   |
+| `deviceOf(id)`, `deviceFor(width, available)`                 | A device by its id, and the one a room `width` wide shows            |
+| `onPlatform(device, platform)`                                | The device on `ios` or `android`                                     |
+| `roomFor(device, available)`, `outerSize(device)`             | How wide a room for it, within what's available, and its whole size  |
+| `safeAreaOf(device)`                                          | What its status bar, island or camera and home bar take at each edge |
+| `useFitScale(stage, size, margin)`                            | How much to scale something `size` big to fit the element `stage`    |
+| `<DeviceFrame device platform tilted label zoom spin @scale>` | The device, drawn at its own size, with what's on its screen         |
+| `<WidthHandle v-model:width side label value-text>`           | A grip on an edge that sets a width                                  |
+| `<IosAppChrome wide landscape>`                               | A native app's chrome on iOS, as shapes round the page               |
+| `<MaterialAppChrome navigation>`                              | A native app's chrome on Android, by Material 3's measures           |
+| `FRAME_ALLOW`                                                 | An `<iframe allow>` that lets a framed page reach `localhost`        |
 
 - **`DEVICES`** gives each its screen's size, its body, and `room`, how wide the room showing it should be.
 - **`deviceFor`** shows each device from halfway between the one before's room and its own.
@@ -22,7 +23,8 @@ It's plain UI, and knows nothing of what's on the screen.
 - **`outerSize`** is the screen and the body together.
 - **`useFitScale`** never scales bigger than life.
 
-**`DeviceFrame`.** Its default slot is what's on the screen, under the status bar and over the home indicator.
+**`DeviceFrame`.** Its default slot is what's on the screen, under the status bar and over the home indicator. With
+`cover`, it's drawn edge to edge, behind the status bar and the island or camera, keeping clear of `safeAreaOf(device)`.
 
 - `zoom` is `fit` (as big as its room allows) or a scale. Bigger than its room, it scrolls round. `scale` says the
   scale it's at.

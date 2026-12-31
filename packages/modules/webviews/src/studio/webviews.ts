@@ -1,7 +1,7 @@
 import { type Ref, ref } from 'vue'
 import type { LayoutDefinition, TokenValues } from '@curlytail/core'
 import { type Host, type LibraryWorkspace, type PageLook, type WebviewParts, madeOnce } from '@curlytail/editor/host'
-import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, pageAt, partOf } from '@curlytail/sdk/api'
+import { type DraftsMessage, PUBLISHED_BASE, type PageChannel, STUDIO_PLACEHOLDER, pageAt, partOf } from '@curlytail/sdk/api'
 import { keptPartsOf, savedDrafts, webviewLibrary, webviewParts } from '../parts'
 import type { AppWebview, Webview, WebviewsApp } from '../types/index'
 
@@ -27,6 +27,9 @@ const tried = (page: string) => `${page}${page.includes('?') ? '&' : '?'}preview
 // A webview's page on its library's channel, where its app installs one.
 export const pageOf = (webview: Pick<Webview, 'page' | 'owner'>, channel: PageChannel = 'live') =>
   webview.page ? pageAt(tried(webview.page), webview.owner, channel) : undefined
+
+// The studio's own address in a page previewed with it (`{studio}`), as in the app's page, for the files it publishes.
+const withStudio = (host: Pick<Host, 'origin'>, page: string | undefined) => page?.replaceAll(STUDIO_PLACEHOLDER, host.origin().replace(/\/+$/, ''))
 
 function workspaceOf(host: Host, webview: Webview, kept: Ref<Record<string, string>>): Partial<LibraryWorkspace> {
   const { owner } = webview
@@ -54,7 +57,7 @@ function workspaceOf(host: Host, webview: Webview, kept: Ref<Record<string, stri
       },
       // On another of its library's apps: where that one's install has its page.
       urlIn: (app: string) => {
-        const page = host.service('app')?.pagesOf(owner, app)?.webviewPages[webview.id]
+        const page = withStudio(host, host.service('app')?.pagesOf(owner, app)?.webviewPages[webview.id])
         return page && pageOf({ owner, page })
       },
       label: 'The webview',
@@ -77,7 +80,7 @@ export function webviewsService(host: Host) {
       owner,
       library: webviewLibrary(owner, given),
       get page() {
-        return app?.webviewPages?.[given.id] ?? host.settings.addressOf(addressName(given))
+        return withStudio(host, app?.webviewPages?.[given.id] ?? host.settings.addressOf(addressName(given)))
       },
     }))
   }
@@ -140,7 +143,10 @@ export function webviewsService(host: Host) {
     }))
   }
 
-  return { list, webviewOf, workspaceFor, readKeptParts, pageLookOf, releaseParts, addressRows }
+  // What a webview's library tells the AI, over its app's: nothing for any other library.
+  const aiOf = (library: string) => webviewOf(library)?.ai
+
+  return { list, webviewOf, workspaceFor, readKeptParts, pageLookOf, releaseParts, addressRows, aiOf }
 }
 
 export type WebviewsService = ReturnType<typeof webviewsService>

@@ -4,11 +4,12 @@ export const DRAFTS_MESSAGE = 'curlytail:drafts'
 export const DRAFTS_READY = 'curlytail:drafts-ready'
 export const POINTER_MESSAGE = 'curlytail:pointer'
 export const PICK_MESSAGE = 'curlytail:pick'
-export const POINTER_READY = 'curlytail:pointer-ready'
+export const PAGE_READY = 'curlytail:page-ready'
 export const POINT_MESSAGE = 'curlytail:point'
 export const POINT_ANSWER = 'curlytail:point-answer'
 export const MOVE_MESSAGE = 'curlytail:move'
 export const PART_WIDTHS_MESSAGE = 'curlytail:part-widths'
+export const SAFE_AREA_MESSAGE = 'curlytail:safe-area'
 
 // A page the studio frames can be on its drafts: drawn from what the studio posts it, never from a release.
 export type PageChannel = Channel | 'drafts'
@@ -59,6 +60,23 @@ export interface MoveMessage {
 export interface PartWidths {
   library: string
   widths: Record<string, number[]>
+}
+
+// Said by a framed page as it starts listening, which may be after its frame's load: the studio tells it its pointer,
+// and, drawn edge to edge (its viewport meta saying `viewport-fit=cover`), its device's safe area.
+export interface PageReady {
+  library: string
+  cover: boolean
+}
+
+// The safe area of the device a framed page is drawn on, in CSS pixels: the page reads each as
+// `--curlytail-safe-area-top` (and right, bottom, left), as it reads `env(safe-area-inset-top)` in an app.
+export interface SafeAreaMessage {
+  library: string
+  top: number
+  right: number
+  bottom: number
+  left: number
 }
 
 interface Frame {

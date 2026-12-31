@@ -21,9 +21,14 @@ export function libraryPhone({ access, settings, origin, appService, appOf, work
     return (own || settings.pageAddress())?.replaceAll(STUDIO_PLACEHOLDER, origin())
   }
 
+  // The files a page of the library's reads, saved as it's opened. A viewer's phone shows what an editor's saved last:
+  // saving it is a change.
+  function savePreview(library: string) {
+    if (access.canCall(`PUT ${PATHS.preview}`, library)) void workspaceFor(library)?.savePreview?.()
+  }
+
   function pageFor(library: string | undefined, channel: Channel = 'live', feed?: string, app?: string) {
-    // A viewer's phone shows what an editor's saved last: saving it is a change.
-    if (library && access.canCall(`PUT ${PATHS.preview}`, library)) void workspaceFor(library)?.savePreview?.()
+    if (library) savePreview(library)
     return pageAt(appPageAddress(library, app), library, channel, feed)
   }
 
@@ -43,9 +48,13 @@ export function libraryPhone({ access, settings, origin, appService, appOf, work
     if (library && !workspace) return undefined
     const shown = workspace?.owner ? workspace.page?.url : pageAt(appPageAddress(library), library)
     if (!shown) return undefined
-    const pageIn = (app?: string) => (app && workspace?.page?.urlIn?.(app)) || workspace?.page?.url
+    // A webview's page may read its library's files too, as the app's page does.
+    const pageIn = (owner: string, app?: string) => {
+      savePreview(owner)
+      return (app && workspace?.page?.urlIn?.(app)) || workspace?.page?.url
+    }
     return {
-      at: (channel = 'live', feed, app) => (workspace?.owner ? pageIn(app) : pageFor(library, channel, feed, app)),
+      at: (channel = 'live', feed, app) => (workspace?.owner ? pageIn(workspace.owner, app) : pageFor(library, channel, feed, app)),
       channels: (library && channelsOf(library)) || {},
       feeds: library ? feedsOf(library) : [],
       apps: library ? appsOf(library) : [],

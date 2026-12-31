@@ -2,7 +2,7 @@
 import { useWebview } from '@curlytail/studio/channels'
 import type { Bridge } from 'example-bridge'
 import { exampleKit } from 'example-kit'
-import { clipChoicesOf, clipsIn, clipsParts, withClips } from 'example-kit/clips'
+import { clipChoicesOf, clipsIn, clipsWebview } from 'example-kit/clips'
 import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 import Clip from './Clip.vue'
 
@@ -25,9 +25,8 @@ watchEffect(() => {
   if (more && !loadingMore && !stalled && current.value >= clips.value.length - 2) props.bridge.loadMore()
 })
 
-const { ready, failed, noLibrary } = useWebview(withClips(exampleKit), {
-  webview: 'clips',
-  parts: clipsParts,
+const { ready, failed, noLibrary } = useWebview(exampleKit, {
+  webview: clipsWebview,
   context: props.bridge,
   install: props.install,
   library: props.bridge.publication,

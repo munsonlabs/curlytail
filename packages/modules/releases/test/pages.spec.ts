@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mount } from '@vue/test-utils'
 import { defineComponent, effectScope, h, nextTick } from 'vue'
+import { defineSource } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import { createPublication } from '@curlytail/core/editing'
 import { createClient } from '@curlytail/sdk/client'
@@ -8,12 +9,14 @@ import {
   DRAFTS_MESSAGE,
   DRAFTS_READY,
   MOVE_MESSAGE,
+  PAGE_READY,
   PART_WIDTHS_MESSAGE,
+  SAFE_AREA_MESSAGE,
   PICK_MESSAGE,
   POINTER_MESSAGE,
-  POINTER_READY,
   POINT_ANSWER,
   POINT_MESSAGE,
+  defineWebview,
 } from '@curlytail/sdk/api'
 import { releasesClient } from '@curlytail/releases/client'
 import { WebviewPart, createChannelLoader, driftOf, listenToStudio, readInstall, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
@@ -164,7 +167,7 @@ describe('a page the studio frames', () => {
     outside.click()
     expect(acted).not.toHaveBeenCalled()
     expect(posted).toEqual([
-      { type: POINTER_READY, library: 'news.player' },
+      { type: PAGE_READY, library: 'news.player', cover: false },
       { type: PICK_MESSAGE, library: 'news.player', widget: 'card', node: 'save' },
     ])
     tell({ type: POINTER_MESSAGE, library: 'news.player', mode: 'interact' })
@@ -270,6 +273,26 @@ describe('a page the studio frames', () => {
     stop()
   })
 
+  it('says whether it’s drawn edge to edge, and reads the safe area it’s told while it is', () => {
+    const { posted, tell } = framedBy()
+    const root = document.documentElement
+    const meta = Object.assign(document.createElement('meta'), { name: 'viewport', content: 'width=device-width, viewport-fit=cover' })
+    document.head.append(meta)
+    const stop = listenToStudio('news.player')
+    expect(posted).toContainEqual({ type: PAGE_READY, library: 'news.player', cover: true })
+    tell({ type: SAFE_AREA_MESSAGE, library: 'news.player', top: 54, right: 0, bottom: 34, left: 0 })
+    expect([root.style.getPropertyValue('--curlytail-safe-area-top'), root.style.getPropertyValue('--curlytail-safe-area-bottom')]).toEqual([
+      '54px',
+      '34px',
+    ])
+    stop()
+    expect(root.style.getPropertyValue('--curlytail-safe-area-top')).toBe('')
+    meta.remove()
+    const asked = framedBy()
+    listenToStudio('news.player')()
+    expect(asked.posted).toContainEqual({ type: PAGE_READY, library: 'news.player', cover: false })
+  })
+
   it('outlines each part and shows its empty regions on its drafts, as places to drop, and never on a release', () => {
     framedBy()
     const root = document.documentElement
@@ -285,7 +308,7 @@ describe('a page the studio frames', () => {
   it('asks for its pointer once it listens, as that may be after its frame said it', () => {
     const { posted } = framedBy()
     const stop = listenToStudio('news.player')
-    expect(posted).toEqual([{ type: POINTER_READY, library: 'news.player' }])
+    expect(posted).toEqual([{ type: PAGE_READY, library: 'news.player', cover: false }])
     stop()
   })
 
@@ -295,7 +318,7 @@ describe('a page the studio frames', () => {
     const { save } = drawnWidget()
     tell({ type: POINTER_MESSAGE, library: 'sport.player', mode: 'select' })
     save.click()
-    expect(posted).toEqual([{ type: POINTER_READY, library: 'news.player' }])
+    expect(posted).toEqual([{ type: PAGE_READY, library: 'news.player', cover: false }])
     stop()
     vi.unstubAllGlobals()
     expect(listenToStudio('news.player')).toBeTypeOf('function')
@@ -307,7 +330,11 @@ describe('a webview', () => {
     const asked: string[] = []
     vi.stubGlobal('fetch', async (url: string | URL) => (asked.push(String(url)), new Response('{}', { status: 404 })))
     const page = inScope(() =>
-      useWebview(kit, { webview: 'player', parts: { header: 'card' }, base: 'https://studio.example.com', search: '?library=news&channel=preview' }),
+      useWebview(kit, {
+        webview: { id: 'player', parts: { header: 'card' } },
+        base: 'https://studio.example.com',
+        search: '?library=news&channel=preview',
+      }),
     )
     vi.spyOn(console, 'error').mockImplementation(() => {})
     await vi.waitFor(() => expect(page.ready.value).toBe(true))
@@ -315,7 +342,7 @@ describe('a webview', () => {
     expect(page.failed.value).toBe(true)
   })
 
-  it('draws a part by its name with the webview’s kit, the screen it’s on among its sources, inside a page that called useWebview', async () => {
+  it('draws a part by its name with the app’s kit and what the webview adds, inside a page that called useWebview', async () => {
     const { files } = createPublication(kit, [card('The header')])
     vi.stubGlobal('fetch', async (url: string | URL) => {
       const path = new URL(String(url)).pathname.replace('/published/news/', '')
@@ -324,13 +351,18 @@ describe('a webview', () => {
     })
     let webviewPage: ReturnType<typeof useWebview> | undefined
     const Page = defineComponent(() => {
-      webviewPage = useWebview(kit, { webview: 'player', library: 'news', parts: { header: 'card' }, base: 'https://studio.example.com', search: '' })
+      const player = defineWebview({
+        id: 'player',
+        sources: [defineSource({ id: 'player', fields: {}, setup: () => ({}) })],
+        parts: { header: 'card' },
+      })
+      webviewPage = useWebview(kit, { webview: player, library: 'news', base: 'https://studio.example.com', search: '' })
       return () => h(WebviewPart, { name: 'header' })
     })
     const page = mount(Page)
     await vi.waitFor(() => expect(page.text()).toContain('The header'))
     expect(page.get('[data-widget="card"]').attributes('data-part')).toBe('header')
-    expect(Object.keys(webviewPage!.kit.value.sources)).toContain('screen')
+    expect(Object.keys(webviewPage!.kit.value.sources)).toEqual(expect.arrayContaining(['player', 'screen']))
     page.unmount()
   })
 
@@ -339,7 +371,7 @@ describe('a webview', () => {
     const asked = vi.fn()
     vi.stubGlobal('fetch', asked)
     const Page = defineComponent(() => {
-      useWebview(kit, { webview: 'player', parts: { header: 'card' }, search: '?library=news&channel=drafts' })
+      useWebview(kit, { webview: { id: 'player', parts: { header: 'card' } }, search: '?library=news&channel=drafts' })
       return () => h(WebviewPart, { name: 'header' })
     })
     const page = mount(Page)
@@ -355,7 +387,7 @@ describe('a webview', () => {
   it('on the drafts, lays out a layout part from the layouts posted with them', async () => {
     const { posted, tell } = framedBy()
     const webview = inScope(() =>
-      useWebview(kit, { webview: 'player', parts: { front: { layout: 'front' } }, search: '?library=news&channel=drafts' }),
+      useWebview(kit, { webview: { id: 'player', parts: { front: { layout: 'front' } } }, search: '?library=news&channel=drafts' }),
     )
     await vi.waitFor(() => expect(posted).toHaveLength(1))
     tell({ type: DRAFTS_MESSAGE, library: 'news.player', widgets: [card()], layouts: [front] })
@@ -368,7 +400,11 @@ describe('a webview', () => {
     vi.stubGlobal('fetch', async () => new Response('{}', { status: 404 }))
     const kept = 'https://studio.example.com/published/news/extensions/chart/'
     const webview = inScope(() =>
-      useWebview(kit, { webview: 'player', parts: { header: 'card' }, base: 'https://studio.example.com', search: '?library=news&channel=drafts' }),
+      useWebview(kit, {
+        webview: { id: 'player', parts: { header: 'card' } },
+        base: 'https://studio.example.com',
+        search: '?library=news&channel=drafts',
+      }),
     )
     await vi.waitFor(() => expect(posted).toHaveLength(1))
     const elsewhere = ['https://elsewhere.example.com/extension/', 'https://studio.example.com/published/sport/extensions/chart/']
@@ -379,7 +415,7 @@ describe('a webview', () => {
 
   it('on the drafts, hears only the studio framing it and only for its own library, and has none when nothing frames it', async () => {
     const { posted, tell } = framedBy()
-    const webview = inScope(() => useWebview(kit, { webview: 'player', parts: { header: 'card' }, search: '?library=news&channel=drafts' }))
+    const webview = inScope(() => useWebview(kit, { webview: { id: 'player', parts: { header: 'card' } }, search: '?library=news&channel=drafts' }))
     await vi.waitFor(() => expect(posted).toHaveLength(1))
     tell({ type: DRAFTS_MESSAGE, library: 'sport.player', widgets: [card('Another library')] })
     tell({ type: DRAFTS_MESSAGE, library: 'news.player', widgets: [card('Another window')] }, window)
@@ -388,13 +424,13 @@ describe('a webview', () => {
 
     vi.unstubAllGlobals()
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const alone = inScope(() => useWebview(kit, { webview: 'player', parts: { header: 'card' }, search: '?library=news&channel=drafts' }))
+    const alone = inScope(() => useWebview(kit, { webview: { id: 'player', parts: { header: 'card' } }, search: '?library=news&channel=drafts' }))
     await vi.waitFor(() => expect(alone.ready.value).toBe(true))
     expect(alone.failed.value).toBe(true)
   })
 
   it('says there’s no library when neither the page nor its address names one', () => {
-    const page = inScope(() => useWebview(kit, { webview: 'player', parts: {}, search: '' }))
+    const page = inScope(() => useWebview(kit, { webview: { id: 'player', parts: {} }, search: '' }))
     expect([page.noLibrary, page.ready.value, page.part('header')]).toEqual([true, true, undefined])
   })
 })

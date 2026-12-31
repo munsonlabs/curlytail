@@ -2,6 +2,7 @@ import type { PromptStarter } from '@curlytail/pegboard'
 import { typedSite } from '@curlytail/sdk/addresses'
 import { layoutFrom } from '../../requests/newLayout'
 import { basedOn } from '../../requests/newWidgets'
+import type { LibraryAi } from '../libraryAi'
 
 export interface Starter extends PromptStarter {
   // What it asks, in words.
@@ -111,12 +112,30 @@ export const BLOCK_STARTERS: Starter[] = [
   },
 ]
 
-// The app's own ideas for its kit (`ai.suggestions`), each a starter, where it has some.
-export function appStarters(app: unknown): Starter[] | undefined {
-  const given = (app as { ai?: { suggestions?: unknown } } | undefined)?.ai?.suggestions
+// The ideas given (`ai.suggestions`, `ai.changes`), each a starter, where there are any.
+function startersIn(given: unknown): Starter[] | undefined {
   if (!Array.isArray(given)) return undefined
   const starters = given.filter(
     (each): each is Starter => typeof each?.id === 'string' && typeof each.title === 'string' && typeof each.prompt === 'string',
   )
   return starters.length ? starters : undefined
 }
+
+// Widgets to make: the library's own ideas, else the ones built in. A list it gives that's empty offers none.
+export const newWidgetStarters = ({ suggestions }: LibraryAi): Starter[] =>
+  startersIn(suggestions) ?? (Array.isArray(suggestions) ? [] : WIDGET_STARTERS)
+
+// What a library's ask box says before anything's typed: an example from the ideas it offers, where it offers some.
+export const askPlaceholder = (library: string, starters: readonly Starter[]) =>
+  `What should ${library} get next? ${starters[0] ? `“${starters[0].title}”` : 'Describe a widget to add'}`
+
+// Changes to offer as a widget's edited, where the library gives none of its own.
+export const CHANGE_IDEAS = [
+  { icon: 'i-lucide-panel-left-dashed', text: 'A compact version for a sidebar, the title on two lines' },
+  { icon: 'i-lucide-moon', text: 'Add a variant for dark mode' },
+  { icon: 'i-lucide-accessibility', text: 'Fix what a screen reader would miss' },
+  { icon: 'i-lucide-zap', text: 'A louder treatment for breaking news' },
+]
+
+export const changeIdeas = ({ changes }: LibraryAi) =>
+  startersIn(changes)?.map(({ icon, prompt }) => ({ icon: icon ?? 'i-lucide-sparkles', text: prompt })) ?? CHANGE_IDEAS

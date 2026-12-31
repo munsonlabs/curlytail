@@ -82,11 +82,24 @@ describe('a library’s webviews', () => {
     expect(hostWith([reels]).workspaceFor('gazette')).toBeUndefined()
   })
 
+  it('tell the AI what their webview gives it, and nothing of a library that isn’t one', () => {
+    const ai = { guide: { bindPath: 'clip.title' } }
+    const webviews = hostWith([{ ...reels, ai }])
+    expect([webviews.aiOf('gazette.reels'), webviews.aiOf('gazette'), hostWith([reels]).aiOf('gazette.reels')]).toEqual([ai, undefined, undefined])
+  })
+
   it('open where the library’s app installs their page, tried with ?preview, on a channel', () => {
     const webviews = hostWith([reels], { pages: { reels: PAGE } })
     expect(pageAt(webviews, 'gazette.reels')).toBe(`${PAGE}?preview=&library=gazette`)
     expect(pageAt(webviews, 'gazette.reels', 'preview')).toBe(`${PAGE}?preview=&library=gazette&channel=preview`)
     expect(pageAt(hostWith([reels]), 'gazette.reels')).toBeUndefined()
+  })
+
+  it('open with the query their app previews them with, the studio’s address and the library’s filled in', () => {
+    const webviews = hostWith([reels], { pages: { reels: `${PAGE}?feed={studio}/published/samples/{library}/reels.json` } })
+    const page = new URL(pageAt(webviews, 'gazette.reels', 'preview')!)
+    expect(page.searchParams.get('feed')).toBe('https://studio.example.com/published/samples/gazette/reels.json')
+    expect([page.searchParams.get('library'), page.searchParams.get('channel')]).toEqual(['gazette', 'preview'])
   })
 
   it('open, for an app that installs no page of one, at the address Settings keeps for it, a row there for each', () => {

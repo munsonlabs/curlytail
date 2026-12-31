@@ -2,20 +2,22 @@
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import {
   DRAFTS_READY,
-  type DraftsMessage,
   MOVE_MESSAGE,
-  type MoveMessage,
+  PAGE_READY,
   PART_WIDTHS_MESSAGE,
-  type PartWidths,
   PICK_MESSAGE,
-  POINTER_MESSAGE,
-  POINTER_READY,
   POINT_ANSWER,
-  type PageChannel,
-  type PointAnswer,
+  POINTER_MESSAGE,
   postDrafts,
+  SAFE_AREA_MESSAGE,
+  type DraftsMessage,
+  type MoveMessage,
+  type PageChannel,
+  type PageReady,
+  type PartWidths,
+  type PointAnswer,
 } from '@curlytail/sdk/api'
-import { DeviceFrame, FRAME_ALLOW, deviceOf, type DeviceId, type DevicePlatform } from '@curlytail/pegboard/devices'
+import { DeviceFrame, FRAME_ALLOW, deviceOf, onPlatform, safeAreaOf, type DeviceId, type DevicePlatform } from '@curlytail/pegboard/devices'
 import { DropIndicator } from '@curlytail/pegboard/drag'
 import { type PageDrop, usePageDrop } from './usePageDrop'
 
@@ -70,6 +72,15 @@ function sendDrafts() {
   if (props.channel === 'drafts' && props.drafts) postDrafts(page.value?.contentWindow, origin.value, props.drafts)
 }
 watch(() => props.drafts, sendDrafts, { deep: true })
+// A page drawn edge to edge (its viewport says `viewport-fit=cover`) goes behind the status bar and island, told the
+// device's safe area: it says so as it starts listening, on each load.
+const edgeToEdge = ref(false)
+const safeArea = computed(() => safeAreaOf(onPlatform(deviceOf(props.device), props.platform)))
+function tellSafeArea() {
+  if (edgeToEdge.value) page.value?.contentWindow?.postMessage({ type: SAFE_AREA_MESSAGE, library: props.library, ...safeArea.value }, origin.value)
+}
+watch(safeArea, tellSafeArea)
+watch(src, () => (edgeToEdge.value = false))
 const cover = useTemplateRef<HTMLElement>('cover')
 const { dropping, landing, answered, followed } = usePageDrop({
   page,
@@ -82,7 +93,11 @@ const { dropping, landing, answered, followed } = usePageDrop({
 
 function heard(event: MessageEvent) {
   if (event.source !== page.value?.contentWindow || event.data?.library !== props.library) return
-  if (event.data.type === POINTER_READY) tellPointer()
+  if (event.data.type === PAGE_READY) {
+    tellPointer()
+    edgeToEdge.value = (event.data as PageReady).cover === true
+    tellSafeArea()
+  }
   if (event.data.type === DRAFTS_READY) sendDrafts()
   if (event.data.type === PICK_MESSAGE) emit('pick', { widget: String(event.data.widget), node: String(event.data.node) })
   if (event.data.type === POINT_ANSWER) answered(event.data as PointAnswer)
@@ -102,6 +117,7 @@ onBeforeUnmount(() => removeEventListener('message', heard))
       :tilted="tilted"
       :zoom="zoom"
       :spin="spin"
+      :cover="edgeToEdge"
       :label="`The page on a ${deviceLabel}`"
       @scale="scaled"
     >

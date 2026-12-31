@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@curlytail/core": "*",
+    "@curlytail/sdk": "*",
     "@curlytail/studio": "*",
     "example-bridge": "*"
   },

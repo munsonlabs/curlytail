@@ -1,4 +1,5 @@
 import type { Definition, Kit, KitManifest } from '@curlytail/core'
+import type { Webview } from '@curlytail/sdk/api'
 import type { AppContract, HostApp } from '@curlytail/editor/host'
 import type { AskedIn } from '@curlytail/sdk/server'
 
@@ -12,6 +13,7 @@ export interface AppJson {
   base?: string
   studio?: string
   webviews: Record<string, string>
+  webviewPreviews?: Record<string, string>
   preview?: string
 }
 
@@ -27,19 +29,22 @@ export interface App {
   context?: object
   sampleKey?: (sample: unknown) => unknown
   inspector?: { fieldHints?: Record<string, Record<string, string[]>> }
-  webviews?: AppWebview[]
+  webviews?: AppWebviewSpec[]
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
   previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
   branding?: { name?: string; logo?: string; paw?: string }
   ai?: AppAi
 }
 
+// Its words for the AI: the examples its rules are written with, by name, and its ideas, widgets to make and changes to
+// offer as one's edited.
 export interface AppAi {
   guide?: Record<string, string>
   suggestions?: AppSuggestion[]
+  changes?: AppSuggestion[]
 }
 
-// One of the app's own ideas for its kit, offered under an ask box: `prompt` is what it asks, in words.
+// One of the app's own ideas, offered under an ask box: `prompt` is what it asks, in words.
 export interface AppSuggestion {
   id: string
   title: string
@@ -49,18 +54,23 @@ export interface AppSuggestion {
   color?: string
 }
 
-// A whole page the app opens (a story page, a player), its parts widgets (by id) or layouts (`{ layout: id }`) by name.
-export interface AppWebview {
-  id: string
+// A whole page the app opens (a story page, a player): the webview its page knows (`defineWebview`, what it adds to the
+// app's kit and its parts by name), and beside it what the studio shows and starts it with.
+export interface AppWebviewSpec extends Webview {
   name?: string
   description?: string
   icon?: string
-  kit: Kit
   samples?: unknown[]
   widgets?: Definition[]
   layouts?: unknown[]
-  parts?: Record<string, string | { layout: string }>
   context?: object
+  // Laid over the app's: its guide's examples win, and its ideas are its own.
+  ai?: AppAi
+}
+
+// As `defineApp` gives it back: drawn with the app's kit and what it adds, as its page draws it.
+export interface AppWebview extends AppWebviewSpec {
+  kit: Kit
 }
 
 export interface PreviewFor {
@@ -75,6 +85,7 @@ export interface CurlytailOptions {
   name?: string
   entry: string
   webviews?: Record<string, string>
+  webviewPreviews?: Record<string, string>
   at?: string
   webviewsAt?: string
   preview?: string
@@ -182,7 +193,7 @@ export interface LoadedApp extends HostApp {
   address: string
   version: string
   label?: string
-  // Each webview's page, where the install has it, a whole address.
+  // Each webview's page, where the install has it, a whole address with the query the studio opens it with.
   webviewPages?: Record<string, string>
 }
 

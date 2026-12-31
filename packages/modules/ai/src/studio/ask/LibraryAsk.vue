@@ -15,7 +15,8 @@ import AskCard from './AskCard.vue'
 import AskThread from './AskThread.vue'
 import LeaveChoice from './LeaveChoice.vue'
 import { libraryForAi } from './libraryForAi'
-import { WIDGET_STARTERS, appStarters, type Starter, widgetsPrompt } from './starters'
+import { type Starter, askPlaceholder, newWidgetStarters, widgetsPrompt } from './starters'
+import { libraryAi } from '../libraryAi'
 
 const props = defineProps<{ library: string }>()
 const drafts = defineModel<Definition[]>('drafts', { required: true })
@@ -104,11 +105,9 @@ const mode = ref('describe')
 const text = ref('')
 const card = useTemplateRef<{ focus(): void }>('card')
 const site = computed(() => (mode.value === 'website' ? typedSite(text.value) : undefined))
-const starters = computed(() => (appStarters(workspace.app) ?? WIDGET_STARTERS).slice(0, 4))
+const starters = computed(() => newWidgetStarters(libraryAi(host, props.library)).slice(0, 4))
 const placeholder = computed(() =>
-  mode.value === 'website'
-    ? 'example.com, or any site’s address'
-    : `What should ${host.libraryName(props.library)} get next? “A card for live scores”`,
+  mode.value === 'website' ? 'example.com, or any site’s address' : askPlaceholder(host.libraryName(props.library), starters.value),
 )
 // Samples from a feed show what a site sends today; the kit's own, what any app draws: offered where they differ.
 const canCoverKit = computed(() => forAi.samplesUrls().length > 0 && workspace.kitSamples.length > 0)
@@ -158,7 +157,7 @@ if (asked) {
       </BaseTooltip>
       <template v-if="newWidgets.history.length" #answer><AskThread :generated="reviewer" :library="props.library" /></template>
     </AskCard>
-    <PromptStarters v-if="!newWidgets.history.length" :items="starters" :columns="4" @pick="start($event as Starter)" />
+    <PromptStarters v-if="!newWidgets.history.length && starters.length" :items="starters" :columns="4" @pick="start($event as Starter)" />
     <LeaveChoice :asks="[newWidgets, layoutAsk]" />
   </section>
 </template>

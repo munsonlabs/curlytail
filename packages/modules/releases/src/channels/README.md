@@ -16,6 +16,7 @@ The `./channels` entry (`index.ts`): what an app's page draws what's published w
 | `pointing.ts`       | The widget's node an event landed on, and what's at a point of the page                                    |
 | `moving.ts`         | `followMoves`, a block on the drafts pressed and dragged, told to the studio as it's moved                 |
 | `measuring.ts`      | `reportWidths`, the widths each widget in the drafts' parts is drawn at, told to the studio as they change |
+| `safeArea.ts`       | Whether the page is drawn edge to edge (`viewport-fit=cover`), and the safe area the studio tells it       |
 
 - `drafts.ts` takes each edit as it's posted, and gives the drafts in a published library's loader's shape.
 - `installed.ts` reads which library and studio a page reads from the install beside it (`installedSettings`,

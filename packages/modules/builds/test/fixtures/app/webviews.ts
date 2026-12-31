@@ -1,4 +1,6 @@
-import { createKit } from '@curlytail/core'
+import { createKit, defineSource } from '@curlytail/core'
 import { defineApp } from '@curlytail/builds/app'
 
-export default defineApp({ id: 'news', kit: createKit({ id: 'news' }), webviews: [{ id: 'story-page', kit: createKit({ id: 'story' }) }] })
+const story = defineSource({ id: 'story', fields: { title: { type: 'string' } }, setup: ({ data }) => data })
+
+export default defineApp({ id: 'news', kit: createKit({ id: 'news' }), webviews: [{ id: 'story-page', sources: [story], parts: {} }] })

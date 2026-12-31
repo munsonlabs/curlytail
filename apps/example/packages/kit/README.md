@@ -7,8 +7,8 @@ components and layouts a new library starts with, as JSON.
 | -------------- | ---------------------------------------------------------------------------------------------- |
 | `.`            | `exampleKit`, `widgets` (with the library's components), `layouts`, `samples` and `editions`   |
 | `./studio`     | The studio entry: `defineApp` with the kit, its samples, widgets, layouts and its two webviews |
-| `./story-page` | The story page's kit: `withStoryPage(kit)`, its widgets, parts, samples and layouts            |
-| `./clips`      | The clips' kit: `withClips(kit)`, its widgets, parts and samples                               |
+| `./story-page` | The story page's webview: `storyPageWebview`, its widgets, samples and layouts                 |
+| `./clips`      | The clips' webview: `clipsWebview`, its widgets and samples, and `clipChoicesOf`               |
 | `./samples`    | `samples` and `editions` alone, with nothing that draws, for the app's config to serve         |
 
 How a kit is made: [Kits and sources](https://curlytail-docs.pages.dev/core/concepts/kits-and-sources).

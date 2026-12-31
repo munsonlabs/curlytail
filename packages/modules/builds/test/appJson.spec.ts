@@ -14,9 +14,15 @@ describe('an install’s app.json, written by hand', () => {
       studio: 'https://studio.example.com',
       files: ['studio/index.js'],
       webviews: { page: '../webviews/page/' },
+      webviewPreviews: { page: '?feed={studio}/published/samples/{library}/page.json' },
       preview: '/news.html?library={library}',
     }
     expect(readAppJson(json, AT)).toEqual({ appJson: { ...json, name: 'news' } })
+  })
+
+  it('keeps a webview’s preview only where it’s a query its page is asked with', () => {
+    const json = { id: 'news', version: 'abc', files: [], webviews: { page: 'p/' }, webviewPreviews: { page: 'https://elsewhere.example.com/' } }
+    expect(readAppJson(json, AT)).not.toHaveProperty('appJson.webviewPreviews')
   })
 
   it('reads one with only what a build must say, and no webviews', () => {

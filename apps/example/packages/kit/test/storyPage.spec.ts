@@ -4,9 +4,10 @@ import { Widget } from '@curlytail/core'
 import { validateDefinition, validateLayout } from '@curlytail/core/editing'
 import { developmentBridge } from 'example-bridge'
 import { exampleKit, samples } from 'example-kit'
-import { relatedLayout, storyPageParts, storyPageSamples, storyPageWidgets, withStoryPage } from 'example-kit/story-page'
+import { relatedLayout, storyPageSamples, storyPageWebview, storyPageWidgets } from 'example-kit/story-page'
+import example from 'example-kit/studio'
 
-const kit = withStoryPage(exampleKit)
+const kit = example.webviews!.find((webview) => webview.id === 'story-page')!.kit
 const story = samples.find((sample) => sample.id === 'waterfront')!
 const part = (id: string) => storyPageWidgets.find((widget) => widget.id === id)!
 const drawn = (id: string, bridge = developmentBridge({ stories: samples })) =>
@@ -19,7 +20,7 @@ describe('the story page’s kit', () => {
 
   it('names a widget it has for each of its page’s widget parts, and a layout it has for its related stories', () => {
     const ids = storyPageWidgets.map((widget) => widget.id)
-    const named = Object.values(storyPageParts)
+    const named = Object.values(storyPageWebview.parts)
     expect(named.filter((name) => typeof name === 'string').every((id) => ids.includes(id))).toBe(true)
     expect(named.filter((name) => typeof name === 'object')).toEqual([{ layout: relatedLayout.id }])
     expect(validateLayout(kit, relatedLayout, { definitions: storyPageWidgets })).toEqual([])

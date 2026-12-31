@@ -3,7 +3,8 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useHost } from '@curlytail/editor/host'
 import { BaseSelect, PromptStarters } from '@curlytail/pegboard'
 import AskCard from './AskCard.vue'
-import { WIDGET_STARTERS, appStarters, type Starter } from './starters'
+import { type Starter, newWidgetStarters } from './starters'
+import { libraryAi } from '../libraryAi'
 
 // Home's ask box: what to make, and in which library, with things to start from under it (that library's app's own
 // ideas, else a few of any). Asked, the library's overview makes it there (`?ask=`, read once and forgotten).
@@ -22,7 +23,7 @@ const askIn = computed({
   set: (id) => (picked.value = id),
 })
 const items = computed(() => libraries.value.map((library) => ({ label: library.name, value: library.id })))
-const starters = computed(() => (appStarters(askIn.value && host.appOf(askIn.value)) ?? WIDGET_STARTERS).slice(0, 3))
+const starters = computed(() => newWidgetStarters(libraryAi(host, askIn.value)).slice(0, 3))
 const text = ref('')
 const card = useTemplateRef<{ focus(): void }>('card')
 

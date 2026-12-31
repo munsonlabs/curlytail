@@ -10,6 +10,7 @@ path is written once, here, with its parts' names (`:library`), so the two sides
 | `matchPath.ts` | `matchPath(pattern, path)`: a path's `:name` parts and `*` rest, or nothing when it doesn't fit |
 | `roles.ts`     | `ROLES`, a viewer, an editor and a publisher, and how they compare                              |
 | `parts.ts`     | A library's id (`LIBRARY_ID`), its webviews, each a part of it, and what a webview's page draws |
+| `webview.ts`   | `defineWebview`: what a webview adds to the app's kit and its parts, for its page and studio    |
 | `samples.ts`   | A library's samples as kept, `{ feeds, list }`                                                  |
 | `pages.ts`     | `pageAt`: an app's page at a library and channel, or the drafts                                 |
 | `preview.ts`   | What the studio and a framed page say to each other                                             |

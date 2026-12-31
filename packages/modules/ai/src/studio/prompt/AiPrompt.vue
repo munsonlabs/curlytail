@@ -43,7 +43,7 @@ const workingElements = () => drawnNodes(workingOn.value ? [workingOn.value] : [
     :reviewers="{ change: widgetChange, widgets: newWidgets, look: siteLook }"
     :switchable="!!editor.selected && canMake"
     :draft="ai.bar.draft"
-    :app="workspace?.app"
+    :ideas="ai.libraryAi(library)"
     @draft-used="ai.bar.draft = ''"
     @close="ai.close()"
   />

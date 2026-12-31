@@ -10,6 +10,8 @@ export const docs: ComponentDocs = {
     label: 'Names it for a screen reader; the kind of device (`deviceFrameLabel`, `A phone`) when left empty.',
     zoom: '`fit`, or a scale: 1 is its own size.',
     spin: 'Change it to spin the device in again, as it does when it first comes out.',
+    cover:
+      'Draws what’s on it edge to edge, behind the status bar and the island or camera, as an app shows a page saying `viewport-fit=cover`; `safeAreaOf(device)` is what it should keep clear of.',
     ui: 'Classes for its parts: `body` the device’s front, `screen`, `status` its status bar, `content` round what’s on it.',
   },
   howItWorks: [

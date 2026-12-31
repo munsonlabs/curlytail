@@ -1,5 +1,5 @@
 import type { Size } from '../../../types/canvas'
-import type { Device, DevicePlatform, PlatformDevice } from '../../../types/devices'
+import type { Device, DevicePlatform, PlatformDevice, SafeArea } from '../../../types/devices'
 
 const PHONE = { kind: 'phone', icon: 'i-lucide-smartphone', body: { bezel: 10, radius: 60, screenRadius: 50 } } as const
 const TABLET = { kind: 'tablet', icon: 'i-lucide-tablet', body: { bezel: 18, radius: 34, screenRadius: 18 } } as const
@@ -26,6 +26,14 @@ export function onPlatform(device: Device, platform: DevicePlatform): PlatformDe
 }
 
 export const deviceOf = (id: string): Device => DEVICES.find((device) => device.id === id) ?? DEVICES[0]
+
+/** The safe area of `device`: its status bar and island or camera, its home bar, and on its side the island's edge. */
+export function safeAreaOf(device: PlatformDevice): SafeArea {
+  if (device.kind === 'tablet') return { top: 32, right: 0, bottom: 20, left: 0 }
+  const android = device.platform === 'android'
+  if (device.landscape) return android ? { top: 0, right: 0, bottom: 24, left: 40 } : { top: 0, right: 52, bottom: 21, left: 52 }
+  return android ? { top: 38, right: 0, bottom: 24, left: 0 } : { top: 54, right: 0, bottom: 34, left: 0 }
+}
 
 /** How wide a room to show `device` in: its own `room`, or all there is (`available`) when that's less. */
 export const roomFor = (device: Device, available = Infinity) => Math.min(device.room, available)

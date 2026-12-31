@@ -2,7 +2,6 @@
 import { type UnwrapNestedRefs, computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import type { TreeNode } from '@curlytail/core'
 import { useEditor } from '@curlytail/editor'
-import type { HostApp } from '@curlytail/editor/host'
 import {
   AiOrb,
   BaseBadge,
@@ -17,7 +16,8 @@ import {
 } from '@curlytail/pegboard'
 import { nodesOf } from '../../requests/nodes'
 import AskThread from '../ask/AskThread.vue'
-import { WIDGET_STARTERS, appStarters } from '../ask/starters'
+import { changeIdeas, newWidgetStarters } from '../ask/starters'
+import type { LibraryAi } from '../libraryAi'
 import { aiOf } from '../service'
 import { QUICK_COMMANDS } from './quickCommands'
 import type { Refinement } from './refinements'
@@ -40,8 +40,8 @@ const props = defineProps<{
   switchable?: boolean
   // What's waiting is kept or discarded by the asker that made it, by the run's mode: a website's look too.
   reviewers?: Partial<Record<RunEntry['mode'], Reviewer>>
-  // The library's app, whose own ideas for new widgets (`ai.suggestions`) come first.
-  app?: HostApp
+  // What the library tells the AI: its own ideas, widgets to make and changes, come first.
+  ideas?: LibraryAi
 }>()
 const making = defineModel<boolean>('making', { default: false })
 const emit = defineEmits<{ close: []; 'draft-used': [] }>()
@@ -77,17 +77,16 @@ const placeholder = computed(() => {
     ? 'Describe a change, or paste or drop a design to copy…'
     : `Quick commands: ${QUICK_COMMANDS.map((command) => command.example).join(', ')}`
 })
-const newWidgets = computed(() => (appStarters(props.app) ?? WIDGET_STARTERS).slice(0, 4).map(({ icon, prompt }) => ({ icon, text: prompt })))
+const newWidgets = computed(() =>
+  newWidgetStarters(props.ideas ?? {})
+    .slice(0, 4)
+    .map(({ icon, prompt }) => ({ icon, text: prompt })),
+)
 const suggestions = computed(() =>
   making.value
     ? newWidgets.value
     : canAsk.value
-      ? [
-          { icon: 'i-lucide-panel-left-dashed', text: 'A compact version for a sidebar, the title on two lines' },
-          { icon: 'i-lucide-moon', text: 'Add a variant for dark mode' },
-          { icon: 'i-lucide-accessibility', text: 'Fix what a screen reader would miss' },
-          { icon: 'i-lucide-zap', text: 'A louder treatment for breaking news' },
-        ]
+      ? changeIdeas(props.ideas ?? {}).slice(0, 4)
       : QUICK_COMMANDS.slice(0, 4).map((command) => ({ icon: 'i-lucide-terminal', text: command.example })),
 )
 

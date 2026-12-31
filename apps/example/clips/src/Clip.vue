@@ -101,18 +101,18 @@ function togglePause() {
 }
 
 .clip-extra {
-  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
-  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+  top: calc(var(--curlytail-safe-area-top, env(safe-area-inset-top, 0px)) + 0.5rem);
+  right: calc(var(--curlytail-safe-area-right, env(safe-area-inset-right, 0px)) + 0.5rem);
 }
 
 .clip-rail {
-  right: calc(env(safe-area-inset-right, 0px) + 0.25rem);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 6rem);
+  right: calc(var(--curlytail-safe-area-right, env(safe-area-inset-right, 0px)) + 0.25rem);
+  bottom: calc(var(--curlytail-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 6rem);
 }
 
 .clip-foot {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
-  left: calc(env(safe-area-inset-left, 0px) + 0.25rem);
+  bottom: calc(var(--curlytail-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 0.5rem);
+  left: calc(var(--curlytail-safe-area-left, env(safe-area-inset-left, 0px)) + 0.25rem);
   right: 5rem;
   display: flex;
   flex-direction: column;

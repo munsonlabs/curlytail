@@ -28,6 +28,14 @@ describe('the kit’s studio entry', () => {
     expect(Object.keys(app.webviews![1]!.kit.sources)).toContain('clip')
     expect(Object.keys(app.webviews![0]!.kit.sources)).toContain('page')
   })
+
+  it('gives the AI its words, each webview its own over them: the clips changes to its parts and no widgets to make', () => {
+    expect(app.ai?.guide).toMatchObject({ bindPath: 'story.headline', one: 'story' })
+    const [storyPage, clips] = app.webviews!
+    expect(clips!.ai).toMatchObject({ guide: { bindPath: 'clip.likes', one: 'clip' } })
+    expect([clips!.ai?.suggestions, clips!.ai?.changes?.map((change) => change.id)]).toEqual([undefined, ['share', 'maker', 'sound']])
+    expect(storyPage!.ai?.suggestions?.map((suggestion) => suggestion.id)).toEqual(['related-row'])
+  })
 })
 
 describe('the front page’s layout', () => {

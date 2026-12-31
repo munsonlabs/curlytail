@@ -5,8 +5,15 @@ export const STUDIO_STYLESHEET = 'studio/style.css'
 
 export const baseOf = (address: string, appJson: AppJson) => new URL(appJson.base ?? '', `${address}/`).href
 
+// Each whole, with the query it's previewed with where the app gives one: its `{studio}` and `{library}` left for the studio.
 export const webviewPagesOf = (appJson: AppJson, address: string) =>
-  Object.fromEntries(Object.entries(appJson.webviews).map(([webview, page]) => [webview, new URL(page, `${address}/`).href]))
+  Object.fromEntries(
+    Object.entries(appJson.webviews).map(([webview, page]) => {
+      const whole = new URL(page, `${address}/`).href
+      const query = appJson.webviewPreviews?.[webview]
+      return [webview, query ? `${whole.replace(/\?.*$/, '')}${query}` : whole]
+    }),
+  )
 
 export const noStudioEntry = (appJson: AppJson, address: string) =>
   appJson.files.includes(STUDIO_ENTRY) ? undefined : `${address}/app.json names no ${STUDIO_ENTRY}: build the app again with its studio entry.`

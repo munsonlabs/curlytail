@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vite-plus/test'
 import { Widget } from '@curlytail/core'
 import { validateDefinition } from '@curlytail/core/editing'
 import { developmentBridge } from 'example-bridge'
-import { exampleKit, samples } from 'example-kit'
-import { clipsIn, clipsParts, clipsSamples, clipsWidgets, withClips } from 'example-kit/clips'
+import { samples } from 'example-kit'
+import { clipsIn, clipsSamples, clipsWebview, clipsWidgets } from 'example-kit/clips'
+import example from 'example-kit/studio'
 
-const kit = withClips(exampleKit)
+const kit = example.webviews!.find((webview) => webview.id === 'clips')!.kit
 const fireworks = clipsSamples.find((clip) => clip.id === 'clip-2')!
 const part = (id: string) => clipsWidgets.find((widget) => widget.id === id)!
 const drawn = (id: string, clip = fireworks, bridge = developmentBridge({ stories: samples })) =>
@@ -15,7 +16,7 @@ const drawn = (id: string, clip = fireworks, bridge = developmentBridge({ storie
 describe('the clips’ kit', () => {
   it('draws every one of its widgets with no problem, each a part the page draws by name', () => {
     expect(clipsWidgets.map((widget) => [widget.id, validateDefinition(kit, widget)])).toEqual(clipsWidgets.map((widget) => [widget.id, []]))
-    expect(Object.values(clipsParts)).toEqual(clipsWidgets.map((widget) => widget.id))
+    expect(Object.values(clipsWebview.parts)).toEqual(clipsWidgets.map((widget) => widget.id))
   })
 
   it('takes the videos from the stories, and those a carousel holds, in the feed’s order', () => {

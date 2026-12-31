@@ -85,6 +85,7 @@ const LAYER = 2
     :data-kind="shape.kind"
     :data-platform="shape.platform"
     :data-orientation="landscape ? 'landscape' : 'portrait'"
+    :data-cover="cover || undefined"
     :data-arriving="arriving || undefined"
   >
     <div class="device-frame-room" :style="{ width: `${room.width}px`, height: `${room.height}px` }">

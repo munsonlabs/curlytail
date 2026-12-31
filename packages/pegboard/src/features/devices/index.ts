@@ -1,4 +1,4 @@
-export { DEVICES, deviceFor, deviceOf, onPlatform, outerSize, roomFor } from './scripts/devices'
+export { DEVICES, deviceFor, deviceOf, onPlatform, outerSize, roomFor, safeAreaOf } from './scripts/devices'
 export { useFitScale } from './scripts/useFitScale'
 export { DEVICE_PLATFORMS, useDeviceChoice } from './scripts/useDeviceChoice'
 export { default as DeviceFrame } from './components/DeviceFrame/DeviceFrame.vue'

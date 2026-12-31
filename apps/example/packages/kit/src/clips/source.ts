@@ -2,20 +2,10 @@ import { defineSource } from '@curlytail/core'
 import type { Story } from 'example-bridge'
 import { computed, reactive } from 'vue'
 
-interface ClipChoices {
+export interface ClipChoices {
   liked: Set<string>
   following: Set<string>
   muted: boolean
-}
-
-// Kept by the page's context, so every clip and part of one page shares it, and a new page starts afresh.
-const choices = new WeakMap<object, ClipChoices>()
-const fresh = (): ClipChoices => reactive({ liked: new Set<string>(), following: new Set<string>(), muted: true })
-
-export function clipChoicesOf(context: unknown): ClipChoices {
-  if (!context || typeof context !== 'object') return fresh()
-  if (!choices.has(context)) choices.set(context, fresh())
-  return choices.get(context)!
 }
 
 const counted = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
@@ -26,7 +16,7 @@ function toggle(set: Set<string>, key: string) {
   else set.add(key)
 }
 
-export const clipSource = defineSource<Story>({
+export const clipSource = defineSource<Story, ClipChoices>({
   id: 'clip',
   label: 'Clip',
   fields: {
@@ -40,8 +30,9 @@ export const clipSource = defineSource<Story>({
     muted: { type: 'boolean', description: 'The clips play without sound' },
     toggleMute: { type: 'action', description: 'Turn the clips’ sound on or off' },
   },
-  setup: ({ data, context }) => {
-    const page = clipChoicesOf(context)
+  // A page's likes, follows and sound, shared by every clip and part on it, a new page starting afresh.
+  page: () => reactive({ liked: new Set<string>(), following: new Set<string>(), muted: true }),
+  setup: ({ data, page }) => {
     const id = () => data.value?.id ?? ''
     const maker = () => data.value?.byline ?? ''
     const liked = computed(() => page.liked.has(id()))

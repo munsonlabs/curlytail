@@ -91,6 +91,10 @@ describe('the curlytail() plugin', () => {
     expect(() => curlytail({ id: 'news', entry: './studio.ts', webviews: { 'Story page': './page' } })).toThrow(
       "webviews are each webview's page by its id",
     )
+    for (const webviewPreviews of [{ page: 'feed=x' }, { other: '?feed=x' }] as Record<string, string>[])
+      expect(() => curlytail({ id: 'news', entry: './studio.ts', webviews: { page: './page' }, webviewPreviews })).toThrow(
+        "webviewPreviews are the query a webview's page is previewed with",
+      )
     for (const webviewsAt of ['news/webviews', '/curlytail/pages/'])
       expect(() => curlytail({ id: 'news', entry: './studio.ts', webviewsAt })).toThrow("webviewsAt is where the webviews' pages go")
   })
@@ -177,7 +181,9 @@ describe('the curlytail() plugin', () => {
     await build(siteWith(root, { id: 'news', entry: './webviews.ts' }))
     const { version, files } = installedAt(root)
     expect(files).toEqual(['studio/index.js', 'studio/kit.json', 'webviews/story-page/kit.json'])
-    expect(JSON.parse(readFileSync(join(root, 'dist', 'curlytail', version, 'webviews', 'story-page', 'kit.json'), 'utf8')).id).toBe('story')
+    expect(
+      Object.keys(JSON.parse(readFileSync(join(root, 'dist', 'curlytail', version, 'webviews', 'story-page', 'kit.json'), 'utf8')).sources),
+    ).toContain('story')
   }, 60_000)
 
   it('builds each webview’s page into the install beside its kit, app.json saying where, the page told where its install is', async () => {
@@ -194,10 +200,11 @@ describe('the curlytail() plugin', () => {
 
   it('builds each webview’s page at webviewsAt, an address no build changes, its kit left in the version and app.json saying where', async () => {
     const root = anApp()
-    const options = { id: 'news', entry: './webviews.ts', webviews: { 'story-page': './page' }, webviewsAt: '/news/webviews/' }
+    const webviewPreviews = { 'story-page': '?feed={studio}/published/samples/{library}/story.json' }
+    const options = { id: 'news', entry: './webviews.ts', webviews: { 'story-page': './page' }, webviewsAt: '/news/webviews/', webviewPreviews }
     await build(siteWith(root, options))
-    const { version, files, webviews } = installedAt(root)
-    expect(webviews).toEqual({ 'story-page': '../news/webviews/story-page/' })
+    const { version, files, webviews, webviewPreviews: written } = installedAt(root)
+    expect([webviews, written]).toEqual([{ 'story-page': '../news/webviews/story-page/' }, webviewPreviews])
     expect(files.filter((file: string) => file.startsWith('webviews/'))).toEqual(['webviews/story-page/kit.json'])
     const page = join(root, 'dist', 'news', 'webviews', 'story-page')
     expect(readFileSync(join(page, 'index.html'), 'utf8')).toContain('<title>A page</title>')
@@ -224,7 +231,7 @@ describe('the curlytail() plugin', () => {
     expect((await (await ask('/curlytail/app.json')).json()).webviews).toEqual({ 'story-page': 'webviews/story-page/' })
     const page = await ask('/curlytail/webviews/story-page/')
     expect([page.headers.get('content-type'), await page.text()]).toEqual(['text/html', expect.stringContaining('<title>A page</title>')])
-    expect((await (await ask('/curlytail/webviews/story-page/kit.json')).json()).id).toBe('story')
+    expect(Object.keys((await (await ask('/curlytail/webviews/story-page/kit.json')).json()).sources)).toContain('story')
   }, 60_000)
 
   it('serves each webview’s page at webviewsAt in vite dev, app.json saying where', async () => {

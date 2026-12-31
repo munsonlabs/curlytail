@@ -23,6 +23,13 @@ function webviewsOf(json: Record<string, unknown>): Record<string, string> {
   return Object.fromEntries(Object.entries(json.webviews).filter(([, page]) => isText(page))) as Record<string, string>
 }
 
+// Each a query its page is previewed with; anything else is left out.
+function webviewPreviewsOf(json: Record<string, unknown>): { webviewPreviews?: Record<string, string> } {
+  if (!isRecord(json.webviewPreviews)) return {}
+  const queries = Object.entries(json.webviewPreviews).filter(([, query]) => isText(query) && query.startsWith('?'))
+  return queries.length ? { webviewPreviews: Object.fromEntries(queries) as Record<string, string> } : {}
+}
+
 const optionalOf = (json: Record<string, unknown>) => Object.fromEntries(OPTIONAL.filter((key) => isText(json[key])).map((key) => [key, json[key]]))
 
 export function readAppJson(json: unknown, address: string): OrProblem<{ appJson: AppJson }> {
@@ -35,5 +42,16 @@ export function readAppJson(json: unknown, address: string): OrProblem<{ appJson
   if (format > APP_JSON_FORMAT)
     return { problem: `${address}/app.json is format ${format}, newer than this studio reads (${APP_JSON_FORMAT}): deploy the studio again.` }
   const name = isText(json.name) ? json.name : json.id
-  return { appJson: { format, id: json.id, name, version: json.version, files: json.files, ...optionalOf(json), webviews: webviewsOf(json) } }
+  return {
+    appJson: {
+      format,
+      id: json.id,
+      name,
+      version: json.version,
+      files: json.files,
+      ...optionalOf(json),
+      webviews: webviewsOf(json),
+      ...webviewPreviewsOf(json),
+    },
+  }
 }
