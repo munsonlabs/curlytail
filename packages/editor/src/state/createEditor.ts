@@ -221,6 +221,7 @@ export function createEditor(props: EditorProps, { emit = () => {}, panels = [] 
     simple,
     canvas,
     coveredTop: 0,
+    drawnWidths: {},
     variant,
     following,
     drawnIds,

@@ -13,7 +13,7 @@ filled, which it shows as a dashed place to drop where a reader sees nothing.
 | `FrameEdges.vue`     | The focused frame's width handles, beside each edge                                                              |
 | `resizedWidth.ts`    | A dragged width in whole pixels, snapped onto a size's edge or a preset                                          |
 | `variantWidth.ts`    | The width a pinned variant draws at                                                                              |
-| `options.ts`         | The canvas's widths, its schemes (Page, Light, Dark) and its frame modes                                         |
+| `options.ts`         | The canvas's widths, with those a page draws the open widget at (`widthChoices`), its schemes and frame modes    |
 | `describeSample.ts`  | A sample's name on its frame: its title, name or id, else its place                                              |
 | `sampleFromMatch.ts` | A sample a widget's match takes, made from its tests                                                             |
 | `useReader.ts`       | Part of the state: who's reading, and the log of what widgets asked of the app                                   |

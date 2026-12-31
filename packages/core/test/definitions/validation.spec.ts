@@ -173,7 +173,18 @@ describe('what a node can read', () => {
   const paths = (nodeId: string, definition: Definition = listed) => valuesInScope(kit, definition, nodeId).map((value) => value.path)
 
   it('is the kit’s sources’ fields, outside a Repeat', () => {
-    expect(paths('title')).toEqual(['story.title', 'story.count', 'story.isSaved', 'story.tags', 'story.extra', 'story.stories', 'actions.open'])
+    expect(paths('title')).toEqual([
+      'story.title',
+      'story.count',
+      'story.isSaved',
+      'story.tags',
+      'story.extra',
+      'story.stories',
+      'actions.open',
+      'screen.size',
+      'screen.width',
+      'screen.landscape',
+    ])
     expect(paths('list')).not.toContain('item')
   })
 

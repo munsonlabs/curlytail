@@ -2,7 +2,7 @@ import type { Definition } from '@curlytail/core'
 import { isComponent } from '@curlytail/core/editing'
 import type { PaletteGroup } from '@curlytail/pegboard'
 import { describeSample } from '../canvas/describeSample'
-import { FRAME_MODES, POINTERS, SCHEMES, WIDTHS } from '../canvas/options'
+import { FRAME_MODES, POINTERS, SCHEMES, widthChoices } from '../canvas/options'
 import type { Editor, EditorPanel } from '../types'
 
 export function paletteGroups(editor: Editor): PaletteGroup[] {
@@ -69,7 +69,11 @@ function drawsCommands(editor: Editor, selected: Definition) {
 function canvasCommands(editor: Editor) {
   return [
     ...POINTERS.map((each) => ({ label: `Pointer: ${each.label}`, icon: each.icon, onSelect: () => (editor.pointer = each.value) })),
-    ...WIDTHS.map((each) => ({ label: `Width: ${each.label}, ${each.value}px`, icon: each.icon, onSelect: () => (editor.width = each.value) })),
+    ...widthChoices(editor).map((each) => ({
+      label: `Width: ${each.label}, ${each.value}px`,
+      icon: each.icon,
+      onSelect: () => (editor.width = each.value),
+    })),
     ...SCHEMES.map((each) => ({ label: `Light or dark: ${each.label}`, icon: each.icon, onSelect: () => (editor.scheme = each.value) })),
     ...FRAME_MODES.map((each) => ({ label: `Frames: ${each.label}`, icon: each.icon, onSelect: () => (editor.frameMode = each.value) })),
     ...editor.previews.map((data) => ({

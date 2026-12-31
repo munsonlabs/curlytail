@@ -8,6 +8,7 @@ import {
   DRAFTS_MESSAGE,
   DRAFTS_READY,
   MOVE_MESSAGE,
+  PART_WIDTHS_MESSAGE,
   PICK_MESSAGE,
   POINTER_MESSAGE,
   POINTER_READY,
@@ -251,6 +252,24 @@ describe('a page the studio frames', () => {
     stop()
   })
 
+  it('on its drafts, says each widget in its parts and the widths it’s drawn at, once they change', async () => {
+    const { posted } = framedBy()
+    document.body.innerHTML =
+      '<div data-part="rail" data-widget="clip-rail"></div><div data-part="info" data-widget="clip-info"><div data-widget="chip"></div></div>'
+    const widths: Record<string, number> = { 'clip-rail': 56, 'clip-info': 318, chip: 0 }
+    for (const element of document.querySelectorAll<HTMLElement>('[data-widget]'))
+      vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => ({ width: widths[element.dataset.widget!] }) as DOMRect)
+    const stop = listenToStudio('news.player', { drafts: true })
+    await vi.waitFor(() =>
+      expect(posted).toContainEqual({
+        type: PART_WIDTHS_MESSAGE,
+        library: 'news.player',
+        widths: { 'clip-rail': [56], 'clip-info': [318], chip: [] },
+      }),
+    )
+    stop()
+  })
+
   it('outlines each part and shows its empty regions on its drafts, as places to drop, and never on a release', () => {
     framedBy()
     const root = document.documentElement
@@ -296,20 +315,22 @@ describe('a webview', () => {
     expect(page.failed.value).toBe(true)
   })
 
-  it('draws a part by its name with the webview’s kit, inside a page that called useWebview', async () => {
+  it('draws a part by its name with the webview’s kit, the screen it’s on among its sources, inside a page that called useWebview', async () => {
     const { files } = createPublication(kit, [card('The header')])
     vi.stubGlobal('fetch', async (url: string | URL) => {
       const path = new URL(String(url)).pathname.replace('/published/news/', '')
       const file = path === 'index.player.json' ? files['index.json'] : files[path]
       return file ? new Response(file) : new Response('{}', { status: 404 })
     })
+    let webviewPage: ReturnType<typeof useWebview> | undefined
     const Page = defineComponent(() => {
-      useWebview(kit, { webview: 'player', library: 'news', parts: { header: 'card' }, base: 'https://studio.example.com', search: '' })
+      webviewPage = useWebview(kit, { webview: 'player', library: 'news', parts: { header: 'card' }, base: 'https://studio.example.com', search: '' })
       return () => h(WebviewPart, { name: 'header' })
     })
     const page = mount(Page)
     await vi.waitFor(() => expect(page.text()).toContain('The header'))
     expect(page.get('[data-widget="card"]').attributes('data-part')).toBe('header')
+    expect(Object.keys(webviewPage!.kit.value.sources)).toContain('screen')
     page.unmount()
   })
 

@@ -26,10 +26,12 @@ export interface ValueInScope {
   open?: boolean
 }
 
-export interface SetupArgs<Data = unknown> {
+export interface SetupArgs<Data = unknown, Page = unknown> {
   data: Readonly<Ref<Data>>
   index: Readonly<Ref<number>>
   context: unknown
+  /** What the source's `page` made for this context, shared by every widget drawn with it. */
+  page: Page
 }
 
 export interface ContextSourceOptions {
@@ -45,8 +47,10 @@ interface SourceBase {
   open?: boolean
 }
 
-export interface SetupSource<Data = unknown> extends SourceBase {
-  setup(setup: SetupArgs<Data>): unknown
+export interface SetupSource<Data = unknown, Page = unknown> extends SourceBase {
+  /** State every widget drawn with the same context shares (a page's choices), made the first time one needs it. */
+  page?: (context: unknown) => Page
+  setup(setup: SetupArgs<Data, Page>): unknown
 }
 
 export interface ComposableSource extends SourceBase {
@@ -54,7 +58,7 @@ export interface ComposableSource extends SourceBase {
   as?: string
 }
 
-export type SourceSpec<Data = unknown> = SetupSource<Data> | ComposableSource
+export type SourceSpec<Data = unknown, Page = unknown> = SetupSource<Data, Page> | ComposableSource
 
 export interface GuardedAction {
   action: string

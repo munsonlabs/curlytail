@@ -2,19 +2,19 @@
 import { computed } from 'vue'
 import { BaseSeparator, BaseTooltip, EditorChoice, EditorChoicesMenu, EditorPill } from '@curlytail/pegboard'
 import type { ChoiceGroup } from '@curlytail/pegboard'
-import { SCHEMES, WIDTHS } from '../canvas/options'
+import { SCHEMES, WIDTHS, widthChoices } from '../canvas/options'
 import { useEditor } from '../state/createEditor'
 
 const editor = useEditor()
-const widths = WIDTHS.map((each) => ({ ...each, tip: `${each.label}, ${each.value}px` }))
+const widths = computed(() => widthChoices(editor).map((each) => ({ ...each, tip: `${each.label}, ${each.value}px` })))
 const schemes = SCHEMES.map((each) => ({ ...each, tip: each.value === 'auto' ? 'As the page is' : each.label }))
 const width = computed({ get: () => editor.width, set: (value: string | number) => (editor.width = Number(value)) })
 const scheme = computed({ get: () => editor.scheme, set: (value: string | number) => (editor.scheme = value as typeof editor.scheme) })
 const both = computed((): ChoiceGroup[] => [
-  { items: widths, value: editor.width, choose: (value) => (width.value = value) },
+  { items: widths.value, value: editor.width, choose: (value) => (width.value = value) },
   { items: schemes, value: editor.scheme, choose: (value) => (scheme.value = value) },
 ])
-const widthIcon = computed(() => (WIDTHS.find((each) => each.value === editor.width) ?? WIDTHS[1]!).icon)
+const widthIcon = computed(() => (widths.value.find((each) => each.value === editor.width) ?? WIDTHS[1]!).icon)
 </script>
 
 <template>

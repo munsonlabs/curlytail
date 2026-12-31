@@ -38,3 +38,5 @@ click lands on is picked. Given `drop` (`usePageDrop.ts`):
 
 **`PageButton.vue`** pops the page out non-modal, so the editor beside it is still worked on. It opens a widget picked
 on the page, and drops a block onto it through the `blockDrop` service, which visual editing (the inspector) gives.
+The widths the page draws each widget at, on each device it's shown on, go to the editor's `drawnWidths`, for the
+canvas to offer.

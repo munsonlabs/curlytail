@@ -7,9 +7,16 @@ import { checkedReaders } from './checkedReaders'
 import { checkedSource } from './checkedSource'
 import { checkedThemes } from './checkedThemes'
 import { checkedTokens } from './checkedTokens'
+import { builtinSources } from './builtinSources'
 
 // No prototype, so `sources[id]` finds only what's here, never `toString` and friends.
 const lookupOf = <T>(entries: Record<string, T>): Record<string, T> => Object.assign(Object.create(null), entries)
+
+// What every kit's widgets read with no source of the kit's own by that id: after the kit's own, as a picker lists them.
+const withBuiltins = (own: Record<string, SetupSource>) =>
+  lookupOf({ ...own, ...Object.fromEntries(Object.entries(builtinSources).filter(([id]) => !own[id])) })
+const ownOf = (sources: Record<string, SetupSource>) =>
+  lookupOf(Object.fromEntries(Object.entries(sources).filter(([id, source]) => source !== builtinSources[id])))
 
 function sourcesFrom(given: SourceSpec[] = [], kept: Record<string, SetupSource> = {}): Record<string, SetupSource> {
   const sources = lookupOf(kept)
@@ -64,7 +71,7 @@ export const createKit = ({
   srcsetFor,
 }: KitOptions = {}): Kit => ({
   id,
-  sources: sourcesFrom(sources),
+  sources: withBuiltins(sourcesFrom(sources)),
   blocks: blocksFrom(blocks),
   themes: checkedThemes(themes),
   tokens: tokensWith(tokens, blocks),
@@ -79,7 +86,7 @@ export const createKit = ({
 
 export const extendKit = (kit: Kit, { sources, blocks }: KitAdditions = {}): Kit => ({
   ...kit,
-  sources: sourcesFrom(sources, kit.sources),
+  sources: withBuiltins(sourcesFrom(sources, ownOf(kit.sources))),
   blocks: blocksFrom(blocks, kit.blocks),
   tokens: tokensWith(kit.tokens, blocks),
 })

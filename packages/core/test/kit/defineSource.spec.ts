@@ -7,7 +7,7 @@ interface Story {
   title: string
 }
 
-const setupWith = (data: unknown) => ({ data: ref(data), index: ref(0), context: {} })
+const setupWith = (data: unknown) => ({ data: ref(data), index: ref(0), context: {}, page: undefined })
 
 describe('defineSource', () => {
   it('calls a composable as a component would, with the item under its own name and its index, both live, and the context', async () => {
@@ -17,7 +17,7 @@ describe('defineSource', () => {
     const source = defineSource({ id: 'headline', fields: { text: { type: 'string' } }, use: useHeadline, as: 'story' })
     const data = ref<Story>({ title: 'One' })
     const index = ref(0)
-    const { text } = source.setup({ data, index, context: { prefix: '» ' } }) as ReturnType<typeof useHeadline>
+    const { text } = source.setup({ data, index, context: { prefix: '» ' }, page: undefined }) as ReturnType<typeof useHeadline>
     expect(text.value).toBe('» One #0')
     data.value = { title: 'Two' }
     index.value = 3
@@ -54,7 +54,7 @@ describe('defineContextSource', () => {
   it('makes a source of the app’s context, open, its fields declared, app by default', () => {
     const app = defineContextSource({ fields: { subscriber: { type: 'boolean' } } })
     expect([app.id, app.open, app.fields]).toEqual(['app', true, { subscriber: { type: 'boolean' } }])
-    expect(app.setup({ data: ref({ title: 'Item' }), index: ref(0), context: { subscriber: true } })).toEqual({ subscriber: true })
+    expect(app.setup({ data: ref({ title: 'Item' }), index: ref(0), context: { subscriber: true }, page: undefined })).toEqual({ subscriber: true })
     expect(defineContextSource({ id: 'reader', label: 'Reader' })).toMatchObject({ id: 'reader', label: 'Reader', open: true, fields: {} })
   })
 

@@ -29,8 +29,10 @@ const keptBadge = defineModule({
 })
 
 // The device spins in as it's popped out, and fits its room again as a panel beside it opens: it's pointed at once it
-// holds still.
+// holds still, and once the page on it listens, which a loaded machine can take a while to get to.
 async function settled(element: Element) {
+  const listening = () => (element as HTMLIFrameElement).contentDocument?.documentElement.classList.contains('curlytail-drafting')
+  await expect.poll(listening).toBe(true)
   let last = ''
   await expect
     .poll(() => {
@@ -278,6 +280,18 @@ describe('webviews in the studio, in a browser', () => {
       JSON.stringify({ ...overlay, root: { ...overlay.root, props: { text: 'The tide turned' } } }),
     )
     await expect.element(drawn.getByText('The tide turned')).toBeVisible()
+  })
+
+  it('offers the canvas the width the popped-out page draws the open part at, on the device it’s on', async () => {
+    const studio = await studioAt('/edit/gazette.reels/clip-overlay')
+    unmount = studio.unmount
+    await studio.client.saveDrafts('gazette.reels', [card, overlay])
+    await page.getByRole('button', { name: 'Page', exact: true }).click()
+    await expect.element(page.frameLocator(page.getByTitle('The page')).getByText('Tide turns')).toBeVisible()
+    const onAPhone = page.getByRole('button', { name: /^Width: On a phone/ })
+    await expect.element(onAPhone).toBeInTheDocument()
+    await onAPhone.click()
+    await expect.poll(() => document.querySelector('[data-frame-focused]')?.getBoundingClientRect().width ?? 0).toBeGreaterThan(0)
   })
 
   it('draws a widget using a block of the library’s extensions on the drafts, as it will once published', async () => {

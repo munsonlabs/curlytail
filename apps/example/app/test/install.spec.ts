@@ -69,6 +69,7 @@ describe('the example app’s build', () => {
     )
     expect(Object.keys(JSON.parse(installed('webviews/story-page/kit.json')).blocks)).toContain('PageSpot')
     expect(Object.keys(JSON.parse(installed('webviews/clips/kit.json')).blocks)).toContain('ClipArea')
+    expect(Object.keys(JSON.parse(installed('webviews/clips/kit.json')).sources)).toEqual(expect.arrayContaining(['clip', 'screen']))
   })
 
   it('builds the story page into the install, its files from its own folder, told its install is three folders up', () => {

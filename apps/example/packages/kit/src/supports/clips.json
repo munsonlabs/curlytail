@@ -2318,6 +2318,27 @@
           "description": "Turn the clips’ sound on or off"
         }
       }
+    },
+    "screen": {
+      "fields": {
+        "size": {
+          "type": "string",
+          "options": [
+            "phone",
+            "tablet",
+            "desktop"
+          ],
+          "description": "Phone, tablet or desktop, by its width"
+        },
+        "width": {
+          "type": "number",
+          "description": "Its width, in pixels"
+        },
+        "landscape": {
+          "type": "boolean",
+          "description": "Wider than it’s tall: on its side"
+        }
+      }
     }
   },
   "tokens": [

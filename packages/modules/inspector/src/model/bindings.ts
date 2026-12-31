@@ -1,5 +1,5 @@
 import type { Definition, Kit, PropSpec, ValueInScope } from '@curlytail/core'
-import { clone, findNode, valuesInScope } from '@curlytail/core/editing'
+import { clone, findNode, isBuiltinSource, valuesInScope } from '@curlytail/core/editing'
 import { isBuiltIn } from './blocks'
 import type { FieldHints } from '../types'
 
@@ -44,7 +44,8 @@ export function suggestBindings(kit: Kit, definition: Definition, id: string, fi
   const node = findNode(definition.root, id)
   const spec = node && kit.blocks[node.type]
   if (!node || !spec) return {}
-  const values = valuesInScope(kit, definition, id)
+  // Curlytail's own sources (`screen.*`) are for rules, never a block's data guessed by a prop's name.
+  const values = valuesInScope(kit, definition, id).filter((value) => !isBuiltinSource(value.path.split('.')[0]!))
   const hints = isBuiltIn(node.type) ? hintsFor(node.type, fieldHints) : undefined
   const bound: Record<string, string> = {}
   for (const [prop, propSpec] of Object.entries(spec.props)) {

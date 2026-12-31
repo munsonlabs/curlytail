@@ -100,9 +100,9 @@ describe('extendKit', () => {
   it('adds sources and blocks to a kit, leaving the kit as it was', () => {
     const kit = createKit({ sources: [story] })
     const extended = extendKit(kit, { sources: [{ id: 'reader', setup: () => ({}) }], blocks: [badge('Added')] })
-    expect(Object.keys(extended.sources)).toEqual(['story', 'reader'])
+    expect(Object.keys(extended.sources)).toEqual(['story', 'reader', 'screen'])
     expect(extended.blocks.Sticker).toBeDefined()
-    expect(Object.keys(kit.sources)).toEqual(['story'])
+    expect(Object.keys(kit.sources)).toEqual(['story', 'screen'])
     expect(kit.blocks.Sticker).toBeUndefined()
   })
 

@@ -24,7 +24,7 @@ function drawn(node: TreeNode, data: Story, bridge: Bridge = developmentBridge()
 const textOf = (path: string, data: Story, bridge?: Bridge) => drawn(showing(path), data, bridge).get('[data-node-id="shown"]').text()
 
 describe('the kit’s sources', () => {
-  it('are every one a widget can read, in the order a studio lists them', () => {
+  it('are every one a widget can read, in the order a studio lists them, Curlytail’s own screen last', () => {
     expect(Object.keys(exampleKit.sources)).toEqual([
       'story',
       'app',
@@ -48,6 +48,7 @@ describe('the kit’s sources', () => {
       'search',
       'remote',
       'timeline',
+      'screen',
     ])
   })
 

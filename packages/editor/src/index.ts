@@ -30,6 +30,7 @@ export type { Rule, RulePath } from './match/conditions'
 export type {
   ApplyOptions,
   DraftStatus,
+  DrawnWidth,
   Edit,
   Editor,
   EditorMode,

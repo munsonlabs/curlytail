@@ -62,3 +62,4 @@ export type {
   UpdatedDrafts,
   UpdateOptions,
 } from './types'
+export { isBuiltinSource } from './kit/builtinSources'

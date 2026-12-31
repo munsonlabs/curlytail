@@ -89,6 +89,9 @@ describe('a fetch’s problems', () => {
   it('put each fetch in scope, so bindings to it check and one to a fetch it hasn’t don’t', () => {
     const kit = createKit()
     expect(valuesInScope(kit, scores, 'home').map((value) => value.path)).toEqual([
+      'screen.size',
+      'screen.width',
+      'screen.landscape',
       'fetch.scores.data',
       'fetch.scores.loading',
       'fetch.scores.failed',

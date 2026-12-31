@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import type { PageChannel } from '@curlytail/sdk/api'
-import { useEditor } from '@curlytail/editor'
+import { type DrawnWidth, useEditor } from '@curlytail/editor'
 import type { PageLook } from '@curlytail/editor/host'
 import { BaseButton, BaseTooltip, EditorSegmented } from '@curlytail/pegboard'
 import { DevicePanel } from '@curlytail/pegboard/devices'
@@ -10,9 +10,6 @@ import type { PageDrop } from './usePageDrop'
 import { pageDrafts } from './webviews'
 import WebviewPage from './WebviewPage.vue'
 
-// The webview being edited, its whole page, popped out beside the editor, which stays to be worked on: on its drafts as
-// they're edited, a click with the pointer on select opens the widget it lands on. Where visual editing gives
-// `blockDrop`, a block from Insert drops onto it, into the widget under the pointer, and a block on it dragged moves.
 const editor = useEditor()
 const page = editor.service('webviewPage')!
 const blockDrop = editor.service('blockDrop')
@@ -29,6 +26,17 @@ const channel = ref<PageChannel>('drafts')
 // Read as it first opens, by the button or as a pinned panel comes back by itself.
 watch(open, (now) => now && !look.value && void page.pageLook().then((read) => (look.value = read)))
 const show = () => (open.value = !open.value)
+
+// The widths the page draws each widget at, on each device it's been on, for the canvas to draw it the same.
+const measured = reactive(new Map<string, Record<string, number[]>>())
+function drawnOn(device: string, widths: Record<string, number[]>) {
+  measured.set(device, widths)
+  const drawn: Record<string, DrawnWidth[]> = {}
+  for (const [on, byWidget] of measured)
+    for (const [widget, each] of Object.entries(byWidget)) (drawn[widget] ??= []).push(...each.map((value) => ({ label: `On a ${on}`, value })))
+  for (const list of Object.values(drawn)) list.sort((a, b) => a.value - b.value)
+  editor.drawnWidths = drawn
+}
 
 async function pick({ widget, node }: { widget: string; node: string }) {
   if (!editor.widgets.some((each) => each.id === widget)) return
@@ -70,6 +78,7 @@ async function pick({ widget, node }: { widget: string; node: string }) {
         :reload="reload"
         @scale="onScale"
         @pick="pick"
+        @widths="drawnOn"
       />
     </template>
   </DevicePanel>

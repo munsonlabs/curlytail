@@ -1,13 +1,11 @@
 import { POINTER_MESSAGE, POINTER_READY, POINT_ANSWER, POINT_MESSAGE, type PointAsked } from '@curlytail/sdk/api'
 import { DRAFTING, DRAFTING_STYLE } from './drafting'
+import { reportWidths } from './measuring'
 import { MOVING_STYLE, followMoves } from './moving'
 import { PICKING, PICKING_STYLE, pickOnClick } from './picking'
 import { pointAt } from './pointing'
 
-// A page the studio frames, listening to it. Told its pointer mode, on `select` a click picks (`picking.ts`). Asked
-// what's at a point, as a block is dragged over it, it says (`pointing.ts`). On its `drafts`, its parts are outlined and
-// its empty regions shown (`drafting.ts`), and a block dragged on it is followed (`moving.ts`). Only the page framing
-// it is heard, and only for `library`.
+// Only the page framing it is heard, and only for `library`.
 export function listenToStudio(library: string, { drafts = false }: { drafts?: boolean } = {}): () => void {
   const parent = globalThis.parent
   if (!parent || parent === globalThis.window) return () => {}
@@ -17,6 +15,7 @@ export function listenToStudio(library: string, { drafts = false }: { drafts?: b
   root.classList.toggle(DRAFTING, drafts)
   const picking = () => root.classList.contains(PICKING)
   const moves = drafts ? followMoves(library, parent, picking) : undefined
+  const stopMeasuring = drafts ? reportWidths(library, parent) : undefined
   const stopPicking = pickOnClick(library, parent, picking, () => moves?.justMoved() ?? false)
 
   function heard(event: MessageEvent) {
@@ -35,6 +34,7 @@ export function listenToStudio(library: string, { drafts = false }: { drafts?: b
     removeEventListener('message', heard)
     stopPicking()
     moves?.stop()
+    stopMeasuring?.()
     root.classList.remove(PICKING, DRAFTING)
     style.remove()
   }

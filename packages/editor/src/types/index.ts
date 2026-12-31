@@ -109,6 +109,11 @@ export interface ApplyOptions {
 
 export type Pointer = 'select' | 'try'
 
+export interface DrawnWidth {
+  label: string
+  value: number
+}
+
 // What an edit is, as a guard is asked about it: another widget opened, or any change to the widgets, samples or look.
 export type EditKind = 'open' | 'change'
 
@@ -150,6 +155,9 @@ export interface Editor {
   canvas: HTMLElement | undefined
   // How far down the canvas an overlay covers it, in px (a plugin's prompt, say): the frames are drawn below it.
   coveredTop: number
+  // By widget id, the widths a page draws it at, named for where (a plugin's, as a webview's page says them): the canvas
+  // offers them beside its own.
+  drawnWidths: Record<string, DrawnWidth[]>
   variant: VariantChoice
   readonly pinned: string | undefined
   readonly samples: readonly unknown[]

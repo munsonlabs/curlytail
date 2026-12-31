@@ -5,6 +5,8 @@ import {
   type DraftsMessage,
   MOVE_MESSAGE,
   type MoveMessage,
+  PART_WIDTHS_MESSAGE,
+  type PartWidths,
   PICK_MESSAGE,
   POINTER_MESSAGE,
   POINTER_READY,
@@ -13,15 +15,10 @@ import {
   type PointAnswer,
   postDrafts,
 } from '@curlytail/sdk/api'
-import { DEVICES, DeviceFrame, FRAME_ALLOW, type DeviceId, type DevicePlatform } from '@curlytail/pegboard/devices'
+import { DeviceFrame, FRAME_ALLOW, deviceOf, type DeviceId, type DevicePlatform } from '@curlytail/pegboard/devices'
 import { DropIndicator } from '@curlytail/pegboard/drag'
 import { type PageDrop, usePageDrop } from './usePageDrop'
 
-export type { PageDrop }
-
-// The webview's whole page as a reader gets it, on a device, fitted: on the drafts, posted them as they change; in
-// `select`, a click on it picks the widget it lands on. With `drop`, a block dragged over it on the drafts, from Insert
-// or from the page itself, is marked where it would go, the page saying what's under the pointer, and dropped there.
 const props = withDefaults(
   defineProps<{
     at: (channel: PageChannel) => string | undefined
@@ -36,7 +33,6 @@ const props = withDefaults(
     zoom?: 'fit' | number
     spin?: number
     reload?: number
-    arrive?: boolean
   }>(),
   {
     drafts: undefined,
@@ -48,12 +44,15 @@ const props = withDefaults(
     zoom: 'fit',
     spin: 0,
     reload: 0,
-    arrive: true,
   },
 )
-const emit = defineEmits<{ pick: [picked: { widget: string; node: string }]; scale: [scale: number] }>()
+const emit = defineEmits<{
+  pick: [picked: { widget: string; node: string }]
+  scale: [scale: number]
+  widths: [device: string, widths: PartWidths['widths']]
+}>()
 
-const deviceLabel = computed(() => DEVICES.find((each) => each.id === props.device)?.label ?? 'phone')
+const deviceLabel = computed(() => deviceOf(props.device).label)
 // The device's, as it fits the room: what the page's own pixels are scaled by.
 const scale = ref(1)
 function scaled(next: number) {
@@ -88,6 +87,7 @@ function heard(event: MessageEvent) {
   if (event.data.type === PICK_MESSAGE) emit('pick', { widget: String(event.data.widget), node: String(event.data.node) })
   if (event.data.type === POINT_ANSWER) answered(event.data as PointAnswer)
   if (event.data.type === MOVE_MESSAGE) followed(event.data as MoveMessage)
+  if (event.data.type === PART_WIDTHS_MESSAGE) emit('widths', deviceLabel.value, (event.data as PartWidths).widths)
 }
 
 onMounted(() => addEventListener('message', heard))
@@ -102,7 +102,6 @@ onBeforeUnmount(() => removeEventListener('message', heard))
       :tilted="tilted"
       :zoom="zoom"
       :spin="spin"
-      :arrive="arrive"
       :label="`The page on a ${deviceLabel}`"
       @scale="scaled"
     >
