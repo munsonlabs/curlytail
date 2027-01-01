@@ -39,7 +39,12 @@ describe('createHost', () => {
     expect(workspace.kit).toBe(kit)
     expect(workspace.samples.value).toEqual([{ id: 'kit' }])
     await vi.waitFor(() => expect(workspace.samples.value).toEqual([{ id: 'kept', type: 'article' }]))
-    expect([workspace.sampleKey({ id: 'a' }), workspace.kitSamples, workspace.ownerLook.value]).toEqual(['a', [{ id: 'kit' }], {}])
+    expect([workspace.sampleKey({ id: 'a' }), workspace.sampleType({ type: 'article' }), workspace.kitSamples, workspace.ownerLook.value]).toEqual([
+      'a',
+      'article',
+      [{ id: 'kit' }],
+      {},
+    ])
     expect(workspace.widgets.map((widget) => widget.id)).toEqual(['card'])
   })
 
@@ -137,7 +142,7 @@ describe('createHost', () => {
     await host.readApp()
     const workspace = host.workspaceFor('news.reels')!
     expect(workspace).toMatchObject({ owner: 'news', title: 'Reels', keptParts: {}, page: { label: 'Reels' } })
-    expect([workspace.sampleKey({ id: 'b' }), workspace.kitSamples]).toEqual(['b', []])
+    expect([workspace.sampleKey({ id: 'b' }), workspace.sampleType({ type: 'video' }), workspace.kitSamples]).toEqual(['b', 'video', []])
     expect(host.phoneFor('news.reels')).toMatchObject({ label: 'Reels', icon: 'i-lucide-smartphone' })
     expect(host.workspaceFor('news')!.owner).toBeUndefined()
   })

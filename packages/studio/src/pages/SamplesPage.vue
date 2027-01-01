@@ -120,7 +120,8 @@ const COLUMNS = [
 ]
 const listed = computed(() =>
   samples.value.map((sample, at) => {
-    const { id, type } = (sample ?? {}) as { id?: unknown; type?: unknown }
+    const id = workspace.sampleKey(sample)
+    const type = workspace.sampleType(sample)
     return { key: at, id: String(id ?? '—'), type: String(type ?? '') }
   }),
 )

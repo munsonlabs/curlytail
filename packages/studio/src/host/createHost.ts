@@ -8,7 +8,7 @@ import { hostAccess } from './access'
 import { useBranding } from './branding'
 import { libraryFonts } from './libraryFonts'
 import { libraryImages } from './libraryImages'
-import { sampleId } from './librarySamples'
+import { sampleId, typeOfSample } from './librarySamples'
 import { libraryWorkspace } from './libraryWorkspace'
 import { moduleParts } from './moduleParts'
 import { libraryPhone } from './phone'
@@ -19,6 +19,7 @@ const unwrapped = (given: HostApp | { default: HostApp }): HostApp => ('default'
 // In place, not spread: a spread would read `kit`, which is read only as it's asked for.
 function withSampleHelpers(workspace: Partial<LibraryWorkspace>): LibraryWorkspace {
   workspace.sampleKey ??= sampleId
+  workspace.sampleType ??= typeOfSample
   workspace.kitSamples ??= []
   workspace.setSamples ??= async () => {}
   return workspace as LibraryWorkspace

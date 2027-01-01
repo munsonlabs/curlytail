@@ -9,6 +9,9 @@ const NOT_READ = "The library's samples couldn't be read, so nothing is saved ov
 // A sample is known by its id, unless the app says otherwise (`sampleKey`).
 export const sampleId: SampleKey = (sample) => (sample as { id?: unknown } | undefined)?.id
 
+// What kind of sample it is, its `type`, unless the app says where it keeps one (`sampleType`).
+export const typeOfSample: SampleKey = (sample) => (sample as { type?: unknown } | undefined)?.type
+
 function samplesOf({ feeds, list }: KeptSamples, loaded: LoadedFeed[], kitSamples: readonly unknown[], sampleKey?: SampleKey): unknown[] {
   if (!feeds?.length) return list ?? [...kitSamples]
   return mergeSamples([...loaded.map((feed) => feed.list ?? []), list ?? []], sampleKey)

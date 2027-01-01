@@ -28,6 +28,7 @@ export interface App {
   layouts?: unknown[]
   context?: object
   sampleKey?: (sample: unknown) => unknown
+  sampleType?: (sample: unknown) => unknown
   inspector?: { fieldHints?: Record<string, Record<string, string[]>> }
   webviews?: AppWebviewSpec[]
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined

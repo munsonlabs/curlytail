@@ -15,6 +15,7 @@ const KEYS = [
   'layouts',
   'context',
   'sampleKey',
+  'sampleType',
   'inspector',
   'webviews',
   'samplesFrom',
@@ -38,6 +39,8 @@ function appProblem(app: unknown): string | undefined {
   if (app.context !== undefined && !isRecord(app.context)) return "the app's context is what its widgets read of the app: { subscriber: false }"
   if (app.sampleKey !== undefined && typeof app.sampleKey !== 'function')
     return "the app's sampleKey is a function, a sample's key: (story) => story.id"
+  if (app.sampleType !== undefined && typeof app.sampleType !== 'function')
+    return "the app's sampleType is a function, what kind of sample it is: (story) => story.type"
   if (app.samplesFrom !== undefined && typeof app.samplesFrom !== 'function')
     return "the app's samplesFrom is a function, a feed's samples from its JSON: (json) => json.items"
   if (app.previewFiles !== undefined && typeof app.previewFiles !== 'function')

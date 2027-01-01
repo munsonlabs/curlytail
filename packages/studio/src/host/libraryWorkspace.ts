@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { templateOf } from './template'
 import type { Client } from '@curlytail/sdk/client'
 import type { HostApp, KitFor, LibraryWorkspace } from '@curlytail/editor/host'
-import { librarySamples, sampleId } from './librarySamples'
+import { librarySamples, sampleId, typeOfSample } from './librarySamples'
 
 // The files an app's page reads as a site of its own, made by the app from the library's samples: sent only when changed.
 function previewSaver({
@@ -67,6 +67,7 @@ export function libraryWorkspace({
     resetSamples: own.resetSamples,
     ownSamples: own.ownSamples,
     sampleKey: app.sampleKey ?? sampleId,
+    sampleType: app.sampleType ?? typeOfSample,
     kitSamples,
     // An app's library is part of no other, so draws under no other's look.
     ownerLook: ref({}),

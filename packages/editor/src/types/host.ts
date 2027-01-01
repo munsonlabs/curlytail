@@ -118,6 +118,7 @@ export interface HostApp {
   layouts?: unknown[]
   context?: Record<string, unknown>
   sampleKey?: SampleKey
+  sampleType?: SampleKey
   samplesFrom?: FetchSamplesOptions['from']
   preview?: string
   previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
@@ -144,6 +145,7 @@ export interface LibraryWorkspace {
   resetSamples?: () => Promise<void>
   ownSamples?: Ref<boolean>
   sampleKey: SampleKey
+  sampleType: SampleKey
   kitSamples: readonly unknown[]
   // The look of the library it's part of, drawn under its own: a webview's library's. Any other library's is empty.
   ownerLook: Ref<TokenValues>

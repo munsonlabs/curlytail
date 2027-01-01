@@ -52,6 +52,20 @@ describe('a library’s Theme and Samples pages, in a browser', () => {
     await expect.poll(() => news!.samples).toEqual({})
   })
 
+  it('lists each sample by the id and kind its app says it keeps', async () => {
+    serve()
+    const entry = (sample: unknown) => (sample as { entry: { id: string; type: string } }).entry
+    const nested = {
+      ...stories,
+      samples: [{ entry: { id: 'quay', type: 'video' } }],
+      sampleKey: (s: unknown) => entry(s).id,
+      sampleType: (s: unknown) => entry(s).type,
+    }
+    unmount = mountStudio('/libraries/news/samples', { app: nested })
+    await expect.element(page.getByRole('cell', { name: 'quay' })).toBeVisible()
+    await expect.element(page.getByRole('cell', { name: 'video' })).toBeVisible()
+  })
+
   it('keeps the library’s feeds when samples are added beside theirs and saved', async () => {
     const feeds = [{ id: 'home', url: 'https://feed.example.com/home', label: 'Home' }]
     const [news] = serve([{ id: 'news', name: 'News', createdAt: '2026-01-01T00:00:00.000Z', drafts: [card], samples: { feeds } }])
