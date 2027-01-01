@@ -1,13 +1,14 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build } from 'vite'
-import type { InlineConfig } from 'vite'
+import type { InlineConfig, Plugin } from 'vite'
 import { writeKits } from './buildInstall'
 import { elementConfig } from './elementBuild'
 import { ELEMENT_SCRIPT } from './elementScript'
 import { type Kits, kitOf } from './kitOf'
 import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
+import { takingTurns } from './takingTurns'
 import { type PagesAt, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, writeAppJson } from './writeAppJson'
 import type { Resolving } from './resolving'
@@ -36,9 +37,14 @@ interface Part {
   readsKits?: boolean
 }
 
-// Settles once its first build is done, calling `built` after that one and every one after it.
-async function watchPart({ config }: Part, built: () => Promise<void>, failed: (error?: Error) => void): Promise<Watcher> {
-  const watcher = (await build({ ...config, build: { ...config.build, watch: {} } })) as unknown as Watcher
+// Settles once its first build is done, calling `built` after that one and every one after it. It takes its `turn` with
+// the install's other parts, built in the same process.
+async function watchPart({ config }: Part, turn: Plugin, built: () => Promise<void>, failed: (error?: Error) => void): Promise<Watcher> {
+  const watcher = (await build({
+    ...config,
+    plugins: [...(config.plugins ?? []), turn],
+    build: { ...config.build, watch: {} },
+  })) as unknown as Watcher
   return new Promise((resolve) => {
     let first = true
     watcher.on('event', (event) => {
@@ -105,10 +111,12 @@ export async function devInstall({
         warn(`${part.what} built, but app.json wasn't written: ${(error as Error).message}`)
       }
     }))
+  const turn = takingTurns()
   const watchers = await Promise.all(
     parts.map((part) =>
       watchPart(
         part,
+        turn(),
         () => written(part),
         (error) => warn(`${part.what} didn't build: ${error?.message}`),
       ),

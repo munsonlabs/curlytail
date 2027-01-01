@@ -8,6 +8,7 @@ The `./vite` entry: an app installed beside its pages, and nothing of Node anywh
 | `options.ts`           | `optionsProblem(options)`: what's wrong with them, as a sentence, or nothing                                    |
 | `studioEntry.ts`       | `studioEntryConfig`: the studio entry's own Vite build                                                          |
 | `devInstall.ts`        | `devInstall`: the install built in watch mode into a folder, for `vite dev`                                     |
+| `takingTurns.ts`       | `takingTurns()`: a plugin for each of builds in one process, so no two read their modules at once               |
 | `serveFolder.ts`       | `serveFolder(at, folder)`: that folder served at `at` as a static host would                                    |
 | `readShared.ts`        | `readShared(root, resolving)`: the modules a page shares, and its key                                           |
 | `resolving.ts`         | `Resolving`: the app's aliases and conditions, carried to each build of its install so they read the same files |
@@ -24,7 +25,9 @@ The `./vite` entry: an app installed beside its pages, and nothing of Node anywh
 
 - `curlytail.ts` does nothing in a dev server that watches nothing, which only loads modules. Its `api.studioEntry()`
   is the studio entry's path, for the `curlytail` command.
-- `devInstall.ts` builds one at a time, then works out again what the kits can draw, and writes `app.json`.
+- `devInstall.ts` watches every part at once, but they take turns reading their modules: Vue's plugin keeps what it's
+  read of a `.vue` file for the whole process, so builds with other roots would mix up a component's scoped styles.
+  After each build it works out again what the kits can draw, and writes `app.json`, one at a time.
 - `serveFolder.ts` serves to any origin, and never caches.
 - `buildInstall.ts` builds into a folder apart, then copies it to `<at><version>/` and writes `app.json` beside it.
 - `readBuild` hashes every file in the folder as its version, so the same files are the same version.
