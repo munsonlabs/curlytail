@@ -39,12 +39,12 @@ The foundation every app and studio uses, the hosts that run a studio, the UI ki
 
 ## Apps
 
-| App                            | What it is                                                                                           |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| [`apps/studio`](apps/studio)   | The studio as it's deployed: plain static files on Cloudflare Pages                                  |
-| [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own             |
-| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its page, its newsroom (`npm run dev:example`) |
-| [`apps/docs`](apps/docs)       | The docs site, drawn by pegboard, at `curlytail-docs.pages.dev` (`npm run dev:docs`)                 |
+| App                            | What it is                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [`apps/studio`](apps/studio)   | The studio as it's deployed: plain static files on Cloudflare Pages                               |
+| [`apps/api`](apps/api)         | The studio's API as it's deployed: a Cloudflare Worker over R2, at an address of its own          |
+| [`apps/example`](apps/example) | The example app, the deployed demo: a news app's kit, its page, its admin (`npm run dev:example`) |
+| [`apps/docs`](apps/docs)       | The docs site, drawn by pegboard, at `curlytail-docs.pages.dev` (`npm run dev:docs`)              |
 
 ## Running it
 
@@ -56,7 +56,7 @@ npm install                                     # Node is the version in .node-v
 npx vp config --no-agent                        # the git hooks: vp check --fix on what you stage (--no-agent: AGENTS.md is ours)
 npx vp exec playwright install chromium webkit  # browsers for the test/browser/ specs
 
-npm run dev:example                             # the studio on 5197, its API on 5198, the example app on 5320 and its newsroom on 5330
+npm run dev:example                             # the studio on 5197, its API on 5198, the example app on 5320, its admin on 5330 and its sign-in on 5340
 npm run dev:oidc                                # the same, signing in through an OIDC provider in Docker
 npx vp check                                    # format, lint and types
 npx vp run -r typecheck                         # every package's types, each by its own tsconfig
@@ -98,8 +98,8 @@ what it reads:
 - Every package's tests, the browser specs in Chromium; in WebKit too on `main` and as a pull request opens, not on
   each push after it.
 - The whole loop in Chromium (`apps/studio/test/loop/`): a widget of the example app's kit edited in the studio,
-  published through the API, and drawn by the app. The example's newsroom holding the studio, signed in through the stand-in
-  provider (`apps/example/newsroom/test/`).
+  published through the API, and drawn by the app. The example's admin holding the studio, signed in through the example's
+  sign-in (`apps/example/admin/test/`).
 - `npm run build`, then `npm run checks:built`: core's and pegboard's sizes against their budgets, core's stylesheet,
   a bare app, an app outside the repo, and what each public package ships.
 - `npm run checks` ([`buildtools/checks`](buildtools/checks)), the build tools' own tests and types

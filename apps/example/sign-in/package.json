@@ -1,0 +1,18 @@
+{
+  "name": "example-sign-in",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example's sign-in on this machine: a stand-in OIDC provider whose sign-in page takes any email.",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --port 5340 --strictPort",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@curlytail/sdk": "*"
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.1.6",
+    "@munsonlabs/shipkit": "*"
+  }
+}

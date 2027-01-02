@@ -23,7 +23,7 @@ export default defineConfig({
           'vp check',
           'vp run -r --cache --concurrency-limit 1 test',
           'vp run --cache studio-app#test:loop',
-          'vp run --cache example-newsroom#test:loop',
+          'vp run --cache example-admin#test:loop',
           'vp run --cache test:buildtools',
           'vp run --cache typecheck:buildtools',
           'vp run -r --cache build',

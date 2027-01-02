@@ -7,7 +7,7 @@ The example app's bridge: what its native side gives a page, tells it as things 
 | `.`   | `startBridge()`, a pretend one for a test or a desk (`developmentBridge`), and the bridge's types |
 
 - `startBridge()` is the page's bridge, put on the page as `window.exampleBridge` (`putOnPage`).
-- `developmentBridge` is a bridge on a pretend native side, for a page with none: a test, or the newsroom's desk.
+- `developmentBridge` is a bridge on a pretend native side, for a page with none: a test, or the admin's Editor page.
 - `followsAll` asks whether every term given is followed.
 - The types are a story, an edition, a feed's page, a message, an update and the bridge.
 

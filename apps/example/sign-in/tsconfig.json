@@ -1,0 +1,5 @@
+{
+  "extends": "@munsonlabs/shipkit/tsconfig/lib",
+  "include": ["src/**/*.ts", "*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

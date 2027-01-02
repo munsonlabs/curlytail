@@ -6,10 +6,10 @@ import type { SignInOptions } from '@curlytail/studio'
 const SIGNED_IN_PATH = '/signed-in'
 
 /**
- * The newsroom's own sign-in, any standard OIDC provider's code flow with PKCE (`oidc-client-ts`): its token, for the
+ * The admin's own sign-in, any standard OIDC provider's code flow with PKCE (`oidc-client-ts`): its token, for the
  * API it's asked for (`audience`), is what the studio sends.
  */
-export function newsroomSignIn({ issuer, clientId, audience }: SignInOptions) {
+export function adminSignIn({ issuer, clientId, audience }: SignInOptions) {
   const forTheApi = audience ? { resource: audience } : undefined
   const manager = new UserManager({
     authority: issuer,
@@ -69,4 +69,4 @@ export function newsroomSignIn({ issuer, clientId, audience }: SignInOptions) {
   }
 }
 
-export type NewsroomSignIn = ReturnType<typeof newsroomSignIn>
+export type AdminSignIn = ReturnType<typeof adminSignIn>

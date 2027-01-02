@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { useNewsroom } from '../newsroom'
+import { useAdmin } from '../admin'
 
-const { signIn } = useNewsroom()
+const { signIn } = useAdmin()
 </script>
 
 <template>
   <div class="home">
-    <h1 class="home-title">The newsroom</h1>
+    <h1 class="home-title">Admin</h1>
     <p class="home-lead">Where the app’s editors change what its readers see, signed in as themselves.</p>
     <div class="home-places">
-      <RouterLink to="/desk" class="home-place">
-        <strong class="home-place-name">The desk</strong>
+      <RouterLink to="/editor" class="home-place">
+        <strong class="home-place-name">The editor</strong>
         <span class="home-place-what">Today’s pull quote, edited in a panel and saved when you say.</span>
       </RouterLink>
       <RouterLink to="/studio/" class="home-place">

@@ -6,12 +6,12 @@ import { CurlytailEditor } from '@curlytail/studio/editor'
 import { visualEditing } from '@curlytail/studio/modules/inspector'
 import { developmentBridge } from 'example-bridge'
 import { editions, exampleKit, samples } from 'example-kit'
-import { useNewsroom } from '../newsroom'
+import { useAdmin } from '../admin'
 import { useLibraryDrafts } from './libraryDrafts'
 
 const props = defineProps<{ library: string; widget: string }>()
 
-const { api, signIn } = useNewsroom()
+const { api, signIn } = useAdmin()
 const client = createClient({ base: api, headers: signIn.headers, unauthorized: () => void signIn.signIn(location.pathname) })
 const drafts = useLibraryDrafts(client, props.library)
 void drafts.load()

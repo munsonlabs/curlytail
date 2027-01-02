@@ -2,12 +2,12 @@
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { createStudioApp } from '@curlytail/studio'
 import { modules } from '../modules'
-import { useNewsroom } from '../newsroom'
+import { useAdmin } from '../admin'
 
-const { api, signIn } = useNewsroom()
+const { api, signIn } = useAdmin()
 const panel = useTemplateRef<HTMLElement>('panel')
 
-// Under /studio/ of the newsroom's address, sending the newsroom's token; refused, the newsroom signs in again.
+// Under /studio/ of the admin's address, sending the admin's token; refused, the admin signs in again.
 const studio = createStudioApp({
   embedded: true,
   base: '/studio/',

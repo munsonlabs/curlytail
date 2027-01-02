@@ -14,7 +14,7 @@ export default defineConfig({
   },
   run: {
     tasks: {
-      // The studio, its API, the app and the newsroom together, signed in through the newsroom's stand-in provider.
+      // The studio, its API, the app and its admin together, signed in through the example's sign-in.
       dev: { command: 'node dev.ts', cache: false },
       // Build, pack, check against each environment's studio, deploy into deploy/: never cached, as it asks studios
       // what's live. Node runs it as it is, so what it imports is built first.

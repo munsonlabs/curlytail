@@ -1,8 +1,8 @@
 {
-  "name": "example-newsroom",
+  "name": "example-admin",
   "version": "0.0.0",
   "private": true,
-  "description": "The example's newsroom: its editors' own pages, holding the whole studio and a widget's editor alone.",
+  "description": "The example's admin: its editors' own pages, holding the whole studio and a widget's editor alone.",
   "type": "module",
   "scripts": {
     "dev": "vp dev --port 5330 --strictPort",
@@ -22,7 +22,6 @@
     "vue-router": "4.6.4"
   },
   "devDependencies": {
-    "@hono/node-server": "2.1.6",
     "@munsonlabs/shipkit": "*",
     "playwright": "*"
   }
