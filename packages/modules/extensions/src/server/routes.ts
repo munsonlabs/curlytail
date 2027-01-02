@@ -7,7 +7,7 @@ import type { ExtensionsRouteContext, ExtensionsRouter, ExtensionsServerOptions 
 import { extensionList } from './extensionList'
 import { fetchedZip } from './fetchedZip'
 
-const MOST_BLOCKS_JSON = 64 * 1024
+const MAX_BLOCKS_JSON = 64 * 1024
 
 // Files sent as base64 by path, as their bytes; nothing for what isn't.
 function filesOf(sent: unknown): Record<string, Uint8Array> | undefined {
@@ -21,7 +21,7 @@ function filesOf(sent: unknown): Record<string, Uint8Array> | undefined {
   }
 }
 
-const isBlocks = (blocks: unknown): blocks is Record<string, BlockSpec> => isRecord(blocks) && JSON.stringify(blocks).length <= MOST_BLOCKS_JSON
+const isBlocks = (blocks: unknown): blocks is Record<string, BlockSpec> => isRecord(blocks) && JSON.stringify(blocks).length <= MAX_BLOCKS_JSON
 
 // A webview has its library's extensions, so its id isn't one here.
 const known = (context: ExtensionsRouteContext) => knownLibrary(context, { webviews: false })
@@ -59,7 +59,7 @@ export function extensionsRoutes(router: ExtensionsRouter, { fetch, onThisMachin
   router.put('/:library/:id/blocks', async (request, context) => {
     const library = await known(context)
     const { blocks } = (await bodyOf(request)) as { blocks?: unknown }
-    if (!isBlocks(blocks)) throw new ServerError(`Send { blocks: { <type>: <its spec> } }, at most ${MOST_BLOCKS_JSON / 1024} KB.`)
+    if (!isBlocks(blocks)) throw new ServerError(`Send { blocks: { <type>: <its spec> } }, at most ${MAX_BLOCKS_JSON / 1024} KB.`)
     const change = context.store.oneAtATime(extensionList(context.store).saveBlocks)
     return Response.json({ extensions: await change(library, context.params.id!, blocks) })
   })

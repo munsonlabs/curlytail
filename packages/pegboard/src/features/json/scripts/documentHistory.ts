@@ -2,7 +2,7 @@ import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { AsideChange, DocumentHistory, HistoryStep, JsonDocument } from '../../../types/json'
 
-const MOST_STEPS = 100
+const MAX_STEPS = 100
 const BURST_MS = 800
 
 // A copy of the document as it was: JSON, as it is (Vue proxies, which structuredClone refuses, included).
@@ -12,7 +12,7 @@ const stepOf = <Document, Aside>(document: Document, aside: AsideChange<Aside> |
   aside ? { document: clone(document), aside: clone(aside) } : { document: clone(document) }
 
 /**
- * Undo over whole documents, the last `MOST_STEPS` kept. A `burst` (typing) records at most once per `BURST_MS`, so one
+ * Undo over whole documents, the last `MAX_STEPS` kept. A `burst` (typing) records at most once per `BURST_MS`, so one
  * undo takes it back. A step may carry what else it changed (`aside`), before and after.
  */
 export function documentHistory<Document = JsonDocument, Aside = unknown>(): DocumentHistory<Document, Aside> {
@@ -25,7 +25,7 @@ export function documentHistory<Document = JsonDocument, Aside = unknown>(): Doc
     const stillInBurst = burst && now - lastRecordedAt < BURST_MS
     lastRecordedAt = now
     if (stillInBurst) return
-    past.value = [...past.value, stepOf(before, aside)].slice(-MOST_STEPS)
+    past.value = [...past.value, stepOf(before, aside)].slice(-MAX_STEPS)
     future.value = []
   }
   function undo(current: Document) {

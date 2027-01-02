@@ -9,7 +9,7 @@ export const IMAGE_FORMATS: Record<string, string> = {
 }
 
 // Logos and artwork, not a photo library.
-export const MOST_IMAGE_BYTES = 5 * 1024 * 1024
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 export const imageName = (name: string | undefined) =>
   (name ?? '')

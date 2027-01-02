@@ -8,6 +8,6 @@ export {
   isModuleAddress,
   manifestOf,
   MAX_EXTENSION_BYTES,
-  MOST_EXTENSIONS,
+  MAX_EXTENSIONS,
 } from './addresses'
 export type { ExtensionManifest } from '../types'

@@ -1,9 +1,9 @@
-import { MOST_FEEDS } from '@curlytail/sdk/api'
+import { MAX_FEEDS } from '@curlytail/sdk/api'
 import { isObject, isWebAddress } from './values'
 
 function feedsProblem(feeds: unknown): string | undefined {
   if (!Array.isArray(feeds)) return 'A library’s feeds are a list: [{ url, label }].'
-  if (feeds.length > MOST_FEEDS) return `A library loads from ${MOST_FEEDS} feeds at most.`
+  if (feeds.length > MAX_FEEDS) return `A library loads from ${MAX_FEEDS} feeds at most.`
   if (!feeds.every((feed) => isObject(feed) && isWebAddress(feed.url))) return 'Each feed is { url, label }, its address an http(s) one.'
   if (!feeds.every((feed) => feed.label === undefined || (typeof feed.label === 'string' && feed.label.length <= 80)))
     return 'A feed’s label is a few words.'

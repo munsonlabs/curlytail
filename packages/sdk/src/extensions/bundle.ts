@@ -2,7 +2,7 @@ import { isRecord } from '@curlytail/core/definitions'
 import { EXTENSION_MANIFEST, extensionFileType, manifestOf, MAX_EXTENSION_BYTES } from '@curlytail/core/extensions'
 import type { ExtensionManifest } from '@curlytail/core/extensions'
 
-export const MOST_EXTENSION_FILES = 200
+export const MAX_EXTENSION_FILES = 200
 
 // Each file's path, and its bytes.
 export type ExtensionFiles = Record<string, Uint8Array>
@@ -16,7 +16,7 @@ export interface ExtensionBundle {
 export type BundleFound = { bundle: ExtensionBundle; problem?: undefined } | { bundle?: undefined; problem: string }
 
 export const EXTENSION_TOO_BIG = `An extension is at most ${MAX_EXTENSION_BYTES / 1024 / 1024} MB unpacked: a few blocks, not an app`
-export const EXTENSION_TOO_MANY = `An extension has at most ${MOST_EXTENSION_FILES} files`
+export const EXTENSION_TOO_MANY = `An extension has at most ${MAX_EXTENSION_FILES} files`
 
 const ENTRY_NAMES = ['index.js', 'index.mjs']
 
@@ -75,7 +75,7 @@ function entryOf(files: ExtensionFiles, own: ExtensionManifest | undefined): str
 const sizeOf = (files: ExtensionFiles): number => Object.values(files).reduce((sum, bytes) => sum + bytes.length, 0)
 
 function sizeProblem(files: ExtensionFiles): string | undefined {
-  if (Object.keys(files).length > MOST_EXTENSION_FILES) return EXTENSION_TOO_MANY
+  if (Object.keys(files).length > MAX_EXTENSION_FILES) return EXTENSION_TOO_MANY
   if (sizeOf(files) > MAX_EXTENSION_BYTES) return EXTENSION_TOO_BIG
   return undefined
 }

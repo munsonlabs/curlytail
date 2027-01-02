@@ -6,8 +6,8 @@ import { libraryFile, publishedFile } from './places'
 import { acceptUpload, notForWebview, startsWith } from './uploads'
 
 // A family in a few weights, not a foundry.
-const MOST_FONT_BYTES = 2 * 1024 * 1024
-const MOST_FACES = 40
+const MAX_FONT_BYTES = 2 * 1024 * 1024
+const MAX_FACES = 40
 
 const FONT_FILE = /^[a-z0-9][a-z0-9-]{0,60}\.[a-z0-9]{7}\.(?:woff2|woff|ttf|otf)$/
 
@@ -25,7 +25,7 @@ const FONT_UPLOAD = {
   what: 'font',
   expected: 'A font is a .woff2, .woff, .ttf or .otf file.',
   formats: FONT_FORMATS,
-  maxBytes: MOST_FONT_BYTES,
+  maxBytes: MAX_FONT_BYTES,
   isKind: (bytes: Uint8Array, ending: string) => startsWith(bytes, STARTS[ending]),
 }
 
@@ -84,7 +84,7 @@ export function fontStore({ storage, readJson, writeJson }: JsonFiles) {
     const { name, file, bytes, ending } = acceptUpload(sent, FONT_UPLOAD)
     const before = await kept(id)
     if (before.faces.some((face) => face.file === file)) return fonts(id)
-    if (before.faces.length >= MOST_FACES) throw new ServerError(`A library has at most ${MOST_FACES} font files.`)
+    if (before.faces.length >= MAX_FACES) throw new ServerError(`A library has at most ${MAX_FACES} font files.`)
     const guessed = faceFromFileName(name)
     const { family, weight, style } = isObject(sent) ? sent : {}
     const face = checkedFace({ file, family: family ?? guessed.family, weight: weight ?? guessed.weight, style: style ?? guessed.style })

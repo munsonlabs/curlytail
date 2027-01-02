@@ -1,7 +1,7 @@
 import { slug } from '../definitions/slug'
 import type { ExtensionManifest } from '../types'
 
-export const MOST_EXTENSIONS = 8
+export const MAX_EXTENSIONS = 8
 
 export const MAX_EXTENSION_BYTES = 5 * 1024 * 1024
 
@@ -64,7 +64,7 @@ export const isExtension = (value: unknown): value is string =>
   typeof value === 'string' && value.endsWith('/') && (isKeptCopy(value) || isExtensionAddress(value))
 
 export const extensionsOf = (value: unknown): string[] =>
-  Array.isArray(value) ? [...new Set(value.filter(isExtension))].slice(0, MOST_EXTENSIONS) : []
+  Array.isArray(value) ? [...new Set(value.filter(isExtension))].slice(0, MAX_EXTENSIONS) : []
 
 const isModulePath = (path: unknown): path is string => isExtensionPath(path) && /\.m?js$/.test(path)
 

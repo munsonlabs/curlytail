@@ -27,7 +27,7 @@ export interface BuilderOptions<App extends BuildApp> {
 const KEPT = 50
 
 // Builds run at once, each a model and a browser on this machine: one more is refused until one's done.
-const MOST_RUNNING = 3
+const MAX_RUNNING = 3
 
 const libraryOf = ({ library }: Partial<BuildRequest>) =>
   typeof library === 'string' ? { id: library } : library && typeof library.id === 'string' ? library : undefined
@@ -70,8 +70,8 @@ export function createBuilder<App extends BuildApp>({ studio, load, studioFor, h
   function start({ login, ...request }: BuildRequest): OrProblem<{ job: BuildJob }> {
     const problem = refusal(request)
     if (problem) return { problem }
-    if ([...jobs.values()].filter((each) => each.status === 'running').length >= MOST_RUNNING)
-      return { problem: `This AI is running ${MOST_RUNNING} builds already: ask again once one’s done.` }
+    if ([...jobs.values()].filter((each) => each.status === 'running').length >= MAX_RUNNING)
+      return { problem: `This AI is running ${MAX_RUNNING} builds already: ask again once one’s done.` }
     const job: BuildJob = { job: randomUUID(), status: 'running', library: libraryOf(request)!.id, startedAt: new Date().toISOString(), steps: [] }
     const step: OnBuildStep = (text, fields) => {
       job.steps.push({ at: new Date().toISOString(), text, ...fields })

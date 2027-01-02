@@ -37,7 +37,7 @@ Finding and loading one is `@curlytail/core/extensions`', and zipping and checki
   `extensions/<name>.<fingerprint>/`, with an `extension.json`, so the same build is the same copy. One taken off or
   replaced stays while a release names it, and goes once none does.
 - **The server checks again.** A zip is unzipped in the page and sent as its files, but anything can send them, so
-  the server checks them with the sdk's `bundleProblem`. At most `MOST_EXTENSIONS` are kept a library.
+  the server checks them with the sdk's `bundleProblem`. At most `MAX_EXTENSIONS` are kept a library.
 - **Fetching is guarded.** `/fetch` takes https, or http on this machine while one's being made. It never fetches a
   private host as written or through a redirect (`@curlytail/sdk/addresses`), unless the module is made with
   `onThisMachine`, never by the address a request names. It takes at most `MAX_EXTENSION_BYTES`, within 15 seconds.

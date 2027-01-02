@@ -21,8 +21,8 @@ defineOptions({ name: 'CurlytailRating' })
 const props = defineProps(blockProps(spec))
 
 // At most ten: a max typed as 50000 would draw that many stars and hang the page.
-const MOST_STARS = 10
-const max = computed(() => clamp(Math.round(Number(props.max) || 5), 1, MOST_STARS))
+const MAX_STARS = 10
+const max = computed(() => clamp(Math.round(Number(props.max) || 5), 1, MAX_STARS))
 const value = computed(() => clamp(Number(props.value) || 0, 0, max.value))
 const shown = computed(() => String(Math.round(value.value * 10) / 10))
 // Each star filled by as much of the value as reaches it, so 3.5 shows three and a half.

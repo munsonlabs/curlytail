@@ -1,5 +1,5 @@
 import type { BlockSpec } from '@curlytail/core'
-import { EXTENSION_MANIFEST, extensionFileType, extensionName, isExtensionId, manifestOf, MOST_EXTENSIONS } from '@curlytail/core/extensions'
+import { EXTENSION_MANIFEST, extensionFileType, extensionName, isExtensionId, manifestOf, MAX_EXTENSIONS } from '@curlytail/core/extensions'
 import { bundleProblem } from '@curlytail/sdk/extensions'
 import { ownerOf } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
@@ -55,7 +55,7 @@ export function extensionList(store: ExtensionsStore) {
   async function put(library: string, entry: LibraryExtension, writeCopy: () => Promise<void> = async () => {}) {
     const current = await extensions(library)
     const others = current.filter((each) => each.name !== entry.name)
-    if (others.length >= MOST_EXTENSIONS) throw new ServerError(`A library has ${MOST_EXTENSIONS} extensions at most: take one off first.`)
+    if (others.length >= MAX_EXTENSIONS) throw new ServerError(`A library has ${MAX_EXTENSIONS} extensions at most: take one off first.`)
     await writeCopy()
     const list = [...others, entry]
     await saveExtensions(library, list)

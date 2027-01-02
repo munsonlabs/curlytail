@@ -1,10 +1,10 @@
-import { IMAGE_FORMATS, type Image, type KeptImage, MOST_IMAGE_BYTES, PATHS, fillPath, imageName } from '@curlytail/sdk/api'
+import { IMAGE_FORMATS, type Image, type KeptImage, MAX_IMAGE_BYTES, PATHS, fillPath, imageName } from '@curlytail/sdk/api'
 import { ServerError } from '@curlytail/sdk/server'
 import type { JsonFiles } from './json'
 import { libraryFile, publishedFile } from './places'
 import { acceptUpload, notForWebview, startsWith } from './uploads'
 
-const MOST_IMAGES = 200
+const MAX_IMAGES = 200
 
 const IMAGE_FILE = /^[a-z0-9][a-z0-9-]{0,60}\.[a-z0-9]{7}\.(?:png|jpe?g|gif|webp|avif|svg)$/
 
@@ -26,7 +26,7 @@ const IMAGE_UPLOAD = {
   what: 'image',
   expected: 'An image is a .png, .jpg, .gif, .webp, .avif or .svg file.',
   formats: IMAGE_FORMATS,
-  maxBytes: MOST_IMAGE_BYTES,
+  maxBytes: MAX_IMAGE_BYTES,
   isKind: (bytes: Uint8Array, ending: string) => STARTS_AS[ending](bytes),
 }
 
@@ -43,7 +43,7 @@ export function imageStore({ storage, readJson, writeJson }: JsonFiles) {
     const { name, file, bytes, ending } = acceptUpload(sent, IMAGE_UPLOAD)
     const all = await kept(id)
     if (all.some((image) => image.file === file)) return images(id)
-    if (all.length >= MOST_IMAGES) throw new ServerError(`A library has at most ${MOST_IMAGES} images.`)
+    if (all.length >= MAX_IMAGES) throw new ServerError(`A library has at most ${MAX_IMAGES} images.`)
     await storage.writeBytes(fileKey(id, file), bytes, IMAGE_FORMATS[ending])
     await writeJson(record(id), [{ file, name: imageName(name), size: bytes.length }, ...all])
     return images(id)

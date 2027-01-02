@@ -3,7 +3,7 @@ import type { ServerModule } from '../types/index'
 import { isObject, isSvg, isWebAddress } from './values'
 
 const BRANDING_TEXT: Record<string, number> = { name: 60, heading: 120, line: 240 }
-const MOST_BRANDING_SVG = 50_000
+const MAX_BRANDING_SVG = 50_000
 
 function brandingPartProblem(key: string, value: unknown): string | undefined {
   if (key in BRANDING_TEXT)
@@ -12,7 +12,7 @@ function brandingPartProblem(key: string, value: unknown): string | undefined {
       : `The ${key} is text, at most ${BRANDING_TEXT[key]} characters.`
   if (key === 'logo' || key === 'paw') {
     if (value !== '' && !isSvg(value)) return `The ${key} is an SVG.`
-    return value.length > MOST_BRANDING_SVG ? `The ${key} is over ${MOST_BRANDING_SVG / 1000} KB.` : undefined
+    return value.length > MAX_BRANDING_SVG ? `The ${key} is over ${MAX_BRANDING_SVG / 1000} KB.` : undefined
   }
   if (key === 'accent') return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? undefined : 'The accent is a color, like #07866b.'
   return `"${key}" isn’t part of the branding.`

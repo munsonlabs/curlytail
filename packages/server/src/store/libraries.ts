@@ -6,7 +6,7 @@ import { LIBRARIES_FILE, libraryFile, libraryFolder } from './places'
 // Folders of published/ the server or a module keeps for itself, and route names.
 const RESERVED = ['samples', 'summary', 'trash']
 
-const MOST_NAME = 80
+const MAX_NAME = 80
 
 export const readLibraries = ({ readJson }: Pick<JsonFiles, 'readJson'>) => readJson<Library[]>(LIBRARIES_FILE, [])
 
@@ -35,8 +35,8 @@ export function libraryStore({ readJson, writeJson, namesUnder }: JsonFiles) {
   async function create({ id, name }: { id?: unknown; name?: unknown }): Promise<Library> {
     if (typeof id !== 'string' || !LIBRARY_ID.test(id))
       throw new ServerError(`${JSON.stringify(id ?? '')} isn't a library's id: lowercase letters, digits and dashes.`)
-    if (typeof name === 'string' && name.trim().length > MOST_NAME)
-      throw new ServerError(`A library's name is at most ${MOST_NAME} characters, as every page that lists it shows it whole.`)
+    if (typeof name === 'string' && name.trim().length > MAX_NAME)
+      throw new ServerError(`A library's name is at most ${MAX_NAME} characters, as every page that lists it shows it whole.`)
     if (RESERVED.includes(id)) throw new ServerError(`"${id}" is a folder the server keeps for itself: pick another id.`)
     if (await has(id)) throw new ServerError(`There's already a library "${id}".`, 409)
     const library = { id, name: (typeof name === 'string' && name.trim()) || id, createdAt: new Date().toISOString() }

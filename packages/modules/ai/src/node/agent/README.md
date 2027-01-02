@@ -33,7 +33,7 @@ with its webview's own, from `webviews`, else the app's, with the blocks its ext
 - `save_layout`, a layout admitted and valid against the kit and the library's widgets (`admitLayout`), in place of
   the one with its id;
 - `add_image`, bytes in base64 or a public https address read with `publicBytes`, kept as the studio's upload keeps
-  one (`IMAGE_FORMATS`, `MOST_IMAGE_BYTES`), answering its whole address, found by `keptFileName`;
+  one (`IMAGE_FORMATS`, `MAX_IMAGE_BYTES`), answering its whole address, found by `keptFileName`;
 - `publish`, as Publish does: drafts, layouts and look together, on Preview;
 - `make_live`, only with `live`, as what's live is what readers see.
 

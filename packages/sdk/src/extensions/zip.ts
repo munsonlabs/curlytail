@@ -1,7 +1,7 @@
 import { strToU8, unzipSync, zipSync } from 'fflate'
 import type { UnzipFileInfo } from 'fflate'
 import { MAX_EXTENSION_BYTES } from '@curlytail/core/extensions'
-import { type BundleFound, EXTENSION_TOO_BIG, EXTENSION_TOO_MANY, type ExtensionFiles, extensionBundle, MOST_EXTENSION_FILES } from './bundle'
+import { type BundleFound, EXTENSION_TOO_BIG, EXTENSION_TOO_MANY, type ExtensionFiles, extensionBundle, MAX_EXTENSION_FILES } from './bundle'
 
 // A Mac's resource forks, and dotfiles: what a zip carries that isn't the build.
 const LEFT_OUT = /(^|\/)(__MACOSX|\.)/
@@ -15,7 +15,7 @@ function unpacked(zip: Uint8Array): { files: ExtensionFiles } | { problem: strin
     if (problem || file.name.endsWith('/') || LEFT_OUT.test(file.name)) return false
     total += file.originalSize
     count += 1
-    problem = total > MAX_EXTENSION_BYTES ? EXTENSION_TOO_BIG : count > MOST_EXTENSION_FILES ? EXTENSION_TOO_MANY : undefined
+    problem = total > MAX_EXTENSION_BYTES ? EXTENSION_TOO_BIG : count > MAX_EXTENSION_FILES ? EXTENSION_TOO_MANY : undefined
     return !problem
   }
   try {

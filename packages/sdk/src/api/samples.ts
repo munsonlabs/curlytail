@@ -1,4 +1,4 @@
-export const MOST_FEEDS = 12
+export const MAX_FEEDS = 12
 
 // No feed's id, so it can stand for every feed together.
 export const ALL_FEEDS = 'all'

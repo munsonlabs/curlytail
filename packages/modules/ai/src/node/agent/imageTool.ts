@@ -1,4 +1,4 @@
-import { IMAGE_FORMATS, MOST_IMAGE_BYTES, bytesAsBase64, fileEnding, keptFileName } from '@curlytail/sdk/api'
+import { IMAGE_FORMATS, MAX_IMAGE_BYTES, bytesAsBase64, fileEnding, keptFileName } from '@curlytail/sdk/api'
 import type { AgentAnswer, AgentTool, OrProblem, PublicBytes } from '../../types/index'
 import { refused } from './kitTools'
 import type { ToolsStudio } from './studioTools'
@@ -34,7 +34,7 @@ async function imageBytes(args: Record<string, unknown>, publicBytes: PublicByte
   if (typeof args.url !== 'string' || !URL.canParse(args.url) || new URL(args.url).protocol !== 'https:')
     return { problem: 'Give an https address, or the image’s bytes in data.' }
   try {
-    return { bytes: (await publicBytes(args.url, undefined, MOST_IMAGE_BYTES)).bytes }
+    return { bytes: (await publicBytes(args.url, undefined, MAX_IMAGE_BYTES)).bytes }
   } catch (error) {
     return { problem: `${args.url} couldn't be read: ${(error as Error).message}` }
   }
@@ -48,7 +48,7 @@ async function addImage(args: Record<string, unknown>, studio: Pick<ToolsStudio,
   if (!IMAGE_FORMATS[fileEnding(name)]) return refused(`Not kept: say what kind of image ${name} is, as its type or its name's ending: ${KINDS}.`)
   const read = await imageBytes(args, publicBytes)
   if (read.problem !== undefined) return refused(`Not kept: ${read.problem}`)
-  if (read.bytes.length > MOST_IMAGE_BYTES) return refused(`Not kept: ${name} is over ${MOST_IMAGE_BYTES / 1024 / 1024} MB.`)
+  if (read.bytes.length > MAX_IMAGE_BYTES) return refused(`Not kept: ${name} is over ${MAX_IMAGE_BYTES / 1024 / 1024} MB.`)
   const images = await studio.addImage(library, { name, data: bytesAsBase64(read.bytes) }).catch((error: Error) => error)
   if (images instanceof Error) return refused(`Not kept: ${images.message}`)
   const file = keptFileName(name, read.bytes, 'image')
@@ -59,7 +59,7 @@ async function addImage(args: Record<string, unknown>, studio: Pick<ToolsStudio,
 export function imageTool(studio: Pick<ToolsStudio, 'addImage'>, publicBytes: PublicBytes): AgentTool {
   return {
     name: 'add_image',
-    description: `Keeps a picture or an icon in a library's images, as the studio's upload does, and answers the address a widget draws it from. Give its bytes in base64 or its public https address; ${KINDS}, at most ${MOST_IMAGE_BYTES / 1024 / 1024} MB.`,
+    description: `Keeps a picture or an icon in a library's images, as the studio's upload does, and answers the address a widget draws it from. Give its bytes in base64 or its public https address; ${KINDS}, at most ${MAX_IMAGE_BYTES / 1024 / 1024} MB.`,
     inputSchema: {
       type: 'object',
       properties: {

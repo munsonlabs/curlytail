@@ -48,7 +48,7 @@ them all, each loaded only when some data needs it. Nothing here draws. For a us
   under `curlytail-heights:` in the same `cache` as the index. `heightFor(id, width)` answers it for a skeleton.
 - `warm(items)` waits for the page to be idle, then asks for every widget the items pick at once, or every widget the
   index lists with none given, so a page's first screen comes first and a widget scrolled to is in before it's seen.
-- **The bundle is read only for the first index** a widget is loaded from, and only up to `MOST_BUNDLED` (50 kB of
+- **The bundle is read only for the first index** a widget is loaded from, and only up to `MAX_BUNDLED` (50 kB of
   JSON, about what a first round trip carries gzipped). After that, a widget it hasn't got is read from its own file.
 - A widget from the bundle goes through `take` as one from its file does: drawable, checked, or skipped with why. The
   bundle names each by its file's path from the bundle, so a channel's index pointing elsewhere still finds them.

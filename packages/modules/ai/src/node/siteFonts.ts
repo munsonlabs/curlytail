@@ -8,8 +8,8 @@ import type { AiTools } from './tools'
 
 const FONT_TOKENS = ['--w-font', '--w-font-heading']
 // As a library keeps them: a file over this is refused there, and a look needs only its few everyday faces.
-const MOST_FONT_BYTES = 2 * 1024 * 1024
-const MOST_FONTS = 8
+const MAX_FONT_BYTES = 2 * 1024 * 1024
+const MAX_FONTS = 8
 
 // The site's faces of the families `vars` draws with, the upright ones first, so a list cut short keeps the most used.
 function facesFor(vars: Record<string, string>, faces: readonly FontFaceFile[]): FontFaceFile[] {
@@ -17,11 +17,11 @@ function facesFor(vars: Record<string, string>, faces: readonly FontFaceFile[]):
   return faces
     .filter((face) => wanted.includes(face.family.toLowerCase()))
     .sort((a, b) => Number(a.style !== 'normal') - Number(b.style !== 'normal'))
-    .slice(0, MOST_FONTS)
+    .slice(0, MAX_FONTS)
 }
 
 async function copied(face: FontFaceFile, { site }: AiTools, signal?: AbortSignal): Promise<FontUpload> {
-  const { bytes } = await site.publicBytes(face.url, signal, MOST_FONT_BYTES)
+  const { bytes } = await site.publicBytes(face.url, signal, MAX_FONT_BYTES)
   const { family, weight, style, ending } = face
   return { name: `${family} ${weight} ${style}.${ending}`, family, weight, style, data: bytesAsBase64(bytes) }
 }

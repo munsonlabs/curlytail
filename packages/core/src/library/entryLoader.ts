@@ -24,9 +24,9 @@ let checker: Promise<Checker> | undefined
 const loadChecker = (): Promise<Checker> => (checker ??= import('./checker'))
 
 // Gzipped, JSON this size is about what a first round trip carries, so one file costs less than a request per widget.
-const MOST_BUNDLED = 50_000
+const MAX_BUNDLED = 50_000
 
-const smallBundle = (index: LibraryIndex): string | undefined => (index.bundle && index.bundle.bytes <= MOST_BUNDLED ? index.bundle.file : undefined)
+const smallBundle = (index: LibraryIndex): string | undefined => (index.bundle && index.bundle.bytes <= MAX_BUNDLED ? index.bundle.file : undefined)
 
 // A bundle names each widget by its file's path from the bundle, so it reads the same from wherever an index points at it.
 const byAddress = (bundled: unknown, at: URL): Map<string, unknown> =>
