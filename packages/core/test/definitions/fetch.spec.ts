@@ -56,13 +56,13 @@ describe('a fetch’s URL', () => {
 
 describe('a fetch’s problems', () => {
   it('are its name, its URL, how often it fetches again, and a reader the kit hasn’t got', () => {
-    expect(messages({ scores: { url: 'https://api.example.com', every: 30 } })).toEqual([])
+    expect(messages({ scores: { url: 'https://api.example.com', refreshSeconds: 30 } })).toEqual([])
     expect(messages({ 'my-feed': { url: 'https://api.example.com' } })).toEqual([
       'Fetch "my-feed" needs a name of letters and digits, starting with a letter',
     ])
     expect(messages({ scores: {} })).toEqual(['Fetch "scores" needs a URL'])
     expect(messages({ scores: { url: '/relative' } })).toEqual(['Fetch "scores" needs a whole http or https URL, not "/relative"'])
-    expect(messages({ scores: { url: 'https://api.example.com', every: 1 } })).toEqual([
+    expect(messages({ scores: { url: 'https://api.example.com', refreshSeconds: 1 } })).toEqual([
       'Fetch "scores" fetches again every 1 seconds: make it 5 or more, or leave it out',
     ])
     expect(messages({ scores: { url: 'https://api.example.com', reader: 'feed' } })).toEqual([
@@ -186,11 +186,11 @@ describe('a widget fetching', () => {
     expect(kit.fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('fetches again every `every` seconds while it’s drawn, and stops once it isn’t', async () => {
+  it('fetches again every `refreshSeconds` seconds while it’s drawn, and stops once it isn’t', async () => {
     vi.useFakeTimers()
     let goals = 0
     const kit = answering(() => ({ home: { name: `Leeds ${goals++}` } }))
-    const live = { ...scores, fetch: { scores: { ...scores.fetch!.scores, every: 30 } } }
+    const live = { ...scores, fetch: { scores: { ...scores.fetch!.scores, refreshSeconds: 30 } } }
     const wrapper = mount(Widget, { props: { kit, definition: live, data: match } })
     await flushPromises()
     expect(text(wrapper, 'home').text()).toBe('Leeds 0')

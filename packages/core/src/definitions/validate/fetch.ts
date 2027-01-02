@@ -1,5 +1,5 @@
 import type { Definition, FetchSpec, Kit, Problem } from '../../types'
-import { MIN_EVERY, isFetchable } from '../fetch'
+import { MIN_REFRESH_SECONDS, isFetchable } from '../fetch'
 import { isRecord } from '../isRecord'
 import { NAME_PATTERN, NAME_RULE } from '../names'
 
@@ -22,10 +22,10 @@ function readerProblems(spec: FetchSpec, kit: Kit): string[] {
 
 function oneFetchProblems(name: string, spec: FetchSpec, kit: Kit): string[] {
   if (!NAME_PATTERN.test(name)) return [`needs ${NAME_RULE}`]
-  if (typeof spec !== 'object' || spec === null) return ['is { url, every, reader }']
+  if (typeof spec !== 'object' || spec === null) return ['is { url, refreshSeconds, reader }']
   const problems = [...urlProblems(spec), ...readerProblems(spec, kit)]
-  if (spec.every !== undefined && !(typeof spec.every === 'number' && spec.every >= MIN_EVERY))
-    problems.push(`fetches again every ${String(spec.every)} seconds: make it ${MIN_EVERY} or more, or leave it out`)
+  if (spec.refreshSeconds !== undefined && !(typeof spec.refreshSeconds === 'number' && spec.refreshSeconds >= MIN_REFRESH_SECONDS))
+    problems.push(`fetches again every ${String(spec.refreshSeconds)} seconds: make it ${MIN_REFRESH_SECONDS} or more, or leave it out`)
   return problems
 }
 

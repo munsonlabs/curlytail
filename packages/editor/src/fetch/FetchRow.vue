@@ -109,9 +109,9 @@ const tryIt = () => void trying.run()
       <InspectorRow label="Again every">
         <NumberField
           label="s"
-          :model-value="spec.every ?? ''"
+          :model-value="spec.refreshSeconds ?? ''"
           placeholder="never"
-          @update:model-value="set({ every: $event === '' ? undefined : Number($event) })"
+          @update:model-value="set({ refreshSeconds: $event === '' ? undefined : Number($event) })"
         />
       </InspectorRow>
       <InspectorRow v-if="readers.length > 1" label="Read by">

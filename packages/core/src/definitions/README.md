@@ -53,6 +53,6 @@ A definition as data: its tree, paths, tests, variants and templates, and what's
   answers the very definition when nothing changed, as `updateToKit` does.
 - Every problem is a sentence, never thrown. The checks themselves are in `validate/`.
 - `fetch` is no source a kit can name. A widget's fetches are read under it, put in scope by `valuesInScope`. Only a
-  whole http, https or data URL is fetched, no more often than `MIN_EVERY` seconds. A component fetches nothing.
+  whole http, https or data URL is fetched, no more often than `MIN_REFRESH_SECONDS` seconds. A component fetches nothing.
 - What `@curlytail/core/editing` exports of these is on its
   [API page](https://curlytail-docs.pages.dev/core/api/editing); the rest is core's own.

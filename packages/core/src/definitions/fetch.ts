@@ -2,7 +2,7 @@ import type { FetchSpec } from '../types'
 import { readDataPath } from './paths'
 
 // In seconds: the quickest a widget fetches again, so a slip of the keyboard can't hammer a server.
-export const MIN_EVERY = 5
+export const MIN_REFRESH_SECONDS = 5
 
 const PLACEHOLDER = /\{\{\s*([^}]*?)\s*\}\}/g
 

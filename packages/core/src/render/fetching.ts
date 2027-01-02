@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import type { EffectScope, Ref } from 'vue'
-import { fetchSpecUrl, isFetchable, MIN_EVERY } from '../definitions/fetch'
+import { fetchSpecUrl, isFetchable, MIN_REFRESH_SECONDS } from '../definitions/fetch'
 import type { FetchSpec, Fetched, Kit } from '../types'
 import { fetchAnswer } from './fetchAnswer'
 
@@ -33,8 +33,8 @@ function useFetched(spec: () => FetchSpec | undefined, { kit, data, context }: F
 
   let timer: ReturnType<typeof setInterval> | undefined
   watch(
-    [url, () => spec()?.every, () => spec()?.reader],
-    ([target, every]) => {
+    [url, () => spec()?.refreshSeconds, () => spec()?.reader],
+    ([target, refreshSeconds]) => {
       clearInterval(timer)
       answer.value = undefined
       loading.value = false
@@ -42,7 +42,7 @@ function useFetched(spec: () => FetchSpec | undefined, { kit, data, context }: F
       if (!target) return
       if (!isFetchable(target)) return void (failed.value = true)
       void load(target)
-      if (every) timer = setInterval(() => load(target), Math.max(every, MIN_EVERY) * 1000)
+      if (refreshSeconds) timer = setInterval(() => load(target), Math.max(refreshSeconds, MIN_REFRESH_SECONDS) * 1000)
     },
     { immediate: true },
   )

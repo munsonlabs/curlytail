@@ -3,7 +3,7 @@
   "id": "tide-times",
   "name": "Tide times",
   "match": [{ "path": "kind", "op": "equals", "value": "tides" }],
-  "fetch": { "tides": { "bind": { "url": "tides" }, "every": 900 } },
+  "fetch": { "tides": { "bind": { "url": "tides" }, "refreshSeconds": 900 } },
   "root": {
     "id": "card",
     "type": "story-card",

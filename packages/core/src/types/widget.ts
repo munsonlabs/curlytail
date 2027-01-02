@@ -75,7 +75,7 @@ export interface Definition {
 export interface FetchSpec {
   url?: string
   bind?: { url: string }
-  every?: number
+  refreshSeconds?: number
   reader?: string
 }
 
