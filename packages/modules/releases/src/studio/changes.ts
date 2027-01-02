@@ -1,5 +1,6 @@
 import type { Definition, LayoutDefinition } from '@curlytail/core'
-import { withRequires, withoutTemplate } from '@curlytail/core/editing'
+import { withoutTemplate } from '@curlytail/core/editing'
+import { withRequires } from '@curlytail/core/definitions'
 import { iconsText, themeText } from '../look'
 
 export interface Since {

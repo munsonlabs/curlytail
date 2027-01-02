@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Widget } from '@curlytail/core'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 import { developmentBridge } from 'example-bridge'
 import type { Bridge, Story } from 'example-bridge'
 import { exampleKit, widgets } from 'example-kit'

@@ -3,7 +3,7 @@ import { createEditSchema } from '@curlytail/ai/requests'
 import { AGENT_INSTRUCTIONS, type AgentTool, type WidgetFiles, kitTools, publicBytes, studioTools } from '@curlytail/ai/node'
 import { type NodeApp, loadAppInNode } from '@curlytail/builds/node'
 import type { Definition } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { serverHeaders } from '@curlytail/sdk/login'
 import pkg from '../package.json' with { type: 'json' }
 import { widgetDrawer } from './drawing'

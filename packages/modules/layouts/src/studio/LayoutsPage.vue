@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { LayoutDefinition } from '@curlytail/core'
-import { admitLayout, copyFromTemplate, keepingTemplate, shadowedLayouts } from '@curlytail/core/editing'
+import { admitLayout, copyFromTemplate, shadowedLayouts } from '@curlytail/core/editing'
+import { keepingTemplate } from '@curlytail/core/definitions'
 import {
   AppPage,
   LibraryLoadError,

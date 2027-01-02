@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition, LayoutDefinition } from '@curlytail/core'
-import { buildProblems, FORMATS, kitManifest, validateDefinition, validateLayout, withRequires } from '@curlytail/core/editing'
+import { kitManifest, validateDefinition, validateLayout } from '@curlytail/core/editing'
+import { buildProblems, FORMATS, withRequires } from '@curlytail/core/definitions'
 
 const kit = createKit()
 const home: LayoutDefinition = { version: 1, id: 'home', name: 'Home', sections: [{ id: 'top', slots: [{ id: 'lead' }] }] }

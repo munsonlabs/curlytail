@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import type { Definition } from '@curlytail/core'
-import { findNode, isComponent, withComponents } from '@curlytail/core/editing'
+import { findNode, withComponents } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import type { Editor } from '@curlytail/editor'
 import type { BlockDropContract, DraggedBlock } from '@curlytail/editor/host'
 import { dropItem, itemPosition } from '../model/drop'

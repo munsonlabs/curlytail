@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import type { Ref } from 'vue'
 import type { Definition, SchemePreference, Variant } from '@curlytail/core'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 import { usePageScheme, useZoom } from '@curlytail/pegboard'
 import type { FrameMode } from './options'
 import { previewFrames } from './previewFrames'

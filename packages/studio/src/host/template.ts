@@ -1,5 +1,6 @@
 import type { Definition, Kit } from '@curlytail/core'
-import { FORMATS, admitLayout, copyFromTemplate, kitLook, lookOrigin, readDefinition } from '@curlytail/core/editing'
+import { admitLayout, copyFromTemplate, kitLook, lookOrigin, readDefinition } from '@curlytail/core/editing'
+import { FORMATS } from '@curlytail/core/definitions'
 import type { AppTemplate, TemplateClient } from '../types'
 
 export const templateOf = (app?: { kit: Kit; widgets?: readonly Definition[]; layouts?: readonly unknown[] }): AppTemplate => ({

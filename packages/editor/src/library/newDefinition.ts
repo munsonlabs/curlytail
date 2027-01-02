@@ -1,5 +1,6 @@
 import type { Definition, TreeNode } from '@curlytail/core'
-import { clone, FORMATS, freeId, slug, walk, withoutTemplate } from '@curlytail/core/editing'
+import { clone, freeId, slug, walk, withoutTemplate } from '@curlytail/core/editing'
+import { FORMATS } from '@curlytail/core/definitions'
 import { matchOf } from '../match/conditions'
 import type { Rule } from '../match/conditions'
 

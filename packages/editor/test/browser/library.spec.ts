@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import type { Definition } from '@curlytail/core'
-import { FORMATS, copyFromTemplate } from '@curlytail/core/editing'
+import { copyFromTemplate } from '@curlytail/core/editing'
+import { FORMATS } from '@curlytail/core/definitions'
 import { card, kit, quote, samples } from '../fixtures'
 import { mountEditor } from './mountEditor'
 

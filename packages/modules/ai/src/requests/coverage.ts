@@ -1,4 +1,5 @@
-import { isComponent, matchDefinition, readPath } from '@curlytail/core/editing'
+import { readPath } from '@curlytail/core/editing'
+import { isComponent, matchDefinition } from '@curlytail/core/definitions'
 import type { Definition, TreeNode } from '@curlytail/core'
 import type { FeedSummary } from '../feed'
 import type { LibraryScore } from '../types/index'

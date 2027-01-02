@@ -1,4 +1,4 @@
-import { FORMATS, upgradeDefinition } from '@curlytail/core/editing'
+import { FORMATS, upgradeDefinition } from '@curlytail/core/definitions'
 import { apiPaths } from '../api/api'
 import type { Fonts, HistoryEntry, Image, Revisions, Snapshot } from '../types/index'
 import type { Requests } from './requests'

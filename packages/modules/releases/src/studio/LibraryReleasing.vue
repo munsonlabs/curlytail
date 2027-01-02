@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { BuiltApp, Definition, IconSet, LayoutDefinition, TokenValues } from '@curlytail/core'
-import { buildProblems } from '@curlytail/core/editing'
+import { buildProblems } from '@curlytail/core/definitions'
 import { useHost } from '@curlytail/editor/host'
 import type { Channel } from '@curlytail/sdk/api'
 import { BaseAlert, SectionMark } from '@curlytail/pegboard'

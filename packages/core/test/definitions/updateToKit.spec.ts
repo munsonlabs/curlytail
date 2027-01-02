@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition, Kit } from '@curlytail/core'
-import { buildProblems, describeChange, kitManifest, updateToKit, validateDefinition } from '@curlytail/core/editing'
+import { describeChange, kitManifest, updateToKit, validateDefinition } from '@curlytail/core/editing'
+import { buildProblems } from '@curlytail/core/definitions'
 
 // Since the drafts were written, Button's `activeLabel` became `pressedLabel` and its `active` was taken out.
 function kitAfterRename(): Kit {

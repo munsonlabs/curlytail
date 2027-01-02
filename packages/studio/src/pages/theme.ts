@@ -1,5 +1,5 @@
 import type { Definition } from '@curlytail/core'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 
 const MAX_SHOWN = 8
 

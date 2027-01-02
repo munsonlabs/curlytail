@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { BaseCaption, BaseCheckbox, EditorSection, useStored } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
 import { setFullWidth } from '../model/match'

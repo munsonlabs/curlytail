@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import type { Definition, Kit } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 
 // What a component drawn on its own reads as its props: each one's default, its example over that.
 function propValues(component: Definition): Record<string, unknown> {

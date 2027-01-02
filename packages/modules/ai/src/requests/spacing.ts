@@ -1,5 +1,5 @@
 import type { Definition, StyleValues, TreeNode } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { nodesOf } from './nodes'
 import { type Look, cssText, pixelsOf } from './sizes'
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { defineComponent } from 'vue'
 import { createKit } from '@curlytail/core'
 import type { Definition, Kit, KitManifest } from '@curlytail/core'
-import { buildProblems, createPublication, kitManifest, validateDefinition } from '@curlytail/core/editing'
+import { createPublication, kitManifest, validateDefinition } from '@curlytail/core/editing'
+import { buildProblems } from '@curlytail/core/definitions'
 // The kit a library's widgets are checked with, which only the loader's checker reaches.
 import { manifestKit } from '../../src/kit/manifestKit'
 

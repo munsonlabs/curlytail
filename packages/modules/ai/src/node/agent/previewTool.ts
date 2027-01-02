@@ -1,5 +1,6 @@
 import type { Definition } from '@curlytail/core'
-import { hasErrors, isComponent, matchDefinition, validateDefinition } from '@curlytail/core/editing'
+import { hasErrors, validateDefinition } from '@curlytail/core/editing'
+import { isComponent, matchDefinition } from '@curlytail/core/definitions'
 import type { AgentTool, DrawWidget } from '../../types/index'
 import type { KitOf, SamplesOf } from '../libraryKit'
 import { listed, refused } from './kitTools'

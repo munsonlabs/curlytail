@@ -1,5 +1,5 @@
 import type { Definition, Kit } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import type { InsertGroup, InsertItem } from '@curlytail/pegboard/drag'
 import { addableBlocks } from '../model/blocks'
 import type { AddableBlock } from '../model/blocks'

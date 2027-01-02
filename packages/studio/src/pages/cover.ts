@@ -1,5 +1,5 @@
 import type { Definition, IconSet, TokenValues } from '@curlytail/core'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 import type { LibrarySummary } from '@curlytail/sdk/api'
 import type { LibraryCover } from '../types'
 

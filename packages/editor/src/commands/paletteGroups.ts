@@ -1,5 +1,5 @@
 import type { Definition } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import type { PaletteGroup } from '@curlytail/pegboard'
 import { describeSample } from '../canvas/describeSample'
 import { FRAME_MODES, POINTERS, SCHEMES, widthChoices } from '../canvas/options'

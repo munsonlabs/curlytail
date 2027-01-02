@@ -1,5 +1,5 @@
 import type { Definition } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 
 export interface Setting {
   name: string

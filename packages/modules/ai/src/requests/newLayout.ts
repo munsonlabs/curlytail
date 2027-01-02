@@ -1,4 +1,5 @@
-import { admitLayout, allSlots, isComponent, placeItems, validateLayout } from '@curlytail/core/editing'
+import { admitLayout, allSlots, placeItems, validateLayout } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import type { Definition, LayoutDefinition, LayoutProblem, LayoutSlot } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
 import { spreadOf } from '../feed'

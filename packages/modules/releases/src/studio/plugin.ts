@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import type { Definition } from '@curlytail/core'
-import { keepingTemplate } from '@curlytail/core/editing'
+import { keepingTemplate } from '@curlytail/core/definitions'
 import { type Editor, definePlugin, lazy } from '@curlytail/editor'
 import { tourTarget } from '@curlytail/pegboard/tour'
 import { changesSince, discardable } from './changes'

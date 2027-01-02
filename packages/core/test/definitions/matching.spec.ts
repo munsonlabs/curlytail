@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick, ref } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition, Test } from '@curlytail/core'
-import { matchDefinition, shadowedWidgets } from '@curlytail/core/editing'
+import { shadowedWidgets } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 // A match's own sentences, for shapes no widget would pass the checks before them with.
 import { matchProblems } from '../../src/definitions/validate/conditions'
 

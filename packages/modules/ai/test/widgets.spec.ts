@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { FORMATS } from '@curlytail/core/editing'
+import { FORMATS } from '@curlytail/core/definitions'
 import type { Definition } from '@curlytail/core'
 import { createKit } from '@curlytail/core'
 import { iconBlock } from '@curlytail/core/icon'

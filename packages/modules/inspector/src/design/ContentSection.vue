@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { BlockSpec, Kit, PropSpec, TreeNode, ValueInScope } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { ownIconSet } from '@curlytail/sdk/checks'
 import { IconSetSelect, LibraryImagePicker, LibraryIconPicker, useEditor } from '@curlytail/editor'
 import {

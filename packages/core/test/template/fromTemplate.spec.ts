@@ -2,15 +2,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
 import { keepingTemplate as keepingTemplateOnAServer } from '@curlytail/core/definitions'
-import {
-  copyFromTemplate,
-  createPublication,
-  fingerprint,
-  keepingTemplate,
-  templateUpdate,
-  validateDefinition,
-  withoutTemplate,
-} from '@curlytail/core/editing'
+import { copyFromTemplate, createPublication, fingerprint, templateUpdate, validateDefinition, withoutTemplate } from '@curlytail/core/editing'
+import { keepingTemplate } from '@curlytail/core/definitions'
 import { loadPublished } from '../fixtures'
 
 const kit = createKit()

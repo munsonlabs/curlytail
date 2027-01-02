@@ -1,6 +1,6 @@
 import type { Definition } from '@curlytail/core'
 import type { ReleasesRead } from '@curlytail/editor/host'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 
 // What a webview's card draws: the first of its widgets a sample takes, on that sample.
 export function coverOf(widgets: readonly Definition[], samples: readonly unknown[] = []) {

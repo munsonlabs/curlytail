@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { Definition } from '@curlytail/core'
 import { BaseButton, BaseCommandPalette, BaseDropdownMenu, BasePopover, EditorPill } from '@curlytail/pegboard'
 import type { BaseMenuItem, BasePaletteGroup } from '@curlytail/pegboard'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { useEditor } from '../state/createEditor'
 import { deleteRefusal, widgetGroups } from './widgetGroups'
 

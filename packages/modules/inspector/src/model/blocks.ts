@@ -1,5 +1,5 @@
 import type { Definition, Kit, TreeNode } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 
 const ICONS: Record<string, string> = {
   Stack: 'i-lucide-rows-3',

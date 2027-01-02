@@ -1,5 +1,5 @@
 import { isRecord } from '@curlytail/core/definitions'
-import { isComponent, matchDefinition } from '@curlytail/core/editing'
+import { isComponent, matchDefinition } from '@curlytail/core/definitions'
 import type { Definition, Kit } from '@curlytail/core'
 import { describeKit } from '@curlytail/sdk/checks'
 import { spreadOf } from '../feed'

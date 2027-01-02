@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { buildProblems, createPublication, kitManifest } from '@curlytail/core/editing'
+import { createPublication, kitManifest } from '@curlytail/core/editing'
+import { buildProblems } from '@curlytail/core/definitions'
 import { loadPublished, withoutBundle } from '../fixtures'
 
 // A Curlytail that knows a widget feature an older one would ignore and draw wrong: a widget hidden on some screens.

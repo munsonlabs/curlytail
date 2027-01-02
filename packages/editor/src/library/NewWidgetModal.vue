@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Definition } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { BaseFormField, BaseRadioGroup, BaseSelect, NameIdModal } from '@curlytail/pegboard'
 import MatchFields from '../match/MatchFields.vue'
 import { rulesOf } from '../match/conditions'

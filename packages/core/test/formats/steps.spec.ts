@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
-import { FORMATS, hasErrors, upgradeDefinition, validateDefinition } from '@curlytail/core/editing'
+import { hasErrors, validateDefinition } from '@curlytail/core/editing'
+import { FORMATS, upgradeDefinition } from '@curlytail/core/definitions'
 import type { Definition } from '@curlytail/core'
 import type { Step, StepChange } from '../../src/types'
 // Curlytail's own steps are checked here, and no entry exports them: they're core's own.

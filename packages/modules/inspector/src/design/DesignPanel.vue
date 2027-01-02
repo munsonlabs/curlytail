@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { useEditor } from '@curlytail/editor'
 import { BaseButton, BaseCaption, BaseDropdownMenu, BaseKbd } from '@curlytail/pegboard'
 import DesignHead from './DesignHead.vue'

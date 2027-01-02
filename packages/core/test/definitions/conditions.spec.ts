@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { computed } from 'vue'
 import { Widget, createKit, defineSource } from '@curlytail/core'
 import type { ConditionOp, Test, TreeNode } from '@curlytail/core'
-import { CONDITION_OPS, matchDefinition, validateDefinition } from '@curlytail/core/editing'
+import { CONDITION_OPS, validateDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 
 const story = { type: 'article', title: 'Rail strike called off', tags: ['transport', 'strike'], image: 'rail.jpg', score: 0 }
 const conditionHolds = (test: Test, data: unknown): boolean => !!matchDefinition(data, [{ match: [test] }])

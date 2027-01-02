@@ -1,5 +1,5 @@
 import type { Definition } from '@curlytail/core'
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import { usedBy } from '../component/componentEdit'
 import { matchSummary } from '../match/describeMatch'
 

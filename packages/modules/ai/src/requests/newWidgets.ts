@@ -1,5 +1,6 @@
 import { isRecord } from '@curlytail/core/definitions'
-import { admit, isComponent, matchDefinition, shadowedWidgets, validateDefinition } from '@curlytail/core/editing'
+import { admit, shadowedWidgets, validateDefinition } from '@curlytail/core/editing'
+import { isComponent, matchDefinition } from '@curlytail/core/definitions'
 import type { Definition, Kit } from '@curlytail/core'
 import { describeKit, formatProblem, iconAdvice } from '@curlytail/sdk/checks'
 import { spreadOf, summariseFeed } from '../feed'

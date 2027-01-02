@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { mount } from '@vue/test-utils'
 import { createKit, Widget } from '@curlytail/core'
-import { createPublication, FORMATS, readDefinition, validateDefinition } from '@curlytail/core/editing'
+import { createPublication, readDefinition, validateDefinition } from '@curlytail/core/editing'
+import { FORMATS } from '@curlytail/core/definitions'
 import type { Definition } from '@curlytail/core'
 import { loadPublished } from '../fixtures'
 

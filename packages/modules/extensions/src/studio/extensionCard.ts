@@ -1,5 +1,5 @@
 import type { Definition } from '@curlytail/core'
-import { FORMATS } from '@curlytail/core/editing'
+import { FORMATS } from '@curlytail/core/definitions'
 import { formatBytes, plural } from '@curlytail/pegboard'
 import type { LibraryExtension } from '../types/index'
 

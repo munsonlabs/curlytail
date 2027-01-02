@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { matchDefinition } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 import { BaseButton, BaseCaption } from '@curlytail/pegboard'
 import { emptyRule, matchOf, samplePaths } from './conditions'
 import type { Rule } from './conditions'

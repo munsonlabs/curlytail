@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import { Widget, createKit } from '@curlytail/core'
 import type { Definition } from '@curlytail/core'
-import { matchDefinition, shadowedWidgets, validateDefinition, withComponents } from '@curlytail/core/editing'
+import { shadowedWidgets, validateDefinition, withComponents } from '@curlytail/core/editing'
+import { matchDefinition } from '@curlytail/core/definitions'
 import { actionButton, card, header, product, shopKit } from './fixtures'
 
 const library = [header, actionButton, card]

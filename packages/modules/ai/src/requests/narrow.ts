@@ -1,4 +1,4 @@
-import { isComponent } from '@curlytail/core/editing'
+import { isComponent } from '@curlytail/core/definitions'
 import type { Definition, TreeNode, Variant } from '@curlytail/core'
 import { nodesOf } from './nodes'
 import { type Look, pixelsOf } from './sizes'
