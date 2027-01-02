@@ -1,7 +1,7 @@
 import { defineSource } from '@curlytail/core'
 import type { Story } from 'example-bridge'
-import { isStory } from '../isStory'
-import { wholeAddress } from '../addresses'
+import { isStory } from '../feed/isStory'
+import { wholeAddress } from '../feed/addresses'
 import { bridgeOf } from './bridge'
 
 export const actionsSource = defineSource<Story>({

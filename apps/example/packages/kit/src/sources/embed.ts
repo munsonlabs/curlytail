@@ -1,7 +1,7 @@
 import { defineSource } from '@curlytail/core'
 import type { Story } from 'example-bridge'
 import { computed, ref, watch } from 'vue'
-import { wholeAddress } from '../addresses'
+import { wholeAddress } from '../feed/addresses'
 import { bridgeOf } from './bridge'
 import { embedAddress } from './embedAddress'
 

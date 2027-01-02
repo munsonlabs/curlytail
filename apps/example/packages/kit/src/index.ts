@@ -5,12 +5,12 @@ import { iconBlock, iconButtonBlock } from '@curlytail/core/icon'
 import { carouselBlock } from '@curlytail/core/carousel'
 import { videoBlock } from '@curlytail/core/video'
 import { adSlotBlock, kickerBlock, sectionLabelBlock, storyBlocks } from './blocks'
-import { feedReader } from './feedReader'
-import { paywall } from './paywall'
+import { feedReader } from './feed/feedReader'
+import { paywall } from './hooks/paywall'
 import { kitSources } from './sources'
-import { serifDarkTheme, serifTheme, timelineDarkTheme, timelineTheme } from './themes'
-import { kitTokens } from './tokens'
-import { track } from './track'
+import { serifDarkTheme, serifTheme, timelineDarkTheme, timelineTheme } from './look/themes'
+import { kitTokens } from './look/tokens'
+import { track } from './hooks/track'
 
 export const exampleKit = createKit({
   id: 'example',

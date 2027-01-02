@@ -2,7 +2,7 @@ import { defineSource } from '@curlytail/core'
 import type { SearchQuery } from '@curlytail/core'
 import type { Story } from 'example-bridge'
 import { computed } from 'vue'
-import { wholeAddress } from '../addresses'
+import { wholeAddress } from '../feed/addresses'
 import { bridgeOf } from './bridge'
 
 const SEARCH_SORTS = [

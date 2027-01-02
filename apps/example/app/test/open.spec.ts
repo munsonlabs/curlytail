@@ -12,23 +12,23 @@ const opening = async (story: string, { search = '', publication }: { search?: s
 }
 
 describe('a story tapped in a browser', () => {
-  it('opens on the story page installed beside the app’s page, for the library the bridge names', async () => {
+  it('opens on the article page installed beside the app’s page, for the library the bridge names', async () => {
     history.replaceState(null, '', '/')
-    globalThis.curlytailApp = { studio: STUDIO, version: 'v1', webviews: { 'story-page': 'v1/webviews/story-page/' } }
+    globalThis.curlytailApp = { studio: STUDIO, version: 'v1', webviews: { article: 'v1/webviews/article/' } }
     expect([...(await opening('waterfront')), ...(await opening('waterfront', { publication: 'north' }))]).toEqual([
-      `${location.origin}/curlytail/v1/webviews/story-page/?library=example&story=waterfront`,
-      `${location.origin}/curlytail/v1/webviews/story-page/?library=north&story=waterfront`,
+      `${location.origin}/curlytail/v1/webviews/article/?library=example&story=waterfront`,
+      `${location.origin}/curlytail/v1/webviews/article/?library=north&story=waterfront`,
     ])
   })
 
   it('opens the library and channel a preview asks for, as the studio’s phone does', async () => {
-    globalThis.curlytailApp = { studio: STUDIO, version: 'v1', webviews: { 'story-page': 'v1/webviews/story-page/' } }
+    globalThis.curlytailApp = { studio: STUDIO, version: 'v1', webviews: { article: 'v1/webviews/article/' } }
     expect(await opening('waterfront', { search: '?preview&library=trial&channel=preview' })).toEqual([
-      `${location.origin}/curlytail/v1/webviews/story-page/?library=trial&story=waterfront&channel=preview`,
+      `${location.origin}/curlytail/v1/webviews/article/?library=trial&story=waterfront&channel=preview`,
     ])
   })
 
-  it('opens nothing when the install has no story page', async () => {
+  it('opens nothing when the install has no article page', async () => {
     globalThis.curlytailApp = { studio: STUDIO, version: 'v1' }
     expect(await opening('waterfront')).toEqual([])
   })

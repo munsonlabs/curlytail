@@ -20,7 +20,7 @@ export const spec = {
 import { NestedWidget } from '@curlytail/core'
 import type { Story } from 'example-bridge'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { storiesFromFeed } from '../feedReader'
+import { storiesFromFeed } from '../feed/feedReader'
 
 defineOptions({ name: 'ExampleStoryFeed' })
 const props = defineProps<{ endpoint?: string | null; variant?: string | null; columns?: number | null }>()

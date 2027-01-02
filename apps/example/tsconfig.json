@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["scripts/**/*.ts", "test/**/*.ts", "bench/**/*.ts", "*.ts"],
+  "include": ["tools/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist", "deploy", "apps", "packages"]
 }

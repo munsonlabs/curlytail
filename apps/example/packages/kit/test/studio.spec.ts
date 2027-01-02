@@ -16,13 +16,14 @@ describe('the kit’s studio entry', () => {
   it('is the app a studio edits its libraries with, on a bridge with no native side, put on the studio’s page', () => {
     expect(app).toMatchObject({ id: 'example', name: 'Example', kit: exampleKit, samples, widgets, layouts: [timelineLayout, frontLayout] })
     expect(app.sampleKey!(samples[0])).toBe('rail-strike')
+    expect(app.sampleType!(samples[0])).toBe('news')
     expect(app.context).toMatchObject({ view: 'timeline', subscriber: false, stories: samples, editions })
     expect(globalThis.exampleBridge).toBe(app.context)
   })
 
-  it('has two webviews, the story page and the clips, each with its own kit, widgets and parts', () => {
+  it('has two webviews, the article page and the clips, each with its own kit, widgets and parts', () => {
     expect(app.webviews!.map((webview) => [webview.id, Object.keys(webview.parts!)])).toEqual([
-      ['story-page', ['header', 'body', 'aboveRelated', 'related', 'relatedCard']],
+      ['article', ['header', 'body', 'aboveRelated', 'related', 'relatedCard']],
       ['clips', ['rail', 'info', 'aboveInfo', 'extra']],
     ])
     expect(Object.keys(app.webviews![1]!.kit.sources)).toContain('clip')
@@ -31,10 +32,10 @@ describe('the kit’s studio entry', () => {
 
   it('gives the AI its words, each webview its own over them: the clips changes to its parts and no widgets to make', () => {
     expect(app.ai?.guide).toMatchObject({ bindPath: 'story.headline', one: 'story' })
-    const [storyPage, clips] = app.webviews!
+    const [article, clips] = app.webviews!
     expect(clips!.ai).toMatchObject({ guide: { bindPath: 'clip.likes', one: 'clip' } })
     expect([clips!.ai?.suggestions, clips!.ai?.changes?.map((change) => change.id)]).toEqual([undefined, ['share', 'maker', 'sound']])
-    expect(storyPage!.ai?.suggestions?.map((suggestion) => suggestion.id)).toEqual(['related-row'])
+    expect(article!.ai?.suggestions?.map((suggestion) => suggestion.id)).toEqual(['related-row'])
   })
 })
 

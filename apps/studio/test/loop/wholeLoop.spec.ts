@@ -61,10 +61,10 @@ describe('the whole loop, in a browser', () => {
       await until('the draft saved', async () => (await (await fetch(`${api}/api/libraries/example/drafts`)).text()).includes(EDITED))
     })
 
-    await step('the library starts its own story page, a webview of the example app', async () => {
+    await step('the library starts its own article page, a webview of the example app', async () => {
       await page.goto(`${studio}/libraries/example/webviews`)
-      await page.getByRole('button', { name: 'Start Story page' }).click(WAIT)
-      await page.waitForURL(`${studio}/libraries/example.story-page`, WAIT)
+      await page.getByRole('button', { name: 'Start Article' }).click(WAIT)
+      await page.waitForURL(`${studio}/libraries/example.article`, WAIT)
       await page.goto(`${studio}/edit/example/pull-quote`)
     })
 
@@ -99,10 +99,10 @@ describe('the whole loop, in a browser', () => {
       expect(await reader.locator('[data-story="ferry-timetable"]').count(), 'the last page’s last story is drawn').toBe(1)
     })
 
-    await step('a story opens on the story page installed beside the app, its parts read from the API', async () => {
+    await step('a story opens on the article page installed beside the app, its parts read from the API', async () => {
       await reader.locator('[data-story="rail-strike"] [data-node-id="title"]').click()
-      await reader.waitForURL(/\/curlytail\/webviews\/story-page\/\?library=example&story=rail-strike$/, WAIT)
-      await reader.locator('[data-widget="story-page-header"] [data-node-id="title"]', { hasText: 'Rail strike called off' }).waitFor(WAIT)
+      await reader.waitForURL(/\/curlytail\/webviews\/article\/\?library=example&story=rail-strike$/, WAIT)
+      await reader.locator('[data-widget="article-header"] [data-node-id="title"]', { hasText: 'Rail strike called off' }).waitFor(WAIT)
     })
   }, 240_000)
 })

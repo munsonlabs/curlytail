@@ -18,7 +18,7 @@ export default {
       id: 'example',
       name: 'Example',
       entry: fileURLToPath(new URL('../packages/kit/src/studio.ts', import.meta.url)),
-      webviews: { 'story-page': '../story-page', clips: '../clips' },
+      webviews: { article: '../webviews/article', clips: '../webviews/clips' },
       // The page itself is what a studio's phone shows of a library on this app.
       preview: '/?preview&library={library}',
       element: true,

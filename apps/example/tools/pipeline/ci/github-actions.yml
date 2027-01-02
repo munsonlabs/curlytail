@@ -1,0 +1,73 @@
+# For reference only: it never runs here. In the app's own repository it would be `.github/workflows/release.yml`.
+# The example's pipeline as GitHub Actions: build once, then each environment gets its copy after the check before
+# switching, production only once someone approves it (its environment's required reviewers).
+name: Release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ENVIRONMENTS: staging production
+      CURLYTAIL_STUDIO_STAGING: ${{ vars.CURLYTAIL_STUDIO_STAGING }}
+      CURLYTAIL_STUDIO_PRODUCTION: ${{ vars.CURLYTAIL_STUDIO_PRODUCTION }}
+      # The studio's login for the check against each environment's studio: a client of the studio's provider.
+      CURLYTAIL_OIDC_ISSUER: ${{ vars.CURLYTAIL_OIDC_ISSUER }}
+      CURLYTAIL_OIDC_AUDIENCE: ${{ vars.CURLYTAIL_OIDC_AUDIENCE }}
+      CURLYTAIL_CLIENT_ID: ${{ vars.CURLYTAIL_CLIENT_ID }}
+      CURLYTAIL_CLIENT_SECRET: ${{ secrets.CURLYTAIL_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        # Every tag, so the version is its commit's tag.
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - name: Build, pack, check against each studio, and write a copy for each environment into deploy/
+        run: npm run pipeline:example
+      - uses: actions/upload-artifact@v4
+        with: { name: deploy, path: apps/example/deploy/ }
+
+  staging:
+    needs: build
+    uses: ./.github/workflows/release-environment.yml
+    with: { environment: staging }
+    secrets: inherit
+
+  production:
+    needs: staging
+    uses: ./.github/workflows/release-environment.yml
+    with: { environment: production }
+    secrets: inherit
+
+# `.github/workflows/release-environment.yml`, what each environment's job runs:
+#
+# on:
+#   workflow_call:
+#     inputs: { environment: { type: string, required: true } }
+# jobs:
+#   release:
+#     runs-on: ubuntu-latest
+#     environment: ${{ inputs.environment }}
+#     env:
+#       # Its studio, and where its versions are served, each under its own: https://app.example.com/<version>/.
+#       CURLYTAIL_STUDIO: ${{ vars.CURLYTAIL_STUDIO }}
+#       APP_ADDRESS: ${{ vars.APP_ADDRESS }}
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-node@v4
+#         with: { node-version: 24 }
+#       - run: npm ci
+#       - uses: actions/download-artifact@v4
+#         with: { name: deploy, path: apps/example/deploy/ }
+#       - name: Its version, the one folder in its copy
+#         run: echo "VERSION=$(ls apps/example/deploy/${{ inputs.environment }})" >> "$GITHUB_ENV"
+#       - name: Upload this environment's copy, beside the versions already there
+#         run: aws s3 sync "apps/example/deploy/${{ inputs.environment }}/" "s3://app-${{ inputs.environment }}/"
+#       - name: The check before switching (it only warns unless CURLYTAIL_CHECK is block)
+#         run: node apps/example/tools/pipeline/activate.ts "$APP_ADDRESS/$VERSION/curlytail/"
+#       - name: Switch the environment to the new version (the host's own)
+#         run: ./scripts/switch.sh "${{ inputs.environment }}" "$VERSION"

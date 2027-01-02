@@ -1,7 +1,7 @@
 {
   "name": "example",
   "private": true,
-  "description": "The example app: a made-up news app's bridge, kit, page, story page and kit extensions, and its pipeline.",
+  "description": "The example app: a made-up news app's bridge, kit, page, article page and kit extensions, and its pipeline.",
   "type": "module",
   "scripts": {
     "test": "vp test",

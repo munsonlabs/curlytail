@@ -47,7 +47,7 @@ describe('the example app’s build', () => {
       name: 'Example',
       version: expect.stringMatching(/^[0-9a-f]{12}$/),
       base: `${version}/`,
-      webviews: { 'story-page': `${version}/webviews/story-page/`, clips: `${version}/webviews/clips/` },
+      webviews: { article: `${version}/webviews/article/`, clips: `${version}/webviews/clips/` },
       preview: '/?preview&library={library}',
     })
     expect(files).toEqual(filesUnder(join(dist, 'curlytail', base)).sort())
@@ -56,8 +56,8 @@ describe('the example app’s build', () => {
         'studio/index.js',
         'studio/kit.json',
         'studio/style.css',
-        'webviews/story-page/index.html',
-        'webviews/story-page/kit.json',
+        'webviews/article/index.html',
+        'webviews/article/kit.json',
         'webviews/clips/index.html',
         'webviews/clips/kit.json',
         'element/build.js',
@@ -67,16 +67,16 @@ describe('the example app’s build', () => {
     expect(Object.keys(JSON.parse(installed('studio/kit.json')).blocks)).toEqual(
       expect.arrayContaining(['Kicker', 'SectionLabel', 'AdSlot', 'Icon', 'IconButton', 'Video', 'Iframe', 'Html']),
     )
-    expect(Object.keys(JSON.parse(installed('webviews/story-page/kit.json')).blocks)).toContain('PageSpot')
+    expect(Object.keys(JSON.parse(installed('webviews/article/kit.json')).blocks)).toContain('PageSpot')
     expect(Object.keys(JSON.parse(installed('webviews/clips/kit.json')).blocks)).toContain('ClipArea')
     expect(Object.keys(JSON.parse(installed('webviews/clips/kit.json')).sources)).toEqual(expect.arrayContaining(['clip', 'screen']))
   })
 
-  it('builds the story page into the install, its files from its own folder, told its install is three folders up', () => {
-    const page = installed('webviews/story-page/index.html')
+  it('builds the article page into the install, its files from its own folder, told its install is three folders up', () => {
+    const page = installed('webviews/article/index.html')
     const script = /src="\.\/([^"]+\.js)"/.exec(page)?.[1]
     expect(script).toBeDefined()
-    expect(installed(`webviews/story-page/${script}`)).toMatch(/["'`]\.\.\/\.\.\/\.\.\/["'`]/)
+    expect(installed(`webviews/article/${script}`)).toMatch(/["'`]\.\.\/\.\.\/\.\.\/["'`]/)
   })
 
   it('writes the samples as a live domain: the stories’ feed in pages, each naming the next, and the editions', () => {

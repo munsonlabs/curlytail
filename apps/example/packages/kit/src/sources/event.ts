@@ -1,7 +1,7 @@
 import { defineSource } from '@curlytail/core'
 import type { Story } from 'example-bridge'
 import { computed } from 'vue'
-import { wholeAddress } from '../addresses'
+import { wholeAddress } from '../feed/addresses'
 import { bridgeOf } from './bridge'
 
 const isDate = (value: string | undefined): value is string => !!value && !Number.isNaN(Date.parse(value))

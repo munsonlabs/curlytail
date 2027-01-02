@@ -8,8 +8,9 @@
     "packages/modules/*",
     "apps/*",
     "apps/example/*",
+    "apps/example/webviews/*",
     "apps/example/packages/*",
-    "apps/example/extensions/*"
+    "apps/example/packages/extensions/*"
   ],
   "type": "module",
   "scripts": {

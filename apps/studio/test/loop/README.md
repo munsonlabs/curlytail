@@ -15,12 +15,12 @@ stands in for the others. `npm run test:loop` runs it, in `vp run verify` and in
 3. A library made in the studio names the example app's address as its app in New library, as a person would. It's started
    with the template of the app read there.
 4. A pull quote's Follow is relabelled in the editor and saved.
-5. The library starts its story page (Webviews).
+5. The library starts its article page (Webviews).
 6. Publish in the editor makes release 1 and puts it on Preview. Make it live, on its toast, points Live at it:
    `/published/example/index.json`.
 7. The app reads its install's `app.json`, then draws the edit from the studio it names.
 8. Scrolled to its end, the app loads each next page of its stories' feed until the last.
-9. A story tapped opens on the story page installed beside it, its parts read from the studio.
+9. A story tapped opens on the article page installed beside it, its parts read from the studio.
 
 **`devServers.ts`.** `startLoop()` runs each dev server by its own `vite.config.ts`, on a free port, as they're deployed
 apart.

@@ -13,8 +13,8 @@ describe('what the kit can draw, written down', () => {
     await expect(written(exampleKit)).toMatchFileSnapshot('../src/supports/current.json')
   })
 
-  it('is the story page’s kit', async () => {
-    await expect(written(kitOf('story-page'))).toMatchFileSnapshot('../src/supports/story-page.json')
+  it('is the article page’s kit', async () => {
+    await expect(written(kitOf('article'))).toMatchFileSnapshot('../src/supports/article.json')
   })
 
   it('is the clips’ kit', async () => {

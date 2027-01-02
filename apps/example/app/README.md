@@ -34,7 +34,7 @@ npm test          # the page with a studio answered in memory, read to its end; 
   with is all in the first page, so nothing arrives above the reader later.
 - `sampleFeed.ts` writes fifteen stories a page and `editions.json`, dated as they're built. The dev server serves
   them, and the build writes them in.
-- `vite.config.ts` installs the studio entry (`example-kit/studio`), the story page and the element. `app.json` names
+- `vite.config.ts` installs the studio entry (`example-kit/studio`), the article page and the element. `app.json` names
   `STUDIO`, else `devStudio`, the API on 5198. It's the `app` site in `buildtools/deploy/sites.ts`.
 - `app.json`'s version is a hash of the files, and a version's folder never changes, so `_headers` keeps it for good
   and never keeps `app.json`. Any address may load the install, such as the studio's.

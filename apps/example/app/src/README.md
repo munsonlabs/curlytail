@@ -35,5 +35,5 @@ the install beside the bridge, so it isn't waited for after the stories. The tim
 components and the first screen's widgets are in, and every other widget is loaded while the page is idle. It hears drift as `curlytail:drift`. `tryingIt()` says whether the page is being tried: in
 development, or with `?preview`.
 
-**`open.ts`** opens the story page installed beside this page (`webviewPageAt`), for the library and channel the page
+**`open.ts`** opens the article page installed beside this page (`webviewPageAt`), for the library and channel the page
 draws (`installedSettings`), so a preview's tap stays on what it's trying.

@@ -1,9 +1,9 @@
 import { defineApp } from '@curlytail/studio/app'
 import { developmentBridge, putOnPage } from 'example-bridge'
 import type { Story } from 'example-bridge'
-import { editions, exampleKit, layouts, samples, widgets } from './index'
-import { clipsAi, clipsSamples, clipsWebview, clipsWidgets } from './clips'
-import { storyPageAi, storyPageLayouts, storyPageSamples, storyPageWebview, storyPageWidgets } from './story-page'
+import { editions, exampleKit, layouts, samples, widgets } from '.'
+import { clipsAi, clipsSamples, clipsWebview, clipsWidgets } from './webviews/clips'
+import { articleAi, articleLayouts, articleSamples, articleWebview, articleWidgets } from './webviews/article'
 
 export default defineApp({
   id: 'example',
@@ -16,6 +16,8 @@ export default defineApp({
   // draw, a tap saving on the page and opening nothing; on the page, as the app's own is, for what reads it there.
   context: putOnPage(developmentBridge({ stories: samples, editions })),
   sampleKey: (story) => (story as Story | undefined)?.id,
+  // A story's kind is its type, so the Samples page lists each by it.
+  sampleType: (story) => (story as Story | undefined)?.kind,
   // The AI's rules written in the kit's words, and changes to offer as a card's edited; each webview lays its own over them.
   ai: {
     guide: {
@@ -33,15 +35,15 @@ export default defineApp({
   },
   webviews: [
     {
-      ...storyPageWebview,
-      name: 'Story page',
+      ...articleWebview,
+      name: 'Article',
       description: 'One story, read whole: its header and body, a spot an editor fills, and related stories laid out',
       icon: 'i-lucide-newspaper',
-      widgets: storyPageWidgets,
-      layouts: storyPageLayouts,
-      samples: storyPageSamples,
+      widgets: articleWidgets,
+      layouts: articleLayouts,
+      samples: articleSamples,
       context: developmentBridge({ stories: samples }),
-      ai: storyPageAi,
+      ai: articleAi,
     },
     {
       ...clipsWebview,

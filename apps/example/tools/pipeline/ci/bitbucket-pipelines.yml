@@ -1,0 +1,58 @@
+# For reference only: it never runs here. In the app's own repository it would be `bitbucket-pipelines.yml` at its root.
+# The example's pipeline as Bitbucket Pipelines: build once, then each environment gets its copy after the check before
+# switching, production only when someone runs its step.
+image: node:24
+
+clone:
+  # Every tag, so the version is its commit's tag.
+  depth: full
+
+definitions:
+  steps:
+    - step: &build
+        name: Build, pack, check against each studio, and write a copy for each environment into deploy/
+        # ENVIRONMENTS, CURLYTAIL_STUDIO_STAGING, CURLYTAIL_STUDIO_PRODUCTION and the studio's login
+        # (CURLYTAIL_OIDC_ISSUER, CURLYTAIL_OIDC_AUDIENCE, CURLYTAIL_CLIENT_ID, and CURLYTAIL_CLIENT_SECRET secured) are
+        # repository variables.
+        script:
+          - npm ci
+          - npm run pipeline:example
+        artifacts:
+          - apps/example/deploy/**
+    - step: &release
+        # Each deployment's own variables: CURLYTAIL_STUDIO, its studio, and APP_ADDRESS, where its versions are served,
+        # each under its own: https://app.example.com/<version>/.
+        script:
+          - npm ci
+          - export VERSION="$(ls "apps/example/deploy/$BITBUCKET_DEPLOYMENT_ENVIRONMENT")"
+          - aws s3 sync "apps/example/deploy/$BITBUCKET_DEPLOYMENT_ENVIRONMENT/" "s3://app-$BITBUCKET_DEPLOYMENT_ENVIRONMENT/"
+          # The check before switching: it only warns unless CURLYTAIL_CHECK is block.
+          - node apps/example/tools/pipeline/activate.ts "$APP_ADDRESS/$VERSION/curlytail/"
+          # The switch itself is the host's own.
+          - ./scripts/switch.sh "$BITBUCKET_DEPLOYMENT_ENVIRONMENT" "$VERSION"
+
+pipelines:
+  branches:
+    main:
+      - step: *build
+      - step:
+          <<: *release
+          name: Staging
+          deployment: staging
+      - step:
+          <<: *release
+          name: Production
+          deployment: production
+          trigger: manual
+  tags:
+    'v*':
+      - step: *build
+      - step:
+          <<: *release
+          name: Staging
+          deployment: staging
+      - step:
+          <<: *release
+          name: Production
+          deployment: production
+          trigger: manual

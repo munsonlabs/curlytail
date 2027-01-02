@@ -1,7 +1,7 @@
 import { defineSource } from '@curlytail/core'
 import type { Photo, Story } from 'example-bridge'
 import { computed } from 'vue'
-import { wholeAddress } from '../addresses'
+import { wholeAddress } from '../feed/addresses'
 import { bridgeOf } from './bridge'
 
 export const gallerySource = defineSource<Story>({
