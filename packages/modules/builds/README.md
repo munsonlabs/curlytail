@@ -71,7 +71,7 @@ the trash and back with it. A webview's library (`news.player`) has its library'
 
 - `vite dev` builds the install into `node_modules/.curlytail/<id>/` with a Vite of its own, again on every change, and
   writes `kit.json` and `app.json`. A studio checks a release against it as it would against a build.
-- `vite build` writes each version to `<at><version>/`, and building twice with no change gives the same folder.
+- `vite build` writes each version to `<base><version>/`, and building twice with no change gives the same folder.
 - A webview's page is built in the app's own process, so its config makes its own Vue plugin rather than share one.
 - Shared modules are looked up on the page by the names the bundler wrote, and none is read as it builds. One the
   page's copy lacks throws a sentence where it's used.

@@ -7,7 +7,7 @@ import { ELEMENT_SCRIPT } from './elementScript'
 import { type Kits, kitOf } from './kitOf'
 import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
-import { type PagesAt, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
+import { type InstallPaths, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, readBuild, type WrittenAppJson, writeAppJson } from './writeAppJson'
 import type { Resolving } from './resolving'
 
@@ -19,7 +19,7 @@ export interface InstallBuild {
   resolving: Resolving
   // The site's build, and where the install and the webviews' pages are in it.
   site: string
-  places: PagesAt
+  places: InstallPaths
   app: AppJsonFields
 }
 
@@ -35,7 +35,7 @@ export async function writeKits(folder: string, { kit, webviews }: Kits): Promis
 
 // Built apart, then put in a folder named for its version, so a new build never changes one a page still has open.
 export async function buildInstall({ root, entry, element, webviews = {}, resolving, site, places, app }: InstallBuild): Promise<WrittenAppJson> {
-  const install = join(site, places.at)
+  const install = join(site, places.base)
   const kits = await kitOf({ root, entry, resolving })
   const missing = missingWebview(webviews, kits.webviews)
   if (missing) throw new Error(missing)
@@ -43,10 +43,10 @@ export async function buildInstall({ root, entry, element, webviews = {}, resolv
   try {
     const shared = await readShared(root, resolving)
     await build(studioEntryConfig({ root, entry, resolving, outDir: join(work, 'studio'), mode: 'production' }, shared))
-    // A page in the install is opened three folders inside it, `<at><version>/webviews/<id>/`, its kit beside it; one at
-    // `webviewsAt` is the site's, its kit left in the version for the studio.
+    // A page in the install is opened three folders inside it, `<base><version>/webviews/<id>/`, its kit beside it; one at
+    // `webviewsBase` is the site's, its kit left in the version for the studio.
     for (const [webview, page] of Object.entries(webviews)) {
-      const outDir = places.webviewsAt ? join(site, places.webviewsAt, webview) : join(work, 'webviews', webview)
+      const outDir = places.webviewsBase ? join(site, places.webviewsBase, webview) : join(work, 'webviews', webview)
       await build(webviewConfig({ page: join(root, page), outDir, install: installFrom(webview, '../../../', places), mode: 'production' }))
     }
     await writeKits(work, kits)

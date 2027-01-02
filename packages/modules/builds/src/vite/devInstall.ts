@@ -9,7 +9,7 @@ import { type Kits, kitOf } from './kitOf'
 import { readShared } from './readShared'
 import { studioEntryConfig } from './studioEntry'
 import { takingTurns } from './takingTurns'
-import { type PagesAt, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
+import { type InstallPaths, installFrom, missingWebview, pagesIn, webviewConfig } from './webviewPage'
 import { type AppJsonFields, writeAppJson } from './writeAppJson'
 import type { Resolving } from './resolving'
 
@@ -20,7 +20,7 @@ export interface DevInstall {
   webviews?: Record<string, string>
   resolving: Resolving
   folder: string
-  places: PagesAt
+  places: InstallPaths
   app: AppJsonFields
   say: (line: string) => void
   warn: (line: string) => void
@@ -84,7 +84,7 @@ export async function devInstall({
     },
     ...Object.entries(webviews).map(([webview, page]) => ({
       what: `the ${webview} webview`,
-      // A page is opened two folders inside the install while it's worked on, `<at>webviews/<id>/`, or at `webviewsAt`.
+      // A page is opened two folders inside the install while it's worked on, `<base>webviews/<id>/`, or at `webviewsBase`.
       config: webviewConfig({
         page: join(root, page),
         outDir: join(folder, 'webviews', webview),

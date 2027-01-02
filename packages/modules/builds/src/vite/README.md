@@ -29,10 +29,10 @@ The `./vite` entry: an app installed beside its pages, and nothing of Node anywh
   read of a `.vue` file for the whole process, so builds with other roots would mix up a component's scoped styles.
   After each build it works out again what the kits can draw, and writes `app.json`, one at a time.
 - `serveFolder.ts` serves to any origin, and never caches.
-- `buildInstall.ts` builds into a folder apart, then copies it to `<at><version>/` and writes `app.json` beside it.
+- `buildInstall.ts` builds into a folder apart, then copies it to `<base><version>/` and writes `app.json` beside it.
 - `readBuild` hashes every file in the folder as its version, so the same files are the same version.
 - `webviewPage.ts` tells each page where its install is (`CURLYTAIL_INSTALL`), from the version's folder or
-  `webviewsAt`.
+  `webviewsBase`.
 - `kitOf.ts` runs the studio entry in Node through a Vite server of its own.
 
 **Shared modules** leave Vue and Curlytail out of a build, for the page that loads it to give:

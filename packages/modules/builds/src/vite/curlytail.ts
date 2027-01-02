@@ -13,8 +13,8 @@ import { resolvesInNode } from './sharedFromThePage'
 export function curlytail(options: CurlytailOptions): Plugin {
   const problem = optionsProblem(options)
   if (problem) throw new Error(`[curlytail] curlytail(): ${problem}.`)
-  const at = options.at ?? '/curlytail/'
-  const places = { at, webviewsAt: options.webviewsAt }
+  const base = options.base ?? '/curlytail/'
+  const places = { base, webviewsBase: options.webviewsBase }
   // The studio its libraries are published from: `STUDIO` where a site's built for its host, else the one you work with.
   const studio = (process.env.STUDIO?.trim() || options.devStudio)?.replace(/\/+$/, '')
   const app = { id: options.id, name: options.name ?? options.id, preview: options.preview, webviewPreviews: options.webviewPreviews, studio }
@@ -39,10 +39,10 @@ export function curlytail(options: CurlytailOptions): Plugin {
       // A test runner's server draws no pages, and one that watches nothing only loads modules: neither needs an install.
       if (config.mode === 'test' || config.server.watch === null) return
       const folder = join(config.root, 'node_modules', '.curlytail', options.id)
-      const say = (line: string) => config.logger.info(`  curlytail: ${line} at ${at}`, { timestamp: true })
+      const say = (line: string) => config.logger.info(`  curlytail: ${line} at ${base}`, { timestamp: true })
       const warn = (line: string) => config.logger.error(`  curlytail: ${line}`, { timestamp: true })
-      server.middlewares.use(serveFolder(at, folder))
-      if (options.webviewsAt) server.middlewares.use(serveFolder(options.webviewsAt, join(folder, 'webviews')))
+      server.middlewares.use(serveFolder(base, folder))
+      if (options.webviewsBase) server.middlewares.use(serveFolder(options.webviewsBase, join(folder, 'webviews')))
       // Not awaited: the app's own pages are served while its install builds.
       const running = devInstall({
         root: config.root,
@@ -85,9 +85,9 @@ export function curlytail(options: CurlytailOptions): Plugin {
         }).catch((error: Error) => this.error(error.message))
         if (isLocalStudio(studio))
           this.warn(
-            `${at}app.json names ${studio}, a studio on this machine: readers can't reach it. Set STUDIO to the site's own, or name it as it's deployed (nameStudio).`,
+            `${base}app.json names ${studio}, a studio on this machine: readers can't reach it. Set STUDIO to the site's own, or name it as it's deployed (nameStudio).`,
           )
-        this.info(`${app.name} ${built.version} installed at ${at}`)
+        this.info(`${app.name} ${built.version} installed at ${base}`)
       },
     },
   }
