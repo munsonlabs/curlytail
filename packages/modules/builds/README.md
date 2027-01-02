@@ -29,7 +29,8 @@ and the studio entry. A studio lists it as `@curlytail/studio/modules/builds`, a
 
 - An install is all a studio reads: `<address>/app.json`, then the studio entry it names, run with the studio's own
   Vue and Curlytail (`@curlytail/core/shared`). So the app and the studio deploy apart.
-- `./entry` imports nothing but the rule for an app's id, as every studio entry carries it.
+- `./entry` imports nothing but the rule for an app's id and `defineWebview`'s check, as every studio entry carries
+  them, so the page's Vue and Curlytail stay out of it.
 - The element's build imports `@curlytail/studio/element`, what the app installs, never this package by its own name.
 - Nothing is copied from an address. What's installed is read each time it's asked, so a studio edits with the kit
   the app has now.

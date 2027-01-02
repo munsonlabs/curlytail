@@ -1,5 +1,5 @@
 import type { Definition } from '@curlytail/core'
-import { defineWebview } from '@curlytail/sdk/api'
+import { defineWebview } from '@curlytail/studio/entry'
 import type { Story } from 'example-bridge'
 import { samples } from '../../samples'
 import { relatedLayout, articleLayouts } from './layouts'

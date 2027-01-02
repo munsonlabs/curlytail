@@ -5,6 +5,7 @@ import { APP_ID } from './appId'
 import type { StudioEntry, StudioEntryWebview, StudioEntryWebviewSpec } from './types/index'
 
 export type { StudioEntry, StudioEntryWebview } from './types/index'
+export { type Webview, defineWebview } from '@curlytail/sdk/api'
 
 const KEYS = [
   'id',
