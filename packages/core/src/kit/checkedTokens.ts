@@ -1,4 +1,4 @@
-import { tokens as builtinTokens } from '../theme/tokens'
+import { builtinTokens } from '../theme/tokens'
 import type { Token } from '../types'
 
 const TOKEN_NAME = /^[a-z][a-z0-9-]*$/

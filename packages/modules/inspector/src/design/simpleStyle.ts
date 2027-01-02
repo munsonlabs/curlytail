@@ -1,4 +1,4 @@
-import { tokens } from '@curlytail/core'
+import { builtinTokens } from '@curlytail/core'
 import type { BlockSpec, Kit } from '@curlytail/core'
 
 export interface SimpleStep {
@@ -39,7 +39,7 @@ function stepLabel(suffix: string): string {
 
 // Curlytail's steps, then the kit's own along the same scale (`text-3xl`), in the order they're declared.
 function stepsOf(prefix: string, kit: Kit | undefined): SimpleStep[] {
-  const names = [...new Set([...tokens, ...(kit?.tokens ?? [])].map((token) => token.name))]
+  const names = [...new Set([...builtinTokens, ...(kit?.tokens ?? [])].map((token) => token.name))]
   return names
     .filter((name) => name.startsWith(prefix) && /^[a-z0-9]+$/.test(name.slice(prefix.length)))
     .map((name) => ({ label: stepLabel(name.slice(prefix.length)), value: `var(--w-${name})` }))

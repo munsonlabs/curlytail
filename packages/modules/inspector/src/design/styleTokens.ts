@@ -1,4 +1,4 @@
-import { tokens } from '@curlytail/core'
+import { builtinTokens } from '@curlytail/core'
 import type { BlockSpec, Kit, Token, TokenValues, TreeNode } from '@curlytail/core'
 
 const valueOf = (name: string) => `var(--w-${name})`
@@ -19,9 +19,9 @@ const FITS: [RegExp, (name: string) => boolean][] = [
 ]
 const fitFor = (property: string) => FITS.find(([pattern]) => pattern.test(property))?.[1]
 
-const allTokens = (kit: Kit | undefined): Token[] => [...tokens, ...(kit?.tokens ?? [])]
+const allTokens = (kit: Kit | undefined): Token[] => [...builtinTokens, ...(kit?.tokens ?? [])]
 
-// The theme's colors for a color, the tokens that fit anything else, none where none would: Curlytail's own, then the kit's.
+// The theme's colors for a color, the builtinTokens that fit anything else, none where none would: Curlytail's own, then the kit's.
 export function tokensFor(property: string, kit?: Kit): string[] {
   const names = allTokens(kit).map((token) => token.name)
   if (isColor(property)) return names.filter((name) => COLOR_TOKENS.has(name) || isColor(name)).map(valueOf)
@@ -35,7 +35,7 @@ function scaleFor(property: string): string[] | undefined {
   const fits = fitFor(property)
   return (
     fits &&
-    tokens
+    builtinTokens
       .map((token) => token.name)
       .filter(fits)
       .map(valueOf)
@@ -95,7 +95,7 @@ export const tokenProps = (spec: BlockSpec | undefined): string[] =>
     .map(([name]) => name)
 
 // A state's styles; or the node's own, each bound to data with no value of its own too, but the box's sides and the
-// block's own tokens, which have places of their own.
+// block's own builtinTokens, which have places of their own.
 type StyleRow = [property: string, value: string | number | undefined]
 
 export function styleRows(node: TreeNode, field: 'style' | 'hover' | 'pressed' | 'focus', own: readonly string[] = []): StyleRow[] {

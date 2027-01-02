@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
-import { createKit, tokens } from '@curlytail/core'
+import { createKit, builtinTokens } from '@curlytail/core'
 import { createHtmlBlock, createIframeBlock } from '@curlytail/core/embeds'
 import { carouselBlock } from '@curlytail/core/carousel'
 import { searchBlock } from '@curlytail/core/forms'
@@ -28,18 +28,18 @@ function declaredDefaults(): Record<string, string> {
 
 // An optional block's own tokens are a kit's once it has the block.
 const optional = [iconButtonBlock, videoBlock, createIframeBlock(), createHtmlBlock(), searchBlock]
-const tokenNames = new Set([...tokens, ...optional.flatMap((block) => block.tokens ?? [])].map((token) => token.name))
+const tokenNames = new Set([...builtinTokens, ...optional.flatMap((block) => block.tokens ?? [])].map((token) => token.name))
 const readTokens = (css: string) => [...css.matchAll(/var\(--w-([a-z0-9-]+)\s*[,)]/g)].map(([, name]) => name!)
 
 describe('the tokens', () => {
   it('are each declared in styles.css with the same default, and nothing else is', () => {
-    expect(declaredDefaults()).toEqual(Object.fromEntries(tokens.map((token) => [token.name, token.default])))
+    expect(declaredDefaults()).toEqual(Object.fromEntries(builtinTokens.map((token) => [token.name, token.default])))
   })
 
   it('come in two tiers: a role points at a scale, so a theme can retune a whole scale', () => {
-    expect(tokens.find((token) => token.name === 'gap')?.default).toBe('var(--w-space-2)')
-    expect(tokens.find((token) => token.name === 'card-radius')?.default).toBe('var(--w-radius-md)')
-    for (const token of tokens)
+    expect(builtinTokens.find((token) => token.name === 'gap')?.default).toBe('var(--w-space-2)')
+    expect(builtinTokens.find((token) => token.name === 'card-radius')?.default).toBe('var(--w-radius-md)')
+    for (const token of builtinTokens)
       expect(
         readTokens(token.default).filter((name) => !tokenNames.has(name)),
         token.name,
@@ -61,7 +61,7 @@ describe('the tokens', () => {
 
 describe('the tokens a block of a library’s own relies on', () => {
   it('are each one of Curlytail’s own', () => {
-    const names = new Set(tokens.map((token) => token.name))
+    const names = new Set(builtinTokens.map((token) => token.name))
     expect(STABLE_TOKENS.filter((name) => !names.has(name))).toEqual([])
   })
 })

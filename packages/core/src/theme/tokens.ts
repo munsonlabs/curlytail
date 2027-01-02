@@ -7,7 +7,7 @@ const token = (name: string, value: string, description?: string): Token =>
   description ? { name, default: value, description } : { name, default: value }
 
 // styles.css declares each of these defaults again, for CSS, which reads no script; a test keeps the two the same.
-export const tokens: readonly Token[] = [
+export const builtinTokens: readonly Token[] = [
   token('bg', 'transparent', 'Behind the whole widget'),
   token('surface', '#f4f4f5', 'Raised areas: cards, boxes, image placeholders'),
   token('text', '#18181b'),
@@ -101,7 +101,7 @@ export const tokens: readonly Token[] = [
   token('carousel-dot-current', varOf('muted')),
 ]
 
-export const kitTokens = (kit: Kit): Token[] => [...tokens, ...kit.tokens]
+export const kitTokens = (kit: Kit): Token[] => [...builtinTokens, ...kit.tokens]
 
 export const kitTokenDefaults = (kit: Kit): TokenValues => Object.fromEntries(kit.tokens.map((kept) => [kept.name, kept.default]))
 

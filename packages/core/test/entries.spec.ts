@@ -31,7 +31,7 @@ describe('the main entry', () => {
         'pageStorage',
         'provideKit',
         'sanitizeHtml',
-        'tokens',
+        'builtinTokens',
       ].sort(),
     )
   })

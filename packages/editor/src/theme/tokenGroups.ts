@@ -1,5 +1,5 @@
 import type { Kit } from '@curlytail/core'
-import { tokens as curlytailTokens } from '@curlytail/core'
+import { builtinTokens } from '@curlytail/core'
 import { tokenKind } from '@curlytail/pegboard'
 import type { Token, TokenGroupRule, TokenKind } from '@curlytail/pegboard'
 
@@ -28,7 +28,7 @@ const GROUPS: TokenGroupRule[] = [
 ]
 
 export const tokensOf = (kit: Kit): Token[] =>
-  [...curlytailTokens, ...kit.tokens].map(({ name, default: value, description }) => ({
+  [...builtinTokens, ...kit.tokens].map(({ name, default: value, description }) => ({
     name,
     default: value,
     description,

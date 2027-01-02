@@ -5,7 +5,7 @@ How widgets look: tokens (named CSS variables), themes (sets of their values), a
 
 | File              | What it does                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------- |
-| `tokens.ts`       | `tokens`, every one Curlytail's blocks read, in two tiers: scales and roles           |
+| `tokens.ts`       | `builtinTokens`, every one Curlytail's blocks read, in two tiers: scales and roles    |
 | `stableTokens.ts` | `STABLE_TOKENS`, those a block of a library's own can rely on reading                 |
 | `blockTokens.ts`  | `blockTokens(kit, type)`: a block's own tokens by name, for an editor                 |
 | `styles.css`      | Every token's default, the root's own CSS, and a rule for each state a node can be in |

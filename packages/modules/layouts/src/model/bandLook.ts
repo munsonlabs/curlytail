@@ -1,4 +1,4 @@
-import { tokens } from '@curlytail/core'
+import { builtinTokens } from '@curlytail/core'
 import type { Kit, Token } from '@curlytail/core'
 import type { Step } from '../types'
 
@@ -9,7 +9,7 @@ const BACKDROP = /^(surface|bg)$|(-bg|-surface|background)$/
 const TEXTY = /text|muted|contrast/
 
 const valueOf = (name: string) => `var(--w-${name})`
-const allTokens = (kit: Kit | undefined): Token[] => [...tokens, ...(kit?.tokens ?? [])]
+const allTokens = (kit: Kit | undefined): Token[] => [...builtinTokens, ...(kit?.tokens ?? [])]
 const colorNames = (kit: Kit | undefined): string[] => [
   ...new Set(
     allTokens(kit)

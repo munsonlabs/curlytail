@@ -1,4 +1,4 @@
-import { tokens } from '@curlytail/core'
+import { builtinTokens } from '@curlytail/core'
 import type { TokenValues } from '@curlytail/core'
 import type { BlockTried } from '../../types/index'
 
@@ -11,7 +11,7 @@ const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u0
 
 // The library's look as CSS: every token's default, its own values over them.
 function lookCss(vars: TokenValues = {}) {
-  const values: Record<string, unknown> = { ...Object.fromEntries(tokens.map((token) => [`--w-${token.name}`, token.default])), ...vars }
+  const values: Record<string, unknown> = { ...Object.fromEntries(builtinTokens.map((token) => [`--w-${token.name}`, token.default])), ...vars }
   return Object.entries(values)
     .filter(([name, value]) => /^--w-[a-z0-9-]+$/.test(name) && typeof value === 'string' && !/[;{}<]/.test(value))
     .map(([name, value]) => `${name}: ${String(value)};`)
