@@ -12,7 +12,7 @@ export interface Webview {
   parts: Record<string, WebviewPartName>
 }
 
-/** Checks a webview as it's made, once, for its page (`useWebview`) and its studio entry (`defineApp`) to share. */
+/** Checks a webview as it's made, once, for its page (`useWebview`) and its studio entry (`defineStudioEntry`) to share. */
 export function defineWebview<T extends Webview>(webview: T): T {
   if (typeof webview?.id !== 'string' || !LIBRARY_ID.test(webview.id))
     throw new Error('[curlytail] defineWebview: a webview needs an id, in lowercase letters, digits and dashes (story-page)')

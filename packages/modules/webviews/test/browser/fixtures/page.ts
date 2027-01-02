@@ -1,6 +1,6 @@
 import { createApp, h } from 'vue'
 import { createKit, createRegionBlock } from '@curlytail/core'
-import { WebviewPart, useWebview } from '@curlytail/releases/channels'
+import { WebviewPart, useWebview } from '@curlytail/releases/page'
 import { defineWebview } from '@curlytail/sdk/api'
 
 createApp({

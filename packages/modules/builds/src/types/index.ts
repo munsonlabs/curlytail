@@ -19,7 +19,7 @@ export interface AppJson {
 
 export type OrProblem<T> = ({ problem?: undefined } & T) | { problem: string }
 
-export interface App {
+export interface StudioEntry {
   id: string
   name?: string
   kit: Kit
@@ -30,7 +30,7 @@ export interface App {
   sampleKey?: (sample: unknown) => unknown
   sampleType?: (sample: unknown) => unknown
   inspector?: { fieldHints?: Record<string, Record<string, string[]>> }
-  webviews?: AppWebviewSpec[]
+  webviews?: StudioEntryWebviewSpec[]
   samplesFrom?: (json: unknown, url: string) => Record<string, unknown>[] | undefined
   previewFiles?: (from: { library: string; samples: unknown[] }) => Record<string, unknown>
   branding?: { name?: string; logo?: string; paw?: string }
@@ -57,7 +57,7 @@ export interface AppSuggestion {
 
 // A whole page the app opens (a story page, a player): the webview its page knows (`defineWebview`, what it adds to the
 // app's kit and its parts by name), and beside it what the studio shows and starts it with.
-export interface AppWebviewSpec extends Webview {
+export interface StudioEntryWebviewSpec extends Webview {
   name?: string
   description?: string
   icon?: string
@@ -69,8 +69,8 @@ export interface AppWebviewSpec extends Webview {
   ai?: AppAi
 }
 
-// As `defineApp` gives it back: drawn with the app's kit and what it adds, as its page draws it.
-export interface AppWebview extends AppWebviewSpec {
+// As `defineStudioEntry` gives it back: drawn with the app's kit and what it adds, as its page draws it.
+export interface StudioEntryWebview extends StudioEntryWebviewSpec {
   kit: Kit
 }
 
@@ -184,7 +184,7 @@ export interface BuildsService {
   kitAt(app: InstalledApp, webview?: string): Promise<KitManifest | undefined>
 }
 
-export interface StudioEntry extends HostApp {
+export interface LoadedEntry extends HostApp {
   kit: Kit
 }
 
@@ -206,7 +206,7 @@ export interface InstalledPages {
 // An app loaded in Node with no studio page open, its webviews with it for a release, and its stylesheet's whole address
 // where it has one, for a widget drawn with its kit.
 export interface NodeApp extends LoadedApp {
-  webviews?: AppWebview[]
+  webviews?: StudioEntryWebview[]
   stylesheet?: string
 }
 

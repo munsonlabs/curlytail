@@ -13,9 +13,9 @@ const modules = readdirSync(MODULES).filter((name) => existsSync(join(MODULES, n
 
 // Entries with a server half and a studio half: every module at once, and each module.
 const HALVED = ['./modules', ...modules.map((name) => `./modules/${name}`)]
-// An app's own side: its studio entry (`app`), its pages (`channels`), its Vite config (`vite`, and `element`, what that
+// An app's own side: its studio entry (`entry`), its pages (`page`), its Vite config (`vite`, and `element`, what that
 // config builds), and its deploy step (`deploy`).
-const APP_SIDE = ['./app', './channels', './deploy', './element', './vite']
+const APP_SIDE = ['./deploy', './element', './entry', './page', './vite']
 // Entries with one build each, each module's server entry among them.
 const SINGLE = ['.', './editor', './module', './server', './server/node', ...APP_SIDE, ...modules.map((name) => `./modules/${name}/server`)]
 

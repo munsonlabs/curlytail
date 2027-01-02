@@ -67,11 +67,12 @@ interface NamesEntry {
 const isKit = (value: unknown): value is Kit =>
   typeof (value as Kit | undefined)?.blocks === 'object' && typeof (value as Kit | undefined)?.sources === 'object'
 
-// A module exporting `kit` (and `samples`), a kit as its default, or an app's studio entry: `defineApp({ kit, samples })`.
+// A module exporting `kit` (and `samples`), a kit as its default, or an app's studio entry: `defineStudioEntry({ kit, samples })`.
 function kitIn(loaded: Record<string, any>, path: string): LoadedKit {
   const app = loaded.default
   const kit = [loaded.kit, app?.kit, app].find(isKit)
-  if (!kit) throw new Mistyped(`${path} has no kit: export one as \`kit\` or as the default, or an app's studio entry, defineApp({ kit, … }).`)
+  if (!kit)
+    throw new Mistyped(`${path} has no kit: export one as \`kit\` or as the default, or an app's studio entry, defineStudioEntry({ kit, … }).`)
   return { kit, samples: loaded.samples ?? app?.samples ?? [] }
 }
 

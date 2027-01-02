@@ -16,10 +16,10 @@
       "import": "./dist/client.mjs",
       "types": "./dist/client.d.mts"
     },
-    "./channels": {
-      "workspace-source": "./src/channels/index.ts",
-      "import": "./dist/channels.mjs",
-      "types": "./dist/channels.d.mts"
+    "./page": {
+      "workspace-source": "./src/page/index.ts",
+      "import": "./dist/page.mjs",
+      "types": "./dist/page.d.mts"
     },
     "./studio": {
       "workspace-source": "./src/studio.ts",

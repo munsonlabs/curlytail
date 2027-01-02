@@ -3,7 +3,7 @@ import { curlytailLibrary } from '../../vite.lib.ts'
 const config = curlytailLibrary(
   {
     index: 'src/index.ts',
-    app: 'src/app.ts',
+    entry: 'src/entry.ts',
     element: 'src/element/index.ts',
     deploy: 'src/deploy/index.ts',
     node: 'src/node/index.ts',

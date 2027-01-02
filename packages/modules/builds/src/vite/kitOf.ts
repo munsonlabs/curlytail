@@ -47,6 +47,6 @@ export async function kitOf({ root, entry, resolving }: { root: string; entry: s
   } finally {
     await server.close()
   }
-  if (!read.kit) throw new Error(`The studio entry ${entry} exports no app with a kit: its default export is defineApp({ id, kit, … })`)
+  if (!read.kit) throw new Error(`The studio entry ${entry} exports no app with a kit: its default export is defineStudioEntry({ id, kit, … })`)
   return { kit: read.kit, webviews: read.webviews ?? {} }
 }

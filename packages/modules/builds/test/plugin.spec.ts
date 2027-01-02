@@ -38,9 +38,9 @@ const config = (root: string) => ({ root, configFile: false as const, logLevel: 
 
 const SHARING = `import { createKit } from '@curlytail/core'
 import { clone, notInCore } from '@curlytail/core/editing'
-import { defineApp } from '@curlytail/builds/app'
+import { defineStudioEntry } from '@curlytail/builds/entry'
 import { ref } from 'vue'
-export default defineApp({ id: 'news', kit: createKit({ id: 'news' }) })
+export default defineStudioEntry({ id: 'news', kit: createKit({ id: 'news' }) })
 export const kitId = () => createKit({ id: 'news' }).id
 export const copied = () => clone({ count: ref(1).value })
 export const missing = () => notInCore()
@@ -314,7 +314,7 @@ describe('a build a Curlytail page loads, with sharedFromThePage()', () => {
     const root = anApp()
     writeFileSync(
       join(root, 'extension.ts'),
-      SHARING.replace("import { defineApp } from '@curlytail/builds/app'\n", '').replace(/export default .*\n/, ''),
+      SHARING.replace("import { defineStudioEntry } from '@curlytail/builds/entry'\n", '').replace(/export default .*\n/, ''),
     )
     await build({
       ...config(root),

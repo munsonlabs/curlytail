@@ -1,4 +1,4 @@
-import { installedSettings, webviewPageAt } from '@curlytail/studio/channels'
+import { installedSettings, webviewPageAt } from '@curlytail/studio/page'
 import { INSTALL, LIBRARY } from './library'
 
 // What the native side does with a story tapped, in a browser: its article page, from the install beside this page, for

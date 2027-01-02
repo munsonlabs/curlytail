@@ -91,13 +91,13 @@ function writeEditedApp(): void {
   writeFileSync(
     join(app, 'studio.js'),
     `import { createKit } from '@curlytail/core'
-import { defineApp } from '@curlytail/studio/app'
+import { defineStudioEntry } from '@curlytail/studio/entry'
 
-export default defineApp({ id: 'recipes', kit: createKit({ id: 'recipes' }), samples: [], widgets: [] })
+export default defineStudioEntry({ id: 'recipes', kit: createKit({ id: 'recipes' }), samples: [], widgets: [] })
 `,
   )
   writeFileSync(join(app, 'index.html'), '<!doctype html><script type="module" src="./page.js"></script>\n')
-  writeFileSync(join(app, 'page.js'), `import { useInstalledLibrary } from '@curlytail/studio/channels'\n\nconsole.log(typeof useInstalledLibrary)\n`)
+  writeFileSync(join(app, 'page.js'), `import { useInstalledLibrary } from '@curlytail/studio/page'\n\nconsole.log(typeof useInstalledLibrary)\n`)
   writeFileSync(
     join(app, 'vite.config.js'),
     `import { curlytail } from '@curlytail/studio/vite'

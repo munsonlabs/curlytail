@@ -19,7 +19,7 @@ import {
   defineWebview,
 } from '@curlytail/sdk/api'
 import { releasesClient } from '@curlytail/releases/client'
-import { WebviewPart, createChannelLoader, driftOf, listenToStudio, readInstall, useInstalledLibrary, useWebview } from '@curlytail/releases/channels'
+import { WebviewPart, createChannelLoader, driftOf, listenToStudio, readInstall, useInstalledLibrary, useWebview } from '@curlytail/releases/page'
 import { ADDRESS as APP, card, front, kit, studioOverApp } from './fixtures/studio'
 
 afterEach(() => {

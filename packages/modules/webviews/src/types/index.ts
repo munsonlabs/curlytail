@@ -2,7 +2,7 @@ import type { Definition, Kit, LayoutDefinition } from '@curlytail/core'
 import type { HostApp, WebviewAi } from '@curlytail/editor/host'
 import type { WebviewPartName } from '@curlytail/sdk/api'
 
-// A whole page the app opens, as its studio entry declares it (`defineApp({ webviews })`).
+// A whole page the app opens, as its studio entry declares it (`defineStudioEntry({ webviews })`).
 export interface AppWebview {
   id: string
   name?: string

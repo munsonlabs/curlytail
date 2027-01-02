@@ -2,7 +2,7 @@
   "name": "@curlytail/builds",
   "version": "0.0.0",
   "private": true,
-  "description": "Each library's app, read where it's installed: app.json, the one file a studio reads an app by, defineApp, its studio entry checked, the server's part, a library's apps and the builds service, and the studio's, the app service loading each library's app from its address.",
+  "description": "Each library's app, read where it's installed: app.json, the one file a studio reads an app by, defineStudioEntry, its studio entry checked, the server's part, a library's apps and the builds service, and the studio's, the app service loading each library's app from its address.",
   "license": "MIT",
   "type": "module",
   "types": "./dist/index.d.mts",
@@ -12,10 +12,10 @@
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
-    "./app": {
-      "workspace-source": "./src/app.ts",
-      "import": "./dist/app.mjs",
-      "types": "./dist/app.d.mts"
+    "./entry": {
+      "workspace-source": "./src/entry.ts",
+      "import": "./dist/entry.mjs",
+      "types": "./dist/entry.d.mts"
     },
     "./element": {
       "workspace-source": "./src/element/index.ts",

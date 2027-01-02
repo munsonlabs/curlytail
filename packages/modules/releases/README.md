@@ -9,17 +9,17 @@
 Publishing a library, a module of the studio: releases that never change, and channels that point at one.
 
 In the docs: [Releases and channels](https://curlytail-docs.pages.dev/studio-package/the-studio/releases), with what
-an app's page reads. A studio lists it as `@curlytail/studio/modules/releases`, and an app's page imports `./channels`
-as `@curlytail/studio/channels`.
+an app's page reads. A studio lists it as `@curlytail/studio/modules/releases`, and an app's page imports `./page`
+as `@curlytail/studio/page`.
 
 ## Entries
 
-| Entry        | What it is                                                                           |
-| ------------ | ------------------------------------------------------------------------------------ |
-| `./server`   | Its server part, the default export, at `/api/releases/<library>`                    |
-| `./client`   | `releasesClient(client, { kit, build, extensions })`, every route over the client    |
-| `./channels` | What an app's page draws what's published with; it imports nothing of the studio     |
-| `./studio`   | Its studio part (`defineModule`): Publish, what's live, the Releases page, a service |
+| Entry      | What it is                                                                           |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `./server` | Its server part, the default export, at `/api/releases/<library>`                    |
+| `./client` | `releasesClient(client, { kit, build, extensions })`, every route over the client    |
+| `./page`   | What an app's page draws what's published with; it imports nothing of the studio     |
+| `./studio` | Its studio part (`defineModule`): Publish, what's live, the Releases page, a service |
 
 | Route under `/api/releases/`              | What it does                                                           |
 | ----------------------------------------- | ---------------------------------------------------------------------- |

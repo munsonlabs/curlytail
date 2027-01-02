@@ -7,7 +7,7 @@ Each file at the top is an entry, or what one exports. `server.ts` is the server
 | -------------- | ---------------------------------------------------------------------------------------- |
 | `server.ts`    | Its server part: its routes, and a library's summary                                     |
 | `client.ts`    | `releasesClient(client, { kit, build, extensions })`, every route over the client        |
-| `channels/`    | The `./channels` entry: what an app's page draws what's published with                   |
+| `channels/`    | The `./page` entry: what an app's page draws what's published with                       |
 | `studio.ts`    | The studio part, put together                                                            |
 | `studio/`      | The studio part's parts                                                                  |
 | `server/`      | The server part's parts                                                                  |

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createClient } from '@curlytail/sdk/client'
 import { kitManifest } from '@curlytail/core/editing'
-import { createChannelLoader, webviewPageAt } from '@curlytail/releases/channels'
+import { createChannelLoader, webviewPageAt } from '@curlytail/releases/page'
 import { releasesClient } from '@curlytail/releases/client'
 import { card, kit, quote, studioOverApp, studioWith, withoutQuote } from './fixtures/studio'
 

@@ -9,7 +9,7 @@
 Each library's app, read where it's installed: its `app.json`, its studio entry, and the parts that load it.
 
 In the docs: [Builds](https://curlytail-docs.pages.dev/studio-package/the-studio/builds), with the plugin, `app.json`
-and the studio entry. A studio lists it as `@curlytail/studio/modules/builds`, and an app imports `./app`, `./vite`,
+and the studio entry. A studio lists it as `@curlytail/studio/modules/builds`, and an app imports `./entry`, `./vite`,
 `./element` and `./deploy` as the studio's entries of the same names.
 
 ## Entries
@@ -17,7 +17,7 @@ and the studio entry. A studio lists it as `@curlytail/studio/modules/builds`, a
 | Entry       | What it is                                                                                     |
 | ----------- | ---------------------------------------------------------------------------------------------- |
 | `.`         | Reading an install: `readAppJson`, `APP_JSON_FORMAT` and `previewPage`                         |
-| `./app`     | `defineApp(app)`: an app's studio entry, its default export, checked                           |
+| `./entry`   | `defineStudioEntry(app)`: an app's studio entry, its default export, checked                   |
 | `./element` | `defineInstallElement(app, { studio, stylesheet })`, what an install's element is built from   |
 | `./deploy`  | Checks in Node before a deploy: `checkInstall`, `nameStudio` and `isLocalStudio`               |
 | `./node`    | An app and a library's apps in Node, with no studio page open (`loadAppInNode`)                |
@@ -29,7 +29,7 @@ and the studio entry. A studio lists it as `@curlytail/studio/modules/builds`, a
 
 - An install is all a studio reads: `<address>/app.json`, then the studio entry it names, run with the studio's own
   Vue and Curlytail (`@curlytail/core/shared`). So the app and the studio deploy apart.
-- `./app` imports nothing but the rule for an app's id, as every studio entry carries it.
+- `./entry` imports nothing but the rule for an app's id, as every studio entry carries it.
 - The element's build imports `@curlytail/studio/element`, what the app installs, never this package by its own name.
 - Nothing is copied from an address. What's installed is read each time it's asked, so a studio edits with the kit
   the app has now.

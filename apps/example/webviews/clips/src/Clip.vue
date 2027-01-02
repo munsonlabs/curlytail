@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { WebviewPart } from '@curlytail/studio/channels'
+import { WebviewPart } from '@curlytail/studio/page'
 import type { Story } from 'example-bridge'
 import { ref, watch } from 'vue'
 

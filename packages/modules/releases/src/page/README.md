@@ -1,6 +1,6 @@
-# releases/src/channels
+# releases/src/page
 
-The `./channels` entry (`index.ts`): what an app's page draws what's published with. It imports nothing of the studio.
+The `./page` entry (`index.ts`): what an app's page draws what's published with. It imports nothing of the studio.
 
 | File                | What it is                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |

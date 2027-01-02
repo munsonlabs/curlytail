@@ -2,9 +2,9 @@ import { extendKit } from '@curlytail/core'
 import type { Kit } from '@curlytail/core'
 import { isRecord } from '@curlytail/core/definitions'
 import { APP_ID } from './appId'
-import type { App, AppWebview, AppWebviewSpec } from './types/index'
+import type { StudioEntry, StudioEntryWebview, StudioEntryWebviewSpec } from './types/index'
 
-export type { App, AppWebview } from './types/index'
+export type { StudioEntry, StudioEntryWebview } from './types/index'
 
 const KEYS = [
   'id',
@@ -85,14 +85,14 @@ function webviewsProblem(webviews: unknown): string | undefined {
 }
 
 // A webview's page draws with the app's kit and what it adds, as `useWebview` makes it on the page.
-const drawnWith = (kit: Kit, webview: AppWebviewSpec): AppWebview => ({
+const drawnWith = (kit: Kit, webview: StudioEntryWebviewSpec): StudioEntryWebview => ({
   ...webview,
   kit: webview.sources || webview.blocks ? extendKit(kit, { sources: webview.sources, blocks: webview.blocks }) : kit,
 })
 
 // It imports core, which a studio entry shares with the studio rather than bundling, and the rule for an app's id.
-export function defineApp<T extends App>(app: T): Omit<T, 'webviews'> & { name: string; webviews?: AppWebview[] } {
+export function defineStudioEntry<T extends StudioEntry>(app: T): Omit<T, 'webviews'> & { name: string; webviews?: StudioEntryWebview[] } {
   const problem = appProblem(app)
-  if (problem) throw new Error(`[curlytail] defineApp: ${problem}.`)
+  if (problem) throw new Error(`[curlytail] defineStudioEntry: ${problem}.`)
   return { ...app, name: app.name ?? app.id, ...(app.webviews && { webviews: app.webviews.map((webview) => drawnWith(app.kit, webview)) }) }
 }

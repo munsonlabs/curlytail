@@ -1,11 +1,11 @@
-import { defineApp } from '@curlytail/studio/app'
+import { defineStudioEntry } from '@curlytail/studio/entry'
 import { developmentBridge, putOnPage } from 'example-bridge'
 import type { Story } from 'example-bridge'
 import { editions, exampleKit, layouts, samples, widgets } from '.'
 import { clipsAi, clipsSamples, clipsWebview, clipsWidgets } from './webviews/clips'
 import { articleAi, articleLayouts, articleSamples, articleWebview, articleWidgets } from './webviews/article'
 
-export default defineApp({
+export default defineStudioEntry({
   id: 'example',
   name: 'Example',
   kit: exampleKit,

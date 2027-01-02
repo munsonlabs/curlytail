@@ -19,15 +19,15 @@
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.mts"
     },
-    "./app": {
-      "workspace-source": "./bundle/app.ts",
-      "import": "./dist/app.mjs",
-      "types": "./dist/app.d.mts"
+    "./entry": {
+      "workspace-source": "./bundle/entry.ts",
+      "import": "./dist/entry.mjs",
+      "types": "./dist/entry.d.mts"
     },
-    "./channels": {
-      "workspace-source": "./bundle/channels.ts",
-      "import": "./dist/channels.mjs",
-      "types": "./dist/channels.d.mts"
+    "./page": {
+      "workspace-source": "./bundle/page.ts",
+      "import": "./dist/page.mjs",
+      "types": "./dist/page.d.mts"
     },
     "./deploy": {
       "workspace-source": "./bundle/deploy.ts",

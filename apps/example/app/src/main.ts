@@ -1,4 +1,4 @@
-import { readInstall } from '@curlytail/studio/channels'
+import { readInstall } from '@curlytail/studio/page'
 import { startBridge } from 'example-bridge'
 import { createApp } from 'vue'
 import App from './App.vue'

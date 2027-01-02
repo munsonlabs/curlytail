@@ -46,5 +46,5 @@ export const installFrom = (webview: string, inVersion: string, { at, webviewsAt
 
 export function missingWebview(webviews: Record<string, string>, kits: Record<string, unknown>): string | undefined {
   const missing = Object.keys(webviews).find((webview) => !Object.hasOwn(kits, webview))
-  return missing && `The studio entry has no ${missing} webview for the page curlytail()'s webviews names: its webviews are defineApp's`
+  return missing && `The studio entry has no ${missing} webview for the page curlytail()'s webviews names: its webviews are defineStudioEntry's`
 }

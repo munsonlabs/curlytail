@@ -1,4 +1,4 @@
-import type { AppJson, LoadedApp, StudioEntry } from './types/index'
+import type { AppJson, LoadedApp, LoadedEntry } from './types/index'
 
 export const STUDIO_ENTRY = 'studio/index.js'
 export const STUDIO_STYLESHEET = 'studio/style.css'
@@ -18,7 +18,7 @@ export const webviewPagesOf = (appJson: AppJson, address: string) =>
 export const noStudioEntry = (appJson: AppJson, address: string) =>
   appJson.files.includes(STUDIO_ENTRY) ? undefined : `${address}/app.json names no ${STUDIO_ENTRY}: build the app again with its studio entry.`
 
-export function appFrom<Entry extends StudioEntry>(entry: Entry, appJson: AppJson, address: string): Entry & LoadedApp {
+export function appFrom<Entry extends LoadedEntry>(entry: Entry, appJson: AppJson, address: string): Entry & LoadedApp {
   const { id, name, version, label } = appJson
   const lists = { samples: entry.samples ?? [], widgets: entry.widgets ?? [] }
   const webviewPages = webviewPagesOf(appJson, address)

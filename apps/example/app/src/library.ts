@@ -1,5 +1,5 @@
-import { useInstalledLibrary } from '@curlytail/studio/channels'
-import type { Drift } from '@curlytail/studio/channels'
+import { useInstalledLibrary } from '@curlytail/studio/page'
+import type { Drift } from '@curlytail/studio/page'
 import type { Bridge } from 'example-bridge'
 import { exampleKit } from 'example-kit'
 import { computed, onScopeDispose, shallowRef } from 'vue'

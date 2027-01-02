@@ -8,7 +8,7 @@ import { shareModules } from '@curlytail/core/shared'
 import { readAppJson } from '../appJson'
 import { STUDIO_ENTRY, STUDIO_STYLESHEET, appFrom, baseOf, noStudioEntry } from '../installedApp'
 import { OPTIONAL_ENTRIES } from '../optionalEntries'
-import type { AppJson, NodeApp, OrProblem, StudioEntry } from '../types/index'
+import type { AppJson, NodeApp, OrProblem, LoadedEntry } from '../types/index'
 
 // Only the studio entry's own scripts are kept, and none whose name climbs out of its folder.
 const STUDIO_SCRIPT = /^studio\/(?:[\w-]+\/)*[\w.-]+\.js$/
@@ -31,7 +31,7 @@ const FETCH_TIMEOUT_MS = 10_000
 // Kept by where the app is installed too, so an app claiming another's id and version never shares its scripts.
 const addressKey = (address: string) => createHash('sha256').update(address).digest('hex').slice(0, 16)
 
-const loaded = new Map<string, Promise<OrProblem<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>>>()
+const loaded = new Map<string, Promise<OrProblem<{ entry: LoadedEntry & Pick<NodeApp, 'webviews'> }>>>()
 
 async function fetched(url: string): Promise<OrProblem<{ answer: Response }>> {
   const answer = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch(() => undefined)
@@ -58,16 +58,16 @@ async function keepScripts(base: string, files: string[], folder: string): Promi
   return undefined
 }
 
-async function loadEntry(base: string, appJson: AppJson, folder: string): Promise<OrProblem<{ entry: StudioEntry & Pick<NodeApp, 'webviews'> }>> {
+async function loadEntry(base: string, appJson: AppJson, folder: string): Promise<OrProblem<{ entry: LoadedEntry & Pick<NodeApp, 'webviews'> }>> {
   const problem = await keepScripts(base, appJson.files, folder)
   if (problem) return { problem }
   shareModules(OPTIONAL_ENTRIES)
   try {
     const { default: entry } = (await import(/* @vite-ignore */ pathToFileURL(join(folder, STUDIO_ENTRY)).href)) as {
-      default?: StudioEntry & Pick<NodeApp, 'webviews'>
+      default?: LoadedEntry & Pick<NodeApp, 'webviews'>
     }
     if (typeof entry?.kit?.blocks !== 'object')
-      return { problem: `${base}${STUDIO_ENTRY} has no kit: its default export is defineApp({ id, kit, … }).` }
+      return { problem: `${base}${STUDIO_ENTRY} has no kit: its default export is defineStudioEntry({ id, kit, … }).` }
     return { entry }
   } catch (error) {
     return { problem: `${base}${STUDIO_ENTRY} didn't load: ${(error as Error).message}` }

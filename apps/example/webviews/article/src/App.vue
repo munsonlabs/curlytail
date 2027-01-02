@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { WebviewLayout, WebviewPart, useWebview } from '@curlytail/studio/channels'
+import { WebviewLayout, WebviewPart, useWebview } from '@curlytail/studio/page'
 import type { Bridge } from 'example-bridge'
 import { exampleKit } from 'example-kit'
 import { articleWebview } from 'example-kit/article'
