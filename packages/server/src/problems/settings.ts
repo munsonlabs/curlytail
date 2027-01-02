@@ -14,7 +14,7 @@ function brandingPartProblem(key: string, value: unknown): string | undefined {
     if (value !== '' && !isSvg(value)) return `The ${key} is an SVG.`
     return value.length > MOST_BRANDING_SVG ? `The ${key} is over ${MOST_BRANDING_SVG / 1000} KB.` : undefined
   }
-  if (key === 'accent') return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? undefined : 'The accent is a colour, like #07866b.'
+  if (key === 'accent') return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? undefined : 'The accent is a color, like #07866b.'
   return `"${key}" isn’t part of the branding.`
 }
 

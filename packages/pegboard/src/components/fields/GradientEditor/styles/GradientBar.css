@@ -24,7 +24,7 @@
   height: 1.5rem;
   translate: -50% 0;
   border-radius: 0.25rem;
-  background: var(--gradient-bar-stop-colour);
+  background: var(--gradient-bar-stop-color);
   box-shadow:
     0 0 0 2px var(--editor-surface),
     0 0 0 3px var(--editor-border-strong),

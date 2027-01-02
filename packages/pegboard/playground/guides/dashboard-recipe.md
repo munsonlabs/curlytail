@@ -22,7 +22,7 @@ the bottom (`mobile="tabs"`). Its width, and whether it's folded, are remembered
 ## 2. A row of numbers
 
 `StatTile` is a number that matters: its label, its value, and how it changed. `change` says by how much and which way
-(`up`, `down` or `flat`), and the tile colours it and says it as a sentence for a screen reader. Its `#chart` slot
+(`up`, `down` or `flat`), and the tile colors it and says it as a sentence for a screen reader. Its `#chart` slot
 takes a `Sparkline`, a small trend with no axes.
 
 `StatGrid` lays the tiles out in a row, as many as fit at `min` wide, wrapping when there's no room.

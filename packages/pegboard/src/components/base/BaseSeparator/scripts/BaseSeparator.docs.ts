@@ -12,7 +12,7 @@ export const docs: ComponentDocs = {
   cssVariables: {
     '--base-separator-length': 'How long it is: its width across, its height upright.',
     '--base-separator-margin': 'The space round it.',
-    '--base-separator-color': 'Its line’s colour.',
+    '--base-separator-color': 'Its line’s color.',
     '--base-separator-thickness': 'Its line’s thickness.',
   },
   slots: { default: 'In place of its label or icon.' },

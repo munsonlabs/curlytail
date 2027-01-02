@@ -1,11 +1,11 @@
-import { formatColour, parseColour } from '../../../../utils/colour'
+import { formatColor, parseColor } from '../../../../utils/color'
 import { splitCss } from '../../../../utils/splitCss'
 import type { Gradient, GradientStop } from './GradientEditor.types'
 
 /**
  * A CSS gradient as an editor holds it: `{ type, angle, shape, stops }`, `type` `linear` or `radial`, `angle` in
  * degrees (a linear one's), `shape` what a radial one starts with (`circle`, `ellipse at top`), and `stops` each
- * `{ colour, position }`, the position a percentage. Read from the value and written back.
+ * `{ color, position }`, the position a percentage. Read from the value and written back.
  */
 
 const GRADIENT = /^(linear|radial)-gradient\(([\s\S]*)\)$/i
@@ -22,8 +22,8 @@ export const newGradient = (): Gradient => ({
   angle: 90,
   shape: 'circle',
   stops: [
-    { colour: '#000000', position: 0 },
-    { colour: '#ffffff', position: 100 },
+    { color: '#000000', position: 0 },
+    { color: '#ffffff', position: 100 },
   ],
 })
 
@@ -38,16 +38,16 @@ function readAngle(text: string | undefined): number | undefined {
 }
 
 /** One stop (`red`, `#fff 20%`, `blue 10% 30%`, which is two), its positions percentages or left to be worked out. */
-function readStop(text: string): { colour: string; position: number | undefined }[] | undefined {
-  const [colour, ...positions] = splitCss(text, ' ')
-  if (!colour || POSITION.test(colour) || positions.length > 2) return undefined
+function readStop(text: string): { color: string; position: number | undefined }[] | undefined {
+  const [color, ...positions] = splitCss(text, ' ')
+  if (!color || POSITION.test(color) || positions.length > 2) return undefined
   const numbers = positions.map((position) => (position === '0' ? 0 : parseFloat(POSITION.exec(position)?.[1] ?? 'NaN')))
   if (numbers.some(Number.isNaN)) return undefined
-  return numbers.length ? numbers.map((position) => ({ colour, position })) : [{ colour, position: undefined }]
+  return numbers.length ? numbers.map((position) => ({ color, position })) : [{ color, position: undefined }]
 }
 
 /** Positions left out worked out as CSS does: the first at 0%, the last at 100%, those between spread evenly. */
-function placeStops(stops: { colour: string; position: number | undefined }[]): GradientStop[] {
+function placeStops(stops: { color: string; position: number | undefined }[]): GradientStop[] {
   const placed = stops.map((stop) => ({ ...stop }))
   const last = placed[placed.length - 1]
   if (placed[0].position === undefined) placed[0].position = 0
@@ -61,12 +61,12 @@ function placeStops(stops: { colour: string; position: number | undefined }[]): 
     const gap = (placed[after].position! - from) / (after - before)
     for (let between = at; between < after; between++) placed[between].position = from + gap * (between - before)
   }
-  return placed.map(({ colour, position }) => ({ colour, position: Math.round(position! * 10) / 10 }))
+  return placed.map(({ color, position }) => ({ color, position: Math.round(position! * 10) / 10 }))
 }
 
 /**
  * A `linear-gradient()` or `radial-gradient()`, its stops' positions worked out where they're left out. Undefined for
- * anything else, or one it can't edit (a stop placed in px, a colour hint), for the editor to say so.
+ * anything else, or one it can't edit (a stop placed in px, a color hint), for the editor to say so.
  */
 export function parseGradient(css: string | null | undefined): Gradient | undefined {
   const match = GRADIENT.exec(String(css ?? '').trim())
@@ -93,7 +93,7 @@ export function parseGradient(css: string | null | undefined): Gradient | undefi
 export const sortStops = (stops: GradientStop[]): GradientStop[] => [...stops].sort((a, b) => a.position - b.position)
 
 /** A stop as CSS writes it: `#fff 20%`. */
-const stopCss = ({ colour, position }: GradientStop) => `${colour} ${Math.round(position * 10) / 10}%`
+const stopCss = ({ color, position }: GradientStop) => `${color} ${Math.round(position * 10) / 10}%`
 
 /**
  * A gradient as CSS: `linear-gradient(90deg, #000 0%, #fff 100%)`, or `radial-gradient(circle, …)`, the stops in order.
@@ -109,19 +109,19 @@ export function formatGradient({ type, angle, shape, stops }: Gradient): string 
 export const stopsBar = (stops: GradientStop[]): string => `linear-gradient(to right, ${sortStops(stops).map(stopCss).join(', ')})`
 
 /**
- * The colour a gradient has at `position`: what a stop added there starts as. Between two colours it can read, the
+ * The color a gradient has at `position`: what a stop added there starts as. Between two colors it can read, the
  * mix of them; otherwise the nearer stop's own.
  */
-export function colourAt(stops: GradientStop[], position: number): string {
+export function colorAt(stops: GradientStop[], position: number): string {
   const sorted = sortStops(stops)
   const after = sorted.findIndex((stop) => stop.position >= position)
-  if (after <= 0) return (after === 0 ? sorted[0] : sorted[sorted.length - 1]).colour
+  if (after <= 0) return (after === 0 ? sorted[0] : sorted[sorted.length - 1]).color
   const [left, right] = [sorted[after - 1], sorted[after]]
-  const [from, to] = [parseColour(left.colour), parseColour(right.colour)]
+  const [from, to] = [parseColor(left.color), parseColor(right.color)]
   const share = right.position === left.position ? 0 : (position - left.position) / (right.position - left.position)
-  if (!from || !to) return share < 0.5 ? left.colour : right.colour
+  if (!from || !to) return share < 0.5 ? left.color : right.color
   const mix = (key: 'r' | 'g' | 'b' | 'a') => from[key] + (to[key] - from[key]) * share
-  return formatColour({ r: mix('r'), g: mix('g'), b: mix('b'), a: Math.round(mix('a') * 100) / 100 })
+  return formatColor({ r: mix('r'), g: mix('g'), b: mix('b'), a: Math.round(mix('a') * 100) / 100 })
 }
 
 /**

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { Widget, createKit, defineBlock } from '@curlytail/core'
 
-// A poll drawn on its own token's colour, saying which answer was picked.
+// A poll drawn on its own token's color, saying which answer was picked.
 const Poll = defineComponent({
   emits: ['vote'],
   setup:

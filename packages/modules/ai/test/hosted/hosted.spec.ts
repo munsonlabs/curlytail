@@ -91,10 +91,10 @@ describe('the AI answered by the API itself, on the Claude API', () => {
     const { model, output_config } = asked[0]!.body
     expect([model, output_config.effort]).toEqual([MODELS.theme.claude.model, MODELS.theme.claude.effort])
     expect(output_config.format).toMatchObject({ type: 'json_schema', schema: { type: 'object', additionalProperties: false } })
-    const colour = (output_config.format!.schema as { properties: { vars: { properties: Record<string, unknown> } } }).properties.vars.properties[
+    const color = (output_config.format!.schema as { properties: { vars: { properties: Record<string, unknown> } } }).properties.vars.properties[
       '--w-bg'
     ]
-    expect(colour).toEqual({ type: 'string', description: '(pattern "^light-dark\\\\(.+\\\\)$")' })
+    expect(color).toEqual({ type: 'string', description: '(pattern "^light-dark\\\\(.+\\\\)$")' })
     const local = await api()('/api/ai/theme', { url: 'http://127.0.0.1:8080/', tokens })
     expect(((await local.json()) as { error: string }).error).toMatch(/isn't on the public internet/)
   })

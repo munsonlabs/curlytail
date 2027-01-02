@@ -26,7 +26,7 @@ describe('PromptThread', () => {
     await expect.element(thread.getByRole('button', { name: 'Keep' })).toBeVisible()
   })
 
-  it('ticks while the newest thinks, saying what its step is doing, and says why one failed in the error’s colour', async () => {
+  it('ticks while the newest thinks, saying what its step is doing, and says why one failed in the error’s color', async () => {
     const failed: PromptThreadEntry = { id: 2, prompt: 'Purple', status: 'failed', at: 0, endedAt: 1000, note: 'Gave up after 3 tries.' }
     const running: PromptThreadEntry = {
       id: 3,

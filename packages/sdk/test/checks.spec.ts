@@ -11,7 +11,7 @@ const Swing = defineBlock({
   props: { seats: { type: 'number', default: 0, accepts: ['number'] }, party: { type: 'enum', default: 'red', options: ['red', 'blue'] } },
   component: defineComponent({ render: () => null }),
 })
-const kit = createKit({ id: 'votes', blocks: [Swing], tokens: [{ name: 'party-red', default: '#c00', description: 'The red party’s colour' }] })
+const kit = createKit({ id: 'votes', blocks: [Swing], tokens: [{ name: 'party-red', default: '#c00', description: 'The red party’s color' }] })
 const byline: Definition = {
   version: 2,
   kind: 'component',
@@ -41,7 +41,7 @@ describe('describeKit', () => {
   it('says Curlytail’s tokens, then the kit’s own, each as a CSS variable, the kit’s marked with what it’s for', () => {
     const { tokens } = describeKit(kit)
     expect(tokens.find((token) => token.name === '--w-accent')).toEqual({ name: '--w-accent', default: expect.any(String) })
-    expect(tokens.at(-1)).toEqual({ name: '--w-party-red', default: '#c00', kit: true, description: 'The red party’s colour' })
+    expect(tokens.at(-1)).toEqual({ name: '--w-party-red', default: '#c00', kit: true, description: 'The red party’s color' })
   })
 })
 

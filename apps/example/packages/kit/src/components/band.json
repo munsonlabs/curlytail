@@ -3,7 +3,7 @@
   "kind": "component",
   "id": "band",
   "name": "Band",
-  "description": "A band in the accent colour with a title, around what it’s given: a strip of cards, a carousel",
+  "description": "A band in the accent color with a title, around what it’s given: a strip of cards, a carousel",
   "props": {
     "title": {
       "type": "string",

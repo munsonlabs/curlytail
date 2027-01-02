@@ -16,7 +16,7 @@ const COLUMNS = [
   { key: 'path', label: 'Route' },
   { key: 'role', label: 'Needs', width: '6rem' },
 ]
-const METHOD_COLOURS: Record<string, 'success' | 'info' | 'warning' | 'error'> = { GET: 'success', POST: 'info', PUT: 'warning', DELETE: 'error' }
+const METHOD_COLORS: Record<string, 'success' | 'info' | 'warning' | 'error'> = { GET: 'success', POST: 'info', PUT: 'warning', DELETE: 'error' }
 const rowsOf = (group: RouteGroup) =>
   group.routes.map((route) => ({
     ...route,
@@ -42,7 +42,7 @@ type Row = ServerRoute & { key: string; curl: string }
       <template v-if="group.open" #actions><BaseBadge label="Open" color="success" variant="soft" size="sm" /></template>
       <DataTable :items="rowsOf(group)" :columns="COLUMNS" row-key="key" expandable :caption="group.title" size="sm">
         <template #cell-method="{ row }">
-          <BaseBadge :label="(row as Row).method" :color="METHOD_COLOURS[(row as Row).method] ?? 'neutral'" variant="subtle" size="sm" />
+          <BaseBadge :label="(row as Row).method" :color="METHOD_COLORS[(row as Row).method] ?? 'neutral'" variant="subtle" size="sm" />
         </template>
         <template #cell-path="{ row }">
           <span class="api-route">

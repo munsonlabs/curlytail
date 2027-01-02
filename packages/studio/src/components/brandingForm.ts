@@ -2,7 +2,7 @@ import type { BrandingParts } from '@curlytail/editor/host'
 
 export type TypedBranding = Required<BrandingParts>
 
-const COLOUR = /^#[0-9a-f]{6}$/i
+const COLOR = /^#[0-9a-f]{6}$/i
 
 function luminance(hex: string) {
   const channel = (at: number) => {
@@ -14,7 +14,7 @@ function luminance(hex: string) {
 
 // What's picked is drawn white on the accent: WCAG asks 4.5 of white text to read easily.
 export function accentHint(hex: string) {
-  if (!COLOUR.test(hex)) return undefined
+  if (!COLOR.test(hex)) return undefined
   return 1.05 / (luminance(hex) + 0.05) < 4.5 ? 'White text on it is hard to read: a darker shade reads better.' : undefined
 }
 
@@ -26,7 +26,7 @@ export function brandingProblems({ name, heading, line, logo, paw, accent }: Typ
     line: line.length > 240 ? 'At most 240 characters' : undefined,
     logo: svg(logo),
     paw: svg(paw),
-    accent: accent && !COLOUR.test(accent) ? 'A colour, like #244aee' : undefined,
+    accent: accent && !COLOR.test(accent) ? 'A color, like #244aee' : undefined,
   }
 }
 

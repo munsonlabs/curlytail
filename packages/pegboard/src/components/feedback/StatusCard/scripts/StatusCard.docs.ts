@@ -2,7 +2,7 @@ import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    'How one step of something is, at a glance: a card tinted its colour, its name by a dot, how it is in a big line (“Up to date”), a line more, and what to do next at its foot. Several in a row are the steps on the way: drafts, preview, live.',
+    'How one step of something is, at a glance: a card tinted its color, its name by a dot, how it is in a big line (“Up to date”), a line more, and what to do next at its foot. Several in a row are the steps on the way: drafts, preview, live.',
   props: {
     name: 'What step it is, by its dot: “Live”.',
     title: 'How it is, large: “Readers see it”.',

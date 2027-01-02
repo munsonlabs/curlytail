@@ -1,11 +1,11 @@
-import type { BaseColour, BaseFieldParts, BaseFieldVariant, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseFieldParts, BaseFieldVariant, BaseSize } from '../../../../types/base'
 
 export interface BaseInputProps {
   type?: string
   placeholder?: string
   icon?: string
   trailingIcon?: string
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   variant?: BaseFieldVariant
   disabled?: boolean

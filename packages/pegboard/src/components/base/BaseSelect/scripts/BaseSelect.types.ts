@@ -1,11 +1,11 @@
-import type { BaseColour, BaseFieldVariant, BaseFloating, BaseSelectItems, BaseSelectParts, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseFieldVariant, BaseFloating, BaseSelectItems, BaseSelectParts, BaseSize } from '../../../../types/base'
 
 export interface BaseSelectProps {
   items?: BaseSelectItems
   placeholder?: string
   icon?: string
   trailingIcon?: string
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   variant?: BaseFieldVariant
   disabled?: boolean

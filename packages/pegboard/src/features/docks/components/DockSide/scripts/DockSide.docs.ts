@@ -10,7 +10,7 @@ export const docs: ComponentDocs = {
   },
   cssVariables: {
     '--dock-side-gap': 'The space between its groups, which a drag resizes the groups either side across (0.5rem).',
-    '--dock-side-accent': 'The colour of a gap’s or the edge’s line while it’s pointed at or dragged (`--editor-primary`).',
+    '--dock-side-accent': 'The color of a gap’s or the edge’s line while it’s pointed at or dragged (`--editor-primary`).',
   },
   usage: `<script setup lang="ts">
 import { DockGroup, DockSide, useDocks } from '@curlytail/pegboard/docks'

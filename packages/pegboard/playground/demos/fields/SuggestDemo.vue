@@ -4,7 +4,7 @@ import { SuggestInput } from '@curlytail/pegboard'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const font = ref('Inter')
-const colour = ref('#2563eb')
+const color = ref('#2563eb')
 </script>
 
 <template>
@@ -15,8 +15,8 @@ const colour = ref('#2563eb')
       </SpecimenItem>
       <SpecimenItem label="With swatches">
         <SuggestInput
-          v-model="colour"
-          aria-label="Colour"
+          v-model="color"
+          aria-label="Color"
           :items="['#2563eb', '#14b8a6', '#f59e0b', '#e11d48']"
           :swatch="(item) => item"
           class="suggest-demo-field"
@@ -24,7 +24,7 @@ const colour = ref('#2563eb')
       </SpecimenItem>
     </SpecimenRow>
   </SpecimenSheet>
-  <p>{{ font }}, {{ colour }}</p>
+  <p>{{ font }}, {{ color }}</p>
 </template>
 
 <style scoped>

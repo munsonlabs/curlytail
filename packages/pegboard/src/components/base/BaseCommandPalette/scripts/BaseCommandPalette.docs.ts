@@ -25,7 +25,7 @@ export const docs: ComponentDocs = {
   howItWorks: [
     'Typing searches every command’s label, description and suffix (Fuse, close matches anywhere in them), marks what matched, and groups what it finds in the order of each group’s best.',
     '↑ and ↓ move through the commands from the field, Enter runs the one highlighted: Reka UI’s listbox, so a screen reader hears each.',
-    'A command that’s `active` is marked as the one in use; one with a `chip` has a dot in its colour, on its icon’s corner when it has one.',
+    'A command that’s `active` is marked as the one in use; one with a `chip` has a dot in its color, on its icon’s corner when it has one.',
   ],
   usage: `<script setup lang="ts">
 import { BaseCommandPalette, type BasePaletteGroup } from '@curlytail/pegboard'

@@ -37,7 +37,7 @@ const published = ref(true)
   --editor-primary-soft: oklch(0.5 0.2 300 / 0.1);
   --editor-radius-base: 0.5rem;
 }
-/* Each scheme sets its colours again, so set yours for the dark one too. */
+/* Each scheme sets its colors again, so set yours for the dark one too. */
 .dark .brand {
   --editor-primary: oklch(0.78 0.13 300);
   --editor-primary-soft: oklch(0.78 0.13 300 / 0.15);

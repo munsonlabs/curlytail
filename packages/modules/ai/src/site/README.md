@@ -5,20 +5,20 @@ gives pictures of it wide and on a phone, an outline of its markup with the styl
 its look. It never fetches a private address (localhost, a home network, a cloud's metadata), not even through a
 redirect or the browser's own requests.
 
-| Export (`index.ts`)               | What it is                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| `readSite(url, signal, onStep)`   | The whole read: where the page ended up, its outline, its CSS summed up, and pictures      |
-| `lookAtSite(url, signal, onStep)` | The page in Playwright's Chromium, where it's installed: `{ url, outline, shots }`         |
-| `pictureOfMarkup(html, width)`    | A page of its own markup drawn in that browser, its body's first element as a PNG          |
-| `pageCss(url, signal)`            | The page and all its CSS, with `fonts`, the font files that CSS brings                     |
-| `summariseCss(html, css)`         | Its most used colours, fonts, radii and custom properties, its `theme-color` and dark mode |
-| `fontFaces(css, base)`            | The `@font-face`s of some CSS, each `{ family, weight, style, url, ending }`               |
-| `firstFamily(stack)`              | The family a `font-family` stack starts with, unquoted                                     |
-| `publicBytes(url, signal, most)`  | A public file's bytes, refused over `most` bytes                                           |
-| `anyHostBytes(url, signal, most)` | A file's bytes from any address, for one whoever runs it named on this machine             |
-| `outlinePage(html)`               | An outline of a page's markup: tags and classes, text cut short                            |
-| `assertPublic(url)`               | Throws for an address that isn't http or https on the public internet                      |
-| `isPrivateAddress(ip)`            | Whether an IP address is a private, local or reserved one                                  |
+| Export (`index.ts`)               | What it is                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `readSite(url, signal, onStep)`   | The whole read: where the page ended up, its outline, its CSS summed up, and pictures     |
+| `lookAtSite(url, signal, onStep)` | The page in Playwright's Chromium, where it's installed: `{ url, outline, shots }`        |
+| `pictureOfMarkup(html, width)`    | A page of its own markup drawn in that browser, its body's first element as a PNG         |
+| `pageCss(url, signal)`            | The page and all its CSS, with `fonts`, the font files that CSS brings                    |
+| `summariseCss(html, css)`         | Its most used colors, fonts, radii and custom properties, its `theme-color` and dark mode |
+| `fontFaces(css, base)`            | The `@font-face`s of some CSS, each `{ family, weight, style, url, ending }`              |
+| `firstFamily(stack)`              | The family a `font-family` stack starts with, unquoted                                    |
+| `publicBytes(url, signal, most)`  | A public file's bytes, refused over `most` bytes                                          |
+| `anyHostBytes(url, signal, most)` | A file's bytes from any address, for one whoever runs it named on this machine            |
+| `outlinePage(html)`               | An outline of a page's markup: tags and classes, text cut short                           |
+| `assertPublic(url)`               | Throws for an address that isn't http or https on the public internet                     |
+| `isPrivateAddress(ip)`            | Whether an IP address is a private, local or reserved one                                 |
 
 - **Never a private address,** not through a redirect or the browser's own requests either. `assertPublic` looks the
   name up first. The checks with no lookup are the sdk's (`@curlytail/sdk/addresses`).

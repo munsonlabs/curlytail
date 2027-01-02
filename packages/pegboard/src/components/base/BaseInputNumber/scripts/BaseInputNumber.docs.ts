@@ -11,7 +11,7 @@ export const docs: ComponentDocs = {
     orientation: '`horizontal`: − at its start and + at its end; `vertical`: both at its end, one above the other.',
     increment: 'Its + button.',
     decrement: 'Its − button.',
-    color: 'Its buttons’ colour, and the ring it has while it’s focused.',
+    color: 'Its buttons’ color, and the ring it has while it’s focused.',
     size: 'How big it is; in a `BaseFormField`, the field’s unless it’s said.',
     variant: '`outline` ringed, `soft` filled, `subtle` both, `ghost` filled when hovered, `none` bare.',
     disabled: 'Can’t be changed.',

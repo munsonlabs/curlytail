@@ -2,13 +2,13 @@ import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    "A dialog as the editors have it, over `BaseModal`: a title, a form for its body, and Cancel beside the one thing to do. Enter in the form confirms, as the button does. `busy` spins the button and keeps the dialog open until it's done; `disabled` holds the button back until the form can be confirmed. On a phone it's a sheet from the bottom (`EditorSheet`) instead, with the same form and buttons. The confirm button's icon and colour are the caller's, for one that uploads or deletes, say. Anything else is the modal's own (a `class`).",
+    "A dialog as the editors have it, over `BaseModal`: a title, a form for its body, and Cancel beside the one thing to do. Enter in the form confirms, as the button does. `busy` spins the button and keeps the dialog open until it's done; `disabled` holds the button back until the form can be confirmed. On a phone it's a sheet from the bottom (`EditorSheet`) instead, with the same form and buttons. The confirm button's icon and color are the caller's, for one that uploads or deletes, say. Anything else is the modal's own (a `class`).",
   props: {
     title: "The dialog's title.",
     description: 'A line under the title, saying more.',
     confirm: 'What the button that confirms says: the `save` label unless said.',
     confirmIcon: "The confirm button's icon, as `i-lucide-upload`; none when left out.",
-    confirmColor: "The confirm button's colour, a `BaseColour` (`primary`, `error`); neutral when left out.",
+    confirmColor: "The confirm button's color, a `BaseColor` (`primary`, `error`); neutral when left out.",
     cancel: 'What the button that closes it says: the `cancel` label unless said.',
     busy: "Spins the confirm button and keeps the dialog open until it's done.",
     disabled: 'Holds the confirm button back until the form can be confirmed.',

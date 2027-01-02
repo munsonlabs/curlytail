@@ -1,13 +1,13 @@
 import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
-  summary: 'A small label beside something (a count, a state), in a colour and a variant.',
+  summary: 'A small label beside something (a count, a state), in a color and a variant.',
   props: {
     label: 'What it says.',
     icon: 'Its icon, before the label.',
-    color: '`neutral` for ink and greys; the rest are their token’s colour.',
+    color: '`neutral` for ink and greys; the rest are their token’s color.',
     variant:
-      'How much it stands out: `solid` most. `quiet` least, a pill of a state under a title: its colour faint over the surface, a hairline of it round it, its words in it, its icon small; `neutral` grey.',
+      'How much it stands out: `solid` most. `quiet` least, a pill of a state under a title: its color faint over the surface, a hairline of it round it, its words in it, its icon small; `neutral` grey.',
     size: 'How big it is.',
     ui: 'Classes for its parts: `base` the badge, `label`, `leadingIcon`.',
   },

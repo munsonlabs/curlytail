@@ -175,7 +175,7 @@ describe('<CurlytailEditor>', () => {
   it('counts the issues in the toolbar, errors and warnings apart', async () => {
     const wrapper = mountEditor()
     expect(wrapper.get('.issues-button').attributes('aria-label')).toBe('No issues')
-    await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram', props: { colour: 'red' } } }))
+    await (await jsonOf(wrapper)).setValue(JSON.stringify({ ...card, root: { id: 'odd', type: 'Hologram', props: { color: 'red' } } }))
     expect(wrapper.get('.issues-button').attributes('aria-label')).toBe('1 error, 0 warnings')
     expect(wrapper.get('.issues-button').text()).toBe('1')
     wrapper.unmount()

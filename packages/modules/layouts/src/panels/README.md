@@ -8,7 +8,7 @@ What the docks hold, each reading and changing the editor's state (`useLayoutEdi
 | `insertGroups.ts`  | Insert's tiles: Any item, then each widget, By its rules and each of its variants    |
 | `SlotsPanel.vue`   | Slots: which pages it's for, full widths, each section and its slots, and the issues |
 | `SlotsActions.vue` | Add a section, a text button in the Slots panel's head                               |
-| `SectionBand.vue`  | A section's band: its background, text colour, padding and corners                   |
+| `SectionBand.vue`  | A section's band: its background, text color, padding and corners                    |
 | `LayoutMatch.vue`  | Used when…: the layout's `match`, a test at a time                                   |
 | `LayoutWidths.vue` | Full width: a checkbox for each widget whose items take a row of their own           |
 | `JsonPanel.vue`    | The layout as JSON (pegboard's `JsonEditor`), and the issues                         |

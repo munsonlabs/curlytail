@@ -1,6 +1,6 @@
 :root {
   color-scheme: light dark;
-  /* The kit's timeline themes' colours (example-kit's themes.ts), so what the page draws itself matches its widgets. */
+  /* The kit's timeline themes' colors (example-kit's themes.ts), so what the page draws itself matches its widgets. */
   --app-text: light-dark(#333333, #ececec);
   --app-muted: light-dark(#616161, #a1a1aa);
   --app-card: light-dark(#ffffff, #1c1c1f);

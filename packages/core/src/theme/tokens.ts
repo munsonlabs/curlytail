@@ -13,10 +13,10 @@ export const tokens: readonly Token[] = [
   token('text', '#18181b'),
   token('muted', '#71717a', 'Captions, secondary details'),
   token('accent', '#c2410c', 'Buttons and links'),
-  token('accent-contrast', '#ffffff', 'Text on the accent colour'),
+  token('accent-contrast', '#ffffff', 'Text on the accent color'),
   token('border', '#e4e4e7', 'Dividers and outlines'),
   token('alert', '#dc2626', 'Warnings: breaking, low stock'),
-  token('alert-contrast', '#ffffff', 'Text on the alert colour'),
+  token('alert-contrast', '#ffffff', 'Text on the alert color'),
   token('success', '#16a34a'),
   token('rating', '#f59e0b', 'A rating’s stars'),
 

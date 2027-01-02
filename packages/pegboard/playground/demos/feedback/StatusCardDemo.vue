@@ -26,7 +26,7 @@ import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
         </StatusCard>
       </div>
     </SpecimenRow>
-    <SpecimenRow label="Colours, and while it loads">
+    <SpecimenRow label="Colors, and while it loads">
       <SpecimenItem label="Primary"><StatusCard name="Preview" title="Being tried" color="primary" class="status-card-demo" /></SpecimenItem>
       <SpecimenItem label="Error"
         ><StatusCard name="Build" title="Failed" detail="The kit has no Quote block." color="error" class="status-card-demo"

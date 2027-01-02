@@ -56,7 +56,7 @@ const labelled = computed(() => labels.value.some(Boolean))
   </figure>
 </template>
 
-<!-- In the element's shadow, as a .ce.vue's styles are: only the page's CSS variables reach in, so its colours are the library's. -->
+<!-- In the element's shadow, as a .ce.vue's styles are: only the page's CSS variables reach in, so its colors are the library's. -->
 <style>
 :host {
   display: block;

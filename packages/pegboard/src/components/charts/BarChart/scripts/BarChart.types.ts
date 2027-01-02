@@ -4,7 +4,7 @@ import type { ChartFormat, ChartItem, ChartSeries } from '../../../../types/char
 /** How a category's series sit: side by side, or one on another. */
 export type BarChartLayout = 'grouped' | 'stacked'
 
-/** How its bars are filled: each in its series' colour, or a tint of it with only the highlighted category solid. */
+/** How its bars are filled: each in its series' color, or a tint of it with only the highlighted category solid. */
 export type BarChartTone = 'solid' | 'soft'
 
 export interface BarChartProps {

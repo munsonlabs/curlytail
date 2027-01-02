@@ -1,6 +1,6 @@
-/** A gradient's colour at a place along it, a percentage. */
+/** A gradient's color at a place along it, a percentage. */
 export interface GradientStop {
-  colour: string
+  color: string
   position: number
 }
 
@@ -15,6 +15,6 @@ export interface Gradient {
 export interface GradientEditorProps {
   modelValue?: string
   swatches?: string[]
-  colourOf?: (value: string) => string
+  colorOf?: (value: string) => string
   ui?: { root?: string; preview?: string; stops?: string; stop?: string; problem?: string }
 }

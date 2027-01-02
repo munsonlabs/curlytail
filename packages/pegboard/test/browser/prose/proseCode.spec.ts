@@ -17,7 +17,7 @@ describe('ProseCode', () => {
     expect(writeText).toHaveBeenCalledWith('const a = 1')
   })
 
-  it('colours the code by shiki’s light colours, and its dark ones in the dark', async () => {
+  it('colors the code by shiki’s light colors, and its dark ones in the dark', async () => {
     await mountInApp(() => [
       h(ProseCode, { code: 'const a = 1', html: HIGHLIGHTED, ui: { root: 'in-light' } }),
       h('div', { class: 'dark' }, h(ProseCode, { code: 'const a = 1', html: HIGHLIGHTED, ui: { root: 'in-dark' } })),

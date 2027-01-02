@@ -1,7 +1,7 @@
-import { formatColour, parseColour } from './colour'
+import { formatColor, parseColor } from './color'
 import type { Rgb } from '../types/fields'
 
-/** An accent as each scheme draws it: its colour (`--editor-primary`) and its faint tint (`--editor-primary-soft`). */
+/** An accent as each scheme draws it: its color (`--editor-primary`) and its faint tint (`--editor-primary-soft`). */
 export interface AccentShades {
   light: { primary: string; soft: string }
   dark: { primary: string; soft: string }
@@ -36,10 +36,10 @@ function contrast(one: Rgb, other: Rgb): number {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
-const tint = (colour: Rgb, alpha: number, over: Rgb): Rgb => ({
-  r: colour.r * alpha + over.r * (1 - alpha),
-  g: colour.g * alpha + over.g * (1 - alpha),
-  b: colour.b * alpha + over.b * (1 - alpha),
+const tint = (color: Rgb, alpha: number, over: Rgb): Rgb => ({
+  r: color.r * alpha + over.r * (1 - alpha),
+  g: color.g * alpha + over.g * (1 - alpha),
+  b: color.b * alpha + over.b * (1 - alpha),
 })
 
 function toHsl({ r, g, b }: Rgb): Hsl {
@@ -64,17 +64,17 @@ function fromHsl({ h, s, l }: Hsl): Rgb {
   return { r: at(0), g: at(8), b: at(4) }
 }
 
-/** Whether `colour` reads in `scheme`: on its surfaces and fields and its own tints over them, and what's written on it. */
-function readsIn(colour: Rgb, scheme: Scheme): boolean {
-  const places = scheme.places.map((place) => parseColour(place)!)
-  const onTints = places.every((place) => TINTS.every((alpha) => contrast(colour, tint(colour, alpha, place)) >= READS))
-  return onTints && contrast(parseColour(scheme.onIt)!, colour) >= READS
+/** Whether `color` reads in `scheme`: on its surfaces and fields and its own tints over them, and what's written on it. */
+function readsIn(color: Rgb, scheme: Scheme): boolean {
+  const places = scheme.places.map((place) => parseColor(place)!)
+  const onTints = places.every((place) => TINTS.every((alpha) => contrast(color, tint(color, alpha, place)) >= READS))
+  return onTints && contrast(parseColor(scheme.onIt)!, color) >= READS
 }
 
-/** `colour`, its hue and saturation kept, made darker or lighter, a step at a time, until it reads in `scheme`. */
-function readableIn(colour: Rgb, scheme: Scheme): Rgb {
-  const hsl = toHsl(colour)
-  let shade = colour
+/** `color`, its hue and saturation kept, made darker or lighter, a step at a time, until it reads in `scheme`. */
+function readableIn(color: Rgb, scheme: Scheme): Rgb {
+  const hsl = toHsl(color)
+  let shade = color
   while (!readsIn(shade, scheme) && hsl.l > 0 && hsl.l < 1) {
     hsl.l = Math.min(1, Math.max(0, hsl.l + scheme.step))
     shade = fromHsl(hsl)
@@ -82,19 +82,19 @@ function readableIn(colour: Rgb, scheme: Scheme): Rgb {
   return shade
 }
 
-function shadeIn(colour: Rgb, scheme: Scheme) {
-  const { r, g, b } = readableIn(colour, scheme)
+function shadeIn(color: Rgb, scheme: Scheme) {
+  const { r, g, b } = readableIn(color, scheme)
   const primary = { r, g, b }
-  return { primary: formatColour(primary), soft: formatColour({ ...primary, a: scheme.soft }) }
+  return { primary: formatColor(primary), soft: formatColor({ ...primary, a: scheme.soft }) }
 }
 
 /**
  * An app's accent as each scheme draws it, kept as it is where it already reads at 4.5:1 (on the surfaces and fields,
  * on its own 10% and 15% tints over them, and with what's written on it), else darker for light and lighter for dark
- * until it does. Undefined for what isn't a hex or `rgb()` colour.
+ * until it does. Undefined for what isn't a hex or `rgb()` color.
  */
 export function accentShades(accent: string): AccentShades | undefined {
-  const colour = parseColour(accent)
-  if (!colour) return undefined
-  return { light: shadeIn(colour, ACCENT_SCHEMES.light), dark: shadeIn(colour, ACCENT_SCHEMES.dark) }
+  const color = parseColor(accent)
+  if (!color) return undefined
+  return { light: shadeIn(color, ACCENT_SCHEMES.light), dark: shadeIn(color, ACCENT_SCHEMES.dark) }
 }

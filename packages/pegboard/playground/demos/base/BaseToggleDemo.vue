@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BaseCheckbox, BaseRadioGroup, BaseSwitch, type BaseColour, type BaseSize } from '@curlytail/pegboard'
+import { BaseCheckbox, BaseRadioGroup, BaseSwitch, type BaseColor, type BaseSize } from '@curlytail/pegboard'
 import { SpecimenGrid, SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const KINDS = ['switch', 'checkbox'] as const
 const ALIGNS = ['Start', 'Centre', 'End']
-const COLOURS: BaseColour[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
+const COLORS: BaseColor[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
 const SIZES: BaseSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
 const KINDS_OF_PART = [
   { label: 'Widget', value: 'widget', description: 'Draws data' },
@@ -30,7 +30,7 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
 
 <template>
   <SpecimenSheet>
-    <SpecimenGrid label="Colours, on" :rows="[...KINDS]" :columns="COLOURS" :row-name="named" :column-name="named">
+    <SpecimenGrid label="Colors, on" :rows="[...KINDS]" :columns="COLORS" :row-name="named" :column-name="named">
       <template #default="{ row, column }">
         <BaseSwitch v-if="row === 'switch'" :color="column" :model-value="true" :aria-label="`Switch, ${column}`" />
         <BaseCheckbox v-else :color="column" :model-value="true" :aria-label="`Checkbox, ${column}`" />

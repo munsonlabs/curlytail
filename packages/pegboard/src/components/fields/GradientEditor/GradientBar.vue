@@ -10,11 +10,11 @@ const props = withDefaults(
   defineProps<{
     stops: GradientStop[]
     selected?: number
-    colourOf?: (value: string) => string
+    colorOf?: (value: string) => string
   }>(),
   {
     selected: 0,
-    colourOf: (value: string) => value,
+    colorOf: (value: string) => value,
   },
 )
 const emit = defineEmits<{
@@ -88,7 +88,7 @@ watch(
     <span class="gradient-bar-checks" aria-hidden="true" />
     <span
       class="gradient-bar-fill"
-      :style="{ background: stopsBar(stops.map((stop) => ({ ...stop, colour: colourOf(stop.colour) }))) }"
+      :style="{ background: stopsBar(stops.map((stop) => ({ ...stop, color: colorOf(stop.color) }))) }"
       aria-hidden="true"
     />
     <button
@@ -98,8 +98,8 @@ watch(
       role="slider"
       class="gradient-bar-stop"
       :data-selected="index === selected || undefined"
-      :style="{ left: `${stop.position}%`, '--gradient-bar-stop-colour': colourOf(stop.colour) }"
-      :aria-label="fillLabel(labels.gradientStop, { number: String(index + 1), colour: stop.colour })"
+      :style="{ left: `${stop.position}%`, '--gradient-bar-stop-color': colorOf(stop.color) }"
+      :aria-label="fillLabel(labels.gradientStop, { number: String(index + 1), color: stop.color })"
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuenow="stop.position"

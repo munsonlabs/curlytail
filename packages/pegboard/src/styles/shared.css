@@ -10,7 +10,7 @@
 /*
  * Dense fields (`.editor-fields`, as an inspector has them): the `--editor-field-*` tokens every field and button reads,
  * set here to the dense ones. 24px fields with 6px corners and 11.5px text, the soft ones filled with the field grey;
- * their icons alone quiet 22px squares, whatever their colour, until hovered; their labels 11.5px too. A class an app
+ * their icons alone quiet 22px squares, whatever their color, until hovered; their labels 11.5px too. A class an app
  * puts on what holds them.
  */
 .editor-fields {

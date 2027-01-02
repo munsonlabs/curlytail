@@ -4,7 +4,7 @@ import type { FetchedText, OnStep, PageAndSheets, Shot, SiteSeen } from '../type
 import { clearOverlays, outlineDrawn } from './in-page'
 import { openPublicProxy } from './publicProxy'
 
-// A public website as it's drawn in a headless browser, so a model gets its real sizes, weights and colours.
+// A public website as it's drawn in a headless browser, so a model gets its real sizes, weights and colors.
 
 interface Viewport {
   width: number

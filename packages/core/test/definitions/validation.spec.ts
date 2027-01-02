@@ -67,17 +67,17 @@ describe('a definition’s problems', () => {
   })
 
   it('say a prop of the wrong type as an error, and one the block hasn’t got as a warning that never blocks', () => {
-    const problems = validateDefinition(kit, widget(text('t', { props: { variant: 'huge', lines: '2', colour: 'red' } })))
+    const problems = validateDefinition(kit, widget(text('t', { props: { variant: 'huge', lines: '2', color: 'red' } })))
     expect(problems).toEqual([
       { nodeId: 't', message: 'Text.variant is one of title, subtitle, body, caption' },
       { nodeId: 't', message: 'Text.lines is a number' },
-      { nodeId: 't', message: 'Text has no prop "colour"', severity: 'warning' },
+      { nodeId: 't', message: 'Text has no prop "color"', severity: 'warning' },
     ])
-    expect(hasErrors(validateDefinition(kit, widget(text('t', { props: { colour: 'red' } }))))).toBe(false)
+    expect(hasErrors(validateDefinition(kit, widget(text('t', { props: { color: 'red' } }))))).toBe(false)
   })
 
   it('say a binding to a prop the block hasn’t got', () => {
-    expect(messages(widget({ id: 'gap', type: 'Divider', bind: { colour: 'story.colour' } }))).toContain('Divider has no prop "colour"')
+    expect(messages(widget({ id: 'gap', type: 'Divider', bind: { color: 'story.color' } }))).toContain('Divider has no prop "color"')
   })
 
   it('say a tap on a block that can’t be tapped, and an event widgets don’t handle', () => {
@@ -264,14 +264,14 @@ describe('what a tap, an if and a rule read', () => {
   })
 })
 
-describe('a widget’s own colours', () => {
+describe('a widget’s own colors', () => {
   const plain: Definition = { version: 2, id: 'tile', root: { id: 'root', type: 'Text' } }
   const darkKit = createKit({ themes: [lightTheme, darkTheme] })
   const warnings = (definition: Definition) => validateDefinition(darkKit, definition).map((problem) => problem.message)
 
-  it('warn that one it sets won’t follow a dark theme, unless it has a dark value or the widget says its colours are fixed', () => {
+  it('warn that one it sets won’t follow a dark theme, unless it has a dark value or the widget says its colors are fixed', () => {
     expect(warnings({ ...plain, vars: { surface: '#111' } })).toEqual([
-      "Sets surface itself, so it won't change in dark mode. Leave it to the theme, give it a dark value with light-dark(), or mark the widget's colours as fixed.",
+      "Sets surface itself, so it won't change in dark mode. Leave it to the theme, give it a dark value with light-dark(), or mark the widget's colors as fixed.",
     ])
     expect(warnings({ ...plain, vars: { '--w-text': '#eee' } })).toHaveLength(1)
     expect(warnings({ ...plain, vars: { surface: 'light-dark(#fff, #111)' } })).toEqual([])
@@ -281,7 +281,7 @@ describe('a widget’s own colours', () => {
 
   it('say whether they’re fixed with true or false', () => {
     expect(validateDefinition(darkKit, { ...plain, fixedColors: 'yes' } as unknown as Definition)[0]!.message).toBe(
-      '"fixedColors" is true or false: whether its colours look the same light or dark',
+      '"fixedColors" is true or false: whether its colors look the same light or dark',
     )
   })
 })

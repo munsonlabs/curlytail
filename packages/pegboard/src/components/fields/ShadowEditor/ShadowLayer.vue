@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BaseButton from '../../base/BaseButton/BaseButton.vue'
-import ColourField from '../ColourField/ColourField.vue'
+import ColorField from '../ColorField/ColorField.vue'
 import EditorSegmented from '../EditorSegmented/EditorSegmented.vue'
 import NumberField from '../NumberField/NumberField.vue'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
@@ -14,11 +14,11 @@ const props = withDefaults(
     number: number
     units: string[]
     swatches?: string[]
-    colourOf?: (value: string) => string
+    colorOf?: (value: string) => string
   }>(),
   {
     swatches: () => [],
-    colourOf: (value: string) => value,
+    colorOf: (value: string) => value,
   },
 )
 const emit = defineEmits<{
@@ -39,12 +39,12 @@ const lengths = computed<{ key: 'x' | 'y' | 'blur' | 'spread'; label: string; na
 <template>
   <div class="shadow-layer">
     <div class="shadow-layer-head">
-      <ColourField
-        :model-value="modelValue.colour"
+      <ColorField
+        :model-value="modelValue.color"
         :swatches="swatches"
-        :colour-of="colourOf"
-        :label="fillLabel(labels.shadowColour, { number: String(number) })"
-        @update:model-value="(colour, options) => set({ colour }, options)"
+        :color-of="colorOf"
+        :label="fillLabel(labels.shadowColor, { number: String(number) })"
+        @update:model-value="(color, options) => set({ color }, options)"
       />
       <EditorSegmented
         :model-value="modelValue.inset ? 'inside' : 'outside'"

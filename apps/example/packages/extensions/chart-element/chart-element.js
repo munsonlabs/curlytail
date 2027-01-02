@@ -20,7 +20,7 @@ export function pathOf(values, width, height) {
 
 const escaped = (text) => String(text).replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`)
 
-// Its colours are CSS variables, which reach into its shadow: it follows the library's look, light or dark.
+// Its colors are CSS variables, which reach into its shadow: it follows the library's look, light or dark.
 const STYLE = `
   :host { display: block; color: var(--w-accent, currentColor); font: inherit; }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }

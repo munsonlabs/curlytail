@@ -5,13 +5,13 @@ export interface ShadowLayer {
   y: string
   blur: string
   spread: string
-  colour: string
+  color: string
 }
 
 export interface ShadowEditorProps {
   modelValue?: string
   units?: string[]
   swatches?: string[]
-  colourOf?: (value: string) => string
+  colorOf?: (value: string) => string
   ui?: { root?: string; problem?: string }
 }

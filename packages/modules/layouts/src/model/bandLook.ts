@@ -2,30 +2,30 @@ import { tokens } from '@curlytail/core'
 import type { Kit, Token } from '@curlytail/core'
 import type { Step } from '../types'
 
-const COLOURS = new Set(['bg', 'surface', 'text', 'muted', 'accent', 'accent-contrast', 'border', 'alert', 'success', 'link'])
-const COLOUR_NAME = /(-bg|-surface|background|-text|-colou?r|-border|-accent)$/
+const COLORS = new Set(['bg', 'surface', 'text', 'muted', 'accent', 'accent-contrast', 'border', 'alert', 'success', 'link'])
+const COLOR_NAME = /(-bg|-surface|background|-text|-colou?r|-border|-accent)$/
 // Made to sit behind things, so its dark half is a dark one too.
 const BACKDROP = /^(surface|bg)$|(-bg|-surface|background)$/
 const TEXTY = /text|muted|contrast/
 
 const valueOf = (name: string) => `var(--w-${name})`
 const allTokens = (kit: Kit | undefined): Token[] => [...tokens, ...(kit?.tokens ?? [])]
-const colourNames = (kit: Kit | undefined): string[] => [
+const colorNames = (kit: Kit | undefined): string[] => [
   ...new Set(
     allTokens(kit)
       .map((token) => token.name)
-      .filter((name) => COLOURS.has(name) || COLOUR_NAME.test(name)),
+      .filter((name) => COLORS.has(name) || COLOR_NAME.test(name)),
   ),
 ]
 
 // Those made to go behind things first, as they look right in light and dark alike.
-export function bandColours(kit?: Kit): string[] {
-  const names = colourNames(kit)
+export function bandColors(kit?: Kit): string[] {
+  const names = colorNames(kit)
   return [...names.filter((name) => BACKDROP.test(name)), ...names.filter((name) => !BACKDROP.test(name))].map(valueOf)
 }
 
-export function textColours(kit?: Kit): string[] {
-  const names = colourNames(kit)
+export function textColors(kit?: Kit): string[] {
+  const names = colorNames(kit)
   return [...names.filter((name) => TEXTY.test(name)), ...names.filter((name) => !TEXTY.test(name))].map(valueOf)
 }
 

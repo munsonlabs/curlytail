@@ -3,7 +3,7 @@ import { tokens as curlytailTokens } from '@curlytail/core'
 import { tokenKind } from '@curlytail/pegboard'
 import type { Token, TokenGroupRule, TokenKind } from '@curlytail/pegboard'
 
-const COLOURS = new Set([
+const COLORS = new Set([
   'bg',
   'surface',
   'text',
@@ -20,7 +20,7 @@ const COLOURS = new Set([
 const FONTS: Record<string, string> = { font: 'system-ui, sans-serif', 'font-heading': 'Georgia, serif' }
 
 const GROUPS: TokenGroupRule[] = [
-  { label: 'Colours', test: (token) => COLOURS.has(token.name) || token.name.endsWith('-bg') },
+  { label: 'Colors', test: (token) => COLORS.has(token.name) || token.name.endsWith('-bg') },
   { label: 'Card and Box', test: (token) => /^(card|box)-/.test(token.name) },
   { label: 'Type', test: (token) => /^(font|text-|weight-|title-|subtitle-|body-|caption-|kicker-)/.test(token.name) },
   { label: 'Space', test: (token) => /^(space-|gap$|padding$)/.test(token.name) },
@@ -41,7 +41,7 @@ export function tokenGroups(kit: Kit): TokenGroupRule[] {
 }
 
 export function tokenKindOf(token: Token, value?: string): TokenKind {
-  if (COLOURS.has(token.name) || token.name.endsWith('-bg')) return 'colour'
+  if (COLORS.has(token.name) || token.name.endsWith('-bg')) return 'color'
   if (FONTS[token.name]) return 'font'
   const kind = tokenKind(token, value)
   return kind === 'font' ? 'text' : kind

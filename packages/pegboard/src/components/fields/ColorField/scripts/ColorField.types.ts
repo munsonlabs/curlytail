@@ -1,7 +1,7 @@
-export interface ColourFieldProps {
+export interface ColorFieldProps {
   modelValue?: string
   swatches?: string[]
-  colourOf?: (value: string) => string
+  colorOf?: (value: string) => string
   textOf?: (value: string) => string
   label?: string
   placeholder?: string

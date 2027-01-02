@@ -39,7 +39,7 @@ async function fontsKept(keepFonts: SiteLookOptions['keepFonts'], fonts: FontUpl
   }
 }
 
-// Match a website: a site's colours, fonts and corners as the kit's tokens, onto whichever theme the tab is on, and
+// Match a website: a site's colors, fonts and corners as the kit's tokens, onto whichever theme the tab is on, and
 // the site's own font files kept with the library. It waits to be kept or discarded, as any answer does.
 export function useSiteLook({ editor, call, keepFonts, log }: SiteLookOptions) {
   function setLook(scope: Waiting['scope'], vars: TokenValues | undefined) {

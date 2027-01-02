@@ -1,4 +1,4 @@
-import type { BaseColour, BaseFieldVariant, BaseFloating, BaseSelectItems, BaseSelectParts, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseFieldVariant, BaseFloating, BaseSelectItems, BaseSelectParts, BaseSize } from '../../../../types/base'
 
 /** When a combobox offers what's typed as an option of its own: `empty`, when nothing matches; `always`, when none is it. */
 export interface BaseCreateItem {
@@ -11,7 +11,7 @@ export interface BaseComboboxProps {
   placeholder?: string
   icon?: string
   trailingIcon?: string
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   variant?: BaseFieldVariant
   disabled?: boolean

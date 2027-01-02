@@ -60,14 +60,14 @@ describe('readSite', () => {
     answering(200)
     const site = await readSite(SITE)
     expect(site).toMatchObject({ url: SITE, outline: seenInBrowser.outline, drawn: true, shots: seenInBrowser.shots })
-    expect(site.look?.colours[0]).toEqual(['#174acf', 1])
+    expect(site.look?.colors[0]).toEqual(['#174acf', 1])
   })
 
   it('reads a site that turns away a plain request as the browser drew it, its CSS as the browser loaded it', async () => {
     answering(403)
     const site = await readSite(SITE)
     expect(site).toMatchObject({ url: SITE, outline: seenInBrowser.outline, drawn: true, shots: seenInBrowser.shots })
-    expect(site.look?.colours[0]).toEqual(['#e84f1c', 1])
+    expect(site.look?.colors[0]).toEqual(['#e84f1c', 1])
   })
 
   it('reads it as the browser drew it with no CSS summed up, when only the pictures and outline came through', async () => {

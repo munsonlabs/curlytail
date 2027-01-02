@@ -5,8 +5,8 @@ export const docs: ComponentDocs = {
     'Tabs, one panel shown at a time: Reka UI’s tabs, its items (`{ value, label, icon?, disabled? }`), each one’s panel the slot named for its value.',
   props: {
     items: 'The tabs, each `{ value, label, icon?, disabled? }`.',
-    color: 'The chosen tab’s colour: `neutral` for ink.',
-    variant: '`pill`: the chosen tab filled in its colour, on a track; `link`: a line under the chosen one.',
+    color: 'The chosen tab’s color: `neutral` for ink.',
+    variant: '`pill`: the chosen tab filled in its color, on a track; `link`: a line under the chosen one.',
     orientation: 'Which way the tabs run: in a row above the panel, or down its side.',
     size: 'How big the tabs are.',
     content: 'Draws the chosen tab’s panel; `false` for tabs alone, a switch between views drawn elsewhere.',

@@ -1,5 +1,5 @@
-/** A toast's colour: `error` for something that wasn't done. */
-export type NotifyColour = 'neutral' | 'error'
+/** A toast's color: `error` for something that wasn't done. */
+export type NotifyColor = 'neutral' | 'error'
 
 /** What went wrong, as a failure carries it: an `Error`, or anything with a `message`. */
 export interface Problem {
@@ -9,7 +9,7 @@ export interface Problem {
 
 /** `useNotify`'s toasts, each answering the toast it adds. */
 export interface Notify {
-  (title: string, color?: NotifyColour): unknown
+  (title: string, color?: NotifyColor): unknown
   failed: (error: unknown, title?: string) => unknown
   failing: (title?: string) => (error: unknown) => unknown
   undoable: (title: string, undo: () => unknown, options?: { description?: string; icon?: string }) => unknown

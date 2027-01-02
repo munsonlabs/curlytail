@@ -34,7 +34,7 @@
   --base-button-height: var(--editor-size-sm-height);
   flex: none;
 }
-/* The AI's mark: its colour, flat, nowhere else. */
+/* The AI's mark: its color, flat, nowhere else. */
 :where(.prompt-field-send) {
   --base-button-gap: var(--editor-size-sm-gap);
   --base-button-padding-inline: var(--editor-size-sm-padding-inline);

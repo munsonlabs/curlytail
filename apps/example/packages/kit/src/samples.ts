@@ -410,7 +410,7 @@ export const samples: Story[] = [
     headline: 'City Women',
     standfirst: 'Fixtures, results and features on the club.',
     taxonomy: { teams: ['City Women'] },
-    topicColour: '#2563eb',
+    topicColor: '#2563eb',
     image: 'https://picsum.photos/seed/city-women/96/96',
   },
   { id: 'term-waterfront', kind: 'term', headline: 'Waterfront scheme', classes: ['layout-pill'], taxonomy: { topics: ['Waterfront scheme'] } },
@@ -796,7 +796,7 @@ export const samples: Story[] = [
     headline: 'Culture',
     standfirst: 'Reviews, previews and the people behind them.',
     taxonomy: { topics: ['Culture'] },
-    topicColour: '#9333ea',
+    topicColor: '#9333ea',
   },
   {
     id: 'ad-culture',

@@ -98,9 +98,9 @@ describe('reading a widget', () => {
   })
 
   it('keeps a prop the block has dropped, for validation to name', () => {
-    const dropped: Definition = { version: 2, id: 'w', root: { id: 'b', type: 'Sticker', props: { colour: 'red' } } }
-    expect(readDefinition(kit, dropped).definition.root.props).toEqual({ colour: 'red' })
-    expect(validateDefinition(kit, dropped)).toEqual([{ nodeId: 'b', message: 'Sticker has no prop "colour"', severity: 'warning' }])
+    const dropped: Definition = { version: 2, id: 'w', root: { id: 'b', type: 'Sticker', props: { color: 'red' } } }
+    expect(readDefinition(kit, dropped).definition.root.props).toEqual({ color: 'red' })
+    expect(validateDefinition(kit, dropped)).toEqual([{ nodeId: 'b', message: 'Sticker has no prop "color"', severity: 'warning' }])
   })
 
   it('leaves one from a newer Curlytail as it is, saying why', () => {

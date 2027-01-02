@@ -2,11 +2,11 @@ import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    "A gradient as design tools edit one: linear or radial, a linear one's angle, a radial one's shape, and its stops on a bar (dragged along it, a click on it adding one, ← → and Delete on a handle) and listed below, each a colour (a `ColourSwatch` offering `swatches`) and a position. `v-model` is the CSS (`linear-gradient(90deg, …)`); nothing yet starts it from black to white. `update:modelValue(css, options)` comes with `{ record: false }` for a drag's later moves, so a drag is one undo step. A gradient it can't read is shown, with a button to start again.",
+    "A gradient as design tools edit one: linear or radial, a linear one's angle, a radial one's shape, and its stops on a bar (dragged along it, a click on it adding one, ← → and Delete on a handle) and listed below, each a color (a `ColorSwatch` offering `swatches`) and a position. `v-model` is the CSS (`linear-gradient(90deg, …)`); nothing yet starts it from black to white. `update:modelValue(css, options)` comes with `{ record: false }` for a drag's later moves, so a drag is one undo step. A gradient it can't read is shown, with a button to start again.",
   props: {
     modelValue: 'The gradient, as CSS (`v-model`): `linear-gradient(90deg, #000 0%, #fff 100%)` or `radial-gradient(circle, …)`.',
-    swatches: "The named colours each stop's swatch offers first, values such as a theme's tokens.",
-    colourOf: "Turns a colour's value into one to draw: a token into its colour, say.",
+    swatches: "The named colors each stop's swatch offers first, values such as a theme's tokens.",
+    colorOf: "Turns a color's value into one to draw: a token into its color, say.",
     ui: 'Classes for its parts: `root` around it, `preview` the gradient drawn small, `stops` the list of stops, `stop` each, `problem` what it says of a gradient it can’t read.',
   },
   events: { 'update:modelValue': 'The gradient, and `{ record: false }` for a drag’s moves after its first.' },

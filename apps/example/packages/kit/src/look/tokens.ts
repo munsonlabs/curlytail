@@ -2,7 +2,7 @@ import type { Token } from '@curlytail/core'
 
 const token = (name: string, value: string, description: string): Token => ({ name, default: value, description })
 
-// The kit's own, for what its widgets colour or size that Curlytail has no name for; a theme sets only what it changes.
+// The kit's own, for what its widgets color or size that Curlytail has no name for; a theme sets only what it changes.
 export const kitTokens: Token[] = [
   token('inset', '16px', 'How far a card’s content sits in from its edges'),
   token('title-leading', '1.3', 'A headline’s line height'),

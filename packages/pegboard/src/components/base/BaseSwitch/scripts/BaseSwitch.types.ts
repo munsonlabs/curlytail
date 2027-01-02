@@ -1,9 +1,9 @@
-import type { BaseColour, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseSize } from '../../../../types/base'
 
 export interface BaseSwitchProps {
   label?: string
   description?: string
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   disabled?: boolean
   required?: boolean

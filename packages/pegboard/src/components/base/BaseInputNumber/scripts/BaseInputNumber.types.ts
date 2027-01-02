@@ -1,4 +1,4 @@
-import type { BaseColour, BaseFieldVariant, BaseOrientation, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseFieldVariant, BaseOrientation, BaseSize } from '../../../../types/base'
 
 export interface BaseInputNumberProps {
   placeholder?: string
@@ -8,7 +8,7 @@ export interface BaseInputNumberProps {
   orientation?: BaseOrientation
   increment?: boolean
   decrement?: boolean
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   variant?: BaseFieldVariant
   disabled?: boolean

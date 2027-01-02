@@ -11,7 +11,7 @@ made.
 | `variants.ts`    | A variant found, added (a free id and a label), changed and removed                   |
 | `match.ts`       | Which pages a layout is for (`withMatchTest`), and its full widths (`setFullWidth`)   |
 | `fillWidgets.ts` | The widgets a slot takes the items of (`fill.widgets`)                                |
-| `bandLook.ts`    | What a band is offered: colours, a token's swatch, padding and corners                |
+| `bandLook.ts`    | What a band is offered: colors, a token's swatch, padding and corners                 |
 
 Rules each edit keeps, which the editor relies on:
 

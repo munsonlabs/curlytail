@@ -1,4 +1,4 @@
-/* Its actions, whatever their colour: quiet 28px icons, 14px icons beside any words. */
+/* Its actions, whatever their color: quiet 28px icons, 14px icons beside any words. */
 :where(.editor-panel-head) {
   --base-button-icon-size: 0.875rem;
   --base-button-icon-alone-size: 1.75rem;

@@ -29,9 +29,9 @@ const entries = ref<PromptThreadEntry[]>([
     label: 'Changing Card',
     steps: [
       { label: 'Asking the AI', state: 'done' },
-      { label: 'Asking again (2 of 3)', detail: 'Didn’t fit: #byline has no prop “colour”', state: 'failed' },
+      { label: 'Asking again (2 of 3)', detail: 'Didn’t fit: #byline has no prop “color”', state: 'failed' },
     ],
-    note: 'Gave up after 3 tries:\n#byline has no prop “colour”',
+    note: 'Gave up after 3 tries:\n#byline has no prop “color”',
   },
   {
     id: 3,

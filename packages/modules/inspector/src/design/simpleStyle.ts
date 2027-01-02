@@ -24,8 +24,8 @@ const SCALES: (SimpleControl & { prefix: string; first?: SimpleStep })[] = [
   { label: 'Shadow', property: 'box-shadow', prefix: 'shadow-' },
 ]
 
-const COLOUR_CONTROLS: SimpleControl[] = [
-  { label: 'Text colour', property: 'color', text: true },
+const COLOR_CONTROLS: SimpleControl[] = [
+  { label: 'Text color', property: 'color', text: true },
   { label: 'Fill', property: 'background' },
 ]
 
@@ -51,7 +51,7 @@ const forBlock = <Control extends SimpleControl>(controls: Control[], spec: Bloc
 export interface SimpleOffer {
   // The props it shows, when the block says (`inspector.simple.props`); else Content picks them.
   props?: readonly string[]
-  colours: SimpleControl[]
+  colors: SimpleControl[]
   steps: StepControl[]
   spacing: boolean
 }
@@ -84,10 +84,10 @@ export function simpleOffer(spec: BlockSpec | undefined, kit?: Kit): SimpleOffer
   const steps = SCALES.map(({ prefix, first, ...control }) => ({ ...control, steps: [...(first ? [first] : []), ...stepsOf(prefix, kit)] })).filter(
     (control) => control.steps.length > 1,
   )
-  if (!offered?.style) return { props: offered?.props, colours: forBlock(COLOUR_CONTROLS, spec), steps: forBlock(steps, spec), spacing: true }
+  if (!offered?.style) return { props: offered?.props, colors: forBlock(COLOR_CONTROLS, spec), steps: forBlock(steps, spec), spacing: true }
   const style: readonly string[] = offered.style
   const picked = <Control extends SimpleControl>(controls: Control[]) => controls.filter((control) => style.includes(control.property))
-  return { props: offered.props, colours: picked(COLOUR_CONTROLS), steps: picked(steps), spacing: style.includes('spacing') }
+  return { props: offered.props, colors: picked(COLOR_CONTROLS), steps: picked(steps), spacing: style.includes('spacing') }
 }
 
 // A value set some other way (`13px`) is none of the steps.

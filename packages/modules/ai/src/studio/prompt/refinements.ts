@@ -16,7 +16,7 @@ const REFINEMENTS: Partial<Record<RunEntry['mode'], readonly Refinement[]>> = {
     {
       label: 'Match the theme',
       icon: 'i-lucide-palette',
-      prompt: 'Match the theme: use the kit’s design tokens in place of fixed colours, sizes and fonts.',
+      prompt: 'Match the theme: use the kit’s design tokens in place of fixed colors, sizes and fonts.',
     },
     { label: 'Bolder', icon: 'i-lucide-bold', prompt: 'Make it bolder: stronger contrast and a clearer order of what to read first.' },
   ],

@@ -32,7 +32,7 @@ const notes: ServerModule = {
     router.get('/:library/notes.txt', async () => new Response('open to all'))
     router.get('/:library/latest.txt', async () => Response.redirect('https://studio.example.com/published/news/notes.txt', 302))
   },
-  settingsProblem: (part) => (typeof (part as { colour?: unknown } | undefined)?.colour === 'string' ? undefined : 'Notes want a colour.'),
+  settingsProblem: (part) => (typeof (part as { color?: unknown } | undefined)?.color === 'string' ? undefined : 'Notes want a color.'),
   summary: async (store, library) => ({ count: (await store.library(library).readJson<unknown[]>('notes.json', [])).length }),
 }
 
@@ -120,8 +120,8 @@ describe('a module on the server', () => {
 
   it('checks its own part of the studio’s settings, and the server refuses a part no module has', async () => {
     const { send } = serverWith([notes])
-    expect(await (await send('PUT', '/api/settings', { settings: { notes: { colour: 3 } } })).json()).toEqual({ error: 'Notes want a colour.' })
-    expect((await send('PUT', '/api/settings', { settings: { notes: { colour: 'red' }, addresses: {} } })).status).toBe(200)
+    expect(await (await send('PUT', '/api/settings', { settings: { notes: { color: 3 } } })).json()).toEqual({ error: 'Notes want a color.' })
+    expect((await send('PUT', '/api/settings', { settings: { notes: { color: 'red' }, addresses: {} } })).status).toBe(200)
     expect((await send('PUT', '/api/settings', { settings: { pins: {} } })).status).toBe(400)
   })
 

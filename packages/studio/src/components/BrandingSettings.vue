@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { BaseButton, BaseFormField, BaseInput, BaseTextarea, Card, ColourField, useAction, useNotify } from '@curlytail/pegboard'
+import { BaseButton, BaseFormField, BaseInput, BaseTextarea, Card, ColorField, useAction, useNotify } from '@curlytail/pegboard'
 import { AppMark } from '@curlytail/editor'
 import CurlytailPaw from './CurlytailPaw.vue'
 import { svgMark } from './svgMark'
@@ -51,11 +51,11 @@ const save = useAction(async () => {
       </BaseFormField>
       <BaseFormField
         label="Accent"
-        description="The studio’s colour: what’s picked and in focus, light and dark alike."
+        description="The studio’s color: what’s picked and in focus, light and dark alike."
         :error="problems.accent"
         :hint="accentHint(typed.accent)"
       >
-        <ColourField v-model="typed.accent" label="Accent" placeholder="#244aee" />
+        <ColorField v-model="typed.accent" label="Accent" placeholder="#244aee" />
       </BaseFormField>
       <div class="branding-marks">
         <BaseFormField

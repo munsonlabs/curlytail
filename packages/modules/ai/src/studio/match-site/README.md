@@ -10,4 +10,4 @@
 on. The site's font files are kept with the library. Discard puts the look back as it was: the library's look has no
 undo of its own, and a widget's goes through the editor's `apply`.
 
-**`siteTokens.ts`.** A site's CSS can give a widget's colours, two fonts and corners.
+**`siteTokens.ts`.** A site's CSS can give a widget's colors, two fonts and corners.

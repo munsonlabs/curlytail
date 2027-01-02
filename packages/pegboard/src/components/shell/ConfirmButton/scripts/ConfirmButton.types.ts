@@ -1,4 +1,4 @@
-import type { BaseColour } from '../../../../types/base'
+import type { BaseColor } from '../../../../types/base'
 
 export interface ConfirmButtonProps {
   label: string
@@ -7,6 +7,6 @@ export interface ConfirmButtonProps {
   iconOnly?: boolean
   tooltip?: string
   askingTooltip?: string
-  color?: BaseColour
+  color?: BaseColor
   wait?: number
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { seriesColour } from '../../../utils/chartData'
+import { seriesColor } from '../../../utils/chartData'
 import type { ChartTooltipProps } from './scripts/ChartTooltip.types'
 
 withDefaults(defineProps<ChartTooltipProps>(), {
@@ -12,7 +12,7 @@ withDefaults(defineProps<ChartTooltipProps>(), {
     <p data-slot="title" :class="['chart-tooltip-title', ui?.title]">{{ title }}</p>
     <ul class="chart-tooltip-items">
       <li v-for="item in items" :key="item.label" data-slot="item" :class="['chart-tooltip-item', ui?.item]">
-        <span data-slot="key" :class="['chart-tooltip-key', ui?.key]" :style="{ background: seriesColour(item.color) }" />
+        <span data-slot="key" :class="['chart-tooltip-key', ui?.key]" :style="{ background: seriesColor(item.color) }" />
         <strong data-slot="value" :class="['chart-tooltip-value', ui?.value]">{{ item.value }}</strong>
         <span v-if="item.label" data-slot="label" :class="['chart-tooltip-label', ui?.label]">{{ item.label }}</span>
       </li>

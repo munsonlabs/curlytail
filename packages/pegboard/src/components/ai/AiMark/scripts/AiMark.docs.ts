@@ -2,7 +2,7 @@ import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    'The AI’s mark: a sparkle, white on the AI’s teal, the only colour where it sits. Before what the AI made or says, a request’s heading, a menu item that asks it.',
+    'The AI’s mark: a sparkle, white on the AI’s teal, the only color where it sits. Before what the AI made or says, a request’s heading, a menu item that asks it.',
   props: {
     icon: 'Its icon: the sparkle unless this says otherwise.',
     label: 'What a screen reader says for it, when no words beside it say it’s the AI’s; without one, it’s hidden from them.',

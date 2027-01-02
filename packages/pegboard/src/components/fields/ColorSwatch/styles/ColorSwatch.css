@@ -1,14 +1,14 @@
-:where(.colour-swatch-opener) {
+:where(.color-swatch-opener) {
   display: contents;
 }
-:where(.colour-swatch-sheet) {
+:where(.color-swatch-sheet) {
   display: flex;
   justify-content: center;
 }
-:where(.colour-swatch) {
+:where(.color-swatch) {
   position: relative;
-  width: var(--colour-swatch-size, 0.75rem);
-  height: var(--colour-swatch-size, 0.75rem);
+  width: var(--color-swatch-size, 0.75rem);
+  height: var(--color-swatch-size, 0.75rem);
   flex-shrink: 0;
   border-radius: 0.1875rem;
   box-shadow: 0 0 0 1px var(--editor-border);
@@ -16,13 +16,13 @@
   transition: scale var(--editor-duration) var(--editor-ease-in-out);
 }
 /* Drawn small, but a pointer or a finger has 24px to hit, as WCAG asks. */
-:where(.colour-swatch)::before {
+:where(.color-swatch)::before {
   content: '';
   position: absolute;
   inset: -0.375rem;
 }
 @media (hover: hover) {
-  :where(.colour-swatch:hover) {
+  :where(.color-swatch:hover) {
     scale: 125% 125%;
   }
 }

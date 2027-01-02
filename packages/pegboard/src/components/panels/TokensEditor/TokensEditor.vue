@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<TokensEditorProps>(), {
   kindOf: tokenKind,
   fonts: () => [],
   swatches: () => [],
-  colourOf: (value: string) => (/var\(/.test(value) ? '' : value),
+  colorOf: (value: string) => (/var\(/.test(value) ? '' : value),
   lightDark: true,
   scope: '',
   modelValue: () => ({}),
@@ -76,7 +76,7 @@ function set(token: Token, value: string | undefined, options?: ChangeOptions) {
         :before="before(token)"
         :fonts="fonts"
         :swatches="swatches"
-        :colour-of="colourOf"
+        :color-of="colorOf"
         :light-dark="lightDark"
         :scope="scope"
         :class="ui?.item"

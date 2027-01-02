@@ -22,7 +22,7 @@ the node (and variant) they're about. What a node reads is checked against its s
 | `fetch.ts`         | `fetchProblems`: each fetch's name, its URL or bound one, its reader and how often it fetches |
 | `accessibility.ts` | `accessibilityWarnings`: a picture or a control with no words for it                          |
 | `retired.ts`       | `retiredWarnings`: each use of a block its kit has retired                                    |
-| `schemeColours.ts` | A warning for each colour set that a dark theme would change                                  |
+| `schemeColors.ts`  | A warning for each color set that a dark theme would change                                   |
 
 ## Changing it
 
@@ -31,7 +31,7 @@ the node (and variant) they're about. What a node reads is checked against its s
 - `click` goes only on a block that can be tapped. Any other event must be one the block has.
 - A state may change only what it may (`../states.ts`). A state can't be called `toggle`.
 - `outOfScope.ts` is the one sentence for a path out of scope, from props, events and conditions alike.
-- A warning never blocks: accessibility, retired blocks and scheme colours are only ever warnings, as the widget
+- A warning never blocks: accessibility, retired blocks and scheme colors are only ever warnings, as the widget
   still draws.
 - `variants.ts` checks the tree each variant draws, saying only what's new to it, so a problem in the base isn't said
   once per variant.

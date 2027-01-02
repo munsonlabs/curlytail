@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { BaseAlert, BaseButton, BaseEmpty, useToaster, type BaseColour } from '@curlytail/pegboard'
+import { BaseAlert, BaseButton, BaseEmpty, useToaster, type BaseColor } from '@curlytail/pegboard'
 import { SpecimenGrid, SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const VARIANTS: ('solid' | 'outline' | 'soft' | 'subtle')[] = ['solid', 'outline', 'soft', 'subtle']
-const COLOURS: BaseColour[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
+const COLORS: BaseColor[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
 const ALERTS: Record<string, { icon: string; title: string }> = {
   neutral: { icon: 'i-lucide-bell', title: 'Note' },
   primary: { icon: 'i-lucide-sparkles', title: 'New' },
@@ -30,7 +30,7 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
 
 <template>
   <SpecimenSheet>
-    <SpecimenGrid label="Alerts: colours and variants" :rows="COLOURS" :columns="VARIANTS" :row-name="named" :column-name="named">
+    <SpecimenGrid label="Alerts: colors and variants" :rows="COLORS" :columns="VARIANTS" :row-name="named" :column-name="named">
       <template #default="{ row, column }">
         <BaseAlert :color="row" :variant="column" :icon="ALERTS[row].icon" :title="ALERTS[row].title" class="feedback-demo-cell" />
       </template>

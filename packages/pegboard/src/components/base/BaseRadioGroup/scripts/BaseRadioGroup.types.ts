@@ -1,4 +1,4 @@
-import type { BaseColour, BaseOrientation, BaseSelectValue, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseOrientation, BaseSelectValue, BaseSize } from '../../../../types/base'
 
 /** One of a radio group's choices; a string or number alone is its own label and value. */
 export interface BaseRadioItem {
@@ -15,7 +15,7 @@ export interface BaseRadioGroupProps {
   orientation?: BaseOrientation
   variant?: 'list' | 'card'
   indicator?: 'start' | 'end' | 'hidden'
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   disabled?: boolean
   required?: boolean

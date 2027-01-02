@@ -12,13 +12,13 @@ export const docs: ComponentDocs = {
     ui: 'Classes for its parts: `root` the row, `mark` round its mark, `name` its name.',
   },
   slots: {
-    mark: 'The app’s mark, an `svg` say, drawn 16px in the middle of its square; drawn in `currentColor`, it’s the ink’s text colour, and follows the theme.',
+    mark: 'The app’s mark, an `svg` say, drawn 16px in the middle of its square; drawn in `currentColor`, it’s the ink’s text color, and follows the theme.',
   },
   cssVariables: {
     '--editor-brand-mark-size': 'Its square’s width and height, and so its own height: 28px, a pill’s buttons’.',
     '--editor-brand-mark-radius': 'Its square’s corners: 7px, a pill button’s.',
-    '--editor-brand-mark-background': 'Its square’s colour: the ink.',
-    '--editor-brand-mark-color': 'The mark’s colour on it: what’s written on ink.',
+    '--editor-brand-mark-background': 'Its square’s color: the ink.',
+    '--editor-brand-mark-color': 'The mark’s color on it: what’s written on ink.',
     '--editor-brand-glyph-size': 'The mark’s own width and height, in its square: 16px.',
     '--editor-brand-gap': 'The room between its square and its name: 10px.',
     '--editor-brand-font-size': 'Its name’s size: 12.5px, a pill’s words’.',

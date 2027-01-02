@@ -61,10 +61,10 @@ export interface Labels {
   chartValue: string
   /** `{current}` is the chosen item's tip, `{next}` the next one's label, in lower case. */
   choiceCycle: string
-  colour: string
-  colourPickerRecent: string
-  colourPickerTheme: string
-  colourSwatch: string
+  color: string
+  colorPickerRecent: string
+  colorPickerTheme: string
+  colorSwatch: string
   /** `{label}` is the button’s own, asked as a question when it has no `question`. */
   confirmButtonQuestion: string
   contextMenuTitle: string
@@ -130,11 +130,11 @@ export interface Labels {
   gradientLinear: string
   gradientRadial: string
   gradientShape: string
-  /** `{number}` counts from one, `{colour}` is its value; here and in the gradient's other stop labels. */
+  /** `{number}` counts from one, `{color}` is its value; here and in the gradient's other stop labels. */
   gradientStop: string
   gradientStopAdd: string
   gradientStopAt: string
-  gradientStopColour: string
+  gradientStopColor: string
   gradientStopPosition: string
   gradientStopRemove: string
   gradientStops: string
@@ -195,7 +195,7 @@ export interface Labels {
   shadowBlur: string
   /** `{number}` counts the layers from one; here and in the shadow's other layer labels. */
   shadowBlurName: string
-  shadowColour: string
+  shadowColor: string
   shadowDrop: string
   shadowFalls: string
   shadowInner: string

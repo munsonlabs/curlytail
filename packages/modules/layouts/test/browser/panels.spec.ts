@@ -23,7 +23,7 @@ describe('the layout editor’s panels, in a browser', () => {
     expect(sideFill(state.layout)?.widgets).toEqual([{ widget: 'story-card', variant: 'urgent' }])
   })
 
-  it('picks a section’s band colour from the theme, as a light-dark() pair', async () => {
+  it('picks a section’s band color from the theme, as a light-dark() pair', async () => {
     const state = await mountLayoutEditor()
     await page.getByRole('button', { name: 'Slots', exact: true }).first().click()
     await page.getByRole('button', { name: 'Add a background' }).first().click()

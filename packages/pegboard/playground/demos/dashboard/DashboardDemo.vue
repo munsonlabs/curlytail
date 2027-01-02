@@ -90,7 +90,7 @@ const COLUMNS: DataTableColumn[] = [
   { key: 'readers', label: 'Readers', sortable: true, align: 'end' },
   { key: 'published', label: 'Published', sortable: true, align: 'end' },
 ]
-const STATUS_COLOURS = { Live: 'success', Draft: 'neutral', Scheduled: 'info' } as const
+const STATUS_COLORS = { Live: 'success', Draft: 'neutral', Scheduled: 'info' } as const
 const PAGE_SIZE = 6
 
 const sort = ref<DataTableSort>({ key: 'published', direction: 'descending' })
@@ -232,7 +232,7 @@ function published(date: Date) {
                 </span>
               </template>
               <template #cell-status="{ row }">
-                <BaseBadge :label="row.status" :color="STATUS_COLOURS[row.status]" variant="soft" size="sm" />
+                <BaseBadge :label="row.status" :color="STATUS_COLORS[row.status]" variant="soft" size="sm" />
               </template>
               <template #cell-readers="{ row }">{{ row.status === 'Live' ? count(row.readers) : '–' }}</template>
               <template #cell-published="{ row }">{{ published(row.published) }}</template>

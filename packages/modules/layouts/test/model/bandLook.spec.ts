@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { createKit } from '@curlytail/core'
-import { bandColours, CORNERS, stepOf, swatchOf, textColours } from '@curlytail/layouts'
+import { bandColors, CORNERS, stepOf, swatchOf, textColors } from '@curlytail/layouts'
 
 const kit = createKit({
   tokens: [
@@ -11,16 +11,16 @@ const kit = createKit({
 })
 
 describe('what a band is offered', () => {
-  it('offers the colours made to go behind things first, the kit’s among them, and no token that isn’t a colour', () => {
-    const colours = bandColours(kit)
-    expect(colours.slice(0, 2)).toEqual(['var(--w-bg)', 'var(--w-surface)'])
-    expect(colours.indexOf('var(--w-group-bg)')).toBeLessThan(colours.indexOf('var(--w-text)'))
-    expect(colours).toContain('var(--w-group-text)')
-    expect(colours).not.toContain('var(--w-gap-wide)')
+  it('offers the colors made to go behind things first, the kit’s among them, and no token that isn’t a color', () => {
+    const colors = bandColors(kit)
+    expect(colors.slice(0, 2)).toEqual(['var(--w-bg)', 'var(--w-surface)'])
+    expect(colors.indexOf('var(--w-group-bg)')).toBeLessThan(colors.indexOf('var(--w-text)'))
+    expect(colors).toContain('var(--w-group-text)')
+    expect(colors).not.toContain('var(--w-gap-wide)')
   })
 
-  it('offers its text the text colours first', () => {
-    expect(textColours(kit).slice(0, 2)).toEqual(['var(--w-text)', 'var(--w-muted)'])
+  it('offers its text the text colors first', () => {
+    expect(textColors(kit).slice(0, 2)).toEqual(['var(--w-text)', 'var(--w-muted)'])
   })
 
   it('draws a token’s swatch through the tokens it names', () => {

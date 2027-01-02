@@ -1,4 +1,4 @@
-import type { BaseColour, BaseOrientation, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseOrientation, BaseSize } from '../../../../types/base'
 
 /** A tab: what it's called, and the value that picks it; its panel is the slot of the same name. */
 export interface BaseTabsItem {
@@ -10,7 +10,7 @@ export interface BaseTabsItem {
 
 export interface BaseTabsProps {
   items: BaseTabsItem[]
-  color?: BaseColour
+  color?: BaseColor
   variant?: 'pill' | 'link'
   orientation?: BaseOrientation
   size?: BaseSize

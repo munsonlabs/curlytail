@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BaseButton, BaseInput, Card, DescriptionList, type CardIconColour, type CardProps } from '@curlytail/pegboard'
+import { BaseButton, BaseInput, Card, DescriptionList, type CardIconColor, type CardProps } from '@curlytail/pegboard'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const VARIANTS: NonNullable<CardProps['variant']>[] = ['outline', 'subtle', 'raised', 'plain']
-const ICON_COLOURS: CardIconColour[] = ['neutral', 'primary', 'ai', 'success', 'warning', 'error']
+const ICON_COLORS: CardIconColor[] = ['neutral', 'primary', 'ai', 'success', 'warning', 'error']
 const OPTIONS = [
   { id: 'compact', title: 'Compact', description: 'One line a story' },
   { id: 'cards', title: 'Cards', description: 'A picture over each' },
@@ -28,7 +28,7 @@ const DETAILS = [
       </template>
     </SpecimenRow>
 
-    <SpecimenRow label="Icon colours" :items="ICON_COLOURS">
+    <SpecimenRow label="Icon colors" :items="ICON_COLORS">
       <template #item="{ item }">
         <Card :color="item" icon="i-lucide-sparkles" title="Assistant" description="Writes a first draft" variant="raised" class="card-demo" />
       </template>

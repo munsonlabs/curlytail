@@ -116,7 +116,7 @@ const rename = (id: string, event: Event) =>
   gap: 0.25rem;
 }
 
-/* Each variant on a card of its own, ringed in the primary colour while it's the one being edited. */
+/* Each variant on a card of its own, ringed in the primary color while it's the one being edited. */
 .layout-variants-card {
   display: flex;
   flex-direction: column;

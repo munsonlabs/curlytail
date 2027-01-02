@@ -6,7 +6,7 @@ export const docs: ComponentDocs = {
     title: 'What it’s about.',
     description: 'Saying more, under the title.',
     icon: 'Its icon, before the words.',
-    color: '`neutral` for ink and greys; the rest are their token’s colour.',
+    color: '`neutral` for ink and greys; the rest are their token’s color.',
     variant: 'How much it stands out: `solid` most, `outline` least.',
     actions: 'Buttons under its words, each a `BaseButton`’s props and an `onClick`.',
     ui: 'Classes for its parts: `root` the alert, `icon`, `wrapper` around its words, `title`, `description`, `actions`.',

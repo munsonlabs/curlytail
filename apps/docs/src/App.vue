@@ -18,7 +18,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <!-- The logo's green (SiteMark), so the site's links and buttons are the mark's colour. -->
+  <!-- The logo's green (SiteMark), so the site's links and buttons are the mark's color. -->
   <BaseApp accent="#2e9460">
     <DocsLayout
       id="top"

@@ -55,12 +55,12 @@ describe('The playground', () => {
     await render(App)
     await parts().getByRole('link', { name: 'Buttons and marks' }).click()
     const stage = page.getByRole('region', { name: 'Buttons and marks' })
-    await expect.element(stage.getByText('Variants and colours').first()).toBeVisible()
+    await expect.element(stage.getByText('Variants and colors').first()).toBeVisible()
 
     await page.getByRole('tab', { name: 'Props' }).click()
     await expect.poll(() => location.hash).toBe('#/base-buttons/props')
     await expect.element(stage.getByText('Your props')).toBeVisible()
-    await expect.element(stage.getByText('Variants and colours')).not.toBeInTheDocument()
+    await expect.element(stage.getByText('Variants and colors')).not.toBeInTheDocument()
     await expect.element(stage.getByRole('button', { name: 'Save' })).toBeVisible()
 
     await page.getByLabelText('label', { exact: true }).fill('Publish')
@@ -69,7 +69,7 @@ describe('The playground', () => {
     history.back()
     await expect.poll(() => location.hash).toBe('#/base-buttons')
     await expect.element(page.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true')
-    await expect.element(stage.getByText('Variants and colours').first()).toBeVisible()
+    await expect.element(stage.getByText('Variants and colors').first()).toBeVisible()
     history.forward()
     await expect.element(page.getByRole('tab', { name: 'Props' })).toHaveAttribute('aria-selected', 'true')
 

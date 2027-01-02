@@ -4,10 +4,10 @@ import { TokensEditor, type Token, type TokenValues } from '@curlytail/pegboard'
 import { SpecimenRow } from '../../app/specimens'
 
 const TOKENS: Token[] = [
-  { name: 'accent', group: 'Colours', description: 'Buttons and links' },
-  { name: 'bg', group: 'Colours', description: 'Behind the card' },
-  { name: 'text', group: 'Colours' },
-  { name: 'card-fill', group: 'Colours', kind: 'gradient', description: 'The card’s own background' },
+  { name: 'accent', group: 'Colors', description: 'Buttons and links' },
+  { name: 'bg', group: 'Colors', description: 'Behind the card' },
+  { name: 'text', group: 'Colors' },
+  { name: 'card-fill', group: 'Colors', kind: 'gradient', description: 'The card’s own background' },
   { name: 'font-heading', group: 'Type', fallback: 'Georgia, serif' },
   { name: 'title-size', group: 'Type' },
   { name: 'radius', group: 'Shape' },

@@ -1,4 +1,4 @@
-import type { ChartColour, ChartFormat, ChartItem, ChartSeries } from '../../../../types/charts'
+import type { ChartColor, ChartFormat, ChartItem, ChartSeries } from '../../../../types/charts'
 import type { BaseOrientation } from '../../../../types/base'
 import { allWhole, extentOf, labelText, valueOf } from '../../../../utils/chartData'
 import { BAR_GAP, BAR_THICKNESS, barPath, labelStride, linearScale, textWidth, type BarEnd, type ChartTick } from '../../../../utils/chartGeometry'
@@ -16,11 +16,11 @@ export interface BarLayoutInput {
   formatLabel: ChartFormat
 }
 
-/** A bar, drawn: its path, its colour, the category and series it's for, and the strip along its data end. */
+/** A bar, drawn: its path, its color, the category and series it's for, and the strip along its data end. */
 export interface Bar {
   id: string
   index: number
-  color: ChartColour
+  color: ChartColor
   path: string
   cap: { x: number; y: number; width: number; height: number }
 }

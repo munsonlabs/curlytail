@@ -7,7 +7,7 @@ import BaseModal from '@/components/base/BaseModal/BaseModal.vue'
 import BasePopover from '@/components/base/BasePopover/BasePopover.vue'
 import BaseSelect from '@/components/base/BaseSelect/BaseSelect.vue'
 import BaseTooltip from '@/components/base/BaseTooltip/BaseTooltip.vue'
-import ColourSwatch from '@/components/fields/ColourSwatch/ColourSwatch.vue'
+import ColorSwatch from '@/components/fields/ColorSwatch/ColorSwatch.vue'
 import { useShortcuts } from '@/composables/useShortcuts'
 import { mountInApp } from '../mount'
 
@@ -85,8 +85,8 @@ describe('An editor’s Escape beside what’s open over it', () => {
     expect(deselect).toHaveBeenCalledOnce()
   })
 
-  it('closes a colour picker on one Escape, no tooltip shown as it opens taking it', async () => {
-    const deselect = await mountEditor(() => h(ColourSwatch, { modelValue: 'red', swatches: ['red', 'blue'], label: 'Fill' }))
+  it('closes a color picker on one Escape, no tooltip shown as it opens taking it', async () => {
+    const deselect = await mountEditor(() => h(ColorSwatch, { modelValue: 'red', swatches: ['red', 'blue'], label: 'Fill' }))
     await page.getByRole('button', { name: 'Fill' }).click()
     await expect.element(page.getByRole('button', { name: 'blue' })).toBeVisible()
     expect(document.querySelector('[role="tooltip"]')).toBeNull()

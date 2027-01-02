@@ -20,13 +20,13 @@ describe('the studio’s settings, in a browser', () => {
       props: ['name'],
       setup(props: { name: string }) {
         const { settings } = useHost()
-        return () => h(BaseButton, { label: 'Keep notes red', onClick: () => settings.savePart(props.name, { colour: 'red' }) })
+        return () => h(BaseButton, { label: 'Keep notes red', onClick: () => settings.savePart(props.name, { color: 'red' }) })
       },
     })
     const notes = defineModule({ name: 'notes', settings: async () => NotesSettings })
     unmount = mountStudio('/settings', { modules: [notes], app: stories })
     await page.getByRole('button', { name: 'Keep notes red' }).click()
-    await expect.poll(async () => (await (await fetch('/api/settings')).json()).settings.notes).toEqual({ colour: 'red' })
+    await expect.poll(async () => (await (await fetch('/api/settings')).json()).settings.notes).toEqual({ color: 'red' })
   })
 
   it('deletes a library from its card with Undo on the toast, and lists it under Settings with Restore', async () => {
@@ -75,7 +75,7 @@ describe('the studio’s settings, in a browser', () => {
     await expect.element(page.getByText('The logo is over 50 KB.').first()).toBeVisible()
   })
 
-  it('recolours the studio’s chrome with its accent, a shade of it that reads in light and dark', async () => {
+  it('recolors the studio’s chrome with its accent, a shade of it that reads in light and dark', async () => {
     serve(undefined, { branding: { accent: '#10ab96' } })
     unmount = mountStudio('/', { app: stories })
     const accent = () => getComputedStyle(document.querySelector('.editor-app')!).getPropertyValue('--editor-primary')

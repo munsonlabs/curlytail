@@ -38,16 +38,16 @@ describe('BasePopover', () => {
   it('opens from its trigger below it, and closes on Escape with the focus back on the trigger', async () => {
     await mountInApp(() =>
       h(BasePopover, null, {
-        default: () => h('button', 'Colour'),
+        default: () => h('button', 'Color'),
         content: () => h('p', 'The picker'),
       }),
     )
-    await page.getByRole('button', { name: 'Colour' }).click()
+    await page.getByRole('button', { name: 'Color' }).click()
     await expect.element(page.getByText('The picker')).toBeVisible()
     expect(document.querySelector('.base-popover')!.getAttribute('data-side')).toBe('bottom')
     await userEvent.keyboard('{Escape}')
     await expect.element(page.getByText('The picker')).not.toBeInTheDocument()
-    expect(document.activeElement?.textContent).toBe('Colour')
+    expect(document.activeElement?.textContent).toBe('Color')
   })
 
   it('stays open when it isn’t dismissible, saying so', async () => {

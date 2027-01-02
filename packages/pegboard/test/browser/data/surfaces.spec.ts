@@ -21,7 +21,7 @@ describe('Card', () => {
     expect(bare.querySelector('[data-slot="footer"]')).toBeNull()
   })
 
-  it('draws its icon in a tile before its words, in the colour it’s given, the field grey unless told', async () => {
+  it('draws its icon in a tile before its words, in the color it’s given, the field grey unless told', async () => {
     await mountInApp(() => [
       h(Card, { title: 'Branding', icon: 'i-lucide-sparkles', ui: { root: 'plain-tile' } }),
       h(Card, { title: 'AI', icon: 'i-lucide-sparkles', color: 'ai', ui: { root: 'ai-tile' } }),
@@ -58,7 +58,7 @@ describe('Card', () => {
 })
 
 describe('StatTile', () => {
-  it('colours a change by whether it’s good, and says it as a sentence', async () => {
+  it('colors a change by whether it’s good, and says it as a sentence', async () => {
     await mountInApp(() => [
       h(StatTile, { label: 'Readers', value: '12,480', change: { value: '12%', direction: 'up' } }),
       h(StatTile, { label: 'Hosting', value: '£1,840', change: { value: '£80', direction: 'up', good: 'down' } }),

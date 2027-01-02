@@ -83,7 +83,7 @@ export function shapeProblems(definition: unknown): Problem[] {
   else problems.push(...nodeShapeProblems(definition.root))
   problems.push(...varsProblems(definition.vars).map((message) => ({ message })))
   if (definition.fixedColors !== undefined && typeof definition.fixedColors !== 'boolean')
-    problems.push({ message: '"fixedColors" is true or false: whether its colours look the same light or dark' })
+    problems.push({ message: '"fixedColors" is true or false: whether its colors look the same light or dark' })
   if (definition.template !== undefined && !isTemplateOrigin(definition.template))
     problems.push({ message: '"template" is the template widget it was copied from: { "id", "fingerprint", "base" }' })
   const { variants } = definition

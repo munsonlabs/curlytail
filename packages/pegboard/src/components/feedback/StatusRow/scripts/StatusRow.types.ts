@@ -1,8 +1,8 @@
-import type { BaseColour } from '../../../../types/base'
+import type { BaseColor } from '../../../../types/base'
 
 export interface StatusRowProps {
   title: string
-  color?: BaseColour
+  color?: BaseColor
   badge?: string
   detail?: string
   note?: string

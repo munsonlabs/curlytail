@@ -36,7 +36,7 @@ export type Tally = [value: string, times: number][]
 export interface CssSummary {
   /** The page's `<meta name="theme-color">`, where it has one. */
   themeColor?: string
-  colours: Tally
+  colors: Tally
   fonts: Tally
   radii: Tally
   customProperties: Tally

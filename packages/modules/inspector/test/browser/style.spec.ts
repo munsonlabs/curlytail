@@ -19,7 +19,7 @@ async function addStyle(property: string) {
 }
 
 describe('Style, in a browser', () => {
-  it('offers the theme’s colour tokens for a colour, before a raw value', async () => {
+  it('offers the theme’s color tokens for a color, before a raw value', async () => {
     const mounted = await mountInspector()
     await selectSummary()
     await addStyle('color')
@@ -85,7 +85,7 @@ describe('Style, in a browser', () => {
     await expect.poll(() => nodeIn(mounted.widgets, 'summary').bindStyle).toBeUndefined()
   })
 
-  it('gives a colour a light and a dark value from its moon, each set apart, and back to one', async () => {
+  it('gives a color a light and a dark value from its moon, each set apart, and back to one', async () => {
     const mounted = await mountInspector()
     await selectSummary()
     await addStyle('color')

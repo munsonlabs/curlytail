@@ -1,4 +1,4 @@
-import type { BaseColour, BaseLinkTo, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseLinkTo, BaseSize } from '../../../../types/base'
 
 export type BaseButtonVariant = 'solid' | 'outline' | 'soft' | 'subtle' | 'ghost' | 'link'
 
@@ -6,7 +6,7 @@ export interface BaseButtonProps {
   label?: string
   icon?: string
   trailingIcon?: string
-  color?: BaseColour
+  color?: BaseColor
   variant?: BaseButtonVariant
   size?: BaseSize
   square?: boolean

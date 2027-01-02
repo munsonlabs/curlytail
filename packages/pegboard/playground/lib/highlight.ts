@@ -5,7 +5,7 @@ export type CodeLanguage = 'vue' | 'vue-html' | 'ts' | 'css' | 'shellscript'
 let highlighter: Promise<Highlighter> | undefined
 
 /**
- * Code as HTML, coloured as an editor colours it, for light and for dark at once: the page's own theme picks which
+ * Code as HTML, colored as an editor colors it, for light and for dark at once: the page's own theme picks which
  * (`main.css`). Shiki and its grammars load the first time it's asked.
  */
 export async function highlight(code: string, lang: CodeLanguage = 'vue'): Promise<string> {

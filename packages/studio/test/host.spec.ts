@@ -198,12 +198,12 @@ describe('createHost', () => {
   })
 
   it('opens the app’s page on a library, {studio} this studio’s address, the settings’ page with none, and reads its settings by part', async () => {
-    serve({ '/api/settings': { settings: { notes: { colour: 'red' }, addresses: { page: 'https://app.example.com/' } } } })
+    serve({ '/api/settings': { settings: { notes: { color: 'red' }, addresses: { page: 'https://app.example.com/' } } } })
     const preview = 'https://news.example.com/front.html?from={studio}/published'
     const host = createHost({ server: 'https://studio.example.com', app: { id: 'stories', kit, preview } })
     await host.readApp()
     await vi.waitFor(() => expect(host.settings.read.value).toBe(true))
-    expect(host.settings.part('notes')).toEqual({ colour: 'red' })
+    expect(host.settings.part('notes')).toEqual({ color: 'red' })
     expect(host.pageFor('paper', 'preview')).toBe(
       'https://news.example.com/front.html?from=https%3A%2F%2Fstudio.example.com%2Fpublished&library=paper&channel=preview',
     )

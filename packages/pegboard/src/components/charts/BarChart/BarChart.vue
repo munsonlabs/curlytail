@@ -4,7 +4,7 @@ import ChartFrame from '../ChartFrame/ChartFrame.vue'
 import { useBoxSize } from '../../../composables/useBoxSize'
 import { useChartCursor } from '../../../composables/useChartCursor'
 import { useLabels } from '../../../composables/useLabels'
-import { chartSummary, formatChartValue, readingsAt, resolveSeries, seriesColour, valueOf } from '../../../utils/chartData'
+import { chartSummary, formatChartValue, readingsAt, resolveSeries, seriesColor, valueOf } from '../../../utils/chartData'
 import { tooltipSide, tooltipY } from '../../../utils/chartGeometry'
 import { barLayout, LABEL_GAP } from './scripts/barLayout'
 import type { BarChartProps } from './scripts/BarChart.types'
@@ -135,7 +135,7 @@ const tooltip = computed<ChartFrameProps['tooltip']>(() => {
       <g
         v-for="bar in drawn.bars"
         :key="bar.id"
-        :style="{ color: seriesColour(bar.color) }"
+        :style="{ color: seriesColor(bar.color) }"
         :data-tone="solid(bar.index) ? 'solid' : 'soft'"
         class="bar-chart-bar"
       >

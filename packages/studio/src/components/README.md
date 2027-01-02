@@ -21,7 +21,7 @@ The parts the studio's own pages are made of, each drawn with pegboard's parts a
 | `DeletedLibraryRow.vue` | One deleted library: when it went, when it goes for good, and Restore                                           |
 | `restoreLibrary.ts`     | `useRestoreLibrary()`, bringing a library back and saying so                                                    |
 | `newLibrary.ts`         | What's said of a new library's id and its app's address, and of how it starts                                   |
-| `CurlytailPaw.vue`      | Curlytail's own paw, drawn as its mark is, in the text's colour                                                 |
+| `CurlytailPaw.vue`      | Curlytail's own paw, drawn as its mark is, in the text's color                                                  |
 | `svgMark.ts`            | `svgMark(svg)`, a pasted SVG as a mark component (`SvgMark.vue`)                                                |
 | `SvgMark.vue`           | A pasted SVG, cleaned by core's `cleanSvg` before it's drawn                                                    |
 | `svgAspect.ts`          | `svgAspect(svg)`: an SVG's proportions from its `viewBox`, else its `width` and `height`, else square           |

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BaseTabs, type BaseColour, type BaseSize } from '@curlytail/pegboard'
+import { BaseTabs, type BaseColor, type BaseSize } from '@curlytail/pegboard'
 import { SpecimenGrid, SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const VARIANTS = ['pill', 'link'] as const
-const COLOURS: BaseColour[] = ['primary', 'neutral']
+const COLORS: BaseColor[] = ['primary', 'neutral']
 const SIZES: BaseSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
 const VIEWS = [
   { value: 'page', label: 'Page' },
@@ -29,7 +29,7 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
 
 <template>
   <SpecimenSheet>
-    <SpecimenGrid label="Variants and colours" :rows="[...VARIANTS]" :columns="COLOURS" :row-name="named" :column-name="named">
+    <SpecimenGrid label="Variants and colors" :rows="[...VARIANTS]" :columns="COLORS" :row-name="named" :column-name="named">
       <template #default="{ row, column }">
         <BaseTabs :items="VIEWS" model-value="page" :variant="row" :color="column" :content="false" :label="`View, ${row} ${column}`" />
       </template>

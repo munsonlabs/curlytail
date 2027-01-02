@@ -9,7 +9,7 @@ const ISSUES: Issue[] = [
 ]
 
 describe('IssueList', () => {
-  it('lists each problem with what it’s on, coloured by how bad it is', () => {
+  it('lists each problem with what it’s on, colored by how bad it is', () => {
     const list = mount(IssueList, { props: { items: ISSUES }, global: { stubs: { BaseIcon: true } } })
     const rows = list.findAll('li')
     expect(rows.map((row) => row.text())).toEqual(['#title Needs a title', 'An empty list draws nothing'])

@@ -30,12 +30,12 @@ describe('usePending', () => {
   it('keeps names until what it follows changes', async () => {
     const source = ref('first')
     const pending = inScope(() => usePending(source))
-    pending.add('colour')
+    pending.add('color')
     pending.add('size')
     pending.remove('size')
-    expect([pending.has('colour'), pending.has('size')]).toEqual([true, false])
+    expect([pending.has('color'), pending.has('size')]).toEqual([true, false])
     source.value = 'second'
     await nextTick()
-    expect(pending.has('colour')).toBe(false)
+    expect(pending.has('color')).toBe(false)
   })
 })

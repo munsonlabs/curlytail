@@ -1,7 +1,7 @@
 import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
-  summary: 'An icon by its name, written as a class (`i-lucide-undo-2`) or with a colon (`lucide:undo-2`), 1em square in the colour of its text.',
+  summary: 'An icon by its name, written as a class (`i-lucide-undo-2`) or with a colon (`lucide:undo-2`), 1em square in the color of its text.',
   props: { name: 'The icon: `i-<library>-<icon>`, or `<library>:<icon>`.' },
   howItWorks: [
     'It draws the icon `@munsonlabs/sigil`’s registry has by that name, as an `<svg>` of its own, and draws it again when the registry changes it.',

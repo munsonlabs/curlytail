@@ -142,7 +142,7 @@ describe('Design, in a browser', () => {
     expect(nodeIn(mounted.widgets, 'summary')).toEqual({ id: 'summary', type: 'Text', props: { text: 'Words' } })
   })
 
-  it('offers an icon its own set, and a fill while it’s active from the theme’s colours', async () => {
+  it('offers an icon its own set, and a fill while it’s active from the theme’s colors', async () => {
     const widget = story()
     widget.root.children!.push({ id: 'save', type: 'Icon', props: { name: 'heart' } })
     const mounted = await mountInspector([widget], { kit: extendKit(kit, { blocks: [iconBlock] }) })

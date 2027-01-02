@@ -22,7 +22,7 @@ The inspector is an `EditorSurface`, a floating panel, with an `EditorPanelHead`
 an element with the class `editor-fields`, which makes every field in it small and dense, as a design tool's are.
 
 `NumberField` is a number as design tools edit one: drag its label to change it, or type a sum like `120 + 40`.
-`ColourField` opens a colour picker. When nothing is selected, `BaseEmpty` says what to do.
+`ColorField` opens a color picker. When nothing is selected, `BaseEmpty` says what to do.
 
 <!-- example: WithInspector.vue tall -->
 

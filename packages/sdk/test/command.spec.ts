@@ -116,7 +116,7 @@ describe('the curlytail command', { timeout: 30_000 }, () => {
     expect(unknown.output).toMatch(/^There's no command "describ"\.\n/)
   })
 
-  it('says every command, and one command alone after it, plain unless asked for colour', async () => {
+  it('says every command, and one command alone after it, plain unless asked for color', async () => {
     for (const asked of [[], ['help'], ['--help'], ['-h']]) {
       const { exitCode, output } = await curlytail(asked)
       expect(exitCode).toBe(0)
@@ -138,7 +138,7 @@ describe('the curlytail command', { timeout: 30_000 }, () => {
 
     expect((await curlytail([])).output).not.toContain('\u001b[')
     const said: string[] = []
-    await run(['--help'], { out: (line) => said.push(line), colour: true })
+    await run(['--help'], { out: (line) => said.push(line), color: true })
     expect(said.join('\n')).toContain('\u001b[')
   })
 

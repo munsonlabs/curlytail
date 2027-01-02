@@ -19,7 +19,7 @@ without a match, which a reader's page would take as holding for any story.
 | `pull-quote.json`     | A pull quote, its words large and who said it under them                                                 |
 | `section-header.json` | A section's header, its headline opening its link                                                        |
 | `external-link.json`  | A link out of the app: its picture, headline, and the source and site it goes to, opened through the app |
-| `term.json`           | A term to follow, its colour on its button; a pill, or the button alone, by its editors' classes         |
+| `term.json`           | A term to follow, its color on its button; a pill, or the button alone, by its editors' classes          |
 | `follow.json`         | Terms of a taxonomy to follow, each its own button, more on Show more; three columns when wide           |
 | `search.json`         | A search box opening the site's results page                                                             |
 | `group.json`          | A group of stories under its headline, each drawn by its own widget; two columns when wide               |

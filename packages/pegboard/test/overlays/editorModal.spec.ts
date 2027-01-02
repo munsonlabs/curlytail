@@ -67,7 +67,7 @@ describe('EditorModal', () => {
     expect(wrapper.findAll('button').map((each) => each.text())).toEqual(['Copy', 'Cancel', 'Save'])
   })
 
-  it('gives its confirm button the icon and colour it’s asked for, neutral and without one otherwise', () => {
+  it('gives its confirm button the icon and color it’s asked for, neutral and without one otherwise', () => {
     const plain = button(modal(), 'Save')
     expect([plain.attributes('data-icon'), plain.attributes('data-color')]).toEqual([undefined, 'neutral'])
 

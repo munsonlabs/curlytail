@@ -224,7 +224,7 @@ describe('BaseApp', () => {
     }
   })
 
-  it('draws its own blue without an accent, or with one that isn’t a colour', async () => {
+  it('draws its own blue without an accent, or with one that isn’t a color', async () => {
     await render({ render: () => h(BaseApp, { accent: 'teal' }, () => h('p', { class: 'blue', style: 'color: var(--editor-primary)' }, 'Blue')) })
     expect(getComputedStyle(document.querySelector('.blue')!).color).toBe('rgb(36, 74, 238)')
   })

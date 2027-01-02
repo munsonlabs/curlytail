@@ -21,7 +21,7 @@ export interface ChartTick {
 export const BAR_THICKNESS = 24
 /** The corner on a bar's data end. */
 export const BAR_RADIUS = 4
-/** The gap in the surface's colour between bars that touch. */
+/** The gap in the surface's color between bars that touch. */
 export const BAR_GAP = 2
 
 /** About how wide `text` is in a chart's 11px labels: wide enough to keep labels from meeting. */

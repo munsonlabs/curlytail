@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<ShadowEditorProps>(), {
   modelValue: '',
   units: () => ['px', 'rem', 'em'],
   swatches: () => [],
-  colourOf: (value: string) => value,
+  colorOf: (value: string) => value,
 })
 const emit = defineEmits<{ 'update:modelValue': [css: string, options?: ChangeOptions] }>()
 const labels = useLabels()
@@ -40,7 +40,7 @@ const add = () => write([...(layers.value ?? []), newShadowLayer()])
         :number="index + 1"
         :units="units"
         :swatches="swatches"
-        :colour-of="colourOf"
+        :color-of="colorOf"
         @update:model-value="(next, options) => change(index, next, options)"
         @remove="remove(index)"
       />

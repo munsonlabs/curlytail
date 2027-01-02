@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Sparkline, type ChartColour, type SparklineVariant } from '@curlytail/pegboard'
+import { Sparkline, type ChartColor, type SparklineVariant } from '@curlytail/pegboard'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 const VISITS = [42, 48, 45, 51, 58, 54, 61, 66, 63, 71, 76, 82]
 const VARIANTS: SparklineVariant[] = ['line', 'area']
-const COLOURS: ChartColour[] = [1, 2, 3, 4, 5, 6]
+const COLORS: ChartColor[] = [1, 2, 3, 4, 5, 6]
 </script>
 
 <template>
@@ -17,9 +17,9 @@ const COLOURS: ChartColour[] = [1, 2, 3, 4, 5, 6]
         <Sparkline :values="VISITS" variant="area" dot class="sparkline-demo" />
       </SpecimenItem>
     </SpecimenRow>
-    <SpecimenRow label="Colours">
-      <SpecimenItem v-for="colour in COLOURS" :key="colour" :label="`${colour}`">
-        <Sparkline :values="VISITS" :color="colour" dot class="sparkline-demo-small" />
+    <SpecimenRow label="Colors">
+      <SpecimenItem v-for="color in COLORS" :key="color" :label="`${color}`">
+        <Sparkline :values="VISITS" :color="color" dot class="sparkline-demo-small" />
       </SpecimenItem>
     </SpecimenRow>
     <SpecimenRow label="Read out">

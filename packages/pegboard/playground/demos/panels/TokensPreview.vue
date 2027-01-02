@@ -2,7 +2,7 @@
 import { EditorSurface, TokensEditor, type Token } from '@curlytail/pegboard'
 
 const TOKENS: Token[] = [
-  { name: 'accent', group: 'Colours' },
+  { name: 'accent', group: 'Colors' },
   { name: 'radius', group: 'Shape' },
   { name: 'padding', group: 'Space' },
 ]

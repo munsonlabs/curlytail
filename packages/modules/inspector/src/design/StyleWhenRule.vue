@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type { Kit, StyleRule, Test, TokenValues, ValueInScope } from '@curlytail/core'
 import { IfField } from '@curlytail/editor'
 import { BaseButton, BaseInput, InspectorRow, SuggestInput } from '@curlytail/pegboard'
-import { isColour, swatchFor, tokensFor } from './styleTokens'
+import { isColor, swatchFor, tokensFor } from './styleTokens'
 import { withCondition, withStyle } from './styleWhen'
 
 const props = defineProps<{ rule: StyleRule; number: number; values: readonly ValueInScope[]; kit: Kit; vars?: TokenValues; readOnly?: boolean }>()
@@ -11,7 +11,7 @@ const emit = defineEmits<{ change: [rule: StyleRule]; remove: [] }>()
 
 const setCondition = (test: Test | undefined) => emit('change', withCondition(props.rule, test))
 const setStyle = (property: string, value: string | undefined) => emit('change', withStyle(props.rule, property, value))
-const colourOf = (value: string) => swatchFor(value, props.kit, props.vars)
+const colorOf = (value: string) => swatchFor(value, props.kit, props.vars)
 
 const adding = ref('')
 function addProperty() {
@@ -40,7 +40,7 @@ function addProperty() {
       <SuggestInput
         :model-value="value"
         :items="tokensFor(String(property), kit)"
-        :swatch="isColour(String(property)) ? colourOf : undefined"
+        :swatch="isColor(String(property)) ? colorOf : undefined"
         :disabled="readOnly"
         :aria-label="`${property} when ${number}`"
         size="xs"

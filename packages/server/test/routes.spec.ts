@@ -182,7 +182,7 @@ describe('the studio’s settings', () => {
     })
     expect((await ask('PUT', '/api/settings', { settings: { branding: { paw: '<img>' } } })).body.error).toBe('The paw is an SVG.')
     expect((await ask('PUT', '/api/settings', { settings: { branding: { accent: 'teal' } } })).body.error).toBe(
-      'The accent is a colour, like #07866b.',
+      'The accent is a color, like #07866b.',
     )
     expect((await ask('PUT', '/api/settings', { settings: { addresses: { feed: 'javascript:alert(1)' } } })).body.error).toBe(
       'The address for "feed" is an http(s) one.',

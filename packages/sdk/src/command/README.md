@@ -4,26 +4,26 @@ The `./command` entry and the `curlytail` command (`bin/curlytail.js`), Node's a
 widget files checked or brought up, and a studio's libraries copied to another or backed up and restored. For a user:
 [The command](https://curlytail-docs.pages.dev/sdk/features/command).
 
-| File              | What it is                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------- |
-| `index.ts`        | `run(argv, { cwd, out, err, fetch, env, colour })`, the command, answering its exit code |
-| `kit.ts`          | `withKit({ cwd, kit, config }, use)`, the kit loaded through the app's own Vite          |
-| `widgetFiles.ts`  | A widget file read, and written back in the same shape; `admitFile`                      |
-| `widgets.ts`      | `validate` and `migrate`, over widget files                                              |
-| `import.ts`       | `importLibraries(from, to, { log })`, one studio's libraries restored to another         |
-| `kept.ts`         | `readKept` and `saveKept`, what a library or webview keeps while it's edited             |
-| `uploads.ts`      | `readUploads` and `addUploads`, a library's images and fonts with their bytes            |
-| `libraryFiles.ts` | `libraryAsFiles` and `librariesIn`, a library as a backup's files and back               |
-| `backups.ts`      | `readLibraries`, `backUpLibraries` and `restoreLibraries`: a studio's libraries          |
-| `backupFolder.ts` | A backup's folder written with `manifest.json`, and read back checked against it         |
-| `studios.ts`      | `curlytail import`, `curlytail backup` and `curlytail restore`                           |
-| `help.ts`         | What `curlytail --help` prints, and `curlytail <command> --help`                         |
-| `mistyped.ts`     | `Mistyped`, what a person or a file got wrong                                            |
+| File              | What it is                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `index.ts`        | `run(argv, { cwd, out, err, fetch, env, color })`, the command, answering its exit code |
+| `kit.ts`          | `withKit({ cwd, kit, config }, use)`, the kit loaded through the app's own Vite         |
+| `widgetFiles.ts`  | A widget file read, and written back in the same shape; `admitFile`                     |
+| `widgets.ts`      | `validate` and `migrate`, over widget files                                             |
+| `import.ts`       | `importLibraries(from, to, { log })`, one studio's libraries restored to another        |
+| `kept.ts`         | `readKept` and `saveKept`, what a library or webview keeps while it's edited            |
+| `uploads.ts`      | `readUploads` and `addUploads`, a library's images and fonts with their bytes           |
+| `libraryFiles.ts` | `libraryAsFiles` and `librariesIn`, a library as a backup's files and back              |
+| `backups.ts`      | `readLibraries`, `backUpLibraries` and `restoreLibraries`: a studio's libraries         |
+| `backupFolder.ts` | A backup's folder written with `manifest.json`, and read back checked against it        |
+| `studios.ts`      | `curlytail import`, `curlytail backup` and `curlytail restore`                          |
+| `help.ts`         | What `curlytail --help` prints, and `curlytail <command> --help`                        |
+| `mistyped.ts`     | `Mistyped`, what a person or a file got wrong                                           |
 
 ## Changing it
 
 - A mistake is a sentence and exit code 1, never a stack. What it prints goes to `out` and `err`.
-- The help is in colour only when it goes to a terminal that shows colour, never piped or with `NO_COLOR`. Its mark is
+- The help is in color only when it goes to a terminal that shows color, never piped or with `NO_COLOR`. Its mark is
   `buildtools/brand/marks/curlytail.svg`, copied as the deploy command draws it, since a package can't import
   `buildtools/`.
 - **The kit goes through the app's own Vite** (`kit.ts`), not an `import`, as its `.vue` blocks, CSS and aliases need

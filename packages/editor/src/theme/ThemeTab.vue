@@ -40,15 +40,15 @@ function change(next: TokenValues, options?: { record?: boolean }) {
     <BaseCaption
       :text="
         editor.themeScope === 'library'
-          ? `Over the kit’s theme (${kitTheme}) for every widget, published with them. A widget’s own theme goes over this. Give a colour a light and a dark value to follow dark mode.`
-          : 'Over every widget’s theme for this widget only. Leave a token empty to keep the theme’s; give a colour a light and a dark value to follow dark mode.'
+          ? `Over the kit’s theme (${kitTheme}) for every widget, published with them. A widget’s own theme goes over this. Give a color a light and a dark value to follow dark mode.`
+          : 'Over every widget’s theme for this widget only. Leave a token empty to keep the theme’s; give a color a light and a dark value to follow dark mode.'
       "
     />
     <BaseSwitch
       v-if="editor.themeScope === 'widget' && editor.selected"
       class="theme-tab-fixed"
       :model-value="!!editor.selected.fixedColors"
-      label="Same colours in light and dark"
+      label="Same colors in light and dark"
       description="For a widget that’s meant to look the same either way, like an always-dark video tile."
       size="xs"
       @update:model-value="setFixed(!!$event)"

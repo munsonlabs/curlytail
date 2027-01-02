@@ -1,12 +1,12 @@
 import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
-  summary: 'A button: a label and its icons, in a colour and a variant, at a size. With `to` or `href` it’s a link drawn as a button.',
+  summary: 'A button: a label and its icons, in a color and a variant, at a size. With `to` or `href` it’s a link drawn as a button.',
   props: {
     label: 'What it says.',
     icon: 'Its icon, before the label.',
     trailingIcon: 'An icon after the label.',
-    color: '`neutral` for ink and greys; the rest are their token’s colour.',
+    color: '`neutral` for ink and greys; the rest are their token’s color.',
     variant: 'How much it stands out: `solid` most, `link` least.',
     size: 'How big it is.',
     square: 'As wide as it’s tall, for an icon alone (which is square anyway).',
@@ -32,10 +32,10 @@ export const docs: ComponentDocs = {
     '--base-button-icon-alone-padding': 'The padding of one that’s an icon alone.',
     '--base-button-icon-alone-radius': 'The corners of one that’s an icon alone.',
     '--base-button-icon-alone-icon-size': 'The icon of one that’s an icon alone.',
-    '--base-button-icon-alone-color': 'The colour of an icon alone, whatever its colour and variant, until it’s hovered: pressed or open too.',
-    '--base-button-icon-alone-hover-color': 'The colour of an icon alone, whatever its colour and variant, while it’s hovered.',
+    '--base-button-icon-alone-color': 'The color of an icon alone, whatever its color and variant, until it’s hovered: pressed or open too.',
+    '--base-button-icon-alone-hover-color': 'The color of an icon alone, whatever its color and variant, while it’s hovered.',
     '--base-button-quiet-color':
-      'The colour of a neutral icon alone (but a solid one), hovered, pressed or open too, unless the two above say otherwise.',
+      'The color of a neutral icon alone (but a solid one), hovered, pressed or open too, unless the two above say otherwise.',
     '--base-button-content-gap': 'The gap in one with content of its own: a span given to one of its slots.',
     '--base-button-content-padding-inline': 'The padding at the sides of one with content of its own.',
     '--base-button-soft-background': 'A `soft` one’s background.',

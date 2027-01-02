@@ -8,7 +8,7 @@ export const docs: ComponentDocs = {
     ui: 'Classes for its parts: `place` each place it can land, `highlight` the one under the pointer, `label` what dropping there does, `ghost` what follows the pointer.',
   },
   cssVariables: {
-    '--dock-drop-zones-accent': 'The colour of the places, the highlight and its label (`--editor-primary`).',
+    '--dock-drop-zones-accent': 'The color of the places, the highlight and its label (`--editor-primary`).',
   },
   usage: `<script setup lang="ts">
 import { DockDropZones, useDocks } from '@curlytail/pegboard/docks'

@@ -73,7 +73,7 @@ describe('<Layout>, in a browser', () => {
     expect([...painted]).toEqual(['sm: base base base'])
   })
 
-  it('draws a section’s band behind its cells in the theme’s colours, light and dark', async () => {
+  it('draws a section’s band behind its cells in the theme’s colors, light and dark', async () => {
     const backgroundOf = (container: Element) => getComputedStyle(container.querySelector('.w-layout-band.is-styled')!).backgroundColor
     const light = backgroundOf((await drawnAt(1200, 'light')).container)
     const dark = backgroundOf((await drawnAt(1200, 'dark')).container)

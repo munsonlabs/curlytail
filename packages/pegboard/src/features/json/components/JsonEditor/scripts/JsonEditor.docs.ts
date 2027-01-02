@@ -2,7 +2,7 @@ import type { ComponentDocs } from '../../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    "JSON, in CodeMirror: highlighted, folded by its brackets, with its own undo. Where the text doesn't parse is underlined, and so is each of `issues`, at the object whose `\"id\"` is its `id`. It fills its parent (`flex: 1`), and its colours are Nuxt UI's CSS variables (`--ui-primary`, `--ui-text`…), with fallbacks for a page without them; set them to pegboard's tokens around it.",
+    "JSON, in CodeMirror: highlighted, folded by its brackets, with its own undo. Where the text doesn't parse is underlined, and so is each of `issues`, at the object whose `\"id\"` is its `id`. It fills its parent (`flex: 1`), and its colors are Nuxt UI's CSS variables (`--ui-primary`, `--ui-text`…), with fallbacks for a page without them; set them to pegboard's tokens around it.",
   props: {
     issues: '`{ id, message, severity }` each, underlined at the object whose `"id"` is `id`; `severity` is `error` or `warning`.',
     label: 'Its accessible name.',

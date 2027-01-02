@@ -1,6 +1,6 @@
 # kit/src/webviews/clips/widgets
 
-The clips' parts, as JSON: what a new library's clips start with. Each is a `ClipArea` with fixed colours, white on a
+The clips' parts, as JSON: what a new library's clips start with. Each is a `ClipArea` with fixed colors, white on a
 dark ground. The page makes that ground clear, so the clip shows through.
 
 | File                   | What it draws                                                             |

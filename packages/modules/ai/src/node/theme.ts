@@ -15,17 +15,17 @@ export interface ThemeAsked {
 }
 
 // Held to light-dark() by the schema, so they follow the scheme.
-const SCHEME_COLOURS = ['--w-bg', '--w-surface', '--w-text', '--w-muted', '--w-border', '--w-accent-contrast']
+const SCHEME_COLORS = ['--w-bg', '--w-surface', '--w-text', '--w-muted', '--w-border', '--w-accent-contrast']
 
-const SYSTEM = `You turn a website's CSS into a Curlytail theme. You get the design tokens a Curlytail widget can set, and a summary of a site's CSS: its colours, fonts, radii and custom properties, each with how often it's used. Answer with the tokens that make a widget look like it belongs on that site, and a one-sentence note on what you picked.
+const SYSTEM = `You turn a website's CSS into a Curlytail theme. You get the design tokens a Curlytail widget can set, and a summary of a site's CSS: its colors, fonts, radii and custom properties, each with how often it's used. Answer with the tokens that make a widget look like it belongs on that site, and a one-sentence note on what you picked.
 
 - Set only tokens you have evidence for. Leave out any the site says nothing about.
-- Colours: the body background and text, the brand colour as the accent (the colour of links and buttons, not of the text), a readable on-accent colour, a muted text colour, and a border. A colour that should change in dark mode (bg, surface, text, muted, border, accent-contrast) is written light-dark(<light>, <dark>): use the site's own dark values if it has them, else pick fitting ones.
+- Colors: the body background and text, the brand color as the accent (the color of links and buttons, not of the text), a readable on-accent color, a muted text color, and a border. A color that should change in dark mode (bg, surface, text, muted, border, accent-contrast) is written light-dark(<light>, <dark>): use the site's own dark values if it has them, else pick fitting ones.
 - Fonts: the body and heading font stacks as the site writes them, ending in a generic family. fontFiles are the families the site ships its own font files for: when the body or heading font is one of them, start the stack with that name exactly as listed. Never a var(): a widget has none of the site's custom properties, so write the family a variable stands for.
 - Radii: the site's small, medium and large corner radii.`
 
 function themeSchema(names: readonly string[]) {
-  const valueFor = (name: string) => (SCHEME_COLOURS.includes(name) ? { type: 'string', pattern: '^light-dark\\(.+\\)$' } : { type: 'string' })
+  const valueFor = (name: string) => (SCHEME_COLORS.includes(name) ? { type: 'string', pattern: '^light-dark\\(.+\\)$' } : { type: 'string' })
   return {
     type: 'object',
     properties: {

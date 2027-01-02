@@ -31,7 +31,7 @@ const exporting = ref(false)
       <SpecimenItem label="Cancel or do it">
         <BaseButton color="neutral" variant="outline" icon="i-lucide-circle-help" label="A question" @click="deleting = true" />
       </SpecimenItem>
-      <SpecimenItem label="An icon and a colour">
+      <SpecimenItem label="An icon and a color">
         <BaseButton color="neutral" variant="outline" icon="i-lucide-upload" label="Its own button" @click="importing = true" />
       </SpecimenItem>
       <SpecimenItem label="More in its footer">
@@ -68,7 +68,7 @@ const exporting = ref(false)
     confirm-color="primary"
     @confirm="((importing = false), (said = 'Imported.'))"
   >
-    <p>The confirm button has an icon and a colour of its own.</p>
+    <p>The confirm button has an icon and a color of its own.</p>
   </EditorModal>
 
   <EditorModal v-model:open="exporting" title="Export" confirm="Done" @confirm="exporting = false">

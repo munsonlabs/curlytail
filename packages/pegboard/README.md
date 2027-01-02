@@ -46,12 +46,12 @@ and every other part is named for what it is (`NumberField`, `LayerTree`).
 - **A part is a folder named for it.** Only `.vue` files are at its top. Its sheets are in `styles/`, and its
   `.docs.ts`, `.types.ts` and helpers in `scripts/`. A piece several parts draw is a part of its own.
 - **Its types** are in its `.types.ts`, exported by its entry (`export type * from …`). Shared ones are in `src/types/`.
-- **Tokens first.** A colour, corner, shadow, size, speed, easing or layer an app might theme is an `--editor-*` token
+- **Tokens first.** A color, corner, shadow, size, speed, easing or layer an app might theme is an `--editor-*` token
   ([Tokens](https://curlytail-docs.pages.dev/pegboard/the-look#tokens)), never a literal. A value in two parts becomes one.
 - **Its custom properties are named for it** (`--base-button-height`), never bare. A public one is never declared by
   the part, read with its own value as the fallback, and listed in its `docs` under `cssVariables`.
 - **Variants are data attributes** (`data-size`, `data-color`, `data-variant`), and `size`, `color` and `orientation`
-  mean the same in every part. Its rules go root, inner parts, states, sizes, colours, variants.
+  mean the same in every part. Its rules go root, inner parts, states, sizes, colors, variants.
 - **No specificity.** Every selector is in `:where()`, so an app's class wins. Disabled is marked once, as
   `data-disabled`.
 - **`data-slot` on every inner element**, with a `ui` prop of a class for each by the same names. Slot names are
@@ -79,7 +79,7 @@ and every other part is named for what it is (`NumberField`, `LayerTree`).
 It reads pegboard from its source and never ships (`files` publishes only `dist` and the stylesheet).
 
 - **A demo** is a `<Part>Demo.vue` in `playground/demos/<kind>/`, listed in `playground/lib/catalogue.ts`. It's a
-  specimen sheet (`app/specimens/`): every variant, colour, size and state, each named, with no size or theme of its own.
+  specimen sheet (`app/specimens/`): every variant, color, size and state, each named, with no size or theme of its own.
 - **Its card** on the front page is the demo at half size, or a `<Part>Preview.vue` beside it when that's too small.
 - **Listed `full`**, a demo fills the frame; `ownsKeys` leaves ⌘K and the zoom's keys to it; `controls` gives it a Props
   panel (`playground/lib/controls.ts`).

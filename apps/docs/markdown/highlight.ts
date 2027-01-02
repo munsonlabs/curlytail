@@ -6,7 +6,7 @@ const LANGUAGES = ['ts', 'js', 'vue', 'html', 'css', 'json', 'bash', 'dockerfile
 let highlighter: Promise<Highlighter> | undefined
 
 /**
- * Code as HTML, coloured for light and for dark at once (`defaultColor: false`), which pegboard's `ProseCode` draws in
+ * Code as HTML, colored for light and for dark at once (`defaultColor: false`), which pegboard's `ProseCode` draws in
  * the page's theme. Shiki and its grammars are loaded the first time it's asked.
  */
 export async function highlight(code: string, language: string): Promise<string> {

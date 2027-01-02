@@ -15,7 +15,7 @@
   box-shadow: 0 0 0 1px var(--editor-border);
   outline: none;
 }
-/* Important, as vaul-vue sizes and colours its handle by an attribute of its own. */
+/* Important, as vaul-vue sizes and colors its handle by an attribute of its own. */
 :where(.base-drawer-handle) {
   flex: none;
   background: var(--editor-field-hover) !important;

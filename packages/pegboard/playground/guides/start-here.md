@@ -82,7 +82,7 @@ override('x', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">…</
 
 ## 5. Theming with tokens
 
-Every colour, corner, shadow and size pegboard draws is a token: a CSS custom property named `--editor-…`. Each part
+Every color, corner, shadow and size pegboard draws is a token: a CSS custom property named `--editor-…`. Each part
 reads the same token for the same job, so you change the look by setting tokens, never by restyling parts.
 
 Set them on `.editor-app`, the root `BaseApp` draws, to theme everything; or on any element, to theme only what's

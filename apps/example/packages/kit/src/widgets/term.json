@@ -145,7 +145,7 @@
           "border-color": "var(--w-follow-button-border)"
         },
         "bindStyle": {
-          "--w-accent": "topic.colour"
+          "--w-accent": "topic.color"
         }
       }
     ]

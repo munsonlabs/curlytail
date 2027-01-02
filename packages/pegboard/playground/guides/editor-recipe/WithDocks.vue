@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { createReusableTemplate } from '@vueuse/core'
 import {
   BaseEmpty,
-  ColourField,
+  ColorField,
   EditorToolbar,
   EditorToolbarButton,
   EditorToolbarSeparator,
@@ -120,7 +120,7 @@ function deleteSelected() {
             class="shapes-field-wide"
             @update:model-value="(value) => change('size', value)"
           />
-          <ColourField v-model="selected.fill" :swatches="SWATCHES" label="Fill" class="shapes-field-wide" />
+          <ColorField v-model="selected.fill" :swatches="SWATCHES" label="Fill" class="shapes-field-wide" />
         </div>
         <BaseEmpty v-else icon="i-lucide-mouse-pointer-2" description="Select a shape to change it." variant="none" size="sm" />
       </template>

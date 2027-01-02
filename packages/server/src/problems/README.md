@@ -17,7 +17,7 @@ code.
 - `isWebAddress` takes http or https, of a sensible length.
 - `fontsProblem` checks that their stylesheet's address is a web one. Their faces are the store's to check.
 - `settingsProblem` allows the studio's addresses (names to web addresses) and branding (short texts, SVGs under 50 KB,
-  a colour), and a part under each mounted module's name, checked by that module's own `settingsProblem`. It allows
+  a color), and a part under each mounted module's name, checked by that module's own `settingsProblem`. It allows
   nothing else.
 - `iconSetProblem` checks a base set's name or an address with `{name}`, its own SVGs, and names mapped to names.
 - `sharingProblem` allows at most 500 shares, each a who and a role, with someone left to publish the library.

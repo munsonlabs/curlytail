@@ -8,7 +8,7 @@ playground.
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `index.ts`                                      | The entry                                                                                      |
 | `components/JsonEditor/`                        | The editor: highlighted, folded by its brackets, with its own undo                             |
-| `components/JsonEditor/scripts/editorTheme.ts`  | Its colours, the JSON's and the editor's around it                                             |
+| `components/JsonEditor/scripts/editorTheme.ts`  | Its colors, the JSON's and the editor's around it                                              |
 | `components/JsonEditor/scripts/locateInJson.ts` | Where an object's `"id": …` is in the text, for an issue and `reveal(id)`                      |
 | `scripts/useEditableDocument.ts`                | One document edited by an app's controls and by typing, with undo across both                  |
 | `scripts/documentHistory.ts`                    | The undo it keeps, over whole documents, a burst recorded once, with what a step changed aside |
@@ -21,5 +21,5 @@ Its types are in `src/types/json.ts`, each taking the document's type (`JsonDocu
 - The document is kept apart from the editor: a studio edits a widget with it, and a layout editor a layout.
 - A change to `v-model` from outside replaces the text, keeping the cursor, and stays out of the editor's own undo.
 - `text` follows the document except while it's being typed, so the cursor stays.
-- Its colours are Nuxt UI's CSS variables (`--ui-*`) with fallbacks for a page without them. The gutter is on
+- Its colors are Nuxt UI's CSS variables (`--ui-*`) with fallbacks for a page without them. The gutter is on
   `--ui-bg`, so a line scrolled sideways passes under its numbers.

@@ -6,7 +6,7 @@ export const docs: ComponentDocs = {
   props: {
     name: "The icon's name, under it and in its tip.",
     icon: "What `BaseIcon` draws (`i-lucide-house`), when that isn't `name`.",
-    mark: "A dot in the corner, in one of the editor's colours (`primary`, `info`, `warning`…): something to know about it.",
+    mark: "A dot in the corner, in one of the editor's colors (`primary`, `info`, `warning`…): something to know about it.",
     markLabel: 'What the dot means, for a screen reader (`Your own`).',
     selected: "Marks it as the icon that's picked (`data-selected`).",
     ui: 'Classes for its parts: `root`, `glyph`, `name`, `mark`.',

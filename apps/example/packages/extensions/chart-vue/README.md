@@ -2,7 +2,7 @@
 
 A kit extension written in Vue and built as a web component. It's the `Chart` block: bars or a line from numbers typed or
 bound to a list, with labels under them. `src/Chart.ce.vue` is made `<chart-vue>` with Vue's `defineCustomElement`. Its
-`<style>` is in the element's shadow, so nothing of the page's styles reaches it but CSS variables. Its colours are the
+`<style>` is in the element's shadow, so nothing of the page's styles reaches it but CSS variables. Its colors are the
 library's, `--w-accent` and `--w-muted`.
 
 Its build carries no Vue. `sharedFromThePage()` (`@curlytail/studio/vite`) makes each import of Vue a lookup on the page

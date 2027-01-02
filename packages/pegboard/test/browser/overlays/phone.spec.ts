@@ -82,7 +82,7 @@ describe('On a phone', () => {
     await expect.element(page.getByText('Row 40')).toBeInViewport()
   })
 
-  it('draws EditorModal as a sheet, its confirm button with the icon and colour asked for', async () => {
+  it('draws EditorModal as a sheet, its confirm button with the icon and color asked for', async () => {
     await page.viewport(390, 844)
     const modal = { open: true, title: 'Import', confirm: 'Import', confirmIcon: 'i-lucide-upload', confirmColor: 'primary' as const }
     await mountInApp(() => h(EditorModal, modal, () => h('p', 'A file to import')))

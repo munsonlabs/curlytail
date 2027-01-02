@@ -49,7 +49,7 @@ const reorder =
     ...definition,
     root: { ...definition.root, children: ids.map((id) => node(definition, id)) },
   })
-const quietColour =
+const quietColor =
   (color: string): Change =>
   (definition) => ({
     ...definition,
@@ -100,7 +100,7 @@ describe('an edited copy compared with its changed template widget', () => {
   })
 
   it('names a variant’s override changed on each side, and a clash when it’s the same one', () => {
-    const { template, clashes } = compareWithTemplate(kit, edit(quietColour('silver')), later(quietColour('black')))
+    const { template, clashes } = compareWithTemplate(kit, edit(quietColor('silver')), later(quietColor('black')))
     expect(template).toEqual([
       {
         kind: 'changed',
@@ -143,7 +143,7 @@ describe('an edited copy compared with its changed template widget', () => {
 
 describe('an edited copy merged with its changed template widget', () => {
   it('applies every change of either side that doesn’t clash, and rebases on the template’s widget now', () => {
-    const draft = edit(setProp('title', 'text', 'Rail strike over'), quietColour('silver'))
+    const draft = edit(setProp('title', 'text', 'Rail strike over'), quietColor('silver'))
     const widget = later(setProp('go', 'label', 'Read on'))
     const { definition, unpicked, errors } = mergeWithTemplate(kit, draft, widget)
     expect(node(definition, 'title').props).toEqual({ text: 'Rail strike over' })
@@ -189,7 +189,7 @@ describe('an edited copy merged with its changed template widget', () => {
   })
 
   it('takes out, or keeps as changed, a node one side took out and the other changed, as picked', () => {
-    const draft = edit(setProp('note', 'text', 'Every hour'), quietColour('silver'))
+    const draft = edit(setProp('note', 'text', 'Every hour'), quietColor('silver'))
     const widget = later(takeOut('note'))
     const clash = '[null,"note","id",null]'
     expect(node(mergeWithTemplate(kit, draft, widget).definition, 'note').props).toEqual({ text: 'Every hour' })

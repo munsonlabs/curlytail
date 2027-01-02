@@ -42,10 +42,10 @@ describe('the Theme tab', () => {
     wrapper.unmount()
   })
 
-  it('says a widget’s own colours can be the same light or dark, and says how the scopes stack', async () => {
+  it('says a widget’s own colors can be the same light or dark, and says how the scopes stack', async () => {
     const wrapper = mountEditor()
     await togglePanel(wrapper, 'Theme')
-    expect(wrapper.get('.theme-tab').text()).toContain('Give a colour a light and a dark value to follow dark mode.')
+    expect(wrapper.get('.theme-tab').text()).toContain('Give a color a light and a dark value to follow dark mode.')
     expect(wrapper.find('.theme-tab-fixed').exists()).toBe(false)
     wrapper.getComponent(EditorSegmented).vm.$emit('update:modelValue', 'widget')
     await nextTick()

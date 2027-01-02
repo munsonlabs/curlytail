@@ -23,7 +23,7 @@ How widgets look: tokens (named CSS variables), themes (sets of their values), a
 - **Values stack on a widget's root**, the last winning: `styles.css`'s defaults, the kit's own tokens' defaults, its
   theme in the widget's scheme (with a library's vars over it, `withVars`), the definition's `vars`, then the variant's.
 - Each root sets its own `color-scheme`, so `light-dark()` picks its half per widget, not per page.
-- **A block reads only role tokens and colours**, never a value of its own, so a theme can retune a whole scale without
+- **A block reads only role tokens and colors**, never a value of its own, so a theme can retune a whole scale without
   either knowing the other's numbers. `test/theme/tokens.spec.ts` fails if `tokens.ts` and `styles.css` drift apart, or
   any CSS reads a token that doesn't exist.
 - `styles.css` sets defaults at zero specificity. A state's rule reads its custom property over the node's inline style,

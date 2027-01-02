@@ -1,4 +1,4 @@
-export type TokenKind = 'colour' | 'size' | 'font' | 'shadow' | 'gradient' | 'text'
+export type TokenKind = 'color' | 'size' | 'font' | 'shadow' | 'gradient' | 'text'
 
 export interface Token {
   /** Its name, as it's shown and searched (`accent`, `radius-md`). */
@@ -54,7 +54,7 @@ export interface TokensEditorProps {
   kindOf?: (token: Token, value?: string) => TokenKind
   fonts?: TokenFont[]
   swatches?: string[]
-  colourOf?: (value: string) => string
+  colorOf?: (value: string) => string
   lightDark?: boolean
   scope?: string
   ui?: TokensEditorUi

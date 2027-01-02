@@ -1,4 +1,4 @@
-import type { BaseColour } from '../../../../types/base'
+import type { BaseColor } from '../../../../types/base'
 
 /** A command in a palette. */
 export interface BasePaletteItem {
@@ -6,7 +6,7 @@ export interface BasePaletteItem {
   suffix?: string
   description?: string
   icon?: string
-  chip?: { color?: BaseColour }
+  chip?: { color?: BaseColor }
   kbds?: string[]
   active?: boolean
   disabled?: boolean

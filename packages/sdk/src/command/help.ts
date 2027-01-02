@@ -92,9 +92,9 @@ const TWO_LOGINS = ['CURLYTAIL_FROM_…, CURLYTAIL_TO_…', "the same for import
 const ROLES_NOTE = "With roles on, a login sees only the libraries shared with it: name its client in the API's OIDC_ADMINS to\nreach every one."
 
 const painter =
-  (colour: boolean): Paint =>
+  (color: boolean): Paint =>
   (style, text) =>
-    colour ? styleText(style, text, { validateStream: false }) : text
+    color ? styleText(style, text, { validateStream: false }) : text
 
 function section(paint: Paint, heading: string, rows: string[][]): string {
   const width = Math.max(...rows.map(([left]) => left!.length)) + 2
@@ -109,8 +109,8 @@ const rowsOf = (reads: Command['reads']) =>
 export const isCommand = (name: string | undefined): name is string => name !== undefined && Object.hasOwn(COMMANDS, name)
 
 // `curlytail`, `curlytail help` or `curlytail --help`: every command.
-export function help(colour: boolean): string {
-  const paint = painter(colour)
+export function help(color: boolean): string {
+  const paint = painter(color)
   return [
     paint('green', MARK.trimEnd()),
     "Your app's kit described and checked, and a studio's libraries copied, backed up and restored.\nRun it in your app's folder: npx curlytail <command>. curlytail <command> --help says more about one.",
@@ -123,8 +123,8 @@ export function help(colour: boolean): string {
 }
 
 // `curlytail <command> --help`: only that command, and the options or login it reads.
-export function commandHelp(name: string, colour: boolean): string {
-  const paint = painter(colour)
+export function commandHelp(name: string, color: boolean): string {
+  const paint = painter(color)
   const { call, about, reads } = COMMANDS[name]!
   const login = name === 'import' ? [...LOGIN, TWO_LOGINS] : LOGIN
   const reading =

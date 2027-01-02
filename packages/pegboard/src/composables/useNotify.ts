@@ -1,7 +1,7 @@
 import { useLabels } from './useLabels'
 import { useToaster } from './useToaster'
 import type { ScriptDocs } from '../types/docs'
-import type { Notify, NotifyColour, Problem } from '../types/feedback'
+import type { Notify, NotifyColor, Problem } from '../types/feedback'
 
 const FAILED_ICON = 'i-lucide-circle-alert'
 
@@ -11,7 +11,7 @@ const messageOf = (error: unknown) => (error as Problem | null | undefined)?.mes
 export function useNotify(): Notify {
   const toast = useToaster()
   const labels = useLabels()
-  const notify = (title: string, color: NotifyColour = 'neutral') =>
+  const notify = (title: string, color: NotifyColor = 'neutral') =>
     toast.add({ title, color, icon: color === 'error' ? FAILED_ICON : 'i-lucide-check' })
   notify.failed = (error: unknown, title?: string) =>
     toast.add({ ...(title ? { title, description: messageOf(error) } : { title: messageOf(error) }), color: 'error', icon: FAILED_ICON })

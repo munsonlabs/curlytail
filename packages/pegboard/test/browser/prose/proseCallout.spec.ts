@@ -5,9 +5,9 @@ import { ProseCallout } from '@/index'
 import { mountInApp, stubRouter } from '../mount'
 
 describe('ProseCallout', () => {
-  it('is a note, a tip, a warning or a danger, each in its own colour, named for its kind', async () => {
+  it('is a note, a tip, a warning or a danger, each in its own color, named for its kind', async () => {
     await mountInApp(() => (['note', 'tip', 'warning', 'danger'] as const).map((kind) => h(ProseCallout, { kind }, () => h('p', `A ${kind}.`))))
-    for (const [kind, name, colour] of [
+    for (const [kind, name, color] of [
       ['note', 'Note', 'info'],
       ['tip', 'Tip', 'success'],
       ['warning', 'Warning', 'warning'],
@@ -16,12 +16,12 @@ describe('ProseCallout', () => {
       const callout = page.getByRole('complementary', { name })
       await expect.element(callout).toBeVisible()
       expect(callout.element().getAttribute('data-kind')).toBe(kind)
-      expect(callout.element().querySelector('.base-alert')!.getAttribute('data-color')).toBe(colour)
+      expect(callout.element().querySelector('.base-alert')!.getAttribute('data-color')).toBe(color)
       expect(callout.element().querySelector('.base-alert-icon')).not.toBeNull()
     }
   })
 
-  it('keeps its words in the page’s colour, only its tint and edge saying its kind', async () => {
+  it('keeps its words in the page’s color, only its tint and edge saying its kind', async () => {
     await mountInApp(() => h(ProseCallout, { kind: 'danger' }, () => h('p', 'Careful.')))
     const words = page.getByText('Careful.').element()
     await expect.element(page.getByText('Careful.')).toBeVisible()

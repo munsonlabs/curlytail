@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import BaseButton from '../../base/BaseButton/BaseButton.vue'
-import ColourField from '../ColourField/ColourField.vue'
+import ColorField from '../ColorField/ColorField.vue'
 import EditorSegmented from '../EditorSegmented/EditorSegmented.vue'
 import GradientBar from './GradientBar.vue'
 import NumberField from '../NumberField/NumberField.vue'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
-import { colourAt, formatGradient, newGradient, openPlace, parseGradient, sortStops } from './scripts/gradient'
+import { colorAt, formatGradient, newGradient, openPlace, parseGradient, sortStops } from './scripts/gradient'
 import type { ChangeOptions, NumberValue } from '../../../types/fields'
 import type { Gradient, GradientEditorProps, GradientStop } from './scripts/GradientEditor.types'
 
 const props = withDefaults(defineProps<GradientEditorProps>(), {
   modelValue: '',
   swatches: () => [],
-  colourOf: (value: string) => value,
+  colorOf: (value: string) => value,
 })
 const emit = defineEmits<{ 'update:modelValue': [css: string, options?: ChangeOptions] }>()
 const labels = useLabels()
@@ -46,7 +46,7 @@ function setStop(index: number, part: Partial<GradientStop>, options?: ChangeOpt
 }
 function addStop(position: number) {
   const current = gradient.value!
-  const stop = { colour: colourAt(current.stops, position), position }
+  const stop = { color: colorAt(current.stops, position), position }
   write({ ...current, stops: [...current.stops, stop] }, undefined, stop)
 }
 function removeStop(index: number) {
@@ -66,7 +66,7 @@ const setAngle = (value: NumberValue, options?: ChangeOptions) => write({ ...gra
 const css = computed(
   () =>
     gradient.value &&
-    formatGradient({ ...gradient.value, stops: gradient.value.stops.map((stop) => ({ ...stop, colour: props.colourOf(stop.colour) })) }),
+    formatGradient({ ...gradient.value, stops: gradient.value.stops.map((stop) => ({ ...stop, color: props.colorOf(stop.color) })) }),
 )
 </script>
 
@@ -97,7 +97,7 @@ const css = computed(
       <GradientBar
         :stops="gradient.stops"
         :selected="selected"
-        :colour-of="colourOf"
+        :color-of="colorOf"
         @select="picked = $event"
         @move="(position, options) => setStop(selected, { position }, options)"
         @add="addStop"
@@ -113,12 +113,12 @@ const css = computed(
           @focusin="picked = index"
           @pointerdown="picked = index"
         >
-          <ColourField
-            :model-value="stop.colour"
+          <ColorField
+            :model-value="stop.color"
             :swatches="swatches"
-            :colour-of="colourOf"
-            :label="fillLabel(labels.gradientStopColour, { number: String(index + 1) })"
-            @update:model-value="(colour, options) => setStop(index, { colour }, options)"
+            :color-of="colorOf"
+            :label="fillLabel(labels.gradientStopColor, { number: String(index + 1) })"
+            @update:model-value="(color, options) => setStop(index, { color }, options)"
           />
           <NumberField
             :model-value="`${stop.position}%`"

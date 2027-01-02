@@ -14,7 +14,7 @@ async function mountField(start: string | undefined) {
         label: 'Background',
         swatches: ['#ffffff', '#18181b'],
         start: '#ffffff',
-        textOf: (colour: string) => (colour === '#18181b' ? 'ink' : colour),
+        textOf: (color: string) => (color === '#18181b' ? 'ink' : color),
         'onUpdate:modelValue': (next: string | undefined) => (value.value = next),
       }),
     ]),
@@ -23,7 +23,7 @@ async function mountField(start: string | undefined) {
 }
 
 describe('LightDarkField', () => {
-  it('splits one colour into a light and a dark, each picked on its own, and joins them again', async () => {
+  it('splits one color into a light and a dark, each picked on its own, and joins them again', async () => {
     const value = await mountField('#ffffff')
     await page.getByRole('button', { name: 'Background: light and dark apart' }).click()
     expect(value.value).toBe('light-dark(#ffffff, #ffffff)')

@@ -7,7 +7,7 @@ export const docs: ComponentDocs = {
     title: 'Its heading, an `<h2>`.',
     description: 'A line under its title, saying more.',
     icon: 'An icon in a tile before its title and description, as a settings page’s cards have.',
-    color: 'Its icon tile’s colour: `neutral`, the field grey, unless this says otherwise; any base colour, or `ai` for the AI’s teal.',
+    color: 'Its icon tile’s color: `neutral`, the field grey, unless this says otherwise; any base color, or `ai` for the AI’s teal.',
     selected: 'Marks it as the one picked (an open variant, a chosen option): a blue edge, faintly blue behind.',
     as: 'The element it is: a `section` unless this says otherwise (`article`, `div`).',
     variant:

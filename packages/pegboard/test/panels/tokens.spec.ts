@@ -5,13 +5,13 @@ import type { Token } from '@/components/panels/TokensEditor/scripts/TokensEdito
 
 describe('a token’s kind', () => {
   it('is its own, when it says', () => {
-    expect(tokenKind({ name: 'muted', kind: 'colour' }, 'var(--grey)')).toBe('colour')
+    expect(tokenKind({ name: 'muted', kind: 'color' }, 'var(--grey)')).toBe('color')
   })
 
-  it('is worked out from its value: a colour, a gradient, or a size', () => {
-    expect(tokenKind({ name: 'bg' }, '#fff')).toBe('colour')
-    expect(tokenKind({ name: 'bg' }, 'light-dark(#fff, #000)')).toBe('colour')
-    expect(tokenKind({ name: 'ink' }, 'oklch(0.5 0.1 200)')).toBe('colour')
+  it('is worked out from its value: a color, a gradient, or a size', () => {
+    expect(tokenKind({ name: 'bg' }, '#fff')).toBe('color')
+    expect(tokenKind({ name: 'bg' }, 'light-dark(#fff, #000)')).toBe('color')
+    expect(tokenKind({ name: 'ink' }, 'oklch(0.5 0.1 200)')).toBe('color')
     expect(tokenKind({ name: 'hero' }, 'linear-gradient(90deg, #000, #fff)')).toBe('gradient')
     expect(tokenKind({ name: 'radius' }, '12px')).toBe('size')
   })
@@ -26,11 +26,11 @@ describe('a token’s kind', () => {
 })
 
 describe('tokens in groups', () => {
-  const TOKENS = [{ name: 'accent', group: 'Colours' }, { name: 'radius', group: 'Shape' }, { name: 'bg', group: 'Colours' }, { name: 'tracking' }]
+  const TOKENS = [{ name: 'accent', group: 'Colors' }, { name: 'radius', group: 'Shape' }, { name: 'bg', group: 'Colors' }, { name: 'tracking' }]
 
   it('are by their own group, in the order the groups first come, with the ungrouped last', () => {
     expect(groupTokens(TOKENS).map((group) => [group.label, group.tokens.map((token) => token.name)])).toEqual([
-      ['Colours', ['accent', 'bg']],
+      ['Colors', ['accent', 'bg']],
       ['Shape', ['radius']],
       ['Other', ['tracking']],
     ])
@@ -43,12 +43,12 @@ describe('tokens in groups', () => {
   it('go in the first rule that takes each, with no group that’s empty', () => {
     const rules = [
       { label: 'Ours', test: (token: Token) => token.name === 'bg' },
-      { label: 'Colours', test: (token: Token) => token.group === 'Colours' },
+      { label: 'Colors', test: (token: Token) => token.group === 'Colors' },
       { label: 'Nothing', test: () => false },
     ]
     expect(groupTokens(TOKENS, rules).map((group) => [group.label, group.tokens.map((token) => token.name)])).toEqual([
       ['Ours', ['bg']],
-      ['Colours', ['accent']],
+      ['Colors', ['accent']],
       ['Other', ['radius', 'tracking']],
     ])
   })

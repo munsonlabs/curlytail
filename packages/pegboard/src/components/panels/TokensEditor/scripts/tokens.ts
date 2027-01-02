@@ -6,17 +6,17 @@ import type { Token, TokenFont, TokenGroup, TokenGroupRule, TokenKind } from './
  * groups they're listed in, and the font stacks a font token is offered.
  */
 
-const COLOUR = /^(#|rgba?\(|hsla?\(|hwb\(|oklch\(|oklab\(|lab\(|lch\(|color\(|light-dark\()/i
+const COLOR = /^(#|rgba?\(|hsla?\(|hwb\(|oklch\(|oklab\(|lab\(|lch\(|color\(|light-dark\()/i
 const FONT_NAME = /(^|-)font(-family)?$|^font-(heading|body|display|mono|sans|serif)$/
 
 /**
- * What kind of value a token is: its own `kind`, else a colour or a gradient by its value, a shadow or a font by its
+ * What kind of value a token is: its own `kind`, else a color or a gradient by its value, a shadow or a font by its
  * name (`shadow-md`, `font-heading`), a size by a value that's a number (`12px`), and text for anything else.
  */
 export function tokenKind(token: Token, value?: string): TokenKind {
   if (token.kind) return token.kind
   const text = String(value ?? '').trim()
-  if (COLOUR.test(text)) return 'colour'
+  if (COLOR.test(text)) return 'color'
   if (/gradient\(/.test(text)) return 'gradient'
   if (/shadow/.test(token.name)) return 'shadow'
   if (FONT_NAME.test(token.name)) return 'font'

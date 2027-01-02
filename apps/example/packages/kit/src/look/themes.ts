@@ -27,7 +27,7 @@ const timeline = {
 
   'card-bg': 'var(--w-bg)',
   'card-radius': '14px',
-  // The widget's own background is the card's colour, rounded as the card is, so no square corner shows round it.
+  // The widget's own background is the card's color, rounded as the card is, so no square corner shows round it.
   radius: 'var(--w-card-radius)',
   'card-shadow': '0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px rgb(0 0 0 / 0.18)',
   'card-border': '1px solid color-mix(in srgb, var(--w-border) 80%, transparent)',

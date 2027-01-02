@@ -10,12 +10,12 @@ function tally(css: string, pattern: RegExp, limit: number): Tally {
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, limit)
 }
 
-/** What a site's CSS says of its look: its most used colours, fonts, radii and custom properties, each with how often. */
+/** What a site's CSS says of its look: its most used colors, fonts, radii and custom properties, each with how often. */
 export function summariseCss(html: string, css: string): CssSummary {
   const themeColor = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']+)/i)?.[1]
   return {
     ...(themeColor && { themeColor }),
-    colours: tally(css, /(#[0-9a-f]{3,8}\b|(?:rgb|hsl|oklch)a?\([^)]*\))/gi, 30),
+    colors: tally(css, /(#[0-9a-f]{3,8}\b|(?:rgb|hsl|oklch)a?\([^)]*\))/gi, 30),
     fonts: tally(css, /font-family\s*:\s*([^;}]+)/gi, 8),
     radii: tally(css, /border-radius\s*:\s*([^;}]+)/gi, 10),
     customProperties: tally(css, /(--[\w-]+\s*:\s*[^;}]{1,80})/g, 60),

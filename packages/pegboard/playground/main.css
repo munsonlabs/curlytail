@@ -1,6 +1,6 @@
 @import '@curlytail/pegboard/style.css';
 
-/* Code as Shiki colours it: its light colours, or its dark ones when the page is dark; the background is the page's. */
+/* Code as Shiki colors it: its light colors, or its dark ones when the page is dark; the background is the page's. */
 .shiki {
   background-color: transparent !important;
 }

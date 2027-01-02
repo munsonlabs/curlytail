@@ -6,7 +6,7 @@ import ShadowEditor from '@/components/fields/ShadowEditor/ShadowEditor.vue'
 import GradientEditor from '@/components/fields/GradientEditor/GradientEditor.vue'
 import FontPicker from '@/components/fields/FontPicker/FontPicker.vue'
 import InspectorRow from '@/components/fields/InspectorRow/InspectorRow.vue'
-import ColourField from '@/components/fields/ColourField/ColourField.vue'
+import ColorField from '@/components/fields/ColorField/ColorField.vue'
 import IconPicker from '@/components/fields/IconPicker/IconPicker.vue'
 import { cameToRest } from '../animations'
 import { mountInApp } from '../mount'
@@ -85,11 +85,11 @@ describe('ShadowEditor', () => {
     await expect.poll(() => value.value).toBe('0px 4px 12px 0px rgba(0, 0, 0, 0.15)')
   })
 
-  it('picks a layer’s colour in a sheet on a phone', async () => {
+  it('picks a layer’s color in a sheet on a phone', async () => {
     await page.viewport(390, 844)
     const { value } = await withModel(ShadowEditor, '0 4px 12px #000', { swatches: ['#2563eb'] })
-    await page.getByRole('button', { name: 'Shadow 1 colour' }).click()
-    await expect.element(page.getByRole('dialog', { name: 'Shadow 1 colour' })).toBeVisible()
+    await page.getByRole('button', { name: 'Shadow 1 color' }).click()
+    await expect.element(page.getByRole('dialog', { name: 'Shadow 1 color' })).toBeVisible()
     await cameToRest('.editor-sheet')
     await page.getByRole('button', { name: '#2563eb' }).click()
     await expect.poll(() => value.value).toBe('0 4px 12px 0 #2563eb')
@@ -109,7 +109,7 @@ describe('GradientEditor', () => {
     expect(changes).toEqual([undefined, { record: false }])
   })
 
-  it('adds a stop where the bar is clicked, its colour the gradient’s there', async () => {
+  it('adds a stop where the bar is clicked, its color the gradient’s there', async () => {
     const { value } = await withModel(GradientEditor, START)
     const bar = document.querySelector('.gradient-bar')!
     const { left, width, top } = bar.getBoundingClientRect()
@@ -252,7 +252,7 @@ describe('InspectorRow', () => {
   it('keeps a dense trigger 24px tall in a column, as in a row', async () => {
     const column = { style: 'display: flex; flex-direction: column; width: 240px' }
     await mountInApp(() => [
-      h('div', column, [h(ColourField, { modelValue: '#2f5bff', label: 'Fill' })]),
+      h('div', column, [h(ColorField, { modelValue: '#2f5bff', label: 'Fill' })]),
       h('div', column, [h(IconPicker, { icons: ['star'], modelValue: 'star', label: 'Icon' })]),
     ])
     for (const name of ['Fill', 'Icon']) {

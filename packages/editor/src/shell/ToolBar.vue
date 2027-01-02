@@ -45,7 +45,7 @@ const mode = computed({ get: () => editor.mode, set: (value: string) => (editor.
 <template>
   <EditorPill class="tool-bar" data-top-bar role="toolbar" aria-label="Editor">
     <template v-if="!folded">
-      <BaseTooltip text="Simple sets words, pictures and colours; Full adds when it draws, variants, data, actions and the JSON">
+      <BaseTooltip text="Simple sets words, pictures and colors; Full adds when it draws, variants, data, actions and the JSON">
         <EditorSegmented v-model="mode" :items="EDITOR_MODES" label="Editor mode" size="sm" />
       </BaseTooltip>
       <BaseSeparator orientation="vertical" />

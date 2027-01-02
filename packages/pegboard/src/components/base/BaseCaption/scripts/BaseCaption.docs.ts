@@ -12,7 +12,7 @@ export const docs: ComponentDocs = {
   },
   slots: { default: 'Its words, in place of `text`: a link or a code in them, say.' },
   cssVariables: {
-    '--base-caption-color': 'Its words’ colour: the muted grey.',
+    '--base-caption-color': 'Its words’ color: the muted grey.',
     '--base-caption-font-size': 'Its words’ size, whatever its `size`.',
     '--base-caption-line-height': 'Its line’s height, whatever its `size`.',
     '--base-caption-gap': 'The room between its icon and its words.',

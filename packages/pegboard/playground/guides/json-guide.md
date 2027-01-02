@@ -27,7 +27,7 @@ const issues: JsonIssue[] = [{ id: 'title', message: 'Binds to nothing', severit
 | `ready(view)`          | The CodeMirror `EditorView`, once it's made.                                                                         |
 | `reveal(id)`           | Exposed: selects an object's id and scrolls to it.                                                                   |
 
-It fills its parent (`flex: 1`). Its colours are [Nuxt UI](https://ui.nuxt.com)'s CSS variables (`--ui-primary`,
+It fills its parent (`flex: 1`). Its colors are [Nuxt UI](https://ui.nuxt.com)'s CSS variables (`--ui-primary`,
 `--ui-text`…), so it follows the theme and light or dark mode where they're set to pegboard's tokens around it. It has
 fallbacks for a page without them.
 

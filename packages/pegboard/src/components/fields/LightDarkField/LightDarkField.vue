@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import BaseButton from '../../base/BaseButton/BaseButton.vue'
 import BaseIcon from '../../base/BaseIcon/BaseIcon.vue'
 import BaseTooltip from '../../base/BaseTooltip/BaseTooltip.vue'
-import ColourField from '../ColourField/ColourField.vue'
+import ColorField from '../ColorField/ColorField.vue'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
 import { lightDarkParts, setLightDarkHalf, toggleLightDark } from '../../../utils/lightDark'
 import type { ChangeOptions } from '../../../types/fields'
@@ -12,7 +12,7 @@ import type { LightDarkFieldProps } from './scripts/LightDarkField.types'
 const props = withDefaults(defineProps<LightDarkFieldProps>(), {
   modelValue: undefined,
   swatches: () => [],
-  colourOf: (value: string) => value,
+  colorOf: (value: string) => value,
   textOf: (value: string) => value,
   placeholder: 'None',
   start: 'currentcolor',
@@ -30,11 +30,11 @@ const setHalf = (at: number, value: string, options?: ChangeOptions) => set(setL
 <template>
   <div data-slot="root" :class="['light-dark-field', ui?.root]">
     <div data-slot="values" :class="['light-dark-field-values', ui?.values]">
-      <ColourField
+      <ColorField
         v-if="!halves"
         :model-value="modelValue ?? ''"
         :swatches="swatches"
-        :colour-of="colourOf"
+        :color-of="colorOf"
         :text-of="textOf"
         :label="label"
         :placeholder="placeholder"
@@ -43,10 +43,10 @@ const setHalf = (at: number, value: string, options?: ChangeOptions) => set(setL
       <template v-else>
         <div v-for="(half, at) in halves" :key="at" data-slot="half" :class="['light-dark-field-half', ui?.half]">
           <BaseIcon :name="at ? 'i-lucide-moon' : 'i-lucide-sun'" data-slot="mode" :class="['light-dark-field-mode', ui?.mode]" />
-          <ColourField
+          <ColorField
             :model-value="half"
             :swatches="swatches"
-            :colour-of="colourOf"
+            :color-of="colorOf"
             :text-of="textOf"
             :label="halfLabel(at)"
             @update:model-value="(value, options) => setHalf(at, value, options)"

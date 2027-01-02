@@ -1,11 +1,11 @@
-import type { BaseColour, BaseFieldVariant, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseFieldVariant, BaseSize } from '../../../../types/base'
 
 export interface BaseTextareaProps {
   placeholder?: string
   rows?: number
   maxrows?: number
   autoresize?: boolean
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   variant?: BaseFieldVariant
   disabled?: boolean

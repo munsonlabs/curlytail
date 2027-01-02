@@ -6,7 +6,7 @@ export const docs: ComponentDocs = {
     value: 'The key, by its name as a shortcut writes it (`meta`, `shift`, `k`), or as it’s drawn (`⌘`).',
     size: 'How big an `outline` one is drawn.',
     variant:
-      '`outline` a key with a hairline round it; `soft` a small grey one in the font of code, beside a hint or in a menu; `tint` the same in a tint of white, on a coloured button.',
+      '`outline` a key with a hairline round it; `soft` a small grey one in the font of code, beside a hint or in a menu; `tint` the same in a tint of white, on a colored button.',
   },
   cssVariables: {
     '--base-kbd-height': 'Its height, and its least width.',
@@ -14,7 +14,7 @@ export const docs: ComponentDocs = {
     '--base-kbd-padding-inline': 'Its padding at the sides.',
     '--base-kbd-radius': 'Its corners.',
     '--base-kbd-background': 'Its background.',
-    '--base-kbd-color': 'Its text’s colour.',
+    '--base-kbd-color': 'Its text’s color.',
     '--base-kbd-ring': 'The hairline round it, as a `box-shadow` (`none` for none).',
     '--base-kbd-font-family': 'Its font.',
     '--base-kbd-font-size': 'Its text’s size.',

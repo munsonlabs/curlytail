@@ -238,7 +238,7 @@
 :where(.base-button[data-variant='link'][data-color='neutral']:not([data-disabled]):is(:hover, :active)) {
   --base-button-foreground: var(--editor-text);
 }
-/* An icon alone, as quiet as a context asks: of any colour (a panel's head, a dense field) until it's hovered, even
+/* An icon alone, as quiet as a context asks: of any color (a panel's head, a dense field) until it's hovered, even
    pressed or open; or, neutral and not solid, whatever it's doing (a toolbar's). */
 :where(.base-button[data-icon-alone][data-color='neutral']:not([data-variant='solid'])) {
   --base-button-quiet: var(--base-button-quiet-color);

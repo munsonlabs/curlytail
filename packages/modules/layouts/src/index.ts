@@ -4,7 +4,7 @@ export { addSection, removeSectionStyle, sectionStyle, setRepeat, setSectionStyl
 export { addVariant, patchVariant, removeVariant } from './model/variants'
 export { setFullWidth, withMatchTest } from './model/match'
 export { addFillWidget, fillWidgetLabel, fillWidgetsOf, removeFillWidget, setFillOnly } from './model/fillWidgets'
-export { bandColours, CORNERS, stepOf, swatchOf, textColours } from './model/bandLook'
+export { bandColors, CORNERS, stepOf, swatchOf, textColors } from './model/bandLook'
 export type { BandProperty, EditedLayout, FillEntry, SizeField, SlotField, Step } from './types'
 export { default as LayoutEditor } from './LayoutEditor.vue'
 export type { LayoutEditorProps } from './editor/useLayoutEditor'

@@ -6,8 +6,8 @@ export const docs: ComponentDocs = {
   props: {
     label: 'What it shows, for a screen reader and its table’s caption: `Readers by week`.',
     items: 'The points along it, each `{ label, value }`, or with a value under each series’ `key`.',
-    series: 'Several series, each `{ key, label, color? }`, `color` one of the six chart colours (1 to 6), by its place unless said. Six at most.',
-    area: 'Washes the area under each line in its colour, fading out towards zero.',
+    series: 'Several series, each `{ key, label, color? }`, `color` one of the six chart colors (1 to 6), by its place unless said. Six at most.',
+    area: 'Washes the area under each line in its color, fading out towards zero.',
     format: 'How a value is written, on the axis, in the tooltip and the table: in full under 10,000, compact (12K) from there, unless said.',
     formatLabel: 'How a label that’s a number is written, along the axis and in the tooltip.',
     gridlines: 'Hairlines across at each tick.',

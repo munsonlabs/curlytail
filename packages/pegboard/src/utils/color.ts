@@ -1,18 +1,18 @@
 import type { Hsv, Rgb, Rgba } from '../types/fields'
 
 /**
- * Colours as an editor handles them: a CSS colour read into red, green, blue and alpha, moved through hue,
+ * Colors as an editor handles them: a CSS color read into red, green, blue and alpha, moved through hue,
  * saturation and value for a picker, and written back as CSS. Only the forms a picker writes and a theme
  * usually holds are read (hex, `rgb()`, `rgba()`); anything else (a token, `light-dark()`, a name) isn't a
- * colour here, and the picker starts from white.
+ * color here, and the picker starts from white.
  */
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 const RGB = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i
 
-/** `{ r, g, b, a }` (0–255, alpha 0–1) from a hex or rgb colour; undefined for anything else. */
-export function parseColour(value: string | null | undefined): Rgba | undefined {
+/** `{ r, g, b, a }` (0–255, alpha 0–1) from a hex or rgb color; undefined for anything else. */
+export function parseColor(value: string | null | undefined): Rgba | undefined {
   const text = String(value ?? '').trim()
   const hex = HEX.exec(text)?.[1]
   if (hex) {
@@ -26,8 +26,8 @@ export function parseColour(value: string | null | undefined): Rgba | undefined 
   return { r: clamp(+rgb[1], 0, 255), g: clamp(+rgb[2], 0, 255), b: clamp(+rgb[3], 0, 255), a: clamp(alpha, 0, 1) }
 }
 
-/** A colour as CSS: `#rrggbb` when opaque, `rgba(r, g, b, a)` when not. */
-export function formatColour({ r, g, b, a = 1 }: Rgb & { a?: number }): string {
+/** A color as CSS: `#rrggbb` when opaque, `rgba(r, g, b, a)` when not. */
+export function formatColor({ r, g, b, a = 1 }: Rgb & { a?: number }): string {
   const byte = (n: number) => Math.round(clamp(n, 0, 255))
   if (a >= 1) return `#${[r, g, b].map((n) => byte(n).toString(16).padStart(2, '0')).join('')}`
   return `rgba(${byte(r)}, ${byte(g)}, ${byte(b)}, ${Math.round(clamp(a, 0, 1) * 100) / 100})`

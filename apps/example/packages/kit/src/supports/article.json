@@ -1606,9 +1606,9 @@
           "type": "boolean",
           "description": "There’s something to follow, and the reader may"
         },
-        "colour": {
+        "color": {
           "type": "string",
-          "description": "A term’s own colour"
+          "description": "A term’s own color"
         },
         "taxonomy": {
           "type": "string",

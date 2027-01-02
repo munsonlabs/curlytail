@@ -169,7 +169,7 @@ const setTimes = (section: number, typed: string) => editor.apply(setRepeat(edit
   border-radius: var(--editor-radius-surface);
 }
 
-/* One that repeats goes round again: dashed, in the primary colour. */
+/* One that repeats goes round again: dashed, in the primary color. */
 .slots-panel-section[data-repeats] {
   border-style: dashed;
   border-color: color-mix(in oklab, var(--editor-primary) 40%, transparent);

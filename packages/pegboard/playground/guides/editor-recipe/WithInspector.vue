@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import {
   BaseEmpty,
-  ColourField,
+  ColorField,
   EditorPanelHead,
   EditorSurface,
   EditorToolbar,
@@ -96,7 +96,7 @@ function deleteSelected() {
           class="shapes-field-wide"
           @update:model-value="(value) => change('size', value)"
         />
-        <ColourField v-model="selected.fill" :swatches="SWATCHES" label="Fill" class="shapes-field-wide" />
+        <ColorField v-model="selected.fill" :swatches="SWATCHES" label="Fill" class="shapes-field-wide" />
       </div>
       <BaseEmpty v-else icon="i-lucide-mouse-pointer-2" description="Select a shape to change it." variant="none" size="sm" />
     </EditorSurface>

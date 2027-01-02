@@ -1,7 +1,7 @@
-import type { BaseColour } from '../../../../types/base'
+import type { BaseColor } from '../../../../types/base'
 
 export interface StatusDotProps {
-  color?: BaseColour
+  color?: BaseColor
   halo?: boolean
   pulse?: boolean
   label?: string

@@ -7,14 +7,14 @@ export const docs: ComponentDocs = {
     value: 'How far it’s got, out of `max`; `null` while that isn’t known.',
     max: 'What the value is out of.',
     size: 'How thick the bar is.',
-    color: 'Its fill: `neutral` for ink, the rest their token’s colour.',
+    color: 'Its fill: `neutral` for ink, the rest their token’s color.',
     label: 'What’s under way, for a screen reader: the `progress` label unless said.',
     ui: 'Classes for its parts: `root` the track, `indicator` its fill.',
   },
   cssVariables: {
     '--base-progress-height': 'How thick it is.',
     '--base-progress-radius': 'Its corners.',
-    '--base-progress-background': 'Its track’s colour, under the fill.',
+    '--base-progress-background': 'Its track’s color, under the fill.',
   },
   howItWorks: [
     'A screen reader hears it as a progress bar, named by its `label`, with its value out of `max`: Reka UI’s.',

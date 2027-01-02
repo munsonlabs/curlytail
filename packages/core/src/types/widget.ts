@@ -62,7 +62,7 @@ export interface Definition {
   match?: Test[]
   root: TreeNode
   vars?: TokenValues
-  // Its colours are meant to look the same light or dark (an always-dark video tile): no warning that they won't follow.
+  // Its colors are meant to look the same light or dark (an always-dark video tile): no warning that they won't follow.
   fixedColors?: boolean
   variants?: Variant[]
   fetch?: Record<string, FetchSpec>

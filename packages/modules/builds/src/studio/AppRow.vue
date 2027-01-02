@@ -27,7 +27,7 @@ const editing = ref(!props.app)
 
 const problem = computed(() => webAddressProblem(address.value))
 const unchanged = computed(() => name.value.trim() === props.app?.name && address.value.trim() === props.app?.address)
-const dotColour = computed(() => (props.app?.problem ? 'error' : props.app?.installed ? 'success' : 'neutral'))
+const dotColor = computed(() => (props.app?.problem ? 'error' : props.app?.installed ? 'success' : 'neutral'))
 const installed = computed(() => {
   const appJson = props.app?.installed?.appJson
   return appJson && { name: appJson.name, build: appJson.label ?? appJson.version }
@@ -91,7 +91,7 @@ function stopEditing() {
       :badge="edited ? 'Edited with' : undefined"
       :detail="app.address"
       :error="app.problem"
-      :color="dotColour"
+      :color="dotColor"
     >
       <template v-if="installed" #note>{{ installed.name }} <code :title="app.installed?.version">{{ installed.build }}</code></template>
       <template #actions>

@@ -34,11 +34,11 @@ describe('outlinePage', () => {
 })
 
 describe('summariseCss', () => {
-  it("counts a site's colours, fonts and radii, the most used first", () => {
+  it("counts a site's colors, fonts and radii, the most used first", () => {
     const css = 'a{color:#b91c1c}b{color:#b91c1c;border-radius:4px}body{font-family: Georgia, serif;color:#111}'
     const summary = summariseCss('<meta name="theme-color" content="#b91c1c">', css)
     expect(summary.themeColor).toBe('#b91c1c')
-    expect(summary.colours[0]).toEqual(['#b91c1c', 2])
+    expect(summary.colors[0]).toEqual(['#b91c1c', 2])
     expect(summary.fonts).toEqual([['Georgia, serif', 1]])
     expect(summary.radii).toEqual([['4px', 1]])
     expect(summary.darkMode).toBe(false)

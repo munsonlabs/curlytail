@@ -4,7 +4,7 @@ import { useDrawnSide } from '../../../composables/useDrawnSide'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
 import { useNarrowScreen } from '../../../composables/useNarrowScreen'
 import { lightDarkParts, setLightDarkHalf, toggleLightDark } from '../../../utils/lightDark'
-import ColourSwatch from '../../fields/ColourSwatch/ColourSwatch.vue'
+import ColorSwatch from '../../fields/ColorSwatch/ColorSwatch.vue'
 import EditorSheet from '../../overlays/EditorSheet/EditorSheet.vue'
 import GradientEditor from '../../fields/GradientEditor/GradientEditor.vue'
 import NumberField from '../../fields/NumberField/NumberField.vue'
@@ -26,7 +26,7 @@ const props = withDefaults(
     before?: string
     fonts?: TokenFont[]
     swatches?: string[]
-    colourOf?: (value: string) => string
+    colorOf?: (value: string) => string
     lightDark?: boolean
     scope?: string
   }>(),
@@ -35,7 +35,7 @@ const props = withDefaults(
     before: '',
     fonts: () => [],
     swatches: () => [],
-    colourOf: (value: string) => value,
+    colorOf: (value: string) => value,
     lightDark: true,
     scope: '',
   },
@@ -47,7 +47,7 @@ const SIZE_UNITS = ['px', 'rem', 'em', '%']
 
 const changed = computed(() => props.modelValue !== undefined)
 const shown = computed(() => props.modelValue ?? props.before)
-const halves = computed(() => (props.kind === 'colour' ? lightDarkParts(props.modelValue) : undefined))
+const halves = computed(() => (props.kind === 'color' ? lightDarkParts(props.modelValue) : undefined))
 const named = computed(() => ({ token: props.token.name }))
 const fieldName = computed(() =>
   props.scope ? fillLabel(labels.value.tokensEditorFor, { token: props.token.name, scope: props.scope }) : props.token.name,
@@ -68,16 +68,16 @@ const setHalf = (half: number, value: string, options?: ChangeOptions) => set(se
 <template>
   <div data-slot="item" class="token-row" :data-changed="changed || undefined">
     <div class="token-row-head">
-      <ColourSwatch
-        v-if="kind === 'colour' && !halves"
+      <ColorSwatch
+        v-if="kind === 'color' && !halves"
         :model-value="shown"
         :swatches="swatches"
-        :colour-of="colourOf"
+        :color-of="colorOf"
         :label="fillLabel(labels.tokensEditorPick, named)"
         @update:model-value="set"
       />
       <code class="token-row-name" :title="token.description">{{ token.name }}</code>
-      <BaseTooltip v-if="kind === 'colour' && lightDark" :text="labels.tokensEditorSplit">
+      <BaseTooltip v-if="kind === 'color' && lightDark" :text="labels.tokensEditorSplit">
         <BaseButton
           icon="i-lucide-moon"
           size="xs"
@@ -100,7 +100,7 @@ const setHalf = (half: number, value: string, options?: ChangeOptions) => set(se
         />
         <EditorSheet v-if="narrow" v-model:open="editing" :title="token.name">
           <template #body>
-            <component :is="visualEditor" :model-value="shown" :swatches="swatches" :colour-of="colourOf" @update:model-value="set" />
+            <component :is="visualEditor" :model-value="shown" :swatches="swatches" :color-of="colorOf" @update:model-value="set" />
           </template>
         </EditorSheet>
         <BasePopover v-else v-model:open="editing" :content="{ side: toward, align: 'start', sideOffset: 8 }">
@@ -113,7 +113,7 @@ const setHalf = (half: number, value: string, options?: ChangeOptions) => set(se
           />
           <template #content>
             <div class="token-row-editor">
-              <component :is="visualEditor" :model-value="shown" :swatches="swatches" :colour-of="colourOf" @update:model-value="set" />
+              <component :is="visualEditor" :model-value="shown" :swatches="swatches" :color-of="colorOf" @update:model-value="set" />
             </div>
           </template>
         </BasePopover>
@@ -142,10 +142,10 @@ const setHalf = (half: number, value: string, options?: ChangeOptions) => set(se
         @update:model-value="setHalf(at, String($event))"
       >
         <template #trailing>
-          <ColourSwatch
+          <ColorSwatch
             :model-value="half"
             :swatches="swatches"
-            :colour-of="colourOf"
+            :color-of="colorOf"
             :label="fillLabel(labels.tokensEditorPick, { token: halfName(at) })"
             @update:model-value="(value, opts) => setHalf(at, value, opts)"
           />

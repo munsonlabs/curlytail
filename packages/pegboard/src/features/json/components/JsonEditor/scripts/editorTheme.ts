@@ -2,9 +2,9 @@ import { HighlightStyle } from '@codemirror/language'
 import { EditorView } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 
-// Colours from the UI's own tokens, so it's at home in light and dark.
+// Colors from the UI's own tokens, so it's at home in light and dark.
 
-/** The JSON's colours: its keys, strings, numbers and punctuation. */
+/** The JSON's colors: its keys, strings, numbers and punctuation. */
 export const jsonHighlight = HighlightStyle.define([
   { tag: tags.propertyName, color: 'var(--ui-primary, #2563eb)' },
   { tag: tags.string, color: 'var(--ui-success, #16a34a)' },

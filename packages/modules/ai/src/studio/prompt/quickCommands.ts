@@ -60,7 +60,7 @@ export const QUICK_COMMANDS: QuickCommand[] = [
   {
     pattern: /^(?:set )?accent (?:to )?(.+)$/i,
     example: 'accent #b91c1c',
-    edits: ([, colour], { variant }) => [{ op: 'set', ...(variant !== BASE && { variant }), path: 'vars.--w-accent', value: colour!.trim() }],
+    edits: ([, color], { variant }) => [{ op: 'set', ...(variant !== BASE && { variant }), path: 'vars.--w-accent', value: color!.trim() }],
   },
   {
     pattern: /^rename (?:widget )?(?:to )?(.+)$/i,

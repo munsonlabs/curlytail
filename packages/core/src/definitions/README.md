@@ -46,7 +46,7 @@ A definition as data: its tree, paths, tests, variants and templates, and what's
 - `isStyleValue` keeps only values that load nothing: no `url(`, `image-set(`, `expression(` or backslash, which can
   spell one as a CSS escape. `widgetVars` (`theme/tokens.ts`) holds the vars of a widget, a variant, a component and a
   library to it too.
-- Hover, pressed and focus change only colour, depth and movement, so nothing around the node moves.
+- Hover, pressed and focus change only color, depth and movement, so nothing around the node moves.
 - **Structure belongs to the base.** A variant's override can't add a node or move one to another parent, and
   `applyVariant` copies every node it touches, never changing the base.
 - `mapParts` is the one walk over every part that sets a block's props, each node and each variant's override. It

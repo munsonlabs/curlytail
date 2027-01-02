@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
-  colourAt,
+  colorAt,
   formatGradient,
   newGradient,
   openPlace,
@@ -16,8 +16,8 @@ describe('a gradient', () => {
       angle: 90,
       shape: 'circle',
       stops: [
-        { colour: '#000', position: 0 },
-        { colour: 'rgba(0, 0, 0, 0.5)', position: 100 },
+        { color: '#000', position: 0 },
+        { color: 'rgba(0, 0, 0, 0.5)', position: 100 },
       ],
     })
     expect(parseGradient('linear-gradient(0.5turn, red, blue)')?.angle).toBe(180)
@@ -34,9 +34,9 @@ describe('a gradient', () => {
   it('works out the positions left out, as CSS does, and splits a stop with two', () => {
     expect(parseGradient('linear-gradient(red, white, blue 80%, black)')?.stops.map((stop) => stop.position)).toEqual([0, 40, 80, 100])
     expect(parseGradient('linear-gradient(red 10% 30%, blue)')?.stops).toEqual([
-      { colour: 'red', position: 10 },
-      { colour: 'red', position: 30 },
-      { colour: 'blue', position: 100 },
+      { color: 'red', position: 10 },
+      { color: 'red', position: 30 },
+      { color: 'blue', position: 100 },
     ])
   })
 
@@ -56,8 +56,8 @@ describe('a gradient', () => {
       angle: 0,
       shape: 'circle',
       stops: [
-        { colour: 'blue', position: 100 },
-        { colour: 'red', position: 12.345 },
+        { color: 'blue', position: 100 },
+        { color: 'red', position: 12.345 },
       ],
     }
     expect(formatGradient(radial)).toBe('radial-gradient(circle, red 12.3%, blue 100%)')
@@ -66,29 +66,29 @@ describe('a gradient', () => {
 
   it('sorts stops by position, keeping those at one place in their order', () => {
     const [a, b, c] = [
-      { colour: 'a', position: 50 },
-      { colour: 'b', position: 10 },
-      { colour: 'c', position: 50 },
+      { color: 'a', position: 50 },
+      { color: 'b', position: 10 },
+      { color: 'c', position: 50 },
     ]
     expect(sortStops([a, b, c])).toEqual([b, a, c])
   })
 
-  it('finds the colour at a place: a mix between two it can read, the nearer otherwise', () => {
+  it('finds the color at a place: a mix between two it can read, the nearer otherwise', () => {
     const stops = [
-      { colour: '#000000', position: 0 },
-      { colour: '#ffffff', position: 100 },
+      { color: '#000000', position: 0 },
+      { color: '#ffffff', position: 100 },
     ]
-    expect(colourAt(stops, 50)).toBe('#808080')
-    expect(colourAt([{ colour: '#000000', position: 20 }, ...stops.slice(1)], 10)).toBe('#000000')
-    expect(colourAt([{ colour: 'var(--a)', position: 0 }, ...stops.slice(1)], 30)).toBe('var(--a)')
-    expect(colourAt(stops, 120)).toBe('#ffffff')
+    expect(colorAt(stops, 50)).toBe('#808080')
+    expect(colorAt([{ color: '#000000', position: 20 }, ...stops.slice(1)], 10)).toBe('#000000')
+    expect(colorAt([{ color: 'var(--a)', position: 0 }, ...stops.slice(1)], 30)).toBe('var(--a)')
+    expect(colorAt(stops, 120)).toBe('#ffffff')
   })
 
   it('puts a stop added with a button in the middle of the widest gap', () => {
     expect(openPlace(newGradient().stops)).toBe(50)
     const stops = [
-      { colour: 'red', position: 20 },
-      { colour: 'blue', position: 40 },
+      { color: 'red', position: 20 },
+      { color: 'blue', position: 40 },
     ]
     expect(openPlace(stops)).toBe(70)
   })

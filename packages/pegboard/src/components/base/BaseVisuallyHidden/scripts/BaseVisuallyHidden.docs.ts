@@ -2,7 +2,7 @@ import type { ComponentDocs } from '../../../../types/docs'
 
 export const docs: ComponentDocs = {
   summary:
-    'Words a screen reader says and the page doesn’t show: what a dot, a colour or an icon alone says to the eye, said in words, in its place in the line.',
+    'Words a screen reader says and the page doesn’t show: what a dot, a color or an icon alone says to the eye, said in words, in its place in the line.',
   props: {
     as: 'The element it’s drawn as: a `span` in a line, a `div` round a block.',
   },

@@ -16,7 +16,7 @@ export const topicSource = defineSource<Story>({
     isFollowed: { type: 'boolean', description: 'The reader follows it' },
     toggleFollow: { type: 'action', description: 'Follow or unfollow it' },
     canFollow: { type: 'boolean', description: 'There’s something to follow, and the reader may' },
-    colour: { type: 'string', description: 'A term’s own colour' },
+    color: { type: 'string', description: 'A term’s own color' },
     taxonomy: { type: 'string', description: 'Which taxonomy: teams, places, people' },
     terms: { type: 'list', description: 'A follow story’s featured terms, each with whether it’s followed', item: TERM_ITEM },
     moreTerms: { type: 'list', description: 'The rest of its terms, for showing more', item: TERM_ITEM },
@@ -44,7 +44,7 @@ export const topicSource = defineSource<Story>({
         if (own.value) bridge?.follow(own.value, !isFollowed.value)
       },
       canFollow: computed(() => !!own.value && data.value.locked !== true && data.value.followable !== false),
-      colour: computed(() => data.value.topicColour),
+      color: computed(() => data.value.topicColor),
       taxonomy,
       terms,
       moreTerms,

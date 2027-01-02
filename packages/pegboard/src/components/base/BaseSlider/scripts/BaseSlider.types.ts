@@ -1,10 +1,10 @@
-import type { BaseColour, BaseOrientation, BaseSize } from '../../../../types/base'
+import type { BaseColor, BaseOrientation, BaseSize } from '../../../../types/base'
 
 export interface BaseSliderProps {
   min?: number
   max?: number
   step?: number
-  color?: BaseColour
+  color?: BaseColor
   size?: BaseSize
   disabled?: boolean
   orientation?: BaseOrientation

@@ -34,7 +34,7 @@ export interface BlockSpec {
   inspector?: BlockInspector
 }
 
-// The styles Simple mode can offer a block: text colour, fill, text size, weight, corners, shadow, and the spacing box.
+// The styles Simple mode can offer a block: text color, fill, text size, weight, corners, shadow, and the spacing box.
 export type SimpleStyle = 'color' | 'background' | 'font-size' | 'font-weight' | 'border-radius' | 'box-shadow' | 'spacing'
 
 // How an editor offers the block: in Simple mode, only these props and these styles (each left out, its own choice).

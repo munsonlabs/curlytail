@@ -4,7 +4,7 @@ import ChartFrame from '../ChartFrame/ChartFrame.vue'
 import { useBoxSize } from '../../../composables/useBoxSize'
 import { useChartCursor } from '../../../composables/useChartCursor'
 import { useLabels } from '../../../composables/useLabels'
-import { chartSummary, formatChartValue, readingsAt, resolveSeries, seriesColour } from '../../../utils/chartData'
+import { chartSummary, formatChartValue, readingsAt, resolveSeries, seriesColor } from '../../../utils/chartData'
 import { tooltipSide, tooltipY } from '../../../utils/chartGeometry'
 import { LABEL_GAP, lineLayout, nearestIndex } from './scripts/lineLayout'
 import type { LineChartProps } from './scripts/LineChart.types'
@@ -126,7 +126,7 @@ function follow(event: PointerEvent) {
         :y1="drawn.plot.y"
         :y2="drawn.plot.y + drawn.plot.height"
       />
-      <g v-for="entry in drawn.series" :key="entry.key" :style="{ color: seriesColour(entry.color) }">
+      <g v-for="entry in drawn.series" :key="entry.key" :style="{ color: seriesColor(entry.color) }">
         <template v-if="area">
           <linearGradient :id="`${gradientId}-${entry.key}`" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" class="line-chart-area-top" />
@@ -141,7 +141,7 @@ function follow(event: PointerEvent) {
         v-for="dot in activePoints"
         :key="dot.key"
         class="line-chart-dot"
-        :style="{ color: seriesColour(dot.color) }"
+        :style="{ color: seriesColor(dot.color) }"
         :cx="dot.x"
         :cy="dot.y"
         r="4"

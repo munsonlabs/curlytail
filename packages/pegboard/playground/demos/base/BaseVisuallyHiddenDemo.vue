@@ -5,7 +5,7 @@ import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 <template>
   <SpecimenSheet>
-    <SpecimenRow label="What a colour says">
+    <SpecimenRow label="What a color says">
       <SpecimenItem label="A dot and a word">
         <BaseBadge color="success" variant="soft">
           <StatusDot color="success" />

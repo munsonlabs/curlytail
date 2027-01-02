@@ -4,9 +4,9 @@ import BaseInput from '../../base/BaseInput/BaseInput.vue'
 import BaseTooltip from '../../base/BaseTooltip/BaseTooltip.vue'
 import { useLabels } from '../../../composables/useLabels'
 import { pointerDrag } from '../../../features/drag/scripts/pointerDrag'
-import { formatColour, fromHsv, parseColour, toHsv } from '../../../utils/colour'
+import { formatColor, fromHsv, parseColor, toHsv } from '../../../utils/color'
 import type { Hsv, ChangeOptions } from '../../../types/fields'
-import type { NamedSwatch } from './scripts/ColourPicker.types'
+import type { NamedSwatch } from './scripts/ColorPicker.types'
 
 const props = withDefaults(
   defineProps<{
@@ -31,7 +31,7 @@ const labels = useLabels()
 const hsv = ref<Hsv>({ h: 0, s: 0, v: 1 })
 const alpha = ref(1)
 function readValue(value: string) {
-  const rgb = parseColour(value)
+  const rgb = parseColor(value)
   if (!rgb) return
   const next = toHsv(rgb)
   // Grey has no hue of its own: keep the one the pad was on.
@@ -41,9 +41,9 @@ function readValue(value: string) {
 readValue(props.modelValue)
 watch(() => props.modelValue, readValue)
 
-const css = computed(() => formatColour({ ...fromHsv(hsv.value), a: alpha.value }))
-const hueColour = computed(() => formatColour(fromHsv({ h: hsv.value.h, s: 1, v: 1 })))
-const opaque = computed(() => formatColour(fromHsv(hsv.value)))
+const css = computed(() => formatColor({ ...fromHsv(hsv.value), a: alpha.value }))
+const hueColor = computed(() => formatColor(fromHsv({ h: hsv.value.h, s: 1, v: 1 })))
+const opaque = computed(() => formatColor(fromHsv(hsv.value)))
 const hex = ref('')
 watch(css, (value) => (hex.value = value), { immediate: true })
 
@@ -64,7 +64,7 @@ const onHue = (event: PointerEvent) => drag(event, (x) => (hsv.value = { ...hsv.
 const onAlpha = (event: PointerEvent) => drag(event, (x) => (alpha.value = Math.round(x * 100) / 100))
 
 function typed() {
-  if (!parseColour(hex.value)) {
+  if (!parseColor(hex.value)) {
     hex.value = css.value
     return
   }
@@ -75,31 +75,31 @@ const isPicked = (value: string) => value === (props.selected ?? props.modelValu
 </script>
 
 <template>
-  <div class="colour-picker">
-    <section v-if="swatches.length" class="colour-picker-group">
-      <p class="colour-picker-label">{{ labels.colourPickerTheme }}</p>
-      <div class="colour-picker-swatches">
+  <div class="color-picker">
+    <section v-if="swatches.length" class="color-picker-group">
+      <p class="color-picker-label">{{ labels.colorPickerTheme }}</p>
+      <div class="color-picker-swatches">
         <BaseTooltip v-for="swatch in swatches" :key="swatch.value" :text="swatch.label ?? swatch.value" ignore-non-keyboard-focus>
           <button
             type="button"
-            class="colour-picker-swatch"
+            class="color-picker-swatch"
             :data-chosen="isPicked(swatch.value) || undefined"
             :aria-pressed="isPicked(swatch.value)"
-            :style="{ background: swatch.colour }"
+            :style="{ background: swatch.color }"
             :aria-label="swatch.label ?? swatch.value"
             @click="emit('pick', swatch.value)"
           />
         </BaseTooltip>
       </div>
     </section>
-    <section v-if="recent.length" class="colour-picker-group">
-      <p class="colour-picker-label">{{ labels.colourPickerRecent }}</p>
-      <div class="colour-picker-swatches">
+    <section v-if="recent.length" class="color-picker-group">
+      <p class="color-picker-label">{{ labels.colorPickerRecent }}</p>
+      <div class="color-picker-swatches">
         <button
           v-for="value in recent"
           :key="value"
           type="button"
-          class="colour-picker-swatch"
+          class="color-picker-swatch"
           :style="{ background: value }"
           :aria-label="value"
           @click="emit('pick', value)"
@@ -110,25 +110,25 @@ const isPicked = (value: string) => value === (props.selected ?? props.modelValu
     <!-- Saturation across, brightness down, on the hue. The pads are for a pointer: the swatches and the hex field are
          how a keyboard or a screen reader picks. -->
     <div
-      class="colour-picker-area"
-      :style="{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${hueColour})` }"
+      class="color-picker-area"
+      :style="{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${hueColor})` }"
       aria-hidden="true"
       @pointerdown.prevent="onPad"
     >
-      <span class="colour-picker-area-knob" :style="{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: opaque }" />
+      <span class="color-picker-area-knob" :style="{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: opaque }" />
     </div>
-    <div class="colour-picker-hue" aria-hidden="true" @pointerdown.prevent="onHue">
-      <span class="colour-picker-bar-knob" :style="{ left: `${(hsv.h / 360) * 100}%`, background: hueColour }" />
+    <div class="color-picker-hue" aria-hidden="true" @pointerdown.prevent="onHue">
+      <span class="color-picker-bar-knob" :style="{ left: `${(hsv.h / 360) * 100}%`, background: hueColor }" />
     </div>
-    <div class="colour-picker-alpha" aria-hidden="true" @pointerdown.prevent="onAlpha">
-      <span class="colour-picker-alpha-fill" :style="{ background: `linear-gradient(to right, transparent, ${opaque})` }" />
-      <span class="colour-picker-bar-knob" :style="{ left: `${alpha * 100}%`, background: css }" />
+    <div class="color-picker-alpha" aria-hidden="true" @pointerdown.prevent="onAlpha">
+      <span class="color-picker-alpha-fill" :style="{ background: `linear-gradient(to right, transparent, ${opaque})` }" />
+      <span class="color-picker-bar-knob" :style="{ left: `${alpha * 100}%`, background: css }" />
     </div>
-    <form class="colour-picker-hex" @submit.prevent="typed">
-      <span class="colour-picker-hex-swatch" :style="{ background: css }" />
-      <BaseInput v-model="hex" size="xs" variant="soft" class="colour-picker-hex-input" :aria-label="labels.colour" @blur="typed" />
+    <form class="color-picker-hex" @submit.prevent="typed">
+      <span class="color-picker-hex-swatch" :style="{ background: css }" />
+      <BaseInput v-model="hex" size="xs" variant="soft" class="color-picker-hex-input" :aria-label="labels.color" @blur="typed" />
     </form>
   </div>
 </template>
 
-<style scoped src="./styles/ColourPicker.css"></style>
+<style scoped src="./styles/ColorPicker.css"></style>

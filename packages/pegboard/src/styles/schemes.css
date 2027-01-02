@@ -1,5 +1,5 @@
 /*
- * The colours: a stage, a page (lighter, an app's own pages rather than a canvas), the surface on them (bars, panels,
+ * The colors: a stage, a page (lighter, an app's own pages rather than a canvas), the surface on them (bars, panels,
  * menus, cards), a field a step off the surface (and a hovered row, a soft button), a hairline border, three steps of
  * text, ink, and blue for what's selected; and how far a surface is lifted off the stage (`--editor-lift` under a bar,
  * `-lg` under what floats). Each scheme declares them all again, so a part marked `.dark` inside a light page is dark.
@@ -20,7 +20,7 @@
   --editor-border-control: #8c8c8c;
   --editor-text: #171717;
   /*
-   * Muted text and a placeholder read at 4.5:1 or more on the surfaces and fields, and each colour does on them and
+   * Muted text and a placeholder read at 4.5:1 or more on the surfaces and fields, and each color does on them and
    * on its own 10% and 15% tints over them; dimmed is for icons and lines, not words.
    */
   --editor-text-muted: #666666;
@@ -85,7 +85,7 @@
   --editor-lift: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 0.75rem 2rem -0.875rem rgb(0 0 0 / 0.7);
   --editor-lift-lg: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1.75rem 4.375rem -1.25rem rgb(0 0 0 / 0.8);
 }
-/* A hairline round a lift: made of a scheme's colours, so declared where each scheme is, once for all of them. */
+/* A hairline round a lift: made of a scheme's colors, so declared where each scheme is, once for all of them. */
 :root,
 .light,
 .dark {

@@ -7,7 +7,7 @@ import {
   BaseSeparator,
   BaseSkeleton,
   type BaseButtonVariant,
-  type BaseColour,
+  type BaseColor,
   type BaseSize,
 } from '@curlytail/pegboard'
 import { SpecimenGrid, SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
@@ -15,7 +15,7 @@ import { SpecimenGrid, SpecimenItem, SpecimenRow, SpecimenSheet } from '../../ap
 const VARIANTS: BaseButtonVariant[] = ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link']
 const BADGE_VARIANTS: ('solid' | 'outline' | 'soft' | 'subtle' | 'quiet')[] = ['solid', 'outline', 'soft', 'subtle', 'quiet']
 const KEY_VARIANTS: ('outline' | 'soft' | 'tint')[] = ['outline', 'soft', 'tint']
-const COLOURS: BaseColour[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
+const COLORS: BaseColor[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
 const SIZES: BaseSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
 
 const named = (value: string) => value[0].toUpperCase() + value.slice(1)
@@ -23,7 +23,7 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
 
 <template>
   <SpecimenSheet>
-    <SpecimenGrid label="Buttons: variants and colours" :rows="VARIANTS" :columns="COLOURS" :row-name="named" :column-name="named">
+    <SpecimenGrid label="Buttons: variants and colors" :rows="VARIANTS" :columns="COLORS" :row-name="named" :column-name="named">
       <template #default="{ row, column }"><BaseButton :variant="row" :color="column" label="Save" /></template>
     </SpecimenGrid>
 
@@ -59,7 +59,7 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
       <SpecimenItem label="Loading"><BaseButton label="Saving" loading color="neutral" /></SpecimenItem>
     </SpecimenRow>
 
-    <SpecimenGrid label="Badges: variants and colours" :rows="BADGE_VARIANTS" :columns="COLOURS" :row-name="named" :column-name="named">
+    <SpecimenGrid label="Badges: variants and colors" :rows="BADGE_VARIANTS" :columns="COLORS" :row-name="named" :column-name="named">
       <template #default="{ row, column }"><BaseBadge :variant="row" :color="column" label="Live" /></template>
     </SpecimenGrid>
 

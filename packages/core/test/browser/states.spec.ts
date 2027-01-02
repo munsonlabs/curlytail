@@ -21,7 +21,7 @@ const save: Definition = {
 
 const colorOf = (element: Element) => getComputedStyle(element).color
 
-// What a state changes is checked, not its transition: under load the colour would be read part way through it.
+// What a state changes is checked, not its transition: under load the color would be read part way through it.
 const noTransitions = Object.assign(document.createElement('style'), { textContent: '.w-stateful { transition: none !important }' })
 document.head.append(noTransitions)
 

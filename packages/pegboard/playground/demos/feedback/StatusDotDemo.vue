@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { StatusDot, type BaseColour } from '@curlytail/pegboard'
+import { StatusDot, type BaseColor } from '@curlytail/pegboard'
 import { SpecimenGrid, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
 type Style = 'plain' | 'halo' | 'pulse'
 
 const STYLES: Style[] = ['plain', 'halo', 'pulse']
-const COLOURS: BaseColour[] = ['success', 'warning', 'error', 'primary', 'neutral']
+const COLORS: BaseColor[] = ['success', 'warning', 'error', 'primary', 'neutral']
 const CHANNELS = [
   { name: 'Live', color: 'success', halo: true, state: 'Release 14, since 09:12' },
   { name: 'Preview', color: 'primary', halo: false, state: 'Release 15, waiting to go live' },
@@ -15,7 +15,7 @@ const CHANNELS = [
 
 <template>
   <SpecimenSheet>
-    <SpecimenGrid label="Colours and styles" :rows="STYLES" :columns="COLOURS">
+    <SpecimenGrid label="Colors and styles" :rows="STYLES" :columns="COLORS">
       <template #default="{ row, column }">
         <StatusDot :color="column" :halo="row === 'halo'" :pulse="row === 'pulse'" :label="`${column}, ${row}`" />
       </template>

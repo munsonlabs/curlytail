@@ -14,7 +14,7 @@ const stubs = {
 }
 
 describe('ConfirmButton', () => {
-  it('asks first, in its colour, and confirms on the second click', async () => {
+  it('asks first, in its color, and confirms on the second click', async () => {
     const confirm = mount(ConfirmButton, { props: { label: 'Delete', question: 'Delete it?' }, global: { stubs } })
     const button = confirm.find('button')
     expect(button.text()).toBe('Delete')

@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="Row extends string, Column extends string">
-/** A part drawn once for each row and column (a variant down, a colour across), each axis named at its edge. */
+/** A part drawn once for each row and column (a variant down, a color across), each axis named at its edge. */
 const props = withDefaults(
   defineProps<{
     label: string

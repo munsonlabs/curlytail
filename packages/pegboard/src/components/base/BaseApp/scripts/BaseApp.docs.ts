@@ -9,7 +9,7 @@ export const docs: ComponentDocs = {
     tooltipDelay: 'How long a pointer rests before a tooltip shows, in milliseconds.',
     labels: 'The words the parts say themselves (`useLabels`), any of them, in the app’s language: those left out are English.',
     accent:
-      'The app’s own colour for what’s selected and in focus, in place of pegboard’s blue (`--editor-primary`, and its faint `--editor-primary-soft`), a hex or `rgb()` colour. Each scheme draws it as it is where it reads at 4.5:1, else darker in light and lighter in dark until it does.',
+      'The app’s own color for what’s selected and in focus, in place of pegboard’s blue (`--editor-primary`, and its faint `--editor-primary-soft`), a hex or `rgb()` color. Each scheme draws it as it is where it reads at 4.5:1, else darker in light and lighter in dark until it does.',
     contained:
       'Kept to the element it’s mounted in, for an app inside another’s page: its root a box filling that element, what’s fixed inside placed against it, its scheme its own (on its root, not `<html>`), and shortcuts heard only while focus is inside it.',
     scheme:

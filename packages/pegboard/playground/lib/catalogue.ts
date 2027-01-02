@@ -54,7 +54,7 @@ export const CATALOGUE = [
         'base-buttons',
         'Buttons and marks',
         'BaseButton, BaseIcon, addLucideIcons, lucideFromCdn, BaseKbd, BaseBadge, BaseSeparator, BaseSkeleton',
-        'What the rest is drawn with: a button in its colours, variants and sizes, or a link; an icon, drawn offline; a key; a badge; a line between; a skeleton.',
+        'What the rest is drawn with: a button in its colors, variants and sizes, or a link; an icon, drawn offline; a key; a badge; a line between; a skeleton.',
         'base/BaseButtonsDemo',
         { controls: { of: 'BaseButton', values: { label: 'Save', icon: 'i-lucide-check', color: 'neutral', variant: 'solid' } } },
       ),
@@ -70,7 +70,7 @@ export const CATALOGUE = [
         'base-visually-hidden',
         'Visually hidden',
         'BaseVisuallyHidden',
-        'Words a screen reader says and the page doesn’t show, from Reka UI: what a dot’s colour or an icon alone says to the eye, said in words where it is in the line.',
+        'Words a screen reader says and the page doesn’t show, from Reka UI: what a dot’s color or an icon alone says to the eye, said in words where it is in the line.',
         'base/BaseVisuallyHiddenDemo',
       ),
       entry(
@@ -164,7 +164,7 @@ export const CATALOGUE = [
         'base-tabs',
         'Tabs',
         'BaseTabs',
-        'Panels one at a time, chosen by their tabs, from Reka UI: filled in their colour on a track, or underlined; in a row or down a side, or tabs alone.',
+        'Panels one at a time, chosen by their tabs, from Reka UI: filled in their color on a track, or underlined; in a row or down a side, or tabs alone.',
         'base/BaseTabsDemo',
         {
           controls: {
@@ -385,11 +385,11 @@ export const CATALOGUE = [
         'fields/SuggestDemo',
       ),
       entry(
-        'colour',
-        'Colour',
-        'ColourSwatch, ColourField, LightDarkField',
-        'A colour’s swatch that opens a picker: a theme’s swatches and recent colours first, then a pad, sliders and hex; a colour for light and dark, split into a pair.',
-        'fields/ColourDemo',
+        'color',
+        'Color',
+        'ColorSwatch, ColorField, LightDarkField',
+        'A color’s swatch that opens a picker: a theme’s swatches and recent colors first, then a pad, sliders and hex; a color for light and dark, split into a pair.',
+        'fields/ColorDemo',
       ),
       entry(
         'steps',
@@ -438,7 +438,7 @@ export const CATALOGUE = [
         'shadow',
         'Shadow',
         'ShadowEditor',
-        'A box-shadow as design tools edit one: a layer each, with its colour, drop or inner, offsets, blur and spread.',
+        'A box-shadow as design tools edit one: a layer each, with its color, drop or inner, offsets, blur and spread.',
         'fields/ShadowDemo',
       ),
       entry(
@@ -552,7 +552,7 @@ export const CATALOGUE = [
         'status-dot',
         'Status dot',
         'StatusDot',
-        'How something is, as a small dot in its colour: live with a soft halo round it, happening now with a ring breathing out, waiting, failed, a preview, off; alone, or with its words.',
+        'How something is, as a small dot in its color: live with a soft halo round it, happening now with a ring breathing out, waiting, failed, a preview, off; alone, or with its words.',
         'feedback/StatusDotDemo',
         { controls: { of: 'StatusDot', values: { color: 'success', halo: true, label: 'Live' } } },
       ),
@@ -573,7 +573,7 @@ export const CATALOGUE = [
         'status-card',
         'Status card',
         'StatusCard',
-        'How one step of something is, at a glance: tinted its colour, its name by a dot, how it is in a big line, a line more and what to do next; several in a row are the steps on the way, drafts to live.',
+        'How one step of something is, at a glance: tinted its color, its name by a dot, how it is in a big line, a line more and what to do next; several in a row are the steps on the way, drafts to live.',
         'feedback/StatusCardDemo',
         {
           controls: {
@@ -630,7 +630,7 @@ export const CATALOGUE = [
         'tokens',
         'Tokens',
         'TokensEditor, tokenKind',
-        'A theme’s tokens changed over its own values, in groups, searched by name: each with the field that fits (a colour’s picker, light and dark; a size; a font; a shadow; a gradient), reset with a click.',
+        'A theme’s tokens changed over its own values, in groups, searched by name: each with the field that fits (a color’s picker, light and dark; a size; a font; a shadow; a gradient), reset with a click.',
         'panels/TokensDemo',
       ),
     ],
@@ -698,13 +698,13 @@ export const CATALOGUE = [
   {
     label: 'AI',
     icon: 'i-lucide-sparkles',
-    summary: 'Asking the AI, in its own colour.',
+    summary: 'Asking the AI, in its own color.',
     items: [
       entry(
         'prompt',
         'Prompt',
         'PromptField, PromptSuggestions, AiRing',
-        'Asking the AI: a field in its colours that grows as it’s typed in, sent with its button or ⌘↵ and stopped while it runs, as a card on a page or inside a floating surface; things to ask, as pills under it; and the ring any field of the AI’s wears.',
+        'Asking the AI: a field in its colors that grows as it’s typed in, sent with its button or ⌘↵ and stopped while it runs, as a card on a page or inside a floating surface; things to ask, as pills under it; and the ring any field of the AI’s wears.',
         'ai/PromptDemo',
         {
           controls: {
@@ -718,7 +718,7 @@ export const CATALOGUE = [
         'prompt-starters',
         'Prompt starters',
         'PromptStarters, MarkTrail',
-        'What to start from under a request to the AI, a card each with its icon in a tile of its colour, its title and a line on it; and a trail of an app’s own mark walking faintly behind the request, pressed in one after another while it runs.',
+        'What to start from under a request to the AI, a card each with its icon in a tile of its color, its title and a line on it; and a trail of an app’s own mark walking faintly behind the request, pressed in one after another while it runs.',
         'ai/PromptStartersDemo',
       ),
       entry(

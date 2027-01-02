@@ -2,7 +2,7 @@
 import { computed, useId, useTemplateRef } from 'vue'
 import { useBoxSize } from '../../../composables/useBoxSize'
 import { fillLabel, useLabels } from '../../../composables/useLabels'
-import { formatChartValue, seriesColour } from '../../../utils/chartData'
+import { formatChartValue, seriesColor } from '../../../utils/chartData'
 import { sparklinePaths } from './scripts/sparklinePaths'
 import type { SparklineProps } from './scripts/Sparkline.types'
 
@@ -36,7 +36,7 @@ const summary = computed(() => {
     :role="summary ? 'img' : undefined"
     :aria-label="summary"
     :aria-hidden="summary ? undefined : 'true'"
-    :style="{ color: seriesColour(color) }"
+    :style="{ color: seriesColor(color) }"
   >
     <svg v-if="drawn" :width="Math.floor(width)" :height="Math.floor(height)" class="sparkline-svg" aria-hidden="true">
       <template v-if="variant === 'area'">

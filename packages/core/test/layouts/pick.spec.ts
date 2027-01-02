@@ -218,11 +218,11 @@ describe('checking a layout', () => {
   })
 
   it('says what a variant’s rule reads and what it changes that isn’t there', () => {
-    const variant = { id: 'v', when: { if: 'story.type' }, overrides: { ghost: { span: { lg: 4 } }, lead: { colour: 'red' } }, order: ['ghost'] }
+    const variant = { id: 'v', when: { if: 'story.type' }, overrides: { ghost: { span: { lg: 4 } }, lead: { color: 'red' } }, order: ['ghost'] }
     expect(validateLayout(kit, { ...valid, variants: [variant] } as LayoutDefinition)).toEqual([
       { variant: 'v', message: 'Rule "story.type" can only read the app\'s context (an open source, like app.*)' },
       { variant: 'v', message: 'Overrides "ghost", which isn\'t a slot or a section' },
-      { variant: 'v', slot: 'lead', message: 'A slot\'s "colour" can\'t be overridden' },
+      { variant: 'v', slot: 'lead', message: 'A slot\'s "color" can\'t be overridden' },
       { variant: 'v', message: 'Orders "ghost", which isn\'t a slot' },
     ])
   })

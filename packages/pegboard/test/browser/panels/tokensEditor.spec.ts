@@ -8,8 +8,8 @@ import type { ChangeOptions, Token, TokenValues } from '@/index'
 afterEach(() => page.viewport(1280, 900))
 
 const TOKENS: Token[] = [
-  { name: 'accent', group: 'Colours', description: 'Links and buttons' },
-  { name: 'bg', group: 'Colours' },
+  { name: 'accent', group: 'Colors', description: 'Links and buttons' },
+  { name: 'bg', group: 'Colors' },
   { name: 'radius', group: 'Shape' },
   { name: 'shadow-md', group: 'Shape' },
   { name: 'font-heading', group: 'Type' },
@@ -46,7 +46,7 @@ async function editor(start: TokenValues = {}, props: Record<string, unknown> = 
 describe('TokensEditor', () => {
   it('lists the tokens in their groups, each showing the theme’s value until it’s changed', async () => {
     await editor()
-    await expect.element(page.getByRole('heading', { name: 'Colours' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'Colors' })).toBeVisible()
     await expect.element(page.getByRole('heading', { name: 'Shape' })).toBeVisible()
     await expect.element(page.getByRole('textbox', { name: 'accent for every page' })).toHaveAttribute('placeholder', '#c2410c')
     await expect.element(page.getByRole('spinbutton', { name: 'radius for every page' })).toHaveAttribute('placeholder', '8px')
@@ -71,7 +71,7 @@ describe('TokensEditor', () => {
     await expect.poll(() => values.value).toEqual({ '--radius': 'var(--round)' })
   })
 
-  it('splits a colour into light and dark, each half typed or picked, and back to one', async () => {
+  it('splits a color into light and dark, each half typed or picked, and back to one', async () => {
     const { values } = await editor()
     await page.getByRole('button', { name: 'Separate light and dark bg' }).click()
     await expect.poll(() => values.value).toEqual({ '--bg': 'light-dark(#ffffff, #ffffff)' })
@@ -81,7 +81,7 @@ describe('TokensEditor', () => {
     await expect.poll(() => values.value).toEqual({ '--bg': '#ffffff' })
   })
 
-  it('picks a colour from its swatch', async () => {
+  it('picks a color from its swatch', async () => {
     const { values } = await editor({}, { swatches: ['#2563eb'] })
     await page.getByRole('button', { name: 'Pick accent' }).click()
     await page.getByRole('button', { name: '#2563eb' }).click()

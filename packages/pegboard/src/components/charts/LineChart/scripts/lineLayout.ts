@@ -1,4 +1,4 @@
-import type { ChartColour, ChartFormat, ChartItem, ChartSeries } from '../../../../types/charts'
+import type { ChartColor, ChartFormat, ChartItem, ChartSeries } from '../../../../types/charts'
 import { allWhole, extentOf, labelText, valueOf } from '../../../../utils/chartData'
 import { labelStride, linearScale, textWidth, type ChartTick } from '../../../../utils/chartGeometry'
 import { niceTicks } from '../../../../utils/niceTicks'
@@ -16,7 +16,7 @@ export interface LineLayoutInput {
 /** A series drawn: its line and area as paths, and the points that stand alone, a gap either side, as dots. */
 export interface DrawnSeries {
   key: string
-  color: ChartColour
+  color: ChartColor
   line: string
   area: string
   lone: { x: number; y: number }[]

@@ -58,7 +58,7 @@ describe('an app, as its studio entry gives it', () => {
     expect(() => defineStudioEntry({ id: 'news', kit, samplesFrom: 'items' } as never)).toThrow("the app's samplesFrom is a function")
     expect(() => defineStudioEntry({ id: 'news', kit, previewFiles: {} } as never)).toThrow("the app's previewFiles is a function")
     expect(() => defineStudioEntry({ id: 'news', kit, branding: 'Herald' } as never)).toThrow("the app's branding is its name and marks")
-    expect(() => defineStudioEntry({ id: 'news', kit, branding: { colour: 'red' } } as never)).toThrow(`the app's branding has no "colour"`)
+    expect(() => defineStudioEntry({ id: 'news', kit, branding: { color: 'red' } } as never)).toThrow(`the app's branding has no "color"`)
     expect(() => defineStudioEntry({ id: 'news', kit, branding: { logo: 7 } } as never)).toThrow("the app's branding's logo is text.")
     expect(() => defineStudioEntry({ id: 'news', kit, sample: [] } as never)).toThrow(
       `the app has no "sample": it's { id, name, kit, samples, widgets, layouts, context, sampleKey, sampleType, inspector, webviews, samplesFrom, previewFiles, branding, ai }.`,

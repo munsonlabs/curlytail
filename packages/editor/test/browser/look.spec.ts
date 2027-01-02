@@ -34,7 +34,7 @@ describe('a library’s icons, in a browser', () => {
 })
 
 describe('the library’s look, in a browser', () => {
-  it('groups its tokens as the reference does: a kind of text’s tokens under Type, the rating’s colour under Colours', async () => {
+  it('groups its tokens as the reference does: a kind of text’s tokens under Type, the rating’s color under Colors', async () => {
     await render({ render: () => h(BaseApp, null, () => h(CurlytailEditor, { kit, widgets: [card], samples, tour: false })) })
     await togglePanel('Theme')
     await expect.poll(() => document.querySelectorAll('.tokens-editor-group').length).toBeGreaterThan(1)
@@ -44,7 +44,7 @@ describe('the library’s look, in a browser', () => {
           [...group.querySelectorAll('*')].some((part) => part.children.length === 0 && part.textContent?.trim().replace(/^--w-/, '') === name),
         )
         ?.querySelector('.tokens-editor-group-label')?.textContent
-    expect([groupOf('rating'), groupOf('title-size'), groupOf('caption-size')]).toEqual(['Colours', 'Type', 'Type'])
+    expect([groupOf('rating'), groupOf('title-size'), groupOf('caption-size')]).toEqual(['Colors', 'Type', 'Type'])
     expect([...document.querySelectorAll('.tokens-editor-group-label')].map((label) => label.textContent)).toContain('Card and Box')
   })
 })

@@ -11,15 +11,15 @@ const tokensOf = (selector: string) => {
 }
 const TOKENS = { light: tokensOf(':root,\n.light'), dark: tokensOf('.dark') }
 
-type Colour = [number, number, number]
-const channels = (hex: string): Colour => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255) as Colour
+type Color = [number, number, number]
+const channels = (hex: string): Color => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255) as Color
 const linear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
-const luminance = ([red, green, blue]: Colour) => 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
-const contrast = (one: Colour, other: Colour) => {
+const luminance = ([red, green, blue]: Color) => 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+const contrast = (one: Color, other: Color) => {
   const [lighter, darker] = [luminance(one), luminance(other)].sort((a, b) => b - a)
   return (lighter + 0.05) / (darker + 0.05)
 }
-const tint = (colour: Colour, alpha: number, over: Colour) => colour.map((channel, at) => channel * alpha + over[at]! * (1 - alpha)) as Colour
+const tint = (color: Color, alpha: number, over: Color) => color.map((channel, at) => channel * alpha + over[at]! * (1 - alpha)) as Color
 
 describe('An app’s accent, as each scheme draws it', () => {
   it.each(Object.keys(ACCENT_SCHEMES) as (keyof typeof ACCENT_SCHEMES)[])('is drawn on the %s scheme’s own surface and field', (scheme) => {
@@ -61,7 +61,7 @@ describe('An app’s accent, as each scheme draws it', () => {
     expect(shades.dark.soft).toBe('rgba(16, 171, 150, 0.16)')
   })
 
-  it('is nothing for what isn’t a colour it reads', () => {
+  it('is nothing for what isn’t a color it reads', () => {
     expect(accentShades('teal')).toBeUndefined()
     expect(accentShades('')).toBeUndefined()
   })

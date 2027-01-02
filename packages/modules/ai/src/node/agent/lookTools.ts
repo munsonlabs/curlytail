@@ -30,7 +30,7 @@ export function saveTheme(kitOf: KitOf, studio: Pick<ToolsStudio, 'theme' | 'sav
   return {
     name: 'save_theme',
     description:
-      "Sets tokens of a library's look, the rest kept, when each is one of the kit's tokens with a CSS value: a design's colour, type and spacing variables. null puts a token back to the kit's.",
+      "Sets tokens of a library's look, the rest kept, when each is one of the kit's tokens with a CSS value: a design's color, type and spacing variables. null puts a token back to the kit's.",
     inputSchema: {
       type: 'object',
       properties: {

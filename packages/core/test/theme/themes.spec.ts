@@ -21,7 +21,7 @@ describe('a theme', () => {
     expect(() => defineTheme({ id: 'dusk', scheme: 'dusk', values: {} } as unknown as Theme)).toThrow('scheme of "light" or "dark"')
   })
 
-  it('comes built in as light, which names dark as its partner, and dark, which sets the colours', () => {
+  it('comes built in as light, which names dark as its partner, and dark, which sets the colors', () => {
     expect(lightTheme).toMatchObject({ id: 'light', dark: 'dark', values: {} })
     expect(darkTheme).toMatchObject({ id: 'dark', scheme: 'dark' })
     expect(Object.keys(darkTheme.values)).toEqual(expect.arrayContaining(['bg', 'surface', 'text', 'muted', 'accent', 'border']))

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { spreadOf, summariseFeed } from '../../src/feed'
 
 interface Item {
-  entry: { id: string; type: string; classes: string[]; title: string; ids?: string[]; hasVideo?: boolean; colours?: object }
+  entry: { id: string; type: string; classes: string[]; title: string; ids?: string[]; hasVideo?: boolean; colors?: object }
   feed?: string
 }
 
@@ -19,7 +19,7 @@ const feed = [
   ...articles,
   story('h1', 'header'),
   story('h2', 'header'),
-  story('g1', 'group', [], { ids: ['c1'], colours: { background: '#1d1d1b' } }),
+  story('g1', 'group', [], { ids: ['c1'], colors: { background: '#1d1d1b' } }),
 ]
 
 describe('summariseFeed', () => {

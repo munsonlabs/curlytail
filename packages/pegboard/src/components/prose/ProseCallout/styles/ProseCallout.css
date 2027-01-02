@@ -13,7 +13,7 @@
   outline: 2px solid var(--editor-primary);
   outline-offset: 2px;
 }
-/* Its words are the page's, in the page's colour: only its tint, edge and icon say what kind it is. */
+/* Its words are the page's, in the page's color: only its tint, edge and icon say what kind it is. */
 :where(.prose-callout-alert) {
   --base-alert-padding: 0.875rem 1rem;
 }

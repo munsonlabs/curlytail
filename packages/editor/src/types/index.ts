@@ -1,6 +1,6 @@
 import type { Definition, IconSet, Kit, Problem, Scheme, SchemePreference, TokenValues, TreeNode, ValueInScope } from '@curlytail/core'
 import type { Component } from 'vue'
-import type { BaseColour, BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
+import type { BaseColor, BaseMenuItem, Notify, PaletteGroup, Shortcut, ShortcutGroup, Zoom } from '@curlytail/pegboard'
 import type { GuidedTour, GuidedTourStep } from '@curlytail/pegboard/tour'
 import type { DockPanel, useDocks } from '@curlytail/pegboard/docks'
 import type { JsonEditorExposed } from '@curlytail/pegboard/json'
@@ -245,5 +245,5 @@ export interface LookClient {
 
 export interface DraftStatus {
   label: string
-  color: BaseColour
+  color: BaseColor
 }

@@ -28,7 +28,7 @@ import { BarPopover, EditorPill } from '@curlytail/pegboard'
 <template>
   <EditorPill>
     <BarPopover icon="i-lucide-sliders-horizontal" label="Style" tip="The selected element’s style">
-      <p>Its colours and spacing.</p>
+      <p>Its colors and spacing.</p>
     </BarPopover>
   </EditorPill>
 </template>`,

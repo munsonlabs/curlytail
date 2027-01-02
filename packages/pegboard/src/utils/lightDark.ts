@@ -1,5 +1,5 @@
 /**
- * CSS's `light-dark(light, dark)`, a colour for each scheme: split into its halves, made from one colour, and one half
+ * CSS's `light-dark(light, dark)`, a color for each scheme: split into its halves, made from one color, and one half
  * changed.
  */
 

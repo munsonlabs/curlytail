@@ -2,8 +2,8 @@ import type { Ref } from 'vue'
 import type { BaseAvatarProps } from '../components/base/BaseAvatar/scripts/BaseAvatar.types'
 import type { BaseButtonProps } from '../components/base/BaseButton/scripts/BaseButton.types'
 
-/** A base part's colour, each a token: `neutral` is the ink and greys, the rest `--editor-<colour>`. */
-export type BaseColour = 'primary' | 'neutral' | 'error' | 'warning' | 'success' | 'info'
+/** A base part's color, each a token: `neutral` is the ink and greys, the rest `--editor-<color>`. */
+export type BaseColor = 'primary' | 'neutral' | 'error' | 'warning' | 'success' | 'info'
 
 export type BaseSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
@@ -57,7 +57,7 @@ export interface BaseMenuItem {
   icon?: string
   avatar?: BaseAvatarProps
   kbds?: string[]
-  color?: BaseColour
+  color?: BaseColor
   type?: 'label' | 'separator' | 'checkbox' | 'radio'
   checked?: boolean
   disabled?: boolean
@@ -135,7 +135,7 @@ export interface BaseToast {
   title?: string
   description?: string
   icon?: string
-  color?: BaseColour
+  color?: BaseColor
   duration?: number
   close?: boolean
   actions?: BaseAction[]

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import { BaseButton, BaseProgress, BaseSpinner, type BaseColour, type BaseSize } from '@curlytail/pegboard'
+import { BaseButton, BaseProgress, BaseSpinner, type BaseColor, type BaseSize } from '@curlytail/pegboard'
 import { SpecimenItem, SpecimenRow, SpecimenSheet } from '../../app/specimens'
 
-const COLOURS: BaseColour[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
+const COLORS: BaseColor[] = ['neutral', 'primary', 'success', 'warning', 'error', 'info']
 const SIZES: BaseSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
 
 const uploaded = ref(30)
@@ -32,9 +32,9 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
       </div>
     </SpecimenRow>
 
-    <SpecimenRow label="Bars: colours">
-      <SpecimenItem v-for="colour in COLOURS" :key="colour" :label="named(colour)">
-        <BaseProgress :value="60" :color="colour" :label="`Progress, ${colour}`" class="progress-demo-bar" />
+    <SpecimenRow label="Bars: colors">
+      <SpecimenItem v-for="color in COLORS" :key="color" :label="named(color)">
+        <BaseProgress :value="60" :color="color" :label="`Progress, ${color}`" class="progress-demo-bar" />
       </SpecimenItem>
     </SpecimenRow>
 
@@ -55,8 +55,8 @@ const named = (value: string) => value[0].toUpperCase() + value.slice(1)
       <template #item="{ item }"><BaseSpinner :size="item" /></template>
     </SpecimenRow>
 
-    <SpecimenRow label="Spinners: colours">
-      <SpecimenItem v-for="colour in COLOURS" :key="colour" :label="named(colour)"><BaseSpinner :color="colour" /></SpecimenItem>
+    <SpecimenRow label="Spinners: colors">
+      <SpecimenItem v-for="color in COLORS" :key="color" :label="named(color)"><BaseSpinner :color="color" /></SpecimenItem>
     </SpecimenRow>
   </SpecimenSheet>
 </template>

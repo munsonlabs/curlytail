@@ -100,7 +100,7 @@ The file:
 - What it draws comes only from its props. Nothing over the network (no fetch, no WebSocket), nothing kept in the browser (no localStorage, no cookies), nothing of the page around it (no document.body, no document.querySelector, no window.parent): only its own element and shadow. document.createElement and createElementNS are fine for its own parts. No eval, no new Function, no <script>.
 - Text from props goes in as text (textContent), never as markup.
 - When something happens in it that the app might act on (a choice, a vote, a play), it dispatches an event from the element, this.dispatchEvent(new CustomEvent('vote', { detail: what })), and lists it in its block's events: { vote: { description: 'what the event carries' } }. A widget binds it to one of the app's actions; the block never reaches the app itself.
-- Its look follows the library it's in, through these CSS variables, each with a fallback: ${tokens.map((name) => `--w-${name}`).join(', ')}. No colours of its own except where the thing itself has them (a party's colour, a flag), and no fonts of its own: inherit, or var(--w-font) and var(--w-font-heading).
+- Its look follows the library it's in, through these CSS variables, each with a fallback: ${tokens.map((name) => `--w-${name}`).join(', ')}. No colors of its own except where the thing itself has them (a party's color, a flag), and no fonts of its own: inherit, or var(--w-font) and var(--w-font-heading).
 - It works at a phone's width and wider (width: 100%), and still with prefers-reduced-motion. Movement is a CSS transition as a value changes, not a timer, unless the block is about time (a countdown, a ticker).
 
 Here is one, to copy the shape of:

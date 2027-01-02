@@ -9,7 +9,7 @@ export const docs: ComponentDocs = {
   },
   cssVariables: { '--ai-orb-size': 'Its width and height: 18px.' },
   howItWorks: [
-    'A conic gradient in the AI’s colour, cut to a ring by a mask, so it sits on any surface.',
+    'A conic gradient in the AI’s color, cut to a ring by a mask, so it sits on any surface.',
     'Hidden from a screen reader: the words beside it say what the AI is doing.',
   ],
   usage: `<script setup lang="ts">

@@ -1,15 +1,15 @@
 import { fillLabel } from '../composables/useLabels'
-import type { ChartColour, ChartFormat, ChartItem, ChartReading, ChartSeries } from '../types/charts'
+import type { ChartColor, ChartFormat, ChartItem, ChartReading, ChartSeries } from '../types/charts'
 
-const SERIES_COLOURS = 6
+const SERIES_COLORS = 6
 
-/** A chart's series with their colours: those given, or one `value` series, unnamed. Never more than six. */
+/** A chart's series with their colors: those given, or one `value` series, unnamed. Never more than six. */
 export function resolveSeries(series: ChartSeries[] | undefined): Required<ChartSeries>[] {
   const given = series?.length ? series : [{ key: 'value', label: '' }]
-  if (given.length > SERIES_COLOURS && given.some((entry) => !entry.color)) {
-    throw new Error(`[pegboard] A chart draws ${SERIES_COLOURS} series at most: fold the rest into one, or give each its colour.`)
+  if (given.length > SERIES_COLORS && given.some((entry) => !entry.color)) {
+    throw new Error(`[pegboard] A chart draws ${SERIES_COLORS} series at most: fold the rest into one, or give each its color.`)
   }
-  return given.map((entry, index) => ({ ...entry, color: entry.color ?? (((index % SERIES_COLOURS) + 1) as ChartColour) }))
+  return given.map((entry, index) => ({ ...entry, color: entry.color ?? (((index % SERIES_COLORS) + 1) as ChartColor) }))
 }
 
 /** The value under `key`, or `null` for a gap. */
@@ -45,8 +45,8 @@ export function readingsAt(item: ChartItem, series: Required<ChartSeries>[], for
 /** A category's label as text, a number one written by `format`. */
 export const labelText = (label: string | number, format: ChartFormat) => (typeof label === 'number' ? format(label) : label)
 
-/** A series colour as CSS: its token. */
-export const seriesColour = (color: ChartColour) => `var(--editor-chart-${color})`
+/** A series color as CSS: its token. */
+export const seriesColor = (color: ChartColor) => `var(--editor-chart-${color})`
 
 /**
  * What a chart says to a screen reader: `template` filled with its `label`, how many items, and its least and greatest

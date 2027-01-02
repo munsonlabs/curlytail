@@ -57,7 +57,7 @@ const COLUMNS: DataTableColumn[] = [
 ]
 const SHORT_COLUMNS = COLUMNS.slice(0, 2)
 const SIZES: BaseSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
-const STATUS_COLOURS = { Live: 'success', Draft: 'neutral', Scheduled: 'info' } as const
+const STATUS_COLORS = { Live: 'success', Draft: 'neutral', Scheduled: 'info' } as const
 const PAGE_SIZE = 5
 
 const sort = ref<DataTableSort>()
@@ -100,7 +100,7 @@ const date = (value: unknown) => new Date(String(value)).toLocaleDateString('en-
           @select="opened = $event"
         >
           <template #cell-status="{ value }">
-            <BaseBadge :label="String(value)" :color="STATUS_COLOURS[value as Story['status']]" variant="soft" size="sm" />
+            <BaseBadge :label="String(value)" :color="STATUS_COLORS[value as Story['status']]" variant="soft" size="sm" />
           </template>
           <template #cell-readers="{ value }">{{ readers(value) }}</template>
           <template #cell-published="{ value }">{{ date(value) }}</template>

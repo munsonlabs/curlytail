@@ -13,7 +13,7 @@ export interface StatTileChange {
 /** Where a stat tile's chart sits: under its number, or beside it. */
 export type StatTileChart = 'below' | 'side'
 
-/** How a change is drawn: in a soft badge of its colour, or as coloured words. */
+/** How a change is drawn: in a soft badge of its color, or as colored words. */
 export type StatTileChangeStyle = 'badge' | 'text'
 
 /** How a row of tiles sits: each its own surface, or all of them in one, a hairline between. */

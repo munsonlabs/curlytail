@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { BaseButton, EditorSegmented, InspectorRow, LightDarkField } from '@curlytail/pegboard'
 import { useLayoutEditor } from '../editor/useLayoutEditor'
-import { bandColours, CORNERS, PADDINGS, stepOf, swatchOf, textColours } from '../model/bandLook'
+import { bandColors, CORNERS, PADDINGS, stepOf, swatchOf, textColors } from '../model/bandLook'
 import { removeSectionStyle, sectionStyle, setSectionStyle } from '../model/sections'
 import type { BandProperty, Step } from '../types'
 
@@ -14,7 +14,7 @@ const style = computed(() => sectionStyle(editor.layout, editor.editing, props.s
 const adding = ref(false)
 const shown = computed(() => adding.value || Object.keys(style.value).length > 0)
 const kit = computed(() => editor.props.kit)
-const colourOf = (value: string) => swatchOf(value, kit.value)
+const colorOf = (value: string) => swatchOf(value, kit.value)
 const nameOf = (value: string) => value.replace(/^var\(--w-(.*)\)$/, '$1')
 const valueOf = (property: BandProperty) => {
   const value = style.value[property]
@@ -43,8 +43,8 @@ const stepsWith = (steps: readonly Step[], value: string | undefined) =>
       <LightDarkField
         :model-value="valueOf('background')"
         label="Background"
-        :swatches="bandColours(kit)"
-        :colour-of="colourOf"
+        :swatches="bandColors(kit)"
+        :color-of="colorOf"
         :text-of="nameOf"
         start="var(--w-surface)"
         @update:model-value="set('background', $event)"
@@ -54,8 +54,8 @@ const stepsWith = (steps: readonly Step[], value: string | undefined) =>
       <LightDarkField
         :model-value="valueOf('color')"
         label="Text"
-        :swatches="textColours(kit)"
-        :colour-of="colourOf"
+        :swatches="textColors(kit)"
+        :color-of="colorOf"
         :text-of="nameOf"
         placeholder="As it is"
         start="var(--w-text)"

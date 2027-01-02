@@ -4,10 +4,10 @@ import type { BlockSpec, Kit, Token, TokenValues, TreeNode } from '@curlytail/co
 const valueOf = (name: string) => `var(--w-${name})`
 const nameOf = (value: string) => value.slice('var(--w-'.length, -1)
 
-const COLOUR_NAME = /(color|colour|background|fill|stroke|-bg|-text|-border|-ring|-link|^link)$|^background|^border-color$/i
-const COLOUR_TOKENS = new Set(['bg', 'surface', 'text', 'muted', 'accent', 'accent-contrast', 'border', 'alert', 'success', 'link'])
+const COLOR_NAME = /(color|color|background|fill|stroke|-bg|-text|-border|-ring|-link|^link)$|^background|^border-color$/i
+const COLOR_TOKENS = new Set(['bg', 'surface', 'text', 'muted', 'accent', 'accent-contrast', 'border', 'alert', 'success', 'link'])
 
-export const isColour = (property: string): boolean => COLOUR_NAME.test(property)
+export const isColor = (property: string): boolean => COLOR_NAME.test(property)
 
 const FITS: [RegExp, (name: string) => boolean][] = [
   [/^(padding|margin|gap)|-padding$|-gap$/, (name) => name.startsWith('space-') || name === 'gap' || name === 'padding'],
@@ -21,17 +21,17 @@ const fitFor = (property: string) => FITS.find(([pattern]) => pattern.test(prope
 
 const allTokens = (kit: Kit | undefined): Token[] => [...tokens, ...(kit?.tokens ?? [])]
 
-// The theme's colours for a colour, the tokens that fit anything else, none where none would: Curlytail's own, then the kit's.
+// The theme's colors for a color, the tokens that fit anything else, none where none would: Curlytail's own, then the kit's.
 export function tokensFor(property: string, kit?: Kit): string[] {
   const names = allTokens(kit).map((token) => token.name)
-  if (isColour(property)) return names.filter((name) => COLOUR_TOKENS.has(name) || isColour(name)).map(valueOf)
+  if (isColor(property)) return names.filter((name) => COLOR_TOKENS.has(name) || isColor(name)).map(valueOf)
   const fits = fitFor(property)
   return fits ? names.filter(fits).map(valueOf) : []
 }
 
-// A colour never steps: it has no order.
+// A color never steps: it has no order.
 function scaleFor(property: string): string[] | undefined {
-  if (isColour(property)) return undefined
+  if (isColor(property)) return undefined
   const fits = fitFor(property)
   return (
     fits &&
@@ -58,23 +58,23 @@ export function stepStyle(property: string, value: unknown, steps: number): stri
   return `${Math.round((Number(number) + steps * step) * 100) / 100}${unit}`
 }
 
-// A token's colour as the library's look has it, else its default; anything else is the colour itself.
+// A token's color as the library's look has it, else its default; anything else is the color itself.
 export function swatchFor(value: string, kit?: Kit, vars?: TokenValues): string {
   if (!value.startsWith('var(--w-')) return value
   const name = nameOf(value)
   return String(vars?.[name] ?? allTokens(kit).find((token) => token.name === name)?.default ?? value)
 }
 
-const FIRST_COLOUR: Record<string, string> = { color: 'text', background: 'surface', 'background-color': 'surface' }
+const FIRST_COLOR: Record<string, string> = { color: 'text', background: 'surface', 'background-color': 'surface' }
 
-// What a style added starts as: a colour of the theme's, the first step of its scale, or nothing yet for anything else.
+// What a style added starts as: a color of the theme's, the first step of its scale, or nothing yet for anything else.
 export function startingValue(property: string): string {
-  if (isColour(property)) return valueOf(FIRST_COLOUR[property] ?? 'border')
+  if (isColor(property)) return valueOf(FIRST_COLOR[property] ?? 'border')
   return scaleFor(property)?.[0] ?? ''
 }
 
 export const STYLE_GROUPS = [
-  { label: 'Colour', properties: ['color', 'background', 'border-color'] },
+  { label: 'Color', properties: ['color', 'background', 'border-color'] },
   { label: 'Shape', properties: ['border-radius', 'box-shadow', 'border', 'opacity'] },
   { label: 'Type', properties: ['font-size', 'font-weight', 'font-family', 'text-align', 'letter-spacing'] },
   { label: 'Layout', properties: ['flex', 'width', 'max-width', 'aspect-ratio', 'align-self', 'gap'] },

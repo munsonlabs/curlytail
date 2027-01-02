@@ -103,7 +103,7 @@ export interface Story {
   flashes?: Record<string, Flash>
   topic?: string
   taxonomy?: Terms
-  topicColour?: string
+  topicColor?: string
   followable?: boolean
   followTaxonomy?: string
   terms?: TermPicker

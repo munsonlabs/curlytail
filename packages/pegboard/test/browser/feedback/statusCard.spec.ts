@@ -28,7 +28,7 @@ describe('StatusCard', () => {
     expect(Math.round(card.right - actions.right)).toBeLessThan(24)
   })
 
-  it('is tinted its colour, a grey unless told', async () => {
+  it('is tinted its color, a grey unless told', async () => {
     await mountInApp(() => [
       h(StatusCard, { name: 'Drafts', title: 'Up to date', ui: { root: 'quiet' } }),
       h(StatusCard, { name: 'Live', title: 'Readers see it', color: 'success', ui: { root: 'live' } }),

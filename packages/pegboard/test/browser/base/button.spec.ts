@@ -48,7 +48,7 @@ describe('BaseButton', () => {
     expect([undo.width, undo.height]).toEqual(['22px', '22px'])
   })
 
-  it('quietens a neutral icon alone, but a solid one, to the quiet colour set around it', async () => {
+  it('quietens a neutral icon alone, but a solid one, to the quiet color set around it', async () => {
     await mountInApp(() =>
       h('div', { style: '--base-button-quiet-color: rgb(1, 2, 3)' }, [
         h(BaseButton, { icon: 'i-lucide-undo-2', color: 'neutral', variant: 'ghost', 'aria-label': 'Undo' }),
@@ -64,7 +64,7 @@ describe('BaseButton', () => {
     await expect.element(page.getByRole('button', { name: 'New' })).not.toHaveAttribute('data-icon-alone')
   })
 
-  it('is a link with `href`, and drawn in its colour and variant', async () => {
+  it('is a link with `href`, and drawn in its color and variant', async () => {
     await mountInApp(() => [h(BaseButton, { label: 'Docs', href: '#docs', variant: 'link' }), h(BaseButton, { label: 'Delete', color: 'error' })])
     await expect.element(page.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '#docs')
     const deleting = getComputedStyle(page.getByRole('button', { name: 'Delete' }).element())
@@ -130,7 +130,7 @@ describe('BaseKbd, BaseBadge and BaseSkeleton', () => {
     expect(getComputedStyle(page.getByText('↵').element()).backgroundColor).toBe('rgba(255, 255, 255, 0.18)')
   })
 
-  it('draws a quiet badge faint in its colour, its words in it, its icon small; a neutral one grey', async () => {
+  it('draws a quiet badge faint in its color, its words in it, its icon small; a neutral one grey', async () => {
     await mountInApp(() => [
       h(BaseBadge, { label: 'Release 2 live', icon: 'i-lucide-check', color: 'success', variant: 'quiet' }),
       h(BaseBadge, { label: '3 widgets', color: 'neutral', variant: 'quiet' }),

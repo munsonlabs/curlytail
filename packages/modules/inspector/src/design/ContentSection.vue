@@ -25,7 +25,7 @@ import type { NodeEdits } from './nodeEdits'
 import { simpleOffer } from './simpleStyle'
 import SlotNameRow from './SlotNameRow.vue'
 import SlotPickRow from './SlotPickRow.vue'
-import { isColour, swatchFor, tokenProps, tokensFor } from './styleTokens'
+import { isColor, swatchFor, tokenProps, tokensFor } from './styleTokens'
 import { isSlot } from '../model/slots'
 
 const props = defineProps<{
@@ -116,7 +116,7 @@ const isChanged = (name: string, prop: PropSpec) =>
 const resetProp = (name: string) => (overridden(name) ? props.edit.resetProp(name) : props.edit.set('props', name, undefined))
 const segments = (prop: PropSpec) => (prop.options ?? []).map((option) => ({ value: option, label: option }))
 const styleLike = computed(() => tokenProps(props.spec))
-const colourOf = (value: string) => swatchFor(value, props.kit)
+const colorOf = (value: string) => swatchFor(value, props.kit)
 </script>
 
 <template>
@@ -212,7 +212,7 @@ const colourOf = (value: string) => swatchFor(value, props.kit)
             v-else-if="styleLike.includes(name)"
             :model-value="String(valueOf(name) ?? '')"
             :items="tokensFor(name, kit)"
-            :swatch="isColour(name) ? colourOf : undefined"
+            :swatch="isColor(name) ? colorOf : undefined"
             :placeholder="String(prop.default ?? '')"
             :aria-label="propLabel(name)"
             size="xs"

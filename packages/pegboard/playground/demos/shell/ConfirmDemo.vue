@@ -13,7 +13,7 @@ const menu = computed(() => [[{ label: 'Duplicate', icon: 'i-lucide-copy', onSel
 
 <template>
   <SpecimenSheet>
-    <SpecimenRow label="Colours, as it asks">
+    <SpecimenRow label="Colors, as it asks">
       <SpecimenItem label="error">
         <ConfirmButton label="Delete" question="Delete it?" icon="i-lucide-trash-2" @confirm="said = 'Deleted.'" />
       </SpecimenItem>

@@ -10,7 +10,7 @@ import {
   BaseInput,
   BaseTooltip,
   BoxSides,
-  ColourSwatch,
+  ColorSwatch,
   EditorSection,
   EditorSegmented,
   InspectorRow,
@@ -27,7 +27,7 @@ import { styleState } from './styleState'
 import {
   boxChange,
   canScrub,
-  isColour,
+  isColor,
   stepStyle,
   startingValue,
   ownTokenLabel,
@@ -79,7 +79,7 @@ const sections = computed(() => [
 const rows = computed(() => sections.value[0]!.rows)
 const current = (property: string) => props.node[field.value]?.[property]
 const set = (property: string, value: unknown) => props.edit.set(field.value, property, value === '' ? undefined : value)
-const colourOf = (value: string) => swatchFor(value, props.kit, props.vars)
+const colorOf = (value: string) => swatchFor(value, props.kit, props.vars)
 const isStateProperty = (property: string) => (STATE_PROPERTIES as readonly string[]).includes(property)
 const placeholderOf = (property: string) =>
   ownTokens.value.includes(property) ? themedValue(property, props.kit, props.vars) : tokensFor(property, props.kit)[0]
@@ -133,7 +133,7 @@ function addTyped() {
   typed.value = ''
 }
 
-// A colour split into a light and a dark value, both starting as it was, or back to one.
+// A color split into a light and a dark value, both starting as it was, or back to one.
 const halvesOf = (value: unknown) => (typeof value === 'string' ? lightDarkParts(value) : undefined)
 const splitScheme = (property: string, value: unknown) => set(property, toggleLightDark(String(value ?? placeholderOf(property) ?? '')))
 const setHalf = (property: string, value: unknown, half: 0 | 1, next: string) => set(property, setLightDarkHalf(String(value ?? ''), half, next))
@@ -162,7 +162,7 @@ const scrubTo = (property: string, steps: number, _change: ScrubChange) => {
       @update:model-value="(next) => edit.setAll('style', boxChange(node.style, next))"
     />
     <p v-if="inState && !rows.length" class="style-section-note">
-      Nothing changes on {{ field }} yet: add a colour, a shadow or a scale with +, and the canvas shows it.
+      Nothing changes on {{ field }} yet: add a color, a shadow or a scale with +, and the canvas shows it.
     </p>
     <template v-for="section in sections" :key="section.id">
       <p v-if="section.label" class="style-section-own editor-label">{{ section.label }}</p>
@@ -196,19 +196,19 @@ const scrubTo = (property: string, steps: number, _change: ScrubChange) => {
             v-else
             :model-value="value"
             :items="tokensFor(property, kit)"
-            :swatch="isColour(property) ? colourOf : undefined"
+            :swatch="isColor(property) ? colorOf : undefined"
             :placeholder="placeholderOf(property)"
             :aria-label="property"
             size="xs"
             variant="soft"
             @change="set(property, $event.trim())"
           >
-            <template v-if="isColour(property)" #leading>
-              <ColourSwatch
+            <template v-if="isColor(property)" #leading>
+              <ColorSwatch
                 :model-value="String(value ?? placeholderOf(property) ?? '')"
                 :swatches="tokensFor(property, kit)"
-                :colour-of="colourOf"
-                :label="`${property} colour`"
+                :color-of="colorOf"
+                :label="`${property} color`"
                 @update:model-value="(next) => set(property, next)"
               />
             </template>
@@ -235,7 +235,7 @@ const scrubTo = (property: string, steps: number, _change: ScrubChange) => {
               />
             </BaseTooltip>
             <BaseTooltip
-              v-if="isColour(property) && !isBound(property)"
+              v-if="isColor(property) && !isBound(property)"
               :text="halvesOf(value) ? 'One value for both' : 'Separate light and dark values'"
             >
               <BaseButton
@@ -265,17 +265,17 @@ const scrubTo = (property: string, steps: number, _change: ScrubChange) => {
             :key="at"
             :model-value="half"
             :items="tokensFor(property, kit)"
-            :swatch="colourOf"
+            :swatch="colorOf"
             :aria-label="`${property} in ${at === 0 ? 'light' : 'dark'}`"
             size="xs"
             variant="soft"
             @change="setHalf(property, value, at as 0 | 1, $event.trim())"
           >
             <template #leading>
-              <ColourSwatch
+              <ColorSwatch
                 :model-value="half"
                 :swatches="tokensFor(property, kit)"
-                :colour-of="colourOf"
+                :color-of="colorOf"
                 :label="`${property} in ${at === 0 ? 'light' : 'dark'}`"
                 @update:model-value="(next) => setHalf(property, value, at as 0 | 1, next)"
               />
@@ -286,7 +286,7 @@ const scrubTo = (property: string, steps: number, _change: ScrubChange) => {
           <SuggestInput
             :model-value="value"
             :items="tokensFor(property, kit)"
-            :swatch="isColour(property) ? colourOf : undefined"
+            :swatch="isColor(property) ? colorOf : undefined"
             :placeholder="placeholderOf(property)"
             :aria-label="`${property} if it's empty`"
             size="xs"

@@ -7,7 +7,7 @@ export type StateName = (typeof STATES)[number]
 
 export const STATE_LABELS: Readonly<Record<StateName, string>> = { hover: 'Hover', pressed: 'Pressed', focus: 'Focus' }
 
-// Colour, depth and movement: layout stays put, so nothing around a node jumps as it changes.
+// Color, depth and movement: layout stays put, so nothing around a node jumps as it changes.
 export const STATE_PROPERTIES = [
   'color',
   'background',

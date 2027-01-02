@@ -9,7 +9,7 @@ export const docs: ComponentDocs = {
     ui: 'Classes for its parts: `root` the list, `item` each problem, `itemIcon` its icon, `itemTarget` what it’s on, `none` what it says with none, `noneIcon` its tick.',
   },
   howItWorks: [
-    'A plain list: each issue’s severity picks its icon and colour.',
+    'A plain list: each issue’s severity picks its icon and color.',
     'An issue with a `target` is drawn as a button that emits `pick`. One without is plain text, since there’s nowhere to go.',
   ],
   tryIt: 'Pick an issue, or fix them all.',

@@ -13,7 +13,7 @@ describe('StatusDot', () => {
     expect(quiet.getAttribute('role')).toBeNull()
   })
 
-  it('is its colour’s token, the strong hairline when neutral, with a halo or a pulse when asked', async () => {
+  it('is its color’s token, the strong hairline when neutral, with a halo or a pulse when asked', async () => {
     await mountInApp(() => [
       h(StatusDot, { ui: { root: 'off' } }),
       h(StatusDot, { color: 'success', halo: true, ui: { root: 'live' } }),

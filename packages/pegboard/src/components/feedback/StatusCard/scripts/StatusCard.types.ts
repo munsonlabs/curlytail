@@ -1,10 +1,10 @@
-import type { BaseColour } from '../../../../types/base'
+import type { BaseColor } from '../../../../types/base'
 
 export interface StatusCardProps {
   name?: string
   title?: string
   detail?: string
-  color?: BaseColour
+  color?: BaseColor
   halo?: boolean
   as?: string
   loading?: boolean

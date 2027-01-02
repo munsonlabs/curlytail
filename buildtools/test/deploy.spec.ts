@@ -21,7 +21,7 @@ import { SITES, SITES_API, buildSite } from '../deploy/sites.ts'
 import { type StudioJson, studioJsonFrom, writeStudioJson } from '../deploy/studioJson.ts'
 
 const CLI = fileURLToPath(new URL('../deploy/cli.ts', import.meta.url))
-const NAMED_COLOURS_ONLY = fileURLToPath(new URL('./namedColoursOnly.ts', import.meta.url))
+const NAMED_COLORS_ONLY = fileURLToPath(new URL('./namedColorsOnly.ts', import.meta.url))
 
 /** Runs `vp run deploy` with these arguments and only these variables, as far as it gets before it would reach Cloudflare. */
 function deploy(args: string[], variables: Record<string, string> = {}, nodeOptions: string[] = []) {
@@ -38,11 +38,11 @@ describe('the deploy command', () => {
     expect(help.status).toBe(0)
     for (const said of ['studio --branch feat/x', 'for Cloudflare', 'CLOUDFLARE_API_TOKEN']) expect(help.printed).toContain(said)
     expect(deploy(['launch'])).toMatchObject({ status: 1, said: expect.stringContaining('No command "launch"') })
-    expect(deploy(['studio', '--colour'])).toMatchObject({ status: 1, said: expect.stringContaining('--colour') })
+    expect(deploy(['studio', '--color'])).toMatchObject({ status: 1, said: expect.stringContaining('--color') })
   })
 
-  it('says how it’s used on every Node the root’s engines allows, the oldest taking only a colour by its name', () => {
-    expect(deploy(['help'], {}, ['--import', NAMED_COLOURS_ONLY])).toMatchObject({ status: 0, said: '' })
+  it('says how it’s used on every Node the root’s engines allows, the oldest taking only a color by its name', () => {
+    expect(deploy(['help'], {}, ['--import', NAMED_COLORS_ONLY])).toMatchObject({ status: 0, said: '' })
   })
 
   it('stops and names the variable it’s missing, before anything else', () => {

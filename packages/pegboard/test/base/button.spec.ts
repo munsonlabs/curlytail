@@ -4,7 +4,7 @@ import BaseButton from '@/components/base/BaseButton/BaseButton.vue'
 import BaseKbd from '@/components/base/BaseKbd/BaseKbd.vue'
 
 describe('BaseButton', () => {
-  it('says its colour, variant and size for its styles, and is square with an icon alone', () => {
+  it('says its color, variant and size for its styles, and is square with an icon alone', () => {
     const button = mount(BaseButton, { props: { icon: 'i-lucide-x', color: 'neutral', variant: 'ghost', size: 'xs' } })
     expect(button.attributes()).toMatchObject({
       'data-color': 'neutral',
