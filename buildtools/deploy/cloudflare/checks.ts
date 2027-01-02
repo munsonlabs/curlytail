@@ -20,12 +20,12 @@ export async function untilItsUp(apiUrl: string): Promise<void> {
     stop(`${apiUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser, then run this again.`)
 }
 
-/** The studio's page answers, once its new address has reached the edge. */
-export async function untilThePageAnswers(studioUrl: string): Promise<void> {
-  const reach = () => fetch(studioUrl).catch(() => undefined)
+/** A page answers, the studio's or a site's, once its new address has reached the edge. */
+export async function untilThePageAnswers(pageUrl: string): Promise<void> {
+  const reach = () => fetch(pageUrl).catch(() => undefined)
   const answer = await retry(reach, (response) => Boolean(response?.ok), { tries: 24, wait: 5000 })
-  console.log(`  ${studioUrl}: ${answer?.ok ? `answers ${tick()}` : `answered ${answer?.status ?? 'nothing'} ${cross()}`}`)
-  if (!answer?.ok) stop(`${studioUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser.`)
+  console.log(`  ${pageUrl}: ${answer?.ok ? `answers ${tick()}` : `answered ${answer?.status ?? 'nothing'} ${cross()}`}`)
+  if (!answer?.ok) stop(`${pageUrl} still isn't answering after two minutes: it's deployed, so try the address in a browser.`)
 }
 
 /** The API asks for a bearer token, signed out; what's published answers anyone. */

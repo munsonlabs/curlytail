@@ -1,14 +1,15 @@
 // The static sites on Pages: each built, deployed and checked from outside, and a branch's previews pruned.
-import { cross, done, step, stop, tick } from '../../script.ts'
+import { done, step, stop } from '../../script.ts'
 import { type ChosenSite, buildSite, chosenSites } from '../sites.ts'
+import { untilThePageAnswers } from './checks.ts'
 import { type Call, type Login, PERMISSION, cloudflareApi, readLogin } from './client.ts'
 import { addressOf, deletePreviews, deployToPages, ensureProject } from './pages.ts'
 import { sitesApi } from './which.ts'
 
+// A branch's first preview takes a minute to reach the edge, so each address is tried for two minutes.
 async function checkAnswers(name: string, address: string | undefined): Promise<void> {
-  const answer = address ? await fetch(address).catch(() => undefined) : undefined
-  console.log(`  ${address}: ${answer?.ok ? `answers ${tick()}` : `answered ${answer?.status ?? 'nothing'} ${cross()}`}`)
-  if (!answer?.ok) stop(`${name} doesn't answer at ${address}: open it in a browser, as a new address can take a minute.`)
+  if (!address) stop(`${name} has no address to check: Pages named none for it.`)
+  await untilThePageAnswers(address)
 }
 
 async function checkSite(site: ChosenSite, address: string | undefined): Promise<void> {
