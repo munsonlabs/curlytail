@@ -1,0 +1,17 @@
+# The API on one server: each branch's container on the `studio` network, found by name. Caddy runs on that network:
+#   docker run -d --name caddy --network studio -p 80:80 -p 443:443 \
+#     -v $PWD/Caddyfile:/etc/caddy/Caddyfile -v caddy-data:/data caddy:2
+# The previews' wildcard needs a certificate from a DNS challenge: a Caddy built with your DNS provider's module.
+# Leave the wildcard block out to run what's live alone.
+
+api.example.com {
+	reverse_proxy studio-api:8787
+}
+
+# feat-dark-mode.api.example.com: {labels.3} is feat-dark-mode.
+*.api.example.com {
+	tls {
+		dns your-dns-provider {env.DNS_API_TOKEN}
+	}
+	reverse_proxy studio-api-{labels.3}:8787
+}

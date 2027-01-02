@@ -1,0 +1,40 @@
+# Every push deploys its branch's API: main's is what's live, any other branch's a preview of its own, on its own data.
+# The studio's page is static files, deployed by whatever serves them, its studio.json naming the branch's STUDIO_API.
+# Repository variables: SERVER, REGISTRY, OIDC_ISSUER, OIDC_AUDIENCE, S3_ENDPOINT, S3_BUCKET, S3_REGION.
+# Secured variables: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, REGISTRY_USER, REGISTRY_PASSWORD, and ANTHROPIC_API_KEY if
+# the API answers the AI itself. The pipeline's SSH key (Repository settings → SSH keys) is let in on SERVER.
+image: node:24
+
+definitions:
+  steps:
+    - step: &deploy
+        name: Deploy the branch's API
+        services: [docker]
+        caches: [node]
+        script:
+          - npm ci
+          - . scripts/addresses.sh "$BITBUCKET_BRANCH"
+          # An image for this commit, run on the server as the branch's container, then checked from outside.
+          - IMAGE="$REGISTRY/studio-api:$BITBUCKET_COMMIT"
+          - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USER" --password-stdin
+          - docker build -f api/Dockerfile -t "$IMAGE" .
+          - docker push "$IMAGE"
+          - scripts/run-api.sh "$IMAGE"
+          - scripts/check-api.sh
+
+    - step: &prune
+        name: Delete a branch's preview API
+        script:
+          - . scripts/addresses.sh "$BRANCH"
+          - scripts/delete-preview.sh
+
+pipelines:
+  default:
+    - step: *deploy
+  # Bitbucket runs nothing as a branch is deleted: run this by hand (Pipelines → Run pipeline → prune), or on a
+  # schedule, naming the branch.
+  custom:
+    prune:
+      - variables:
+          - name: BRANCH
+      - step: *prune

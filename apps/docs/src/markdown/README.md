@@ -14,6 +14,7 @@ pegboard's parts.
 | `LandingStart.vue`    | The closing call: start in five minutes, with Install and GitHub                                     |
 | `LandingSection.vue`  | A section of the home page: what it is, its title and a line under it                                |
 | `LandingCard.vue`     | A card of a `CardGrid`, linking to a page                                                            |
+| `GuideKitMap.vue`     | Making a kit's map: a card for each part of a kit, linking to its step on the page                   |
 | `installs.ts`         | Where the packages install from until they're on npm, and core's install line                        |
 
 **`LandingPackages.vue`**'s install lines copy each tab's installation page, so a change to one is made to both.

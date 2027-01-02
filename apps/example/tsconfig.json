@@ -1,6 +1,7 @@
 {
   "extends": "@munsonlabs/shipkit/tsconfig/lib",
   "compilerOptions": {
+    "customConditions": ["workspace-source", "node"],
     "types": ["node"]
   },
   "include": ["tools/**/*.ts", "*.ts"],
